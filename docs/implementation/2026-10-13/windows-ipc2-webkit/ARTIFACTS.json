@@ -1,0 +1,73 @@
+{
+  "code_candidate": {
+    "Anyvia": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+    "Assistant": "454430f083485f8ff274ac7e0bde3a63a9bd86ea"
+  },
+  "assistant_package_build_metadata": {
+    "schemaVersion": 1,
+    "package": "@saydo/cli",
+    "version": "0.1.0-rc.13",
+    "sourceRevision": "c94049a0857da32d2369e01146f88ca9c9e98d635c2beb4836a098fe3861230c",
+    "buildId": "0.1.0-rc.13+c94049a0857d.p1-0-0.cc94049a0857d",
+    "protocolVersion": "1.0.0"
+  },
+  "installed_identity": {
+    "identity": {
+      "version": "v22.23.2-anyvia-ipc2",
+      "abi": "127",
+      "platform": "win32",
+      "execPath": "${PRIVATE_TEST_HOME}\\ac34\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe"
+    },
+    "bytes": 87026688,
+    "sha256": "fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1",
+    "original_5_second_case_deadlines": true,
+    "qualification": "68 original cases plus16 same assertions/deadlines with reviewed atomic control-marker publication; old raw original failure preserved"
+  },
+  "artifacts": [
+    {
+      "path": "${TEST_ROOT}\\Anyvia\\artifacts\\windows-installer\\Anyvia-0.1.0-windows-x64-setup.exe",
+      "bytes": 371445651,
+      "sha256": "96ac6ada220624c2ac6427644917c0565b9d61f72a87601b04fc7e3a4946f303",
+      "authenticode": "NotSigned"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\assistant-candidate-package-v34\\saydo-cli-0.1.0-rc.13.tgz",
+      "bytes": 37777936,
+      "sha256": "2ce421681b3820664486f56a32d193b4d65c493862947c66bd61d8d9103bd06d"
+    },
+    {
+      "path": "${TEST_ROOT}\\Anyvia\\scripts\\runtime\\windows-x64-node22-ipc2.zip",
+      "bytes": 36896129,
+      "sha256": "a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b"
+    },
+    {
+      "path": "${TEST_ROOT}\\Assistant\\scripts\\runtime\\windows-x64-node22-ipc2.zip",
+      "bytes": 36896129,
+      "sha256": "a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b"
+    },
+    {
+      "path": "${PRIVATE_TEST_HOME}\\ac34\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe",
+      "bytes": 87026688,
+      "sha256": "fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1",
+      "authenticode": "NotSigned"
+    },
+    {
+      "path": "${TEST_ROOT}\\tools\\browser-cache-ipc2-orientation2\\webkit-2370\\Playwright.exe",
+      "bytes": 204288,
+      "sha256": "18513d9f509826f97bfeddea9ba88e607262e2379d27a38c57cee8a26c9e1c14",
+      "authenticode": "NotSigned"
+    },
+    {
+      "path": "${TEST_ROOT}\\Anyvia\\scripts\\runtime\\webkit-windows-blob.patch",
+      "bytes": 25378,
+      "sha256": "d93a04c07328a2de125c1282e66f475e6ce36773e1c1098420ca2b05c112fc51"
+    },
+    {
+      "path": "${TEST_ROOT}\\Anyvia\\scripts\\runtime\\webkit-win-orientation-ipc-capability.patch",
+      "bytes": 1785,
+      "sha256": "f06350a9724eea0e622154ab48935de72f519ee35f1f4b922b11cd115117d00a"
+    }
+  ],
+  "publication": "NOT_RUN; no Release/npm/deploy",
+  "human_install_confirmation": "NOT_RUN; only programmatic isolated installation observed"
+}

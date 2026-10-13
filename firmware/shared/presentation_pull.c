@@ -605,6 +605,28 @@ int pull_play_job(const pull_ops_t *ops, void *ctx, const char *id, unsigned gen
     return result;
 }
 
+int pull_speak_reference(const pull_ops_t *ops, void *ctx, const char *reference, const char *nonce, size_t pcm_chunk) {
+    if (!ops || !reference || !nonce || strlen(reference) != 32 || strlen(nonce) != 32 ||
+        !pcm_chunk || pcm_chunk > sizeof(((pull_audio_t *)0)->pending)) return -1;
+    for (unsigned i = 0; i < 32; ++i) {
+        if (!((reference[i] >= '0' && reference[i] <= '9') || (reference[i] >= 'a' && reference[i] <= 'f')) ||
+            !((nonce[i] >= '0' && nonce[i] <= '9') || (nonce[i] >= 'a' && nonce[i] <= 'f'))) return -1;
+    }
+    pull_audio_t *audio = calloc(1, sizeof(*audio));
+    char *page = malloc(4096);
+    if (!audio || !page) { free(audio); free(page); return 0; }
+    audio->ops = ops; audio->ctx = ctx; audio->pcm_chunk = pcm_chunk;
+    audio->client_generation = 1; audio->budget_end = ops->now_ms(ctx) + 8000;
+    int status = 0, result = -1; char body[180];
+    if (ops->stopped(ctx)) goto done;
+    snprintf(body, sizeof(body), "{\"opaque_ref\":\"%s\",\"nonce\":\"%s\",\"client_generation\":1,\"intent\":\"manual\"}", reference, nonce);
+    if (http_text(audio, "POST", "/v2/presentation/speech-jobs", body, page, 4096, &status) != 0 ||
+        (status != 200 && status != 202) || !pull_json_id(page, "id", audio->job, sizeof(audio->job))) goto done;
+    result = play_job(audio, page);
+done:
+    settle_job(audio, result); free(page); free(audio); return result;
+}
+
 int pull_speak(const pull_ops_t *ops, void *ctx, const char *turn, const char *result_kind, size_t pcm_chunk) {
     pull_audio_t *audio = NULL;
     char *page = NULL;

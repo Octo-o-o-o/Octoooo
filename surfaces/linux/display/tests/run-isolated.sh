@@ -29,4 +29,10 @@ make -j4
 QT_QPA_PLATFORM=offscreen ./gen_motion_previews "$root/assets/motion" /tmp/anyvia-generated-previews
 [ "$(find /tmp/anyvia-generated-previews -name '*.png' | wc -l)" -eq 8 ]
 # Optional artifact output for inspection/regeneration; never writes the source mount.
-if [ -d /evidence ]; then cp /tmp/anyvia-generated-previews/*.png /evidence/; fi
+if [ -d /evidence ]; then
+ cp /tmp/anyvia-generated-previews/*.png /evidence/
+ cp /tmp/anyvia-public-standby.png /evidence/
+ cp /tmp/anyvia-focus-home.png /evidence/
+ cp /tmp/anyvia-personal-focus.png /evidence/
+ cp /tmp/anyvia-personal-canvas.png /evidence/
+fi

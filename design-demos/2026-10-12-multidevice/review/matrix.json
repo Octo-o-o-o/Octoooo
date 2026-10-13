@@ -1,0 +1,525 @@
+{
+  "rows": [
+    {
+      "concept": "A",
+      "device": "web",
+      "size": [
+        1438,
+        898
+      ],
+      "variants": [
+        "wide",
+        "narrow"
+      ],
+      "buttons": 24,
+      "overflow": [
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "A",
+      "device": "desktop",
+      "size": [
+        1178,
+        798
+      ],
+      "variants": [
+        "full",
+        "compact"
+      ],
+      "buttons": 25,
+      "overflow": [
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "A",
+      "device": "phone",
+      "size": [
+        388,
+        842
+      ],
+      "variants": [
+        "320",
+        "390",
+        "430"
+      ],
+      "buttons": 16,
+      "overflow": [
+        {
+          "tag": "SPAN",
+          "cls": "av-battery",
+          "w": 18,
+          "sw": 22
+        }
+      ]
+    },
+    {
+      "concept": "A",
+      "device": "tablet",
+      "size": [
+        1178,
+        818
+      ],
+      "variants": [
+        "landscape",
+        "portrait",
+        "fold-side",
+        "fold-stack"
+      ],
+      "buttons": 18,
+      "overflow": [
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "A",
+      "device": "watch",
+      "size": [
+        196,
+        240
+      ],
+      "variants": [
+        "square",
+        "circle"
+      ],
+      "buttons": 7,
+      "overflow": []
+    },
+    {
+      "concept": "A",
+      "device": "tab5",
+      "size": [
+        1278,
+        718
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 18,
+      "overflow": []
+    },
+    {
+      "concept": "A",
+      "device": "round",
+      "size": [
+        464,
+        464
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 9,
+      "overflow": []
+    },
+    {
+      "concept": "A",
+      "device": "passport",
+      "size": [
+        238,
+        318
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 0,
+      "overflow": []
+    },
+    {
+      "concept": "A",
+      "device": "linux",
+      "size": [
+        1278,
+        798
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 3,
+      "overflow": []
+    },
+    {
+      "concept": "B",
+      "device": "web",
+      "size": [
+        1438,
+        898
+      ],
+      "variants": [
+        "wide",
+        "narrow"
+      ],
+      "buttons": 28,
+      "overflow": [
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "B",
+      "device": "desktop",
+      "size": [
+        1178,
+        798
+      ],
+      "variants": [
+        "full",
+        "compact"
+      ],
+      "buttons": 29,
+      "overflow": [
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "B",
+      "device": "phone",
+      "size": [
+        388,
+        842
+      ],
+      "variants": [
+        "320",
+        "390",
+        "430"
+      ],
+      "buttons": 22,
+      "overflow": [
+        {
+          "tag": "SPAN",
+          "cls": "av-battery",
+          "w": 18,
+          "sw": 22
+        }
+      ]
+    },
+    {
+      "concept": "B",
+      "device": "tablet",
+      "size": [
+        1178,
+        818
+      ],
+      "variants": [
+        "landscape",
+        "portrait",
+        "fold-side",
+        "fold-stack"
+      ],
+      "buttons": 22,
+      "overflow": [
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "B",
+      "device": "watch",
+      "size": [
+        196,
+        240
+      ],
+      "variants": [
+        "square",
+        "circle"
+      ],
+      "buttons": 7,
+      "overflow": []
+    },
+    {
+      "concept": "B",
+      "device": "tab5",
+      "size": [
+        1278,
+        718
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 22,
+      "overflow": []
+    },
+    {
+      "concept": "B",
+      "device": "round",
+      "size": [
+        464,
+        464
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 8,
+      "overflow": []
+    },
+    {
+      "concept": "B",
+      "device": "passport",
+      "size": [
+        238,
+        318
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 0,
+      "overflow": []
+    },
+    {
+      "concept": "B",
+      "device": "linux",
+      "size": [
+        1278,
+        798
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 3,
+      "overflow": []
+    },
+    {
+      "concept": "C",
+      "device": "web",
+      "size": [
+        1438,
+        898
+      ],
+      "variants": [
+        "wide",
+        "narrow"
+      ],
+      "buttons": 31,
+      "overflow": [
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 60
+        },
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 105
+        },
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "C",
+      "device": "desktop",
+      "size": [
+        1178,
+        798
+      ],
+      "variants": [
+        "full",
+        "compact"
+      ],
+      "buttons": 32,
+      "overflow": [
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 60
+        },
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 105
+        },
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "C",
+      "device": "phone",
+      "size": [
+        388,
+        842
+      ],
+      "variants": [
+        "320",
+        "390",
+        "430"
+      ],
+      "buttons": 24,
+      "overflow": [
+        {
+          "tag": "SPAN",
+          "cls": "av-battery",
+          "w": 18,
+          "sw": 22
+        },
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 60
+        },
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 105
+        }
+      ]
+    },
+    {
+      "concept": "C",
+      "device": "tablet",
+      "size": [
+        1178,
+        818
+      ],
+      "variants": [
+        "landscape",
+        "portrait",
+        "fold-side",
+        "fold-stack"
+      ],
+      "buttons": 25,
+      "overflow": [
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 60
+        },
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 105
+        },
+        {
+          "tag": "LABEL",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 90
+        }
+      ]
+    },
+    {
+      "concept": "C",
+      "device": "watch",
+      "size": [
+        196,
+        240
+      ],
+      "variants": [
+        "square",
+        "circle"
+      ],
+      "buttons": 9,
+      "overflow": []
+    },
+    {
+      "concept": "C",
+      "device": "tab5",
+      "size": [
+        1278,
+        718
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 25,
+      "overflow": [
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 72
+        },
+        {
+          "tag": "SPAN",
+          "cls": "av-visually-hidden",
+          "w": 1,
+          "sw": 126
+        }
+      ]
+    },
+    {
+      "concept": "C",
+      "device": "round",
+      "size": [
+        464,
+        464
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 10,
+      "overflow": []
+    },
+    {
+      "concept": "C",
+      "device": "passport",
+      "size": [
+        238,
+        318
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 0,
+      "overflow": []
+    },
+    {
+      "concept": "C",
+      "device": "linux",
+      "size": [
+        1278,
+        798
+      ],
+      "variants": [
+        "standard"
+      ],
+      "buttons": 3,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

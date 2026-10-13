@@ -7,6 +7,8 @@ import ServiceManagement
     var statusItem: NSStatusItem!
     var setupWindow: NSWindow!
     var panel: OwnerPanel?
+    var intentPanel: OwnerPanel?
+    var intentHotKey: IntentHotKey?
     var timer: Timer?
     var terminating = false
     var walkthrough = false
@@ -17,7 +19,7 @@ import ServiceManagement
         let homeFlag = arguments.firstIndex(of: "--home").flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
         let home = URL(fileURLWithPath: homeFlag ?? ProcessInfo.processInfo.environment["ANYVIA_HOME"] ?? NSHomeDirectory() + "/.anyvia", isDirectory: true)
         host = GatewayHost(home: home, resources: Bundle.main.resourceURL!)
-        host.onUnavailable = { [weak self] in self?.panel?.close(); self?.panel = nil }
+        host.onUnavailable = { [weak self] in self?.panel?.close(); self?.panel = nil; self?.intentPanel?.close(); self?.intentPanel = nil }
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.image = NSImage(systemSymbolName: "circle.hexagongrid.fill", accessibilityDescription: "Anyvia 网关")
         statusItem.button?.image?.isTemplate = true
@@ -38,6 +40,7 @@ import ServiceManagement
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if terminating { return .terminateNow }
         terminating = true
+        intentHotKey?.stop(); intentHotKey = nil; intentPanel?.close(); intentPanel = nil
         timer?.invalidate(); panel?.close(); panel = nil
         if !host.ownsProcess && !host.hasMaintenance { return .terminateNow }
         DispatchQueue.main.async {
@@ -51,6 +54,8 @@ import ServiceManagement
         let menu = NSMenu()
         let status = NSMenuItem(title: "Anyvia · " + host.title, action: nil, keyEquivalent: ""); status.isEnabled = false; menu.addItem(status)
         let open = NSMenuItem(title: "打开完整面板", action: #selector(openPanel), keyEquivalent: "o"); open.target = self; open.isEnabled = host.available; menu.addItem(open)
+        let intent = NSMenuItem(title: "接续当前事项", action: #selector(openIntent), keyEquivalent: ""); intent.target = self; intent.isEnabled = host.available; menu.addItem(intent)
+        let shortcut = NSMenuItem(title: "启用快捷入口 ⇧⌘空格", action: #selector(toggleIntentShortcut), keyEquivalent: ""); shortcut.target = self; shortcut.state = intentHotKey == nil ? .off : .on; menu.addItem(shortcut)
         let setup = NSMenuItem(title: "网关设置与连接引导…", action: #selector(showSetup), keyEquivalent: ","); setup.target = self; menu.addItem(setup)
         menu.addItem(.separator())
         let toggle = NSMenuItem(title: host.ownsProcess ? "停止网关" : "启动 / 重新连接", action: #selector(toggleGateway), keyEquivalent: ""); toggle.target = self
@@ -80,8 +85,29 @@ import ServiceManagement
     @objc func openPanel() {
         Task {
             guard await host.probe() else { host.fail(DesktopFailure(message: "网关身份或就绪状态已变化，请重新连接。")); return }
+            intentPanel?.close(); intentPanel = nil
             do { if panel == nil { panel = try OwnerPanel(host: host) }; panel?.show() }
             catch { host.fail(error) }
+        }
+    }
+    @objc func toggleIntentShortcut() {
+        if let intentHotKey { intentHotKey.stop(); self.intentHotKey = nil; return }
+        let key = IntentHotKey { [weak self] in self?.openIntent() }
+        guard key.registered else { key.stop(); let alert = NSAlert(); alert.messageText = "快捷键已被占用，仍可从菜单打开当前事项。"; alert.runModal(); return }
+        intentHotKey = key
+    }
+    @objc func openIntent() {
+        Task {
+            guard !terminating, await host.probe() else { return }
+            // Avoid a second cached identity writer and preserve drafts in an open full panel.
+            if let panel { panel.show(); return }
+            do {
+                if intentPanel == nil {
+                    intentPanel = try OwnerPanel(host: host, focused: true, openFullPanel: { [weak self] in self?.openPanel() })
+                    intentPanel?.onClose = { [weak self] in self?.intentPanel = nil }
+                }
+                intentPanel?.show()
+            } catch { host.fail(error) }
         }
     }
 }

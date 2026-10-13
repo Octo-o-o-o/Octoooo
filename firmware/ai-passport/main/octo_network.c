@@ -124,6 +124,9 @@ static char s_agent_session[40];
 static char s_agent_request_id[40];
 static char s_agent_text[OAC_TEXT_MAX];
 static bool s_agent_pending_valid;
+static bool s_agent_retry_allowed;
+static atomic_uint s_agent_epoch;
+static int s_agent_result_revision;
 
 static bool starts_with(const char *value, const char *prefix)
 {
@@ -386,6 +389,8 @@ static void invalidate_projection(void)
     presentation_avatar_bind(NULL, octo_ui_presentation_poster);
     passport_speech_cancel();
     xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    atomic_fetch_add(&s_agent_epoch, 1);
+    s_agent_result_revision = 0; passport_speech_cancel();
     s_authenticated = false;
     voice_disconnected();
     clear_activities();
@@ -1185,11 +1190,17 @@ static cJSON *agent_http_json(bool post, const char *path, const char *body, int
 /* 进入语音页时拉一次目录：项目与会话目标均来自网关授权面。 */
 static void agent_fetch_catalog(void)
 {
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(false, "/v2/agent-input/catalog", NULL, &status);
+    xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGiveRecursive(s_projection_mutex); cJSON_Delete(json); return;
+    }
     if (!cJSON_IsObject(json)) {
         octo_ui_agent_catalog(NULL, 0, NULL, 0, "项目目录暂不可用");
         cJSON_Delete(json);
+        xSemaphoreGiveRecursive(s_projection_mutex);
         return;
     }
     static octo_agent_project_t projects[OCTO_AGENT_PROJECT_MAX];
@@ -1218,9 +1229,21 @@ static void agent_fetch_catalog(void)
     }
     octo_ui_agent_catalog(projects, project_count, sessions, session_count, NULL);
     cJSON_Delete(json);
+    xSemaphoreGiveRecursive(s_projection_mutex);
 }
 
 /* POST /v2/agent-input/requests：网关按 request_id 幂等，重试与首次共用本函数不双发。 */
+static bool agent_receipt_matches(const cJSON *json)
+{
+    const char *id = json_string(json, "id"), *session = json_string(json, "session_id");
+    const char *state = json_string(json, "state");
+    if (!id || !session || !state || strcmp(id, s_agent_request_id) || !session[0] ||
+        (s_agent_session[0] && strcmp(session, s_agent_session))) return false;
+    return !strcmp(state, "queued") || !strcmp(state, "dispatching") || !strcmp(state, "delivered") ||
+        !strcmp(state, "completed") || !strcmp(state, "delivery_unknown") || !strcmp(state, "cancelled") ||
+        !strcmp(state, "expired") || !strcmp(state, "failed");
+}
+
 static void agent_submit_post(void)
 {
     if (!s_agent_pending_valid) {
@@ -1244,17 +1267,24 @@ static void agent_submit_post(void)
         octo_ui_agent_failed("请求构造失败，请重试");
         return;
     }
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(true, "/v2/agent-input/requests", wire, &status);
     cJSON_free(wire);
-    if (status == 202 && cJSON_IsObject(json)) {
+    xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGiveRecursive(s_projection_mutex); cJSON_Delete(json); return;
+    }
+    if (status == 202 && cJSON_IsObject(json) && agent_receipt_matches(json)) {
+        s_agent_pending_valid = false;
         octo_ui_agent_done(json_string(json, "session_id"));
     } else {
         const char *detail = cJSON_IsObject(json) ? json_string(json, "error") : NULL;
         if (detail == NULL && cJSON_IsObject(json)) detail = json_string(json, "message");
-        octo_ui_agent_failed(detail != NULL ? detail : "项目请求发送失败。");
+        octo_ui_agent_failed(detail != NULL ? detail : "回执未知，请先核对原请求。");
     }
     cJSON_Delete(json);
+    xSemaphoreGiveRecursive(s_projection_mutex);
 }
 
 static void agent_queue_poll(void)
@@ -1262,15 +1292,34 @@ static void agent_queue_poll(void)
     if (s_agent_request_id[0] == '\0') return;
     char path[128];
     snprintf(path, sizeof(path), "/v2/agent-input/request?request_id=%s", s_agent_request_id);
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(false, path, NULL, &status);
-    if (status == 200 && cJSON_IsObject(json)) {
-        octo_ui_agent_state(json_string(json, "state"), json_string(json, "reason"));
+    xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGiveRecursive(s_projection_mutex); cJSON_Delete(json); return;
+    }
+    if (status == 200 && cJSON_IsObject(json) && agent_receipt_matches(json)) {
+        if (s_agent_pending_valid) {
+            s_agent_pending_valid = false; s_agent_retry_allowed = false;
+            octo_ui_agent_done(json_string(json, "session_id"));
+        }
+        const char *state = json_string(json, "state"), *result = json_string(json, "result");
+        const cJSON *rev = cJSON_GetObjectItemCaseSensitive(json, "revision");
+        const int revision = state && !strcmp(state, "completed") && result && result[0] && cJSON_IsNumber(rev) ? (int)rev->valuedouble : 0;
+        if (revision != s_agent_result_revision || revision <= 0) passport_speech_cancel();
+        s_agent_result_revision = revision;
+        octo_ui_agent_state(state, json_string(json, "reason"), result);
+    } else if (s_agent_pending_valid) {
+        s_agent_retry_allowed = status == 404;
+        octo_ui_agent_failed(s_agent_retry_allowed ? "原请求不存在。再次确认可重试同一请求。" : "回执仍未知。保留原请求，不会自动重发。");
     } else if (status == 403 || status == 404) {
-        octo_ui_agent_state("failed", "请求不可见或授权已失效");
+        s_agent_result_revision = 0; passport_speech_cancel();
+        octo_ui_agent_state("failed", "请求不可见或授权已失效", NULL);
     }
     /* 其余失败保持上次状态，下一轮轮询再试。 */
     cJSON_Delete(json);
+    xSemaphoreGiveRecursive(s_projection_mutex);
 }
 
 static void voice_command(const octo_action_message_t *action)
@@ -1279,7 +1328,12 @@ static void voice_command(const octo_action_message_t *action)
         agent_fetch_catalog();
         return;
     }
-    if (action->voice_command == VOICE_COMMAND_AGENT_SUBMIT || action->voice_command == VOICE_COMMAND_AGENT_RETRY) {
+    if (action->voice_command == VOICE_COMMAND_AGENT_RETRY) {
+        if (s_agent_retry_allowed) { s_agent_retry_allowed = false; agent_submit_post(); }
+        else agent_queue_poll();
+        return;
+    }
+    if (action->voice_command == VOICE_COMMAND_AGENT_SUBMIT) {
         agent_submit_post();
         return;
     }
@@ -1372,18 +1426,21 @@ void octo_voice_agent_catalog(void)
 void octo_voice_agent_submit(const char *project_id, const char *revision, const char *session_id,
                              const char *text)
 {
+    if (s_agent_pending_valid) { octo_ui_agent_failed("先核对上一次请求，未创建新请求。"); return; }
     const bool has_project = project_id != NULL && project_id[0] != '\0';
     const bool has_session = session_id != NULL && session_id[0] != '\0';
     if (text == NULL || text[0] == '\0' || has_project == has_session) {
         octo_ui_agent_failed("提问目标无效");
         return;
     }
+    s_agent_result_revision = 0; passport_speech_cancel();
     strlcpy(s_agent_project, has_project ? project_id : "", sizeof(s_agent_project));
     strlcpy(s_agent_revision, revision != NULL ? revision : "", sizeof(s_agent_revision));
     strlcpy(s_agent_session, has_session ? session_id : "", sizeof(s_agent_session));
     strlcpy(s_agent_text, text, sizeof(s_agent_text));
     new_uuid_v4(s_agent_request_id);
     s_agent_pending_valid = true;
+    s_agent_retry_allowed = false;
     (void)voice_enqueue(VOICE_COMMAND_AGENT_SUBMIT, 0);
 }
 
@@ -1391,6 +1448,8 @@ void octo_voice_agent_retry(void)
 {
     if (s_agent_pending_valid) (void)voice_enqueue(VOICE_COMMAND_AGENT_RETRY, 0);
 }
+
+bool octo_voice_agent_pending(void) { return s_agent_pending_valid; }
 
 void octo_voice_agent_queue(void)
 {
@@ -1567,4 +1626,11 @@ esp_err_t octo_network_start(void)
         return ESP_ERR_NO_MEM;
     }
     return ESP_OK;
+}
+
+bool octo_voice_agent_listen(void) {
+    if (!s_projection_mutex || xSemaphoreTakeRecursive(s_projection_mutex, 0) != pdTRUE) return false;
+    const bool ready = s_authenticated && s_agent_result_revision > 0 && !s_agent_pending_valid;
+    if (ready) passport_speech_result(s_agent_request_id, s_agent_result_revision, s_device_token);
+    xSemaphoreGiveRecursive(s_projection_mutex); return ready;
 }

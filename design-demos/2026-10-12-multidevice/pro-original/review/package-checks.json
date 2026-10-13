@@ -1,0 +1,65 @@
+{
+  "title": "交付包静态检查",
+  "generatedAt": "2026-10-12T15:48:23.878Z",
+  "method": "文件存在性、JSON、JavaScript 编译及本地资源源码检查",
+  "realBrowserTested": false,
+  "results": [
+    {
+      "name": "要求的交付目录与文件存在",
+      "status": "passed",
+      "details": {
+        "htmlBytes": 248179,
+        "htmlSHA256": "50dbe1bbd9ea1349c1b29e5f15d23153bfd9b38f5dc34fedc16dbd4dfac1f939"
+      }
+    },
+    {
+      "name": "HTML 自包含且不引用网络脚本或样式",
+      "status": "passed",
+      "details": {
+        "note": "本地 HTML 源码检查；真正 file:// 打开行为待宿主验证。"
+      }
+    },
+    {
+      "name": "HTML 内联脚本可以编译",
+      "status": "passed",
+      "details": {
+        "scripts": 1
+      }
+    },
+    {
+      "name": "装配 HTML 与本次检查的六份脚本及三份样式完全一致",
+      "status": "passed",
+      "details": {
+        "scripts": 6,
+        "styles": 3
+      }
+    },
+    {
+      "name": "品牌 token 是有效 JSON 并保留纸墨铜",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "name": "官方标志路径几何存在于 HTML",
+      "status": "passed",
+      "details": {
+        "paths": 2
+      }
+    },
+    {
+      "name": "query 参数与重置入口存在",
+      "status": "passed",
+      "details": {}
+    },
+    {
+      "name": "文档明确说明浏览器和实机未测边界",
+      "status": "passed",
+      "details": {}
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0
+  }
+}

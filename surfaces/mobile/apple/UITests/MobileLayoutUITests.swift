@@ -10,6 +10,29 @@ final class MobileLayoutUITests: XCTestCase {
 
  }
  override func setUp() { continueAfterFailure = false }
+ @MainActor func testFocusHomeKeepsVoiceExplicitAndOldPagesReachable() {
+  let app=XCUIApplication()
+  app.launchArguments=["--scenario","empty","--tab","standby"]
+  app.launch()
+  if app.buttons["其他功能"].exists && !app.buttons["page-menu"].exists {
+   app.buttons["其他功能"].tap();app.buttons["返回原首页"].tap()
+  }
+  XCTAssertTrue(app.buttons["page-menu"].waitForExistence(timeout:10))
+  app.buttons["page-menu"].tap()
+  app.buttons["体验当前意图首页"].tap()
+  XCTAssertTrue(app.descendants(matching:.any)["focus-home"].waitForExistence(timeout:10))
+  XCTAssertFalse(app.buttons["page-menu"].exists)
+  let microphone=app.buttons.matching(NSPredicate(format:"label == %@","开始本机语音草稿")).firstMatch
+  XCTAssertTrue(microphone.waitForExistence(timeout:5))
+  XCTAssertTrue(microphone.isHittable)
+  XCTAssertGreaterThanOrEqual(microphone.frame.height,64)
+  XCTAssertFalse(app.staticTexts["正在本机识别；结束后先核对文字"].exists)
+  let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="focus-home-explicit-voice";shot.lifetime = .keepAlways;add(shot)
+  app.buttons["其他功能"].tap()
+  app.buttons["返回原首页"].tap()
+  XCTAssertTrue(app.buttons["page-menu"].waitForExistence(timeout:5))
+  app.terminate()
+ }
  @MainActor func testAllPagesAndConnectionStates() {
   let app=XCUIApplication()
   for state in ["unpaired","verifying","pairing","offline","revoked","empty","no-permission","attention","long-content"] {

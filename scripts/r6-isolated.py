@@ -12,7 +12,12 @@ if "PLAYWRIGHT_BROWSERS_PATH" not in env and (root / ".playwright-browsers").is_
     env["PLAYWRIGHT_BROWSERS_PATH"] = str(root / ".playwright-browsers")
 os.chdir(root)
 if os.name == "nt":
-    command = shutil.which(sys.argv[1])
+    # Windows 源码门禁使用同一固定修复运行时，不依赖全局 Node 或隐式 PATH 手工替换。
+    runtime = root / "artifacts" / "windows-project-runtime"
+    powershell = pathlib.Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    subprocess.run([str(powershell), "-NoProfile", "-File", str(root / "scripts/runtime/install-windows-runtime.ps1"), "-Destination", str(runtime)], check=True, env=env)
+    env["PATH"] = str(runtime) + os.pathsep + env.get("PATH", "")
+    command = shutil.which(sys.argv[1], path=env["PATH"])
     if command is None:
         raise SystemExit("Required command not found")
     raise SystemExit(subprocess.run([command, *sys.argv[2:]], env=env, shell=False).returncode)

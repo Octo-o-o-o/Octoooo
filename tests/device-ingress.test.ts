@@ -19,6 +19,11 @@ test('device ingress opt-in and exact operation allowlist', () => {
   for (const path of ['/v2/agent-input/catalog', '/v2/agent-input/queue', '/v2/agent-input/request']) expect(deviceHttpAllowed('GET', path)).toBe(true);
   for (const path of ['/v2/agent-input/requests', '/v2/agent-input/actions']) expect(deviceHttpAllowed('POST', path)).toBe(true);
   expect(deviceHttpAllowed('POST', '/v2/agent-control/projects')).toBe(false);
+  expect(deviceHttpAllowed('GET', '/v3/device/personal/artifacts')).toBe(true);
+  expect(deviceHttpAllowed('GET', '/v3/device/personal/artifacts?grantId=synthetic&content=1')).toBe(true);
+  expect(deviceHttpAllowed('POST', '/v3/device/personal/artifacts')).toBe(false);
+  expect(deviceHttpAllowed('GET', '/v3/owner/personal/device-artifacts')).toBe(false);
+  expect(deviceHttpAllowed('GET', '/v3/device/personal/artifacts/extra')).toBe(false);
   expect(deviceHttpAllowed('GET', '/v2/presentation/bootstrap')).toBe(true);
   expect(deviceHttpAllowed('POST', '/v2/presentation/speech-jobs')).toBe(true);
   expect(deviceHttpAllowed('GET', '/v2/owner/presentation/profiles')).toBe(false);

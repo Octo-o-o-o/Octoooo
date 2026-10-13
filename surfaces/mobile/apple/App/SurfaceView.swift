@@ -7,6 +7,7 @@ import UIKit
 
 struct SurfaceView: View {
     @ObservedObject var store: SurfaceStore
+    @AppStorage("anyvia.experience.focus") private var focusExperience = false
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var media = DisplayMedia()
@@ -136,6 +137,7 @@ struct SurfaceView: View {
         }
         .onChange(of: store.speechSerial) { _, _ in
             let batch = store.drainSpeech()
+            if focusExperience && tab == .standby && !voice { stage.stop(); return }
             let admitted = batch.filter { $0.admittedForDevice(autoReplies: autoSpeakReplies, localReplyPlayback: voice) }
             stage.enqueue(admitted, store: store)
         }
@@ -154,6 +156,7 @@ struct SurfaceView: View {
             }
         }
         .onChange(of: tab) { _, _ in resetNavigationIdle() }
+        .onChange(of: focusExperience) { _, _ in stage.stop(); inputConsent = false; tab = .standby }
         .background { SurfaceInteractionObserver { resetNavigationIdle() } }
         .statusBarHidden(isPad)
         .persistentSystemOverlays(isPad ? .hidden : .automatic)
@@ -184,7 +187,10 @@ struct SurfaceView: View {
 
     private func resetNavigationIdle() { idleTick = 0 }
 
-    private var padContent: some View {
+    @ViewBuilder private var padContent: some View {
+        if focusExperience && tab == .standby {
+            NavigationStack { focusContent }
+        } else {
         TabView(selection: $tab) {
             ForEach(visibleTabs, id: \.self) { item in
                 NavigationStack { tabPage(item) }
@@ -195,6 +201,46 @@ struct SurfaceView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bottomNavigation
         }
+        }
+    }
+
+    private var focusContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                Text("现在").font(.subheadline).foregroundStyle(.secondary)
+                Text("接着，说。").font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                Text("录下想法，核对目标，再把这一句交给 Agent。")
+                    .foregroundStyle(.secondary)
+                if !store.connected { SurfaceConnectionPanel(store: store) }
+                personalInputPane
+                Button { stage.stop(); voiceKeyboard = false; voice = true } label: {
+                    Label("向已授权会话说一句", systemImage: "mic.fill")
+                        .font(.title3).frame(maxWidth: .infinity, minHeight: 64)
+                }.buttonStyle(.borderedProminent).accessibilityIdentifier("focus-session-voice")
+                NavigationLink { detailPage("成果版本", requiresConnection: true) { PersonalArtifactsPane(store: store) } } label: {
+                    Label("展开当前成果", systemImage: "doc.richtext")
+                }
+                NavigationLink { detailPage("本人共享的事项", requiresConnection: true) { personalSummaryPane } } label: {
+                    Label("选择共享事项", systemImage: "text.bubble")
+                }
+                Text("个人任务与已有会话分别使用原授权。收听需要有效音频许可；这里不会自动朗读。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }.padding(24).frame(maxWidth: 840, alignment: .leading).frame(maxWidth: .infinity)
+        }
+        .background(AnyviaTheme.canvas)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("其他功能") {
+                    ForEach(visibleTabs.filter { $0 != .standby }, id: \.self) { item in
+                        Button(item.title) { tab = item }
+                    }
+                    Button("返回原首页") { focusExperience = false }
+                }
+            }
+        }
+        .onAppear { stage.stop(); inputExpanded = true; inputConsent = false }
+        .onDisappear { inputConsent = false; store.clearPersonalInput() }
+        .accessibilityIdentifier("focus-home")
     }
 
     private var dockPhotographic: Bool { tab == .standby }
@@ -211,6 +257,7 @@ struct SurfaceView: View {
     private var bottomNavigation: some View {
         HStack(spacing: 12) {
             Menu {
+                Button("体验当前意图首页") { focusExperience = true; tab = .standby }
                 Section("切换页面") {
                     ForEach(visibleTabs.filter { $0 != .settings }, id: \.self) { item in
                         Button { leaveStandby(item) } label: {
@@ -382,7 +429,7 @@ struct SurfaceView: View {
                 if personalEntry.kind=="voice"{Text("语音入口：点击下方“开始本机语音草稿”，录音在前台明确开始。").font(.caption)}
                 if personalEntry.kind=="camera"{Text("相机入口：点击“拍一张并核对”，拍完再补充文字或语音意图。").font(.caption)}
                 Text(store.personalInputStatus).font(.caption)
-                PersonalVoiceDraftPane(store:store,onEdit:{inputConsent=false})
+                PersonalVoiceDraftPane(store:store,onEdit:{inputConsent=false},prominent:focusExperience)
                 TextEditor(text:Binding(get:{store.personalInputText},set:{store.editPersonalInput($0);inputConsent=false}))
                     .frame(minHeight:90,maxHeight:140).accessibilityLabel("本机加密文字草稿")
                     .disabled(store.personalInputBusy || store.personalInputHasRequest)
@@ -452,7 +499,22 @@ struct SurfaceView: View {
     }
 
     #if os(watchOS)
-    private var watchContent: some View {
+    @ViewBuilder private var watchContent: some View {
+        if focusExperience {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text("ANYVIA / 现在").font(.caption2).foregroundStyle(blue)
+                    PersonalWatchDraftPane(embedded: true)
+                    NavigationLink("展开共享事项") { ScrollView { personalSummaryPane.padding(12) } }
+                    Button("其他功能") { focusExperience = false }
+                    Button("连接设置") { settings = true }
+                }.padding(.horizontal, 8)
+            }.background(Color(red: 0.125, green: 0.137, blue: 0.125))
+                .accessibilityIdentifier("focus-watch-home")
+        } else { legacyWatchContent }
+    }
+
+    private var legacyWatchContent: some View {
         TabView {
             PersonalWatchDraftPane()
             ScrollView {
@@ -495,6 +557,7 @@ struct SurfaceView: View {
         NavigationStack {
             Form {
                 Section("字体大小") {
+                    Toggle("当前意图首页", isOn: $focusExperience)
                     Picker("档位", selection: $fontStepRaw) {
                         ForEach(FontStep.allCases, id: \.rawValue) { step in
                             Text(step.label).tag(step.rawValue)

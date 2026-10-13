@@ -1,0 +1,3883 @@
+[
+  {
+    "name": "anyvia-browser-all-correct-env",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 1361.691,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-browser-all-correct-env.log",
+    "bytes": 8343,
+    "sha256": "cf06988f7aa90df121731c4619b6909bdca1da7d542b00c2f080fa8d30bd73a0",
+    "summaries": [
+      "Test Files  4 failed | 123 passed | 6 skipped (133)",
+      "Tests  5 failed | 460 passed | 17 skipped (482)"
+    ],
+    "failure_cases": [
+      {
+        "case": "|firefox| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.666 real stale rotation POST is refused after external lock and clears recovery input without automatic retry",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > queues a live voice reply during baseline and plays it on the real page",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > preview Blob audio reaches the real browser media player under gateway CSP",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-cold-ui.test.ts > UPGRADE.T02.609 cold restart recovers real encrypted draft with static origin and Gateway both stopped",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-vault-ui.test.ts > UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "anyvia-browser-all",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 272.241,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-browser-all.log",
+    "bytes": 421881,
+    "sha256": "d2ff6187d56ee27d9a80d1013bcae1ae0088638a81aefd86b4aeb48f0d7d7307",
+    "summaries": [
+      "Test Files  127 failed | 6 skipped (133)",
+      "Tests  285 failed | 197 skipped (482)",
+      "Errors  1 error"
+    ],
+    "failure_cases": [
+      {
+        "case": "|chromium| tests/browser-ui.test.ts > Web Surface UI 扩展（Chromium）",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/browser.test.ts > 真实 Chromium Web Surface",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/browser-ui.test.ts > Web Surface UI 扩展（Firefox）",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/browser.test.ts > 真实 Firefox Web Surface",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit）",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/browser.test.ts > 真实 WebKit Web Surface",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/acp-history-ui.test.ts > ACP local history remains accessible after page reopen and paused connection revision",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/claude-sdk-owner-answer-ui.test.ts > UPGRADE.T06.987 software WebAuthn binds exact Claude answer over full Owner and actual SDK child",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/claude-sdk-owner-human-ui.test.ts > UPGRADE.T06.985 full real Owner navigation Claude prompt to native source binding and durable refusal",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/opencode-linux-owner-model-ui.test.ts > UPGRADE.T08.948 Owner exact model recipient and API budget preview with software protocol peer",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/opencode-task-owner-answer-ui.test.ts > UPGRADE.T08.925 software WebAuthn binds exact OpenCode answer over full Owner and independent software native HTTP peer",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/opencode-task-owner-boundary-ui.test.ts > UPGRADE.T08.921 real Owner navigation shows saved OpenCode and honestly refuses missing isolation",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/opencode-task-owner-protocol-ui.test.ts > UPGRADE.T08.924 real Owner full navigation to software OpenCode question and durable native-protocol refusal",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-artifacts-ui.test.ts > UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-attachments-ui.test.ts > UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-attachments-ui.test.ts > UPGRADE.T02.921 user cancellation and lock discard a late real upload acknowledgment without claiming rollback",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-attachments-ui.test.ts > UPGRADE.T02.922 owners choose named paged records for attachment links, recover stale CAS and retain the file after the last unlink",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-attachments-ui.test.ts > UPGRADE.T02.923 a real search snapshot mismatch clears sensitive drafts and reloads the unlocked personal space",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-cases-ui.test.ts > UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control history and lock cleanup",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-cases-ui.test.ts > UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-cloud-backup-ui.test.ts > UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-controlled-tools-ui.test.ts > UPGRADE.T04.840 actual Owner preregistration and explicit PKCE consent expose available identity without implicit DataGrant",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-data-owner-ui.test.ts > UPGRADE.T04.651 real Owner dual grants use exact selected versions and never auto enqueue",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-device-input-owner-ui.test.ts > UPGRADE.T10.373 Owner model consent binds paired device input to real HTTP and sole Dispatch",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-device-ui.test.ts > UPGRADE.T10.320 actual Owner page grants selected paired device summary and clears on lock",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-cold-ui.test.ts > UPGRADE.T02.609 cold restart recovers real encrypted draft with static origin and Gateway both stopped",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-cold-ui.test.ts > UPGRADE.T02.610 additional offline-network emulation after browser and both servers stopped",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-kill-ui.test.ts > UPGRADE.T02.611 actual owned Chromium process kill then cold offline encrypted recovery",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.600 Owner restoration preserves independent edits and never creates a formal record automatically",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.601 Owner revised target requires explicit recovery decision and separate save",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.602 Owner deleted target requires explicit recovery decision and separate save",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.603 late real history response cannot restore after space boundary change",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.604 late real history response cannot restore after lock boundary change",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.605 UI deletion uses original revision CAS and cannot resurrect the deleted active draft",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.606 UI whole-profile cleanup is explicit, works locked, and preserves other identity drafts",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.607 real profile quota preserves independent editor when recovery cannot checkpoint it",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-drafts-storage-ui.test.ts > UPGRADE.T02.608 real encrypted draft persistence, isolation, conflict branches and lock",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-export-large-ui.test.ts > UPGRADE.T02.984 genuine JSON export beyond 32 MiB is cancelled without a browser download",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-export-ui.test.ts > UPGRADE.T02.980 real JSON and Markdown readable downloads preserve exact content, scope and plaintext consent",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-export-ui.test.ts > UPGRADE.T02.981 lock cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-export-ui.test.ts > UPGRADE.T02.982 space cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-export-ui.test.ts > UPGRADE.T02.983 cancel cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-history-ui.test.ts > UPGRADE.T02.620 real owner history pages immutable versions and discards late private details after leaving and locking",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.671 full question answer modification preserves complete native question and exact response",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.672 operation-bound software UV approves exact command over actual owned stdio without claiming execution",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-human-native-ui.test.ts > UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-human-ui.test.ts > UPGRADE.T03.568 narrow full-page HumanRequest entry honestly presents authority and clears recovery draft on remote lock",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-human-ui.test.ts > UPGRADE.T03.569 actual browser virtual-authenticator enrollment uses real HTTP recovery verification and stores real credential",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-import-ui.test.ts > UPGRADE.T02.320 real owner file import previews without writes, commits candidates, deduplicates and preserves deletion/lock boundaries",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.665 real mobile Owner completes explicit key rotation and reopens only with new recovery material",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.666 real stale rotation POST is refused after external lock and clears recovery input without automatic retry",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.668 real Owner explicitly rebuilds a corrupted rotated attachment and downloads exact repaired content",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.960 unavailable local unlock remains honest and recovery phrase stays usable",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.961 real Windows DPAPI opt-in, explicit use and locked revoke work from Owner UI",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.962 a real registration CAS conflict refreshes state and requires a new explicit action",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-locked-poll-ui.test.ts > UPGRADE.T01.821 locked status polling preserves current recovery input but clears it on a new vault generation",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-mandate-owner-ui.test.ts > UPGRADE.T03.609 real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-mcp-identity-ui.test.ts > UPGRADE.T04.712 actual Owner preregistration and explicit PKCE consent expose available identity without implicit DataGrant",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-native-status-ui.test.ts > UPGRADE.T03.706 actual Owner status proposal uses software UV and unique worker RPC without resuming the thread",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-native-status-ui.test.ts > UPGRADE.T03.707 actual Owner candidate preserves explicit activation boundary without an automatic RPC",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-obligations-ui.test.ts > UPGRADE.T03.460 real responsibility full text attention history and explicit business decisions",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-obligations-ui.test.ts > UPGRADE.T03.461 unanswered cannot close and individual exception acceptance requires a second explicit confirmation",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-obligations-ui.test.ts > UPGRADE.T03.462 conflicting obligation revision preserves judgment and stale closure proof fails closed",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-obligations-ui.test.ts > UPGRADE.T03.463 real witness expiry and edited acceptance require fresh preparation",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-obligations-ui.test.ts > UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.856 actual Gateway cold Owner setup initializes Vault and persists local-only pause across page restart",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.857 three product choices preserve blocked account/control evidence with zero automatic trial",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.858 actual two-page checkpoint CAS retains newer state and requires explicit reread",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.859 provider choice survives an interrupted setup without creating connections or claiming a roundtrip",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.877 ACP browser response fixture requires one consent and displays complete or truncated native terminal without resending",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-search-ui.test.ts > UPGRADE.T02.820 real owner search builds a bounded index, pages 25 records, searches Chinese, rebuilds and isolates spaces",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-vault-ui.test.ts > UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.846 real page search navigates available pages and closes with Escape",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/product-navigation-ui.test.ts > UPGRADE.T07.810 real cold entry navigation Back Forward fixed pending and metadata",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/product-navigation-ui.test.ts > UPGRADE.T07.811 real direct hash lock and historical page cannot restore authorization",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/product-navigation-ui.test.ts > UPGRADE.T07.812 real nested responsibility Back retains child ownership and outer route",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/product-navigation-ui.test.ts > UPGRADE.T07.813 real encrypted record draft survives route unmount and requires local unlock",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/product-navigation-ui.test.ts > UPGRADE.T07.814 actual MCP consent hash retains exact request and hidden route cannot bypass preferences",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.831 B1 exact two-context model and derived-output consent precede registration and one execution; unknown only status",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.832 candidate imports original permission and selects real bounded local grant without approving facts or model use",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.833 response cannot mint source proof and awaiting-source-confirmation never claims approval",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.834 mismatched or prototype-named source effects reject; switching Case clears imported handoff and consent",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/saydo-owner-ui.test.ts > SayDo event panel respects native availability and clears drafts when switching Case",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > renders authorized consumption with exact microusd, partial warnings and keyboard daily detail",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > independent React origins pair, read, revoke and isolate owner credentials under CSP",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > retires the real legacy root worker, clears only owned caches and keeps the new device shell offline",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > UPGRADE.T10.101 opening Owner on the gateway origin preserves the device shell without caching Owner",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > Owner can choose pairing target/quota and rotate a device credential without persisting the new token",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React Feishu management approves an empty query grant and requires explicit unknown-delivery recovery",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React microphone produces a draft via bounded SDK audio; cancellation never submits a reply",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > Owner speech configuration, credentials, grants and preferences stay separate and do not synthesize on save",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React speech obtains one start permit, renews actual audio and stops media without cancelling Agent work",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React Avatar Studio restores original crop projects and separately saves, publishes, grants and enables a verified image",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React settings preserve legacy preferences, keyboard details, associated replies and 200 percent layout",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React source views preserve authorization, status counts, folded sessions, explicit refresh and revocation",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > Owner actions use a separate Device identity and authoritative readback survives a late detail response",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > embedded React migration preserves Device identity and queries a pending legacy request without resubmitting",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > independent React Web never adopts unbound legacy credentials or sends them to another Gateway",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React quota preserves unknown and over-budget values in DND and clears a delayed response after revoke",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React pairs and submits a single reply when randomUUID is unavailable",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React keeps failed HTTP actions explicit, retries replies with the same identity and converges after offline reconnect",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > React exposes labelled keyboard dialogs, restores focus, and reflows both products at 200 percent",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/web-products.test.ts > all product pages keep readable geometry across desktop, narrow screens and enlarged text",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/attention/attention-ui.test.ts > UPGRADE.T09.112 actual Owner reminder page saves independent permission and preserves full source navigation",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/media/personal-device-media-ui.test.ts > UPGRADE.T10.411 Owner image upload permission remains separate from disclosure",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/media/personal-device-media-ui.test.ts > UPGRADE.T10.413 Owner two image grants compile exact context then Device HTTP sends once to explicit software OpenCode peer",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/openclaw/integration/owner-ui.test.ts > UPGRADE.T08.710 real Owner navigation, scoped preview, native WS delivery and historical evidence",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/openclaw/integration/owner-ui.test.ts > UPGRADE.T08.711 real native approval event, Owner source binding and sole-worker deny",
+        "error": null
+      },
+      {
+        "case": "|chromium| tests/openclaw/integration/owner-ui.test.ts > UPGRADE.T08.714 real native approval event, Owner source binding and sole-worker allow-once",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/acp-history-ui.test.ts > ACP local history remains accessible after page reopen and paused connection revision",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/claude-sdk-owner-human-ui.test.ts > UPGRADE.T06.985 full real Owner navigation Claude prompt to native source binding and durable refusal",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/opencode-linux-owner-model-ui.test.ts > UPGRADE.T08.948 Owner exact model recipient and API budget preview with software protocol peer",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/opencode-task-owner-boundary-ui.test.ts > UPGRADE.T08.921 real Owner navigation shows saved OpenCode and honestly refuses missing isolation",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/opencode-task-owner-protocol-ui.test.ts > UPGRADE.T08.924 real Owner full navigation to software OpenCode question and durable native-protocol refusal",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-artifacts-ui.test.ts > UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-attachments-ui.test.ts > UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-attachments-ui.test.ts > UPGRADE.T02.921 user cancellation and lock discard a late real upload acknowledgment without claiming rollback",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-attachments-ui.test.ts > UPGRADE.T02.922 owners choose named paged records for attachment links, recover stale CAS and retain the file after the last unlink",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-attachments-ui.test.ts > UPGRADE.T02.923 a real search snapshot mismatch clears sensitive drafts and reloads the unlocked personal space",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-cases-ui.test.ts > UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control history and lock cleanup",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-cases-ui.test.ts > UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-cloud-backup-ui.test.ts > UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-controlled-tools-ui.test.ts > UPGRADE.T04.840 actual Owner preregistration and explicit PKCE consent expose available identity without implicit DataGrant",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-data-owner-ui.test.ts > UPGRADE.T04.651 real Owner dual grants use exact selected versions and never auto enqueue",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-device-input-owner-ui.test.ts > UPGRADE.T10.373 Owner model consent binds paired device input to real HTTP and sole Dispatch",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-device-ui.test.ts > UPGRADE.T10.320 actual Owner page grants selected paired device summary and clears on lock",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-cold-ui.test.ts > UPGRADE.T02.609 cold restart recovers real encrypted draft with static origin and Gateway both stopped",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-cold-ui.test.ts > UPGRADE.T02.610 additional offline-network emulation after browser and both servers stopped",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.600 Owner restoration preserves independent edits and never creates a formal record automatically",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.601 Owner revised target requires explicit recovery decision and separate save",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.602 Owner deleted target requires explicit recovery decision and separate save",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.603 late real history response cannot restore after space boundary change",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.604 late real history response cannot restore after lock boundary change",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.605 UI deletion uses original revision CAS and cannot resurrect the deleted active draft",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.606 UI whole-profile cleanup is explicit, works locked, and preserves other identity drafts",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.607 real profile quota preserves independent editor when recovery cannot checkpoint it",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-drafts-storage-ui.test.ts > UPGRADE.T02.608 real encrypted draft persistence, isolation, conflict branches and lock",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-export-large-ui.test.ts > UPGRADE.T02.984 genuine JSON export beyond 32 MiB is cancelled without a browser download",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-export-ui.test.ts > UPGRADE.T02.980 real JSON and Markdown readable downloads preserve exact content, scope and plaintext consent",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-export-ui.test.ts > UPGRADE.T02.981 lock cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-export-ui.test.ts > UPGRADE.T02.982 space cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-export-ui.test.ts > UPGRADE.T02.983 cancel cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-history-ui.test.ts > UPGRADE.T02.620 real owner history pages immutable versions and discards late private details after leaving and locking",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-human-native-ui.test.ts > UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-human-native-ui.test.ts > UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-human-native-ui.test.ts > UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-human-native-ui.test.ts > UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-human-ui.test.ts > UPGRADE.T03.568 narrow full-page HumanRequest entry honestly presents authority and clears recovery draft on remote lock",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-import-ui.test.ts > UPGRADE.T02.320 real owner file import previews without writes, commits candidates, deduplicates and preserves deletion/lock boundaries",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.665 real mobile Owner completes explicit key rotation and reopens only with new recovery material",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.666 real stale rotation POST is refused after external lock and clears recovery input without automatic retry",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.668 real Owner explicitly rebuilds a corrupted rotated attachment and downloads exact repaired content",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.960 unavailable local unlock remains honest and recovery phrase stays usable",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.961 real Windows DPAPI opt-in, explicit use and locked revoke work from Owner UI",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.962 a real registration CAS conflict refreshes state and requires a new explicit action",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-locked-poll-ui.test.ts > UPGRADE.T01.821 locked status polling preserves current recovery input but clears it on a new vault generation",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-mandate-owner-ui.test.ts > UPGRADE.T03.609 real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-mcp-identity-ui.test.ts > UPGRADE.T04.712 actual Owner preregistration and explicit PKCE consent expose available identity without implicit DataGrant",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-native-status-ui.test.ts > UPGRADE.T03.707 actual Owner candidate preserves explicit activation boundary without an automatic RPC",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-obligations-ui.test.ts > UPGRADE.T03.460 real responsibility full text attention history and explicit business decisions",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-obligations-ui.test.ts > UPGRADE.T03.461 unanswered cannot close and individual exception acceptance requires a second explicit confirmation",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-obligations-ui.test.ts > UPGRADE.T03.462 conflicting obligation revision preserves judgment and stale closure proof fails closed",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-obligations-ui.test.ts > UPGRADE.T03.463 real witness expiry and edited acceptance require fresh preparation",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-obligations-ui.test.ts > UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.856 actual Gateway cold Owner setup initializes Vault and persists local-only pause across page restart",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.857 three product choices preserve blocked account/control evidence with zero automatic trial",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.858 actual two-page checkpoint CAS retains newer state and requires explicit reread",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.859 provider choice survives an interrupted setup without creating connections or claiming a roundtrip",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.877 ACP browser response fixture requires one consent and displays complete or truncated native terminal without resending",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-search-ui.test.ts > UPGRADE.T02.820 real owner search builds a bounded index, pages 25 records, searches Chinese, rebuilds and isolates spaces",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-vault-ui.test.ts > UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.846 real page search navigates available pages and closes with Escape",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/product-navigation-ui.test.ts > UPGRADE.T07.810 real cold entry navigation Back Forward fixed pending and metadata",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/product-navigation-ui.test.ts > UPGRADE.T07.811 real direct hash lock and historical page cannot restore authorization",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/product-navigation-ui.test.ts > UPGRADE.T07.812 real nested responsibility Back retains child ownership and outer route",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/product-navigation-ui.test.ts > UPGRADE.T07.813 real encrypted record draft survives route unmount and requires local unlock",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/product-navigation-ui.test.ts > UPGRADE.T07.814 actual MCP consent hash retains exact request and hidden route cannot bypass preferences",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.831 B1 exact two-context model and derived-output consent precede registration and one execution; unknown only status",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.832 candidate imports original permission and selects real bounded local grant without approving facts or model use",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.833 response cannot mint source proof and awaiting-source-confirmation never claims approval",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.834 mismatched or prototype-named source effects reject; switching Case clears imported handoff and consent",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/saydo-owner-ui.test.ts > SayDo event panel respects native availability and clears drafts when switching Case",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/attention/attention-ui.test.ts > UPGRADE.T09.112 actual Owner reminder page saves independent permission and preserves full source navigation",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/media/personal-device-media-ui.test.ts > UPGRADE.T10.411 Owner image upload permission remains separate from disclosure",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/media/personal-device-media-ui.test.ts > UPGRADE.T10.413 Owner two image grants compile exact context then Device HTTP sends once to explicit software OpenCode peer",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/openclaw/integration/owner-ui.test.ts > UPGRADE.T08.710 real Owner navigation, scoped preview, native WS delivery and historical evidence",
+        "error": null
+      },
+      {
+        "case": "|firefox| tests/openclaw/integration/owner-ui.test.ts > UPGRADE.T08.711 real native approval event, Owner source binding and sole-worker deny",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/acp-history-ui.test.ts > ACP local history remains accessible after page reopen and paused connection revision",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/claude-sdk-owner-human-ui.test.ts > UPGRADE.T06.985 full real Owner navigation Claude prompt to native source binding and durable refusal",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/opencode-linux-owner-model-ui.test.ts > UPGRADE.T08.948 Owner exact model recipient and API budget preview with software protocol peer",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/opencode-task-owner-boundary-ui.test.ts > UPGRADE.T08.921 real Owner navigation shows saved OpenCode and honestly refuses missing isolation",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/opencode-task-owner-protocol-ui.test.ts > UPGRADE.T08.924 real Owner full navigation to software OpenCode question and durable native-protocol refusal",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-artifacts-ui.test.ts > UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-attachments-ui.test.ts > UPGRADE.T02.920 real attachment UI pages pending files, recovers lost upload ACK, downloads exact bytes and deletes explicitly",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-attachments-ui.test.ts > UPGRADE.T02.921 user cancellation and lock discard a late real upload acknowledgment without claiming rollback",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-attachments-ui.test.ts > UPGRADE.T02.922 owners choose named paged records for attachment links, recover stale CAS and retain the file after the last unlink",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-attachments-ui.test.ts > UPGRADE.T02.923 a real search snapshot mismatch clears sensitive drafts and reloads the unlocked personal space",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-cases-ui.test.ts > UPGRADE.T03.422 real Owner Case page lost ACK, complete rules, control history and lock cleanup",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-cases-ui.test.ts > UPGRADE.T03.423 rejected amendment preserves complete local draft and requires explicit revision review",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-cases-ui.test.ts > UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-cloud-backup-ui.test.ts > UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-controlled-tools-ui.test.ts > UPGRADE.T04.840 actual Owner preregistration and explicit PKCE consent expose available identity without implicit DataGrant",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-data-owner-ui.test.ts > UPGRADE.T04.651 real Owner dual grants use exact selected versions and never auto enqueue",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-device-input-owner-ui.test.ts > UPGRADE.T10.373 Owner model consent binds paired device input to real HTTP and sole Dispatch",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-device-ui.test.ts > UPGRADE.T10.320 actual Owner page grants selected paired device summary and clears on lock",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-cold-ui.test.ts > UPGRADE.T02.609 cold restart recovers real encrypted draft with static origin and Gateway both stopped",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.600 Owner restoration preserves independent edits and never creates a formal record automatically",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.601 Owner revised target requires explicit recovery decision and separate save",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.602 Owner deleted target requires explicit recovery decision and separate save",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.603 late real history response cannot restore after space boundary change",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.604 late real history response cannot restore after lock boundary change",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.605 UI deletion uses original revision CAS and cannot resurrect the deleted active draft",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.606 UI whole-profile cleanup is explicit, works locked, and preserves other identity drafts",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-owner-ui.test.ts > UPGRADE.T02.607 real profile quota preserves independent editor when recovery cannot checkpoint it",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-drafts-storage-ui.test.ts > UPGRADE.T02.608 real encrypted draft persistence, isolation, conflict branches and lock",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-export-large-ui.test.ts > UPGRADE.T02.984 genuine JSON export beyond 32 MiB is cancelled without a browser download",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-export-ui.test.ts > UPGRADE.T02.980 real JSON and Markdown readable downloads preserve exact content, scope and plaintext consent",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-export-ui.test.ts > UPGRADE.T02.981 lock cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-export-ui.test.ts > UPGRADE.T02.982 space cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-export-ui.test.ts > UPGRADE.T02.983 cancel cancels an incomplete genuine export without a download or success claim",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-history-ui.test.ts > UPGRADE.T02.620 real owner history pages immutable versions and discards late private details after leaving and locking",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-human-native-ui.test.ts > UPGRADE.T03.670 full Owner page rejection travels through owned child stdin exactly once and stays unknown",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-human-native-ui.test.ts > UPGRADE.T03.673 changed native request invalidates an already frozen response without writing child stdin",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-human-native-ui.test.ts > UPGRADE.T03.674 two real browser sessions race the same native request; loser retains review and never sends twice",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-human-native-ui.test.ts > UPGRADE.T03.675 explicit UI source unbind stops owned process and prevents an old frozen response",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-human-ui.test.ts > UPGRADE.T03.568 narrow full-page HumanRequest entry honestly presents authority and clears recovery draft on remote lock",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-import-ui.test.ts > UPGRADE.T02.320 real owner file import previews without writes, commits candidates, deduplicates and preserves deletion/lock boundaries",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.665 real mobile Owner completes explicit key rotation and reopens only with new recovery material",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.666 real stale rotation POST is refused after external lock and clears recovery input without automatic retry",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-key-rotation-owner-ui.test.ts > UPGRADE.T02.668 real Owner explicitly rebuilds a corrupted rotated attachment and downloads exact repaired content",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.960 unavailable local unlock remains honest and recovery phrase stays usable",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.961 real Windows DPAPI opt-in, explicit use and locked revoke work from Owner UI",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-local-unlock-ui.test.ts > UPGRADE.T02.962 a real registration CAS conflict refreshes state and requires a new explicit action",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-locked-poll-ui.test.ts > UPGRADE.T01.821 locked status polling preserves current recovery input but clears it on a new vault generation",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-mandate-owner-ui.test.ts > UPGRADE.T03.609 real narrow Owner page saves/revises/history/revokes drafts and shows actual shared budget",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-mcp-identity-ui.test.ts > UPGRADE.T04.712 actual Owner preregistration and explicit PKCE consent expose available identity without implicit DataGrant",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-native-status-ui.test.ts > UPGRADE.T03.707 actual Owner candidate preserves explicit activation boundary without an automatic RPC",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-obligations-ui.test.ts > UPGRADE.T03.460 real responsibility full text attention history and explicit business decisions",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-obligations-ui.test.ts > UPGRADE.T03.461 unanswered cannot close and individual exception acceptance requires a second explicit confirmation",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-obligations-ui.test.ts > UPGRADE.T03.462 conflicting obligation revision preserves judgment and stale closure proof fails closed",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-obligations-ui.test.ts > UPGRADE.T03.463 real witness expiry and edited acceptance require fresh preparation",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-obligations-ui.test.ts > UPGRADE.T03.464 real committed lost ACK retries one obligation and late reads cannot cross spaces",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.856 actual Gateway cold Owner setup initializes Vault and persists local-only pause across page restart",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.857 three product choices preserve blocked account/control evidence with zero automatic trial",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.858 actual two-page checkpoint CAS retains newer state and requires explicit reread",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.859 provider choice survives an interrupted setup without creating connections or claiming a roundtrip",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-onboarding-ui.test.ts > UPGRADE.T07.877 ACP browser response fixture requires one consent and displays complete or truncated native terminal without resending",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-search-ui.test.ts > UPGRADE.T02.820 real owner search builds a bounded index, pages 25 records, searches Chinese, rebuilds and isolates spaces",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-vault-ui.test.ts > UPGRADE.T02.204 owner UI uses real encrypted gateway for records, candidates, spaces, export and lock races",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.846 real page search navigates available pages and closes with Escape",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/product-navigation-ui.test.ts > UPGRADE.T07.810 real cold entry navigation Back Forward fixed pending and metadata",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/product-navigation-ui.test.ts > UPGRADE.T07.811 real direct hash lock and historical page cannot restore authorization",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/product-navigation-ui.test.ts > UPGRADE.T07.812 real nested responsibility Back retains child ownership and outer route",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/product-navigation-ui.test.ts > UPGRADE.T07.813 real encrypted record draft survives route unmount and requires local unlock",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/product-navigation-ui.test.ts > UPGRADE.T07.814 actual MCP consent hash retains exact request and hidden route cannot bypass preferences",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.831 B1 exact two-context model and derived-output consent precede registration and one execution; unknown only status",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.832 candidate imports original permission and selects real bounded local grant without approving facts or model use",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.833 response cannot mint source proof and awaiting-source-confirmation never claims approval",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/saydo-business-owner-ui.test.ts > UPGRADE.T08.834 mismatched or prototype-named source effects reject; switching Case clears imported handoff and consent",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/saydo-owner-ui.test.ts > UPGRADE.T08.829 actual Owner browser prepares public identity, saves exact peer and erases paused keys",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/saydo-owner-ui.test.ts > SayDo event panel respects native availability and clears drafts when switching Case",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/attention/attention-ui.test.ts > UPGRADE.T09.112 actual Owner reminder page saves independent permission and preserves full source navigation",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/media/personal-device-media-ui.test.ts > UPGRADE.T10.411 Owner image upload permission remains separate from disclosure",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/media/personal-device-media-ui.test.ts > UPGRADE.T10.413 Owner two image grants compile exact context then Device HTTP sends once to explicit software OpenCode peer",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/openclaw/integration/owner-ui.test.ts > UPGRADE.T08.710 real Owner navigation, scoped preview, native WS delivery and historical evidence",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/openclaw/integration/owner-ui.test.ts > UPGRADE.T08.711 real native approval event, Owner source binding and sole-worker deny",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "anyvia-browser-original-failed-files-retest",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 122.914,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-browser-original-failed-files-retest.log",
+    "bytes": 243,
+    "sha256": "7671883fcd69e05d805eb6b3054d1a856e7f040e8aaf9d8c71ba890cb24b2820",
+    "summaries": [
+      "Test Files  9 passed (9)",
+      "Tests  17 passed | 1 skipped (18)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-build",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 18.853,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-build.log",
+    "bytes": 4011,
+    "sha256": "fac56dbd7908943424c383ad6e05935125129c694f834043db8e30a2abfd1993",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-cross-native-correct-env",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 25.852,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-cross-native-correct-env.log",
+    "bytes": 227,
+    "sha256": "4619d0510a5412f4dcc48013a26e60b8087d58c9017aa6c911dcb6164bca6128",
+    "summaries": [
+      "Test Files  6 passed (6)",
+      "Tests  11 passed (11)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-e2e-correct-env",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 8.503,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-e2e-correct-env.log",
+    "bytes": 827,
+    "sha256": "7e835f8dc9a4e200003f57d42b73b4673784eb6cbe2d84fab1db22ee5c21f4d3",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-final-build",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 22.922,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\anyvia-final-build.log",
+    "bytes": 4011,
+    "sha256": "c21919a5fa3ef84df9dd392c4687226c1c0489745934204a0cc33223df964f6e",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-final-check-boundaries",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 8.528,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\anyvia-final-check-boundaries.log",
+    "bytes": 78,
+    "sha256": "cee5889523ea432bdfcbc30435fbe69b4c32f96d01b357500991e673d830ec9c",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-final-check-model-prices",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.998,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\anyvia-final-check-model-prices.log",
+    "bytes": 103,
+    "sha256": "73b9e338f434e5a57f09f0af5754d3290980b48f6230c2182c7850f67c98a36d",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-final-check-upgrade-traceability",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 21.817,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\anyvia-final-check-upgrade-traceability.log",
+    "bytes": 130,
+    "sha256": "ee12099c986b60a5f9f3268d45b46eb8d042b7796399c18e4bd7b0572da13240",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-final-check-web-client",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.902,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\anyvia-final-check-web-client.log",
+    "bytes": 42,
+    "sha256": "a2271ddde355ec741033c2516daaf61467ae970fea4613ec68219ace97c1c452",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-final-lint",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 30.579,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\anyvia-final-lint.log",
+    "bytes": 11,
+    "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-final-typecheck",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.73,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\anyvia-final-typecheck.log",
+    "bytes": 132,
+    "sha256": "972110bf0fc8b2e362fd2293e222f3e2c40483856f0a321c31f1e0aec8b09c42",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-gate-full-admin-correct-env",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 902.211,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-gate-full-admin-correct-env.log",
+    "bytes": 228823,
+    "sha256": "c25c39ecbb4e76e9f02938a088874b9ca5312e53916468030a185b7553103442",
+    "summaries": [
+      "Test Files  2 failed | 337 passed | 12 skipped (351)",
+      "Tests  3 failed | 2483 passed | 23 skipped (2509)"
+    ],
+    "failure_cases": [
+      {
+        "case": "node  tests/openclaw-macos-closure.test.ts > UPGRADE.T11.995 OpenClaw closure snapshot owns immutable bytes after source replacement and rejects extra inputs or broken pins",
+        "error": null
+      },
+      {
+        "case": "node  tests/openclaw-macos-closure.test.ts > UPGRADE.T11.996 OpenClaw closure refuses escaping link and aborts before completing a partial snapshot",
+        "error": null
+      },
+      {
+        "case": "node  tests/saydo-business-native.test.ts > actual Windows source v2 session + both protected key stores + Anyvia dual disclosures + TLS B1 return",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "anyvia-gate-full-normal",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 42.676,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-gate-full-normal.log",
+    "bytes": 24799,
+    "sha256": "770f31bffba9a3f742c1df2a9e13552413a88f016881dd96f625c1e7a101cc5c",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-gate-full-v2",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 754.356,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-gate-full-v2.log",
+    "bytes": 115559,
+    "sha256": "947c109df4eed111088e8a9efc185f18aee22308fd8807c69011a922355256e0",
+    "summaries": [
+      "Test Files  5 failed | 334 passed | 12 skipped (351)",
+      "Tests  89 failed | 2397 passed | 23 skipped (2509)"
+    ],
+    "failure_cases": [
+      {
+        "case": "|node| tests/consumption.test.ts > consumption data and authorization > binds source roots across replacement and symlink redirection without following old grants",
+        "error": null
+      },
+      {
+        "case": "|node| tests/openclaw-macos-closure.test.ts > UPGRADE.T11.995 OpenClaw closure snapshot owns immutable bytes after source replacement and rejects extra inputs or broken pins",
+        "error": null
+      },
+      {
+        "case": "|node| tests/openclaw-macos-closure.test.ts > UPGRADE.T11.996 OpenClaw closure refuses escaping link and aborts before completing a partial snapshot",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 database symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 database broken-symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 database fifo 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 wal symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 wal broken-symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 wal fifo 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 shm symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 shm broken-symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 shm fifo 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 journal symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 journal broken-symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 journal fifo 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 jsonl symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 jsonl broken-symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 jsonl fifo 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 backupRoot symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 backupRoot broken-symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 backupRoot fifo 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 env symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 env broken-symlink 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 env fifo 且指纹/目录不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > backup root 为 symlink 时拒绝且不改目标",
+        "error": null
+      },
+      {
+        "case": "|node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > verify 拒绝跟随 symlink/FIFO/hardlink/过宽权限且目标不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/preflight.test.ts > 本地配置生成与 preflight > 拒绝 tracked、仓库外、symlink、目录和缺 option 值，且不在写入前改目标",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > 目录 symlink 作为专用父目录时拒绝且不改目标",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > 可配置路径中的中间 symlink 被拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > database 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > wal 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > shm 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > journal 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > jsonl 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > provider 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > env 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > database 经中间 broken symlink 被拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > wal 经中间 broken symlink 被拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > shm 经中间 broken symlink 被拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > journal 经中间 broken symlink 被拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > jsonl 经中间 broken symlink 被拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > provider 经中间 broken symlink 被拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > env 经中间 broken symlink 被拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > 父目录 broken symlink 不当作缺失",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > database symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > database broken-symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > database fifo 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > wal symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > wal broken-symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > wal fifo 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > shm symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > shm broken-symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > shm fifo 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > journal symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > journal broken-symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > journal fifo 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > jsonl symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > jsonl broken-symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > jsonl fifo 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > provider symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > provider broken-symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > provider fifo 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > env symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > env broken-symlink 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > env fifo 被拒绝且指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 碰撞集合 > realpath 碰撞：JSONL symlink 指向 DB",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 正常生命周期 > EventJournal append 前路径被换成 symlink 时拒绝且目标内容不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > Gateway 完整校验先于落盘 > provider symlink 在创建 DB/JSONL 前拒绝",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > Gateway 完整校验先于落盘 > provider broken symlink / 目录 / 缺失 / 非法清单均零落盘",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > buildIsolatedEnv 拒绝 env symlink 与 broken symlink",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 wal symlink 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 wal broken-symlink 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 wal fifo 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 shm symlink 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 shm broken-symlink 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 shm fifo 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 journal symlink 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 journal broken-symlink 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 journal fifo 且零写入",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > permissions 不跟随 DB symlink，目标指纹不变",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > index 拒绝 .env symlink 且不跟随读取",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > index 拒绝 .env broken-symlink 且不跟随读取",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > index 拒绝 .env fifo 且不跟随读取",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > cli 拒绝 .env symlink 且不跟随读取",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > cli 拒绝 .env broken-symlink 且不跟随读取",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > cli 拒绝 .env fifo 且不跟随读取",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > backup 拒绝 .env symlink 且不跟随读取",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > backup 拒绝 .env broken-symlink 且不跟随读取",
+        "error": null
+      },
+      {
+        "case": "|node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > backup 拒绝 .env fifo 且不跟随读取",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "anyvia-install",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 21.54,
+    "code": {
+      "Anyvia": "4ac9ac1117db88505bcf2a7317fc4642404085e5",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-install.log",
+    "bytes": 3849,
+    "sha256": "513c719137647d0eca13e6bdf2e28ec39fb4157e8582a49f48c8f7472b92ef69",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-native-b1-admin-supplement",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.717,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-native-b1-admin-supplement.log",
+    "bytes": 671,
+    "sha256": "1f99f8a2ea92af5df6b8341b6b45bb5020011d48713d409e0321addde3da71f0",
+    "summaries": [
+      "Test Files  1 passed (1)",
+      "Tests  1 passed (1)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-native-build-retry",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.116,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-native-build-retry.log",
+    "bytes": 475,
+    "sha256": "fb428a23c702dee818a13a6393d528082fa3aa61c868e47087d62bed9818ef19",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-native-build",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 3.58,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-native-build.log",
+    "bytes": 793,
+    "sha256": "b01242e64eb31e0ac19c87ac1d1654c0c68fe539cdde66ed6b9b013780175043",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-native-correct-env",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 56.171,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-native-correct-env.log",
+    "bytes": 1763,
+    "sha256": "dc947382857d6089dd46cfb63e72506c1ed5472bb7b80b41c27734d59d73a2bd",
+    "summaries": [
+      "Test Files  7 passed (7)",
+      "Tests  9 passed (9)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-opencode-prerequisite",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.072,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-opencode-prerequisite.log",
+    "bytes": 68,
+    "sha256": "84a2fb66ab0f1342cffb6e778516f6fc6dfae36fd7051b87963487077db7a15c",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-prereq-build",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 22.786,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-prereq-build.log",
+    "bytes": 4011,
+    "sha256": "3da2d0efd5c950e0d8573ff885fd58604797354928929d894ec801af07031ecd",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-smoke-correct-env",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.599,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-smoke-correct-env.log",
+    "bytes": 251,
+    "sha256": "fe1f61ce91755092c689bb457021e21d86ed6e0bb20593224372b554a1a1ccaa",
+    "summaries": [
+      "Test Files  1 passed (1)",
+      "Tests  1 passed (1)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-tooling-admin-v2",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 9.752,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-tooling-admin-v2.log",
+    "bytes": 1350,
+    "sha256": "06246ab3ad27bf8ff93f43c03fafed23ee3ac02e27a33887873bf63ae8eabddc",
+    "summaries": [
+      "Test Files  3 passed (3)",
+      "Tests  311 passed (311)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-tooling-correct-env",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 13.596,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-tooling-correct-env.log",
+    "bytes": 1302,
+    "sha256": "695f911a55dbcf4998bfb77b2bea5b269fa6509b8319cb06cd241a4ddb39d091",
+    "summaries": [
+      "Test Files  1 failed | 2 passed (3)",
+      "Tests  1 failed | 310 passed (311)"
+    ],
+    "failure_cases": [
+      {
+        "case": "|tooling| tests/firmware-manifest.test.ts > 固件 build manifest > 拒绝 build 目录和 binary symlink",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "anyvia-webkit-original-audio-retest",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 32.082,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-webkit-original-audio-retest.log",
+    "bytes": 2551,
+    "sha256": "0fb293f37e24d7a62bd5fae0141e476407c3e2da90807603d7a3542c9e240e31",
+    "summaries": [
+      "Test Files  1 failed (1)",
+      "Tests  2 failed | 37 skipped (39)"
+    ],
+    "failure_cases": [
+      {
+        "case": "|webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > queues a live voice reply during baseline and plays it on the real page",
+        "error": null
+      },
+      {
+        "case": "|webkit| tests/browser-ui.test.ts > Web Surface UI 扩展（WebKit） > preview Blob audio reaches the real browser media player under gateway CSP",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "anyvia-windows-tools-retry-native-tar",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 6.286,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-windows-tools-retry-native-tar.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "anyvia-windows-tools",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 30.509,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\anyvia-windows-tools.log",
+    "bytes": 471,
+    "sha256": "828022c5bc3c30dd47ce55903188ee252e1575b61b43f762200a586ecaf1d04b",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-browser",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 281.571,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-browser.log",
+    "bytes": 8312,
+    "sha256": "b480e16467df58a31f61c513f7da2a0022f155e5a272e0cf615defa68abbb625",
+    "summaries": [
+      "66 passed (4.7m)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-ci-node-admin-owner-temp",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 491.818,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-ci-node-admin-owner-temp.log",
+    "bytes": 414120,
+    "sha256": "1038e1763fd204e5f0d7e58a7d63213daf5afb61d41889df421fbf9eaffdaea9",
+    "summaries": [
+      "Test Files  16 passed (16)",
+      "Tests  162 passed (162)",
+      "Test Files  15 passed (15)",
+      "Tests  149 passed (149)",
+      "Test Files  74 passed (74)",
+      "Tests  658 passed (658)",
+      "Test Files  6 passed (6)",
+      "Tests  74 passed | 1 skipped (75)",
+      "Test Files  4 failed | 183 passed | 2 skipped (189)",
+      "Tests  4 failed | 2998 passed | 45 skipped (3047)",
+      "Errors  1 error"
+    ],
+    "failure_cases": [
+      {
+        "case": "test/tier1-cmd-effect.test.ts [ test/tier1-cmd-effect.test.ts ]",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts [ test/tier1-executor.test.ts ]",
+        "error": null
+      },
+      {
+        "case": "test/daemon-process-ownership.test.ts > Windows daemon 启动屏障的原生所有权负例 > IPC 断开时拒绝加载入口，真实 close 后才结束",
+        "error": null
+      },
+      {
+        "case": "test/t18a-cli-slots.test.ts > T18a 三槽 CLI runtime > 含 CLI 的 staged 配置在四槽真实 self-test 齐全前不得晋升",
+        "error": null
+      },
+      {
+        "case": "test/tier1-cmd-effect.test.ts > SC-11 真实 Git:-S/--gpg-sign 不吃后继 flag;--no-veri/--no-verif 跳 hook > commit -S --no-verify 跳过 hook;分类 S2,不是 write_worktree",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner readline pipe error > EIO Error(SECRET) 诊断不含原文，两个 distinct identity 各一次",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "assistant-ci-node-normal",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 48.985,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-ci-node-normal.log",
+    "bytes": 6784,
+    "sha256": "14688f1e872a8dcd33f14a9645c461122ebae871b3a0abb5e032db6f7c2e89ec",
+    "summaries": [
+      "Test Files  16 passed (16)",
+      "Tests  162 passed (162)",
+      "Test Files  1 failed | 14 passed (15)",
+      "Tests  2 failed | 147 passed (149)"
+    ],
+    "failure_cases": [
+      {
+        "case": "test/fs.test.ts > restrictOwnerOnly > 写入后当前用户仍可读,不抛",
+        "error": null
+      },
+      {
+        "case": "test/fs.test.ts > restrictOwnerOnly > Win32 owner 收紧只修复 Administrators，SYSTEM 与陌生 SID 保持拒绝",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "assistant-ci-node-private-temp",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 262.915,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-ci-node-private-temp.log",
+    "bytes": 438971,
+    "sha256": "fb8862f24d4c68b9455b576e90c30f03b0d4a424c2dfe9e1c0d0d577a30716fa",
+    "summaries": [
+      "Test Files  16 passed (16)",
+      "Tests  162 passed (162)",
+      "Test Files  15 passed (15)",
+      "Tests  149 passed (149)",
+      "Test Files  6 passed (6)",
+      "Tests  74 passed | 1 skipped (75)",
+      "Test Files  74 passed (74)",
+      "Tests  658 passed (658)",
+      "Test Files  20 failed | 166 passed | 2 skipped (189)",
+      "Tests  270 failed | 2695 passed | 45 skipped (3047)",
+      "Errors  2 errors"
+    ],
+    "failure_cases": [
+      {
+        "case": "test/acceptance-evidence.test.ts > verify 路径与审计裁决 > run 目录或 verify.json 是 symlink 时拒绝,不读到链接目标",
+        "error": null
+      },
+      {
+        "case": "test/backup.test.ts > snapshot backup (0.1 快照 + 保留期) > 生产源同时恢复 SQLite、全局 session JSONL 与 active 项目 foundation/knowledge",
+        "error": null
+      },
+      {
+        "case": "test/backup.test.ts > snapshot backup (0.1 快照 + 保留期) > knowledge generation 指向快照外时拒绝发布",
+        "error": null
+      },
+      {
+        "case": "test/backup.test.ts > snapshot backup (0.1 快照 + 保留期) > workspace 源从 SQLite 副本解析，不受在线备份后的 live DB 变更影响",
+        "error": null
+      },
+      {
+        "case": "test/backup.test.ts > snapshot backup (0.1 快照 + 保留期) > 独立保留期治理按时间戳清理，不把 fresh partial 当完成快照",
+        "error": null
+      },
+      {
+        "case": "test/daemon-process-ownership.test.ts > Windows daemon 启动屏障的原生所有权负例 > IPC 断开时拒绝加载入口，真实 close 后才结束",
+        "error": null
+      },
+      {
+        "case": "test/evaluator.test.ts > 快照器(§4.1 捕获纪律) > repo_file git blob 捕获 + 本地文件 O_NOFOLLOW;symlink 源拒(TOCTOU)",
+        "error": null
+      },
+      {
+        "case": "test/git-protection.test.ts > Git 私有 write set 保护 > .saydo 为指向根外的 symlink => outside_root",
+        "error": null
+      },
+      {
+        "case": "test/git-protection.test.ts > Git 私有 write set 保护 > guardPrivateLeaf:根外 symlink => outside_root 且不改目标",
+        "error": null
+      },
+      {
+        "case": "test/git-protection.test.ts > Git 私有 write set 保护 > guardPrivateLeaf:指向根内 README 的 symlink => write_failed 且不改 README",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > 显式路径由 daemon 先机械路由，Brain 即使会误调 resolveProject 也不会重复索路",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > 显式路径由 daemon 先机械路由，Brain 即使会误调 resolveProject 也不会重复索路",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > 用户明确路径后 Brain 调无路径参数工具，daemon 确认 accept 才采用 workspace",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > 用户明确路径后 Brain 调无路径参数工具，daemon 确认 accept 才采用 workspace",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > post-commit degraded 口播承认归属已挂上，不会错误声称这轮没改",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > post-commit degraded 口播承认归属已挂上，不会错误声称这轮没改",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > durable accept 后确认口播异常不会回落到“这轮没改”错误域",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > durable accept 后确认口播异常不会回落到“这轮没改”错误域",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > durable accept 后 TTS 与 logger 同时异常也不逃出、不回落到未改错误域",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > durable accept 后 TTS 与 logger 同时异常也不逃出、不回落到未改错误域",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > 隐私关闭时当前 heard turn 仍可提案，但不产生转写文件",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > 隐私关闭时当前 heard turn 仍可提案，但不产生转写文件",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > barge-in 后确认重播 enqueue 返回 false，后续裸肯定仍不改项目归属",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > barge-in 后确认重播 enqueue 抛异常，后续裸肯定仍不改项目归属",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > barge-in 后确认重播 enqueue 返回 false，后续裸肯定仍不改项目归属",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > barge-in 后确认重播 enqueue 抛异常，后续裸肯定仍不改项目归属",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > 项目归属 live 工具闭环 > readiness/Pack durable 双闸未追平时，下一轮不调用 provider/tool",
+        "error": null
+      },
+      {
+        "case": "test/live-wiring.e2e.test.ts > 项目归属 live 工具闭环 > readiness/Pack durable 双闸未追平时，下一轮不调用 provider/tool",
+        "error": null
+      },
+      {
+        "case": "test/journey01-closed-loop.e2e.test.ts > journey-01 生产闭环 > 提需求→采访→包→receipt批准→受控执行器真实产物/settle proof→reviewTask approve→下一对话回合消费 trusted memory",
+        "error": null
+      },
+      {
+        "case": "test/memory-foundation.test.ts > B3 奠基:中型仓缺省预算内完成 > complete manifest + knowledge 四件 + AGENTS.md 指针 + knowledge git commit + 事实回调",
+        "error": null
+      },
+      {
+        "case": "test/memory-foundation.test.ts > B3 奠基:中型仓缺省预算内完成 > 旧版根目录 regular files 在下一次奠基升级为 current compatibility links",
+        "error": null
+      },
+      {
+        "case": "test/memory-foundation.test.ts > AS-01/AS-02 foundation 扫描与 rules 上限 > rules 临界通过:1 个小文件 / 16 文件合计 131072B / 单文件 65536B / 32 dirent / 255B 名",
+        "error": null
+      },
+      {
+        "case": "test/memory-foundation.test.ts > AS-01/AS-02 foundation 扫描与 rules 上限 > manifest-gen-N.json 为根外 symlink 时不发布、不跟随",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > 提炼闭环 e2e(suspend -> 提名 -> 人批 -> trusted -> M1 -> pack 消费) > 全链:会话挂起产生候选;批准转 user_approved 进投影与 pack;拒绝退场不复活",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > 奠基生产接线 + generation 失效(IMPL-5 §3-C 验收) > bootstrap:事实入账本(auto_low_impact)+ m1-notes 投影 + AGENTS.md 指针块含 m1-notes 行",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > 奠基生产接线 + generation 失效(IMPL-5 §3-C 验收) > 重奠基:旧代事实 invalidate 不堆积;generation+1 ⇒ effectiveMemoryGeneration 变 ⇒ packDigest 变(同输入)",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > 奠基生产接线 + generation 失效(IMPL-5 §3-C 验收) > 批末终审 B1:奠基代读失败不倒退(last-known 下限;IO 抖动不得使 generation 从 L+F 退到 L)",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > 奠基生产接线 + generation 失效(IMPL-5 §3-C 验收) > kill -9 一致性:current.json 是唯一真相源;半切换(指针新/symlink 旧)下次奠基自愈",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > 奠基生产接线 + generation 失效(IMPL-5 §3-C 验收) > 奠基发布失败保留旧 generation(staging 校验失败不动指针;工作区缺失 fail-closed)",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > bootstrap 首次命中 => foundation_first_build_unavailable",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > 已有 generation 再命中 => foundation_refresh_failed_kept_old 且 currentGeneration 不变",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > 保护不足 => git_protection_insufficient",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > 首次构建 .saydo/foundation 被常规文件占位 => write_failed",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > 已有 generation 后目录写权限拒绝 => kept_old",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > projectM1Notes:根外 symlink 不写不改用户文件,审计只记 projectId+status",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > projectM1Notes:m1-notes.md 已 tracked 时 approve 后不覆盖且记 skipped",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > projectM1Notes:protected/not_git 正常写入;传入 protection 不再查询",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > bootstrap 投影复用已验证保护结果,不再额外触发保护查询",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > approve 投影自成边界,保护查询不超过 5 次",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > projectM1Notes:未跟踪的根外叶子 symlink,approve 后不跟随且记 outside_root",
+        "error": null
+      },
+      {
+        "case": "test/memory-growth.test.ts > AS-01/AS-02 生长闭环隐私闸 > projectM1Notes:指向根内 README 的叶子 symlink 不改 README,记 write_failed",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > managed workspace 根信任 > 项目路径不能借 child symlink 逃逸",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > managed workspace 根信任 > root 本身为 symlink 时拒绝，即使 child 尚未创建",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > managed workspace 根信任 > SayDo 状态根为 symlink 时拒绝 external 重登记",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > managed workspace 根信任 > SayDo 状态根的父目录为 symlink 时也拒绝",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 从当前用户轮的 ~/ 路径形成候选，accept 后同一 draft 采用 workspace 且保持 draft",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 路径 exact match 既有 active 项目时并回，draft 归档且 session 切 target",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 同轮多个不同目录、父子 workspace 重叠与冷档路径均拒绝且零写入",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 确认前目录 identity 漂移、旧 revision 与双候选竞争均 fail-closed",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 已定型 draft 可纠正 workspace，但 type 不可改；登记不受执行 enabled types 限制",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 未加引号路径中的词内 ASCII 撇号不截断，也不误锚到已存在的同名前缀目录",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 未加引号路径末尾的 ASCII 撇号不截短到已登记前缀",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 候选签发后 draft type 被另一写入定型时，旧候选不能跨型覆盖",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > re-anchor 候选签发后出现后代登记时，accept 在写锁内重验并拒绝",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > external workspace identity 漂移后执行消费拒绝，不会跟随 retarget symlink",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 已有项目在提案前发生同路径 identity 漂移时拒绝 re-anchor 且零写入",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > readiness/Pack revision 独立追平，旧 revision 迟到 job 不能推进新锚",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > 生产同型重建器校验真实 readiness 产物并编译 Pack 后才追平双 revision",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > durable accept 后投递异常只标 degraded，不会伪装成数据库未改",
+        "error": null
+      },
+      {
+        "case": "test/project-anchor.test.ts > 项目归属确认闭环 > durable accept 后诊断 warn 自身异常也不能反转提交结果",
+        "error": null
+      },
+      {
+        "case": "test/restart-policy.test.ts > Tier1 executor-disabled restart policy > 按受信项目 workspace 统计，并在 stopped 前清掉 ownership 匹配的旧进程组",
+        "error": null
+      },
+      {
+        "case": "test/s3-merge-chain.test.ts > §12-13 基础 7 条 > 7 merge treeSha 不匹配拒(执行段:worktree 树漂移 ⇒ merge_failed,不落 task_done)",
+        "error": null
+      },
+      {
+        "case": "test/s3-merge-chain.test.ts > §12-13 收编补充:迁移对账 + 崩溃恢复 + 全链正例 > 全链正例:注册 -> 挑战 -> Touch ID 断言 -> S3MergeReceipt -> approveMerge -> 执行段 -> task_done(主仓树精确落地)",
+        "error": null
+      },
+      {
+        "case": "test/s3-merge-chain.test.ts > §12-13 收编补充:迁移对账 + 崩溃恢复 + 全链正例 > 执行段审计失败回滚本地 task_done,保留真实 Git 结果(replay=false)",
+        "error": null
+      },
+      {
+        "case": "test/s3-merge-chain.test.ts > §12-13 收编补充:迁移对账 + 崩溃恢复 + 全链正例 > 执行段审计失败回滚本地 task_done,保留真实 Git 结果(replay=true)",
+        "error": null
+      },
+      {
+        "case": "test/s3-merge-chain.test.ts > §12-13 收编补充:迁移对账 + 崩溃恢复 + 全链正例 > 执行段:主仓批准后有新提交(非快进)⇒ merge_failed(冲突常态转人工)",
+        "error": null
+      },
+      {
+        "case": "test/storage-migration-v5.test.ts > DDL v5 追赶迁移(A1) > v14:存量 external local workspace 回填 canonical path，并补 session revision/event 表",
+        "error": null
+      },
+      {
+        "case": "test/tier1-cmd-effect.test.ts > SC-11 真实 Git:-S/--gpg-sign 不吃后继 flag;--no-veri/--no-verif 跳 hook > commit -S --no-verify 跳过 hook;分类 S2,不是 write_worktree",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 成功全链:ready_for_review + Tier1SettleProof 四字段 + outbox settle 条目 + 凭据剥离",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > events.jsonl 追加失败时不推进 cursor、不消费未落盘终态，并终止为 failed",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > tier1.run 成本写失败时成功终态整体回滚，保留 review marker 并可幂等重试",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > review verify 运行中到达 durable cancel 时中止子进程，取消优先且零 ready_for_review 副作用",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > settle 终态审计写失败时保留 review marker，解除故障后幂等 settle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > settle outbox 非 dedupe 写失败时保留 review marker，解除故障后幂等 settle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > settle outbox 静默拒绝且没有 durable entry 时整体回滚，恢复回叫后可幂等 settle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 'failed' 终态 outbox 写失败时 run/task/outbox/audit 全回滚",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 'blocked' 终态 outbox 写失败时 run/task/outbox/audit 全回滚",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > failed 终态审计写失败时 run/task/outbox 全回滚",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 'failed' pending 跨 executor 恢复先收口且绝不重启 agent",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 'blocked' pending 跨 executor 恢复先收口且绝不重启 agent",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 'failed' pending 后用户取消优先，零失败终态副作用",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 'blocked' pending 后用户取消优先，零失败终态副作用",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > failed pending 后 steer 优先；steer 审计失败整体回滚并可重试",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 决策包正文缺失时拒绝伪造验收清单并阻塞 settle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > settle 拒绝跨项目 DecisionPackage，即使包与 digest 均自洽",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > W1.3 项目层配置生产消费:[git].protected 追加分支 gate push 判 S3 deny;白名单外键拒收留痕",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 同仓串行:两个 queued 同 project,一次 tick 只认领一个;第一个活跃期间第二个不认领",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > W4 3.4 双仓最小并行:跨仓并行(并发 2)+ 同仓串行守恒 + 排队投影可见",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 项目无 git 工作区:认领即 blocked + 最小 proof 回叫(不产生 run)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 项目无 git 工作区的 blocked outbox 写失败时任务状态与终态审计全回滚",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > verify 红:settled_failed + task failed + trigger=failed 最小 proof 回叫(#31)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 无 verify 登记:不可 settle,task blocked(fail-closed 叫人补登记)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > observedModel 缺失:run 作废(09 §11 规则 2 cursor 严格档)-> failed",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > agent 非零退出:failed + 最小 proof",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > agent pipe_failed 走业务 failed 且不污染 lifecycle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > 业务+signal 才污染 lifecycle 并聚合",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > exit=0 但没有合法 result 终态时作废",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 认领循环(任务①):queued -> reserve CAS -> worktree 供给 -> spawn -> settle > subtype=error 的 result 即使缺 is_error 也不得当成功",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 门完整性 canary(结算点硬检):shell tool_call 无 gate 请求 ⇒ 作废 > shell started 事件而 gate 请求数为零:settle 时 trip -> failed + 审计",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 三熔断(任务③;04 §5.4 不变量) > 回合熔断:tool_call started 数超 maxTurns -> kill -> blocked + budget 证据",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 三熔断(任务③;04 §5.4 不变量) > 活跃墙钟熔断(注入 startedMs 已超限)-> blocked",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 取消链(任务④):cancelTask -> 进程终止 -> Tier1CancelProof -> cancel_settled > 运行中取消:reap kill -> proof 齐备 -> task/run 双 cancel_settled;活跃回叫冻结",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > steer(任务③;09 §13 queued_delta)+ task_messages 消费口 > steer 落 kind=steer;下次认领(返工/重试)prompt 带入;retry message 同链",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > steer(任务③;09 §13 queued_delta)+ task_messages 消费口 > W5a 3.5 开发档项目覆盖:project_settings 的 dev.model 进 spawn;observedModel 族校验对生效模型(同族过)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > steer(任务③;09 §13 queued_delta)+ task_messages 消费口 > W5a 3.4 竞态守卫(批末 review B):steer 杀进程与 settle 之间用户取消 ⇒ 任务落 cancel_settled(不卡 cancel_requested)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > steer(任务③;09 §13 queued_delta)+ task_messages 消费口 > W5a 3.4 cancel_resume e2e(注入版):运行中 steer ⇒ 杀当前 run(run 级结算,任务保持 running)⇒ 同 worktree 新 attempt 带新指令 ⇒ settle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > running run + daemon 重启:降级摘要+diff 注入新会话,同 run 续跑至 settle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > W1.4(0.0(a)):首跑 init 带 session_id(chatId 采集落盘)⇒ 恢复 spawn 带 --resume 精确恢复原会话",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:native resume 的 durable cwd 不等即明确降级,不得向错误环境传 --resume",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:原生 resume 返回不同 session 时拒绝清 marker 与接纳结果",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > B2:活跃 run 但 task 非 running(数据不一致)+ 重启 ⇒ run 落终态(不泄漏,不无谓拉起)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:prepareShutdown 标记活跃 run 后停止 agent,重启续接且不落 failed",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:durable cancel 已先到时仍 drain agent,但不标记为可恢复",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:marker 后出现 canary 且终态事务失败时只保留终局意图，恢复只收口不复活",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:restart 退出时收到成功终态，先持久化 review intent 再清 marker",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:durable review intent 恢复只继续 verify/settle，绝不 spawn agent",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:agent 已退出但终态 marker 未落时，ownership 锚阻止二次 spawn 并保留真实事件行",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:旧版仅 agent.pid 的进程快速退出后仍视为 tombstone，恢复不得二次 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > P1-C: live owner 已写 success result 时 recover/reap 不得 spawn，成本不串代",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:marker 后新增回合触发预算时 blocked 胜出,预算不得借重启清零",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:setup 卡住时 prepareShutdown 仍可响应并确认整个进程组退出",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > D1:git clean filter 卡在 settle 时 prepareShutdown 可中断整个进程组",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > P1-A: review 'cost' 注入失败后 prepareShutdown 不得写 restart，恢复只收口",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > P1-A: review 'outbox' 注入失败后 prepareShutdown 不得写 restart，恢复只收口",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > P1-A: review 'audit' 注入失败后 prepareShutdown 不得写 restart，恢复只收口",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > cancel_requested run + 重启:补 proof 结算为 cancel_settled",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > recover 异步 reap 期间到达 cancel 时重读 durable 状态，不按旧快照 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > task 已 cancel_settled 但 run 仍 cancel_requested 时，重启补 proof、清 marker 且不 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > §12-7 Tier1 恢复:kill -9 后按 (adapter,nativeSessionId,cwd) 恢复或降级新会话 > cancel 自愈首次写失败后，同 executor 下一 tick 仍按 cancel 收敛",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 返工/重试续跑认领(status=running 无活跃 run) > ready_for_review 返工(request_changes)后:认领新 attempt,comments 进 prompt",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > 版本 pin(红线):漂移拒起 > pinnedVersion 与实际不符:assertVersion 抛错,tick 不认领",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > W2 阶段0-①(Codex 20 A1):gate.sh 每请求完整性补偿控制 > gate.sh 被改写 ⇒ 本请求 deny + 全部活跃 run 终止(任务 failed)+ 审计 + 自愈重写",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > W2 阶段0-①(Codex 20 A1):gate.sh 每请求完整性补偿控制 > gate.sh 被删除 ⇒ 同样按漂移处置(unreadable 审计 + deny + 自愈重建)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > strippedAgentEnv(G4) > 白名单外全部剥离(含 *_API_KEY/TOKEN 类)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner 终态判定 > subtype=error 且缺 is_error 的 result 仍以非零退出收口",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner 终态判定 > wait_exit_then_kill: result 早于 ownership 仍启动 5s 定时器;cursor kill_on_result 立即收",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner 终态判定 > claude argv 封闭集:settings 内联且不含禁旗标",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner readline pipe error > 收口期 stdout ECONNRESET 经 source 与 Interface 传播不 uncaught 且保持成功",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner readline pipe error > 活动期 stdout 非预期错误经两层只形成一次有界诊断并 exit 1",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner readline pipe error > 收口期 stdout EPIPE 仍诊断并失败",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner readline pipe error > 活动期 stdout ECONNRESET 不得被吞，仍 exit 1",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner readline pipe error > hostile code getter / primitive / Proxy 不得从 listener 抛出，诊断一次且零 trap",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner readline pipe error > EIO Error(SECRET) 诊断不含原文，两个 distinct identity 各一次",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > exit -> EPIPE -> close 最终失败且诊断一次",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > exit -> ECONNRESET -> close 最终成功",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > 活动期 EIO 最终失败",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > TERM/KILL 后 child 不发 exit/close 时有界 ProcessGroupLifecycleError",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > exit emitted, close withheld 最终 ProcessGroupLifecycleError",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > 主逻辑成功但 release 失败时 wait reject，不得 settle 成功",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent work+release 双错走 lifecycle，不得成功 settle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent nonzero + signal-path TerminateJob 双错保真",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent pipe failure + signal-path TerminateJob 双错保真",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent work success + signal-path TerminateJob 不得假成功",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent work+signal+distinct release 三错",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent two distinct signals 保真去重",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent business+two signals+unreaped 四叶顺序",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent 同一 signal 对象去重",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent signal+unreaped 无 business",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > real-agent business+two signals 无 unreaped",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > real agent spawner terminal ordering > 纯业务失败延迟 wait() 不得 unhandledRejection",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed drain timeout 污染 lifecycle 且不写 blocked、不再 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed 主逻辑成功但 Job release 失败时污染且不得 ready_for_review",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed work+release 双错走 lifecycle 不得 blocked/ready_for_review",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed nonzero + signal-path TerminateJob 双错保真",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed timeout + signal-path TerminateJob 双错保真",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed pipe EIO + signal-path TerminateJob 双错保真",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed work success + signal-path TerminateJob 不得假成功",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed work+signal+distinct release 三错",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed two distinct signals 保真",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed business+two signals+unreaped 四叶",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed signal+unreaped 无 business",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed business+two signals 无 unreaped",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed 同一 signal 对象去重",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed 同一 Job 两次不同 TerminateJobObject 保真",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > managed 普通 nonzero 保留 stdoutTail 且不污染",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > agent wait work+release 双错走 lifecycle 不得 blocked/ready_for_review",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > ownership 建立失败且 wait lifecycle fail 时优先污染",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > timeout + 捕获 TERM 后 exit 0 仍失败",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > timeout 路径 killProcess EPERM 污染 lifecycle 不得假 blocked",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > managed lifecycle 不得降成 blocked > shutdown kill 不误标 timeout",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a claude spawn env / settings / hooks.json 仅 cursor > claude env 注入两键且无 ANTHROPIC_*;settingsJson 内联;不写 .cursor/hooks.json",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a claude spawn env / settings / hooks.json 仅 cursor > cursor 路径仍写 hooks.json 且 spawn 不带 settingsJson/maxTurns",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a consumeEventLine 吃 backend.parseLine(claude fixture) > init fixture → observedModel 落盘并可 settle",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a consumeEventLine 吃 backend.parseLine(claude fixture) > 多块 tool_use 两块都计 toolCalls",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a consumeEventLine 吃 backend.parseLine(claude fixture) > result fixture 置终态;unknown 行计数进审计不作废",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a handleGateRequest 文件分叉 + 并发 S2 + 双脚本 drift > file_write 圈内非敏感 allow",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a handleGateRequest 文件分叉 + 并发 S2 + 双脚本 drift > file_write 圈内敏感走 S2;圈外 deny 永不 S2",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a handleGateRequest 文件分叉 + 并发 S2 + 双脚本 drift > file_read 圈内 no_decision / 圈外 deny;未知工具面 write 拒",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a handleGateRequest 文件分叉 + 并发 S2 + 双脚本 drift > 并发 S2:第二张直接 deny 等待审批;前一张裁决后恢复",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a handleGateRequest 文件分叉 + 并发 S2 + 双脚本 drift > S2 等待期间 durable cancel 到达后，即使旧审批随后 accept 也必须撤销放行",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a handleGateRequest 文件分叉 + 并发 S2 + 双脚本 drift > command S2 等待期间 durable steer 到达后，旧审批 accept 仍必须撤销放行",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a handleGateRequest 文件分叉 + 并发 S2 + 双脚本 drift > Claude gate 脚本漂移同样拦 + 自愈",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2a handleGateRequest 文件分叉 + 并发 S2 + 双脚本 drift > durable cancel 到达后 gate 立即拒绝副作用并推动取消收口",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > 认领→argv 含 --session-id→init 确认→settle + kind=tier1.run",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > canary 不误 trip:S2 等待期多 tool_use 无 tool_result",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > resume mismatch:init.session_id 不等 ⇒ failed native_session_mismatch",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > rate limited ⇒ blocked + subscription.retry_enqueued + sweep 重认领",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > auth_required blocked 且不入重试队列",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > apiKeySource !== none ⇒ failed subscription_auth_violation",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > queued_delta 四元组已确认才 --resume",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > cancel_resume 续跑 attempt 在 init 对上后必须持久化 native_session_id 并确认",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > queued_delta 未确认 ⇒ 新会话并审计 resume_skipped_not_confirmed",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > resume_not_found 降级一次新会话后续跑",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > 同一退出同时含 EPIPE 与 No conversation found 时 attempts=1 且 failed",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > cursor → claude adapter mismatch ⇒ durable intent 原子收口且不 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > claude → cursor adapter mismatch 同样 blocked，绝不跨后端 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > adapter mismatch 的 blocked outbox 写失败时 run/task/审计/成本整体回滚并可重试",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > P1-B: cursor → claude mismatch 即使 worktree 已删也只写 failure intent 原子收口，spawn=0",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > P1-B: claude → cursor mismatch 缺 worktree 同样 blocked，绝不跨后端 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > P1-B: 缺 worktree 的 adapter mismatch outbox 失败整体回滚并可重试",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > Cursor result usage 进入唯一 tier1.run 成本行",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > 评审 90 A-5:spawn 前二进制身份漂移 ⇒ blocked binary_identity_mismatch,不起进程",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > Tier1BinaryIdentityError 不可伪造，SECRET 不进终态",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > 评审 90 A-6:result 的 total_cost_usd 贯通到 tier1.run 的 total_cost_usd_estimate",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > 评审 91:result 无 total_cost_usd ⇒ meta 不出现该键(不编数)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > 评审 91/92 A-5:身份漂移 + 任务被并发转走 ⇒ finalizeFailure 早退仍释放认领",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > 评审 90 A-4:init 缺 apiKeySource(形状漂移)在 claude 下同样终止",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > C2b session / canary / 记账 / 限流 / 恢复 > cursor settle 同步补 kind=tier1.run;spawn 不带 sessionId",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > Tier1 catch 品牌判别 trap-free > CostLedger/ReviewTransaction 不读 unknown cause，Proxy/revoked 零 trap 无 SECRET",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > executor ownership / recover abort 行为回归 > ownershipEstablished 必须在 durable owner 写完之后",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > executor ownership / recover abort 行为回归 > provisionWorktree 之后 abort 不得 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > executor ownership / recover abort 行为回归 > killOrphanAgent 之后 abort 不得再处理后续行也不得 spawn",
+        "error": null
+      },
+      {
+        "case": "test/tier1-executor.test.ts > executor ownership / recover abort 行为回归 > claim barrier 后 abort 且已污染时 recover 必须返回而不是抛",
+        "error": null
+      },
+      {
+        "case": "test/tier1-file-tool-effect.test.ts > fileToolToEffect > .. 穿过 live symlink 不得词法折叠成圈内写",
+        "error": null
+      },
+      {
+        "case": "test/tier1-file-tool-effect.test.ts > fileToolToEffect > 真 symlink 逃逸:指向圈外后再 Write",
+        "error": null
+      },
+      {
+        "case": "test/tier1-file-tool-effect.test.ts > fileToolToEffect > 悬空 symlink 基名不得当普通后缀拼接",
+        "error": null
+      },
+      {
+        "case": "test/tier1-file-tool-effect.test.ts > fileToolToEffect > 悬空链指向父目录存在但文件不存在的目标",
+        "error": null
+      },
+      {
+        "case": "test/tier1-file-tool-effect.test.ts > fileToolToEffect > 圈内 symlink .env -> 普通文件 的 write 仍 touchesSensitiveData",
+        "error": null
+      },
+      {
+        "case": "test/tier1-file-tool-effect.test.ts > fileToolToEffect > 圈内 symlink .env -> 普通文件 的 read 仍 touchesSensitiveData",
+        "error": null
+      },
+      {
+        "case": "test/tier1-file-tool-effect.test.ts > fileToolToEffect > 圈内普通非敏感 symlink 仍是 S1,不带 touchesSensitiveData",
+        "error": null
+      },
+      {
+        "case": "test/tier1-gate-socket.test.ts > handleGateRequest 经本机生产门:圈内 allow / 敏感 S2 / 圈外 deny / file_read 两态 > 圈内 file_write 非敏感 allow",
+        "error": null
+      },
+      {
+        "case": "test/tier1-gate-socket.test.ts > handleGateRequest 经本机生产门:圈内 allow / 敏感 S2 / 圈外 deny / file_read 两态 > 圈内敏感基名 S2(等审批);圈外 write deny 无 pending",
+        "error": null
+      },
+      {
+        "case": "test/tier1-gate-socket.test.ts > handleGateRequest 经本机生产门:圈内 allow / 敏感 S2 / 圈外 deny / file_read 两态 > file_read 圈内 no_decision / 圈外 deny",
+        "error": null
+      },
+      {
+        "case": "test/tier1-operations.test.ts > reviewTask 三态 + expectedAttempt > Executor 形状的 manual/unknown 已绑 verify 时,失效引用拒批,无引用和有效引用仍可批",
+        "error": null
+      },
+      {
+        "case": "test/tier1-story-e2e.test.ts > 故事一执行器驱动全闭环(01 §5;真 git/真 verify/fake agent 真改文件) > 认领->改文件->verify->settle->回叫->approve->人工合并->task_done;treeSha 真实对账",
+        "error": null
+      },
+      {
+        "case": "test/tier1-story-e2e.test.ts > 故事一执行器驱动全闭环(01 §5;真 git/真 verify/fake agent 真改文件) > 合并对账防篡改:主仓 HEAD tree 与批准 treeSha 不符 ⇒ verify-merge 拒推进(防已回滚显示完成)",
+        "error": null
+      },
+      {
+        "case": "test/tier1-story-e2e.test.ts > 故事一执行器驱动全闭环(01 §5;真 git/真 verify/fake agent 真改文件) > 真实执行器 manual/unknown 绑 verify 后,删文件经 API 拒批,还原后 owner 仍可批",
+        "error": null
+      },
+      {
+        "case": "test/tools.test.ts > openOnScreen 编辑器深链(W5a 3.2;09 §13 签名不动,纯实现扩展) > 主锚:cursor 可用 => cursor://file/<abs>:<line>;opener 只吃编辑器 scheme",
+        "error": null
+      },
+      {
+        "case": "test/tools.test.ts > openOnScreen 编辑器深链(W5a 3.2;09 §13 签名不动,纯实现扩展) > vscode 兜底(无行号形态);无编辑器 => 回落本地 review URL 且不动 opener",
+        "error": null
+      },
+      {
+        "case": "test/tools.test.ts > openOnScreen 编辑器深链(W5a 3.2;09 §13 签名不动,纯实现扩展) > 路径纪律:绝对路径/../~ 越界 ref 回落 review URL(不给深链越界面);任务无工作区同回落",
+        "error": null
+      },
+      {
+        "case": "test/tools.test.ts > openOnScreen 编辑器深链(W5a 3.2;09 §13 签名不动,纯实现扩展) > diff/log/pr 不走编辑器深链(语义不变)",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 内容 lint gate(09 §6.1a barrier ③ 后半句;w4-readback B-3 回修) > 内容 lint fail ⇒ 不 settle:verify exit 1 ⇒ task failed + settled_failed + trigger=failed(与 coding verify 红同构,retryTask 重派发链)",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 内容 lint gate(09 §6.1a barrier ③ 后半句;w4-readback B-3 回修) > 内容 lint 绿 ⇒ 正常 settle(配置了 verify 且 exit 0 不拦,barrier ①②③ 照常)",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 内容 lint gate(09 §6.1a barrier ③ 后半句;w4-readback B-3 回修) > executor 白名单分叉:无执行合同类型(pending)settle ⇒ fail-closed blocked,不按 coding 兜底(owner 裁决 (a) 案防御纵深)",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > 终态事务重试复用 durable article 引用，不制造孤儿产物",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > 成稿 → writing settle(WritingSettleProof)→ ready_for_review;verify 可空不阻塞(no_verify 不 blocked)",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > 真实 writing settle/approve 新审计绑定 run；完整旧审计仍可读，错误旧绑定保持 unknown",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > writing manual 无引用的 conflict 终态必须拒绝且全表回滚",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > writing manual 无引用的 duplicate 终态必须拒绝且全表回滚",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > writing manual 无引用的 mismatch 终态必须拒绝且全表回滚",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > writing 合法旧run缺终态审计仍可逐项批准且保持JCS绑定",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > 成稿含非法 UTF-8 原始字节时拒绝，不用 replacement character 生成可批准 artifact",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > approve 未逐条裁决拒;逐条 pass 后 → review_approved_waiting_merge;explainResult=content_done",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > approve 逐条含 fail ⇒ 拒(不能带病批准;回 request_changes/作废语义)",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > approve 的 manual 裁决 criterion 必须 exact-set，重复或幽灵项都拒",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > writing approve 拒绝跨项目 DecisionPackage，即使包与 digest 均自洽",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > writing approve 事务重验 article artifact:row_missing",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > writing approve 事务重验 article artifact:file_drift",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > W4 3.5 writing 全链闭合(聊→写→成稿→逐节验收→S3 合并→定稿;fake agent + fake Touch ID)",
+        "error": null
+      },
+      {
+        "case": "test/writing-narrow.test.ts > §12-14 writing 全链 e2e(真 git;settle → approve → content_done) > 空稿拒 settle(barrier ①):agent 没写成稿 ⇒ blocked 不 settle",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "assistant-emoji",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.439,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-emoji.log",
+    "bytes": 23,
+    "sha256": "e97ffbbcc1ec2da64acb2b45cd94178bfa0703a13878c9345ab3f93ff96d7da3",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-failed-files-admin-isolated-git-v2",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 183.886,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-failed-files-admin-isolated-git-v2.log",
+    "bytes": 34464,
+    "sha256": "de076f52ef586de9720f056856bb70778a202152009fdaac2473a8f6f30af1d8",
+    "summaries": [
+      "Test Files  3 passed (3)",
+      "Tests  517 passed (517)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-final-ci-node-admin-isolated-git",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 326.664,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\assistant-final-ci-node-admin-isolated-git.log",
+    "bytes": 300721,
+    "sha256": "97411f3d8a4510d811f07e1637290915bc08d6af57b56c465842da3275594c97",
+    "summaries": [
+      "Test Files  16 passed (16)",
+      "Tests  162 passed (162)",
+      "Test Files  15 passed (15)",
+      "Tests  149 passed (149)",
+      "Test Files  6 passed (6)",
+      "Tests  74 passed | 1 skipped (75)",
+      "Test Files  74 passed (74)",
+      "Tests  658 passed (658)",
+      "Test Files  1 failed | 186 passed | 2 skipped (189)",
+      "Tests  1 failed | 3001 passed | 45 skipped (3047)"
+    ],
+    "failure_cases": [
+      {
+        "case": "test/daemon-process-ownership.test.ts > Windows daemon 启动屏障的原生所有权负例 > IPC 断开时拒绝加载入口，真实 close 后才结束",
+        "error": null
+      }
+    ]
+  },
+  {
+    "name": "assistant-final-emoji",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.773,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\assistant-final-emoji.log",
+    "bytes": 23,
+    "sha256": "e97ffbbcc1ec2da64acb2b45cd94178bfa0703a13878c9345ab3f93ff96d7da3",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-final-privacy",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 2.842,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\assistant-final-privacy.log",
+    "bytes": 67,
+    "sha256": "a748c4b990285a1156d376bcb9bb788c66c7a26b32d957a6c00001b9c7c14ede",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-install",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.57,
+    "code": {
+      "Anyvia": "4ac9ac1117db88505bcf2a7317fc4642404085e5",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-install.log",
+    "bytes": 1547,
+    "sha256": "d25198efef74f3548c6d0033aa9228635b0979a3e16b94473492f72883058659",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-prereq-console",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 22.453,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-prereq-console.log",
+    "bytes": 863,
+    "sha256": "68ff92092213e0ef4dbabc60ef5f3c76791f3f1f2000e3424580704f918833e0",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-prereq-packages",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.299,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-prereq-packages.log",
+    "bytes": 33,
+    "sha256": "2271faaf4ed071328fd74d173487ceeb7b3e9e041bf6081c8df37f2a7c9ba17e",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-privacy",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 1.536,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-privacy.log",
+    "bytes": 67,
+    "sha256": "a748c4b990285a1156d376bcb9bb788c66c7a26b32d957a6c00001b9c7c14ede",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-python-admin",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 2.985,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-python-admin.log",
+    "bytes": 3577,
+    "sha256": "177ad68f24d1a333071daf5aa7da7e89bdb0c63f27943a6f3e375d3b7d6deb81",
+    "summaries": [
+      "1 failed, 158 passed in 0.89s"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-python-normal",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 3.314,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-python-normal.log",
+    "bytes": 2547,
+    "sha256": "46a21e83be9a738aa72becdf2cc314ba10f4adc4c552040b04c81de888327ab3",
+    "summaries": [
+      "1 failed, 158 passed in 1.49s"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-python-ruff",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 1.341,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-python-ruff.log",
+    "bytes": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "summaries": [
+      "All checks passed!"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-python-sync",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 22.879,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-python-sync.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-release-admin",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 1.428,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-release-admin.log",
+    "bytes": 1086,
+    "sha256": "577987f80964e4a92487169e09c96748ea0d5c5c2740d55f84574c4db8d12e32",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-release-normal",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 0.707,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-release-normal.log",
+    "bytes": 1107,
+    "sha256": "81a7b1283df7dfa65922ee42c7ffbf3c6772596d5547b5dcf91197832fc2b4d6",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-release-remaining-test-install-scripts",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 2.505,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-release-remaining-test-install-scripts.log",
+    "bytes": 895,
+    "sha256": "17fdb37a7cd5c347828d235a818b3035f45058e077ef839cdc31ee2e50ecdb20",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-release-remaining-test-mobile-installers",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 0.376,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-release-remaining-test-mobile-installers.log",
+    "bytes": 2570,
+    "sha256": "310083095b9a970dd851c5f6055decd87f79a92b5d4a2aeef7666ee641a61fac",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-release-remaining-test-pairing-url-corpus",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.118,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-release-remaining-test-pairing-url-corpus.log",
+    "bytes": 4149,
+    "sha256": "327ba69ffc23d47bb16c29ecb51c12cf413c931b4cd354aa6fb58790a18bf653",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-release-remaining-test-public-text-redaction",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 16.452,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-release-remaining-test-public-text-redaction.log",
+    "bytes": 832,
+    "sha256": "a24e86aa1d4e81347d3200f867a8176c8280e8a1608096a872e42236750b7d8b",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-release-remaining-third-party-notices",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.712,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-release-remaining-third-party-notices.log",
+    "bytes": 47,
+    "sha256": "948d242b28af1de6a965f98491969711ea796a300a1a96d824cdb05a7080ee4b",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-source-respond-tests",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.513,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-source-respond-tests.log",
+    "bytes": 574,
+    "sha256": "aebc4636c51d48f90cd659e820518856a839812e306bf4ce16d77e26e4c1d871",
+    "summaries": [
+      "Test Files  3 passed (3)",
+      "Tests  10 passed (10)"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "assistant-tools",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 7.439,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\assistant-tools.log",
+    "bytes": 4843,
+    "sha256": "d007e2e7b0de538486abbdb5f7ba67177613d07aaa167bc81e1bb4fc2866929a",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "final-report-emoji",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.193,
+    "code": {
+      "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+      "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\final-report-emoji.log",
+    "bytes": 23,
+    "sha256": "e97ffbbcc1ec2da64acb2b45cd94178bfa0703a13878c9345ab3f93ff96d7da3",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "native-load-anyvia",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.071,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\native-load-anyvia.log",
+    "bytes": 9,
+    "sha256": "753588d128484dc9dee43a2285f58afec74e3631ada71ecc4aa55ab53eb1a693",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "native-load-assistant",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.307,
+    "code": {
+      "Anyvia": "b5e623fe229b070e2609c456a5c6457e641a25cc",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\native-load-assistant.log",
+    "bytes": 21,
+    "sha256": "8f594ccebe2c981f5de451de0e63f40fe16675282a10072d699d3a8a103f95cc",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "package-build",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 238.582,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Packaging\\Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb"
+    },
+    "log": "logs\\package-build.log",
+    "bytes": 162939,
+    "sha256": "14c57a09ea56f0b780394d3a70ca42f1e57b0d7faba2912eae8a63a6ff3eee18",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "package-install-dependencies",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 24.693,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Packaging\\Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb"
+    },
+    "log": "logs\\package-install-dependencies.log",
+    "bytes": 3312,
+    "sha256": "d28cba316dcbf565bf4e8f8248911ccb701891da5ec38a2d0e8ba35c9fe6789f",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "package-installed-owned-harness",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 181.825,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Packaging\\Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb"
+    },
+    "log": "logs\\package-installed-owned-harness.log",
+    "bytes": 83,
+    "sha256": "90ccdf492e92a1e4cc4e5ed02b6cab7cfb9aef4e4d9eb03f21d788900c87f8d6",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "python-final-fixture-ruff",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.355,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Python\\Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\python-final-fixture-ruff.log",
+    "bytes": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "summaries": [
+      "All checks passed!"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "python-owner-fixture-admin-v2",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 3.764,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Python\\Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+    },
+    "log": "logs\\python-owner-fixture-admin-v2.log",
+    "bytes": 264,
+    "sha256": "9f472cbd0711c421c53909993a622c44e287472ba312697490ff9365c72de92b",
+    "summaries": [
+      "159 passed in 1.14s"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "python-owner-fixture-ruff",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.73,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Python\\Assistant": "df6899ac72b65000bd657936c2fda64c9a804c34"
+    },
+    "log": "logs\\python-owner-fixture-ruff.log",
+    "bytes": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "summaries": [
+      "All checks passed!"
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "python-owner-fixture-sync",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 5.573,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Python\\Assistant": "df6899ac72b65000bd657936c2fda64c9a804c34"
+    },
+    "log": "logs\\python-owner-fixture-sync.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "reference-content",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 6.21,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\reference-content.log",
+    "bytes": 2053,
+    "sha256": "194789abc4e1ae320f27a5d96d6b414c58a46b0b7d3077bf5fc349c6b95d6a3a",
+    "summaries": [
+      "37/37 static checks passed. Browser rendering remains untested."
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "reference-interactions",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 0.088,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\reference-interactions.log",
+    "bytes": 2005,
+    "sha256": "ac8446d5a18d19a921be03fee4ffbf8fab17dd748badbc487552aa3993b2dba3",
+    "summaries": [
+      "34 focused interaction checks passed. Native browser behavior and rendering remain untested."
+    ],
+    "failure_cases": []
+  },
+  {
+    "name": "site-followup-browser",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.223,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Site\\Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006"
+    },
+    "log": "logs\\site-followup-browser.log",
+    "bytes": 153,
+    "sha256": "63ffc04746f31051c2e2658c8777140edac997fee02e23502767bf7c971edccb",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "site-followup-install",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 24.977,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Site\\Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006"
+    },
+    "log": "logs\\site-followup-install.log",
+    "bytes": 3253,
+    "sha256": "5d09f3ee12595633b1804f8a7f5f567e28b6ae669a4e62cb65c7b0c48f1b43fe",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "site-followup-lint",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 23.906,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901",
+      "C:\\WorkSpace\\AV12-integration\\Site\\Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006"
+    },
+    "log": "logs\\site-followup-lint.log",
+    "bytes": 11,
+    "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "webkit-public-media-probe",
+    "status": "FAIL",
+    "exit": 1,
+    "seconds": 4.84,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\webkit-public-media-probe.log",
+    "bytes": 1025,
+    "sha256": "af576886038f454a8dccc44ec4cabd95fce5f3169fac386b4584f52616045898",
+    "summaries": [],
+    "failure_cases": []
+  },
+  {
+    "name": "website-browser",
+    "status": "PASS",
+    "exit": 0,
+    "seconds": 4.557,
+    "code": {
+      "Anyvia": "06c5d0d57fa161f19301851d39aeec6d7ee2c1bb",
+      "Assistant": "77e3a71dce8e17861e13754541a31cfe7d273901"
+    },
+    "log": "logs\\website-browser.log",
+    "bytes": 153,
+    "sha256": "63ffc04746f31051c2e2658c8777140edac997fee02e23502767bf7c971edccb",
+    "summaries": [],
+    "failure_cases": []
+  }
+]

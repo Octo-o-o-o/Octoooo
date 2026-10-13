@@ -1,0 +1,18 @@
+{
+  "react": {
+    "path": "C:\\WorkSpace\\Octoooo\\node_modules\\.pnpm\\react@19.3.0\\node_modules\\react",
+    "version": "19.3.0"
+  },
+  "react-dom": {
+    "path": "C:\\WorkSpace\\Octoooo\\node_modules\\.pnpm\\react-dom@19.3.0_react@19.3.0\\node_modules\\react-dom",
+    "version": "19.3.0"
+  },
+  "esbuild": {
+    "path": "C:\\WorkSpace\\Octoooo\\node_modules\\.pnpm\\esbuild@0.28.2\\node_modules\\esbuild",
+    "version": "0.28.2"
+  },
+  "typescript": {
+    "path": "C:\\WorkSpace\\Octoooo\\node_modules\\.pnpm\\typescript@6.0.3\\node_modules\\typescript",
+    "version": "6.0.3"
+  }
+}

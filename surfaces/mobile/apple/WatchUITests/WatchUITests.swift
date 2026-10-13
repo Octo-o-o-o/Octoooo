@@ -1,5 +1,18 @@
 import XCTest
 final class WatchUITests: XCTestCase {
+    @MainActor func testFocusKeepsDraftBeforeReadonlyExpansion() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:9", "-anyvia.experience.focus", "YES"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["ANYVIA / 现在"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.textFields["听写或输入原话"].exists)
+        XCTAssertTrue(app.textFields["听写或输入原话"].isHittable)
+        XCTAssertFalse(app.buttons["确认发送"].exists)
+        XCTAssertFalse(app.buttons["批准"].exists)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
     @MainActor func testIndependentAvatarToggleWithoutSpeech() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:9"]

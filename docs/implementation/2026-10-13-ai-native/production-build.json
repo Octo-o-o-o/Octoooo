@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "candidate": "C:\\WorkSpace\\Octoooo\\test-results\\ai-native-focus\\production-1791865707109",
+  "products": [
+    "device",
+    "owner"
+  ],
+  "config": "Unchanged copied project Vite config, installed dependency aliases; original checkout links untouched"
+}

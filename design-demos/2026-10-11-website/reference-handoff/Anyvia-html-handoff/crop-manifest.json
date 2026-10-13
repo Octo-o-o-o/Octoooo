@@ -1,0 +1,521 @@
+{
+  "coordinate_system": "Original 1440 × 1000 reference pixels; rectangles are [x,y,width,height]",
+  "operation": "Crop source pixels. Artwork cutouts are transparent; all visible copy is HTML. No generated replacement artwork.",
+  "assets": [
+    {
+      "file": "assets/paper-texture-hero.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        574,
+        556,
+        128,
+        128
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          574,
+          556,
+          128,
+          128
+        ]
+      ]
+    },
+    {
+      "file": "assets/paper-texture-agents.png",
+      "source": "Anyvia-screen-02-grid.png",
+      "bounds": [
+        594,
+        79,
+        128,
+        128
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          594,
+          79,
+          128,
+          128
+        ]
+      ]
+    },
+    {
+      "file": "assets/anyvia-mark.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        80,
+        53,
+        47,
+        39
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          80,
+          53,
+          47,
+          39
+        ]
+      ]
+    },
+    {
+      "file": "assets/agent-and-scene-icons.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        1157,
+        191,
+        107,
+        59
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          1157,
+          191,
+          107,
+          59
+        ]
+      ]
+    },
+    {
+      "file": "assets/phone.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        78,
+        774,
+        36,
+        66
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          78,
+          774,
+          36,
+          66
+        ]
+      ]
+    },
+    {
+      "file": "assets/watch.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        158,
+        775,
+        42,
+        66
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          158,
+          775,
+          42,
+          66
+        ]
+      ]
+    },
+    {
+      "file": "assets/laptop.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        226,
+        774,
+        99,
+        65
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          226,
+          774,
+          99,
+          65
+        ]
+      ]
+    },
+    {
+      "file": "assets/speaker.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        350,
+        782,
+        47,
+        59
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          350,
+          782,
+          47,
+          59
+        ]
+      ]
+    },
+    {
+      "file": "assets/car.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        425,
+        788,
+        71,
+        56
+      ],
+      "excluded_text_regions": [],
+      "retained_slices": [
+        [
+          425,
+          788,
+          71,
+          56
+        ]
+      ]
+    },
+    {
+      "file": "assets/folio-artwork.png",
+      "source": "Anyvia-screen-01-v7.png",
+      "bounds": [
+        759,
+        326,
+        637,
+        524
+      ],
+      "excluded_text_regions": [
+        [
+          909,
+          433,
+          110,
+          35
+        ],
+        [
+          909,
+          469,
+          128,
+          30
+        ],
+        [
+          1278,
+          455,
+          39,
+          27
+        ],
+        [
+          941,
+          517,
+          373,
+          38
+        ],
+        [
+          942,
+          568,
+          339,
+          36
+        ],
+        [
+          942,
+          619,
+          352,
+          38
+        ],
+        [
+          948,
+          691,
+          52,
+          37
+        ],
+        [
+          1106,
+          691,
+          54,
+          37
+        ],
+        [
+          1270,
+          690,
+          52,
+          38
+        ],
+        [
+          1080,
+          743,
+          100,
+          36
+        ]
+      ],
+      "retained_slices": [
+        [
+          759,
+          326,
+          637,
+          107
+        ],
+        [
+          759,
+          433,
+          150,
+          22
+        ],
+        [
+          1019,
+          433,
+          377,
+          22
+        ],
+        [
+          759,
+          455,
+          150,
+          13
+        ],
+        [
+          1019,
+          455,
+          259,
+          13
+        ],
+        [
+          1317,
+          455,
+          79,
+          13
+        ],
+        [
+          759,
+          468,
+          519,
+          1
+        ],
+        [
+          1317,
+          468,
+          79,
+          1
+        ],
+        [
+          759,
+          469,
+          150,
+          13
+        ],
+        [
+          1037,
+          469,
+          241,
+          13
+        ],
+        [
+          1317,
+          469,
+          79,
+          13
+        ],
+        [
+          759,
+          482,
+          150,
+          17
+        ],
+        [
+          1037,
+          482,
+          359,
+          17
+        ],
+        [
+          759,
+          499,
+          637,
+          18
+        ],
+        [
+          759,
+          517,
+          182,
+          38
+        ],
+        [
+          1314,
+          517,
+          82,
+          38
+        ],
+        [
+          759,
+          555,
+          637,
+          13
+        ],
+        [
+          759,
+          568,
+          183,
+          36
+        ],
+        [
+          1281,
+          568,
+          115,
+          36
+        ],
+        [
+          759,
+          604,
+          637,
+          15
+        ],
+        [
+          759,
+          619,
+          183,
+          38
+        ],
+        [
+          1294,
+          619,
+          102,
+          38
+        ],
+        [
+          759,
+          657,
+          637,
+          33
+        ],
+        [
+          759,
+          690,
+          511,
+          1
+        ],
+        [
+          1322,
+          690,
+          74,
+          1
+        ],
+        [
+          759,
+          691,
+          189,
+          37
+        ],
+        [
+          1000,
+          691,
+          106,
+          37
+        ],
+        [
+          1160,
+          691,
+          110,
+          37
+        ],
+        [
+          1322,
+          691,
+          74,
+          37
+        ],
+        [
+          759,
+          728,
+          637,
+          15
+        ],
+        [
+          759,
+          743,
+          321,
+          36
+        ],
+        [
+          1180,
+          743,
+          216,
+          36
+        ],
+        [
+          759,
+          779,
+          637,
+          71
+        ]
+      ]
+    },
+    {
+      "file": "assets/folio-clean.png",
+      "source": "clean-first-art.png",
+      "bounds": [
+        759,
+        326,
+        637,
+        524
+      ],
+      "operation": "Direct crop from text-free reference-derived image edit; may contain small differences from approved reference geometry."
+    },
+    {
+      "file": "assets/dispatch-arrows-clean.png",
+      "source": "clean-first-art.png",
+      "bounds": [
+        1004,
+        218,
+        251,
+        183
+      ],
+      "operation": "Direct crop from text-free reference-derived image edit; may contain small differences from approved reference geometry."
+    },
+    {
+      "file": "assets/device-arrows-clean.png",
+      "source": "clean-first-art.png",
+      "bounds": [
+        477,
+        740,
+        369,
+        76
+      ],
+      "operation": "Direct crop from text-free reference-derived image edit; may contain small differences from approved reference geometry."
+    },
+    {
+      "file": "assets/paper-wave-grid-clean.png",
+      "source": "clean-second-grid-art.png",
+      "bounds": [
+        0,
+        230,
+        1440,
+        390
+      ],
+      "operation": "Direct crop from verified text-free reference-derived grid artwork; decorative icons and rules included."
+    },
+    {
+      "file": "assets/chatgpt-grid-mark.png",
+      "source": "Anyvia-screen-02-grid.png",
+      "bounds": [
+        174,
+        424,
+        76,
+        81
+      ],
+      "operation": "Direct crop from approved grid reference; mobile logo only."
+    },
+    {
+      "file": "assets/claude-grid-mark.png",
+      "source": "Anyvia-screen-02-grid.png",
+      "bounds": [
+        174,
+        520,
+        74,
+        77
+      ],
+      "operation": "Direct crop from approved grid reference; mobile logo only."
+    }
+  ],
+  "reference_library_ids": {
+    "Anyvia-screen-01-v7.png": "libfile_7d31095f8f688191ae88f786fdf705d6",
+    "Anyvia-screen-02-grid.png": "libfile_4dbfff1923d88191bab98c79ccd23500"
+  },
+  "second_reference_version": 1,
+  "active_reference_note": "Second screen supersedes previous final with aligned grid revision; first screen remains v7."
+}

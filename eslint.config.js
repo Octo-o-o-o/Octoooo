@@ -29,8 +29,44 @@ export default tseslint.config(
       "docs/private/**",
     ],
   },
+  {
+    files: ["design-demos/2026-10-12-multidevice/**/*.mjs"],
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", App: "readonly", document: "readonly", location: "readonly", history: "readonly", Event: "readonly", getComputedStyle: "readonly", window: "readonly", URL: "readonly" },
+    },
+  },
+  {
+    files: ["docs/implementation/2026-10-13/windows-ipc2-webkit/fixtures/*.mjs"],
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", Buffer: "readonly", URL: "readonly", performance: "readonly", setTimeout: "readonly", clearTimeout: "readonly", setInterval: "readonly", clearInterval: "readonly", TextEncoder: "readonly" },
+    },
+  },
+  {
+    files: ["docs/implementation/2026-10-13/windows-ipc2-webkit/fixtures/webkit-blob-native-acceptance-v3.mjs"],
+    languageOptions: {
+      globals: { window: "readonly", document: "readonly", parent: "readonly", location: "readonly", Blob: "readonly", fetch: "readonly" },
+    },
+  },
   eslint.configs.recommended,
+  {
+    files: ["scripts/verify-ai-native-focus.mjs"],
+    languageOptions: {
+      // Playwright callbacks execute in the fixture page, not in Node.
+      globals: Object.fromEntries([
+        "window", "document", "navigator", "Event", "innerWidth", "scrollTo",
+        "sessionStorage", "location", "crypto", "requestAnimationFrame",
+        "captureFixture", "focusFixture", "presentationFixture", "ownerFocusFixture",
+      ].map((name) => [name, "readonly"])),
+    },
+  },
   ...tseslint.configs.recommended,
+  {
+    files: ["design-demos/2026-10-11-website/**/*.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { __dirname: "readonly", console: "readonly", process: "readonly" },
+    },
+  },
   {
     files: ["tests/w13-software-native-trial-child.cjs"],
     languageOptions: {
@@ -57,7 +93,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["web/**/*.js", "apps/web/legacy/**/*.js", "docs/device-surface-kit/html/**/*.js"],
+    files: ["web/**/*.js", "apps/web/legacy/**/*.js", "docs/device-surface-kit/html/**/*.js", "anyvia-site/**/*.js", "design-demos/2026-10-11-website/**/*.js"],
     languageOptions: {
       globals: {
         AbortController: "readonly",
@@ -71,6 +107,7 @@ export default tseslint.config(
         crypto: "readonly",
         CustomEvent: "readonly",
         document: "readonly",
+        Event: "readonly",
         fetch: "readonly",
         history: "readonly",
         HTMLButtonElement: "readonly",
@@ -80,8 +117,12 @@ export default tseslint.config(
         HTMLSelectElement: "readonly",
         Image: "readonly",
         localStorage: "readonly",
+        matchMedia: "readonly",
+        MutationObserver: "readonly",
         location: "readonly",
         navigator: "readonly",
+        NodeFilter: "readonly",
+        ResizeObserver: "readonly",
         Response: "readonly",
         self: "readonly",
         sessionStorage: "readonly",
@@ -95,6 +136,17 @@ export default tseslint.config(
         URLSearchParams: "readonly",
         WebSocket: "readonly",
         window: "readonly",
+      },
+    },
+  },
+  {
+    files: ["design-demos/2026-10-11-website/*.mjs"],
+    languageOptions: {
+      // 浏览器回调由 Playwright 在页面内执行，其余脚本使用 Node。
+      globals: {
+        console: "readonly", process: "readonly", URL: "readonly",
+        document: "readonly", window: "readonly", innerWidth: "readonly",
+        getComputedStyle: "readonly", NodeFilter: "readonly",
       },
     },
   },

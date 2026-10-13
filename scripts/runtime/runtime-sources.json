@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "node": {
+    "base": "v22.23.2",
+    "source_url": "https://nodejs.org/dist/v22.23.2/node-v22.23.2.tar.xz",
+    "source_sha256": "bbe768df8d5815d7fa76124052985332452e0a4742d39f32027550d1aab8f6fb",
+    "patch": "node-v22.23.2-ipc-close.patch",
+    "patch_sha256": "bc26c36029d929564b7545074bcdf85d23fd74678a8177b4ca5f205d2fa19033",
+    "patched_child_process_sha256": "dc3c74b9ab1569a7248d4a0fb96ffb91ce9885c4a83c3d8a2430530f6e2ffd4d",
+    "version": "v22.23.2-anyvia-ipc2",
+    "signature": "local build, no vendor Authenticode signature",
+    "build": {
+      "python": "3.13.16",
+      "nasm": "2.16.03",
+      "msvc": "14.44.35207",
+      "argv": [
+        "vcbuild.bat",
+        "x64",
+        "release",
+        "vs2022",
+        "nonpm",
+        "nocorepack"
+      ],
+      "environment": {
+        "DISTTYPE": "custom",
+        "CUSTOMTAG": "anyvia-ipc2",
+        "CL": "/utf-8",
+        "_LINK_": "/LTCG"
+      }
+    },
+    "delivery": {
+      "archive": "windows-x64-node22-ipc2.zip",
+      "archive_sha256": "a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b",
+      "policy": "windows-x64-node22-ipc2.json",
+      "policy_sha256": "c1036ba08e839623ff605d1fdf5d7240c941ae9a916e49be776e2ff2a27c232c",
+      "node_sha256": "fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1",
+      "kind": "unsigned-project-runtime; verified source, patch and exact binary; not vendor Node"
+    }
+  },
+  "webkit": {
+    "base": "56453fdfe0b0ca6258c23e6453b34f70b885d13f",
+    "source_url": "https://github.com/WebKit/WebKit.git",
+    "playwright_source": "606ecd8b34bac100db32561b6278ffd76e5eb3cd",
+    "playwright_version": "1.64.0",
+    "patch": "webkit-windows-blob.patch",
+    "patch_sha256": "d93a04c07328a2de125c1282e66f475e6ce36773e1c1098420ca2b05c112fc51",
+    "playwright_bootstrap_diff_sha256": "2b2991efb60cf2339dff0b7538b9bcf99ce8442b6f77e659e9b29e6fc91d24e1",
+    "vcpkg": "36fb57eb3878cc3422351a91d3e87c328388dabd",
+    "requirements_registry": "0895db3bb0f653fab1ef3d377d2c231c971063df",
+    "native_target": "Playwright",
+    "status": "LOCAL_NATIVE_COMPILED_AND_REAL_MEDIA_QUALIFIED; NOT_OFFICIAL_PLAYWRIGHT_RELEASE",
+    "compiler": {
+      "name": "clang-cl",
+      "version": "20.1.8",
+      "llvm_archive_sha256": "3197846a2b19063687dd56e93e34cd941e3548d907f23a6131571321bdf9fe7b",
+      "clang_cl_sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c"
+    },
+    "orientation_patch": "webkit-win-orientation-ipc-capability.patch",
+    "orientation_patch_sha256": "f06350a9724eea0e622154ab48935de72f519ee35f1f4b922b11cd115117d00a",
+    "orientation_events": "ON",
+    "qualification": {
+      "native_manifest_sha256": "cad8a733a7b909b0d16e8bf3fd5c6d7de8ed9ad22381e3c6a13530498c6be509",
+      "playwright_exe_sha256": "18513d9f509826f97bfeddea9ba88e607262e2379d27a38c57cee8a26c9e1c14",
+      "real_blob_acceptance": "13 PASS; original strict v3 harness",
+      "original_webkit_browser_ui": "39 PASS; original assertions",
+      "product_source_anyvia": "e57632a947afb2700af0d5c3e80457dc4ac79a4f",
+      "product_source_assistant": "59720af82c6a2a6684a3501015640f4b8e892df2"
+    }
+  }
+}

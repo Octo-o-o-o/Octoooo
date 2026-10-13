@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "browser": "155.0.8059.40",
+  "checks": [
+    "No default target or automatic submission",
+    "Independent drafts across explicit targets",
+    "Double click dispatches once and binds exact target",
+    "Unknown delivery queries original ID then explicitly retries same payload",
+    "Late queue result cannot cross selected session",
+    "Paused destination cannot record or send",
+    "Receipt refresh observes remote resume and pause",
+    "Transcription appends to existing draft and never submits",
+    "Blur stops recording hardware",
+    "Target switch cancels late transcription",
+    "Permission completing after blur releases the acquired microphone",
+    "Unmount releases recording and cannot submit",
+    "Reload preserves unresolved request ID and never auto-resends",
+    "Layout: mobile, tablet, desktop and 200% text",
+    "Mobile microphone is above the fold",
+    "Entering Now stops active playback; auto and HITL stay silent",
+    "In-flight audio cannot play after entering Now",
+    "Existing default entry remains Inbox",
+    "Owner focus requires explicit case and performs no writes",
+    "Comparison binds explicit versions and verifies bytes before displaying",
+    "Changing version clears content; hash mismatch discloses no unverified text",
+    "Cancelled comparison ignores late bytes",
+    "Owner and comparison fit phone tablet and desktop widths",
+    "Real artifact page retains fixed pair across revision refresh and history paging"
+  ],
+  "errors": [],
+  "evidence": "Real Chromium, real React components; deterministic client and audio capture fixtures, no live Agent/ASR/hardware proof"
+}

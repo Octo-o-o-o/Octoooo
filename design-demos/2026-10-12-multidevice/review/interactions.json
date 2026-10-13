@@ -1,0 +1,125 @@
+{
+  "rows": [
+    {
+      "name": "A draft isolation / photo / route",
+      "pass": true
+    },
+    {
+      "name": "A short press / hold / voice excludes draft",
+      "pass": true
+    },
+    {
+      "name": "A slide project / cancel / Escape",
+      "pass": true
+    },
+    {
+      "name": "A handsfree",
+      "pass": true
+    },
+    {
+      "name": "A read / later / approve / source receipt",
+      "pass": true
+    },
+    {
+      "name": "A expired request blocked",
+      "pass": true
+    },
+    {
+      "name": "A offline explicit retry same ID",
+      "pass": true
+    },
+    {
+      "name": "A unknown reconciles without duplicate",
+      "pass": true
+    },
+    {
+      "name": "A artifact actual download / feedback version",
+      "pass": true
+    },
+    {
+      "name": "A record search and role filter",
+      "pass": true
+    },
+    {
+      "name": "B draft isolation / photo / route",
+      "pass": true
+    },
+    {
+      "name": "B short press / hold / voice excludes draft",
+      "pass": true
+    },
+    {
+      "name": "B slide project / cancel / Escape",
+      "pass": true
+    },
+    {
+      "name": "B handsfree",
+      "pass": true
+    },
+    {
+      "name": "B read / later / approve / source receipt",
+      "pass": true
+    },
+    {
+      "name": "B expired request blocked",
+      "pass": true
+    },
+    {
+      "name": "B offline explicit retry same ID",
+      "pass": true
+    },
+    {
+      "name": "B unknown reconciles without duplicate",
+      "pass": true
+    },
+    {
+      "name": "B artifact actual download / feedback version",
+      "pass": true
+    },
+    {
+      "name": "B record search and role filter",
+      "pass": true
+    },
+    {
+      "name": "C draft isolation / photo / route",
+      "pass": true
+    },
+    {
+      "name": "C short press / hold / voice excludes draft",
+      "pass": true
+    },
+    {
+      "name": "C slide project / cancel / Escape",
+      "pass": true
+    },
+    {
+      "name": "C handsfree",
+      "pass": true
+    },
+    {
+      "name": "C read / later / approve / source receipt",
+      "pass": true
+    },
+    {
+      "name": "C expired request blocked",
+      "pass": true
+    },
+    {
+      "name": "C offline explicit retry same ID",
+      "pass": true
+    },
+    {
+      "name": "C unknown reconciles without duplicate",
+      "pass": true
+    },
+    {
+      "name": "C artifact actual download / feedback version",
+      "pass": true
+    },
+    {
+      "name": "C record search and role filter",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

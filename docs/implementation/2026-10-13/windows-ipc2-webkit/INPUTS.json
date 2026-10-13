@@ -1,0 +1,195 @@
+{
+  "candidate": {
+    "Anyvia": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+    "Assistant": "454430f083485f8ff274ac7e0bde3a63a9bd86ea"
+  },
+  "portable_root": "${TEST_ROOT}",
+  "rows": [
+    {
+      "source": "REPORT-IPC2-WEBKIT.md",
+      "path": "RESULT.md",
+      "source_bytes": 19083,
+      "source_sha256": "68d3dcb5f75b0f02fbbfb86959df643663cf511d04a9859074c793887960c06c",
+      "portable_bytes": 18905,
+      "portable_sha256": "1359bae68717e8716fa1976fb8ac10f743168ce571179e0cf99cdafc58b3e1bd",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged",
+      "worktree_before_git_normalization_bytes": 19024,
+      "worktree_before_git_normalization_sha256": "c40a57029a1e52c185d151ffb5892a552a4b28f32212a4626a05d1ec29ba2291",
+      "transport_normalization": "Git declared LF line endings; published portable digest describes exact Git blob. Original raw execution source bytes/hash retained."
+    },
+    {
+      "source": "REPRODUCTION-IPC2-WEBKIT.md",
+      "path": "REPRODUCTION.md",
+      "source_bytes": 11039,
+      "source_sha256": "1a48bad1a8dc973a5cc36c9f0ad83f5e62ca39a9e68028bff8dab7f32f41cf7d",
+      "portable_bytes": 10921,
+      "portable_sha256": "f0977f1b605cee7b14de042e41c2f4a9520913a651d1a1e6da7afd51ef90ad72",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged",
+      "worktree_before_git_normalization_bytes": 10997,
+      "worktree_before_git_normalization_sha256": "6e99e0d3b609ce9fdc76926a4c5912b0a3c64d9c7a3ef129678bc4d2f4eeac72",
+      "transport_normalization": "Git declared LF line endings; published portable digest describes exact Git blob. Original raw execution source bytes/hash retained."
+    },
+    {
+      "source": "COMMANDS-IPC2-WEBKIT.json",
+      "path": "COMMANDS.json",
+      "source_bytes": 82901,
+      "source_sha256": "d620b50aa516a822be72577ff7129671699b4d4d0438f675a3ea80106687f49e",
+      "portable_bytes": 75271,
+      "portable_sha256": "ecfcac983d780b607091a3223e02ec164724ce8966a53062dc681cfe06a1e7a1",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged"
+    },
+    {
+      "source": "evidence/final-artifacts-v34.json",
+      "path": "ARTIFACTS.json",
+      "source_bytes": 3335,
+      "source_sha256": "6e9c65c7db6251513837d2ef27d9d098b74282bb82fcb4e23c5cab0cb4bf668f",
+      "portable_bytes": 3040,
+      "portable_sha256": "36d352f246d5b905e724011a399b3ccbf2c10ba81f07d96a082482ebe578f3d6",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged"
+    },
+    {
+      "source": "evidence/final-local-acceptance-v34.json",
+      "path": "ACCEPTANCE.json",
+      "source_bytes": 1807,
+      "source_sha256": "ea80e71ddcf40ea969914dde684b0e8d240352e093a7cd0fdd36da4ab5a415b0",
+      "portable_bytes": 1721,
+      "portable_sha256": "baa59b0cfefc69dafdfb46683eb8cbf94266298a5872c463e8786385e81cecc3",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged"
+    },
+    {
+      "source": "evidence/delivery-v34-qualified-carryover.json",
+      "path": "CARRYOVER.json",
+      "source_bytes": 19114,
+      "source_sha256": "9eca7fcdc2c0d3f11278ec44327d21be8032a48f623e7d36e0ef423c4420698d",
+      "portable_bytes": 17411,
+      "portable_sha256": "0a69059500fcf8e6436c86e625a7afb6eeeb328b5c13c4c72d5c6cdba37c0e1c",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged"
+    },
+    {
+      "source": "evidence/delivery-v29-integration-checkpoint.json",
+      "path": "INTEGRATION.json",
+      "source_bytes": 36467,
+      "source_sha256": "9c7e8016bbf74ad114789dcc478916f9b690df3472970a735eee78576db0cf26",
+      "portable_bytes": 36441,
+      "portable_sha256": "2d60d4c56db32545897fed6b8a1f3370e6811831d6958b76d14675885d0e8337",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged"
+    },
+    {
+      "source": "evidence/protected-final-v34-comparison.json",
+      "path": "PROTECTED-WORK.json",
+      "source_bytes": 32896,
+      "source_sha256": "0924e193d855f409f5c1b1d10b0b01ad1b624e7ece9263a82b5b819fe9e0539c",
+      "portable_bytes": 32480,
+      "portable_sha256": "a59d108b945d05fbd3c6c05834327a8505dd06d55dba282ba7d6583a3546f903",
+      "sanitization": "path/account/isolated credential SID and private address placeholders; result/count/digest unchanged"
+    },
+    {
+      "source": "evidence/ipc-unacked-socket-eof.mjs",
+      "path": "fixtures/ipc-unacked-socket-eof.mjs",
+      "source_bytes": 4560,
+      "source_sha256": "5dc3c1b5af54be604c3b2277a0fe5158107def5a70484be12e4b22398774def1",
+      "portable_bytes": 4560,
+      "portable_sha256": "5dc3c1b5af54be604c3b2277a0fe5158107def5a70484be12e4b22398774def1",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-unacked-queue-ownership.mjs",
+      "path": "fixtures/ipc-unacked-queue-ownership.mjs",
+      "source_bytes": 6784,
+      "source_sha256": "27ad221cb28d883dbfd6a890e23714e1ecb23b5d5bd942b3d1dd2162783831be",
+      "portable_bytes": 6784,
+      "portable_sha256": "27ad221cb28d883dbfd6a890e23714e1ecb23b5d5bd942b3d1dd2162783831be",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-unacked-queue-ownership-atomic-marker-v30.mjs",
+      "path": "fixtures/ipc-unacked-queue-ownership-atomic-marker-v30.mjs",
+      "source_bytes": 7999,
+      "source_sha256": "7222271aca41b2bd5777eb5a71887e317153edf519921b301aa66ca7a7ef7e01",
+      "portable_bytes": 7999,
+      "portable_sha256": "7222271aca41b2bd5777eb5a71887e317153edf519921b301aa66ca7a7ef7e01",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-matrix-v2-child-atomic-marker-v30.mjs",
+      "path": "fixtures/ipc-matrix-v2-child-atomic-marker-v30.mjs",
+      "source_bytes": 1654,
+      "source_sha256": "0980d67e7fc69be188aec71b2cad5668a62a5c2b3d126b6291be8a53a4c99412",
+      "portable_bytes": 1654,
+      "portable_sha256": "0980d67e7fc69be188aec71b2cad5668a62a5c2b3d126b6291be8a53a4c99412",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-matrix.mjs",
+      "path": "fixtures/ipc-matrix.mjs",
+      "source_bytes": 5129,
+      "source_sha256": "c8ad3990527151e2a8013543cf6605795cc170f875bbfdb5af706d3194f057d0",
+      "portable_bytes": 5129,
+      "portable_sha256": "c8ad3990527151e2a8013543cf6605795cc170f875bbfdb5af706d3194f057d0",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-matrix-v5.mjs",
+      "path": "fixtures/ipc-matrix-v5.mjs",
+      "source_bytes": 8635,
+      "source_sha256": "96db5e13ebbe5a313a8c082a980e492971792117437896e8f8303b14bb6728de",
+      "portable_bytes": 8635,
+      "portable_sha256": "96db5e13ebbe5a313a8c082a980e492971792117437896e8f8303b14bb6728de",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-receiver-boundary-v3.mjs",
+      "path": "fixtures/ipc-receiver-boundary-v3.mjs",
+      "source_bytes": 5968,
+      "source_sha256": "02f48c49d5c96de4bdf766cafd5b6561fda3aab3eb1038dc9afbb0a5bf532fe0",
+      "portable_bytes": 5968,
+      "portable_sha256": "02f48c49d5c96de4bdf766cafd5b6561fda3aab3eb1038dc9afbb0a5bf532fe0",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-matrix-v2-child.mjs",
+      "path": "fixtures/ipc-matrix-v2-child.mjs",
+      "source_bytes": 1246,
+      "source_sha256": "13a2048af7f2c4afcb7682218dd56e76e72a6d14a275b4ba89bbde16541a3042",
+      "portable_bytes": 1246,
+      "portable_sha256": "13a2048af7f2c4afcb7682218dd56e76e72a6d14a275b4ba89bbde16541a3042",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-matrix-v4-child.mjs",
+      "path": "fixtures/ipc-matrix-v4-child.mjs",
+      "source_bytes": 1910,
+      "source_sha256": "4ed6405ee6e4aba196ee3ec9027429ab587b8ae5a4612e289076cd6efdd36792",
+      "portable_bytes": 1910,
+      "portable_sha256": "4ed6405ee6e4aba196ee3ec9027429ab587b8ae5a4612e289076cd6efdd36792",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-matrix-child.mjs",
+      "path": "fixtures/ipc-matrix-child.mjs",
+      "source_bytes": 904,
+      "source_sha256": "a175e3f87936cc9758e20f1bafe579799dc786776524303615e00d7959ee9238",
+      "portable_bytes": 904,
+      "portable_sha256": "a175e3f87936cc9758e20f1bafe579799dc786776524303615e00d7959ee9238",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/ipc-receiver-boundary-v3-child.mjs",
+      "path": "fixtures/ipc-receiver-boundary-v3-child.mjs",
+      "source_bytes": 1352,
+      "source_sha256": "65f499ac4e7f311dbc3db020054ef97c117960dbdedc232b2b8774dcf7068143",
+      "portable_bytes": 1352,
+      "portable_sha256": "65f499ac4e7f311dbc3db020054ef97c117960dbdedc232b2b8774dcf7068143",
+      "sanitization": "none; exact fixed fixture bytes"
+    },
+    {
+      "source": "evidence/webkit-blob-native-acceptance-v3.mjs",
+      "path": "fixtures/webkit-blob-native-acceptance-v3.mjs",
+      "source_bytes": 11915,
+      "source_sha256": "e01e0f1b6f2b6dc4398d6f5aaf81ca7e0ede18ce0abefed37ab0c274b01d18c1",
+      "portable_bytes": 11915,
+      "portable_sha256": "e01e0f1b6f2b6dc4398d6f5aaf81ca7e0ede18ce0abefed37ab0c274b01d18c1",
+      "sanitization": "none; exact fixed fixture bytes"
+    }
+  ]
+}

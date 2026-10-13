@@ -1,0 +1,433 @@
+{
+  "recorded": "2026-10-13T05:42:09.579226+08:00",
+  "candidate": {
+    "Anyvia": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+    "Assistant": "454430f083485f8ff274ac7e0bde3a63a9bd86ea"
+  },
+  "test_only_delta_since_v30": [
+    "packages/daemon/test/byoa.test.ts",
+    "packages/daemon/test/fixtures/posix-daemon-spawn-observer.mjs",
+    "packages/daemon/test/helpers/daemonProcess.ts",
+    "packages/daemon/test/helpers/posix-daemon-spawn-witness.ts",
+    "packages/daemon/test/memory-foundation.test.ts",
+    "packages/daemon/test/posix-daemon-spawn-witness.test.ts",
+    "packages/daemon/test/tier1-gate-loopback.test.ts",
+    "packages/daemon/test/voice-hf-round-production.test.ts",
+    "packages/daemon/test/voice-hf-terminal-lifecycle.test.ts"
+  ],
+  "product_console_python_distribution_inputs_unchanged": true,
+  "anyvia_source_unchanged": true,
+  "unchanged_runtime_artifacts": [
+    {
+      "repo": "Anyvia",
+      "path": "${TEST_ROOT}\\Anyvia\\scripts\\runtime\\windows-x64-node22-ipc2.zip",
+      "bytes": 36896129,
+      "sha256": "a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b"
+    },
+    {
+      "repo": "Anyvia",
+      "path": "${TEST_ROOT}\\Anyvia\\scripts\\runtime\\windows-x64-node22-ipc2.json",
+      "bytes": 380405,
+      "sha256": "c1036ba08e839623ff605d1fdf5d7240c941ae9a916e49be776e2ff2a27c232c"
+    },
+    {
+      "repo": "Anyvia",
+      "path": "${TEST_ROOT}\\Anyvia\\artifacts\\windows-project-runtime\\node.exe",
+      "bytes": 87026688,
+      "sha256": "fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1"
+    },
+    {
+      "repo": "Assistant",
+      "path": "${TEST_ROOT}\\Assistant\\scripts\\runtime\\windows-x64-node22-ipc2.zip",
+      "bytes": 36896129,
+      "sha256": "a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b"
+    },
+    {
+      "repo": "Assistant",
+      "path": "${TEST_ROOT}\\Assistant\\scripts\\runtime\\windows-x64-node22-ipc2.json",
+      "bytes": 380405,
+      "sha256": "c1036ba08e839623ff605d1fdf5d7240c941ae9a916e49be776e2ff2a27c232c"
+    },
+    {
+      "repo": "Assistant",
+      "path": "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "bytes": 87026688,
+      "sha256": "fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1"
+    },
+    {
+      "path": "${TEST_ROOT}\\Anyvia\\scripts\\runtime\\webkit-win-orientation-ipc-capability.patch",
+      "bytes": 1785,
+      "sha256": "f06350a9724eea0e622154ab48935de72f519ee35f1f4b922b11cd115117d00a"
+    },
+    {
+      "path": "${TEST_ROOT}\\tools\\browser-cache-ipc2-orientation2\\webkit-2370\\Playwright.exe",
+      "bytes": 204288,
+      "sha256": "18513d9f509826f97bfeddea9ba88e607262e2379d27a38c57cee8a26c9e1c14"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\webkit-orientation-native-cache-complete-manifest.json",
+      "bytes": 552731,
+      "sha256": "cad8a733a7b909b0d16e8bf3fd5c6d7de8ed9ad22381e3c6a13530498c6be509"
+    },
+    {
+      "path": "${TEST_ROOT}\\tools\\tls-localhost-runtime\\cert.pem",
+      "bytes": 1151,
+      "sha256": "3f51e39ff37868facc91009cfea36c71e9d21444e514c824a87a6886fb9ccffe"
+    }
+  ],
+  "anyvia_installer": {
+    "path": "${TEST_ROOT}\\Anyvia\\artifacts\\windows-installer\\Anyvia-0.1.0-windows-x64-setup.exe",
+    "bytes": 371445651,
+    "sha256": "96ac6ada220624c2ac6427644917c0565b9d61f72a87601b04fc7e3a4946f303",
+    "signature": "NotSigned"
+  },
+  "carried_logs": [
+    {
+      "name": "anyvia-delivery-original-three-browser-full-v29",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-delivery-original-three-browser-full-v29.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-delivery-original-three-browser-full-v29.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 1334.843,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 3351,
+      "sha256": "1a92822e06d0250efcfc9c72e1cdc16fb6d2639304f8bbc38bda5313110a508a",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-smoke-delivery-v29",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-smoke-delivery-v29.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-smoke-delivery-v29.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 27.717,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 635,
+      "sha256": "232b608c1af0ad5bda529fc409cdb264bf3be5d7029a1d04aeff7add56f7957f",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-native-original-windows-clang20-delivery-v29",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-native-original-windows-clang20-delivery-v29.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-native-original-windows-clang20-delivery-v29.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 38.0,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 2148,
+      "sha256": "bf20f39801e1026f9a628e054c5d456eafc4bc5b0d6b13556007c031cdc6289e",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-e2e-delivery-v29",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-e2e-delivery-v29.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-e2e-delivery-v29.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 10.405,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 1200,
+      "sha256": "64cdb7a38a58136711db4956a6788cd6f4728899f89511c0db4a1a1e25a4fb02",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-webkit-blob-original-strict-v29",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-webkit-blob-original-strict-v29.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-webkit-blob-original-strict-v29.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 14.683,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "repeated": false
+    },
+    {
+      "name": "assistant-console-browser-delivery-v29",
+      "metadata": "${TEST_ROOT}\\logs\\assistant-console-browser-delivery-v29.json",
+      "log": "${TEST_ROOT}\\logs\\assistant-console-browser-delivery-v29.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 298.126,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 8314,
+      "sha256": "afb6e5d0e8764ff19e1952822d0446a924184d495099fee062351b58c8400c1d",
+      "repeated": false
+    },
+    {
+      "name": "assistant-source-respond-business-owner-delivery-v29",
+      "metadata": "${TEST_ROOT}\\logs\\assistant-source-respond-business-owner-delivery-v29.json",
+      "log": "${TEST_ROOT}\\logs\\assistant-source-respond-business-owner-delivery-v29.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 5.945,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 586,
+      "sha256": "85fd19ae7b0f44b4d8c30358b1911bee2bb024d1ee63beab8b43979789e8908c",
+      "repeated": false
+    },
+    {
+      "name": "assistant-release-delivery-v29-supplement-test-public-text-redaction",
+      "metadata": "${TEST_ROOT}\\logs\\assistant-release-delivery-v29-supplement-test-public-text-redaction.json",
+      "log": "${TEST_ROOT}\\logs\\assistant-release-delivery-v29-supplement-test-public-text-redaction.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.788,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 832,
+      "sha256": "a24e86aa1d4e81347d3200f867a8176c8280e8a1608096a872e42236750b7d8b",
+      "repeated": false
+    },
+    {
+      "name": "assistant-release-delivery-v29-supplement-test-pairing-url-corpus",
+      "metadata": "${TEST_ROOT}\\logs\\assistant-release-delivery-v29-supplement-test-pairing-url-corpus.json",
+      "log": "${TEST_ROOT}\\logs\\assistant-release-delivery-v29-supplement-test-pairing-url-corpus.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.078,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 4149,
+      "sha256": "327ba69ffc23d47bb16c29ecb51c12cf413c931b4cd354aa6fb58790a18bf653",
+      "repeated": false
+    },
+    {
+      "name": "assistant-release-delivery-v29-supplement-third-party-notices",
+      "metadata": "${TEST_ROOT}\\logs\\assistant-release-delivery-v29-supplement-third-party-notices.json",
+      "log": "${TEST_ROOT}\\logs\\assistant-release-delivery-v29-supplement-third-party-notices.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.601,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 47,
+      "sha256": "948d242b28af1de6a965f98491969711ea796a300a1a96d824cdb05a7080ee4b",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-delivery-original-build-v28",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-delivery-original-build-v28.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-delivery-original-build-v28.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 57.185,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "dd97899c4da7fbe7b09c97d7182d4ee5ad2c6fd4",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 5174,
+      "sha256": "cec6dc5aeb1bd311d85c6b2418eb4f7dc90dee4e127ea87048973e2758f03bba",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-delivery-full-gate-v28-admin",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-delivery-full-gate-v28-admin.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-delivery-full-gate-v28-admin.log",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 841.832,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "dd97899c4da7fbe7b09c97d7182d4ee5ad2c6fd4",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 224401,
+      "sha256": "dfe997bd89698eb2ca9c7206e853f1cc58caae26b1f4c775454c12c109053b06",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-delivery-original-tooling-v28-admin",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-delivery-original-tooling-v28-admin.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-delivery-original-tooling-v28-admin.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 33.923,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "dd97899c4da7fbe7b09c97d7182d4ee5ad2c6fd4",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 1735,
+      "sha256": "27f2d15bc1ac06236dfbfd641a5cb65b34cca796e09b35e5987e93d00990b235",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-windows-original-package-build-delivery-v30",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-windows-original-package-build-delivery-v30.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-windows-original-package-build-delivery-v30.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 187.209,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 166597,
+      "sha256": "ebc1fd8442d28e12e421cbe41a28cf63e885e4a26cf6421cb89d55489cad02eb",
+      "repeated": false
+    },
+    {
+      "name": "anyvia-isolated-installed-acceptance-delivery-v30",
+      "metadata": "${TEST_ROOT}\\logs\\anyvia-isolated-installed-acceptance-delivery-v30.json",
+      "log": "${TEST_ROOT}\\logs\\anyvia-isolated-installed-acceptance-delivery-v30.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 183.866,
+      "execution_candidate": {
+        "Anyvia": {
+          "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Assistant": {
+          "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+          "status": "",
+          "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "bytes": 596,
+      "sha256": "fae0733d3536ee18e3a43b7bce6448ef95b06c854089de1781e71c225a1fd1be",
+      "repeated": false
+    }
+  ],
+  "prior_python_upstream_carry": "evidence/delivery-v29-qualified-carryover.json",
+  "limitation": "沿用明确原 SHA 与原命令結果；原 Windows gate:full 平台前置 FAIL 保留。v34完整CI、CLI构建摘要、tarball、实际安装及跨仓由新的实际记录证明，不沿用v30分发包。"
+}

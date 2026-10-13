@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "name": "A immersive 320 / 390 / 430 and short viewport",
+      "pass": true
+    },
+    {
+      "name": "B immersive 320 / 390 / 430 and short viewport",
+      "pass": true
+    },
+    {
+      "name": "C immersive 320 / 390 / 430 and short viewport",
+      "pass": true
+    },
+    {
+      "name": "real image selection / preview / keyboard modal focus",
+      "pass": true
+    },
+    {
+      "name": "simulated browser blur / pointercancel do not send",
+      "pass": true
+    },
+    {
+      "name": "watch pointer hold / cancel and phone continuation",
+      "pass": true
+    },
+    {
+      "name": "round pointer hold / cancel and phone continuation",
+      "pass": true
+    },
+    {
+      "name": "desktop compact expand preserves draft",
+      "pass": true
+    },
+    {
+      "name": "Linux return standby hides personal data",
+      "pass": true
+    },
+    {
+      "name": "offline standalone file, no HTTP resources",
+      "pass": true
+    },
+    {
+      "name": "immersive preview and browser back preserve draft",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

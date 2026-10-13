@@ -57,9 +57,7 @@ internal static class Walkthrough
                 });
                 await Check("synthetic-message-rendered",async()=>{
                     await host.Tool("cli",null,"send","Windows 安装验收合成消息","--title","本机连接已就绪");
-                    await Eval("[...document.querySelectorAll('button')].find(b=>b.textContent==='打开 Owner Console').click()");
-                    await WaitFor("document.querySelector('[data-nav=studio]')");
-                    await Eval("document.querySelector('[data-nav=history]').click()");
+                    await Eval("location.hash='#o-history'");
                     for(int i=0;i<60;i++){await Task.Delay(250);if((await Eval("document.body.innerText")).Contains("本机连接已就绪")){await panel!.CapturePanel(Path.Combine(output,"installed-panel-message.png"));return;}}
                     File.WriteAllText(Path.Combine(output,"panel-text-failure.json"),await Eval("document.body.innerText"));
                     throw new InvalidOperationException("Synthetic message not rendered");
@@ -138,7 +136,11 @@ internal static class Walkthrough
                 });
                 await Check("unexpected-owned-child-exit-is-fault-and-retryable",async()=>{
                     await host.Start();using(var child=System.Diagnostics.Process.GetProcessById(host.OwnedPid!.Value)){child.Kill();await child.WaitForExitAsync();}
-                    for(int i=0;i<40 && host.Ready;i++){host.CheckChild();await Task.Delay(100);}Require(!host.Ready && host.Status.StartsWith("故障"),"Child failure not reflected: "+host.Status);await host.Stop();await host.Start();Require(await host.Probe(),"Retry failed");await host.Stop();
+                    // CLR 的等待返回与本机原始句柄变为 signaled 之间可有短暂间隔。
+                    // 保持桌面一秒轮询的上限，再核对故障与重试，不修改产品退出判定。
+                    var deadline=System.Diagnostics.Stopwatch.StartNew();
+                    while(host.Ready && deadline.ElapsedMilliseconds<1000){host.CheckChild();if(host.Ready)await Task.Delay(25);}
+                    Require(!host.Ready && host.Status.StartsWith("故障"),"Child failure not reflected within one polling interval");await host.Stop();await host.Start();Require(await host.Probe(),"Retry failed");await host.Stop();
                 });
             }catch(Exception e){exit=1;results.Add(new{name="walkthrough-aborted",passed=false,error=e.ToString()});}
             finally{

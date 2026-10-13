@@ -55,6 +55,7 @@ typedef struct {
     int stop_after_write;
     int stop_before_job;
     int job_posts;
+    int manual_posts;
     unsigned char wav[128];
     size_t wav_len;
     int audio_calls;
@@ -80,6 +81,7 @@ static int fake_http(void *ctx, const char *method, const char *path, const char
         json = "{\"references\":[{\"opaque_ref\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1\",\"origin\":{\"kind\":\"assistant_reply\",\"result_kind\":\"action_result\",\"turn\":\"22222222-2222-4222-8222-222222222222\"}},{\"opaque_ref\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2\",\"origin\":{\"kind\":\"assistant_reply\",\"result_kind\":\"reply\",\"turn\":\"22222222-2222-4222-8222-222222222222\"}}]}";
     } else if (strcmp(path, "/v2/presentation/speech-jobs") == 0) {
         fake->job_posts += 1;
+        if (body && strstr(body, "\"intent\":\"manual\"")) fake->manual_posts++;
         if (body == NULL || strstr(body, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2") == NULL) return -1;
         json = "{\"id\":\"cccccccccccccccccccccccccccccccc\"}";
         *status = 202;
@@ -288,6 +290,15 @@ int main(void) {
     expect(pull_play_job(&ops, &fake, "cccccccccccccccccccccccccccccccc", 0, 4) == -1 && fake.begins == 0, "network delay consumes the lease before codec opens");
     expect(!pull_lease_deadline("{\"issued_at\":1000,\"expires_at\":7000}", 50, &expiry), "oversized relative lease denied");
     expect(!pull_lease_deadline("{\"issued_at\":\"bad\",\"expires_at\":7000}", 50, &expiry), "malformed issued time cannot fall back");
+    memset(&fake, 0, sizeof(fake));
+    fake.now = 1000; fake.may_play = 1;
+    fake.wav_len = make_wav(fake.wav, 24000, pcm, sizeof(pcm));
+    expect(pull_speak_reference(&ops, &fake, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 4) == 1, "explicit reference uses leased playback");
+    expect(fake.manual_posts == 1 && fake.job_posts == 1 && fake.terminal_done == 1, "manual creates one authorized job and settles");
+    expect(pull_speak_reference(&ops, &fake, "bad/ref", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 4) == -1, "reject reference injection");
+    memset(&fake, 0, sizeof(fake)); fake.now = 1000; fake.may_play = 0;
+    fake.wav_len = make_wav(fake.wav, 24000, pcm, sizeof(pcm));
+    expect(pull_speak_reference(&ops, &fake, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 4) != 1 && fake.begins == 0, "manual may not bypass playback denial");
     if (failures != 0) return 1;
     puts("presentation_pull ok");
     return 0;

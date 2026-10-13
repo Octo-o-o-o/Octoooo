@@ -1,0 +1,2081 @@
+[
+  {
+    "name": "assistant-full-ci-node-cleanup-v34-admin",
+    "metadata": "logs\\assistant-full-ci-node-cleanup-v34-admin.json",
+    "log": "logs\\assistant-full-ci-node-cleanup-v34-admin.log",
+    "bytes": 305075,
+    "sha256": "c8338b1592bd622cfee98a7446d06f5b4dc0d89eb40198cec465fa28920ac54b",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 331.452,
+    "command": [
+      "pnpm",
+      "ci:node"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "ci:node"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-full-tools-cleanup-v34-admin",
+    "metadata": "logs\\assistant-full-tools-cleanup-v34-admin.json",
+    "log": "logs\\assistant-full-tools-cleanup-v34-admin.log",
+    "bytes": 4855,
+    "sha256": "65cea4f302ed9fe3aed96d17c41f98cdfdfabd64dc739b24662ac9ebc37ada1d",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 7.093,
+    "command": [
+      "pnpm",
+      "test:tools"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "test:tools"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-full-release-cleanup-v34-windows",
+    "metadata": "logs\\assistant-full-release-cleanup-v34-windows.json",
+    "log": "logs\\assistant-full-release-cleanup-v34-windows.log",
+    "bytes": 1158,
+    "sha256": "df3f0e71a32536482c948b7b148a68555982116e732cc900c0c58048a4942505",
+    "status": "FAIL",
+    "exit_code": 1,
+    "seconds": 0.736,
+    "command": [
+      "pnpm",
+      "test:release"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "test:release"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-emoji-cleanup-v34-independent",
+    "metadata": "logs\\assistant-emoji-cleanup-v34-independent.json",
+    "log": "logs\\assistant-emoji-cleanup-v34-independent.log",
+    "bytes": 23,
+    "sha256": "e97ffbbcc1ec2da64acb2b45cd94178bfa0703a13878c9345ab3f93ff96d7da3",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 0.765,
+    "command": [
+      "node",
+      "scripts/check-emoji.mjs"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "scripts/check-emoji.mjs"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-privacy-cleanup-v34-independent",
+    "metadata": "logs\\assistant-privacy-cleanup-v34-independent.json",
+    "log": "logs\\assistant-privacy-cleanup-v34-independent.log",
+    "bytes": 67,
+    "sha256": "856968e80ab56f52908df96288f8f2bd617b3bd30a1be0605a94ff86cf59cafb",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1.041,
+    "command": [
+      "node",
+      "scripts/check-public-tree-privacy.mjs",
+      "--fs"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "scripts/check-public-tree-privacy.mjs",
+      "--fs"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-linux-full-ci-node-native-ipc2-v34",
+    "metadata": "logs\\assistant-linux-full-ci-node-native-ipc2-v34.json",
+    "log": "logs\\assistant-linux-full-ci-node-native-ipc2-v34.log",
+    "bytes": 119033,
+    "sha256": "54440bc33c43bd9faf013d74529ce505a282f72c9d6b1ccd74b845f78974d3a5",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 115.489,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "ci:node"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "ci:node"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-linux-tools-native-ipc2-v34",
+    "metadata": "logs\\assistant-linux-tools-native-ipc2-v34.json",
+    "log": "logs\\assistant-linux-tools-native-ipc2-v34.log",
+    "bytes": 4823,
+    "sha256": "08e9c488dea3b774c4419c0daa60374e448d345a4650bc4c3ef1ccfd93738ed1",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 2.128,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "test:tools"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "test:tools"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-linux-full-release-native-ipc2-v34",
+    "metadata": "logs\\assistant-linux-full-release-native-ipc2-v34.json",
+    "log": "logs\\assistant-linux-full-release-native-ipc2-v34.log",
+    "bytes": 11936,
+    "sha256": "77a3cfde9929ae0366f15cd0bc623a36d3bf6608aac1925255a2e8c946ddf9f3",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 23.694,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "test:release"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "test:release"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-original-cli-distribution-delivery-v34",
+    "metadata": "logs\\assistant-original-cli-distribution-delivery-v34.json",
+    "log": "logs\\assistant-original-cli-distribution-delivery-v34.log",
+    "bytes": 4132,
+    "sha256": "df36144d567263e80804415d1b1c256e90fe7321fe222d4719aff6395481b4f4",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 102.138,
+    "command": [
+      "pnpm",
+      "--filter",
+      "@saydo/cli",
+      "verify:distribution"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "--filter",
+      "@saydo/cli",
+      "verify:distribution"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-immutable-candidate-npm-pack-delivery-v34",
+    "metadata": "logs\\assistant-immutable-candidate-npm-pack-delivery-v34.json",
+    "log": "logs\\assistant-immutable-candidate-npm-pack-delivery-v34.log",
+    "bytes": 3067,
+    "sha256": "bb9b8cef72c7a893fac9c0592c028614e57c3770abc1ca3e5b14705124028158",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 2.108,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node_modules\\npm\\bin\\npm-cli.js",
+      "pack",
+      "--ignore-scripts",
+      "--json",
+      "--pack-destination",
+      "${TEST_ROOT}\\evidence\\assistant-candidate-package-v34"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node_modules\\npm\\bin\\npm-cli.js",
+      "pack",
+      "--ignore-scripts",
+      "--json",
+      "--pack-destination",
+      "${TEST_ROOT}\\evidence\\assistant-candidate-package-v34"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant\\packages\\cli",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-isolated-real-candidate-install-v34",
+    "metadata": "logs\\assistant-isolated-real-candidate-install-v34.json",
+    "log": "logs\\assistant-isolated-real-candidate-install-v34.log",
+    "bytes": 388,
+    "sha256": "696bef73b3f09d0d61fda02f3c5cdf4912ee2789317129365509e740879856fd",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 16.936,
+    "command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Programs\\PowerShell\\7\\pwsh.exe",
+      "-NoProfile",
+      "-File",
+      "${TEST_ROOT}\\Assistant\\scripts\\install-windows-candidate.ps1",
+      "-Archive",
+      "${TEST_ROOT}\\evidence\\assistant-candidate-package-v34\\saydo-cli-0.1.0-rc.13.tgz",
+      "-ArchiveSHA256",
+      "2ce421681b3820664486f56a32d193b4d65c493862947c66bd61d8d9103bd06d",
+      "-Root",
+      "${PRIVATE_TEST_HOME}\\ac34"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Programs\\PowerShell\\7\\pwsh.exe",
+      "-NoProfile",
+      "-File",
+      "${TEST_ROOT}\\Assistant\\scripts\\install-windows-candidate.ps1",
+      "-Archive",
+      "${TEST_ROOT}\\evidence\\assistant-candidate-package-v34\\saydo-cli-0.1.0-rc.13.tgz",
+      "-ArchiveSHA256",
+      "2ce421681b3820664486f56a32d193b4d65c493862947c66bd61d8d9103bd06d",
+      "-Root",
+      "${PRIVATE_TEST_HOME}\\ac34"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "anyvia-cross-repository-real-delivery-v34",
+    "metadata": "logs\\anyvia-cross-repository-real-delivery-v34.json",
+    "log": "logs\\anyvia-cross-repository-real-delivery-v34.log",
+    "bytes": 612,
+    "sha256": "124da84a18c2acda9a9d9c5522423b5d1ab5b7d31663b5fa450c10e2e28b65df",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 30.317,
+    "command": [
+      "python",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--project",
+      "node",
+      "--maxWorkers=1",
+      "tests/saydo-business-cross.test.ts",
+      "tests/saydo-business-v2-suggestion.test.ts",
+      "tests/saydo-business-http.test.ts",
+      "tests/saydo-business-owner-contract.test.ts",
+      "tests/saydo-business-wiring.test.ts",
+      "tests/saydo-business-native.test.ts"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--project",
+      "node",
+      "--maxWorkers=1",
+      "tests/saydo-business-cross.test.ts",
+      "tests/saydo-business-v2-suggestion.test.ts",
+      "tests/saydo-business-http.test.ts",
+      "tests/saydo-business-owner-contract.test.ts",
+      "tests/saydo-business-wiring.test.ts",
+      "tests/saydo-business-native.test.ts"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "anyvia-webkit-blob-original-strict-v34",
+    "metadata": "logs\\anyvia-webkit-blob-original-strict-v34.json",
+    "log": "logs\\anyvia-webkit-blob-original-strict-v34.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 17.411,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\webkit-blob-native-acceptance-v3.mjs",
+      "${TEST_ROOT}\\tools\\browser-cache-ipc2-orientation2\\webkit-2370\\Playwright.exe",
+      "${TEST_ROOT}\\evidence\\anyvia-webkit-blob-original-strict-v34.json"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Anyvia\\artifacts\\windows-project-runtime\\node.exe",
+      "${TEST_ROOT}\\evidence\\webkit-blob-native-acceptance-v3.mjs",
+      "${TEST_ROOT}\\tools\\browser-cache-ipc2-orientation2\\webkit-2370\\Playwright.exe",
+      "${TEST_ROOT}\\evidence\\anyvia-webkit-blob-original-strict-v34.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-installed-ipc-unacked-socket-eof-original-v34",
+    "metadata": "logs\\assistant-installed-ipc-unacked-socket-eof-original-v34.json",
+    "log": "logs\\assistant-installed-ipc-unacked-socket-eof-original-v34.log",
+    "bytes": 147,
+    "sha256": "9908f393325005e05fbad622de5752b02fa249e67fd39cc845f5fd4a5bf89602",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1.958,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\ipc-unacked-socket-eof.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-unacked-socket-eof-original-v34.json"
+    ],
+    "resolved_command": [
+      "${PRIVATE_TEST_HOME}\\ac34\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe",
+      "${TEST_ROOT}\\evidence\\ipc-unacked-socket-eof.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-unacked-socket-eof-original-v34.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-installed-ipc-unacked-queue-ownership-qualified-atomic-v34",
+    "metadata": "logs\\assistant-installed-ipc-unacked-queue-ownership-qualified-atomic-v34.json",
+    "log": "logs\\assistant-installed-ipc-unacked-queue-ownership-qualified-atomic-v34.log",
+    "bytes": 161,
+    "sha256": "abe75a62843269822c75a543c697090f7d13cc371cb1017c0e37abfd6001340b",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 7.914,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\ipc-unacked-queue-ownership-atomic-marker-v30.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-unacked-queue-ownership-qualified-atomic-v34.json"
+    ],
+    "resolved_command": [
+      "${PRIVATE_TEST_HOME}\\ac34\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe",
+      "${TEST_ROOT}\\evidence\\ipc-unacked-queue-ownership-atomic-marker-v30.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-unacked-queue-ownership-qualified-atomic-v34.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-installed-ipc-matrix-original-v34",
+    "metadata": "logs\\assistant-installed-ipc-matrix-original-v34.json",
+    "log": "logs\\assistant-installed-ipc-matrix-original-v34.log",
+    "bytes": 177,
+    "sha256": "eb94978f0b0e5808a6a17c4933ce1a7d99eafd37d6dd81e4efd791df7089cd5d",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 2.39,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\ipc-matrix.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-matrix-original-v34.json"
+    ],
+    "resolved_command": [
+      "${PRIVATE_TEST_HOME}\\ac34\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe",
+      "${TEST_ROOT}\\evidence\\ipc-matrix.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-matrix-original-v34.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-installed-ipc-matrix-v5-original-v34",
+    "metadata": "logs\\assistant-installed-ipc-matrix-v5-original-v34.json",
+    "log": "logs\\assistant-installed-ipc-matrix-v5-original-v34.log",
+    "bytes": 150,
+    "sha256": "f547f72a378608654b3f318c65543a97da3f13bf210ebefa76e91d13680a696b",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 5.781,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\ipc-matrix-v5.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-matrix-v5-original-v34.json"
+    ],
+    "resolved_command": [
+      "${PRIVATE_TEST_HOME}\\ac34\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe",
+      "${TEST_ROOT}\\evidence\\ipc-matrix-v5.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-matrix-v5-original-v34.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-installed-ipc-receiver-boundary-v3-original-v34",
+    "metadata": "logs\\assistant-installed-ipc-receiver-boundary-v3-original-v34.json",
+    "log": "logs\\assistant-installed-ipc-receiver-boundary-v3-original-v34.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1.512,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\ipc-receiver-boundary-v3.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-receiver-boundary-v3-original-v34.json"
+    ],
+    "resolved_command": [
+      "${PRIVATE_TEST_HOME}\\ac34\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe",
+      "${TEST_ROOT}\\evidence\\ipc-receiver-boundary-v3.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-receiver-boundary-v3-original-v34.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-v34-precommit-typecheck",
+    "metadata": "logs\\assistant-v34-precommit-typecheck.json",
+    "log": "logs\\assistant-v34-precommit-typecheck.log",
+    "bytes": 510,
+    "sha256": "fcf6423e19c726db445c6e3ff770e2d22f1699b94cf9f01f29543a251824c83d",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 14.42,
+    "command": [
+      "pnpm",
+      "typecheck"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "typecheck"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "41cf47cf15227569fb59b7aa1fdd53c9f382677a",
+        "status": " M packages/daemon/test/voice-hf-round-production.test.ts\n",
+        "diff_sha256": "ee084c7d6c79cc41948e9833f009293ada8cd27fd4012a7f26c195dc90d48164"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-v34-precommit-lint",
+    "metadata": "logs\\assistant-v34-precommit-lint.json",
+    "log": "logs\\assistant-v34-precommit-lint.log",
+    "bytes": 113,
+    "sha256": "80ed256358d49f6208d271bd6b9d40b75fa4eab42f7694e4fbd1709b1c300025",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 8.692,
+    "command": [
+      "pnpm",
+      "lint"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "lint"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "41cf47cf15227569fb59b7aa1fdd53c9f382677a",
+        "status": " M packages/daemon/test/voice-hf-round-production.test.ts\n",
+        "diff_sha256": "ee084c7d6c79cc41948e9833f009293ada8cd27fd4012a7f26c195dc90d48164"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-v34-precommit-original-fixture-scope",
+    "metadata": "logs\\assistant-v34-precommit-original-fixture-scope.json",
+    "log": "logs\\assistant-v34-precommit-original-fixture-scope.log",
+    "bytes": 330,
+    "sha256": "06350464fd58849fbf0e55aab6c7428c4aa59bcec836e76e09959a52d9f8937f",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 5.751,
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "test/voice-hf-round-production.test.ts"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "exec",
+      "vitest",
+      "run",
+      "test/voice-hf-round-production.test.ts"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant\\packages\\daemon",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "41cf47cf15227569fb59b7aa1fdd53c9f382677a",
+        "status": " M packages/daemon/test/voice-hf-round-production.test.ts\n",
+        "diff_sha256": "ee084c7d6c79cc41948e9833f009293ada8cd27fd4012a7f26c195dc90d48164"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-linux-v34-precommit-typecheck",
+    "metadata": "logs\\assistant-linux-v34-precommit-typecheck.json",
+    "log": "logs\\assistant-linux-v34-precommit-typecheck.log",
+    "bytes": 521,
+    "sha256": "6cc6258c181087b76eee638ea68971d82951946e480b5a650563a55cd6690dc2",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 16.14,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "typecheck"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "typecheck"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "41cf47cf15227569fb59b7aa1fdd53c9f382677a",
+        "status": " M packages/daemon/test/voice-hf-round-production.test.ts\n",
+        "diff_sha256": "ee084c7d6c79cc41948e9833f009293ada8cd27fd4012a7f26c195dc90d48164"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-linux-v34-precommit-lint",
+    "metadata": "logs\\assistant-linux-v34-precommit-lint.json",
+    "log": "logs\\assistant-linux-v34-precommit-lint.log",
+    "bytes": 124,
+    "sha256": "53001320faf70c89bdf26def924dfd794db4fe020cd44e1989fd94d4448bcb2f",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 10.406,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "lint"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "lint"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "41cf47cf15227569fb59b7aa1fdd53c9f382677a",
+        "status": " M packages/daemon/test/voice-hf-round-production.test.ts\n",
+        "diff_sha256": "ee084c7d6c79cc41948e9833f009293ada8cd27fd4012a7f26c195dc90d48164"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-linux-v34-precommit-original-fixture-scope",
+    "metadata": "logs\\assistant-linux-v34-precommit-original-fixture-scope.json",
+    "log": "logs\\assistant-linux-v34-precommit-original-fixture-scope.log",
+    "bytes": 537,
+    "sha256": "4a28e0bcc4a065079fc53be166f301296e30fbc375fb351f2144a504fa0f0f1f",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 2.729,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "test/voice-hf-round-production.test.ts"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "test/voice-hf-round-production.test.ts"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant/packages/daemon",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "41cf47cf15227569fb59b7aa1fdd53c9f382677a",
+        "status": " M packages/daemon/test/voice-hf-round-production.test.ts\n",
+        "diff_sha256": "ee084c7d6c79cc41948e9833f009293ada8cd27fd4012a7f26c195dc90d48164"
+      }
+    },
+    "repeated_in_final_candidate": true
+  },
+  {
+    "name": "assistant-full-ci-node-cleanup-v31-admin",
+    "metadata": "logs\\assistant-full-ci-node-cleanup-v31-admin.json",
+    "log": "logs\\assistant-full-ci-node-cleanup-v31-admin.log",
+    "bytes": 321412,
+    "sha256": "c4a8781bac50aa960d36850020159cbe062230172d14cf0da332e4e681f45948",
+    "status": "FAIL",
+    "exit_code": 1,
+    "seconds": 346.884,
+    "command": [
+      "pnpm",
+      "ci:node"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "ci:node"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "69ff58ef5bda7e62351aa9cb44ba464f12d302a8",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-linux-full-ci-node-native-ipc2-v31",
+    "metadata": "logs\\assistant-linux-full-ci-node-native-ipc2-v31.json",
+    "log": "logs\\assistant-linux-full-ci-node-native-ipc2-v31.log",
+    "bytes": 129684,
+    "sha256": "8adf9a37041779ece779e85d13563e6b80138bdb193315e75f23d299977a93ee",
+    "status": "FAIL",
+    "exit_code": 1,
+    "seconds": 125.227,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "ci:node"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "ci:node"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "69ff58ef5bda7e62351aa9cb44ba464f12d302a8",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-linux-full-ci-node-native-ipc2-v33",
+    "metadata": "logs\\assistant-linux-full-ci-node-native-ipc2-v33.json",
+    "log": "logs\\assistant-linux-full-ci-node-native-ipc2-v33.log",
+    "bytes": 121459,
+    "sha256": "150ef65843c234a053617515150551271653b59bd208bad2961f8058e8bc1cff",
+    "status": "FAIL",
+    "exit_code": 1,
+    "seconds": 113.058,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "ci:node"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "ci:node"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "41cf47cf15227569fb59b7aa1fdd53c9f382677a",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-linux-original-round-observation-v34",
+    "metadata": "logs\\assistant-linux-original-round-observation-v34.json",
+    "log": "logs\\assistant-linux-original-round-observation-v34.log",
+    "bytes": 10996,
+    "sha256": "8c7851cb03cfa39f993c9e36ebe1e8f9230cda7e3f457dea553204e0946ba946",
+    "status": "FAIL",
+    "exit_code": 1,
+    "seconds": 2.979,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "test/voice-hf-round-observed-v34.test.ts"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/assistant-pnpm10-ipc2-v30/pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "test/voice-hf-round-observed-v34.test.ts"
+    ],
+    "cwd": null,
+    "execution_sources": {
+      "head": "41cf47cf15227569fb59b7aa1fdd53c9f382677a",
+      "status": "?? packages/daemon/test/voice-hf-round-observed-v34.test.ts\n",
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-installed-ipc-unacked-queue-ownership-v30",
+    "metadata": "logs\\assistant-installed-ipc-unacked-queue-ownership-v30.json",
+    "log": "logs\\assistant-installed-ipc-unacked-queue-ownership-v30.log",
+    "bytes": 144,
+    "sha256": "5bc08dc8631c4c584af165006bf56a1c4845c2eb5e0c18412e3a16966b5a558f",
+    "status": "FAIL",
+    "exit_code": 1,
+    "seconds": 12.157,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\ipc-unacked-queue-ownership.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-unacked-queue-ownership-v30.json"
+    ],
+    "resolved_command": [
+      "${PRIVATE_TEST_HOME}\\ac30\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe",
+      "${TEST_ROOT}\\evidence\\ipc-unacked-queue-ownership.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-unacked-queue-ownership-v30.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-installed-ipc-queue-observation-only-v30",
+    "metadata": "logs\\assistant-installed-ipc-queue-observation-only-v30.json",
+    "log": "logs\\assistant-installed-ipc-queue-observation-only-v30.log",
+    "bytes": 143,
+    "sha256": "49830f05692ef80967e5c53bef188dca783637063aec86b21cd802616f3b62fa",
+    "status": "FAIL",
+    "exit_code": 1,
+    "seconds": 12.151,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\ipc-unacked-queue-ownership-observed-v30.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-queue-observation-only-v30.json"
+    ],
+    "resolved_command": [
+      "${PRIVATE_TEST_HOME}\\ac30\\prefix\\node_modules\\@saydo\\cli\\dist\\runtime\\windows-x64\\node.exe",
+      "${TEST_ROOT}\\evidence\\ipc-unacked-queue-ownership-observed-v30.mjs",
+      "${TEST_ROOT}\\evidence\\assistant-installed-ipc-queue-observation-only-v30.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-delivery-original-three-browser-full-v29",
+    "metadata": "logs\\anyvia-delivery-original-three-browser-full-v29.json",
+    "log": "logs\\anyvia-delivery-original-three-browser-full-v29.log",
+    "bytes": 3351,
+    "sha256": "1a92822e06d0250efcfc9c72e1cdc16fb6d2639304f8bbc38bda5313110a508a",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1334.843,
+    "command": [
+      "python",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "test:browser:all"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "test:browser:all"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-smoke-delivery-v29",
+    "metadata": "logs\\anyvia-smoke-delivery-v29.json",
+    "log": "logs\\anyvia-smoke-delivery-v29.log",
+    "bytes": 635,
+    "sha256": "232b608c1af0ad5bda529fc409cdb264bf3be5d7029a1d04aeff7add56f7957f",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 27.717,
+    "command": [
+      "python",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "test:smoke"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "test:smoke"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-native-original-windows-clang20-delivery-v29",
+    "metadata": "logs\\anyvia-native-original-windows-clang20-delivery-v29.json",
+    "log": "logs\\anyvia-native-original-windows-clang20-delivery-v29.log",
+    "bytes": 2148,
+    "sha256": "bf20f39801e1026f9a628e054c5d456eafc4bc5b0d6b13556007c031cdc6289e",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 38.0,
+    "command": [
+      "python",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "test:native"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "test:native"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-e2e-delivery-v29",
+    "metadata": "logs\\anyvia-e2e-delivery-v29.json",
+    "log": "logs\\anyvia-e2e-delivery-v29.log",
+    "bytes": 1200,
+    "sha256": "64cdb7a38a58136711db4956a6788cd6f4728899f89511c0db4a1a1e25a4fb02",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 10.405,
+    "command": [
+      "python",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "e2e"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "e2e"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-webkit-blob-original-strict-v29",
+    "metadata": "logs\\anyvia-webkit-blob-original-strict-v29.json",
+    "log": "logs\\anyvia-webkit-blob-original-strict-v29.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 14.683,
+    "command": [
+      "node",
+      "${TEST_ROOT}\\evidence\\webkit-blob-native-acceptance-v3.mjs",
+      "${TEST_ROOT}\\tools\\browser-cache-ipc2-orientation2\\webkit-2370\\Playwright.exe",
+      "${TEST_ROOT}\\evidence\\anyvia-webkit-blob-original-strict-v29.json"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Anyvia\\artifacts\\windows-project-runtime\\node.exe",
+      "${TEST_ROOT}\\evidence\\webkit-blob-native-acceptance-v3.mjs",
+      "${TEST_ROOT}\\tools\\browser-cache-ipc2-orientation2\\webkit-2370\\Playwright.exe",
+      "${TEST_ROOT}\\evidence\\anyvia-webkit-blob-original-strict-v29.json"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-console-browser-delivery-v29",
+    "metadata": "logs\\assistant-console-browser-delivery-v29.json",
+    "log": "logs\\assistant-console-browser-delivery-v29.log",
+    "bytes": 8314,
+    "sha256": "afb6e5d0e8764ff19e1952822d0446a924184d495099fee062351b58c8400c1d",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 298.126,
+    "command": [
+      "pnpm",
+      "exec",
+      "playwright",
+      "test"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "exec",
+      "playwright",
+      "test"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-source-respond-business-owner-delivery-v29",
+    "metadata": "logs\\assistant-source-respond-business-owner-delivery-v29.json",
+    "log": "logs\\assistant-source-respond-business-owner-delivery-v29.log",
+    "bytes": 586,
+    "sha256": "85fd19ae7b0f44b4d8c30358b1911bee2bb024d1ee63beab8b43979789e8908c",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 5.945,
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "test/personal-context-business.test.ts",
+      "test/personal-context-respond.test.ts",
+      "test/personal-context-respond-owner.test.ts"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "${WINDOWS_WORKSPACE}\\Anyvia-two-repos-test-20261011-01\\tools\\pnpm10\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "exec",
+      "vitest",
+      "run",
+      "test/personal-context-business.test.ts",
+      "test/personal-context-respond.test.ts",
+      "test/personal-context-respond-owner.test.ts"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant\\packages\\daemon",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-release-delivery-v29-supplement-test-public-text-redaction",
+    "metadata": "logs\\assistant-release-delivery-v29-supplement-test-public-text-redaction.json",
+    "log": "logs\\assistant-release-delivery-v29-supplement-test-public-text-redaction.log",
+    "bytes": 832,
+    "sha256": "a24e86aa1d4e81347d3200f867a8176c8280e8a1608096a872e42236750b7d8b",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 0.788,
+    "command": [
+      "node",
+      "scripts/test-public-text-redaction.mjs"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "scripts/test-public-text-redaction.mjs"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-release-delivery-v29-supplement-test-pairing-url-corpus",
+    "metadata": "logs\\assistant-release-delivery-v29-supplement-test-pairing-url-corpus.json",
+    "log": "logs\\assistant-release-delivery-v29-supplement-test-pairing-url-corpus.log",
+    "bytes": 4149,
+    "sha256": "327ba69ffc23d47bb16c29ecb51c12cf413c931b4cd354aa6fb58790a18bf653",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 0.078,
+    "command": [
+      "node",
+      "scripts/test-pairing-url-corpus.mjs"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "scripts/test-pairing-url-corpus.mjs"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-release-delivery-v29-supplement-third-party-notices",
+    "metadata": "logs\\assistant-release-delivery-v29-supplement-third-party-notices.json",
+    "log": "logs\\assistant-release-delivery-v29-supplement-third-party-notices.log",
+    "bytes": 47,
+    "sha256": "948d242b28af1de6a965f98491969711ea796a300a1a96d824cdb05a7080ee4b",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 0.601,
+    "command": [
+      "node",
+      "scripts/third-party-notices.mjs",
+      "--check"
+    ],
+    "resolved_command": [
+      "${TEST_ROOT}\\Assistant\\artifacts\\windows-project-runtime\\node.exe",
+      "scripts/third-party-notices.mjs",
+      "--check"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "11f9f50a3f6546ab1cb35001514d820b4fe90bfb",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-delivery-original-build-v28",
+    "metadata": "logs\\anyvia-delivery-original-build-v28.json",
+    "log": "logs\\anyvia-delivery-original-build-v28.log",
+    "bytes": 5174,
+    "sha256": "cec6dc5aeb1bd311d85c6b2418eb4f7dc90dee4e127ea87048973e2758f03bba",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 57.185,
+    "command": [
+      "python",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "build"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "build"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "dd97899c4da7fbe7b09c97d7182d4ee5ad2c6fd4",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-delivery-full-gate-v28-admin",
+    "metadata": "logs\\anyvia-delivery-full-gate-v28-admin.json",
+    "log": "logs\\anyvia-delivery-full-gate-v28-admin.log",
+    "bytes": 224401,
+    "sha256": "dfe997bd89698eb2ca9c7206e853f1cc58caae26b1f4c775454c12c109053b06",
+    "status": "FAIL",
+    "exit_code": 1,
+    "seconds": 841.832,
+    "command": [
+      "python",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "gate:full"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "gate:full"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "dd97899c4da7fbe7b09c97d7182d4ee5ad2c6fd4",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-delivery-original-tooling-v28-admin",
+    "metadata": "logs\\anyvia-delivery-original-tooling-v28-admin.json",
+    "log": "logs\\anyvia-delivery-original-tooling-v28-admin.log",
+    "bytes": 1735,
+    "sha256": "27f2d15bc1ac06236dfbfd641a5cb65b34cca796e09b35e5987e93d00990b235",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 33.923,
+    "command": [
+      "python",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "test:tooling"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "scripts/r6-isolated.py",
+      "pnpm",
+      "test:tooling"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "dd97899c4da7fbe7b09c97d7182d4ee5ad2c6fd4",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-windows-original-package-build-delivery-v30",
+    "metadata": "logs\\anyvia-windows-original-package-build-delivery-v30.json",
+    "log": "logs\\anyvia-windows-original-package-build-delivery-v30.log",
+    "bytes": 166597,
+    "sha256": "ebc1fd8442d28e12e421cbe41a28cf63e885e4a26cf6421cb89d55489cad02eb",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 187.209,
+    "command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Programs\\PowerShell\\7\\pwsh.exe",
+      "-NoProfile",
+      "-File",
+      "${TEST_ROOT}\\Anyvia\\scripts\\build-windows.ps1"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Programs\\PowerShell\\7\\pwsh.exe",
+      "-NoProfile",
+      "-File",
+      "${TEST_ROOT}\\Anyvia\\scripts\\build-windows.ps1"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-isolated-installed-acceptance-delivery-v30",
+    "metadata": "logs\\anyvia-isolated-installed-acceptance-delivery-v30.json",
+    "log": "logs\\anyvia-isolated-installed-acceptance-delivery-v30.log",
+    "bytes": 596,
+    "sha256": "fae0733d3536ee18e3a43b7bce6448ef95b06c854089de1781e71c225a1fd1be",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 183.866,
+    "command": [
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "-NoProfile",
+      "-File",
+      "${TEST_ROOT}\\installed-delivery-v6-preload.ps1",
+      "-Installer",
+      "${TEST_ROOT}\\Anyvia\\artifacts\\windows-installer\\Anyvia-0.1.0-windows-x64-setup.exe",
+      "-Evidence",
+      "${PRIVATE_TEST_HOME}\\windows-installed-delivery-v30"
+    ],
+    "resolved_command": [
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "-NoProfile",
+      "-File",
+      "${TEST_ROOT}\\installed-delivery-v6-preload.ps1",
+      "-Installer",
+      "${TEST_ROOT}\\Anyvia\\artifacts\\windows-installer\\Anyvia-0.1.0-windows-x64-setup.exe",
+      "-Evidence",
+      "${PRIVATE_TEST_HOME}\\windows-installed-delivery-v30"
+    ],
+    "cwd": "${TEST_ROOT}\\Anyvia",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-python-sync-delivery-v8",
+    "metadata": "logs\\assistant-python-sync-delivery-v8.json",
+    "log": "logs\\assistant-python-sync-delivery-v8.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 0.298,
+    "command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "--directory",
+      "pipeline",
+      "sync",
+      "--quiet"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "--directory",
+      "pipeline",
+      "sync",
+      "--quiet"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "6c9e18bbf8495fbd219315bdd608e619e918fcd6",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-python-ruff-delivery-v8",
+    "metadata": "logs\\assistant-python-ruff-delivery-v8.json",
+    "log": "logs\\assistant-python-ruff-delivery-v8.log",
+    "bytes": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 0.261,
+    "command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "--directory",
+      "pipeline",
+      "run",
+      "python",
+      "-m",
+      "ruff",
+      "check",
+      "."
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "--directory",
+      "pipeline",
+      "run",
+      "python",
+      "-m",
+      "ruff",
+      "check",
+      "."
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "6c9e18bbf8495fbd219315bdd608e619e918fcd6",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "assistant-python-full-delivery-admin-v9",
+    "metadata": "logs\\assistant-python-full-delivery-admin-v9.json",
+    "log": "logs\\assistant-python-full-delivery-admin-v9.log",
+    "bytes": 264,
+    "sha256": "5407a60874a07e58ed5b2db128933503991eea1086b3b5f92272e13f1f96f6e4",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1.307,
+    "command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "--directory",
+      "pipeline",
+      "run",
+      "python",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "--directory",
+      "pipeline",
+      "run",
+      "python",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "cwd": "${TEST_ROOT}\\Assistant",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "6c9e18bbf8495fbd219315bdd608e619e918fcd6",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "node-upstream-child-process-delivery-admin-v7-valid-shell-path",
+    "metadata": "logs\\node-upstream-child-process-delivery-admin-v7-valid-shell-path.json",
+    "log": "logs\\node-upstream-child-process-delivery-admin-v7-valid-shell-path.log",
+    "bytes": 11484,
+    "sha256": "4d635697856dcde15b8bf9a95f3a2c46228f3882fcc21a2e4e1978ae036818e1",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 13.908,
+    "command": [
+      "python",
+      "${TEST_ROOT}\\tools\\node-v22.23.2\\tools\\test.py",
+      "--shell",
+      "${TEST_ROOT}\\tools\\node22-ipc2\\node.exe",
+      "-m",
+      "release",
+      "-p",
+      "tap",
+      "-j",
+      "4",
+      "child-process"
+    ],
+    "resolved_command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "${TEST_ROOT}\\tools\\node-v22.23.2\\tools\\test.py",
+      "--shell",
+      "${TEST_ROOT}\\tools\\node22-ipc2\\node.exe",
+      "-m",
+      "release",
+      "-p",
+      "tap",
+      "-j",
+      "4",
+      "child-process"
+    ],
+    "cwd": "${TEST_ROOT}\\tools\\node-v22.23.2",
+    "execution_sources": {
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Assistant": {
+        "sha": "958e5807b98ad4bdf30f9800f8f493b72636f697",
+        "status": " M packages/cli/scripts/build.mjs\n M scripts/check-emoji.mjs\n",
+        "diff_sha256": "57d666bb490c0718029a565b71b9a0e70a0f6709f885607433e2401d68f42925"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-linux-full-source-delivery-v28",
+    "metadata": "evidence\\linux-anyvia-linux-full-source-delivery-v28.json",
+    "log": "evidence\\linux-anyvia-linux-full-source-delivery-v28.log",
+    "bytes": 186200,
+    "sha256": "ed81516b3d5c37131bca58ff2d567aae714f8ce1080588cd533c30a0a498e3a7",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 484.175,
+    "command": [
+      "python3",
+      "scripts/r6-isolated.py",
+      "${LINUX_HOME}/.local/bin/pnpm",
+      "gate"
+    ],
+    "resolved_command": [
+      "python3",
+      "scripts/r6-isolated.py",
+      "${LINUX_HOME}/.local/bin/pnpm",
+      "gate"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Anyvia",
+    "execution_sources": {
+      "Assistant": {
+        "sha": "dd97899c4da7fbe7b09c97d7182d4ee5ad2c6fd4",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "anyvia-linux-closure-delivery-v28",
+    "metadata": "evidence\\linux-anyvia-linux-closure-delivery-v28.json",
+    "log": "evidence\\linux-anyvia-linux-closure-delivery-v28.log",
+    "bytes": 597,
+    "sha256": "3de45aa8b6af33fc7408b9bcb49cec12e11d24ea022b3162c8235bd3dc01f231",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1.369,
+    "command": [
+      "${LINUX_HOME}/.local/bin/pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--project",
+      "node",
+      "tests/openclaw-macos-closure.test.ts",
+      "--maxWorkers=1"
+    ],
+    "resolved_command": [
+      "${LINUX_HOME}/.local/bin/pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--project",
+      "node",
+      "tests/openclaw-macos-closure.test.ts",
+      "--maxWorkers=1"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Anyvia",
+    "execution_sources": {
+      "Assistant": {
+        "sha": "dd97899c4da7fbe7b09c97d7182d4ee5ad2c6fd4",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "linux-node-upstream-child-process-native-ipc2-v30",
+    "metadata": "logs\\linux-node-upstream-child-process-native-ipc2-v30.json",
+    "log": "logs\\linux-node-upstream-child-process-native-ipc2-v30.log",
+    "bytes": 10577,
+    "sha256": "46711a531f409c81add3dec1d911239e76b427e5c80f5a22ceb2624b51686f01",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 14.777,
+    "command": [
+      "python3",
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/tools/test.py",
+      "--shell",
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "-m",
+      "release",
+      "-p",
+      "tap",
+      "-j",
+      "4",
+      "child-process"
+    ],
+    "resolved_command": [
+      "python3",
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/tools/test.py",
+      "--shell",
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "-m",
+      "release",
+      "-p",
+      "tap",
+      "-j",
+      "4",
+      "child-process"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2",
+    "execution_sources": {
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "linux-ipc-unacked-socket-eof-native-ipc2-v30",
+    "metadata": "logs\\linux-ipc-unacked-socket-eof-native-ipc2-v30.json",
+    "log": "logs\\linux-ipc-unacked-socket-eof-native-ipc2-v30.log",
+    "bytes": 136,
+    "sha256": "6633e4da4985d7185c28d461cf12f1e429d0d25584044e859ccdc6a10cd77c71",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1.879,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-unacked-socket-eof.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-unacked-socket-eof-native-ipc2-v30.json"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-unacked-socket-eof.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-unacked-socket-eof-native-ipc2-v30.json"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "linux-ipc-unacked-queue-ownership-native-ipc2-v30",
+    "metadata": "logs\\linux-ipc-unacked-queue-ownership-native-ipc2-v30.json",
+    "log": "logs\\linux-ipc-unacked-queue-ownership-native-ipc2-v30.log",
+    "bytes": 142,
+    "sha256": "8cf907e977d65515e0ab697b80ac05ee471ca253878eee6875a52cdcff86dbfc",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 7.048,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-unacked-queue-ownership.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-unacked-queue-ownership-native-ipc2-v30.json"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-unacked-queue-ownership.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-unacked-queue-ownership-native-ipc2-v30.json"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "linux-ipc-matrix-native-ipc2-v30",
+    "metadata": "logs\\linux-ipc-matrix-native-ipc2-v30.json",
+    "log": "logs\\linux-ipc-matrix-native-ipc2-v30.log",
+    "bytes": 166,
+    "sha256": "30c7a40df577b62658eac0bd038beb6e71f6715208da85ff86388281dc3368ad",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1.726,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-matrix.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-matrix-native-ipc2-v30.json"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-matrix.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-matrix-native-ipc2-v30.json"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "linux-ipc-matrix-v5-native-ipc2-v30",
+    "metadata": "logs\\linux-ipc-matrix-v5-native-ipc2-v30.json",
+    "log": "logs\\linux-ipc-matrix-v5-native-ipc2-v30.log",
+    "bytes": 139,
+    "sha256": "b2b2fb9c80f1a3b04542048cbf05f683bb0341ea835134e502dea6d8cf17bc49",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 5.088,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-matrix-v5.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-matrix-v5-native-ipc2-v30.json"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-matrix-v5.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-matrix-v5-native-ipc2-v30.json"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  },
+  {
+    "name": "linux-ipc-receiver-boundary-v3-native-ipc2-v30",
+    "metadata": "logs\\linux-ipc-receiver-boundary-v3-native-ipc2-v30.json",
+    "log": "logs\\linux-ipc-receiver-boundary-v3-native-ipc2-v30.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "PASS",
+    "exit_code": 0,
+    "seconds": 1.075,
+    "command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-receiver-boundary-v3.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-receiver-boundary-v3-native-ipc2-v30.json"
+    ],
+    "resolved_command": [
+      "${LINUX_TEST_ROOT}/tools/node-ipc2-linux-native-v1/node-v22.23.2/out/Release/node",
+      "${LINUX_TEST_ROOT}/tools/ipc-original-fixtures-v30/ipc-receiver-boundary-v3.mjs",
+      "/mnt/c/WorkSpace/AV12-runtime-repair-20261012/evidence/linux-ipc-receiver-boundary-v3-native-ipc2-v30.json"
+    ],
+    "cwd": "${LINUX_TEST_ROOT}/Assistant",
+    "execution_sources": {
+      "Assistant": {
+        "sha": "2c42f66483cf6c6fa37137227ab16e9468c740c0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "Anyvia": {
+        "sha": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+        "status": "",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "repeated_in_final_candidate": false
+  }
+]

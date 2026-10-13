@@ -2,10 +2,16 @@ import SwiftUI
 import OctoCore
 #if os(watchOS)
 struct PersonalWatchDraftPane:View {
+ var embedded = false
  @ObservedObject private var relay=PersonalWatchHandoff.shared
  @Environment(\.scenePhase) private var phase
  @State private var text=""
- var body:some View {ScrollView{VStack(alignment:.leading,spacing:12){
+ var body:some View {
+  Group {
+   if embedded { content } else { ScrollView { content.padding(12) } }
+  }.onChange(of:phase){_,value in if value != .active{text=""}}
+ }
+ private var content:some View {VStack(alignment:.leading,spacing:12){
   Text("说一句，手机接续").font(.headline)
   TextField("听写或输入原话",text:$text)
   Text("使用系统键盘听写；请核对否定词、数字和目标名称。").font(.caption)
@@ -18,8 +24,7 @@ struct PersonalWatchDraftPane:View {
    if ["local","queued"].contains(record.phase){Button(record.phase=="queued" ? "重传同一草稿":"明确接续到配对手机"){relay.transfer(record)}.disabled(relay.busy)}
   }}
   Text("接续记录最多保留24小时；不自动派发、不批准事项。手机收到和用户另存分别记录。").font(.caption2)
- }.padding(12)}
- .onChange(of:phase){_,value in if value != .active{text=""}}
+ }
  }
 }
 #elseif os(iOS)

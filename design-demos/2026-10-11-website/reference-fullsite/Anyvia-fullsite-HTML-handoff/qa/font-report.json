@@ -1,0 +1,16 @@
+[
+  {
+    "file": "fonts/AnyviaCN-Regular.woff",
+    "source": "Noto Sans CJK SC Regular",
+    "requested_codepoints": 615,
+    "missing_codepoints": [],
+    "bytes": 217176
+  },
+  {
+    "file": "fonts/AnyviaCN-Bold.woff",
+    "source": "Noto Sans CJK SC Bold",
+    "requested_codepoints": 615,
+    "missing_codepoints": [],
+    "bytes": 221276
+  }
+]

@@ -3,6 +3,7 @@
 #include "octo_sound.h"
 #include "presentation_http_esp.h"
 #include "presentation_pull.h"
+#include "presentation_result_esp.h"
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -15,19 +16,20 @@
 static SemaphoreHandle_t lock;
 static TaskHandle_t worker;
 static atomic_uint epoch;
+static atomic_bool ui_muted = true;
 static unsigned queued_epoch;
 static unsigned queued_client_generation;
 static int queued_device_generation;
-static int queued_assigned;
+static int queued_assigned, queued_result_revision;
 static char queued_turn[40], queued_kind[24], queued_token[257];
-typedef struct { presentation_http_auth_t auth; unsigned epoch; } speech_job_t;
+typedef struct { presentation_http_auth_t auth; unsigned epoch; bool manual; } speech_job_t;
 
 static long long now_ms(void *ctx) {
     (void)ctx;
     return esp_timer_get_time() / 1000;
 }
 static int stopped(void *ctx) {
-    return ((speech_job_t *)ctx)->epoch != atomic_load(&epoch) || octo_sound_mic_busy() || octo_sound_is_playing();
+    return (ui_muted && !((speech_job_t *)ctx)->manual) || ((speech_job_t *)ctx)->epoch != atomic_load(&epoch) || octo_sound_mic_busy() || octo_sound_is_playing();
 }
 static int exchange(void *ctx, const char *method, const char *path, const char *body,
                     unsigned char *out, size_t cap, size_t *used, int *status) {
@@ -65,6 +67,7 @@ static void run(void *arg) {
         int assigned, device_generation;
         xSemaphoreTake(lock, portMAX_DELAY);
         job.epoch = queued_epoch;
+        const int result_revision = queued_result_revision; job.manual = result_revision > 0;
         assigned = queued_assigned;
         client_generation = queued_client_generation;
         device_generation = queued_device_generation;
@@ -77,7 +80,8 @@ static void run(void *arg) {
         job.auth.stop = stopped;
         job.auth.stop_ctx = &job;
         if (prepared == 0 && turn[0] != '\0' && !stopped(&job) && esp_get_free_heap_size() >= 64 * 1024) {
-            if (assigned) {
+            if (job.manual) (void)presentation_speak_result(&ops, &job, turn, result_revision, PASSPORT_PCM_CHUNK);
+            else if (assigned) {
                 unsigned char boot[4096]; size_t used = 0; int status = 0;
                 if (exchange(&job, "GET", "/v2/presentation/bootstrap", NULL, boot, sizeof(boot) - 1, &used, &status) == 0 && status == 200 && used < sizeof(boot)) {
                     boot[used] = 0;
@@ -97,15 +101,18 @@ void passport_speech_cancel(void) {
     atomic_fetch_add(&epoch, 1);
     passport_pcm_cancel();
 }
-static void schedule(const char *turn, const char *token, const char *kind, int assigned, unsigned client_generation, int device_generation) {
+static void schedule(const char *turn, const char *token, const char *kind, int assigned, unsigned client_generation, int device_generation, int result_revision) {
+    if (ui_muted && result_revision <= 0) return;
     if (turn == NULL || token == NULL || !*turn || !*token || octo_sound_mic_busy()) return;
     // Scheduling is owned by the serialized network message handler.
     if (lock == NULL) lock = xSemaphoreCreateMutex();
     if (lock == NULL) return;
     if (worker == NULL && xTaskCreate(run, "passport_tts", 12288, NULL, 4, &worker) != pdPASS) return;
     const unsigned generation = atomic_fetch_add(&epoch, 1) + 1;
+    if (ui_muted && result_revision <= 0) return;
     passport_pcm_cancel();
     xSemaphoreTake(lock, portMAX_DELAY);
+    queued_result_revision = result_revision;
     queued_epoch = generation;
     queued_assigned = assigned;
     queued_client_generation = client_generation;
@@ -118,10 +125,18 @@ static void schedule(const char *turn, const char *token, const char *kind, int 
 }
 
 void passport_speech_schedule(const char *turn, const char *token, const char *kind) {
-    schedule(turn, token, kind, 0, 1, 0);
+    schedule(turn, token, kind, 0, 1, 0, 0);
+}
+void passport_speech_set_ui_muted(bool muted) {
+    const bool before = atomic_exchange(&ui_muted, muted);
+    if (muted != before) passport_speech_cancel();
 }
 void passport_speech_assigned(const char *job, const char *token, unsigned client_generation, int device_generation) {
     if (job == NULL || strlen(job) != 32 || device_generation < 0) return;
     for (unsigned i = 0; i < 32; i++) if (!((job[i] >= '0' && job[i] <= '9') || (job[i] >= 'a' && job[i] <= 'f'))) return;
-    schedule(job, token, NULL, 1, client_generation, device_generation);
+    schedule(job, token, NULL, 1, client_generation, device_generation, 0);
+}
+
+void passport_speech_result(const char *message, int revision, const char *token) {
+    if (message && strlen(message) == 36 && revision > 0) schedule(message, token, NULL, 0, 1, 0, revision);
 }

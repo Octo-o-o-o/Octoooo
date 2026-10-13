@@ -1,0 +1,107 @@
+[
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\Packaging\\Anyvia\\artifacts\\windows-installer\\Anyvia-0.1.0-windows-x64-setup.exe",
+    "bytes": 368544711,
+    "sha256": "64223b9e601b8407f0b6ec39a361305f716ca7c9f2cfe232ec89036305a1d506"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\installed-test-owned.ps1",
+    "bytes": 7483,
+    "sha256": "71b2a1d2b62074d9363264e6c22259ad2d02d6fd2232e1f7c44d27795bc8ef84"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\package-test-harness.diff",
+    "bytes": 7245,
+    "sha256": "4c32793d90553fa317359b0c7f4b11ff442e98fe17327580858cd6594a78bc9d"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\Anyvia\\artifacts\\windows-native\\anyvia-fs-fixture.node",
+    "bytes": 175616,
+    "sha256": "45f97772a4b1639d02099c30b8ec32e7738ab61f728f999f70318dc077441927"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\Anyvia\\artifacts\\windows-native\\anyvia-private-fs.node",
+    "bytes": 184320,
+    "sha256": "0f271567a01d6103737af9737fa1fdb4ace683c6b8d268c94752094670b2dab4"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\Anyvia\\artifacts\\windows-native\\anyvia-cli-fixture.exe",
+    "bytes": 261120,
+    "sha256": "7e143a4c66356d03516dc9cc7451f225daabd839277465c7a29d87bbfe43f5d1"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\Anyvia\\artifacts\\windows-native\\anyvia-decoder.exe",
+    "bytes": 206336,
+    "sha256": "4bb6c6886e321b0f68a89c65cdcbc7ff9913b195a2497d142833e803c122cb11"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\site-browser-followup\\en-dark-1440.png",
+    "bytes": 1028832,
+    "sha256": "377e523fdc6ef87112ed47a2873dcdbfb017e52080ad9cf84a12e39724a0709a"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\site-browser-followup\\en-dark-390.png",
+    "bytes": 616889,
+    "sha256": "9b1b168ddb831c1e8acb8d774e2c84ea25bbab3efa8baf81e4466c99224b9b51"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\site-browser-followup\\en-light-1440.png",
+    "bytes": 1049969,
+    "sha256": "34ffbde83b00a12252cb15a5be977f1f70cb55847b6955b0ce1f0f7d82c8a736"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\site-browser-followup\\en-light-390.png",
+    "bytes": 623423,
+    "sha256": "45b8b4f9e54b21845a961810b1d364adfe7c99bb3d4403890cf4f80adde36cd2"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\site-browser-followup\\zh-dark-1440.png",
+    "bytes": 1028549,
+    "sha256": "af3dc777d9cdf74b36fdc185b5e573a4665ca7e1918ce17089ead1ab5cb4fb6f"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\site-browser-followup\\zh-dark-390.png",
+    "bytes": 586474,
+    "sha256": "f99ccf8401ae82b24ee29802b60f5f0e67a3a142a4683577e27879da29ef9e6f"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\site-browser-followup\\zh-light-1440.png",
+    "bytes": 1048922,
+    "sha256": "00e07a0568ee1c1af8ee46e5942ee3c6a37264028eccfb29a700176ea377ebb4"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\site-browser-followup\\zh-light-390.png",
+    "bytes": 595589,
+    "sha256": "e79dea3056e7d1a3e6e63b878de6d9a403755b86534aaa8188121319adb0c893"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\installed-cdfc318356d44ddb81c7b66c2b80b01a\\installation-results.json",
+    "bytes": 1642,
+    "sha256": "619aa808881ef33ee802066c26e99df20a3619573e2f04d51e906c746ad36b0c"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\installed-cdfc318356d44ddb81c7b66c2b80b01a\\windows-walkthrough.json",
+    "bytes": 1698,
+    "sha256": "4a3f9f0ff8b07cb9117463806b7f13a6d3bda3b088ec85dcb92e81eac1c762e0"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\installed-cdfc318356d44ddb81c7b66c2b80b01a\\theme-dark.png",
+    "bytes": 177736,
+    "sha256": "f51583fada1b242b4c80eab3398d621af6d972a278fedbc8e8139fd9c00aeb92"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\installed-cdfc318356d44ddb81c7b66c2b80b01a\\theme-light.png",
+    "bytes": 179689,
+    "sha256": "fd61e3eb0a707375ae71a98b6d615e8b3d3cb77cf7ec319d7f2992b512f6d8a7"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\installed-cdfc318356d44ddb81c7b66c2b80b01a\\installed-panel-message.png",
+    "bytes": 112739,
+    "sha256": "da7ff4cfeaac20571ed5d54cd9e392e34e15d94b936e65b8868b0ee87a1449da"
+  },
+  {
+    "path": "C:\\WorkSpace\\AV12-integration\\evidence\\installed-cdfc318356d44ddb81c7b66c2b80b01a\\installed-panel-reset.png",
+    "bytes": 197404,
+    "sha256": "9c32610e4bd4113a50571d8a0b48aa0fa77af02f4151f8168b2f1731a120b9da"
+  }
+]

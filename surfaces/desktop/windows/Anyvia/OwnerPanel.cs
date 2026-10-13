@@ -8,6 +8,8 @@ public sealed class OwnerPanel : Form
 {
     public static readonly HashSet<string> PreferenceKeys = ["octoooo.skin", "octoooo.eink", "octoooo.fontStep", "octoooo.deviceLabel", "octoooo.deskWidgets", "octoooo.pages"];
     private readonly GatewayHost host;
+    private readonly bool focused;
+    private string HomeUrl => host.Origin + "/owner" + (focused ? "?experience=focus" : "");
     private readonly WebView2 view = new() { Dock = DockStyle.Fill };
     private string? bootstrap;
     private Task persistence = Task.CompletedTask;
@@ -16,6 +18,11 @@ public sealed class OwnerPanel : Form
     public string? LoadError { get; private set; }
     public Task<string> Evaluate(string script) => view.CoreWebView2.ExecuteScriptAsync(script);
     public bool Loaded => view.CoreWebView2 is not null && Trusted(view.CoreWebView2.Source);
+    public async Task CloseAndDrain() {
+        if (!IsDisposed) Close();
+        await persistence;
+        if (failed) { await host.ReloadPanelState(); failed = false; throw new InvalidOperationException("上次面板更改未保存，已重新读取磁盘身份；请再次打开。"); }
+    }
     internal async Task ProbeNavigationIsolation(string remoteOrigin)
     {
         var core=view.CoreWebView2;var environment=core.Environment;
@@ -38,28 +45,44 @@ public sealed class OwnerPanel : Form
         core.Navigate(host.Origin+"/owner");await Task.Delay(1200);
     }
     public async Task CapturePanel(string path) { using var output=File.Create(path); await view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,output); }
-    public OwnerPanel(GatewayHost host)
+    public OwnerPanel(GatewayHost host, bool focused = false, Action? openFullPanel = null)
     {
-        this.host = host; Text = "Anyvia · 完整面板"; Width = 1200; Height = 820; MinimumSize = new(920,650);
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new(8) };
-        var sample = new Button { Text = "发送测试消息", AutoSize = true };
+        DesktopStyle.Apply(this);
+        this.host = host; this.focused = focused;
+        Text = focused ? "Anyvia · 现在" : "Anyvia · 完整面板";
+        Width = focused ? 520 : 1200; Height = focused ? 740 : 820; MinimumSize = focused ? new(400, 560) : new(920,650);
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 64, Padding = new(12, 8, 12, 8), BackColor = DesktopStyle.Paper };
+        var sample = new BrandButton("发送测试消息");
         sample.Click += async (_,_) => { try { await host.Tool("cli", null, "send", "欢迎使用 Anyvia：这是一条本机测试消息。", "--title", "本机连接已就绪"); } catch(Exception ex) { MessageBox.Show(this, ex.Message); } };
-        toolbar.Controls.Add(sample); Controls.Add(view); Controls.Add(toolbar);
-        Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
+        if (focused) {
+            var full = new BrandButton("打开完整面板");
+            full.Click += (_,_) => { Close(); openFullPanel?.Invoke(); };
+            toolbar.Controls.Add(full);
+            KeyPreview = true;
+            KeyDown += (_,e) => { if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); } };
+            Deactivate += (_,_) => { if (!IsDisposed) Close(); };
+        } else toolbar.Controls.Add(sample);
+        Controls.Add(view); Controls.Add(toolbar);
+        float scale = DeviceDpi / 96f;
+        Scale(new SizeF(scale, scale));
+        Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { if (IsDisposed) return; LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
         FormClosed += (_,_) => view.Dispose();
     }
     public bool Trusted(string? value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
-        uri.GetLeftPart(UriPartial.Authority) == host.Origin && uri.AbsolutePath == "/owner" && uri.UserInfo.Length == 0 && uri.Query.Length == 0;
+        uri.GetLeftPart(UriPartial.Authority) == host.Origin && uri.AbsolutePath == "/owner" && uri.UserInfo.Length == 0 && uri.Query == (focused ? "?experience=focus" : "");
     private async Task LoadPanel()
     {
         if (!await host.Probe()) throw new InvalidOperationException("本机实例身份验证失败");
+        if (IsDisposed) return;
         string runtime = Path.Combine(host.Root,"WebView2");
         if (!File.Exists(Path.Combine(runtime,"msedgewebview2.exe"))) throw new InvalidOperationException("安装包缺少固定版 WebView2，请重新安装");
         // Profile directory is inside the private home; InPrivate keeps tokens
         // out of the browser's persistent storage.
         var environment = await CoreWebView2Environment.CreateAsync(runtime, Path.Combine(host.Home,"webview-profile"));
+        if (IsDisposed) return;
         var options = environment.CreateCoreWebView2ControllerOptions(); options.IsInPrivateModeEnabled = true;
         await view.EnsureCoreWebView2Async(environment, options);
+        if (IsDisposed) return;
         var core = view.CoreWebView2;
         core.Settings.AreDevToolsEnabled = false;
         core.Settings.AreDefaultContextMenusEnabled = false;
@@ -89,7 +112,7 @@ public sealed class OwnerPanel : Form
             if (picker.ShowDialog(this) == DialogResult.OK) e.ResultFilePath=picker.FileName; else e.Cancel=true;
         };
         core.WebMessageReceived += (_,e) => {
-            if (failed || !Trusted(e.Source) || !Trusted(core.Source)) return;
+            if (IsDisposed || failed || !Trusted(e.Source) || !Trusted(core.Source)) return;
             try {
                 using var document = JsonDocument.Parse(e.WebMessageAsJson);
                 var message = document.RootElement.Clone();
@@ -97,13 +120,15 @@ public sealed class OwnerPanel : Form
             } catch { /* Ignore malformed/untrusted bridge input. */ }
         };
         await UpdateBootstrap();
-        core.Navigate(host.Origin+"/owner");
+        if (IsDisposed) return;
+        core.Navigate(HomeUrl);
     }
-    private async Task NavigateAfterSave() { try { await persistence; if (!failed && !IsDisposed) view.CoreWebView2.Navigate(host.Origin+"/owner"); } catch { } }
+    private async Task NavigateAfterSave() { try { await persistence; if (!failed && !IsDisposed) view.CoreWebView2.Navigate(HomeUrl); } catch { } }
     private async Task PersistAfter(Task previous, JsonElement message)
     {
         try {
             await previous;
+            if (failed) return;
             if (!message.TryGetProperty("kind",out var kind)) return;
             string type=kind.GetString() ?? "";
             if (type == "identity" && message.EnumerateObject().Count()==3 && message.GetProperty("id").GetString()==host.State.id) {
@@ -117,12 +142,18 @@ public sealed class OwnerPanel : Form
                 else if (value.ValueKind==JsonValueKind.String && System.Text.Encoding.UTF8.GetByteCount(value.GetString()!)<=8192) host.State.preferences[key]=value.GetString()!; else return;
             } else if(type=="reset" && message.EnumerateObject().Count()==1) { host.State.id="web-desktop-"+Guid.NewGuid(); host.State.token=null; }
             else return;
-            await host.SaveState(); await UpdateBootstrap();
-            if(type=="reset") BeginInvoke(()=>view.CoreWebView2.Reload());
-        } catch(Exception) { failed=true; view.CoreWebView2.Stop(); MessageBox.Show(this,"面板身份无法安全保存。请关闭面板后重试。","连接信息未保存"); }
+            await host.SaveState();
+            if (IsDisposed) return;
+            try { await UpdateBootstrap(); } catch when (IsDisposed) { return; }
+            if(!IsDisposed && type=="reset") BeginInvoke(()=>{ if(!IsDisposed) view.CoreWebView2.Reload(); });
+        } catch(Exception) {
+            failed=true;
+            if (!IsDisposed) { view.CoreWebView2.Stop(); MessageBox.Show(this,"面板身份无法安全保存。请关闭面板后重试。","连接信息未保存"); }
+        }
     }
     private async Task UpdateBootstrap()
     {
+        if (IsDisposed) return;
         static string Json(object? value)=>JsonSerializer.Serialize(value);
         if (bootstrap is not null) view.CoreWebView2.RemoveScriptToExecuteOnDocumentCreated(bootstrap);
         var script = $$$$"""

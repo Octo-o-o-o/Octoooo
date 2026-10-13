@@ -521,7 +521,7 @@ export async function createBackup(
 }
 
 /** Prepare an offline restore without trusting credentials from a rollbackable backup. */
-export function prepareRestore(directory: string, destination: string): {
+export function prepareRestore(directory: string, destination: string, expectedRestrictionSequence?: number): {
   status: "prepared"; directory: string; revoked_devices: number;
 } {
   verifyBackup(directory);
@@ -544,6 +544,14 @@ export function prepareRestore(directory: string, destination: string): {
     if (!expectedDatabase || expectedDatabase.bytes !== copiedDatabase.bytes || expectedDatabase.sha256 !== copiedDatabase.sha256) throw new Error("实际恢复副本与备份清单不一致");
     const database = new Database(copied, { fileMustExist: true });
     try {
+      // 在已验证的恢复副本上核对限制水位，避免只读打开原 WAL 快照产生 sidecar。
+      if (expectedRestrictionSequence !== undefined) {
+        const sourceRestriction = database.prepare("SELECT restriction_sequence AS sequence FROM personal_vault WHERE singleton=1").get() as { sequence: number } | undefined;
+        if (!Number.isSafeInteger(expectedRestrictionSequence) || expectedRestrictionSequence < 0 ||
+          (sourceRestriction?.sequence ?? 0) !== expectedRestrictionSequence) {
+          throw new Error("外部限制水位不匹配已认证的快照");
+        }
+      }
       // Verify the bytes actually copied, after all source reads; the earlier verification is not a lease.
       assertAttachmentSnapshot(database, restoreManifest.attachments);
       if (restoreManifest.attachments) copyAttachmentFiles(restoreManifest.attachments, join(resolve(directory), "attachments"), `${copied}.attachments`, tracker);

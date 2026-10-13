@@ -21,7 +21,7 @@ function release(capture: Capture): void {
   if (capture.node) { capture.node.port.onmessage = null; capture.node.port.close(); }
   if (capture.context && capture.context.state !== "closed") void capture.context.close().catch(() => undefined);
 }
-export function Microphone({ session, disabled, onText }: { session: DeviceSession | null; disabled: boolean; onText(text: string): void }) {
+export function Microphone({ session, disabled, onText, onActiveChange }: { session: DeviceSession | null; disabled: boolean; onText(text: string): void; onActiveChange?(active: boolean): void }) {
   const current = useRef<Capture | null>(null);
   const [state, setState] = useState("idle"), [message, setMessage] = useState("");
   function cancel() {
@@ -29,6 +29,14 @@ export function Microphone({ session, disabled, onText }: { session: DeviceSessi
     if (capture) { capture.controller.abort(); release(capture); capture.frames.length = 0; }
   }
   useEffect(() => () => cancel(), []);
+  useEffect(() => { onActiveChange?.(state !== "idle"); }, [state, onActiveChange]);
+  useEffect(() => {
+    const stop = () => { if (!current.current) return; cancel(); setState("idle"); setMessage(t("shared.microphone.message012")); };
+    const hidden = () => { if (document.hidden) stop(); };
+    window.addEventListener("blur", stop); window.addEventListener("pagehide", stop);
+    document.addEventListener("visibilitychange", hidden);
+    return () => { window.removeEventListener("blur", stop); window.removeEventListener("pagehide", stop); document.removeEventListener("visibilitychange", hidden); };
+  }, []);
   useEffect(() => { if (disabled) { cancel(); setState("idle"); } }, [disabled]);
   async function finish(capture: Capture) {
     if (current.current !== capture || capture.finishing) return;

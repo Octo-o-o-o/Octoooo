@@ -42,6 +42,16 @@ it("UPGRADE.T02.608 real encrypted draft persistence, isolation, conflict branch
       const original = await a.read("draft-A", "space-A", "personal-record"), branch = await a.read(conflict.draft.id, "space-A", "personal-record");
       let wrongSpaceRejected = false; try { await a.read("draft-A", "space-B", "personal-record"); } catch { wrongSpaceRejected = true; }
       const other = await EncryptedDrafts.connect({ ...scope, ownerId: "synthetic-owner-B" }); const otherStatus = await other.status(); other.dispose();
+      const device = await EncryptedDrafts.connect({ nodeId: scope.nodeId, deviceBindingId: "a".repeat(64) });
+      await device.initialize(phrase, { explicitOfflineStorage: true });
+      await device.save({id:"original-input",expectedRevision:0,spaceId:"space-A",kind:"input",target:{kind:"none"},payload:{text:secret,requestId:"original-request",state:"unknown"}});
+      const rebound = await EncryptedDrafts.connect({ nodeId: scope.nodeId, deviceBindingId: "b".repeat(64) });
+      if ((await rebound.status()).configured || device.profileId === a.profileId) throw new Error("device/owner or re-pair identity collision");
+      const ownerCatalog = await EncryptedDrafts.catalog(), deviceCatalog = await EncryptedDrafts.catalog("device");
+      if (ownerCatalog.some(p=>p.scope.deviceBindingId!==undefined) || deviceCatalog.length!==1 || deviceCatalog[0]!.scope.ownerId!==undefined) throw new Error("offline owner picker mixed device permissions");
+      let mixed=false;try{await EncryptedDrafts.connect({nodeId:scope.nodeId,ownerId:scope.ownerId,deviceBindingId:"a".repeat(64)} as never);}catch{mixed=true;}
+      if(!mixed)throw new Error("mixed principal accepted");
+      await device.lock(); device.dispose(); rebound.dispose();
       const serialized = await new Promise<string>((resolve, reject) => {
         const open = indexedDB.open("anyvia-explicit-private-drafts-v1"); open.onerror = () => reject(open.error);
         open.onsuccess = () => { const db = open.result, tx = db.transaction(["profiles", "drafts"]), values: unknown[] = [];
@@ -76,6 +86,12 @@ it("UPGRADE.T02.608 real encrypted draft persistence, isolation, conflict branch
     const recovery = await page.evaluate(async () => {
       const { EncryptedDrafts } = (window as unknown as { draftModule: { EncryptedDrafts: typeof DraftStore } }).draftModule;
       const store = await EncryptedDrafts.connect({ nodeId: "synthetic-node-A", ownerId: "synthetic-owner-A" });
+      const device = await EncryptedDrafts.connect({nodeId:"synthetic-node-A",deviceBindingId:"a".repeat(64)});
+      if((await device.status()).unlocked)throw new Error("device key survived reload unlocked");
+      await device.unlock("independent-synthetic-local-draft-password");
+      const original=await device.read("original-input","space-A","input");
+      if((original.payload as {requestId:string;state:string}).requestId!=="original-request" || (original.payload as {state:string}).state!=="unknown")throw new Error("original pending identity lost");
+      device.dispose();
       const before = await store.status(); let wrongPasswordRejected = false;
       try { await store.unlock("incorrect-independent-password"); } catch { wrongPasswordRejected = true; }
       await store.unlock("independent-synthetic-local-draft-password"); const recovered = await store.read("draft-A", "space-A", "personal-record");

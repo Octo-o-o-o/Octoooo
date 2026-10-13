@@ -1,0 +1,262 @@
+[
+  {
+    "file": "HANDOFF-TO-CODEX.md",
+    "bytes": 3938,
+    "sha256": "96ea816529bdaf13955f7763e21ee5b8bfc03cfcaf77ea78857216d4c9a51657"
+  },
+  {
+    "file": "README.md",
+    "bytes": 3824,
+    "sha256": "acbc33bd98030fcd016d2f3a5b923e77e76a390bc67cf76dc7e09337daebbdd9"
+  },
+  {
+    "file": "app.js",
+    "bytes": 4653,
+    "sha256": "9fc8bb9a20ef0932a23fdff24335228b4aa160a4251f64e08460fdd50eb76c03"
+  },
+  {
+    "file": "assets/art/01-hero.png",
+    "bytes": 298163,
+    "sha256": "7c1b59d20068153f3f1263055cd6edeaf2401167f30ed0de247a4cc61cf072d5"
+  },
+  {
+    "file": "assets/art/02-agents.svg",
+    "bytes": 356,
+    "sha256": "788fa253a9aa51d31da8d60960e6ec8efb6abd655ae01c006ef8bf65b8c59ef2"
+  },
+  {
+    "file": "assets/art/03-story-paper.png",
+    "bytes": 325453,
+    "sha256": "ace0a299fd0e6429732e34098fb1682eac3fa0b4f945ced630a01af40d4d63b2"
+  },
+  {
+    "file": "assets/art/04-memory.png",
+    "bytes": 530122,
+    "sha256": "cff78ea61f48edbddf423de7d7d9750528a0829fc2374d67e14e1a135f7d866d"
+  },
+  {
+    "file": "assets/art/05-reach.png",
+    "bytes": 742636,
+    "sha256": "6afe40b561e9d75f0a633da32e1e818bde068cce6df35e67447ad23c50af6ee3"
+  },
+  {
+    "file": "assets/art/06-privacy.png",
+    "bytes": 1080832,
+    "sha256": "c1cfde62e1cb4345f33a5a0f7172beceae61fee01ff02cbfe539979236821b98"
+  },
+  {
+    "file": "assets/art/agent-and-scene-icons.png",
+    "bytes": 9571,
+    "sha256": "8891046ddecaae96e355ee177c617d19d08a864e71587e88aad2618943c1fa78"
+  },
+  {
+    "file": "assets/art/paper-grain.png",
+    "bytes": 12741,
+    "sha256": "a8b5f068843d4586b594e354b5b18b69db98b19552d45c330f4494f8616ec570"
+  },
+  {
+    "file": "assets/art/story-paper-corner.png",
+    "bytes": 40298,
+    "sha256": "02097a9138f6457aca4a17b2ba73726e0d557f8c13731b31aec5b38ca96dba48"
+  },
+  {
+    "file": "assets/art/story-paper-grain.png",
+    "bytes": 19748,
+    "sha256": "21a3d4ec3ecde2381b7a1aed43a8e012cf117f658b7dd64795acd232b3072f0a"
+  },
+  {
+    "file": "assets/brand/SOURCES.txt",
+    "bytes": 1738,
+    "sha256": "99776c26711d704160995b1003d067981c471387b8b9748a97179fb5236c7bae"
+  },
+  {
+    "file": "assets/brand/anyvia-mark.svg",
+    "bytes": 477,
+    "sha256": "2c113a61acc3ebdb27d57adbdc7b19e5794ecefc9cb904f1872248e3fd33307e"
+  },
+  {
+    "file": "assets/brand/chatgpt.svg",
+    "bytes": 972,
+    "sha256": "5a8dad2864cc1c8109ebae74bea447df2f30b978bdad56749247c406e1cb2227"
+  },
+  {
+    "file": "assets/brand/claude-code.png",
+    "bytes": 18001,
+    "sha256": "d4e5e8e9990ac52f147a74ae80b9e69cdc612264b84a76cdb5c43b53b73a1707"
+  },
+  {
+    "file": "assets/brand/meta-muse.svg",
+    "bytes": 2628,
+    "sha256": "73bdf6aed3c3a03b2181c69532672554fca8a1d303644c301abb1caf5300d703"
+  },
+  {
+    "file": "assets/brand/workbuddy.svg",
+    "bytes": 4142,
+    "sha256": "10ccbc099e7bc3d5ff12c315c4edd7b21386aa7166c1ec19997b3d55010d5c7d"
+  },
+  {
+    "file": "assets/devices/car.png",
+    "bytes": 7462,
+    "sha256": "eddd1f5a293f16de95dda2028ceb83539686cac78bb9056bf79c7569d3fee4c3"
+  },
+  {
+    "file": "assets/devices/laptop.png",
+    "bytes": 6729,
+    "sha256": "e3629f624ca77b255a5061e0bc86277bc41de18df2d1e44d4c97c3ebaa5ce7fc"
+  },
+  {
+    "file": "assets/devices/phone.png",
+    "bytes": 3063,
+    "sha256": "df4b47aa9b711d188296a3287616f9ce79b5483d6536240164e5a9d8b0561b34"
+  },
+  {
+    "file": "assets/devices/speaker.png",
+    "bytes": 4990,
+    "sha256": "f1a40c8cbf55345551ba9d825065a5b010c300e3294fb53612e053404e93e757"
+  },
+  {
+    "file": "assets/devices/watch.png",
+    "bytes": 4774,
+    "sha256": "0954a5d3007a65bcfcf4aec543ae5ac388d231be7ad17d80fd1c37f200e2cc82"
+  },
+  {
+    "file": "crop-manifest.json",
+    "bytes": 4208,
+    "sha256": "92317698fd52a95666bec95e7e2ff8558060dd1f1c78e80ca7d9803ff92d8122"
+  },
+  {
+    "file": "design-tokens.json",
+    "bytes": 1194,
+    "sha256": "a5a5dd80dc0506c0718787a70b41ecc94d2c6a37f15633e2276b1f67489d62db"
+  },
+  {
+    "file": "editable.html",
+    "bytes": 19613,
+    "sha256": "7cdc7567bc34846bc7c5ac31bece6819a9161a23cf5a499f8d909edb356c2fa7"
+  },
+  {
+    "file": "fonts/AnyviaCN-Bold.woff",
+    "bytes": 221276,
+    "sha256": "d8c2fda2071ec314930e5eefccc5384154d6afa8c2ff3712f688985fa649ad8f"
+  },
+  {
+    "file": "fonts/AnyviaCN-Regular.woff",
+    "bytes": 217176,
+    "sha256": "734fe75e7f0fdb9b5bfc330994cf5f663205e25616b3fab638e9af06cac04f66"
+  },
+  {
+    "file": "fonts/LICENSE-Liberation.txt",
+    "bytes": 5756,
+    "sha256": "f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9"
+  },
+  {
+    "file": "fonts/LICENSE-Noto.txt",
+    "bytes": 14712,
+    "sha256": "849f4ea9c214fa4ac3593b770c699f387534b11ce671264c1b10d85bdcb5997b"
+  },
+  {
+    "file": "index.html",
+    "bytes": 4366150,
+    "sha256": "e84055792f8a607f68686d8e134f72c54ff20b7d3f375b5e79a2734cd1d23a83"
+  },
+  {
+    "file": "qa/font-report.json",
+    "bytes": 350,
+    "sha256": "8f340d9229abbba5980792403c89745dc5312631973184166a4148582d3b05f8"
+  },
+  {
+    "file": "qa/independent-review.md",
+    "bytes": 6330,
+    "sha256": "60648756fa576ae33800b6260c152b113067d8ad92663984e8203cad6767eb53"
+  },
+  {
+    "file": "qa/interaction-test-results.txt",
+    "bytes": 2005,
+    "sha256": "ac8446d5a18d19a921be03fee4ffbf8fab17dd748badbc487552aa3993b2dba3"
+  },
+  {
+    "file": "qa/static-test-results.txt",
+    "bytes": 1884,
+    "sha256": "670a578aa9e383cab612598f0f85cfa46d33b9a56740d9dee6c308bcaf60c0c7"
+  },
+  {
+    "file": "references/01-opening.png",
+    "bytes": 1328171,
+    "sha256": "739df4367e091693498ce9fc15d7d8a3abe2c4ad3ad9a1a3bcb12f309fc90ee5"
+  },
+  {
+    "file": "references/02-agents.png",
+    "bytes": 1362251,
+    "sha256": "8c66b4333a56cdaaea8f579d481b5bdf5666aa9bccaf094651da35041beca28e"
+  },
+  {
+    "file": "references/03-story.png",
+    "bytes": 1457015,
+    "sha256": "cc663b46bcf1278ab63410d01f7ece3a7a61859242d8eb842a95284759e5a432"
+  },
+  {
+    "file": "references/04-memory.png",
+    "bytes": 1437383,
+    "sha256": "376f8b909379965346e0f770271b6012030321991a61edf92b0e9c314d7efdb0"
+  },
+  {
+    "file": "references/05-reach.png",
+    "bytes": 1302049,
+    "sha256": "0313d4ecb137fa77e96287f5d82f3809808f727489fda539e695346ea0cb3b0b"
+  },
+  {
+    "file": "references/06-privacy.png",
+    "bytes": 1431292,
+    "sha256": "112babe945986b6d5937aaafe9125409c440b25236ad5f416405020b024f54db"
+  },
+  {
+    "file": "references/07-ending.png",
+    "bytes": 1324475,
+    "sha256": "c0a2b37b7afb9bb8219e6d11517c4dcbf3147c5f98006b1e6afdfa53c19d5e9b"
+  },
+  {
+    "file": "references/Anyvia-seven-region-contact-sheet.png",
+    "bytes": 2730617,
+    "sha256": "ad7a3ec0c3ab125d9449922b12142382d33f66a671b47440850d8167ea4e2fb6"
+  },
+  {
+    "file": "scripts/build_offline.py",
+    "bytes": 1242,
+    "sha256": "cafe6a23ec9edd68511e64aec2a4dbcaec56d0963841fae81bff84bfc71180f3"
+  },
+  {
+    "file": "scripts/qa-content.py",
+    "bytes": 8601,
+    "sha256": "e37cf2d38f4e4892804dc643e918163f853fea7a62261a20947cc1fd33212c09"
+  },
+  {
+    "file": "scripts/qa-interactions.cjs",
+    "bytes": 9757,
+    "sha256": "8257317b212f9dd6995133b95885c70f0e0cb5652bfeb55ee0cfa2caa15c807e"
+  },
+  {
+    "file": "scripts/subset_fonts.py",
+    "bytes": 1490,
+    "sha256": "ab375d914e8992abcefb2eeb60b7393fc2941cdd9e4d1e9ce3a450de7cdf2e04"
+  },
+  {
+    "file": "source/original-device-links.js",
+    "bytes": 2370,
+    "sha256": "d55318010b3f2392219d232436998ef7cc4d9aa4fc85038fa9031e0d6b156b5e"
+  },
+  {
+    "file": "source/original-v6.css",
+    "bytes": 19353,
+    "sha256": "98639ffb3eeaa50944356f5ed5d72f00ea6a0c84dfa8e10066cf972e8ed15301"
+  },
+  {
+    "file": "source/original-v6.html",
+    "bytes": 49150,
+    "sha256": "d70f0e081db985fa9ae482e5a11f2037468d55d693f0b757f9a75775bfc011d5"
+  },
+  {
+    "file": "styles.css",
+    "bytes": 39096,
+    "sha256": "f45c28c95d234b30f0700fc8bbdf91df9c28a239704d6771ae86e1cb58f3727f"
+  }
+]

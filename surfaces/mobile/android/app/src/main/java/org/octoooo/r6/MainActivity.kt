@@ -157,6 +157,9 @@ class MainActivity:ComponentActivity(){
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun SurfaceApp(client:SurfaceClient,draftEntry:String?=null,onEnablePush:()->Unit={},onDisablePush:()->Unit={},onClearPairing:()->Unit={},onRequestMic:(((Boolean)->Unit)->Unit)={}){
     val state by client.state.collectAsStateWithLifecycle()
+    var focusExperience by rememberSaveable { mutableStateOf(false) }
+    val focusSilent by rememberUpdatedState(focusExperience)
+    var focusMenu by remember { mutableStateOf(false) }
     val speaker = remember { PresentationSpeaker() }
     var avatar by remember { mutableStateOf<Bitmap?>(null) }
     var avatarDesired by remember { mutableStateOf(false) }
@@ -166,6 +169,7 @@ class MainActivity:ComponentActivity(){
         speaker.onFrame = { avatar = it }
         speaker.onAvatarDesired = { avatarDesired = it; avatarConfigurable = speaker.avatarConfigurable }
         client.speechHandler = speech@{ message ->
+            if (focusSilent) return@speech
             val credentials = client.presentationCredentials() ?: return@speech
             if (message.optString("intent") == "hitl") {
                 speechScope.launch(Dispatchers.IO) { speaker.offerHitl(credentials, message.optString("job_id"), message.optInt("client_generation"), message.optInt("generation", -1)) }
@@ -186,6 +190,7 @@ class MainActivity:ComponentActivity(){
         }
     }
     var tab by rememberSaveable{mutableIntStateOf(0)}
+    LaunchedEffect(focusExperience) { speaker.stop() }
     var selected by rememberSaveable{mutableStateOf<String?>(null)}
     var settings by rememberSaveable{mutableStateOf(false)}
     LaunchedEffect(draftEntry){if(draftEntry!=null){tab=6;settings=false;selected=null}}
@@ -208,7 +213,7 @@ class MainActivity:ComponentActivity(){
     SideEffect { generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window?.let{window->WindowCompat.getInsetsController(window,window.decorView).apply{isAppearanceLightStatusBars=eink||isLight;isAppearanceLightNavigationBars=eink||isLight}} }
     LaunchedEffect(eink){client.setManualRefresh(eink)}
     MaterialTheme(colorScheme=colors){
-        Scaffold(bottomBar={Column {
+        Scaffold(bottomBar={if(!focusExperience)Column {
             if(tab != 5) Button(onClick={tab=5;settings=false;selected=null}, modifier=Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=8.dp).heightIn(min=52.dp).testTag("voice-fab")) {
                 Icon(Icons.Outlined.Mic, null);Spacer(Modifier.width(8.dp));Text("问 Anyvia",style=MaterialTheme.typography.titleMedium)
             }
@@ -221,6 +226,16 @@ class MainActivity:ComponentActivity(){
         }}){padding->
             Column(Modifier.padding(padding).fillMaxSize().background(colors.background)){
                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("Anyvia",style=MaterialTheme.typography.titleMedium,color=colors.onSurface);TextButton(onClick={settings=true},modifier=Modifier.testTag("settings")){Text("连接设置")}}
+                if(focusExperience) Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween){
+                    TextButton(onClick={tab=-1;selected=null}){Text("现在")}
+                    Box {
+                        TextButton(onClick={focusMenu=true}){Text("其他功能")}
+                        DropdownMenu(expanded=focusMenu,onDismissRequest={focusMenu=false}){
+                            pages.visible().filter{it!=SurfacePage.Settings}.forEach{page->DropdownMenuItem(text={Text(page.title)},onClick={tab=page.tabIndex;selected=null;focusMenu=false})}
+                            DropdownMenuItem(text={Text("返回原首页")},onClick={focusExperience=false;tab=0;focusMenu=false})
+                        }
+                    }
+                }
                 avatar?.let { Image(it.asImageBitmap(), "当前形象", Modifier.padding(start=20.dp).size(64.dp)) }
                 val requiredScope=when(tab){0->"quota:view";1,2->"activity:view";3->"consumption:view";else->null}
                 if(requiredScope != null && (!state.presentationReady || requiredScope !in state.scopes)) {
@@ -230,6 +245,7 @@ class MainActivity:ComponentActivity(){
                         else SurfaceStateCard("尚未授权查看${SurfacePage.byTab(tab)?.title.orEmpty()}","设备已连接。请在网关管理页授予相应范围，授权后再刷新。",Icons.Outlined.Lock,actionTitle="查看连接设置",action={settings=true})
                     }
                 } else when(tab){
+                    -1->PersonalSummaryScreen(client,state,draftEntry,focused=true){settings=true}
                     6->PersonalSummaryScreen(client,state,draftEntry){settings=true}
                     3->ConsumptionPane(client,state,!settings,display=false)
                     5->CompanionVoicePane(client,onRequestMic)
@@ -255,6 +271,7 @@ class MainActivity:ComponentActivity(){
             }
         }
         if(settings){ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={settings=false}){Column(Modifier.fillMaxWidth().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+            Button(onClick={focusExperience=true;tab=-1;settings=false;selected=null},modifier=Modifier.testTag("enable-focus-home")){Text("体验当前意图首页")}
             Text("外观",style=MaterialTheme.typography.headlineSmall)
             Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 listOf(DisplaySkin.Light,DisplaySkin.Dark).forEach { option ->
@@ -352,7 +369,7 @@ class MainActivity:ComponentActivity(){
 }
 internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"
 
-@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null,settings:()->Unit){
+@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null,focused:Boolean=false,settings:()->Unit){
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(client,state.connected,state.mock,draftEntry){
         if(state.connected&&!state.mock)while(true){client.refreshPersonalSummaries();delay(8000)}
@@ -360,9 +377,10 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();delay(500)}}
     DisposableEffect(client){onDispose{client.clearPersonalSummaries()}}
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(20.dp)){
-        item { Text("我的空间",style=MaterialTheme.typography.headlineLarge) }
+        item { Text(if(focused)"接着，说。" else "我的空间",style=MaterialTheme.typography.headlineLarge) }
+        if(focused)item{Text("先留下原话，再核对原目标与费用。这一页不会自动朗读或派发。",style=MaterialTheme.typography.bodyLarge)}
         if(!state.presentationReady) item { SurfaceConnectionCard(state,settings) }
-        if(!client.readonly&&!state.mock)item{Card(Modifier.fillMaxWidth()){Column(Modifier.padding(20.dp)){PersonalInputPane(client,draftEntry)}}}
+        if(!client.readonly&&!state.mock)item{Card(Modifier.fillMaxWidth()){Column(Modifier.padding(20.dp)){PersonalInputPane(client,draftEntry,initiallyExpanded=focused)}}}
         if(!client.readonly&&!state.mock)item{Card(Modifier.fillMaxWidth()){Column(Modifier.padding(20.dp)){PersonalArtifactsPane(client)}}}
         if(state.presentationReady && state.personalSummaries.isEmpty()) item { SurfaceStateCard("还没有共享事项","你明确共享给此设备的事项摘要会显示在这里。",Icons.Outlined.FolderShared) }
         else if(state.presentationReady) item{Text("本人共享给此设备的摘要",style=MaterialTheme.typography.titleLarge);Text(state.personalSummaryStatus)}
@@ -373,14 +391,15 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
     }
 }
 
-@Composable private fun PersonalInputPane(client:SurfaceClient,draftEntry:String?=null){
+@Composable private fun PersonalInputPane(client:SurfaceClient,draftEntry:String?=null,initiallyExpanded:Boolean=false){
     val controller=client.personalInput
     val input by controller.state.collectAsStateWithLifecycle()
     val context=LocalContext.current
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     var selected by remember {mutableStateOf("")}
     var consent by remember {mutableStateOf(false)}
-    var expanded by remember {mutableStateOf(false)}
+    var expanded by remember {mutableStateOf(initiallyExpanded)}
+    LaunchedEffect(initiallyExpanded){if(initiallyExpanded)controller.open()}
     LaunchedEffect(draftEntry){if(draftEntry!=null&&!draftEntry.startsWith("summary:")){expanded=true;controller.open();consent=false;selected=""}}
     val unlock=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){controller.open();consent=false;selected=""}
     var speechText by remember{mutableStateOf("")}
@@ -424,7 +443,7 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
                 Button(onClick={val guard=context.getSystemService(KeyguardManager::class.java);guard.createConfirmDeviceCredentialIntent("解锁本机草稿","只解锁本机加密材料，不授权发送任务")?.let{unlock.launch(it)}}){Text("验证本机解锁以访问草稿")}
                 OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest&&input.media==null&&!speechRunning,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
                 Text("语音只用系统本机识别，最终文字先留在这里核对；不上传录音、不自动发送。",style=MaterialTheme.typography.bodySmall)
-                TextButton(enabled=!input.busy&&!input.hasRequest&&!speechRunning,onClick={
+                Button(modifier=Modifier.fillMaxWidth().heightIn(min=if(initiallyExpanded)64.dp else 48.dp).testTag("personal-voice-start"),enabled=!input.busy&&!input.hasRequest&&!speechRunning,onClick={
                     speechDraft=input.id;speechOriginal=input.text;consent=false;speechText=""
                     if(!speech.available())speechStatus="此系统没有本机识别能力，未切换到远端"
                     else if(context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)speech.start()

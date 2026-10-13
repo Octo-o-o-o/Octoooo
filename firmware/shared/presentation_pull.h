@@ -37,6 +37,8 @@ int pull_wav_layout(const unsigned char *buf, size_t len, pull_wav_t *out);
 
 /* 1 已开始写 PCM，0 跳过，-1 失败并已要求停止。 */
 int pull_speak(const pull_ops_t *ops, void *ctx, const char *turn, const char *result_kind, size_t pcm_chunk);
+/* Explicit user action; opaque reference and fresh nonce are validated, never raw text. */
+int pull_speak_reference(const pull_ops_t *ops, void *ctx, const char *reference, const char *nonce, size_t pcm_chunk);
 
 /* Consume a newly assigned job without creating another billable job. */
 int pull_play_job(const pull_ops_t *ops, void *ctx, const char *id, unsigned generation, size_t pcm_chunk);

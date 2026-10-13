@@ -38,6 +38,7 @@ public sealed class GatewayHost : IDisposable
     public RestoreJob? Recovery { get; private set; }
     public event Action? Unavailable;
     private readonly SemaphoreSlim operations = new(1);
+    private readonly SemaphoreSlim stateWrites = new(1);
     public event Action? Changed;
     public event Action<string, string, long, int?>? ToolDiagnostic;
     public GatewayHost(string home) { Home = Path.GetFullPath(home); }
@@ -79,7 +80,21 @@ public sealed class GatewayHost : IDisposable
         await SaveState();
         Status = "已停止"; Changed?.Invoke();
     }
-    public async Task SaveState() => await Tool("desktop-state", JsonSerializer.Serialize(State));
+    public async Task SaveState()
+    {
+        await stateWrites.WaitAsync();
+        try { await Tool("desktop-state", JsonSerializer.Serialize(State)); }
+        finally { stateWrites.Release(); }
+    }
+    public async Task ReloadPanelState()
+    {
+        await stateWrites.WaitAsync();
+        try {
+            var restored = JsonSerializer.Deserialize<PanelState>(await Tool("desktop-state"));
+            if (restored is null || restored.instance != State.instance) throw new InvalidOperationException("本机实例身份已变化，请重新连接。");
+            State = restored;
+        } finally { stateWrites.Release(); }
+    }
     public async Task<bool> Probe()
     {
         if (Origin.Length == 0) return false;

@@ -7,6 +7,7 @@
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QTimer>
 #include <QVector>
@@ -52,7 +53,7 @@ struct ActivityRow {
     QString read_at;
 };
 
-enum class VoiceUi { Idle, Uploading, Recognizing, Processing, Reply, Confirm, Failed };
+enum class VoiceUi { Idle, Uploading, Recognizing, Processing, Reply, Confirm, Failed, Draft };
 
 class GatewaySession : public QObject {
     Q_OBJECT
@@ -65,6 +66,20 @@ public:
     void start(const QString& endpoint);
     void request_pair();
     void clear_pair();
+    void refresh_personal_inputs();
+    bool select_personal_input(const QString& id);
+    void leave_personal_input();
+    void check_personal_receipt();
+    bool begin_personal_draft();
+    const QJsonArray& personal_inputs() const { return personal_inputs_; }
+    bool personal_selected() const { return !personal_permission_.isEmpty(); }
+    bool personal_pending() const { return !personal_original_.isEmpty(); }
+    QString personal_notice() const { return personal_notice_; }
+    QString personal_description() const;
+    QString personal_label() const { return personal_permission_["label"].toString(); }
+    QString personal_space() const { return personal_permission_["spaceId"].toString(); }
+    QString personal_case() const { return personal_permission_["caseScope"].toObject()["caseId"].toString(); }
+    bool personal_can_input() const;
     void refresh();
     void mark_read(const QString& id);
     void upload_voice(const QByteArray& mono_pcm, bool project = false, const QString& project_id = QString(),
@@ -72,12 +87,24 @@ public:
     void refresh_projects();
     void submit_project(const QString& text, const QString& project_id, const QString& revision, const QString& session_id);
     void refresh_project_queue(const QString& session_id);
+    void check_project_receipt();
+    void retry_project_request();
+    void clear_project_result();
+    bool project_request_unresolved() const { return !pending_request_.isEmpty(); }
+    bool project_retry_allowed() const { return retry_allowed_ && !pending_request_body_.isEmpty(); }
     const QJsonArray& projects() const { return projects_; }
     const QJsonArray& project_sessions() const { return project_sessions_; }
     const QString& project_notice() const { return project_notice_; }
     const QString& project_queue_text() const { return project_queue_text_; }
+    QString project_result_id() const { return project_result_revision_ > 0 ? active_project_request_ : QString(); }
+    int project_result_revision() const { return project_result_revision_; }
     QString active_project_session() const { return active_project_session_; }
     void cancel_voice();
+    void set_voice_review_required(bool required) { voice_review_required_ = required; }
+    void send_voice_draft();
+    bool edit_voice_draft(const QString& text);
+    bool begin_text_draft(const QString& project_id, const QString& revision, const QString& session_id);
+    void clear_personal_view();
     void confirm_voice(const QString& option);
     void show_voice_error(const QString& text);
 
@@ -138,6 +165,19 @@ private:
     void finish_voice_timeout();
     void handle_audio_result(const QJsonObject& object);
     void handle_assistant_reply(const QJsonObject& object);
+    void post_project_request();
+    bool accept_project_receipt(const QJsonObject& object);
+    void personal_request(const QJsonObject& body, bool catalog);
+    void submit_personal_draft();
+    bool save_personal_receipt();
+    void restore_personal_receipt();
+    QString personal_binding() const;
+    QJsonArray personal_inputs_;
+    QJsonObject personal_permission_, personal_original_, personal_boundary_;
+    QString personal_notice_;
+    bool personal_busy_ = false;
+    bool personal_storage_error_ = false;
+    QPointer<QNetworkReply> personal_http_;
 
     SessionIdentity identity_;
     QString creds_file_;
@@ -187,7 +227,10 @@ private:
     QString audio_id_;
     QString confirmation_id_;
     std::uint64_t voice_generation_ = 0;
+    std::uint64_t personal_view_generation_ = 0;
     bool project_voice_ = false;
+    bool personal_voice_ = false;
+    bool voice_review_required_ = false;
     QString pending_project_id_;
     QString pending_project_revision_;
     QString pending_project_session_;
@@ -195,7 +238,14 @@ private:
     QJsonArray project_sessions_;
     QString project_notice_;
     QString project_queue_text_;
+    int project_result_revision_ = 0;
     QString active_project_session_;
+    QString active_project_request_;
+    QString pending_request_;
+    QString pending_request_session_;
+    QJsonObject pending_request_body_;
+    bool request_in_flight_ = false;
+    bool retry_allowed_ = false;
 };
 
 }  // namespace anyvia::display

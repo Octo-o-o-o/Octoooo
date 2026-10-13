@@ -1,0 +1,31 @@
+V3 third-party identification assets — 2026-10-11
+These assets identify the named products in a local design proposal. They do not indicate partnership or verified Anyvia integration.
+
+ChatGPT: OpenAI mark, Wikimedia Commons copy (public-domain geometry per file page).
+https://commons.wikimedia.org/wiki/File:ChatGPT_logo.svg
+https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg
+
+Meta Muse: Meta Platforms mark, Wikimedia Commons copy (public-domain geometry per file page).
+https://commons.wikimedia.org/wiki/File:Muse_icon.svg
+https://upload.wikimedia.org/wikipedia/commons/8/88/Muse_icon.svg
+
+Claude Code: favicon obtained from official documentation page.
+https://code.claude.com/docs/en/overview
+https://code.claude.com/docs/_mintlify/favicons/claude-code/pLsy-mRpNksna2sx/_generated/favicon/android-chrome-192x192.png
+
+WorkBuddy: icon linked by official product page.
+https://copilot.tencent.com/work/
+https://assets.workbuddy.cn/web/workbuddy/f4728a12fe9cfe5a34da6b2fa827614041c84386/assets/logo.svg
+
+Product-purpose references:
+https://ai.meta.com/muse/
+https://code.claude.com/docs/en/overview
+https://cloud.tencent.com/product/workbuddy
+Subscription boundary:
+https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform
+
+All names and marks belong to their respective owners. Assets stored unchanged.
+
+V6: handoff/phone.png and handoff/laptop.png from user-provided Anyvia-two-screen-HTML-handoff.zip; folio geometry reinterpreted as inline SVG, with repository Anyvia mark. Original reference retained under reference-handoff/.
+
+V6 follow-up: watch.png, speaker.png, car.png also copied from the user handoff package; all five device classes explicitly confirmed by user.
