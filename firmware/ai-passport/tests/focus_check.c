@@ -43,6 +43,10 @@ int main(void) {
  hold_key(BSP_BTN_OK); assert(agent_retries==2 && agent_submits==1);
  agent_pending=false; octo_ui_agent_done("original-session"); tick(NULL);
  octo_ui_agent_state("completed",NULL,LONG_REPLY); tick(NULL);
+ assert(result_listens==0);
+ click_key(BSP_BTN_OK); assert(result_listens==1 && voice_starts==0);
+ unsigned before_cancel=speech_cancels;
+ hold_key(BSP_BTN_DOWN); assert(speech_cancels>before_cancel && result_listens==1);
  assert(voice_phase==V_PROJECT_REPLY && voice_page_count>1);
  shot("focus-result-first");
  for(unsigned i=0;i<voice_page_count;++i) click_key(BSP_BTN_DOWN);
