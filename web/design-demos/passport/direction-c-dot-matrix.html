@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向 C · 点阵独白 — AI Passport UI Demo</title>
+<style>
+  :root{
+    --ink:#F2F2F2;
+    --red:#E0332B;
+    --gray:#6E6E6E;
+    --dim:#2A2A2A;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    background:#050505;
+    color:var(--ink);
+    font-family:"SF Mono", Menlo, Consolas, "Courier New", monospace;
+    padding:18px 20px 30px;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .page-label{
+    font-size:12px; color:var(--gray); letter-spacing:2px;
+    margin-bottom:14px;
+  }
+  .page-label b{ color:var(--red); font-weight:normal; }
+
+  /* ---------- device shell ---------- */
+  .zoom{ width:520px; height:660px; position:relative; }
+  .device{
+    width:260px; height:652px;
+    transform:scale(2); transform-origin:top left;
+    background:#0D0D0D;
+    border:1px solid #2E2E2E;
+    border-radius:8px;
+    padding:9px;
+    box-shadow:0 0 0 1px #000, 0 18px 50px rgba(0,0,0,.8);
+  }
+  .screen{
+    width:240px; height:320px;
+    background:#000;
+    position:relative;
+    overflow:hidden;
+    border:1px solid #1B1B1B;
+  }
+  /* faint CRT scanlines */
+  .crt{
+    position:absolute; inset:0; pointer-events:none; z-index:40;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  }
+  /* red sweep on page change */
+  .sweep{
+    position:absolute; left:0; right:0; top:-8px; height:3px; z-index:50;
+    background:var(--red);
+    box-shadow:0 0 6px rgba(224,51,43,.8);
+    animation:sweepMove .2s steps(14) forwards;
+    pointer-events:none;
+  }
+  @keyframes sweepMove{ from{ top:-6px; } to{ top:326px; } }
+
+  /* ---------- dot-matrix text ---------- */
+  .dot{
+    background-image:radial-gradient(circle, #F2F2F2 1px, transparent 1.3px);
+    background-size:3px 3px;
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+  }
+  .dot-red{
+    background-image:radial-gradient(circle, #E0332B 1px, transparent 1.3px);
+    background-size:3px 3px;
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+  }
+
+  .blink{ animation:blink 1s steps(1) infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .blink3{ animation:blink .5s steps(1) 3; }
+
+  /* ---------- generic page layout ---------- */
+  .page{ position:absolute; inset:0; padding:8px 10px 6px; }
+  .hdr{
+    display:flex; justify-content:space-between; align-items:center;
+    height:14px; font-size:10px; letter-spacing:1px;
+    border-bottom:1px solid var(--red);
+    padding-bottom:4px;
+  }
+  .hdr .r{ color:var(--gray); }
+  .foot{
+    position:absolute; left:0; right:0; bottom:5px;
+    text-align:center; font-size:8px; color:var(--gray); letter-spacing:1px;
+  }
+
+  /* ---------- BADGE ---------- */
+  .badge-line{ visibility:hidden; }
+  .badge-line.on{ visibility:visible; }
+  .badge-time{
+    margin-top:44px; text-align:center;
+    font-size:56px; font-weight:700; letter-spacing:2px; line-height:1;
+  }
+  .badge-date{
+    text-align:center; font-size:10px; color:var(--gray);
+    letter-spacing:3px; margin-top:12px;
+  }
+  .badge-rule{
+    width:60px; height:1px; background:var(--dim); margin:18px auto 0;
+  }
+  .badge-name{
+    margin-top:34px; text-align:center;
+    font-size:16px; font-weight:700; letter-spacing:4px;
+  }
+  .badge-sub{
+    text-align:center; font-size:9px; color:var(--gray);
+    letter-spacing:2px; margin-top:8px;
+  }
+  .cursor{ color:var(--red); }
+  .batt{ display:inline-flex; align-items:center; gap:2px; }
+  .batt i{
+    width:4px; height:4px; border-radius:50%;
+    background:var(--dim); display:inline-block;
+  }
+  .batt i.on{ background:var(--ink); }
+  .batt span{ font-size:9px; color:var(--gray); margin-left:4px; }
+
+  /* ---------- QUOTA ---------- */
+  .qrow{
+    display:flex; align-items:center; gap:8px;
+    height:62px; padding:0 6px 0 2px; position:relative;
+    clip-path:inset(0 100% 0 0);
+  }
+  .qrow.wipe{ animation:wipeIn .45s steps(8) forwards; }
+  @keyframes wipeIn{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
+  .qrow.sel{ background:#0A0A0A; }
+  .qmark{ width:10px; font-size:11px; color:var(--red); visibility:hidden; }
+  .qrow.sel .qmark{ visibility:visible; }
+  .qinfo{ flex:1; min-width:0; }
+  .qname{ font-size:11px; letter-spacing:2px; }
+  .qdots{ font-size:8px; letter-spacing:1px; margin-top:6px; color:var(--dim); }
+  .qdots b{ color:var(--ink); font-weight:normal; }
+
+  /* ---------- QUOTA DETAIL ---------- */
+  .qd-title{ margin-top:16px; text-align:center; }
+  .qd-provider{ font-size:13px; letter-spacing:3px; }
+  .qd-window{ font-size:9px; color:var(--gray); letter-spacing:2px; margin-top:5px; }
+  .qd-pct{
+    margin-top:14px; text-align:center;
+    font-size:64px; font-weight:700; line-height:1;
+  }
+  .qd-pct small{ font-size:22px; }
+  .qd-bar{ text-align:center; margin-top:16px; font-size:9px; letter-spacing:2px; color:var(--dim); }
+  .qd-bar b{ color:var(--ink); font-weight:normal; }
+  .qd-reset{ text-align:center; font-size:9px; color:var(--gray); letter-spacing:2px; margin-top:14px; }
+
+  /* ---------- ITEMS ---------- */
+  .irow{
+    padding:9px 6px 7px; font-size:11px; letter-spacing:1px;
+    border-bottom:1px solid #141414;
+  }
+  .irow.sel{ background:var(--ink); color:#000; }
+  .irow .t{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .irow .star{ color:var(--red); }
+  .irow .time{ font-size:8px; color:var(--gray); margin-top:4px; letter-spacing:1px; }
+  .irow.sel .time{ color:#444; }
+
+  /* ---------- DETAIL ---------- */
+  .d-title{ font-size:16px; font-weight:700; letter-spacing:2px; margin-top:10px; }
+  .d-time{ font-size:8px; color:var(--gray); letter-spacing:2px; margin-top:6px; }
+  .d-bodywrap{ margin-top:10px; height:196px; overflow:hidden; position:relative; }
+  .d-body{ font-size:11px; line-height:1.7; white-space:pre-wrap; }
+  .d-fade{ position:absolute; left:0; right:0; bottom:0; height:8px;
+    background:linear-gradient(transparent, #000); }
+
+  /* ---------- ACTIONS / CONFIRM ---------- */
+  .panel{
+    margin-top:56px; border:1px solid var(--red); padding:12px 10px;
+  }
+  .arow{ font-size:11px; letter-spacing:1px; padding:8px 4px; color:var(--ink); }
+  .arow.sel{ color:var(--red); }
+  .arow .tri{ display:inline-block; width:12px; visibility:hidden; }
+  .arow.sel .tri{ visibility:visible; }
+  .c-title{ text-align:center; font-size:22px; font-weight:700; letter-spacing:3px; margin-top:52px; }
+  .c-act{ text-align:center; font-size:11px; letter-spacing:2px; margin-top:14px; }
+  .c-hint{ text-align:center; font-size:9px; color:var(--gray); letter-spacing:1px; margin-top:26px; }
+  .ack{ text-align:center; font-size:20px; letter-spacing:3px; margin-top:96px; color:var(--red); }
+
+  /* ---------- VOICE ---------- */
+  .v-title{ text-align:center; font-size:13px; letter-spacing:4px; margin-top:22px; }
+  .v-sub{ text-align:center; font-size:9px; color:var(--gray); letter-spacing:2px; margin-top:8px; }
+  .wave{
+    display:flex; align-items:center; justify-content:center; gap:4px;
+    height:60px; margin-top:26px;
+  }
+  .wave i{ width:2px; background:var(--ink); display:block; }
+  .wave i.hot{ background:var(--red); }
+  .squares{ text-align:center; font-size:18px; letter-spacing:8px; margin-top:52px; color:var(--dim); }
+  .squares b{ color:var(--red); font-weight:normal; }
+  .v-body{ margin-top:18px; font-size:11px; line-height:1.7; padding:0 4px; min-height:120px; }
+  .crow{ font-size:11px; letter-spacing:1px; padding:9px 4px; }
+  .crow .cm{ display:inline-block; width:12px; color:var(--red); visibility:hidden; }
+  .crow.sel .cm{ visibility:visible; }
+  .crow .zh{ font-size:8px; color:var(--gray); margin-left:6px; letter-spacing:2px; }
+
+  /* ---------- physical buttons ---------- */
+  .buttons{ display:flex; gap:18px; margin-top:26px; width:520px; justify-content:center; }
+  .pbtn{
+    width:72px; height:44px;
+    background:#101010; border:1px solid #333; border-radius:6px;
+    color:var(--red); font-family:inherit; font-size:11px; letter-spacing:2px;
+    cursor:pointer; text-align:center; line-height:42px;
+    box-shadow:0 3px 0 #000;
+  }
+  .pbtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #000; background:#161616; }
+  .keyhint{
+    width:520px; text-align:center; margin-top:14px;
+    font-size:9px; color:#4A4A4A; letter-spacing:1px; line-height:1.8;
+  }
+</style>
+</head>
+<body>
+  <div class="page-label">方向 C · <b>点阵独白</b> — AI PASSPORT / UI PROPOSAL</div>
+
+  <div class="zoom">
+    <div class="device">
+      <div class="screen" id="screen"></div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <div class="pbtn" id="btn-up">▲ 上</div>
+    <div class="pbtn" id="btn-ok">● 确定</div>
+    <div class="pbtn" id="btn-down">▼ 下</div>
+  </div>
+  <div class="keyhint">
+    ↑ / ↓ = 上 / 下 · Enter = 确定（按住 ≥600ms = 长按）· 双击 Enter = 双击 · Esc = 长按上（返回）<br>
+    按钮：点击 = 短按 · 按住 ≥600ms = 长按 · 快速双击确定 = 双击
+  </div>
+
+<script>
+"use strict";
+/* ================= MOCK ================= */
+const MOCK = {
+  user: { name: "WANGYIXIAO", title: "PERSONAL AI PASSPORT" },
+  battery: 82,
+  quota: [
+    { provider:"CODEX",  windows:[{title:"5H WINDOW",used:12,reset:"RESET 20:00"},{title:"WEEKLY",used:5,reset:"RESET MON 04:00"}] },
+    { provider:"CLAUDE", windows:[{title:"5H WINDOW",used:40,reset:"RESET 18:30"},{title:"WEEKLY",used:18,reset:"RESET MON 04:00"}] },
+    { provider:"GEMINI", windows:[{title:"5H WINDOW",used:68,reset:"RESET 16:00"},{title:"WEEKLY",used:31,reset:"RESET MON 04:00"}] },
+    { provider:"KIMI",   windows:[{title:"5H WINDOW",used:null,reset:"--"},{title:"WEEKLY",used:null,reset:"--"}] },
+  ],
+  items: [
+    { title:"需要你确认的任务", time:"09-12 11:00", unread:true, body:"这是一条合成测试事项。\n\n请核对任务内容，然后选择标为已读、关闭或固定回复。\n\n支持上下滚动查看完整内容。" },
+    { title:"第二条事项", time:"09-12 12:00", unread:true, body:"第二条详情：同步完成，等待处理。" },
+    { title:"语音交互走查", time:"09-12 09:30", unread:false, body:"已完成 · 交互预演。" },
+  ],
+  actions: ["标为已读","关闭事项","回复：已收到"],
+};
+const ACTION_LABELS = ["01 MARK READ","02 CLOSE","03 REPLY:RECEIVED"];
+const REPLY_PAGES = [
+  "需要你处理的是：确认设备语音交互的体验，",
+  "检查按住说话、松开，以及翻页是否顺畅。",
+  "下一步：体验真实按键。",
+];
+const TRANSCRIPT_TEXT = "> 帮我看看需要我处理的任务";
+
+/* ================= STATE ================= */
+const S = {
+  page: "badge",
+  prev: "badge",
+  quotaSel: 0,
+  detailFlat: 0,      // index into flattened windows
+  itemSel: 0,
+  detailScroll: 0,
+  actionSel: 0,
+  confirmAct: 0,
+  voicePhase: null,   // listen|think|transcript|choice|reply
+  choiceSel: 0,
+  replyPage: 0,
+};
+const screen = document.getElementById("screen");
+
+/* timer registry — cleared on every page change */
+let timers = [];
+function later(fn, ms){ const t = setTimeout(fn, ms); timers.push(t); return t; }
+function every(fn, ms){ const t = setInterval(fn, ms); timers.push(t); return t; }
+function clearTimers(){ timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; }
+
+/* ================= HELPERS ================= */
+function battDots(){
+  const n = Math.round(MOCK.battery * 5 / 100);
+  let h = '<span class="batt">';
+  for(let i = 0; i < 5; i++) h += `<i class="${i < n ? "on" : ""}"></i>`;
+  h += `<span>${MOCK.battery}%</span></span>`;
+  return h;
+}
+/* dotted SVG ring: track = 25 faint dots, arc = pct/4 white dots */
+function ring(pct, size){
+  const s = size || 34, c = s / 2, r = c - 3;
+  const track = `<circle cx="${c}" cy="${c}" r="${r}" pathLength="100" fill="none" stroke="#2A2A2A" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.1 3.9" transform="rotate(-90 ${c} ${c})"/>`;
+  let arc = "";
+  if(pct != null){
+    const n = Math.max(1, Math.round(pct / 4));
+    const pairs = Array(Math.max(0, n - 1)).fill("0.1 3.9").join(" ");
+    const da = (pairs ? pairs + " " : "") + "0.1 999";
+    arc = `<circle cx="${c}" cy="${c}" r="${r}" pathLength="100" fill="none" stroke="#F2F2F2" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${da}" transform="rotate(-90 ${c} ${c})"/>`;
+  }
+  const label = pct == null ? "--" : pct + "%";
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">${track}${arc}
+    <text x="${c}" y="${c + 3}" text-anchor="middle" font-size="8" fill="#F2F2F2" font-family="Menlo,monospace">${label}</text></svg>`;
+}
+function dotRow(used, total){
+  let h = "";
+  for(let i = 0; i < total; i++){
+    h += (used != null && i < Math.round((used / 100) * total)) ? "<b>●</b>" : "●";
+  }
+  return h;
+}
+function sweep(){
+  const d = document.createElement("div");
+  d.className = "sweep";
+  screen.appendChild(d);
+  setTimeout(() => d.remove(), 240);
+}
+
+/* ================= NAV ================= */
+function go(page){
+  clearTimers();
+  S.page = page;
+  sweep();
+  later(render, 120);
+}
+
+/* ================= PAGES ================= */
+function render(){
+  const fn = {
+    badge: renderBadge, quota: renderQuota, quotaDetail: renderQuotaDetail,
+    items: renderItems, detail: renderDetail, actions: renderActions,
+    confirm: renderConfirm, voice: renderVoice,
+  }[S.page];
+  screen.innerHTML = "";
+  fn();
+  const crt = document.createElement("div");
+  crt.className = "crt";
+  screen.appendChild(crt);
+}
+
+function renderBadge(){
+  const el = document.createElement("div");
+  el.className = "page";
+  el.innerHTML = `
+    <div class="hdr badge-line"><span>OCTO//PASSPORT</span>${battDots()}</div>
+    <div class="badge-time badge-line dot">19<span class="blink">:</span>24</div>
+    <div class="badge-date badge-line">2026.09.13 SUN</div>
+    <div class="badge-rule badge-line"></div>
+    <div class="badge-name badge-line dot">${MOCK.user.name}</div>
+    <div class="badge-sub badge-line">${MOCK.user.title} <span class="cursor blink">▍</span></div>
+    <div class="foot badge-line">[HOLD OK] TALK · [OK] QUOTA · [▼] INBOX</div>`;
+  screen.appendChild(el);
+  const lines = el.querySelectorAll(".badge-line");
+  lines.forEach((l, i) => later(() => l.classList.add("on"), 140 + i * 80));
+}
+
+function renderQuota(){
+  const el = document.createElement("div");
+  el.className = "page";
+  let rows = "";
+  MOCK.quota.forEach((q, i) => {
+    const w = q.windows[0];
+    rows += `
+      <div class="qrow ${i === S.quotaSel ? "sel" : ""}" style="animation-delay:${i * 90}ms">
+        <span class="qmark">&gt;</span>
+        ${ring(w.used)}
+        <div class="qinfo">
+          <div class="qname">${q.provider}</div>
+          <div class="qdots">${dotRow(w.used, 20)}</div>
+        </div>
+      </div>`;
+  });
+  el.innerHTML = `
+    <div class="hdr"><span>QUOTA//04 SRC</span><span class="r">${String(S.quotaSel + 1).padStart(2, "0")}/04</span></div>
+    <div style="margin-top:6px">${rows}</div>
+    <div class="foot">[OK] DETAIL · [HOLD ▲] BACK</div>`;
+  screen.appendChild(el);
+  el.querySelectorAll(".qrow").forEach(r => r.classList.add("wipe"));
+}
+
+function flatWindows(){
+  const out = [];
+  MOCK.quota.forEach((q, pi) => q.windows.forEach((w, wi) => out.push({ q, w, pi, wi })));
+  return out;
+}
+
+function renderQuotaDetail(){
+  const flat = flatWindows();
+  const cur = flat[S.detailFlat];
+  const pct = cur.w.used;
+  const el = document.createElement("div");
+  el.className = "page";
+  el.innerHTML = `
+    <div class="hdr"><span>QUOTA//DETAIL</span><span class="r">${String(S.detailFlat + 1).padStart(2, "0")}/08</span></div>
+    <div class="qd-title">
+      <div class="qd-provider">${cur.q.provider}</div>
+      <div class="qd-window">${cur.w.title}</div>
+    </div>
+    <div class="qd-pct dot" id="qdPct">--</div>
+    <div class="qd-bar" id="qdBar">${dotRow(null, 24)}</div>
+    <div class="qd-reset">${cur.w.reset}</div>
+    <div class="foot">[▲▼] SWITCH · [OK] BACK</div>`;
+  screen.appendChild(el);
+
+  const pctEl = el.querySelector("#qdPct");
+  const barEl = el.querySelector("#qdBar");
+  if(pct == null){
+    pctEl.textContent = "--";
+    return;
+  }
+  /* split-flap style roll: random jump every 40ms, land on truth at 900ms */
+  const ticks = Math.round(900 / 40);
+  let t = 0;
+  every(() => {
+    t++;
+    if(t >= ticks){
+      pctEl.innerHTML = `${pct}<small>%</small>`;
+      clearTimers(); // stop flip, then light the 24-dot bar
+      let lit = 0;
+      const total = Math.round(pct / 100 * 24);
+      const iv = setInterval(() => {
+        lit++;
+        let h = "";
+        for(let i = 0; i < 24; i++) h += i < lit ? "<b>●</b>" : "●";
+        barEl.innerHTML = h;
+        if(lit >= total) clearInterval(iv);
+      }, 30);
+      timers.push(iv);
+    } else {
+      const v = Math.floor(Math.random() * 100);
+      pctEl.innerHTML = `${v}<small>%</small>`;
+    }
+  }, 40);
+}
+
+function renderItems(){
+  const el = document.createElement("div");
+  el.className = "page";
+  const unread = MOCK.items.filter(i => i.unread).length;
+  let rows = "";
+  MOCK.items.forEach((it, i) => {
+    rows += `
+      <div class="irow ${i === S.itemSel ? "sel" : ""}">
+        <div class="t">&gt; ${it.title}${it.unread ? ' <span class="star">*</span>' : ""}</div>
+        <div class="time">${it.time}</div>
+      </div>`;
+  });
+  el.innerHTML = `
+    <div class="hdr"><span>INBOX//${String(unread).padStart(2, "0")} NEW</span><span class="r">${String(S.itemSel + 1).padStart(2, "0")}/${String(MOCK.items.length).padStart(2, "0")}</span></div>
+    <div style="margin-top:6px">${rows}</div>
+    <div class="foot">[OK] READ · [HOLD ▲] BACK</div>`;
+  screen.appendChild(el);
+}
+
+function renderDetail(){
+  const it = MOCK.items[S.itemSel];
+  const el = document.createElement("div");
+  el.className = "page";
+  el.innerHTML = `
+    <div class="hdr"><span>ITEM//DETAIL</span><span class="r">${it.unread ? "UNREAD" : "READ"}</span></div>
+    <div class="d-title">${it.title}</div>
+    <div class="d-time">${it.time}</div>
+    <div class="d-bodywrap"><div class="d-body" id="dBody">${it.body}</div><div class="d-fade"></div></div>
+    <div class="foot">[OK×2] ACTIONS · [HOLD ▲] BACK</div>`;
+  screen.appendChild(el);
+  applyDetailScroll();
+}
+function applyDetailScroll(){
+  const b = document.getElementById("dBody");
+  if(b) b.style.transform = `translateY(${-S.detailScroll}px)`;
+}
+
+function renderActions(){
+  const el = document.createElement("div");
+  el.className = "page";
+  let rows = "";
+  ACTION_LABELS.forEach((a, i) => {
+    rows += `<div class="arow ${i === S.actionSel ? "sel" : ""}"><span class="tri">▶</span>${a}</div>`;
+  });
+  el.innerHTML = `
+    <div class="hdr"><span>ITEM//ACTIONS</span><span class="r">0${S.actionSel + 1}</span></div>
+    <div class="panel">${rows}</div>
+    <div class="foot">[OK] CONFIRM · [HOLD ▲] BACK</div>`;
+  screen.appendChild(el);
+}
+
+function renderConfirm(){
+  const el = document.createElement("div");
+  el.className = "page";
+  el.innerHTML = `
+    <div class="hdr"><span>ITEM//CONFIRM</span><span class="r"></span></div>
+    <div class="c-title dot-red">CONFIRM?</div>
+    <div class="c-act">${MOCK.actions[S.confirmAct]}</div>
+    <div class="c-hint">[OK] YES&nbsp;&nbsp;&nbsp;[UP] NO</div>`;
+  screen.appendChild(el);
+}
+
+function renderAck(){
+  const el = document.createElement("div");
+  el.className = "page";
+  el.innerHTML = `<div class="ack blink3">ACK ✓</div>`;
+  screen.appendChild(el);
+  const crt = document.createElement("div");
+  crt.className = "crt";
+  screen.appendChild(crt);
+  later(() => { MOCK.items[S.itemSel].unread = false; go("items"); }, 1600);
+}
+
+/* ================= VOICE ================= */
+function renderVoice(){
+  if(S.voicePhase === "listen") return vListen();
+  if(S.voicePhase === "think") return vThink();
+  if(S.voicePhase === "transcript") return vTranscript();
+  if(S.voicePhase === "choice") return vChoice();
+  if(S.voicePhase === "reply") return vReply();
+}
+function vShell(title, sub){
+  const el = document.createElement("div");
+  el.className = "page";
+  el.innerHTML = `<div class="hdr"><span>VOICE//LINK</span><span class="r">●REC</span></div>
+    <div class="v-title">${title}</div>${sub ? `<div class="v-sub">${sub}</div>` : ""}`;
+  screen.appendChild(el);
+  return el;
+}
+function vListen(){
+  const el = vShell("LISTENING");
+  const wave = document.createElement("div");
+  wave.className = "wave";
+  for(let i = 0; i < 16; i++){
+    const b = document.createElement("i");
+    b.style.height = "6px";
+    wave.appendChild(b);
+  }
+  el.appendChild(wave);
+  const foot = document.createElement("div");
+  foot.className = "foot";
+  foot.innerHTML = 'SPEAK NOW<span class="blink">_</span>';
+  el.appendChild(foot);
+  const bars = wave.querySelectorAll("i");
+  const LEVELS = [6, 14, 22, 30];
+  every(() => {
+    bars.forEach((b, i) => {
+      const center = 1 - Math.abs(i - 7.5) / 9;      // envelope peaks in the middle
+      const lvl = Math.max(0, Math.min(3, Math.floor(Math.random() * 4 * center + Math.random() * 1.5)));
+      b.style.height = LEVELS[lvl] + "px";
+      b.className = lvl >= 3 ? "hot" : "";
+    });
+  }, 80);
+}
+function vThink(){
+  const el = vShell("THINKING");
+  const sq = document.createElement("div");
+  sq.className = "squares";
+  sq.innerHTML = "<span>▪</span><span>▪</span><span>▪</span>";
+  el.appendChild(sq);
+  const spans = sq.querySelectorAll("span");
+  spans.forEach((s, i) => later(() => s.outerHTML = "<b>▪</b>", 300 + i * 400));
+  later(() => { S.voicePhase = "transcript"; render(); }, 1600);
+}
+function vTranscript(){
+  const el = vShell("TRANSCRIPT");
+  const body = document.createElement("div");
+  body.className = "v-body";
+  el.appendChild(body);
+  let i = 0;
+  every(() => {
+    i++;
+    body.innerHTML = TRANSCRIPT_TEXT.slice(0, i) + '<span class="cursor blink">▍</span>';
+    if(i >= TRANSCRIPT_TEXT.length) body.innerHTML = TRANSCRIPT_TEXT + '<span class="cursor blink">▍</span>';
+  }, 45);
+  later(() => { S.voicePhase = "choice"; render(); }, 2800);
+}
+function vChoice(){
+  const el = vShell("SELECT RANGE?");
+  const opts = [["ALL ACTIVE", "全部"], ["NEEDS ME", "需要我"], ["RECENT", "最近"]];
+  const box = document.createElement("div");
+  box.style.marginTop = "22px";
+  box.innerHTML = opts.map((o, i) =>
+    `<div class="crow ${i === S.choiceSel ? "sel" : ""}"><span class="cm">&gt;</span>${o[0]}<span class="zh">${o[1]}</span></div>`
+  ).join("");
+  el.appendChild(box);
+  const foot = document.createElement("div");
+  foot.className = "foot";
+  foot.textContent = "[OK] CONFIRM · [HOLD ▲] EXIT";
+  el.appendChild(foot);
+}
+function vReply(){
+  const el = vShell("ACTIVE TASKS");
+  const body = document.createElement("div");
+  body.className = "v-body";
+  body.id = "vReplyBody";
+  el.appendChild(body);
+  const foot = document.createElement("div");
+  foot.className = "foot";
+  foot.id = "vReplyFoot";
+  foot.textContent = `P${S.replyPage + 1}/3 · [HOLD ▲] EXIT`;
+  el.appendChild(foot);
+  typeReplyPage(true);
+}
+function typeReplyPage(withAuto){
+  const body = document.getElementById("vReplyBody");
+  const foot = document.getElementById("vReplyFoot");
+  if(!body) return;
+  const text = REPLY_PAGES[S.replyPage];
+  foot.textContent = `P${S.replyPage + 1}/3 · [HOLD ▲] EXIT`;
+  let i = 0;
+  every(() => {
+    i++;
+    body.innerHTML = text.slice(0, i) + '<span class="cursor blink">▍</span>';
+    if(i >= text.length) body.innerHTML = text;
+  }, 45);
+  if(withAuto && S.replyPage < 2){
+    later(() => { S.replyPage++; clearTimers(); typeReplyPage(true); }, 8500);
+  }
+}
+function replyManual(delta){
+  /* manual paging stops the auto-advance */
+  const next = Math.max(0, Math.min(2, S.replyPage + delta));
+  if(next === S.replyPage) return;
+  clearTimers();
+  S.replyPage = next;
+  typeReplyPage(false);
+}
+function enterVoice(){
+  S.prev = S.page;
+  S.voicePhase = "listen";
+  S.replyPage = 0;
+  S.choiceSel = 0;
+  go("voice");
+}
+function exitVoice(){
+  S.voicePhase = null;
+  go(S.prev || "badge");
+}
+
+/* ================= INPUT ================= */
+function onUp(){
+  switch(S.page){
+    case "badge": go("items"); break;
+    case "quota": S.quotaSel = (S.quotaSel + MOCK.quota.length - 1) % MOCK.quota.length; render(); break;
+    case "quotaDetail": S.detailFlat = (S.detailFlat + 7) % 8; render(); break;
+    case "items": S.itemSel = (S.itemSel + MOCK.items.length - 1) % MOCK.items.length; render(); break;
+    case "detail": S.detailScroll = Math.max(0, S.detailScroll - 14); applyDetailScroll(); break;
+    case "actions": S.actionSel = (S.actionSel + 2) % 3; render(); break;
+    case "confirm": go("actions"); break;                    // [UP] NO
+    case "voice":
+      if(S.voicePhase === "choice"){ S.choiceSel = (S.choiceSel + 2) % 3; render(); }
+      else if(S.voicePhase === "reply"){ replyManual(-1); }
+      break;
+  }
+}
+function onDown(){
+  switch(S.page){
+    case "badge": go("items"); break;
+    case "quota": S.quotaSel = (S.quotaSel + 1) % MOCK.quota.length; render(); break;
+    case "quotaDetail": S.detailFlat = (S.detailFlat + 1) % 8; render(); break;
+    case "items": S.itemSel = (S.itemSel + 1) % MOCK.items.length; render(); break;
+    case "detail": S.detailScroll = Math.min(120, S.detailScroll + 14); applyDetailScroll(); break;
+    case "actions": S.actionSel = (S.actionSel + 1) % 3; render(); break;
+    case "voice":
+      if(S.voicePhase === "choice"){ S.choiceSel = (S.choiceSel + 1) % 3; render(); }
+      else if(S.voicePhase === "reply"){ replyManual(1); }
+      break;
+  }
+}
+function onShortOk(dbl){
+  switch(S.page){
+    case "badge": go("quota"); break;
+    case "quota": S.detailFlat = S.quotaSel * 2; go("quotaDetail"); break;
+    case "quotaDetail": go("quota"); break;
+    case "items": S.detailScroll = 0; go("detail"); break;
+    case "detail":
+      if(dbl){ S.actionSel = 0; go("actions"); }
+      else { S.detailScroll = Math.min(120, S.detailScroll + 60); applyDetailScroll(); }
+      break;
+    case "actions": S.confirmAct = S.actionSel; go("confirm"); break;
+    case "confirm": clearTimers(); S.page = "ack"; screen.innerHTML = ""; renderAck(); break;
+    case "voice":
+      if(S.voicePhase === "choice"){ S.voicePhase = "reply"; S.replyPage = 0; render(); }
+      break;
+  }
+}
+function onLongOk(){ if(S.page !== "voice") enterVoice(); }
+function onLongOkRelease(){
+  if(S.page === "voice" && S.voicePhase === "listen"){
+    S.voicePhase = "think";
+    clearTimers();
+    render();
+  }
+}
+function onLongUp(){
+  switch(S.page){
+    case "quota": case "items": go("badge"); break;
+    case "quotaDetail": go("quota"); break;
+    case "detail": go("items"); break;
+    case "actions": go("detail"); break;
+    case "confirm": go("actions"); break;
+    case "voice": exitVoice(); break;
+  }
+}
+
+/* physical-button style press timing */
+const hold = { ok: { t: null, fired: false }, up: { t: null, fired: false } };
+function pressStart(key){
+  const h = hold[key];
+  if(!h) return;
+  h.fired = false;
+  h.t = setTimeout(() => {
+    h.fired = true;
+    if(key === "ok") onLongOk(); else onLongUp();
+  }, 600);
+}
+function pressEnd(key){
+  const h = hold[key];
+  if(!h) return;
+  clearTimeout(h.t);
+  if(key === "ok"){
+    if(h.fired) onLongOkRelease();
+    else {
+      const now = Date.now();
+      const dbl = now - (pressEnd.lastOk || 0) < 350;
+      pressEnd.lastOk = now;
+      onShortOk(dbl);
+    }
+  } else if(!h.fired) onUp();
+}
+
+/* keyboard */
+document.addEventListener("keydown", e => {
+  if(e.repeat){ e.preventDefault(); return; }
+  if(e.key === "Enter"){ e.preventDefault(); pressStart("ok"); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); pressStart("up"); }
+  else if(e.key === "ArrowDown"){ e.preventDefault(); onDown(); }
+  else if(e.key === "Escape"){ e.preventDefault(); onLongUp(); }
+});
+document.addEventListener("keyup", e => {
+  if(e.key === "Enter"){ e.preventDefault(); pressEnd("ok"); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); pressEnd("up"); }
+});
+
+/* on-device buttons */
+function bindBtn(id, key, tap){
+  const el = document.getElementById(id);
+  el.addEventListener("pointerdown", e => { e.preventDefault(); pressStart(key); });
+  el.addEventListener("pointerup", e => { e.preventDefault(); pressEnd(key); });
+  el.addEventListener("pointerleave", () => { if(hold[key].t && !hold[key].fired){ clearTimeout(hold[key].t); } });
+}
+bindBtn("btn-up", "up");
+bindBtn("btn-ok", "ok");
+document.getElementById("btn-down").addEventListener("pointerdown", e => { e.preventDefault(); onDown(); });
+
+/* boot */
+render();
+later(() => {}, 0);
+/* initial entrance: play sweep then lines */
+sweep();
+</script>
+</body>
+</html>

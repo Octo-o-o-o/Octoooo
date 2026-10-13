@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Octoooo · BOOX Go 7 — 概念 Demo</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<style>
+  /* BOOX Go 7 框架:嵌入视口 520×693,右侧两枚细长侧键,底部 BOOX 标 */
+  .device.frame-eink { width: 520px; height: 693px; padding: 10px 16px 30px; }
+  .brandmark {
+    position: absolute; bottom: 9px; left: 0; right: 0;
+    text-align: center; font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.34em; color: #6d7076; text-indent: 0.34em;
+  }
+  .sidekey {
+    position: absolute; right: 3px; width: 7px; border-radius: 4px;
+    background: linear-gradient(90deg, #3b3e44, #141519);
+    box-shadow: inset 0 0 1px rgba(255,255,255,0.18);
+  }
+  .sidekey.k1 { top: 118px; height: 58px; }
+  .sidekey.k2 { top: 186px; height: 58px; }
+
+  /* 纸张质感:细腻颗粒,纯黑白 */
+  .scene {
+    background-color: #f4f4f2;
+    background-image: radial-gradient(rgba(0,0,0,0.03) 1px, transparent 1.4px);
+    background-size: 4px 4px;
+  }
+  .ink .scr { background: transparent; color: #111; }
+  .ink .sicons { color: #333; }
+  .ink .appbar .back { color: #111; }
+  .ink .usage-nums b { color: #111; }
+
+  .wordmark { font-size: 30px; font-weight: 800; letter-spacing: 0.01em; }
+  .divider-or {
+    display: flex; align-items: center; gap: 12px; margin-top: 26px;
+    color: #666; font-size: 11.5px;
+  }
+  .divider-or::before, .divider-or::after {
+    content: ""; flex: 1; border-top: 1px solid rgba(0,0,0,0.2);
+  }
+  .name-input {
+    margin-top: 8px; border: 1.5px solid #111; border-radius: 8px;
+    background: #fff; padding: 13px 14px; font-size: 14.5px; text-align: left;
+  }
+  .name-label { font-size: 11.5px; color: #444; margin-top: 16px; text-align: left; }
+
+  /* 概览卡片:加高,右栏 pill+时间 对齐 */
+  .ink .task-row { padding: 16px 15px; }
+  .ink .task-row .name { font-size: 16px; }
+  .ink .task-row .sum { font-size: 12.5px; margin-top: 3px; }
+  .ink .src-ic { width: 38px; height: 38px; border-radius: 10px; font-size: 16px; }
+  .rowend { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+  .lv {
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em;
+    border: 1.5px solid #111; border-radius: 999px; padding: 2.5px 9px;
+    color: #111; white-space: nowrap; line-height: 1.4;
+  }
+  .lv.hi { background: #111; color: #fff; }
+  .lv.lo { border-color: #777; color: #555; }
+
+  .pdot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #111; flex: none; }
+  .pdot.on { background: #111; }
+
+  /* 侧键翻页署名行 */
+  .pagefoot {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1.5px solid #111; padding-top: 12px;
+  }
+  .pagefoot .pg { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+
+  /* 底部署名细行 */
+  .signline {
+    border-top: 1px solid rgba(0,0,0,0.3);
+    padding: 10px 0 2px; text-align: center;
+    font-size: 11px; color: #444; letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bigpct { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
+</style>
+</head>
+<body>
+<script>
+  window.OCTO_DEVICE = { name: "BOOX Go 7", note: "Android 墨水 · 7″" };
+  window.OCTO_SCENES = [
+    { id: "pair",     t: "配对",     d: "六位配对码 + 设备命名,只读连接", group: "flow" },
+    { id: "overview", t: "概览",     d: "三项目卡片:待读数与关注度,排版驱动无动画", group: "flow" },
+    { id: "list",     t: "列表",     d: "侧键翻页,未读实心圆点独立于任务状态", group: "flow" },
+    { id: "detail",   t: "详情",     d: "摘要 + 显式标记已读,已同步时间", group: "flow" },
+    { id: "reading",  t: "阅读共存", d: "返回阅读 / 暂停刷新,不接管阅读器", group: "flow" },
+    { id: "stale",    t: "过期",     d: "数据过期与访问撤销是两个独立状态", group: "flow" },
+    { id: "usage",    t: "用量常驻", d: "黑白常驻用量页,低频刷新,保留退出阅读路径", group: "usage" }
+  ];
+</script>
+
+<div class="stage">
+  <header class="stage-head">
+    <div class="brand">Octoooo · Surface 20</div>
+    <h1>BOOX Go 7</h1>
+    <div class="sub">开放 Android 墨水屏 · 原生黑白 · 侧键翻页 · 全部数据为合成演示</div>
+  </header>
+
+  <div class="device frame-eink">
+    <div class="sidekey k1"></div>
+    <div class="sidekey k2"></div>
+    <div class="brandmark">BOOX</div>
+    <div class="screen ink">
+
+      <!-- 01 配对 -->
+      <section class="scene" data-scene="pair">
+        <div class="statusbar"><span class="tnum">21:07</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0l-1.4 1.4a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <span class="tnum" style="font-size:11px;">96%</span>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="8" rx="1" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="scr">
+          <div style="flex:0.7"></div>
+          <div style="text-align:center;">
+            <div class="wordmark" style="font-size:32px;">Octoooo</div>
+            <div style="font-size:18px; font-weight:700; margin-top:18px;">连接你的设备</div>
+            <div class="dim" style="font-size:13px; margin-top:8px; line-height:1.75;">在其他设备的 Octoooo 中<br>输入此配对码</div>
+          </div>
+          <div class="code-row" style="margin-top:26px;">
+            <div class="code-cell lit">4</div><div class="code-cell lit">7</div><div class="code-cell lit">2</div>
+            <div class="code-cell lit">9</div><div class="code-cell lit">6</div><div class="code-cell lit">1</div>
+          </div>
+          <div class="fine" style="text-align:center; margin-top:12px; font-size:11px;">此码 10 分钟后过期 · 仅建立只读连接</div>
+          <div class="divider-or">或</div>
+          <div class="name-label">设备名称(可选)</div>
+          <div class="name-input">我的 BOOX Go 7</div>
+          <div style="flex:1"></div>
+        </div>
+      </section>
+
+      <!-- 02 概览 -->
+      <section class="scene" data-scene="overview">
+        <div class="statusbar"><span class="tnum">21:08</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0l-1.4 1.4a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <span class="tnum" style="font-size:11px;">96%</span>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="8" rx="1" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="scr">
+          <div style="padding:14px 2px 6px;">
+            <div class="wordmark">Octoooo</div>
+            <div class="dim" style="font-size:13.5px; margin-top:4px;">专注于你现有的 AI 工作</div>
+          </div>
+          <div style="flex:0.55"></div>
+          <div class="task-row" data-goto="list">
+            <div class="src-ic">A</div>
+            <div class="mid">
+              <div class="name">Atlas</div>
+              <div class="sum">3 条待读</div>
+            </div>
+            <div class="rowend">
+              <span class="lv hi">高关注</span>
+              <span class="time" style="font-size:11.5px;">21:07</span>
+            </div>
+            <span class="fine" style="font-size:14px;">›</span>
+          </div>
+          <div style="flex:0.4"></div>
+          <div class="task-row" data-goto="list">
+            <div class="src-ic">D</div>
+            <div class="mid">
+              <div class="name">Docs</div>
+              <div class="sum">1 条待读</div>
+            </div>
+            <div class="rowend">
+              <span class="lv">中关注</span>
+              <span class="time" style="font-size:11.5px;">21:06</span>
+            </div>
+            <span class="fine" style="font-size:14px;">›</span>
+          </div>
+          <div style="flex:0.4"></div>
+          <div class="task-row" data-goto="list">
+            <div class="src-ic">B</div>
+            <div class="mid">
+              <div class="name">Build</div>
+              <div class="sum">0 条待读</div>
+            </div>
+            <div class="rowend">
+              <span class="lv lo">低关注</span>
+              <span class="time" style="font-size:11.5px;">21:03</span>
+            </div>
+            <span class="fine" style="font-size:14px;">›</span>
+          </div>
+          <div style="flex:1"></div>
+          <div class="signline">上次同步 21:08 · 3 个项目</div>
+        </div>
+      </section>
+
+      <!-- 03 列表 -->
+      <section class="scene" data-scene="list">
+        <div class="statusbar"><span class="tnum">21:08</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0l-1.4 1.4a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <span class="tnum" style="font-size:11px;">96%</span>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="8" rx="1" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="scr">
+          <div class="appbar" style="padding-top:12px;">
+            <span class="back" style="font-size:18px; font-weight:700;">‹ Atlas</span>
+            <span class="meta tnum" style="color:#444; font-size:12.5px;">1 / 3</span>
+          </div>
+          <div style="flex:0.5"></div>
+          <div class="task-row" data-goto="detail">
+            <span class="pdot on"></span>
+            <div class="mid">
+              <div class="name">设计评审要点</div>
+              <div class="sum">来自 笔记</div>
+            </div>
+            <span class="time" style="font-size:11.5px;">21:07</span>
+            <span class="fine" style="font-size:14px;">›</span>
+          </div>
+          <div style="flex:0.35"></div>
+          <div class="task-row" data-goto="detail">
+            <span class="pdot"></span>
+            <div class="mid">
+              <div class="name">实现方案讨论</div>
+              <div class="sum">来自 邮件</div>
+            </div>
+            <span class="time" style="font-size:11.5px;">21:05</span>
+            <span class="fine" style="font-size:14px;">›</span>
+          </div>
+          <div style="flex:0.35"></div>
+          <div class="task-row" data-goto="detail">
+            <span class="pdot"></span>
+            <div class="mid">
+              <div class="name">数据整理进度</div>
+              <div class="sum">来自 文档</div>
+            </div>
+            <span class="time" style="font-size:11.5px;">21:01</span>
+            <span class="fine" style="font-size:14px;">›</span>
+          </div>
+          <div style="flex:1"></div>
+          <div class="pagefoot">
+            <span class="fine" style="font-size:11.5px;">使用侧键翻页</span>
+            <span class="pg">‹ 1 / 3 ›</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 详情 -->
+      <section class="scene" data-scene="detail">
+        <div class="statusbar"><span class="tnum">21:08</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0l-1.4 1.4a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <span class="tnum" style="font-size:11px;">96%</span>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="8" rx="1" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="scr">
+          <div class="appbar" style="padding:12px 2px 6px;">
+            <span class="back" style="font-size:20px; font-weight:700;">‹ 设计评审要点</span>
+          </div>
+          <div class="dim" style="font-size:13px; padding:0 2px;">来自 笔记 · <span class="tnum">21:07</span></div>
+          <div style="flex:0.7"></div>
+          <div style="font-size:15px; font-weight:650; margin:0 2px 10px;">本次评审关注:</div>
+          <div class="card" style="font-size:15px; line-height:2.15; padding:18px 20px; border-radius:14px;">
+            <div>· 核心流程是否清晰</div>
+            <div>· 异常场景的处理方式</div>
+            <div>· 后续迭代节奏</div>
+          </div>
+          <div style="flex:1"></div>
+          <button class="btn btn-primary" id="boox-read" style="font-size:15.5px; padding:14px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+            标记为已读
+          </button>
+          <div class="fine" id="boox-sync" hidden style="text-align:center; margin-top:12px; font-size:11px; display:flex; align-items:center; justify-content:center; gap:5px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8 12.5 11 15.5 16.5 9"/></svg>
+            已同步 <span class="tnum">21:08</span> · 只清除未读标记,不改变任务状态
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 阅读共存 -->
+      <section class="scene" data-scene="reading">
+        <div class="statusbar"><span class="tnum">21:08</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0l-1.4 1.4a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <span class="tnum" style="font-size:11px;">96%</span>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="8" rx="1" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="scr">
+          <div style="padding:12px 2px;"><div style="font-size:22px; font-weight:700;">阅读</div></div>
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.4"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/><path d="M8.5 7.5h7M8.5 10.5h4.5"/></svg>
+            <div style="font-size:19px; font-weight:700; margin-top:18px;">回到阅读</div>
+            <div class="dim" style="font-size:13.5px; margin-top:8px; line-height:1.8;">你可以继续阅读书籍<br>回来后手动刷新 Octoooo</div>
+          </div>
+          <button class="btn btn-primary" style="font-size:15.5px; padding:14px;">返回阅读</button>
+          <button class="btn btn-ghost" style="margin-top:10px; font-size:15.5px; padding:14px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.4" height="14" rx="1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1"/></svg>
+            暂停刷新
+          </button>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>阅读</div>
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Octoooo</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>设置</div>
+        </div>
+      </section>
+
+      <!-- 06 过期 -->
+      <section class="scene" data-scene="stale">
+        <div class="statusbar"><span class="tnum">21:08</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor" opacity="0.35"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0l-1.4 1.4a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <span class="tnum" style="font-size:11px;">96%</span>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="8" rx="1" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="scr">
+          <div style="padding:12px 2px 4px;">
+            <div class="wordmark" style="font-size:26px;">Octoooo</div>
+            <div class="dim" style="font-size:13px; margin-top:4px;">专注于你现有的 AI 工作</div>
+          </div>
+          <div style="flex:0.7"></div>
+          <div class="card" style="text-align:center; padding:28px 18px; border-radius:14px;">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            <div style="font-size:18px; font-weight:700; margin-top:12px;">数据已过期</div>
+            <div class="dim" style="font-size:12.5px; margin-top:6px;">上次采集 <span class="tnum">21:07</span> · 最新状态未知,不自动归零</div>
+            <button class="btn btn-ghost" style="margin:20px auto 0; width:170px; font-size:14.5px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>
+              刷新
+            </button>
+          </div>
+          <div class="revoked-inset" style="margin-top:16px; font-size:13px;">
+            <span class="rk">⌀</span>
+            <span>访问权限已撤销 · 请在其他设备的 Octoooo 中重新连接</span>
+          </div>
+          <div class="fine" style="margin-top:10px; padding:0 2px; font-size:11px;">数据过期与访问撤销是两个独立状态,分别处理。</div>
+          <div style="flex:1"></div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>阅读</div>
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Octoooo</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>设置</div>
+        </div>
+      </section>
+
+      <!-- 07 用量常驻 -->
+      <section class="scene" data-scene="usage">
+        <div class="statusbar"><span class="tnum">21:08</span>
+          <span class="sicons">
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 9.2 5.6 7.2a2.7 2.7 0 0 1 3.8 0L7.5 9.2zM3.6 5.3a5.5 5.5 0 0 1 7.8 0l-1.4 1.4a3.5 3.5 0 0 0-5 0L3.6 5.3zM1.5 3.2a8.5 8.5 0 0 1 12 0l-1.4 1.4a6.5 6.5 0 0 0-9.2 0L1.5 3.2z"/></svg>
+            <span class="tnum" style="font-size:11px;">96%</span>
+            <svg width="22" height="11" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="8" rx="1" fill="currentColor"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="scr">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; padding:14px 2px 0;">
+            <span style="font-size:15px; font-weight:700;">个人 A</span>
+            <span class="dim tnum" style="font-size:12.5px;">重置 23:00</span>
+          </div>
+          <div style="flex:0.7"></div>
+          <div style="padding:0 2px;">
+            <div class="bigpct">42%</div>
+            <div style="font-size:15.5px; font-weight:650; margin-top:8px;">Codex <span class="dim" style="font-size:12px; font-weight:400;">5h 窗口</span></div>
+            <div class="ubar" style="height:10px; margin:12px 0 8px;"><i style="width:42%"></i></div>
+            <div class="usage-nums" style="font-size:13px;"><span>已用 <b>42%</b></span><span>剩余 <b>58%</b></span></div>
+          </div>
+          <div style="flex:0.55"></div>
+          <div style="border-top:1.5px solid #111; margin:0 2px;"></div>
+          <div style="flex:0.55"></div>
+          <div style="padding:0 2px;">
+            <div class="bigpct">28%</div>
+            <div style="font-size:15.5px; font-weight:650; margin-top:8px;">Claude <span class="dim" style="font-size:12px; font-weight:400;">5h 窗口</span></div>
+            <div class="ubar" style="height:10px; margin:12px 0 8px;"><i style="width:28%"></i></div>
+            <div class="usage-nums" style="font-size:13px;"><span>已用 <b>28%</b></span><span>剩余 <b>72%</b></span></div>
+          </div>
+          <div style="flex:1"></div>
+          <div class="signline">采集 21:07 · 低频刷新,不打扰阅读</div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>阅读</div>
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Octoooo</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>设置</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/r6-state.js"></script>
+<script src="assets/shell.js"></script>
+
+<script>
+(function () {
+  var flow = ["pair", "overview", "list", "detail"];
+  var k1 = document.querySelector(".sidekey.k1");
+  var k2 = document.querySelector(".sidekey.k2");
+  [k1, k2].forEach(function (k) {
+    k.style.cursor = "pointer";
+    k.addEventListener("click", function () {
+      k.classList.remove("key-pressed"); void k.offsetWidth; k.classList.add("key-pressed");
+      var cur = location.hash.replace("#", "") || "pair";
+      var i = flow.indexOf(cur);
+      if (i < 0) return;
+      var n = k === k2 ? Math.min(i + 1, flow.length - 1) : Math.max(i - 1, 0);
+      if (n !== i) location.hash = "#" + flow[n];
+    });
+  });
+  var btn = document.getElementById("boox-read");
+  var sync = document.getElementById("boox-sync");
+  btn.addEventListener("click", function () {
+    btn.innerHTML = "✓ 已读 · 已同步";
+    btn.style.background = "#fff"; btn.style.color = "#111";
+    btn.style.border = "1.5px solid #111";
+    sync.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>

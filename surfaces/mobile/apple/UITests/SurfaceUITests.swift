@@ -1,0 +1,196 @@
+import XCTest
+final class SurfaceUITests: XCTestCase {
+    @MainActor func testProjectVoiceUnavailableDoesNotOfferSending() {
+        let app = XCUIApplication(); app.launchArguments = ["--scenario", "attention"]; app.launch()
+        let voice = app.buttons["voice-fab"].firstMatch
+        XCTAssertTrue(voice.waitForExistence(timeout: 10)); voice.tap()
+        app.buttons["voice-target"].tap()
+        XCTAssertTrue(app.staticTexts["项目列表不可用，请检查连接与控制授权。"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["project-choice"].exists)
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "project-input-without-grant"; screenshot.lifetime = .keepAlways; add(screenshot)
+        app.buttons["完成"].tap()
+        XCTAssertFalse(app.buttons["project-send"].exists)
+        app.buttons["voice-cancel"].tap()
+    }
+
+    @MainActor func testProjectVoiceAuthorizedCreateQueueAndPromote() {
+        let app = XCUIApplication(); app.launchArguments = ["--scenario", "project-voice"]; app.launch()
+        XCTAssertTrue(app.buttons["voice-fab"].waitForExistence(timeout: 10)); app.buttons["voice-fab"].tap()
+        app.buttons["voice-target"].tap()
+        XCTAssertTrue(app.buttons["project-choice"].waitForExistence(timeout: 10))
+        app.buttons["project-choice"].tap()
+        let field = app.textFields["project-question"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5)); field.tap(); field.typeText("不要提交也不要删除文件")
+        XCTAssertTrue(app.buttons["project-send"].isEnabled); app.buttons["project-send"].tap()
+        XCTAssertTrue(app.staticTexts["不要提交也不要删除文件"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["原生已接收，等待执行结果"].waitForExistence(timeout: 10))
+        field.tap(); field.typeText("优先后续不要改文件")
+        app.buttons["project-send"].tap()
+        XCTAssertTrue(app.staticTexts["已排队，等待当前轮结束"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["project-promote"].waitForExistence(timeout: 5)); app.buttons["project-promote"].tap()
+        XCTAssertTrue(app.buttons["project-promote"].exists)
+        app.buttons["撤回"].tap()
+        XCTAssertTrue(app.staticTexts["已撤回"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["结束录音"].exists, "Queue controls must not activate the microphone")
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed)
+        field.tap(); field.typeText("补充当前轮不要修改文件")
+        app.buttons["project-send"].tap()
+        XCTAssertTrue(app.buttons["立即补充"].waitForExistence(timeout: 10)); app.buttons["立即补充"].tap()
+        XCTAssertTrue(app.buttons["确认补充"].waitForExistence(timeout: 5)); app.buttons["确认补充"].tap()
+        let consumed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons["立即补充"])
+        wait(for: [consumed], timeout: 10)
+        XCTAssertEqual(app.staticTexts.matching(identifier: "原生已接收，等待执行结果").count, 2)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.name = "project-input-authorized-queue"; shot.lifetime = .keepAlways; add(shot)
+        app.buttons["voice-cancel"].tap()
+        app.buttons["事项"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["conversation-open"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["conversation-open"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["conversation-back"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["不要提交也不要删除文件"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor func testProjectVoicePendingRetryKeepsOriginalRequest() {
+        let app = XCUIApplication(); app.launchArguments = ["--scenario", "project-voice-pending"]; app.launch()
+        XCTAssertTrue(app.buttons["voice-fab"].waitForExistence(timeout: 10)); app.buttons["voice-fab"].tap()
+        XCTAssertTrue(app.staticTexts["有一条提交结果需要核对；重试会复用原请求ID。"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["project-send"].label, "核对并重试原请求")
+        XCTAssertFalse(app.buttons["project-discard"].exists)
+        XCTAssertTrue(app.staticTexts["project-pending-retained"].exists)
+        app.buttons["voice-cancel"].tap()
+        XCTAssertTrue(app.buttons["离开并丢弃未发送文字"].waitForExistence(timeout: 5)); app.buttons["离开并丢弃未发送文字"].tap()
+        wait(for: [expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons["voice-cancel"])], timeout: 10)
+        let fab = app.buttons.matching(identifier: "voice-fab").allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(fab); fab?.tap()
+        XCTAssertTrue(app.staticTexts["project-pending-retained"].waitForExistence(timeout: 10))
+        XCTAssertTrue((app.textFields["project-question"].value as? String)?.contains("恢复草稿不要提交") == true)
+        app.buttons["project-send"].tap()
+        XCTAssertTrue(app.staticTexts["恢复草稿不要提交"].waitForExistence(timeout: 10), app.debugDescription)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.name = "project-input-pending-retry"; shot.lifetime = .keepAlways; add(shot)
+    }
+
+    @MainActor func testProjectVoiceBoundTaskContinuesExactSession() {
+        let app = XCUIApplication(); app.launchArguments = ["--scenario", "project-voice-bound"]; app.launch()
+        XCTAssertTrue(app.tabBars.buttons["事项"].waitForExistence(timeout: 10) || app.buttons["事项"].waitForExistence(timeout: 10))
+        if app.tabBars.buttons["事项"].exists { app.tabBars.buttons["事项"].tap() } else { app.buttons["事项"].tap() }
+        app.buttons["inbox-任务"].tap()
+        XCTAssertTrue(app.buttons["task-continue"].waitForExistence(timeout: 10) || app.buttons["继续提问"].waitForExistence(timeout: 10))
+        if app.buttons["task-continue"].exists { app.buttons["task-continue"].tap() } else { app.buttons["继续提问"].tap() }
+        XCTAssertTrue(app.buttons["voice-cancel"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["继续所选任务的原会话"].waitForExistence(timeout: 10))
+        let field = app.textFields["project-question"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5)); field.tap(); field.typeText("续问不要改目标")
+        XCTAssertTrue(app.buttons["project-send"].isEnabled); app.buttons["project-send"].tap()
+        XCTAssertTrue(app.staticTexts["续问不要改目标"].waitForExistence(timeout: 10), app.debugDescription)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.name = "project-input-bound-task"; shot.lifetime = .keepAlways; add(shot)
+    }
+
+    @MainActor func testProjectVoiceUnboundTaskDoesNotOfferSending() {
+        let app = XCUIApplication(); app.launchArguments = ["--scenario", "project-voice-unbound"]; app.launch()
+        XCTAssertTrue(app.tabBars.buttons["事项"].waitForExistence(timeout: 10) || app.buttons["事项"].waitForExistence(timeout: 10))
+        if app.tabBars.buttons["事项"].exists { app.tabBars.buttons["事项"].tap() } else { app.buttons["事项"].tap() }
+        app.buttons["inbox-任务"].tap()
+        XCTAssertTrue(app.buttons["task-continue"].waitForExistence(timeout: 10) || app.buttons["继续提问"].waitForExistence(timeout: 10))
+        if app.buttons["task-continue"].exists { app.buttons["task-continue"].tap() } else { app.buttons["继续提问"].tap() }
+        XCTAssertTrue(app.buttons["voice-cancel"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["此任务目前仅能查看，尚未连接原会话控制通道。"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["project-send"].isEnabled)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.name = "project-input-unbound-task"; shot.lifetime = .keepAlways; add(shot)
+        app.buttons["voice-cancel"].tap()
+    }
+
+    @MainActor func testUsageAttentionExplicitReadAndReturn() {
+        let app = XCUIApplication(); app.launchArguments = ["--scenario", "attention"]; app.launch()
+        XCTAssertTrue(app.staticTexts["已用 42%"].waitForExistence(timeout:10))
+        app.buttons["attention-banner"].tap()
+        app.buttons["activity-00000000-0000-4000-8000-000000000001"].tap()
+        XCTAssertTrue(app.buttons["mark-read"].exists); XCTAssertTrue(app.buttons["mark-read"].isEnabled)
+        app.buttons["mark-read"].tap(); XCTAssertFalse(app.buttons["mark-read"].isEnabled)
+        app.buttons["用量"].firstMatch.tap(); XCTAssertTrue(app.staticTexts["已用 42%"].exists)
+        let attachment = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); attachment.lifetime = .keepAlways; add(attachment)
+    }
+    @MainActor func testRotationAndLargeTextPreserveSelectionWithoutRead() {
+        let app=XCUIApplication();app.launchArguments=["--scenario","attention","-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryAccessibilityXXXL"];app.launch()
+        app.buttons["attention-banner"].tap();app.buttons["activity-00000000-0000-4000-8000-000000000001"].tap()
+        XCTAssertTrue(app.buttons["mark-read"].waitForExistence(timeout:10));XCTAssertTrue(app.buttons["mark-read"].isEnabled)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.buttons["mark-read"].waitForExistence(timeout:10));XCTAssertTrue(app.buttons["mark-read"].isEnabled)
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(app.buttons["mark-read"].waitForExistence(timeout:10));XCTAssertTrue(app.buttons["mark-read"].isEnabled)
+        let attachment=XCTAttachment(screenshot:XCUIScreen.main.screenshot());attachment.lifetime = .keepAlways;add(attachment)
+    }
+
+    @MainActor func testVoiceSheetShowsIndependentAvatarSwitch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--scenario", "attention"]
+        app.launch()
+        let voice = app.buttons["voice-fab"].firstMatch
+        XCTAssertTrue(voice.waitForExistence(timeout: 15))
+        voice.tap()
+        app.buttons["voice-options"].tap()
+        let toggle = app.buttons["voice-avatar-toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        XCTAssertEqual(toggle.label, "形象由主人端设置")
+        XCTAssertFalse(toggle.isEnabled, "An unconfigured fixture cannot gain owner settings authority")
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "voice-avatar-switch"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    @MainActor func testUnknownAndStale() {
+        let app = XCUIApplication(); app.launchArguments = ["--scenario", "unknown"]; app.launch()
+        XCTAssertTrue(app.staticTexts["未知"].waitForExistence(timeout:10))
+        app.terminate(); app.launchArguments = ["--scenario", "stale"]; app.launch()
+        XCTAssertTrue(app.staticTexts["旧采样 · 非实时"].waitForExistence(timeout:10))
+        let attachment = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); attachment.lifetime = .keepAlways; add(attachment)
+    }
+    @MainActor func testConsumptionNavigationAndRevocation() async throws {
+        let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
+        XCTAssertTrue(app.buttons["消耗"].firstMatch.waitForExistence(timeout:20))
+        app.buttons["消耗"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["$0.12"].firstMatch.waitForExistence(timeout:20), app.debugDescription)
+        let shot = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); shot.name = "consumption-native"; shot.lifetime = .keepAlways; add(shot)
+        app.buttons["consumption-source-codex"].tap()
+        XCTAssertEqual(app.staticTexts["consumption-today-money"].label, "$0.12")
+        app.buttons["consumption-source-all"].tap()
+        XCTAssertEqual(app.staticTexts["consumption-today-money"].label, "$0.24")
+        app.buttons["用量"].firstMatch.tap()
+        XCTAssertFalse(app.staticTexts["$0.12"].firstMatch.exists)
+        app.buttons["消耗"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["$0.12"].firstMatch.waitForExistence(timeout:10))
+        var request = URLRequest(url:URL(string:"http://127.0.0.1:19342/revoke")!);request.httpMethod = "POST"
+        _ = try await URLSession.shared.data(for:request)
+        await fulfillment(of:[expectation(for:NSPredicate(format:"exists == false"),evaluatedWith:app.staticTexts["$0.12"].firstMatch)], timeout:20)
+    }
+
+    @MainActor func testRealSyntheticGatewayPairingPaginationReadAndGrantRemoval() async throws {
+        let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
+        let usage = app.staticTexts["已用 42%"]; let deadline = Date().addingTimeInterval(30)
+        while !usage.exists && Date() < deadline { app.buttons["用量"].firstMatch.tap(); _ = usage.waitForExistence(timeout:3) }
+        XCTAssertTrue(usage.exists)
+        app.buttons["attention-banner"].tap()
+        let item = app.buttons["activity-00000000-0000-4000-8000-000000000001"]
+        XCTAssertTrue(item.waitForExistence(timeout:10)); item.tap()
+        XCTAssertTrue(app.buttons["mark-read"].waitForExistence(timeout:10))
+        app.buttons["mark-read"].tap()
+        let disabled = NSPredicate(format:"enabled == false")
+        await fulfillment(of:[expectation(for:disabled,evaluatedWith:app.buttons["mark-read"])], timeout:15)
+        app.buttons["dismiss"].tap()
+        await fulfillment(of:[expectation(for:disabled,evaluatedWith:app.buttons["dismiss"])], timeout:15)
+        let (evidence, response) = try await URLSession.shared.data(from:URL(string:"http://127.0.0.1:19342/evidence")!)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode,200)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with:evidence) as? [String:Any])
+        XCTAssertEqual(object["dismissed"] as? Int,1)
+        XCTAssertEqual(object["read"] as? Int,1); XCTAssertEqual(object["source_status"] as? String,"running")
+        var request = URLRequest(url:URL(string:"http://127.0.0.1:19342/revoke")!);request.httpMethod = "POST"
+        _ = try await URLSession.shared.data(for:request)
+        await fulfillment(of:[expectation(for:NSPredicate(format:"exists == false"),evaluatedWith:app.buttons["mark-read"])], timeout:20)
+        XCTAssertFalse(app.staticTexts["原生合成事项 1"].exists)
+        app.buttons["用量"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["暂无已授权用量"].waitForExistence(timeout:15))
+        XCTAssertFalse(app.staticTexts["已用 42%"].exists)
+    }
+
+}

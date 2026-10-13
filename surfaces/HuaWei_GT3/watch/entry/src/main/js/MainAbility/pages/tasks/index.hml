@@ -1,0 +1,14 @@
+<div class="screen">
+  <div class="safe">
+    <text class="back" onclick="goBack" style="font-size:{{fonts.back}}px;height:{{dims.back}}px">返回</text>
+    <text class="kicker" style="font-size:{{fonts.kicker}}px;height:{{dims.kicker}}px">任务 {{total}}</text>
+    <text class="meta" style="font-size:{{fonts.meta}}px">{{empty}}</text>
+    <text class="meta" onclick="more" style="font-size:{{fonts.meta}}px">{{moreLabel}}</text>
+    <list class="list" style="height:{{dims.list}}px">
+      <list-item for="{{item, idx in items}}" class="row" onclick="openAt({{idx}})" style="height:{{dims.row}}px">
+        <text class="row-title" style="font-size:{{fonts.rowTitle}}px">{{item.title}}</text>
+        <text class="row-meta" style="font-size:{{fonts.rowMeta}}px">{{item.meta}}</text>
+      </list-item>
+    </list>
+  </div>
+</div>

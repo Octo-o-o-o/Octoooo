@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L20 · 跑道表</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L20</p>
+    <h1>跑道表</h1>
+    <p class="why">横条跑道，不要圆控件（无圆形 PTT、无安全圆、无表冠旋钮皮肤）。一屏一事，文字钮最多 2，弱端 draft。华为 FIT 类。</p>
+    <div class="kit-meta">
+      <span>跑道 / 横条</span><span>无圆控件</span><span>触或无</span><span>WATCH FIT</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="pill" class="on">pill</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+        <button data-set="input" data-value="voice">voice</button>
+        <button data-set="input" data-value="crown">crown</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel watch-pill" data-variant-host data-variant="pill" data-variants="pill">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">OCTO</span><span>FIT</span></div>
+        <div class="pad fill" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="block-st block-st-pairing">
+            <div class="h">配对 184 293</div>
+            <p class="tiny">去手机确认</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="row" style="align-items:baseline;justify-content:space-between">
+              <span class="big">21:26</span>
+              <span class="tiny">无事项</span>
+            </div>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="row" style="align-items:baseline;justify-content:space-between">
+              <span class="h">进行中</span>
+              <span class="tiny">fresh 4s</span>
+            </div>
+            <p>Claude · 1 条</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="row" style="align-items:baseline;justify-content:space-between">
+              <span class="h">2 未读</span>
+              <span class="tiny">点≠已读</span>
+            </div>
+            <p class="tiny">额度 81%</p>
+          </div>
+          <div class="block-st block-st-approval">
+            <p class="h">改 docs/02？</p>
+            <div class="btns need-A" style="margin-top:6px">
+              <button class="btn" style="border-radius:6px;min-height:28px;padding:4px 8px">去电脑</button>
+              <button class="btn ghost" style="border-radius:6px;min-height:28px;padding:4px 8px">稍后</button>
+            </div>
+            <p class="tiny need-A">横条两钮 · draft</p>
+          </div>
+          <div class="block-st block-st-composing">
+            <p class="tiny need-voice" style="border:1px solid #444;padding:6px 8px;border-radius:6px;text-align:center">按住说话</p>
+            <p class="tiny need-I">无圆钮</p>
+            <p class="muted">横条，不套圆形 PTT</p>
+          </div>
+          <div class="block-st block-st-stale">
+            <span class="chip">旧</span>
+            <p class="h">进行中 · Claude</p>
+            <p class="tiny">上一帧 · 禁动作</p>
+          </div>
+          <div class="block-st block-st-offline">
+            <p class="h">OFFLINE</p>
+            <p class="tiny">保留上帧 · 进行中</p>
+          </div>
+        </div>
+        <p class="tiny pad need-voice" style="text-align:center">听写一句 · 无键盘行</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>跑道形不是圆（L19）也不是圆角方（L18）。控件全部横条，禁止圆形 PTT / 安全圆。</li>
+        <li>一屏一行状态 + 一句。A 最多两枚方钮，标 draft。</li>
+        <li>代表：华为 WATCH FIT。OPPO 竖向圆角矩走 L18，不走本族。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>
