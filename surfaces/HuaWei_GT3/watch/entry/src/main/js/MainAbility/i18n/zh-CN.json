@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "app": "AI Monitor",
+    "pending": "待处理",
+    "tasks": "任务",
+    "quota": "用量",
+    "history": "历史",
+    "readonly": "只读，请回电脑处理"
+  }
+}

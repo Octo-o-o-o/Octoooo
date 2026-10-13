@@ -1,0 +1,68 @@
+{
+  "app": {
+    "bundleName": "com.aimonitor.gt3",
+    "vendor": "aimonitor",
+    "version": {
+      "code": 1000000,
+      "name": "0.1.0"
+    },
+    "apiVersion": {
+      "compatible": 5,
+      "target": 6,
+      "releaseType": "Release"
+    }
+  },
+  "deviceConfig": {
+    "default": {
+      "network": {
+        "cleartextTraffic": true
+      }
+    }
+  },
+  "module": {
+    "deviceType": [
+      "liteWearable"
+    ],
+    "distro": {
+      "deliveryWithInstall": true,
+      "moduleName": "entry",
+      "moduleType": "entry"
+    },
+    "reqPermissions": [
+      {
+        "name": "ohos.permission.INTERNET",
+        "reason": "读取本机电脑上的只读状态服务"
+      }
+    ],
+    "abilities": [
+      {
+        "name": ".MainAbility",
+        "srcLanguage": "js",
+        "srcPath": "MainAbility",
+        "icon": "$media:icon",
+        "description": "$string:MainAbility_desc",
+        "label": "$string:MainAbility_label",
+        "type": "page"
+      }
+    ],
+    "js": [
+      {
+        "pages": [
+          "pages/index/index",
+          "pages/inbox/index",
+          "pages/tasks/index",
+          "pages/quota/index",
+          "pages/history/index",
+          "pages/item/index",
+          "pages/settings/index",
+          "pages/bridge/index"
+        ],
+        "name": ".MainAbility",
+        "window": {
+          "designWidth": 466,
+          "autoDesignWidth": false
+        }
+      }
+    ]
+  }
+}

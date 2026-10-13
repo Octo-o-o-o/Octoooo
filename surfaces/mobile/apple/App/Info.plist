@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>en</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.9</string>
+	<key>CFBundleSpokenName</key>
+	<string>阿尼娅</string>
+	<key>CFBundleVersion</key>
+	<string>11</string>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>阿尼娅</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>a ni ya</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>安妮娅</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>an ni ya</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>阿妮亚</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>a ni ya</string>
+		</dict>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>连接你配置并授权的局域网 Anyvia 网关</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>用于向 Anyvia 口述查询用量和任务</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>选取照片作为待机背景，仅保存在本 App</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>将口述转为文字后发给已授权网关</string>
+</dict>
+</plist>

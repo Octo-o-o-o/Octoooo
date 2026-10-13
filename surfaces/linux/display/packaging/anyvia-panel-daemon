@@ -1,0 +1,38 @@
+#!/bin/sh
+pipe=/run/anyvia-panel
+state_dir=/var/lib/anyvia-panel
+valid_percent() {
+    case "$1" in 5|6|7|8|9|[1-9][0-9]|100) return 0 ;; *) return 1 ;; esac
+}
+apply_percent() {
+    for d in /sys/class/backlight/*; do
+        [ -d "$d" ] || continue
+        maximum=$(cat "$d/max_brightness") || return 1
+        value=$(( (maximum * $1 + 50) / 100 ))
+        printf '%s\n' "$value" > "$d/brightness" || return 1
+    done
+}
+mkdir -p -m 0700 "$state_dir"
+percent=$(cat "$state_dir/brightness" 2>/dev/null)
+valid_percent "$percent" || percent=100
+apply_percent "$percent"
+rm -f "$pipe"
+mkfifo -m 0660 "$pipe"
+chgrp video "$pipe"
+exec 3<>"$pipe"
+while IFS= read -r cmd <&3; do
+    case "$cmd" in
+        0) apply_percent 0 ;;
+        1) apply_percent "$percent" ;;
+        "brightness "*)
+            requested=${cmd#brightness }
+            valid_percent "$requested" || continue
+            apply_percent "$requested" || continue
+            if [ "$percent" != "$requested" ]; then
+                percent=$requested
+                printf '%s\n' "$percent" > "$state_dir/brightness.tmp" &&
+                    mv "$state_dir/brightness.tmp" "$state_dir/brightness"
+            fi
+            ;;
+    esac
+done

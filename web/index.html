@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="console">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Anyvia" />
+    <title>Anyvia</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/icons/icon.svg" width="22" height="22" alt="" />
+          <b>Anyvia</b>
+          <small>WEB SURFACE</small>
+        </div>
+        <span id="connection" class="conn-pill" aria-live="polite"><i></i>连接中</span>
+      </header>
+
+      <div class="layout">
+        <nav class="appnav" aria-label="主导航">
+          <button class="nav-btn" data-nav="inbox" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h4l2 6h6l2-6h4"/><path d="M5 5h14"/></svg>
+            <span>收件箱</span><span class="nav-badge" id="nav-inbox-count" hidden>0</span>
+          </button>
+          <button class="nav-btn" data-nav="desk" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <span>仪表盘</span>
+          </button>
+          <button class="nav-btn" data-nav="sources" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>来源任务</span>
+          </button>
+          <button class="nav-btn" data-nav="usage" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
+            <span>用量</span>
+          </button>
+          <button class="nav-btn" data-nav="history" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg>
+            <span>历史</span>
+          </button>
+          <button class="nav-btn" data-nav="replies" data-owner type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>
+            <span>回发记录</span>
+          </button>
+          <button class="nav-btn" data-nav="devices" data-owner type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="5" height="10" rx="1"/></svg>
+            <span>设备</span>
+          </button>
+          <button class="nav-btn" data-nav="consumption" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19h16M6 15V9m6 6V4m6 11v-5"/></svg>
+            <span>消耗</span>
+          </button>
+          <button class="nav-btn" data-nav="settings" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+            <span>设置</span>
+          </button>
+        </nav>
+
+        <main>
+          <!-- 收件箱 -->
+          <section class="view" id="view-inbox" aria-labelledby="inbox-title">
+            <div class="view-head">
+              <h2 id="inbox-title">未读事项</h2>
+              <span id="count" class="count-pill">0</span>
+              <span class="grow"></span>
+              <span class="seg" id="inbox-scope-seg" role="group" aria-label="收件箱范围">
+                <button id="inbox-scope-device" data-inbox-scope="device" type="button" class="on">本设备</button>
+                <button id="inbox-scope-owner" data-inbox-scope="owner" type="button">全部</button>
+              </span>
+              <span id="context-chip" class="chip" hidden></span>
+            </div>
+            <div id="activities" class="activities" aria-live="polite"></div>
+            <div id="owner-inbox-status" class="section-note" hidden></div>
+            <div id="empty" class="empty" hidden>
+              <b id="empty-title">没有未读事项</b>
+              <span id="empty-copy">来自任何设备的消息会实时出现在这里。</span>
+            </div>
+            <div class="inbox-more-wrap">
+              <button id="owner-more" class="btn small" type="button" hidden>更多</button>
+            </div>
+            <div class="composer">
+              <p class="composer-label">独立回发 · 只进入无工具测试端（test-inbox）</p>
+              <form id="composer-form" class="composer-form">
+                <input id="composer-input" type="text" maxlength="4000" placeholder="不挂任何事项，直接回发一句话…" aria-label="独立回发文本" />
+                <button class="btn primary" type="submit">回发</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- 仪表盘（Desk 形态） -->
+          <section class="view" id="view-desk" aria-labelledby="desk-title" hidden>
+            <div class="view-head">
+              <h2 id="desk-title">仪表盘</h2>
+              <span class="sub">常亮扫视 · 在设置中自定义组件</span>
+            </div>
+            <div id="desk-grid" class="desk-grid"></div>
+          </section>
+
+          <!-- 来源任务（只读观测，不是事项） -->
+          <section class="view" id="view-sources" aria-labelledby="sources-title" hidden>
+            <div class="view-head">
+              <h2 id="sources-title">来源任务</h2>
+              <span class="sub">来自原 Agent 的观测 · 只读</span>
+              <span class="grow"></span>
+              <button id="sources-refresh" class="btn small" type="button">刷新视图</button>
+            </div>
+            <p class="section-note">任务状态来自本机会话扫描与 hook 上报，不由已读或关闭事项推断。近三天已结束的会话保留为历史任务；进行中超过 5 分钟、等待处理超过 30 分钟未更新时只显示“无法确认”，不当成已停止。</p>
+            <p id="sources-status" class="section-note" role="status">尚未读取</p>
+            <div id="sources-stats" class="source-stats" hidden></div>
+            <div id="sources-list" class="grid2"></div>
+            <section id="task-panel" class="card"></section>
+          </section>
+
+          <section class="view" id="view-usage" aria-labelledby="usage-title" hidden>
+            <div class="view-head">
+              <h2 id="usage-title">账号用量</h2>
+              <span class="grow"></span>
+              <button id="usage-refresh" class="btn small" type="button">刷新视图</button>
+            </div>
+            <div id="quota-panel">
+            <p class="section-note">各账号、各窗口分别展示，不相加。刷新视图读取网关最近一次采样。</p>
+            <p id="usage-status" class="section-note" role="status">尚未读取</p>
+            <div id="usage-accounts" class="grid2"></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-consumption" aria-labelledby="consumption-title" hidden>
+            <div class="view-head"><h2 id="consumption-title">AI 消耗</h2></div>
+            <div id="consumption-panel">
+              <div class="consumption-toolbar">
+                <div id="consumption-sources" class="consumption-sources"></div>
+                <button id="consumption-refresh" class="btn small" type="button">刷新</button>
+              </div>
+              <p id="consumption-status" class="section-note" role="status">尚未读取</p>
+              <div id="consumption-list"></div>
+            </div>
+          </section>
+
+          <!-- 历史 -->
+          <section class="view" id="view-history" aria-labelledby="history-title" hidden>
+            <div class="view-head">
+              <h2 id="history-title">历史</h2>
+              <span class="sub">已读与已关闭</span>
+            </div>
+            <div id="history-list"></div>
+          </section>
+
+          <!-- 回发记录（owner） -->
+          <section class="view" id="view-replies" aria-labelledby="replies-title" hidden>
+            <div class="view-head">
+              <h2 id="replies-title">回发记录</h2>
+              <span class="sub">test-inbox · owner 视图</span>
+              <span class="grow"></span>
+              <button id="replies-refresh" class="btn small" type="button">刷新</button>
+            </div>
+            <div id="replies-list"></div>
+          </section>
+
+          <!-- 设备（owner） -->
+          <section class="view" id="view-devices" aria-labelledby="devices-title" hidden>
+            <div class="view-head">
+              <h2 id="devices-title">设备与 AI 接入</h2>
+              <span class="sub">owner 视图</span>
+              <span class="grow"></span>
+              <button id="devices-refresh" class="btn small" type="button">刷新</button>
+            </div>
+            <h3 class="day-label">已配对设备</h3>
+            <div id="devices-list" class="grid2"></div>
+            <h3 class="day-label">待批准配对</h3>
+            <div id="pairings-list" class="rows"></div>
+            <h3 class="day-label">飞书私聊入口</h3>
+            <div id="feishu-management" class="rows"></div>
+            <h3 class="day-label">AI / 任务来源</h3>
+            <p class="section-note">按实际观测显示。暂停只阻止该来源所有实例的新任务上报，不停止外部 AI，也不暂停独立的用量采样。</p>
+            <div id="managed-sources" class="grid2"></div>
+            <details class="setcard"><summary>配置中的 Provider 清单</summary>
+              <p class="section-note">配置允许不等于已连接；静态 AI 盘点与任务来源分别列示。新增 adapter 与凭据仍按接入手册配置。</p>
+              <div id="managed-providers" class="rows"></div>
+            </details>
+          </section>
+
+          <!-- 设置 -->
+          <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+            <div class="view-head"><h2 id="settings-title">设置</h2></div>
+
+            <div class="setcard">
+              <h3>外观 · 皮肤</h3>
+              <div class="setrow">
+                <div class="grow">
+                  <div class="skin-picker" id="skin-picker" role="radiogroup" aria-label="皮肤选择">
+                    <button class="skin-card" data-skin="console" type="button" role="radio">
+                      <span class="swatch console" aria-hidden="true"></span><span class="name">控制台</span>
+                    </button>
+                    <button class="skin-card" data-skin="paper" type="button" role="radio">
+                      <span class="swatch paper" aria-hidden="true"></span><span class="name">纸墨</span>
+                    </button>
+                    <button class="skin-card" data-skin="phosphor" type="button" role="radio">
+                      <span class="swatch phosphor" aria-hidden="true"></span><span class="name">磷光终端</span>
+                    </button>
+                    <button class="skin-card" data-skin="daylight" type="button" role="radio">
+                      <span class="swatch daylight" aria-hidden="true"></span><span class="name">霁蓝</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="setrow">
+                <div class="grow">墨水屏 / 低功耗模式<small>纯黑白、无光效动画、更大对比度，适合 Kindle/墨水屏/摆件设备</small></div>
+                <button class="switch" id="eink-toggle" type="button" role="switch" aria-checked="false" aria-pressed="false" aria-label="墨水屏模式"></button>
+              </div>
+              <div class="setrow">
+                <div class="grow">字体大小<small>0 为默认；-1 更紧凑能看更多，+1~+3 逐级放大适合远距离观看</small></div>
+                <span class="seg" id="fontstep-seg" role="radiogroup" aria-label="字体大小档位">
+                  <button data-fontstep="-1" type="button" role="radio" aria-checked="false">-1</button>
+                  <button data-fontstep="0" type="button" role="radio" aria-checked="true" class="on">0</button>
+                  <button data-fontstep="1" type="button" role="radio" aria-checked="false">+1</button>
+                  <button data-fontstep="2" type="button" role="radio" aria-checked="false">+2</button>
+                  <button data-fontstep="3" type="button" role="radio" aria-checked="false">+3</button>
+                </span>
+              </div>
+              <div class="setrow">
+                <div class="grow">仪表盘组件<small>选择仪表盘视图里显示哪些组件</small></div>
+                <div id="desk-widget-toggles"></div>
+              </div>
+            </div>
+
+            <div class="setcard">
+              <h3>页面</h3>
+              <div class="setrow">
+                <div class="grow">导航顺序与展示<small>开关控制页面是否出现在导航中；↑↓ 调整顺序，新增页面自动列入。设置常驻。</small></div>
+                <div id="page-toggles"></div>
+              </div>
+            </div>
+
+            <div class="setcard">
+              <h3>诊断</h3>
+              <div class="setrow"><div class="grow">本机设备 ID<small>浏览器 localStorage 生成，重置后需重新配对</small></div><code id="device-id">未生成</code></div>
+              <div class="setrow"><div class="grow">安全上下文<small>Web Crypto 可用性</small></div><code id="secure-context">未知</code></div>
+              <div class="setrow"><div class="grow">网关健康<small>GET /health</small></div><code id="gateway-health">未检查</code></div>
+              <div class="setrow"><div class="grow">最近错误</div><code id="last-error">无</code></div>
+            </div>
+
+            <div id="presentation-root"></div>
+            <div class="setcard" id="owner-card">
+              <h3>OWNER 管理面</h3>
+              <div class="setrow" id="owner-lock-row">
+                <div class="grow">
+                  <form id="owner-form" class="owner-form">
+                    <input id="owner-token" type="password" maxlength="256" placeholder="粘贴 owner token 解锁管理面" aria-label="owner token" autocomplete="off" />
+                    <button class="btn primary" type="submit">解锁</button>
+                  </form>
+                  <span class="owner-status" id="owner-status">token 只存当前会话（sessionStorage），不写日志</span>
+                </div>
+              </div>
+              <div id="owner-panel" hidden>
+                <div class="setrow">
+                  <div class="grow">context<small>只影响之后新建的 Activity，不重投历史</small></div>
+                  <span class="seg" id="context-seg">
+                    <button data-context="home" type="button">home</button>
+                    <button data-context="away" type="button">away</button>
+                    <button data-context="dnd" type="button">dnd</button>
+                  </span>
+                </div>
+                <div class="setrow">
+                  <div class="grow">已解锁<small>可在此锁定，退出浏览器自动失效</small></div>
+                  <button class="btn small" id="owner-lock" type="button">锁定</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setcard">
+              <h3>危险区</h3>
+              <div class="setrow">
+                <div class="grow">重置本机身份<small>删除设备 ID 与 token，回到配对向导</small></div>
+                <button class="btn danger" id="reset-identity" type="button">重置</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 配对向导 -->
+          <section class="view" id="view-pairing" aria-labelledby="pairing-title" hidden>
+            <div class="pair-wrap">
+              <p class="lead" id="pairing-title">新设备配对 · 给这台设备起个名字</p>
+              <p class="pair-device">本机设备 ID <code id="pair-device-id">未生成</code></p>
+              <input id="device-label" class="pair-name" type="text" maxlength="80" placeholder="例如：客厅 iPad Pro" aria-label="设备名称" />
+              <div id="pairing">
+                <span class="pair-code" id="pairing-code">------</span>
+                <p class="pair-expiry" id="pairing-expiry">等待配对码…</p>
+              </div>
+              <ol class="pair-steps">
+                <li>核对设备名称后，在 Mac 上执行：
+                  <span class="cmd-copy"><code id="pair-command">octo pair approve ------ --target web-surface</code><button class="btn small" id="pair-command-copy" type="button">复制</button></span>
+                </li>
+                <li>或让 owner 在已解锁 Web 管理面的「设备」页点「批准」。</li>
+                <li>批准后本页自动进入收件箱。</li>
+              </ol>
+              <div id="pending-approvals" hidden></div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <!-- 详情浮层 -->
+      <div id="detail" class="overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+        <div class="overlay-card">
+          <div class="overlay-head">
+            <h3 id="detail-title"></h3>
+            <button class="overlay-close" id="detail-close" type="button" aria-label="关闭详情">✕</button>
+          </div>
+          <time id="detail-time"></time>
+          <p class="overlay-body" id="detail-body"></p>
+          <dl class="kv" id="detail-meta"></dl>
+          <div id="detail-deliveries"></div>
+          <div id="detail-why" hidden>
+            <button class="btn small" id="detail-why-btn" type="button">为什么推给我</button>
+            <div class="why-box" id="detail-why-box" hidden></div>
+          </div>
+          <form id="detail-reply-form" class="composer-form">
+            <input id="detail-reply-input" type="text" maxlength="4000" placeholder="回发到无工具测试端…" aria-label="详情回发文本" />
+            <button class="btn" type="submit">回发</button>
+          </form>
+          <div class="overlay-actions">
+            <button class="btn" id="detail-speak" type="button">朗读</button>
+            <button class="btn primary" id="detail-read" type="button">标为已读</button>
+            <button class="btn" id="detail-dismiss" type="button">关闭（不再显示）</button>
+            <button class="btn ghost" id="detail-copy-id" type="button">复制 correlation_id</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⌘K 搜索浮层 -->
+      <div id="palette" class="overlay palette" role="dialog" aria-modal="true" aria-label="搜索" hidden>
+        <div class="overlay-card palette-card">
+          <input id="palette-input" class="palette-input" type="text" maxlength="200" placeholder="搜索事项，或输入页面名跳转…" aria-label="搜索事项或页面" />
+          <div id="palette-results" class="palette-results" role="listbox"></div>
+          <p class="palette-hint">↑↓ 选择 · Enter 打开 · Esc 关闭</p>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+{
+  "freshMaxMs": 300000,
+  "note": "Age is source sampledAt versus the evaluation clock. generatedAt and host.seenAt are not source freshness."
+}

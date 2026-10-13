@@ -1,0 +1,34 @@
+QT += gui network websockets svg
+CONFIG += c++17
+INCLUDEPATH += src
+LIBS += -lasound -lpthread
+HEADERS += \
+    src/audio/DoubaoResponse.h \
+    src/audio/SpeechOutput.h \
+    src/audio/MusicPlayer.h \
+    src/media/WeatherClient.h \
+    src/platform/KeyPad.h \
+    src/session/GatewaySession.h
+SOURCES += \
+    src/app/main.cpp \
+    src/audio/AlsaCapture.cpp \
+    src/audio/HitlChime.cpp \
+    src/audio/MusicPlayer.cpp \
+    src/audio/PcmMix.cpp \
+    src/identity/Identity.cpp \
+    src/media/Library.cpp \
+    src/media/WeatherClient.cpp \
+    src/platform/DisplayOrient.cpp \
+    src/platform/Endpoint.cpp \
+    src/platform/KeyPad.cpp \
+    src/platform/TouchMap.cpp \
+    src/platform/Uuid.cpp \
+    src/session/AmbientPrefs.cpp \
+    src/session/Credentials.cpp \
+    src/session/GatewaySession.cpp \
+    src/session/PairingPolicy.cpp \
+    src/sync/DisplayAmbient.cpp \
+    src/sync/UsageBoard.cpp \
+    src/ui/AgentMark.cpp \
+    src/ui/DisplaySkin.cpp
+TARGET = anyvia-display

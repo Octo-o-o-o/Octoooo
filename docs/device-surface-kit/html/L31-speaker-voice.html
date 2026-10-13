@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L31 · 无屏语音</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L31</p>
+    <h1>无屏语音</h1>
+    <p class="why">HomePod / Echo / 小爱。无内容屏：灯、波纹、正在听 / 正在说 / 请到电脑。input=voice。不要画成假平板或假卡片桌面。</p>
+    <div class="kit-meta">
+      <span>无像素</span><span>圆壳体 + 灯</span><span>input=voice</span><span>P1 HomePod</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel speaker">
+      <div class="screen" id="screen" data-role="MAI" data-input="voice" data-state="composing">
+        <div class="block-st block-st-pairing">
+          <div style="width:28px;height:28px;border-radius:50%;background:#79b8ff;margin:0 auto 10px;box-shadow:0 0 0 10px #1f6feb33"></div>
+          <div class="h">灯闪</div>
+          <p class="tiny">说「配对 Octoooo」</p>
+        </div>
+        <div class="block-st block-st-idle">
+          <div style="width:16px;height:16px;border-radius:50%;background:#3a3d42;margin:0 auto 10px"></div>
+          <div class="h">灯暗</div>
+          <p class="tiny">待命</p>
+        </div>
+        <div class="block-st block-st-monitor">
+          <div style="width:22px;height:22px;border-radius:50%;background:#3fb950;margin:0 auto 10px"></div>
+          <div class="h">正在说</div>
+          <p class="tiny">「Claude 进行中。」</p>
+        </div>
+        <div class="block-st block-st-unread">
+          <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px">
+            <i class="dot"></i><i class="dot"></i>
+          </div>
+          <div class="h">正在说</div>
+          <p class="tiny">「两条未读。」</p>
+        </div>
+        <div class="block-st block-st-approval">
+          <div style="width:22px;height:22px;border-radius:50%;background:#d29922;margin:0 auto 10px"></div>
+          <div class="h">请到电脑</div>
+          <p class="tiny need-A">口头确认只记草稿</p>
+          <p class="tiny">真批不在音箱</p>
+        </div>
+        <div class="block-st block-st-composing">
+          <div class="need-voice" style="width:36px;height:36px;border-radius:50%;background:#1f6feb;margin:0 auto 10px;box-shadow:0 0 0 12px #1f6feb44,0 0 0 24px #1f6feb22"></div>
+          <div class="h">正在听</div>
+          <p class="tiny need-I">说完即停</p>
+        </div>
+        <div class="block-st block-st-stale">
+          <div style="width:22px;height:22px;border-radius:50%;background:#d29922;margin:0 auto 10px"></div>
+          <div class="h">灯黄</div>
+          <p class="tiny">「状态可能过时。」</p>
+        </div>
+        <div class="block-st block-st-offline">
+          <div style="width:16px;height:16px;border-radius:50%;background:#6e7681;margin:0 auto 10px"></div>
+          <div class="h">灯灭</div>
+          <p class="tiny">OFFLINE</p>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>无内容像素：产品是话术状态机，不是一张缩小的 Web。</li>
+        <li>M=播报，I=主路径，A=口头后仍到强设备。</li>
+        <li>Echo / Nest Audio / 小爱只换唤醒词，不换面。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

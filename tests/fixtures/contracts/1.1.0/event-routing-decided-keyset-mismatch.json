@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.1.0",
+  "event_id": "00000000-0000-4000-8000-000000000032",
+  "correlation_id": "00000000-0000-4000-8000-000000000010",
+  "type": "routing.decided",
+  "occurred_at": "2026-09-04T12:00:00Z",
+  "source": { "id": "gateway", "kind": "gateway" },
+  "subject": { "kind": "activity", "id": "00000000-0000-4000-8000-000000000001" },
+  "security": {
+    "source_trust": "owner",
+    "action_risk": "L1",
+    "side_effect_allowed": false
+  },
+  "payload": {
+    "kind": "inline",
+    "payload_version": "1.0.0",
+    "content_type": "application/json",
+    "data": {
+      "activity_id": "00000000-0000-4000-8000-000000000001",
+      "channels": ["web-surface", "ntfy-mobile"],
+      "targets": ["device:dev-owner-web", "channel:ntfy-mobile"],
+      "presentation_by_target": {
+        "device:dev-owner-web": "full"
+      },
+      "action_policy_by_target": {
+        "device:dev-owner-web": "none",
+        "channel:ntfy-mobile": "draft_only",
+        "channel:mac-notification": "none"
+      },
+      "reasons": ["keyset-mismatch"]
+    }
+  }
+}

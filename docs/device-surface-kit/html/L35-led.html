@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L35 · LED 点阵</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .led8 {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      padding: 14px;
+      flex: 1;
+    }
+    .led8 i {
+      background: #1a0707;
+      border-radius: 2px;
+      min-height: 0;
+    }
+    .led8 i.on { background: #ff2d2d; box-shadow: 0 0 7px #ff2d2d99; }
+    .led64-field {
+      flex: 1;
+      margin: 10px;
+      background-image: radial-gradient(#3a1010 14%, transparent 16%);
+      background-size: calc(100% / 64) calc(100% / 64);
+      background-color: #050505;
+      display: grid;
+      place-items: center;
+    }
+    .wait-dots {
+      display: grid;
+      grid-template-columns: repeat(23, 8px);
+      gap: 3px;
+    }
+    .wait-dots b { width: 8px; height: 8px; background: #220808; }
+    .wait-dots b.on { background: #ff2d2d; box-shadow: 0 0 5px #ff2d2d88; }
+    .led-cap { padding: 0 10px 8px; color: #9aa3ad; font-size: 10px; }
+    [data-show-variant][hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L35</p>
+    <h1>LED 点阵</h1>
+    <p class="why">无触、input=none。8×8（MAX7219）用 64 格画箭头或数字；64×64（HUB75）用大点阵字「WAIT」。两套扫描模型不同：锁存级联 vs 持续扫，停扫即黑。不是一块屏的两种分辨率。</p>
+    <div class="kit-meta">
+      <span>m8 8×8</span><span>m64 64×64</span><span>input=none</span><span>只 M</span><span>P1 / P2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="m8" class="on">m8</button>
+        <button data-set="variant" data-value="m64">m64</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none" class="on">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel led m8" data-variant-host data-variant="m8" data-variants="m8 m64">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">LED</span><span>input=none</span></div>
+        <div data-show-variant="m8" class="fill col">
+          <div class="led8" id="led8"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="led-cap">
+            <div class="block-st block-st-pairing">MAX7219 · 行列扫+锁存 · 码「8」</div>
+            <div class="block-st block-st-idle">空心点 · 可级联，帧可停住</div>
+            <div class="block-st block-st-monitor">箭头 · 一眼扫视</div>
+            <div class="block-st block-st-unread">数字 2 · 未读计数</div>
+            <div class="block-st block-st-approval">「?」· 不能批 · 去 L34</div>
+            <div class="block-st block-st-composing">无输入面 · 横杠</div>
+            <div class="block-st block-st-stale">上帧箭头还在（锁存）</div>
+            <div class="block-st block-st-offline">全灭</div>
+          </div>
+        </div>
+        <div data-show-variant="m64" hidden class="fill col">
+          <div class="led64-field">
+            <div class="wait-dots" id="led64" aria-label="WAIT"></div>
+          </div>
+          <div class="led-cap">
+            <div class="block-st block-st-pairing">HUB75 64×64 · 须持续扫描才能出「WAIT」</div>
+            <div class="block-st block-st-idle">ambient 「WAIT」· 房间扫视</div>
+            <div class="block-st block-st-monitor">大点阵字 WAIT · 不是 8×8 放大</div>
+            <div class="block-st block-st-unread">仍是字，不是列表</div>
+            <div class="block-st block-st-approval">无 A · 去电脑 / L34</div>
+            <div class="block-st block-st-composing">无 I</div>
+            <div class="block-st block-st-stale">停扫=黑；没有「锁存上一帧」</div>
+            <div class="block-st block-st-offline">扫描停 · 全黑</div>
+          </div>
+        </div>
+        <p class="tiny pad need-A">MA/MAI 也无钮：LED 不是批准面。</p>
+        <p class="tiny pad need-I">无输入位。</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>m8：MAX7219 行列扫描 + 锁存，可级联；适合箭头/一位数字。</li>
+        <li>m64：HUB75 必须持续扫描（BCM/PWM），停扫即黑；适合大点阵字，不是 8×8 的高清版。</li>
+        <li>input=none，三角色都做不成 A/I。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    (function () {
+      var PAT = {
+        pairing:   "0111111010000001100000010111111010000001100000010111111000000000",
+        idle:      "0000000000000000000110000001100000011000000110000000000000000000",
+        monitor:   "0001100000011100000111101111111100011110000111000001100000000000",
+        unread:    "0011110001000010000000100000110000110000010000000100000001111110",
+        approval:  "0011110001000010000000100000110000000010000000000001100000011000",
+        composing: "0000000000000000000000000111111001111110000000000000000000000000",
+        stale:     "0001100000011100000111101111111100011110000111000001100000000000",
+        offline:   "0000000000000000000000000000000000000000000000000000000000000000"
+      };
+      var WAIT = [
+        "10001001110011111011111",
+        "10001010001000100000100",
+        "10001010001000100000100",
+        "10101011111000100000100",
+        "10101010001000100000100",
+        "11011010001000100000100",
+        "10001010001011111000100"
+      ];
+      var cells = document.querySelectorAll("#led8 i");
+      var wait = document.getElementById("led64");
+      var r, c, b;
+      for (r = 0; r < 7; r++) {
+        for (c = 0; c < 23; c++) {
+          b = document.createElement("b");
+          if (WAIT[r].charAt(c) === "1") b.className = "on";
+          wait.appendChild(b);
+        }
+      }
+      var screen = document.getElementById("screen");
+      function paint() {
+        var bits = PAT[screen.getAttribute("data-state")] || PAT.idle;
+        for (var i = 0; i < 64; i++) cells[i].classList.toggle("on", bits.charAt(i) === "1");
+        var dim = screen.getAttribute("data-state") === "stale" || screen.getAttribute("data-state") === "offline";
+        wait.style.opacity = screen.getAttribute("data-state") === "offline" ? "0.08" : dim ? "0.35" : "1";
+      }
+      paint();
+      new MutationObserver(paint).observe(screen, { attributes: true, attributeFilter: ["data-state"] });
+    })();
+  </script>
+</body>
+</html>
