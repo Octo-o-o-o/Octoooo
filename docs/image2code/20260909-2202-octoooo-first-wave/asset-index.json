@@ -1,0 +1,337 @@
+[
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-03f1322e-5036-4a9c-b184-735bc06850ef.png",
+    "target": "reviews/10-desktop-image.png",
+    "index": 0,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-8d1a62c6-77a1-4f57-978a-7785f3df92f1.png",
+    "target": "reviews/10-desktop-revised.png",
+    "index": 0,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-8d1a62c6-77a1-4f57-978a-7785f3df92f1.png",
+    "target": "images/10-desktop.png",
+    "index": 0,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-b99d21d1-5dd8-4ac9-b28b-fdd899617343.png",
+    "target": "reviews/11-iphone-image.png",
+    "index": 1,
+    "width": 1717,
+    "height": 916
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-c0a0b3b9-3af3-4c5d-846b-ce31712e456b.png",
+    "target": "reviews/11-iphone-revised.png",
+    "index": 1,
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-d68f6b1e-fce6-4dd3-95c9-cd251097557f.png",
+    "target": "reviews/11-iphone-finalimage.png",
+    "index": 1,
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-d68f6b1e-fce6-4dd3-95c9-cd251097557f.png",
+    "target": "images/11-iphone.png",
+    "index": 1,
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-4a00474b-1fb5-44a2-acac-04079c23aed4.png",
+    "target": "reviews/12-harmony-image.png",
+    "index": 2,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-9e471958-d50f-4ce7-83e7-e97e4a74bd74.png",
+    "target": "reviews/12-harmony-revised.png",
+    "index": 2,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-9e471958-d50f-4ce7-83e7-e97e4a74bd74.png",
+    "target": "images/12-harmony.png",
+    "index": 2,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-86278525-e6a2-43ae-b58c-37e2336b8c74.png",
+    "target": "reviews/13-android-image.png",
+    "index": 3,
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-58822fd4-21b2-4c50-9373-d8e768820b7b.png",
+    "target": "reviews/13-android-revised.png",
+    "index": 3,
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-58822fd4-21b2-4c50-9373-d8e768820b7b.png",
+    "target": "images/13-android.png",
+    "index": 3,
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-d927cbef-bfd6-42c8-814d-bc93054661b3.png",
+    "target": "reviews/14-android-pad-image.png",
+    "index": 4,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-cce7baa1-ccac-4803-bbde-70766b7260fe.png",
+    "target": "reviews/14-android-pad-revised.png",
+    "index": 4,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-cce7baa1-ccac-4803-bbde-70766b7260fe.png",
+    "target": "images/14-android-pad.png",
+    "index": 4,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-b712d1af-c8e3-4063-8006-79d93f96bf0c.png",
+    "target": "reviews/15-watchos-image.png",
+    "index": 5,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-ab67967d-00d2-4c2d-9a9b-dd5af54afaf2.png",
+    "target": "reviews/15-watchos-revised.png",
+    "index": 5,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-ab67967d-00d2-4c2d-9a9b-dd5af54afaf2.png",
+    "target": "images/15-watchos.png",
+    "index": 5,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-0162796d-ef80-4a06-a695-858fc7b5e790.png",
+    "target": "reviews/16-wearos-image.png",
+    "index": 6,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-027be31a-1fad-4389-b322-f0844591af5f.png",
+    "target": "reviews/16-wearos-revised.png",
+    "index": 6,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-027be31a-1fad-4389-b322-f0844591af5f.png",
+    "target": "images/16-wearos.png",
+    "index": 6,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-3154092a-e976-4241-8232-9cc26e3a0e4f.png",
+    "target": "reviews/17-gt3-image.png",
+    "index": 7,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-27fa9ba5-c16b-4732-badf-9eeb48f787e1.png",
+    "target": "reviews/17-gt3-revised.png",
+    "index": 7,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-27fa9ba5-c16b-4732-badf-9eeb48f787e1.png",
+    "target": "images/17-gt3.png",
+    "index": 7,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-6a9e92de-9928-469e-bdf4-68758befb1df.png",
+    "target": "reviews/18-tab5-image.png",
+    "index": 8,
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-6a9e92de-9928-469e-bdf4-68758befb1df.png",
+    "target": "images/18-tab5.png",
+    "index": 8,
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-c04fa00a-573e-466c-bebe-42ae6371bc63.png",
+    "target": "reviews/19-round-image.png",
+    "index": 9,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-c04fa00a-573e-466c-bebe-42ae6371bc63.png",
+    "target": "images/19-round.png",
+    "index": 9,
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-f99b7a94-a353-4af1-96c1-f9c330e4e740.png",
+    "target": "reviews/20-boox-image.png",
+    "index": 10,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-bec3ed54-3a05-4560-8a09-0b68a5bf5651.png",
+    "target": "reviews/20-boox-revised.png",
+    "index": 10,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-bec3ed54-3a05-4560-8a09-0b68a5bf5651.png",
+    "target": "images/20-boox.png",
+    "index": 10,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-6ea081b7-dc3b-40a6-bed2-2754d58eb8fc.png",
+    "target": "reviews/21-oasis-image.png",
+    "index": 11,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-428d2ac2-3bca-476d-bc1f-ea4a8ffaaf0a.png",
+    "target": "reviews/21-oasis-revised.png",
+    "index": 11,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-428d2ac2-3bca-476d-bc1f-ea4a8ffaaf0a.png",
+    "target": "images/21-oasis.png",
+    "index": 11,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-0ac62289-66fa-4dd8-b99c-251bcf04d3de.png",
+    "target": "reviews/22-scribe-image.png",
+    "index": 12,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-581d2a8e-32ea-437b-b3bb-77d536e3a98e.png",
+    "target": "reviews/22-scribe-revised.png",
+    "index": 12,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-581d2a8e-32ea-437b-b3bb-77d536e3a98e.png",
+    "target": "images/22-scribe.png",
+    "index": 12,
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-672d8143-ac06-4298-ac0a-0945f1f5af0f.png",
+    "target": "reviews/23-ipad-revised.png",
+    "index": 13,
+    "width": 1501,
+    "height": 1048
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-a0fa907d-f8e7-4c9d-8f91-7a882e2e9651.png",
+    "target": "reviews/23-ipad-finalimage.png",
+    "index": 13,
+    "width": 1501,
+    "height": 1048
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-a0fa907d-f8e7-4c9d-8f91-7a882e2e9651.png",
+    "target": "images/23-ipad.png",
+    "index": 13,
+    "width": 1501,
+    "height": 1048
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-3143f2a3-20f6-4d4d-b35a-34294ea5f81b.png",
+    "target": "reviews/30-usage-personal-usageimage.png",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-17336e9f-4562-43cd-9d89-afcc8e080868.png",
+    "target": "reviews/30-usage-personal-usagefinal.png",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-17336e9f-4562-43cd-9d89-afcc8e080868.png",
+    "target": "images/30-usage-personal.png",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-6e65a154-f345-4c1f-b4ec-84597bc41ac8.png",
+    "target": "reviews/31-usage-companions-usageimage.png",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-66e695d2-ee2c-47cf-ae37-164cbd9f17be.png",
+    "target": "reviews/31-usage-companions-usagefinal.png",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-66e695d2-ee2c-47cf-ae37-164cbd9f17be.png",
+    "target": "images/31-usage-companions.png",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-ab1f3526-9151-4422-91f4-31827b242e27.png",
+    "target": "reviews/32-usage-eink-q10-usageimage.png",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "source": "generated-images/01a0864b-513b-7511-bcd5-5032856e0357/exec-ab1f3526-9151-4422-91f4-31827b242e27.png",
+    "target": "images/32-usage-eink-q10.png",
+    "width": 1536,
+    "height": 1024
+  }
+]

@@ -1,0 +1,62 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+
+/* Tab5 三套皮肤对齐 web/design-demos/passport（passport-unified.html）。
+ * 偏好写入 NVS namespace `octoooo`，不碰 `device_token` / `bgm_*`。 */
+
+#define OCTO_THEME_NVS_NAMESPACE "octoooo"
+#define OCTO_THEME_NVS_SKIN "ui_skin"
+#define OCTO_THEME_NVS_IDLE "ui_idle"
+#define OCTO_THEME_NVS_WAKE "ui_wake"
+#define OCTO_THEME_NVS_PHOTOS "ui_photos"
+#define OCTO_THEME_ICON_COUNT 4
+#define OCTO_THEME_IDLE_DEFAULT 60
+
+typedef enum {
+    OCTO_SKIN_NIGHT = 0,
+    OCTO_SKIN_MIST = 1,
+    OCTO_SKIN_MATRIX = 2,
+} octo_skin_t;
+
+typedef struct {
+    uint32_t bg;
+    uint32_t card;
+    uint32_t card2;
+    uint32_t line;
+    uint32_t ink;
+    uint32_t text;
+    uint32_t muted;
+    uint32_t faint;
+    uint32_t accent;
+    uint32_t accent_soft;
+    uint32_t on_accent;
+    uint32_t on_accent_soft;
+    uint32_t green;
+    uint32_t green_fill;
+    uint32_t green_fill_pressed;
+    uint32_t on_green;
+    uint32_t red;
+    uint32_t amber;
+    uint32_t banner_bg;
+    uint32_t icon_fg[OCTO_THEME_ICON_COUNT];
+    uint32_t icon_bg[OCTO_THEME_ICON_COUNT];
+    int32_t radius;
+    int32_t radius_nav;
+    int32_t radius_pill;
+    int32_t shadow;
+} octo_theme_t;
+
+void octo_theme_start(void);
+const octo_theme_t *octo_theme(void);
+octo_skin_t octo_theme_skin(void);
+const char *octo_theme_skin_name(void);
+uint8_t octo_theme_idle_sec(void);
+const char *octo_theme_idle_label(void);
+bool octo_theme_wake_chime(void);
+void octo_theme_cycle_skin(void);
+void octo_theme_cycle_idle(void);
+void octo_theme_toggle_wake_chime(void);
+bool octo_theme_photos(void);
+void octo_theme_toggle_photos(void);

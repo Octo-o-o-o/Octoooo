@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L32 · 2:1 小带屏</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L32</p>
+    <h1>2:1 小带屏</h1>
+    <p class="why">Echo Show 5，5.5″ 960×480 的 2:1 极矮（线框 560×280）。一行正文 + 两大钮。不是 Hub，不要再塞列表或侧栏。</p>
+    <div class="kit-meta">
+      <span>960×480 2:1</span><span>线框 560×280</span><span>触+语音</span><span>P2 Echo Show 5</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="voice">voice</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel show5">
+      <div class="screen" id="screen" data-role="M" data-input="voice" data-state="unread">
+        <div class="pad fill col" style="justify-content:center;gap:16px">
+          <div class="block-st block-st-pairing">
+            <div class="h">配对码 184 293 · 到电脑确认</div>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="h">21:26 · 没有未读</div>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="h">Claude 进行中 · fresh 4s</div>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="h">2 未读 · 额度窗口 81%</div>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="h">是否允许改 docs/02？</div>
+          </div>
+          <div class="block-st block-st-composing">
+            <div class="h">正在听 · 轻 I · 长句去电脑</div>
+          </div>
+          <div class="block-st block-st-stale">
+            <div class="h"><span class="chip">旧</span> 仍显示上一帧 · 16 分钟前</div>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="h">OFFLINE · 保留上帧 · 禁动作</div>
+          </div>
+          <div class="btns flex-st flex-st-pairing">
+            <button class="btn" type="button">已记下</button>
+            <button class="btn" type="button">取消</button>
+          </div>
+          <div class="btns flex-st flex-st-idle flex-st-monitor">
+            <button class="btn" type="button">再播一遍</button>
+            <button class="btn" type="button">去电脑</button>
+          </div>
+          <div class="btns flex-st flex-st-unread">
+            <button class="btn" type="button">听摘要</button>
+            <button class="btn" type="button">关闭</button>
+          </div>
+          <div class="btns flex-st flex-st-approval">
+            <button class="btn pri need-A" type="button">批准</button>
+            <button class="btn need-A" type="button">拒绝</button>
+          </div>
+          <div class="btns flex-st flex-st-composing">
+            <button class="btn need-voice" type="button">停</button>
+            <button class="btn need-I" type="button">去电脑打</button>
+          </div>
+          <div class="btns flex-st flex-st-stale flex-st-offline">
+            <button class="btn" type="button" disabled>不可用</button>
+            <button class="btn ghost" type="button">去电脑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>2:1 极矮只容一行 + 两钮；Hub / Show 8 更方更高，走 L33。</li>
+        <li>语音优先，触是备份；不要铺 Activity 列表。</li>
+        <li>弱 A：钮可画，执行仍当 draft。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

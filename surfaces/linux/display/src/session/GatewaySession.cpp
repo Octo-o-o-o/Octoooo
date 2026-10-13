@@ -1,0 +1,718 @@
+#include "session/GatewaySession.h"
+
+#include "audio/PcmMix.h"
+#include "platform/Endpoint.h"
+#include "platform/Uuid.h"
+#include "session/Credentials.h"
+#include "session/PairingPolicy.h"
+
+#include <QAbstractSocket>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkReply>
+#include <QNetworkInterface>
+#include <QDebug>
+#include <QNetworkRequest>
+#include <QUrl>
+#include <QUrlQuery>
+
+namespace anyvia::display {
+namespace {
+
+const char* kProtocol = "1.1.0";
+
+QString json_text(const QJsonObject& object, const char* key) {
+    return object.value(QLatin1String(key)).toString();
+}
+
+QString usage_value_line(const QJsonObject& value) {
+    if (value.value(QLatin1String("stale")).toBool()) return QStringLiteral("无法确认");
+    const auto metric = value.value(QLatin1String("metric")).toString();
+    const auto raw = value.value(QLatin1String("value"));
+    if (!raw.isDouble()) return QStringLiteral("未知");
+    const double number = raw.toDouble();
+    if (metric == QLatin1String("token_count")) {
+        return QStringLiteral("%1 token").arg(static_cast<qint64>(number + 0.5));
+    }
+    return QStringLiteral("已用 %1%").arg(number, 0, 'f', number == static_cast<int>(number) ? 0 : 1);
+}
+
+QUrl snapshot_url(const Endpoint& parsed, const QString& page) {
+    QUrl url(QString("%1://%2:%3/v2/sync/snapshot")
+                 .arg(QString::fromStdString(parsed.scheme), QString::fromStdString(parsed.host))
+                 .arg(parsed.port));
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("limit"), QStringLiteral("50"));
+    if (!page.isEmpty()) query.addQueryItem(QStringLiteral("page"), page);
+    url.setQuery(query);
+    return url;
+}
+
+}  // namespace
+
+GatewaySession::GatewaySession(SessionIdentity identity, QString creds_file, QObject* parent)
+    : QObject(parent), identity_(std::move(identity)), creds_file_(std::move(creds_file)) {
+    connect(&socket_, &QWebSocket::connected, this, &GatewaySession::on_connected);
+    connect(&socket_, &QWebSocket::textMessageReceived, this, &GatewaySession::on_text);
+    connect(&socket_, &QWebSocket::binaryMessageReceived, this, [this](const QByteArray& data) {
+        handle_payload(data);
+    });
+    connect(&socket_,
+            static_cast<void (QWebSocket::*)(QAbstractSocket::SocketError)>(&QWebSocket::error),
+            this, [this](QAbstractSocket::SocketError) {
+                reconnect(QStringLiteral("无法连接网关"));
+            });
+    connect(&socket_, &QWebSocket::disconnected, this, &GatewaySession::on_closed);
+    reconnect_timer_.setSingleShot(true);
+    connect(&reconnect_timer_, &QTimer::timeout, this, &GatewaySession::open_connection);
+    health_timer_.setInterval(1000);
+    connect(&health_timer_, &QTimer::timeout, this, &GatewaySession::check_connection);
+    connect(&socket_, &QWebSocket::pong, this, [this](quint64, const QByteArray& payload) {
+        if (!pending_ping_.isEmpty() && payload == pending_ping_) {
+            pending_ping_.clear();
+            ping_clock_.restart();
+        }
+    });
+    voice_timer_.setSingleShot(true);
+    connect(&voice_timer_, &QTimer::timeout, this, &GatewaySession::finish_voice_timeout);
+}
+
+GatewaySession::~GatewaySession() {
+    running_ = false;
+    suppress_close_ = true;
+    disconnect(&socket_, nullptr, this, nullptr);
+    ++epoch_;
+    ++snap_epoch_;
+    abort_http();
+    socket_.abort();
+}
+
+void GatewaySession::start(const QString& endpoint) {
+    running_ = false;
+    reconnect_timer_.stop();
+    health_timer_.stop();
+    ++epoch_;
+    ++snap_epoch_;
+    abort_http();
+    suppress_close_ = true;
+    socket_.abort();
+    suppress_close_ = false;
+    authenticated_ = false;
+    endpoint_ = endpoint;
+    pairing_code_.clear();
+    daily_ok_ = false;
+    has_reply_ = false;
+    token_.clear();
+    cancel_voice();
+    if (const auto saved = load_credentials(creds_file_.toStdString())) {
+        if (saved->device_id == identity_.device_id.toStdString()) {
+            token_ = QString::fromStdString(saved->token);
+            if (endpoint_.isEmpty()) endpoint_ = QString::fromStdString(saved->endpoint);
+        }
+    }
+    const auto parsed = parse_endpoint(endpoint_.toStdString());
+    if (!parsed) {
+        status_ = QStringLiteral("地址无效");
+        emit changed();
+        return;
+    }
+    running_ = true;
+    retry_ms_ = 1000;
+    open_connection();
+}
+
+void GatewaySession::request_pair() {
+    ++epoch_;
+    clear_credentials(creds_file_.toStdString());
+    token_.clear();
+    start(endpoint_);
+}
+
+void GatewaySession::clear_pair() {
+    running_ = false;
+    authenticated_ = false;
+    reconnect_timer_.stop();
+    health_timer_.stop();
+    ++epoch_;
+    ++snap_epoch_;
+    abort_http();
+    suppress_close_ = true;
+    socket_.abort();
+    suppress_close_ = false;
+    clear_credentials(creds_file_.toStdString());
+    token_.clear();
+    pairing_code_.clear();
+    daily_ok_ = false;
+    has_reply_ = false;
+    usages_.clear();
+    activities_.clear();
+    sources_.clear();
+    usage_line_ = QStringLiteral("未配对，还没有用量。");
+    inbox_line_ = QStringLiteral("未配对，还没有事项。");
+    task_line_ = QStringLiteral("没有进行中的任务。");
+    cancel_voice();
+    status_ = QStringLiteral("已清除本机配对");
+    emit changed();
+}
+
+void GatewaySession::refresh() {
+    if (token_.isEmpty()) return;
+    pull_snapshot();
+}
+
+void GatewaySession::on_connected() {
+    if (token_.isEmpty()) send_pair_request();
+    else send_auth();
+}
+
+void GatewaySession::on_closed() {
+    if (!suppress_close_) reconnect(QStringLiteral("连接中断"));
+}
+
+void GatewaySession::abort_http() {
+    const auto replies = http_.findChildren<QNetworkReply*>();
+    for (auto* reply : replies) reply->abort();
+    http_.clearConnectionCache();
+}
+
+void GatewaySession::open_connection() {
+    if (!running_) return;
+    const auto parsed = parse_endpoint(endpoint_.toStdString());
+    if (!parsed) return;
+    authenticated_ = false;
+    handshake_done_ = false;
+    pending_ping_.clear();
+    attempt_clock_.start();
+    ping_clock_.start();
+    health_timer_.start();
+    status_ = token_.isEmpty() ? QStringLiteral("正在请求配对") : QStringLiteral("正在验证设备授权");
+    emit changed();
+    qInfo() << "gateway connecting";
+    socket_.open(QUrl(QString::fromStdString(parsed->ws_url())));
+}
+
+void GatewaySession::reconnect(const QString& reason) {
+    if (suppress_close_ || !running_ || reconnect_timer_.isActive()) return;
+    health_timer_.stop();
+    authenticated_ = false;
+    ++epoch_;
+    ++snap_epoch_;
+    suppress_close_ = true;
+    socket_.abort();
+    suppress_close_ = false;
+    abort_http();
+    daily_ok_ = false;
+    has_reply_ = false;
+    pairing_code_.clear();
+    usages_.clear();
+    activities_.clear();
+    sources_.clear();
+    snap_acc_ = QJsonArray();
+    usage_line_ = inbox_line_ = task_line_ = QStringLiteral("连接中断，等待重新同步。");
+    const bool interrupted = voice_ui_ == VoiceUi::Uploading || voice_ui_ == VoiceUi::Recognizing ||
+                             voice_ui_ == VoiceUi::Processing || voice_ui_ == VoiceUi::Confirm;
+    voice_timer_.stop();
+    ++voice_generation_;
+    audio_id_.clear();
+    turn_id_.clear();
+    confirmation_id_.clear();
+    if (interrupted) {
+        fail_voice(QStringLiteral("网络已中断，本轮结果未确认。连接恢复后请检查结果，再决定是否重试。"));
+    }
+    status_ = reason + QStringLiteral(" · 正在自动重连");
+    qInfo() << "gateway reconnect:" << reason << "retry_ms=" << retry_ms_;
+    reconnect_timer_.start(retry_ms_);
+    retry_ms_ = qMin(retry_ms_ * 2, 10000);
+    emit changed();
+}
+
+void GatewaySession::check_connection() {
+    if (socket_.state() != QAbstractSocket::ConnectedState) {
+        if (attempt_clock_.elapsed() >= 10000) reconnect(QStringLiteral("连接超时"));
+        return;
+    }
+    bool address_available = false;
+    for (const auto& iface : QNetworkInterface::allInterfaces()) {
+        if (!(iface.flags() & QNetworkInterface::IsUp) || !(iface.flags() & QNetworkInterface::IsRunning)) continue;
+        for (const auto& entry : iface.addressEntries()) {
+            if (entry.ip() == socket_.localAddress()) address_available = true;
+        }
+    }
+    if (!address_available) {
+        reconnect(QStringLiteral("网络接口已切换"));
+    } else if (!handshake_done_ && attempt_clock_.elapsed() >= 10000) {
+        reconnect(QStringLiteral("网关认证超时"));
+    } else if (!pending_ping_.isEmpty() && ping_clock_.elapsed() >= 10000) {
+        reconnect(QStringLiteral("网关心跳超时"));
+    } else if (pending_ping_.isEmpty() && ping_clock_.elapsed() >= 5000) {
+        pending_ping_ = QByteArray::number(epoch_) + ':' + QByteArray::number(++ping_sequence_);
+        ping_clock_.restart();
+        socket_.ping(pending_ping_);
+    }
+}
+
+void GatewaySession::on_text(const QString& text) {
+    handle_payload(text.toUtf8());
+}
+
+void GatewaySession::handle_payload(const QByteArray& raw) {
+    const auto doc = QJsonDocument::fromJson(raw);
+    if (!doc.isObject()) return;
+    handle(doc.object());
+}
+
+void GatewaySession::send_json(const QJsonObject& object) {
+    socket_.sendTextMessage(QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact)));
+}
+
+void GatewaySession::send_pair_request() {
+    QJsonObject profile{
+        {QStringLiteral("form_factor"), identity_.form_factor},
+        {QStringLiteral("occasion"), identity_.occasion},
+        {QStringLiteral("mobility"), identity_.mobility},
+        {QStringLiteral("presentation_cap"), identity_.presentation_cap},
+        {QStringLiteral("auth_class"), identity_.auth_class},
+    };
+    QJsonArray capabilities{QStringLiteral("device_profile"), QStringLiteral("presentation_tiers")};
+    QJsonObject message{
+        {QStringLiteral("type"), QStringLiteral("pair.request")},
+        {QStringLiteral("device_id"), identity_.device_id},
+        {QStringLiteral("label"), identity_.label},
+        {QStringLiteral("protocol_version"), QLatin1String(kProtocol)},
+        {QStringLiteral("capabilities"), capabilities},
+        {QStringLiteral("profile"), profile},
+    };
+    send_json(message);
+}
+
+void GatewaySession::send_auth() {
+    QJsonArray capabilities{QStringLiteral("device_profile"), QStringLiteral("presentation_tiers")};
+    QJsonObject message{
+        {QStringLiteral("type"), QStringLiteral("auth")},
+        {QStringLiteral("device_id"), identity_.device_id},
+        {QStringLiteral("token"), token_},
+        {QStringLiteral("protocol_version"), QLatin1String(kProtocol)},
+        {QStringLiteral("capabilities"), capabilities},
+    };
+    send_json(message);
+}
+
+void GatewaySession::handle(const QJsonObject& object) {
+    const auto type = json_text(object, "type");
+    if (type == QLatin1String("hello")) return;
+    if (type == QLatin1String("pairing.required")) {
+        handshake_done_ = true;
+        retry_ms_ = 1000;
+        pairing_code_ = json_text(object, "code");
+        status_ = QStringLiteral("请用弱屏预设批准配对码");
+        emit changed();
+        return;
+    }
+    if (type == QLatin1String("pairing.approved")) {
+        const auto id = json_text(object, "device_id");
+        const auto token = json_text(object, "token");
+        if (id != identity_.device_id || token.isEmpty()) return;
+        token_ = token;
+        pairing_code_.clear();
+        save_credentials(creds_file_.toStdString(),
+                         Credentials{endpoint_.toStdString(), identity_.device_id.toStdString(), token.toStdString()});
+        handshake_done_ = false;
+        attempt_clock_.restart();
+        send_auth();
+        status_ = QStringLiteral("配对已保存，正在认证");
+        emit changed();
+        return;
+    }
+    if (type == QLatin1String("auth.ok")) {
+        authenticated_ = true;
+        handshake_done_ = true;
+        retry_ms_ = 1000;
+        qInfo() << "gateway authenticated, local address" << socket_.localAddress().toString();
+        std::vector<std::string> scopes;
+        const auto device = object.value(QLatin1String("device")).toObject();
+        const auto listed = device.value(QLatin1String("scopes")).toArray();
+        for (const auto& item : listed) scopes.push_back(item.toString().toStdString());
+        const auto decision = inspect_scopes(scopes);
+        daily_ok_ = decision.daily_ok;
+        has_reply_ = decision.has_reply;
+        if (has_reply_) status_ = QStringLiteral("授权带了回发，请改成弱屏预设");
+        else if (!daily_ok_) status_ = QStringLiteral("授权不完整，请用弱屏预设");
+        else status_ = QStringLiteral("已连接 · 仅设备授权范围");
+        emit changed();
+        if (!has_reply_) pull_snapshot();
+        return;
+    }
+    if (type == QLatin1String("error")) {
+        const auto code = json_text(object, "code");
+        if (code == QLatin1String("device_revoked") || code == QLatin1String("auth_failed")) {
+            clear_pair();
+            status_ = QStringLiteral("授权已失效，请重新配对");
+            emit changed();
+        } else if (code == QLatin1String("authorization_changed") && !token_.isEmpty()) {
+            start(endpoint_);
+        } else if (voice_ui_ == VoiceUi::Uploading || voice_ui_ == VoiceUi::Recognizing ||
+                   voice_ui_ == VoiceUi::Processing) {
+            fail_voice(QStringLiteral("没有完成，请重试。"));
+        }
+        return;
+    }
+    if (type == QLatin1String("audio.accepted")) {
+        if (json_text(object, "audio_id") == audio_id_) {
+            voice_ui_ = VoiceUi::Recognizing;
+            voice_headline_ = QStringLiteral("正在识别");
+            voice_support_ = QStringLiteral("网关已收到录音，正在转成文字。");
+            emit changed();
+        }
+        return;
+    }
+    if (type == QLatin1String("audio.result")) {
+        handle_audio_result(object);
+        return;
+    }
+    if (type == QLatin1String("assistant.reply")) {
+        handle_assistant_reply(object);
+        return;
+    }
+    if (type == QLatin1String("assistant.action_result")) {
+        voice_timer_.stop();
+        reply_text_ = json_text(object, "text");
+        if (reply_text_.isEmpty()) reply_text_ = QStringLiteral("网关返回了空回复。");
+        voice_ui_ = VoiceUi::Reply;
+        voice_headline_ = QStringLiteral("已完成");
+        voice_support_.clear();
+        emit changed();
+        pull_snapshot();
+        return;
+    }
+    if (type == QLatin1String("sync") || type == QLatin1String("quota.updated") ||
+        type == QLatin1String("activity.created") || type == QLatin1String("activity.updated")) {
+        pull_snapshot();
+    }
+}
+
+void GatewaySession::handle_audio_result(const QJsonObject& object) {
+    if (json_text(object, "audio_id") != audio_id_) return;
+    const auto status = json_text(object, "status");
+    if (status == QLatin1String("recognized")) {
+        transcript_ = json_text(object, "text");
+        voice_ui_ = VoiceUi::Processing;
+        voice_headline_ = QStringLiteral("已识别 · 正在处理");
+        voice_support_ = QStringLiteral("正在等待网关回复。");
+        emit changed();
+        return;
+    }
+    voice_timer_.stop();
+    if (status == QLatin1String("unconfigured")) {
+        fail_voice(QStringLiteral("语音识别服务未配置，请在电脑端设置。"));
+        return;
+    }
+    if (status == QLatin1String("cancelled")) {
+        voice_ui_ = VoiceUi::Idle;
+        voice_headline_ = QStringLiteral("想了解哪项任务？");
+        voice_support_ = QStringLiteral("已取消，本轮不会继续处理。");
+        emit changed();
+        return;
+    }
+    const auto error = json_text(object, "error");
+    fail_voice(error.isEmpty() ? QStringLiteral("没有完成，请重试。") : error);
+}
+
+void GatewaySession::handle_assistant_reply(const QJsonObject& object) {
+    if (json_text(object, "turn_id") != turn_id_) return;
+    voice_timer_.stop();
+    const auto status = json_text(object, "status");
+    if (status == QLatin1String("needs_confirmation")) {
+        const auto confirmation = object.value(QLatin1String("confirmation")).toObject();
+        confirmation_id_ = json_text(confirmation, "id");
+        confirm_question_ = json_text(object, "text");
+        if (confirm_question_.isEmpty()) confirm_question_ = json_text(confirmation, "prompt");
+        confirm_target_ = json_text(confirmation, "title");
+        voice_ui_ = VoiceUi::Confirm;
+        voice_headline_ = QStringLiteral("需要你确认");
+        voice_support_ = QStringLiteral("默认停在取消；口头确认不会执行。");
+        emit changed();
+        return;
+    }
+    if (status == QLatin1String("failed") || status == QLatin1String("cancelled")) {
+        auto text = json_text(object, "text");
+        const auto error = object.value(QLatin1String("error")).toObject();
+        if (text.isEmpty()) text = json_text(error, "message");
+        fail_voice(text.isEmpty() ? QStringLiteral("没有完成，请重试。") : text);
+        return;
+    }
+    reply_text_ = json_text(object, "text");
+    if (reply_text_.isEmpty()) reply_text_ = QStringLiteral("网关返回了空回复。");
+    voice_ui_ = VoiceUi::Reply;
+    voice_headline_ = QStringLiteral("已完成");
+    voice_support_.clear();
+    emit changed();
+}
+
+void GatewaySession::pull_snapshot() {
+    const auto parsed = parse_endpoint(endpoint_.toStdString());
+    if (!parsed || token_.isEmpty() || !authenticated_) return;
+    fetch_snapshot_page(QString(), 0, ++snap_epoch_);
+}
+
+void GatewaySession::fetch_snapshot_page(const QString& page, int index, int epoch) {
+    const auto parsed = parse_endpoint(endpoint_.toStdString());
+    if (!parsed) return;
+    QNetworkRequest req(snapshot_url(*parsed, page));
+    req.setRawHeader("Authorization", QByteArray("Bearer ") + token_.toUtf8());
+    req.setRawHeader("x-octo-device-id", identity_.device_id.toUtf8());
+    req.setRawHeader("Octoooo-Protocol-Version", kProtocol);
+    auto* reply = http_.get(req);
+    QTimer::singleShot(15000, reply, [reply] { if (!reply->isFinished()) reply->abort(); });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, index, epoch] {
+        reply->deleteLater();
+        if (epoch != snap_epoch_) return;
+        if (reply->error() != QNetworkReply::NoError) {
+            status_ = QStringLiteral("同步未完成 · 请重试");
+            emit changed();
+            return;
+        }
+        const auto doc = QJsonDocument::fromJson(reply->readAll());
+        const auto object = doc.object();
+        if (index == 0) snap_acc_ = QJsonArray();
+        const auto part = object.value(QLatin1String("items")).toArray();
+        for (const auto& item : part) snap_acc_.append(item);
+        const auto next = object.value(QLatin1String("next_page")).toString();
+        if (!next.isEmpty() && index < 24) {
+            fetch_snapshot_page(next, index + 1, epoch);
+            return;
+        }
+        apply_snapshot(snap_acc_);
+    });
+}
+
+void GatewaySession::apply_snapshot(const QJsonArray& items) {
+    usages_.clear();
+    activities_.clear();
+    sources_.clear();
+    int unread = 0;
+    int healthy = 0;
+    QString first_unread;
+    for (const auto& item : items) {
+        const auto obj = item.toObject();
+        const auto kind = obj.value(QLatin1String("kind")).toString();
+        const auto value = obj.value(QLatin1String("value")).toObject();
+        if (kind == QLatin1String("usage")) {
+            UsageRow row;
+            row.provider = value.value(QLatin1String("provider")).toString();
+            row.account_raw = value.value(QLatin1String("account")).toString();
+            row.account = value.value(QLatin1String("account_label")).toString();
+            if (row.account.isEmpty()) row.account = row.account_raw;
+            row.window = value.value(QLatin1String("window")).toString();
+            row.title = value.value(QLatin1String("title")).toString();
+            row.metric = value.value(QLatin1String("metric")).toString();
+            row.stale = value.value(QLatin1String("stale")).toBool();
+            if (value.contains(QLatin1String("window_minutes")) && value.value(QLatin1String("window_minutes")).isDouble()) {
+                row.window_minutes = value.value(QLatin1String("window_minutes")).toInt();
+            }
+            const auto raw = value.value(QLatin1String("value"));
+            if (raw.isDouble()) {
+                row.has_value = true;
+                row.value = raw.toDouble();
+            }
+            row.line = QStringLiteral("%1 · %2 · %3")
+                           .arg(row.provider, row.window, usage_value_line(value));
+            usages_.push_back(row);
+        } else if (kind == QLatin1String("activity")) {
+            ActivityRow row;
+            row.id = obj.value(QLatin1String("id")).toString();
+            if (row.id.isEmpty()) row.id = value.value(QLatin1String("id")).toString();
+            row.title = value.value(QLatin1String("title")).toString();
+            row.body = value.value(QLatin1String("body")).toString();
+            row.status = value.value(QLatin1String("status")).toString();
+            row.source = value.value(QLatin1String("source")).toObject().value(QLatin1String("id")).toString();
+            if (row.source.isEmpty()) row.source = value.value(QLatin1String("source")).toString();
+            row.availability = value.value(QLatin1String("availability")).toString();
+            row.created_at = value.value(QLatin1String("created_at")).toString();
+            row.observed_at = value.value(QLatin1String("received_at")).toString();
+            if (value.contains(QLatin1String("read_at")) && !value.value(QLatin1String("read_at")).isNull()) {
+                row.read_at = value.value(QLatin1String("read_at")).toString();
+            }
+            const bool closed = row.status == QLatin1String("read") || row.status == QLatin1String("dismissed") ||
+                                !row.read_at.isEmpty();
+            if (!closed) {
+                unread += 1;
+                if (first_unread.isEmpty()) first_unread = row.title;
+            }
+            if (row.status != QLatin1String("dismissed")) activities_.push_back(row);
+        } else if (kind == QLatin1String("source")) {
+            ActivityRow row;
+            row.id = obj.value(QLatin1String("id")).toString();
+            row.title = value.value(QLatin1String("title")).toString();
+            if (row.title.isEmpty()) row.title = value.value(QLatin1String("source_id")).toString();
+            row.body = value.value(QLatin1String("instance_id")).toString();
+            row.status = value.value(QLatin1String("status")).toString();
+            row.source = value.value(QLatin1String("source_id")).toString();
+            if (row.source.isEmpty()) row.source = value.value(QLatin1String("source")).toString();
+            row.availability = value.value(QLatin1String("availability")).toString();
+            row.native_id = value.value(QLatin1String("native_id")).toString();
+            row.parent_native_id = value.value(QLatin1String("parent_native_id")).toString();
+            row.observed_at = value.value(QLatin1String("source_observed_at")).toString();
+            if (row.observed_at.isEmpty()) row.observed_at = value.value(QLatin1String("received_at")).toString();
+            if (row.availability == QLatin1String("healthy")) healthy += 1;
+            sources_.push_back(row);
+        }
+    }
+    usage_line_ = usages_.isEmpty() ? QStringLiteral("已授权，暂无用量窗口。")
+                                    : QStringLiteral("%1 个用量窗口").arg(usages_.size()) +
+                                          QStringLiteral(" · ") + usages_.front().line;
+    inbox_line_ = unread == 0 ? QStringLiteral("没有未读事项。")
+                              : QStringLiteral("%1 条未读").arg(unread) +
+                                    (first_unread.isEmpty() ? QString() : QStringLiteral(" · ") + first_unread);
+    task_line_ = healthy == 0 ? QStringLiteral("没有进行中的任务。")
+                              : QStringLiteral("%1 项进行中 · %2 个来源").arg(healthy).arg(sources_.size());
+    status_ = QStringLiteral("已同步 · 设备授权范围");
+    emit changed();
+}
+
+void GatewaySession::mark_read(const QString& id) {
+    const auto parsed = parse_endpoint(endpoint_.toStdString());
+    if (!parsed || token_.isEmpty() || !authenticated_ || id.isEmpty()) return;
+    QUrl url(QString("%1://%2:%3/v1/activities/%4/read")
+                 .arg(QString::fromStdString(parsed->scheme), QString::fromStdString(parsed->host),
+                      QString::number(parsed->port), id));
+    QNetworkRequest req(url);
+    req.setRawHeader("Authorization", QByteArray("Bearer ") + token_.toUtf8());
+    req.setRawHeader("x-octo-device-id", identity_.device_id.toUtf8());
+    req.setRawHeader("Octoooo-Protocol-Version", kProtocol);
+    auto* reply = http_.post(req, QByteArray());
+    const int epoch = epoch_;
+    QTimer::singleShot(15000, reply, [reply] { if (!reply->isFinished()) reply->abort(); });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, epoch] {
+        reply->deleteLater();
+        if (epoch != epoch_) return;
+        if (reply->error() == QNetworkReply::NoError) pull_snapshot();
+    });
+}
+
+void GatewaySession::upload_voice(const QByteArray& mono_pcm) {
+    if (token_.isEmpty() || !authenticated_ || socket_.state() != QAbstractSocket::ConnectedState) {
+        fail_voice(token_.isEmpty() ? QStringLiteral("请先完成本机配对。") : QStringLiteral("网络尚未连接，请等待自动恢复。"));
+        return;
+    }
+    if (mono_pcm.isEmpty()) {
+        fail_voice(QStringLiteral("麦克风暂时不可用，请稍后重试。"));
+        return;
+    }
+    const auto* samples = reinterpret_cast<const std::int16_t*>(mono_pcm.constData());
+    const auto count = static_cast<std::size_t>(mono_pcm.size() / 2);
+    const int ms = duration_ms(count);
+    if (ms < kMinVoiceMs) {
+        fail_voice(QStringLiteral("录音过短，请按住说完整一句话"));
+        return;
+    }
+    if (pcm_silent(samples, count)) {
+        fail_voice(QStringLiteral("没有听到声音，请靠近麦克风再说一次"));
+        return;
+    }
+    conversation_id_ = conversation_id_.isEmpty() ? QString::fromStdString(make_uuid()) : conversation_id_;
+    turn_id_ = QString::fromStdString(make_uuid());
+    audio_id_ = QString::fromStdString(make_uuid());
+    ++voice_generation_;
+    transcript_.clear();
+    reply_text_.clear();
+    confirmation_id_.clear();
+    voice_ui_ = VoiceUi::Uploading;
+    voice_headline_ = QStringLiteral("正在上传录音");
+    voice_support_ = QStringLiteral("请稍候，可以取消本轮。");
+    emit changed();
+    send_json({
+        {QStringLiteral("type"), QStringLiteral("audio.begin")},
+        {QStringLiteral("audio_id"), audio_id_},
+        {QStringLiteral("codec"), QStringLiteral("pcm-s16le")},
+        {QStringLiteral("sample_rate"), kSampleRate},
+        {QStringLiteral("channels"), 1},
+        {QStringLiteral("duration_ms"), ms},
+        {QStringLiteral("conversation_id"), conversation_id_},
+        {QStringLiteral("turn_id"), turn_id_},
+    });
+    constexpr int chunk = 12000;
+    int seq = 0;
+    for (int offset = 0; offset < mono_pcm.size(); offset += chunk, ++seq) {
+        const auto piece = mono_pcm.mid(offset, chunk);
+        send_json({
+            {QStringLiteral("type"), QStringLiteral("audio.chunk")},
+            {QStringLiteral("audio_id"), audio_id_},
+            {QStringLiteral("seq"), seq},
+            {QStringLiteral("data"), QString::fromLatin1(piece.toBase64())},
+        });
+    }
+    send_json({
+        {QStringLiteral("type"), QStringLiteral("audio.end")},
+        {QStringLiteral("audio_id"), audio_id_},
+    });
+    voice_timer_.start(45000);
+}
+
+void GatewaySession::cancel_voice() {
+    voice_timer_.stop();
+    if (!audio_id_.isEmpty() && socket_.state() == QAbstractSocket::ConnectedState) {
+        send_json({
+            {QStringLiteral("type"), QStringLiteral("audio.cancel")},
+            {QStringLiteral("audio_id"), audio_id_},
+        });
+    }
+    if (!conversation_id_.isEmpty() && socket_.state() == QAbstractSocket::ConnectedState) {
+        QJsonObject message{
+            {QStringLiteral("type"), QStringLiteral("assistant.cancel")},
+            {QStringLiteral("conversation_id"), conversation_id_},
+        };
+        if (!turn_id_.isEmpty()) message.insert(QStringLiteral("turn_id"), turn_id_);
+        send_json(message);
+    }
+    audio_id_.clear();
+    turn_id_.clear();
+    confirmation_id_.clear();
+    voice_ui_ = VoiceUi::Idle;
+    voice_headline_ = QStringLiteral("想了解哪项任务？");
+    voice_support_ = QStringLiteral("已取消，本轮不会继续处理。");
+    emit changed();
+}
+
+void GatewaySession::confirm_voice(const QString& option) {
+    if (conversation_id_.isEmpty() || turn_id_.isEmpty() || confirmation_id_.isEmpty()) return;
+    if (option != QLatin1String("confirm") && option != QLatin1String("cancel")) return;
+    send_json({
+        {QStringLiteral("type"), QStringLiteral("assistant.confirm")},
+        {QStringLiteral("conversation_id"), conversation_id_},
+        {QStringLiteral("turn_id"), turn_id_},
+        {QStringLiteral("confirmation_id"), confirmation_id_},
+        {QStringLiteral("option"), option},
+    });
+    voice_ui_ = VoiceUi::Processing;
+    voice_headline_ = QStringLiteral("正在提交修改。");
+    voice_support_ = QStringLiteral("切换页面不会撤销已提交的操作。");
+    emit changed();
+    voice_timer_.start(45000);
+}
+
+QString GatewaySession::voice_phase_label() const {
+    if (voice_ui_ == VoiceUi::Failed) return QStringLiteral("没有完成");
+    if (voice_ui_ == VoiceUi::Uploading) return QStringLiteral("正在上传");
+    if (voice_ui_ == VoiceUi::Recognizing) return QStringLiteral("已收到 · 正在识别");
+    if (voice_ui_ == VoiceUi::Processing) return QStringLiteral("已识别 · 正在处理");
+    if (voice_ui_ == VoiceUi::Reply) return QStringLiteral("已完成");
+    if (voice_ui_ == VoiceUi::Confirm) return QStringLiteral("需要你确认");
+    return QStringLiteral("待命");
+}
+
+void GatewaySession::show_voice_error(const QString& text) { fail_voice(text); }
+
+void GatewaySession::fail_voice(const QString& text) {
+    voice_timer_.stop();
+    voice_ui_ = VoiceUi::Failed;
+    voice_headline_ = QStringLiteral("这次没有完成");
+    voice_support_ = text;
+    emit changed();
+}
+
+void GatewaySession::finish_voice_timeout() {
+    fail_voice(QStringLiteral("没有完成，请重试。"));
+}
+
+}  // namespace anyvia::display

@@ -1,0 +1,16 @@
+<div class="screen">
+  <div class="safe">
+    <text class="back" onclick="goBack">返回</text>
+    <text class="kicker">用量</text>
+    <text class="pct">{{pct}}</text>
+    <text class="title">{{label}}</text>
+    <text class="meta">{{hint}}</text>
+    <text class="meta" onclick="more">{{moreLabel}}</text>
+    <list class="list">
+      <list-item for="{{item, idx in items}}" class="row" onclick="openAt({{idx}})">
+        <text class="row-title">{{item.title}}</text>
+        <text class="row-meta">{{item.meta}}</text>
+      </list-item>
+    </list>
+  </div>
+</div>

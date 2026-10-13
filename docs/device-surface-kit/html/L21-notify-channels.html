@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L21 · 通知通道</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .notify-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: min(860px, 100%);
+      background: transparent;
+      overflow: visible;
+      color: var(--ink);
+    }
+    .ch {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 10px;
+    }
+    .ch .lbl {
+      font: 10px/1.3 ui-monospace, Menlo, monospace;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .mac-ban {
+      background: #f6f6f6;
+      border: 1px solid #c8c2b4;
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: 0 6px 16px #0002;
+      max-width: 320px;
+    }
+    .ntfy-exp {
+      background: #fff;
+      border: 1px solid #c8c2b4;
+      border-radius: 8px;
+      padding: 8px 10px;
+      max-width: 320px;
+    }
+    .island {
+      margin: 8px auto;
+      background: #111;
+      color: #e8eaed;
+      border-radius: 20px;
+      padding: 8px 16px;
+      min-height: 36px;
+      max-width: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .compl {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #111;
+      color: #e8eaed;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.25;
+      margin: 8px auto;
+    }
+    .ch .btn { min-height: 28px; padding: 4px 8px; font-size: 11px; }
+    .ch .muted { color: var(--muted); }
+    .ch .tiny { color: var(--muted); }
+    .ch .h { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L21</p>
+    <h1>通知通道</h1>
+    <p class="why">不要完整手机壳当主面。四个通道并排：Mac 横幅、ntfy 展开、灵动岛胶囊、complication 小圆。点≠已读。最多 3 个 action，弱端标 draft。input 用 none（触也算 none）。</p>
+    <div class="kit-meta">
+      <span>条 / 岛 / 件</span><span>点≠已读</span><span>≤3 action</span><span>ntfy / Mac / 岛 / complication</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="quad" class="on">quad</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel" data-variant-host data-variant="quad" data-variants="quad" style="background:transparent;box-shadow:none;padding:0;width:auto">
+      <div class="notify-board" id="screen" data-role="M" data-input="none" data-state="unread">
+        <section class="ch">
+          <p class="lbl">Mac 横幅</p>
+          <div class="mac-ban">
+            <div class="block-st block-st-pairing">
+              <div class="h">Octoooo · 配对</div>
+              <p class="tiny">184 293 · 点开≠已读</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="h">Octoooo</div>
+              <p class="tiny">没有新通知</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="h">Octoooo · Claude 进行中</div>
+              <p class="tiny">fresh 4s · 点≠已读</p>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="h">Octoooo · 2 未读</div>
+              <p class="tiny">额度 81% · 一条失败</p>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="h">Octoooo · 需要拍板</div>
+              <p class="tiny">改 docs/02？ · 点≠已读</p>
+              <div class="btns need-A" style="margin-top:6px">
+                <button class="btn">draft 准</button>
+                <button class="btn">拒绝</button>
+                <button class="btn ghost">稍后</button>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <div class="h">Octoooo</div>
+              <p class="tiny">通道无输入 · <span class="need-I">去电脑写</span></p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="h">Octoooo · 旧</div>
+              <p class="tiny">上一帧 · 进行中 · 禁动作</p>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="h">Octoooo · OFFLINE</div>
+              <p class="tiny">保留上帧 · 禁动作</p>
+            </div>
+          </div>
+        </section>
+        <section class="ch">
+          <p class="lbl">ntfy 展开</p>
+          <div class="ntfy-exp">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对</div>
+              <p>码 184 293</p>
+              <p class="tiny">展开≠已读</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="h">Octoooo</div>
+              <p class="muted">队列空</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="h">Claude · 进行中</div>
+              <p class="tiny">fresh 4s · ack≠read</p>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="h">2 未读</div>
+              <p>额度窗口 81%</p>
+              <p>一条失败</p>
+              <p class="tiny">点 / ack ≠ 已读</p>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="h">需要拍板</div>
+              <p>是否允许改 docs/02？</p>
+              <p class="tiny">最多 3 action · draft</p>
+              <div class="btns need-A" style="margin-top:6px">
+                <button class="btn">draft 准</button>
+                <button class="btn">拒绝</button>
+                <button class="btn ghost">稍后</button>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <div class="h">ntfy 无 text-input</div>
+              <p class="tiny need-I">去强设备写</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <span class="chip">旧</span>
+              <p>Claude · 进行中</p>
+              <p class="tiny">禁动作</p>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="h">OFFLINE</div>
+              <p class="tiny">保留上帧 · 禁动作</p>
+            </div>
+          </div>
+        </section>
+        <section class="ch">
+          <p class="lbl">灵动岛胶囊</p>
+          <div class="island">
+            <span class="block-st block-st-pairing">配对 · 184 293</span>
+            <span class="block-st block-st-idle">OCTO · 空闲</span>
+            <span class="block-st block-st-monitor">进行中 · 4s</span>
+            <span class="block-st block-st-unread">2 · 未读</span>
+            <span class="block-st block-st-approval">待拍板 · draft</span>
+            <span class="block-st block-st-composing">无输入</span>
+            <span class="block-st block-st-stale">旧 · 上帧</span>
+            <span class="block-st block-st-offline">OFFLINE</span>
+          </div>
+          <p class="tiny" style="text-align:center">长按才展开 · 点≠已读 · 岛上不塞 3 钮</p>
+        </section>
+        <section class="ch">
+          <p class="lbl">complication 小圆</p>
+          <div class="compl">
+            <span class="block-st block-st-pairing">PAIR<br>184</span>
+            <span class="block-st block-st-idle">21:26<br>—</span>
+            <span class="block-st block-st-monitor">81%<br>fresh</span>
+            <span class="block-st block-st-unread">2<br>未读</span>
+            <span class="block-st block-st-approval">A?<br>draft</span>
+            <span class="block-st block-st-composing">—<br>无 I</span>
+            <span class="block-st block-st-stale">旧<br>81%</span>
+            <span class="block-st block-st-offline">OFF<br>上帧</span>
+          </div>
+          <p class="tiny" style="text-align:center">一点开 App · 不是收件箱卡片</p>
+        </section>
+        <p class="tiny" style="grid-column:1/-1">ntfy 无 text-input · 通道无 composer · 点≠已读</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>通道模板不是 Pocket 收件箱，也不是 Watch App 全屏（L18）。</li>
+        <li>点 / ack / 展开都不等于已读。最多 3 个 action，一律 draft。</li>
+        <li>input 用 none；触控也不另开 touch 档。MAI 无位置。</li>
+        <li>代表：Mac 横幅、ntfy、灵动岛、表盘 complication。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

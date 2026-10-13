@@ -1,0 +1,109 @@
+import eslint from "@eslint/js";
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(
+  {
+    ignores: [
+      "dist/**",
+      "coverage/**",
+      "artifacts/**",
+      "firmware/**",
+      "surfaces/**",
+      "experiments/ipad2-monitor/public/**",
+      ".playwright-browsers/**",
+      ".pnpm-store/**",
+      "test-results/**",
+      "playwright-report/**",
+      ".claude/worktrees/**",
+      // Watch Lite W0 固化的 Aindle 只读参考副本，非产品代码、位于 gitignore 内；eslint 不读 .gitignore，故单独最小排除。
+      "docs/plan/octoooo-watch-lite/aindle-reference/**",
+      // owner 私有层（真实环境信息与本地门禁脚本），位于 gitignore 内、永不入库；同上单独最小排除。
+      "docs/private/**",
+    ],
+  },
+  eslint.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: ["**/*.ts"],
+    rules: {
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
+    files: ["web/**/*.js", "docs/device-surface-kit/html/**/*.js"],
+    languageOptions: {
+      globals: {
+        AbortController: "readonly",
+        caches: "readonly",
+        clearInterval: "readonly",
+        clearTimeout: "readonly",
+        clients: "readonly",
+        confirm: "readonly",
+        crypto: "readonly",
+        CustomEvent: "readonly",
+        document: "readonly",
+        fetch: "readonly",
+        history: "readonly",
+        localStorage: "readonly",
+        location: "readonly",
+        navigator: "readonly",
+        Response: "readonly",
+        self: "readonly",
+        sessionStorage: "readonly",
+        setInterval: "readonly",
+        setTimeout: "readonly",
+        Uint8Array: "readonly",
+        URL: "readonly",
+        URLSearchParams: "readonly",
+        WebSocket: "readonly",
+        window: "readonly",
+      },
+    },
+  },
+  {
+    files: ["scripts/**/*.mjs", "examples/**/*.mjs", "experiments/**/*.mjs", "tests/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        AbortSignal: "readonly",
+        Buffer: "readonly",
+        clearTimeout: "readonly",
+        console: "readonly",
+        fetch: "readonly",
+        performance: "readonly",
+        process: "readonly",
+        setTimeout: "readonly",
+        URL: "readonly",
+        WebSocket: "readonly",
+      },
+    },
+  },
+  {
+    files: ["docs/device-surface-kit/html/**/*.js"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+      },
+    },
+  },
+  {
+    files: ["scripts/recordings/core-walkthrough.mjs"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+        localStorage: "readonly",
+        location: "readonly",
+      },
+    },
+  },
+  {
+    files: ["web/design-demos/octoooo-surfaces/*.mjs"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+        window: "readonly",
+      },
+    },
+  },
+);

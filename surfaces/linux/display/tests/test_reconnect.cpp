@@ -1,0 +1,176 @@
+#include "session/GatewaySession.h"
+#include "session/Credentials.h"
+#include "platform/Endpoint.h"
+#include <QNetworkInterface>
+
+#include <QJsonDocument>
+#include <QPointer>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QWebSocketServer>
+#include <memory>
+
+using namespace anyvia::display;
+
+class ReconnectTest : public QObject {
+    Q_OBJECT
+private:
+    QTemporaryDir dir_;
+    QWebSocketServer server_{QStringLiteral("test"), QWebSocketServer::NonSecureMode};
+    QTcpServer proxy_;
+    QList<QPointer<QWebSocket>> peers_;
+    std::unique_ptr<GatewaySession> session_;
+    QString endpoint_;
+    QHostAddress bind_address_;
+    bool drop_ = false;
+    bool reply_auth_ = true;
+    int auth_count_ = 0;
+    int audio_count_ = 0;
+
+private slots:
+    void init() {
+        drop_ = false;
+        reply_auth_ = true;
+        auth_count_ = audio_count_ = 0;
+        QVERIFY(server_.listen(QHostAddress::LocalHost, 0));
+        for (const auto& address : QNetworkInterface::allAddresses()) {
+            if (parse_endpoint((QStringLiteral("http://") + address.toString()).toStdString())) {
+                bind_address_ = address;
+                break;
+            }
+        }
+        QVERIFY2(!bind_address_.isNull(), "Tests require a private IPv4 interface, matching the production endpoint policy");
+        QVERIFY(proxy_.listen(bind_address_, 0));
+        connect(&proxy_, &QTcpServer::newConnection, this, [this] {
+            while (proxy_.hasPendingConnections()) {
+                auto* client = proxy_.nextPendingConnection();
+                auto* upstream = new QTcpSocket(client);
+                connect(client, &QTcpSocket::readyRead, upstream, [this, client, upstream] {
+                    const auto bytes = client->readAll();
+                    if (!drop_) upstream->write(bytes);
+                });
+                connect(upstream, &QTcpSocket::readyRead, client, [this, client, upstream] {
+                    const auto bytes = upstream->readAll();
+                    if (!drop_) client->write(bytes);
+                });
+                connect(client, &QTcpSocket::disconnected, upstream, &QTcpSocket::abort);
+                connect(upstream, &QTcpSocket::disconnected, client, &QTcpSocket::abort);
+                connect(client, &QTcpSocket::disconnected, client, &QObject::deleteLater);
+                upstream->connectToHost(QHostAddress::LocalHost, server_.serverPort());
+            }
+        });
+        connect(&server_, &QWebSocketServer::newConnection, this, [this] {
+            auto* peer = server_.nextPendingConnection();
+            peers_.append(peer);
+            connect(peer, &QWebSocket::disconnected, peer, &QObject::deleteLater);
+            connect(peer, &QWebSocket::textMessageReceived, this, [this, peer](const QString& text) {
+                const auto obj = QJsonDocument::fromJson(text.toUtf8()).object();
+                const auto type = obj.value("type").toString();
+                if (type == "auth") {
+                    ++auth_count_;
+                    if (reply_auth_) peer->sendTextMessage(QStringLiteral(
+                        "{\"type\":\"auth.ok\",\"device\":{\"scopes\":[\"activity:view\",\"activity:read\",\"quota:view\"]}}"));
+                }
+                if (type == "pair.request") peer->sendTextMessage(QStringLiteral(
+                    "{\"type\":\"pairing.required\",\"code\":\"123456\"}"));
+                if (type == "audio.begin") ++audio_count_;
+            });
+        });
+        endpoint_ = QStringLiteral("http://%1:%2").arg(bind_address_.toString()).arg(proxy_.serverPort());
+        SessionIdentity identity;
+        identity.device_id = QStringLiteral("test-display");
+        const auto creds = dir_.filePath("credentials.json");
+        save_credentials(creds.toStdString(), {endpoint_.toStdString(), "test-display", "test-token"});
+        session_ = std::make_unique<GatewaySession>(identity, creds);
+    }
+
+    void cleanup() {
+        session_.reset();
+        disconnect(&proxy_, nullptr, this, nullptr);
+        disconnect(&server_, nullptr, this, nullptr);
+        for (auto peer : peers_) if (peer) delete peer;
+        peers_.clear();
+        const auto sockets = proxy_.findChildren<QTcpSocket*>(QString(), Qt::FindDirectChildrenOnly);
+        for (auto* socket : sockets) delete socket;
+        proxy_.close();
+        server_.close();
+    }
+
+    void initial_refusal_recovers() {
+        const auto port = proxy_.serverPort();
+        proxy_.close();
+        session_->start(endpoint_);
+        QTest::qWait(1300);
+        QVERIFY(!session_->daily_ok());
+        QVERIFY(proxy_.listen(bind_address_, port));
+        QTRY_VERIFY_WITH_TIMEOUT(session_->daily_ok(), 6000);
+        QCOMPARE(auth_count_, 1);
+    }
+
+    void repeated_disconnects_reauthenticate_once() {
+        session_->start(endpoint_);
+        QTRY_VERIFY(session_->daily_ok());
+        for (int i = 0; i < 4; ++i) {
+            QVERIFY(peers_.last());
+            peers_.last()->abort();
+            QTRY_VERIFY(!session_->daily_ok());
+            QTRY_VERIFY_WITH_TIMEOUT(session_->daily_ok(), 4000);
+            QCOMPARE(auth_count_, i + 2);
+        }
+        QTest::qWait(1500);
+        QCOMPARE(auth_count_, 5);
+    }
+
+    void silent_blackhole_fails_voice_without_replay() {
+        session_->start(endpoint_);
+        QTRY_VERIFY(session_->daily_ok());
+        QByteArray pcm(32000, '\0');
+        auto* samples = reinterpret_cast<qint16*>(pcm.data());
+        for (int i = 0; i < pcm.size() / 2; ++i) samples[i] = i % 2 ? 4000 : -4000;
+        session_->upload_voice(pcm);
+        QTRY_COMPARE(audio_count_, 1);
+        drop_ = true;
+        QTRY_VERIFY_WITH_TIMEOUT(!session_->daily_ok(), 18000);
+        QCOMPARE(session_->voice_ui(), VoiceUi::Failed);
+        QVERIFY(session_->voice_support().contains(QStringLiteral("结果未确认")));
+        drop_ = false;
+        QTRY_VERIFY_WITH_TIMEOUT(session_->daily_ok(), 14000);
+        QCOMPARE(session_->voice_ui(), VoiceUi::Failed);
+        QCOMPARE(audio_count_, 1);
+    }
+
+    void auth_timeout_recovers() {
+        reply_auth_ = false;
+        session_->start(endpoint_);
+        QTRY_COMPARE(auth_count_, 1);
+        QTRY_VERIFY_WITH_TIMEOUT(auth_count_ >= 2, 15000);
+        reply_auth_ = true;
+        QTRY_VERIFY_WITH_TIMEOUT(session_->daily_ok(), 15000);
+    }
+
+    void clear_pair_stops_retries() {
+        session_->start(endpoint_);
+        QTRY_VERIFY(session_->daily_ok());
+        peers_.last()->abort();
+        QTRY_VERIFY(!session_->daily_ok());
+        session_->clear_pair();
+        QTest::qWait(2500);
+        QCOMPARE(auth_count_, 1);
+        QVERIFY(!session_->paired());
+    }
+
+    void pairing_wait_has_no_auth_timeout() {
+        session_->start(endpoint_);
+        QTRY_VERIFY(session_->daily_ok());
+        session_->request_pair();
+        QTRY_COMPARE(session_->pairing_code(), QStringLiteral("123456"));
+        QTest::qWait(12000);
+        QCOMPARE(session_->pairing_code(), QStringLiteral("123456"));
+        QCOMPARE(peers_.size(), 2);
+    }
+};
+
+QTEST_GUILESS_MAIN(ReconnectTest)
+#include "test_reconnect.moc"
