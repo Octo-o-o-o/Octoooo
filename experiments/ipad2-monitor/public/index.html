@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="AI Monitor" />
+    <title>AI Monitor</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <p id="safari-hint" class="safari-hint">
+        Safari 本身不能全屏。点底部分享按钮，选「添加到主屏幕」，然后从桌面图标打开。
+      </p>
+      <header class="top">
+        <div>
+          <p class="eyebrow">IPAD 2 / LEGACY MONITOR</p>
+          <h1>AI Monitor</h1>
+        </div>
+        <div id="health" class="health stale">
+          <p id="health-label">STALE</p>
+          <p id="clock">--:--:--</p>
+        </div>
+      </header>
+
+      <section class="status-strip" aria-label="terminal health">
+        <p>Last update: <span id="last-update">never</span></p>
+        <p>Connection: <span id="connection">STALE</span></p>
+        <p>Revision: <span id="revision">—</span></p>
+      </section>
+
+      <section class="board">
+        <div class="col">
+          <h2>AGENTS</h2>
+          <div id="agents"></div>
+        </div>
+        <div class="col">
+          <h2>SYSTEM</h2>
+          <dl class="kv">
+            <dt>Host</dt>
+            <dd id="sys-host">—</dd>
+            <dt>CPU</dt>
+            <dd id="sys-cpu">—</dd>
+            <dt>Memory</dt>
+            <dd id="sys-mem">—</dd>
+            <dt>Note</dt>
+            <dd id="sys-note">waiting for first snapshot</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="diagnostics" aria-label="diagnostics">
+        <h2>DIAGNOSTICS</h2>
+        <dl class="kv compact">
+          <dt>UA</dt>
+          <dd id="diag-ua">—</dd>
+          <dt>viewport</dt>
+          <dd id="diag-viewport">—</dd>
+          <dt>online</dt>
+          <dd id="diag-online">—</dd>
+          <dt>last success</dt>
+          <dd id="diag-success">never</dd>
+          <dt>failures</dt>
+          <dd id="diag-failures">0</dd>
+          <dt>revision</dt>
+          <dd id="diag-revision">—</dd>
+          <dt>uptime</dt>
+          <dd id="diag-uptime">0s</dd>
+          <dt>js errors</dt>
+          <dd id="diag-errors">0</dd>
+          <dt>standalone</dt>
+          <dd id="diag-standalone">—</dd>
+        </dl>
+      </section>
+    </div>
+    <script>
+      window.onerror = function (msg, url, line) {
+        var el = document.getElementById("diag-errors");
+        if (el) {
+          el.innerHTML = String(msg) + " @" + String(line || "?");
+        }
+        return false;
+      };
+      (function () {
+        var ua = document.getElementById("diag-ua");
+        var vp = document.getElementById("diag-viewport");
+        var on = document.getElementById("diag-online");
+        if (ua) ua.innerHTML = navigator.userAgent || "unknown";
+        if (vp) vp.innerHTML = String(window.innerWidth) + "x" + String(window.innerHeight);
+        if (on) on.innerHTML = navigator.onLine === false ? "offline" : "online";
+      })();
+    </script>
+    <script src="/app.js?v=4"></script>
+    <script>
+      if (!window.MONITOR_BOOTED) {
+        var err = document.getElementById("diag-errors");
+        if (err && err.innerHTML === "0") {
+          err.innerHTML = "app.js did not boot";
+        }
+      }
+    </script>
+  </body>
+</html>

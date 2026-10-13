@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L42 · MCU 横墨水</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .wheel {
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 72px;
+      border-radius: 9px;
+      background: #3a3a3a;
+      box-shadow: inset 0 0 0 2px #111, 0 0 0 1px #666;
+    }
+    .wheel::after {
+      content: "";
+      position: absolute;
+      left: 4px; right: 4px; top: 28px; height: 16px;
+      border-radius: 8px;
+      background: #666;
+    }
+    .paper-body { display: flex; flex: 1; min-height: 0; }
+    .paper-main { flex: 1; min-width: 0; }
+    .eink-skin .top, .eink-skin .top .brand { color: #333; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L42</p>
+    <h1>MCU 横墨水</h1>
+    <p class="why">M5 Paper：960×540 横墨水，线框 560×315。MCU 墨水，可有拨轮。不是 L17 的 400×300 桌牌，也不是 Kindle 阅读器（L12）。灰阶、慢刷、一臂字。</p>
+    <div class="kit-meta">
+      <span>960×540</span><span>4.7″ 16 灰</span><span>MCU 墨水</span><span>≠ L17 400×300</span><span>P1</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="paper" class="on">paper</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none" class="on">none</button>
+        <button data-set="input" data-value="encoder">encoder</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel eink paper" data-variant-host data-variant="paper" data-variants="paper" style="margin-right:16px">
+      <div class="wheel" title="拨轮" aria-hidden="true"></div>
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">M5 PAPER</span><span>960×540 · 横</span></div>
+        <div class="paper-body">
+          <main class="pad paper-main">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对这台墨水</div>
+              <p class="muted">码 184 293 · 全刷慢</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="big">21:26</div>
+              <p class="muted">没有未读 · MCU 墨水</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="card">Claude · 进行中<br><span class="tiny">fresh · 局部刷</span></div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="card hot"><b>2 未读</b><p class="muted">大字一行 · 不是桌牌时间戳墙</p></div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="card attn">
+                <b>需要拍板</b>
+                <p>改 docs/02？去电脑。</p>
+                <p class="tiny need-A">MCU 墨水弱 A · 拨轮最多 ack</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">无键盘面 · 不在这写长句</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="card"><span class="chip">旧</span> 鬼影上一帧 · 16 分钟前</div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">OFFLINE · 保留上帧 · 禁动作</div>
+            </div>
+            <p class="tiny need-enc" style="margin-top:8px">拨轮：上下切条 · 不是 L17 无输入桌牌</p>
+          </main>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>960×540 横、4.7″、16 灰 MCU，几何远大于 L17 400×300 桌牌。</li>
+        <li>可有拨轮（encoder），阅读器侧键族（L13）也不套。</li>
+        <li>慢刷 + 一臂字：M 为主，不当 Kindle 浏览器 I。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

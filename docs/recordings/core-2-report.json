@@ -1,0 +1,163 @@
+{
+  "createdAt": "2026-09-08T13:43:50.023Z",
+  "scenario": "core-2",
+  "demoData": {
+    "mode": "mock",
+    "backend": "real Gateway + temporary SQLite + JSONL",
+    "secondSurface": "separate Chromium context, assertions only",
+    "production": false
+  },
+  "captions": [
+    {
+      "title": "02 · 完整找回与隐私",
+      "body": "本人管理视图可以查看全部事项，包括敏感内容。",
+      "startMs": 164,
+      "endMs": 8665,
+      "durationMs": 8501,
+      "kind": "caption"
+    },
+    {
+      "title": "本人可查阅",
+      "body": "敏感事项保留完整内容，便于本人处理。",
+      "startMs": 8922,
+      "endMs": 17423,
+      "durationMs": 8501,
+      "kind": "caption"
+    },
+    {
+      "title": "锁定管理面",
+      "body": "回到普通设备权限后，敏感原文不再出现在页面。",
+      "startMs": 17702,
+      "endMs": 26204,
+      "durationMs": 8502,
+      "kind": "caption"
+    },
+    {
+      "title": "勿扰仍可找回",
+      "body": "勿扰期间没有推送目标的事项，仍保存在全部列表。",
+      "startMs": 26566,
+      "endMs": 35068,
+      "durationMs": 8502,
+      "kind": "caption"
+    },
+    {
+      "title": "状态立即回读",
+      "body": "即使没有推送目标，标为已读后也能看到确认结果。",
+      "startMs": 35334,
+      "endMs": 43836,
+      "durationMs": 8502,
+      "kind": "caption"
+    },
+    {
+      "title": "集中审计回程",
+      "body": "管理面提供回发记录入口，回程仍限定在无工具测试端。",
+      "startMs": 44094,
+      "endMs": 52595,
+      "durationMs": 8501,
+      "kind": "caption"
+    }
+  ],
+  "steps": [
+    {
+      "label": "02 · 完整找回与隐私",
+      "atMs": 8736,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "本人可查阅",
+      "atMs": 17471,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "锁定管理面",
+      "atMs": 26263,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "勿扰仍可找回",
+      "atMs": 35138,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "状态立即回读",
+      "atMs": 43913,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "集中审计回程",
+      "atMs": 52680,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/replies"
+    }
+  ],
+  "apiAssertions": [
+    {
+      "label": "/v1/pairings/430143/approve",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "label": "/v1/pairings/568114/approve",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/owner/activities?status=all",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "consoleMessages": [],
+  "pageErrors": [],
+  "responseErrors": [],
+  "qualityGates": {
+    "maxOverflow": 0,
+    "allowPageErrors": false,
+    "allowedResponseErrors": [],
+    "allowedConsoleErrors": [],
+    "requireApiSuccess": true,
+    "requireDbAssertions": false
+  },
+  "baseUrl": "http://127.0.0.1:59912",
+  "completed": true,
+  "webm": "./page@f5f9f26e14a3f5ca242329635090153f.webm",
+  "mp4": "./core-2.mp4",
+  "video": "./core-2.mp4",
+  "stateAssertions": [
+    {
+      "label": "owner-only action persisted",
+      "ok": true
+    }
+  ]
+}
