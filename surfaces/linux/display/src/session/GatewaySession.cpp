@@ -725,6 +725,16 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
     voice_timer_.start(45000);
 }
 
+void GatewaySession::clear_personal_view() {
+    ++personal_view_generation_;
+    ++voice_generation_;
+    transcript_.clear(); reply_text_.clear(); confirm_question_.clear(); confirm_target_.clear();
+    project_queue_text_.clear(); active_project_session_.clear(); project_notice_.clear();
+    projects_ = QJsonArray(); project_sessions_ = QJsonArray();
+    cancel_voice();
+    conversation_id_.clear();
+}
+
 void GatewaySession::cancel_voice() {
     emit speech_cancelled();
     voice_timer_.stop();
@@ -836,8 +846,11 @@ void GatewaySession::refresh_projects() {
     req.setSslConfiguration(project_ssl());
     auto* reply = http_.get(req);
     trust_pinned(reply);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    const auto view_generation = personal_view_generation_;
+    const int epoch = epoch_;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, view_generation, epoch] {
         reply->deleteLater();
+        if (view_generation != personal_view_generation_ || epoch != epoch_) return;
         const auto object = QJsonDocument::fromJson(reply->readAll()).object();
         if (reply->error() != QNetworkReply::NoError || reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) {
             project_notice_ = QStringLiteral("无法读取项目");
@@ -867,8 +880,11 @@ void GatewaySession::submit_project(const QString& text, const QString& project_
     req.setSslConfiguration(project_ssl());
     auto* reply = http_.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
     trust_pinned(reply);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    const auto view_generation = personal_view_generation_;
+    const int epoch = epoch_;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, view_generation, epoch] {
         reply->deleteLater();
+        if (view_generation != personal_view_generation_ || epoch != epoch_) return;
         const auto object = QJsonDocument::fromJson(reply->readAll()).object();
         project_voice_ = false;
         if (reply->error() != QNetworkReply::NoError) {
@@ -902,8 +918,11 @@ void GatewaySession::refresh_project_queue(const QString& session_id) {
     req.setSslConfiguration(project_ssl());
     auto* reply = http_.get(req);
     trust_pinned(reply);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    const auto view_generation = personal_view_generation_;
+    const int epoch = epoch_;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, view_generation, epoch] {
         reply->deleteLater();
+        if (view_generation != personal_view_generation_ || epoch != epoch_) return;
         const auto object = QJsonDocument::fromJson(reply->readAll()).object();
         const auto messages = object.value(QStringLiteral("messages")).toArray();
         if (messages.isEmpty()) { project_queue_text_.clear(); emit changed(); return; }

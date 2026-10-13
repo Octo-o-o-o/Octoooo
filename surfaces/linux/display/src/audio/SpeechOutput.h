@@ -35,7 +35,7 @@ public:
         mode_ = selected == SpeechSourceMode::Direct ? Mode::Direct : selected == SpeechSourceMode::Gateway ? Mode::Gateway : Mode::None;
         connect(session, &GatewaySession::speech_requested, this,
                 [this](const QString& text, const QString& id) {
-                    if (id == last_reply_) return;
+                    if (ui_muted_ || id == last_reply_) return;
                     last_reply_ = id;
                     id_suffix_ = id;
                     speak(text);
@@ -45,10 +45,10 @@ public:
         connect(music, &MusicPlayer::speech_blocked, this, [this] { pending_hitl_.clear(); cancel(); });
         connect(session, &GatewaySession::changed, this, [this] {
             if (!session_->is_authenticated()) { ++link_epoch_; hitl_baselined_ = false; pending_hitl_.clear(); seen_jobs_.clear(); clear_avatar(); cancel(); return; }
-            if (mode_ == Mode::Direct) announce_attention();
+            if (!ui_muted_ && mode_ == Mode::Direct) announce_attention();
         });
         connect(session, &GatewaySession::speech_assigned, this, [this](const QJsonObject& cue) {
-            if (mode_ != Mode::Gateway || cue.value("intent").toString() != QLatin1String("hitl") || !session_->is_authenticated()) return;
+            if (ui_muted_ || mode_ != Mode::Gateway || cue.value("intent").toString() != QLatin1String("hitl") || !session_->is_authenticated()) return;
             const auto id = cue.value("job_id").toString();
             if (!QRegularExpression(QStringLiteral("^[0-9a-f]{32}$")).match(id).hasMatch() || seen_jobs_.contains(id) || pending_hitl_.size() >= 64) return;
             for (const auto& pending : pending_hitl_) if (pending.value("job_id").toString() == id) return;
@@ -56,7 +56,7 @@ public:
         });
         auto* hitl_poll = new QTimer(this);
         connect(hitl_poll, &QTimer::timeout, this, [this] {
-            if (!hitl_baselined_ || !active_job_.isEmpty() || reply_ || !music_->speech_allowed() || !session_->is_authenticated() || pending_hitl_.isEmpty()) return;
+            if (ui_muted_ || !hitl_baselined_ || !active_job_.isEmpty() || reply_ || !music_->speech_allowed() || !session_->is_authenticated() || pending_hitl_.isEmpty()) return;
             const auto cue = pending_hitl_.takeFirst(); const auto id = cue.value("job_id").toString();
             if (seen_jobs_.contains(id) || cue.value("generation").toInt(-1) != device_generation_) return;
             seen_jobs_.insert(id);
@@ -78,6 +78,19 @@ public:
     ~SpeechOutput() override {
         if (reply_) { reply_->disconnect(this); reply_->abort(); }
     }
+    // A local privacy boundary may only remove playback permission, never grant it.
+    void set_ui_muted(bool muted) {
+        if (ui_muted_ == muted) return;
+        ui_muted_ = muted;
+        ++link_epoch_;
+        hitl_baselined_ = false;
+        pending_hitl_.clear(); seen_jobs_.clear(); pending_sources_.clear();
+        clear_avatar(); cancel();
+        if (!muted && session_->is_authenticated()) {
+            if (mode_ == Mode::Gateway) discover_jobs();
+            refresh_avatar();
+        }
+    }
     void cancel() {
         finish_job(false);
         epoch_ += 1;
@@ -91,7 +104,7 @@ public:
         music_->stop_speech();
     }
     void speak(const QString& text) {
-        if (mode_ == Mode::None || text.trimmed().isEmpty() || !music_->speech_allowed()) return;
+        if (ui_muted_ || mode_ == Mode::None || text.trimmed().isEmpty() || !music_->speech_allowed()) return;
         if (mode_ == Mode::Gateway) { speak_gateway(); return; }
         if (key_.isEmpty()) return;
         cancel();
@@ -339,7 +352,8 @@ private:
     QByteArray key_;
     QString last_reply_;
     QString id_suffix_;
-    bool live(int epoch) const { return epoch == epoch_ && session_->is_authenticated() && music_->speech_allowed(); }
+    bool ui_muted_ = false;
+    bool live(int epoch) const { return !ui_muted_ && epoch == epoch_ && session_->is_authenticated() && music_->speech_allowed(); }
     void auth(QNetworkRequest* request) const {
         request->setRawHeader("Authorization", QByteArray("Bearer ") + session_->device_token().toUtf8());
         request->setRawHeader("x-octo-device-id", session_->device_id().toUtf8());
@@ -350,7 +364,7 @@ private:
     QList<QJsonObject> pending_hitl_;
     QSet<QString> seen_jobs_;
     void discover_jobs() {
-        if (!session_->is_authenticated()) return;
+        if (ui_muted_ || !session_->is_authenticated()) return;
         const int link = link_epoch_;
         QNetworkRequest boot(QUrl(session_->endpoint() + QStringLiteral("/v2/presentation/bootstrap"))); auth(&boot);
         auto* first = http_.get(boot); bound_avatar_reply(first, 256 * 1024);
@@ -391,7 +405,7 @@ private:
         avatar_version_ = -1;
     }
     void refresh_avatar() {
-        if (mode_ != Mode::Gateway || session_->device_token().isEmpty()) { clear_avatar(); return; }
+        if (ui_muted_ || mode_ != Mode::Gateway || session_->device_token().isEmpty()) { clear_avatar(); return; }
         const int epoch = ++avatar_epoch_;
         const QString root = session_->endpoint();
         const QByteArray token = session_->device_token().toUtf8();

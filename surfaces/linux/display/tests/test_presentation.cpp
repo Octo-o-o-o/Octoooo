@@ -48,6 +48,32 @@ private slots:
         });
     }
     void init() { paths.clear(); enabled = true; holdRenew = false; }
+    void localPrivacyMuteRejectsQueuedAndLateWork() {
+        QTemporaryDir dir;
+        GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        MusicPlayer music(dir.path()); SpeechOutput speech(&session, &music, nullptr);
+        speech.refresh_avatar();
+        QTRY_VERIFY(!speech.avatar_frame().isNull());
+        speech.discover_jobs(); QTRY_VERIFY(speech.hitl_baselined_);
+        const int oldEpoch = speech.epoch_;
+        speech.refresh_avatar(); // An already-started callback must not restore the avatar.
+        speech.set_ui_muted(true);
+        paths.clear();
+        emit session.speech_requested("private text", "private-id");
+        emit session.speech_assigned(QJsonObject{{"intent", "hitl"}, {"job_id", "cccccccccccccccccccccccccccccccc"}, {"generation", 1}, {"client_generation", 0}});
+        emit session.authenticated();
+        speech.speak("private text");
+        speech.poll_job("cccccccccccccccccccccccccccccccc", 0, oldEpoch, 0);
+        QTest::qWait(200);
+        QVERIFY(speech.avatar_frame().isNull());
+        QVERIFY(speech.pending_hitl_.isEmpty());
+        QVERIFY(speech.active_job_.isEmpty());
+        QVERIFY(!speech.live(speech.epoch_));
+        for (const auto& path : paths) QVERIFY(!path.contains("speech-jobs") && !path.contains("previews") && !path.contains("/assets/"));
+        speech.set_ui_muted(false);
+        QTRY_VERIFY(speech.hitl_baselined_);
+        QVERIFY(speech.pending_hitl_.isEmpty());
+    }
     void avatarIndependentAndRevoked() {
         QTemporaryDir dir;
         GatewaySession session({}, dir.filePath("credentials")); bind(session);

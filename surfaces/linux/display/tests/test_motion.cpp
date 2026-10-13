@@ -86,6 +86,35 @@ public:
         check(anyvia::display::load_ambient_prefs("/var/lib/anyvia-display/prefs.json").motion == "photos",
               "disconnect must not save preview");
         check(regression_failures == 0, "motion regression failures");
+        window.focus_experience_ = true;
+        window.voice_open_ = true;
+        window.selected_ = QStringLiteral("private-selection");
+        window.project_session_id_ = QStringLiteral("private-session");
+        window.preview_active_ = true;
+        window.return_to_public();
+        check(window.public_standby_ && !window.voice_open_ && !window.recording_ && !window.can_swipe(),
+              "privacy curtain must cancel voice and prevent navigation");
+        check(window.selected_.isEmpty() && window.project_session_id_.isEmpty() && !window.preview_active_,
+              "public return must discard personal view selections and overlays");
+        window.draw_public(&painter, 1280, 800);
+        check(window.public_enter_.height() >= 64 && window.public_enter_.bottom() < 800,
+              "public entry must be a large visible explicit action");
+        window.handle_tap(QPoint(1, 1), 1280, 800);
+        check(window.public_standby_, "background touch must not expose personal content");
+        window.handle_tap(window.public_enter_.center(), 1280, 800);
+        check(!window.public_standby_ && !window.voice_open_ && !window.recording_,
+              "personal entry must not record or submit");
+        window.idle_sec_ = 0;
+        window.advance_privacy_idle(60000);
+        check(window.public_standby_, "legacy never-idle setting must not defeat privacy timeout");
+        window.last_call_ms_ = 0;
+        window.trigger_voice();
+        check(!window.public_standby_ && !window.recording_, "first physical voice press only opens privacy curtain");
+        window.last_power_ms_ = 0;
+        window.toggle_panel();
+        check(window.screen_off_ && window.public_standby_, "panel off must return to public");
+        painter.end();
+        image.save(QStringLiteral("/tmp/anyvia-public-standby.png"));
         std::cout << "motion handlers, persistence, layouts, assets, skin switching and disconnect passed\n";
     }
 };

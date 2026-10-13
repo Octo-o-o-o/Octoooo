@@ -337,8 +337,13 @@ public:
         rescan_photos();
         music_.load(QString::fromStdString(prefs_.folder), prefs_.volume, prefs_.shuffle, prefs_.want_play);
         speech_ = new anyvia::display::SpeechOutput(session_, &music_, this);
+        focus_experience_ = qEnvironmentVariable("ANYVIA_FOCUS_EXPERIENCE") == QStringLiteral("1");
+        public_standby_ = focus_experience_;
+        // Focus remains silent until an explicit, licensed listening control is available.
+        speech_->set_ui_muted(focus_experience_);
         clock_.setInterval(33);
         QObject::connect(&clock_, &QTimer::timeout, this, [this] {
+            advance_privacy_idle(clock_.interval());
             if (recording_ && capture_.elapsed_ms() >= anyvia::display::kMaxVoiceMs) finish_talk();
             if (voice_open_ && ask_project_) {
                 const QString watch = project_session_id_.isEmpty() ? session_->active_project_session() : project_session_id_;
@@ -375,6 +380,9 @@ public:
         });
         clock_.start();
         QObject::connect(session_, &anyvia::display::GatewaySession::changed, this, [this] {
+            const bool lost_auth = was_authenticated_ && !session_->is_authenticated();
+            was_authenticated_ = session_->is_authenticated();
+            if (focus_experience_ && !public_standby_ && lost_auth) return_to_public();
             if (!session_->is_authenticated()) preview_active_ = false;
             consider_hitl();
             update();
@@ -420,6 +428,10 @@ protected:
             return;
         }
         p.fillRect(0, 0, w, h, kBg);
+        if (public_standby_) {
+            draw_public(&p, w, h);
+            return;
+        }
         if (!session_->paired() && page_ != Page::Settings) {
             draw_pairing(&p, w, h);
             return;
@@ -459,12 +471,14 @@ protected:
     void mousePressEvent(QMouseEvent* event) override {
         if (screen_off_) return;
         idle_ticks_ = 0;
+        privacy_idle_ms_ = 0;
         const auto orient = gm800_orient(width(), height());
         press_ = orient.logical_from_pointer(event->pos().x(), event->pos().y());
         tap_ = press_;
         drag_dx_ = 0;
         dragging_ = false;
         pressed_ = true;
+        if (public_standby_) { press_in_dock_ = false; return; }
         const bool overlay =
             voice_open_ || pages_editor_ || motion_picker_ || preview_active_ || !hitl_focus_.isEmpty();
         press_in_dock_ = !overlay && page_ == Page::Standby && press_.y >= orient.logical_height() - kDock - 12;
@@ -529,6 +543,56 @@ protected:
     }
 
 private:
+    void advance_privacy_idle(int elapsed_ms) {
+        if (!focus_experience_ || public_standby_) return;
+        privacy_idle_ms_ += elapsed_ms;
+        // Even a disabled legacy idle timer cannot leave personal content on a public display.
+        if (privacy_idle_ms_ >= qBound(30, idle_sec_ > 0 ? idle_sec_ : 60, 300) * 1000) return_to_public();
+    }
+
+    void return_to_public() {
+        if (!focus_experience_) return;
+        public_standby_ = true;
+        privacy_idle_ms_ = 0;
+        capture_.cancel(); recording_ = false; level_ = 0;
+        music_.set_recording(false);
+        speech_->set_ui_muted(true);
+        voice_open_ = false; ask_project_ = false;
+        project_pick_ = -1; project_session_id_.clear();
+        project_hit_count_ = session_hit_count_ = 0;
+        for (auto& id : session_ids_) id.clear();
+        for (auto& id : session_project_ids_) id.clear();
+        selected_.clear(); expanded_sources_.clear(); inbox_slots_.clear();
+        hitl_focus_.clear(); hitl_opened_.clear(); hitl_closed_.clear();
+        pages_editor_ = motion_picker_ = preview_active_ = false;
+        pressed_ = dragging_ = press_in_dock_ = false; drag_dx_ = 0;
+        page_ = Page::Standby;
+        session_->clear_personal_view();
+        update();
+    }
+
+    void enter_personal() {
+        public_standby_ = false; privacy_idle_ms_ = 0;
+        // This is a privacy curtain, not Owner authentication or a new grant.
+        page_ = coerce_page(Page::Inbox);
+        update();
+    }
+
+    void draw_public(QPainter* p, int w, int h) {
+        p->fillRect(0, 0, w, h, QColor("#f4f0e8"));
+        p->setPen(QColor("#282824")); p->setFont(face(80));
+        p->drawText(QRect(48, h / 5, w - 96, 120), Qt::AlignCenter, QTime::currentTime().toString("HH:mm"));
+        p->setFont(face(28));
+        p->drawText(QRect(48, h / 2 - 50, w - 96, 64), Qt::AlignCenter, QStringLiteral("有事，接着说。"));
+        public_enter_ = QRect((w - 360) / 2, h / 2 + 60, 360, 84);
+        fill_round(p, public_enter_, QColor("#8b4b2d"), 24);
+        p->setPen(Qt::white); p->setFont(face(24));
+        p->drawText(public_enter_, Qt::AlignCenter, QStringLiteral("进入已授权内容"));
+        p->setPen(QColor("#625e57")); p->setFont(face(18));
+        p->drawText(QRect(48, h - 110, w - 96, 60), Qt::AlignCenter,
+                    QStringLiteral("公共待机 · 不显示个人事项 · 语音不自动播放"));
+    }
+
     void adjust_key(int direction, bool long_press) {
         if (!key_mode_.brightness(direction, long_press)) {
             bump_volume(direction);
@@ -565,11 +629,13 @@ private:
         if (now - last_call_ms_ < 500) return;
         last_call_ms_ = now;
         idle_ticks_ = 0;
+        privacy_idle_ms_ = 0;
         if (screen_off_) {
             screen_off_ = false;
             keys_->set_panel(true);
             music_.set_blanked(false);
         }
+        if (public_standby_) { enter_personal(); return; }
         if (!session_->paired()) return;
         const auto ui = session_->voice_ui();
         voice_open_ = true;
@@ -590,13 +656,14 @@ private:
         if (now - last_power_ms_ < 700) return;
         last_power_ms_ = now;
         screen_off_ = !screen_off_;
+        if (screen_off_ && focus_experience_) return_to_public();
         keys_->set_panel(!screen_off_);
         music_.set_blanked(screen_off_);
         update();
     }
 
     void draw_volume_toast(QPainter* p, int w, int h) {
-        if (!screen_off_ && speech_ != nullptr) {
+        if (!screen_off_ && !public_standby_ && speech_ != nullptr) {
             const QImage frame = speech_->avatar_frame();
             if (!frame.isNull()) {
                 const QRect avatar(16, 148, 64, 64);
@@ -614,7 +681,7 @@ private:
     }
 
     bool can_swipe() const {
-        return session_->paired() && !voice_open_ && !pages_editor_ && !motion_picker_ && !preview_active_ &&
+        return !public_standby_ && session_->paired() && !voice_open_ && !pages_editor_ && !motion_picker_ && !preview_active_ &&
                selected_.isEmpty() && hitl_focus_.isEmpty() && !screen_off_;
     }
 
@@ -653,6 +720,14 @@ private:
     }
 
     void handle_tap(const QPoint& pt, int w, int h) {
+        privacy_idle_ms_ = 0;
+        if (public_standby_) {
+            if (public_enter_.contains(pt)) enter_personal();
+            return;
+        }
+        if (focus_experience_ && clock_btn_.contains(pt) && !voice_open_ && !pages_editor_ && !motion_picker_) {
+            return_to_public(); return;
+        }
         if (!session_->paired() && page_ != Page::Settings) {
             if (pair_btn_.contains(pt)) session_->request_pair();
             else if (settings_link_.contains(pt)) page_ = Page::Settings;
@@ -1615,6 +1690,7 @@ private:
     }
 
     void consider_hitl() {
+        if (focus_experience_) return;
         anyvia::display::ActivityRow hitl;
         if (!current_hitl(&hitl)) {
             hitl_focus_.clear();
@@ -2944,6 +3020,11 @@ private:
     bool pressed_ = false;
     bool dragging_ = false;
     bool screen_off_ = false;
+    bool focus_experience_ = false;
+    bool public_standby_ = false;
+    bool was_authenticated_ = false;
+    int privacy_idle_ms_ = 0;
+    QRect public_enter_;
     bool press_in_dock_ = false;
     QString hitl_focus_;
     QString hitl_opened_;

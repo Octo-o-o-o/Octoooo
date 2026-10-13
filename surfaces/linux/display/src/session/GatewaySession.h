@@ -78,6 +78,7 @@ public:
     const QString& project_queue_text() const { return project_queue_text_; }
     QString active_project_session() const { return active_project_session_; }
     void cancel_voice();
+    void clear_personal_view();
     void confirm_voice(const QString& option);
     void show_voice_error(const QString& text);
 
@@ -187,6 +188,7 @@ private:
     QString audio_id_;
     QString confirmation_id_;
     std::uint64_t voice_generation_ = 0;
+    std::uint64_t personal_view_generation_ = 0;
     bool project_voice_ = false;
     QString pending_project_id_;
     QString pending_project_revision_;
