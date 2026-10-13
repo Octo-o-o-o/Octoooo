@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-10-13T02:49:35.555Z",
+  "head": "578de7478fb8336ff016e688c6efff92e18f1372",
+  "counts": {
+    "total": 53,
+    "formalRecords": 27,
+    "investigationPackages": 22,
+    "foundations": 4
+  },
+  "standalonePromptFiles": 53,
+  "promptBlocks": 62,
+  "documents": {
+    "markdown": 61,
+    "localLinks": 301,
+    "broken": [],
+    "whitespace": []
+  },
+  "registryErrors": [],
+  "sourceIntegrity": {
+    "checkedAt": "2026-10-13T02:42:46.370Z",
+    "comparedFiles": 2400,
+    "changed": [],
+    "missing": [],
+    "scope": "Hashes of the original nonignored source inventory, not proof of whole repository audit or runtime acceptance."
+  },
+  "independentPlanReview": "plan-cross-review.md",
+  "scope": "Planning documentation only; no implementation, production benchmarks or platform acceptance."
+}

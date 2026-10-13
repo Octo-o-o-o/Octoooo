@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-13",
+  "runtime": "Node v24.21.0 (shell profile banner incorrectly says v22.23.2)",
+  "method": "Vite build API write:false,sourcemap:false; load existing config, remove runtime-notice-inputs plugin; no business output written",
+  "defaultResolution": {"contracts": "C:/WorkSpace/Anyvia-theme-20261011-1630/protocol", "client": "C:/WorkSpace/Anyvia-theme-20261011-1630/packages/client", "deviceEntryBytes":1958267,"ownerEntryBytes":6271316},
+  "localResolution": "resolve.alias maps each contracts export with default to C:/WorkSpace/Octoooo/protocol/<export.default>, longest keys first; @anyvia/client/<name> to C:/WorkSpace/Octoooo/packages/client/src/<name>.ts and @anyvia/client to src/client.ts. Generated contracts already on disk were not regenerated. Third-party dependencies remain installed node_modules resolution.",
+  "localChunks": [
+    {"mode":"device","name":"index-DSrDxiWH.js","entry":true,"bytes":1780885,"gzip":236214,"brotli":133674,"dynamicImports":0},
+    {"mode":"owner","name":"owner-Ds-zmJI5.js","entry":true,"bytes":4634370,"gzip":482457,"brotli":256325,"dynamicImports":["personal-artifacts-pdf-C4hQHfW5.js"]},
+    {"mode":"owner","name":"client-CvIBLbsV.js","initialShared":true,"bytes":249576,"gzip":77879,"brotli":66559},
+    {"mode":"owner","name":"personal-artifacts-pdf-C4hQHfW5.js","entry":false,"bytes":431204,"gzip":128571,"brotli":106401}
+  ],
+  "localPreMinifyModuleRenderedLengths": {"protocol/generated/browser/index.js":1452608,"protocol/generated/browser/r6.js":1103193,"protocol/generated/browser/owner.js":4726677},
+  "limitations":"Compression performed in Node, not observed HTTP encoding. Module rendered lengths precede final minification and cannot be summed as compressed transfer attribution. Not official build acceptance; pinned runtime is v22.23.2. No browser CPU/LCP benchmark or deployed CDN request. First alias attempt failed due prefix ordering, then sorted longest first and both products built successfully. No source changes or dependency relinking."
+}

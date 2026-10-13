@@ -1,0 +1,610 @@
+{
+  "date": "2026-10-13",
+  "purpose": "Complete planning coverage; not a list of 53 confirmed defects.",
+  "counts": {
+    "total": 53,
+    "formalRecords": 27,
+    "investigationPackages": 22,
+    "foundations": 4
+  },
+  "collaborationOnly": {
+    "PF-F2": [
+      "web-admin.md"
+    ],
+    "A-02": [
+      "web-admin.md"
+    ],
+    "WA-00": "Web implementation of FP-01/FP-02, not a separate package."
+  },
+  "additionalSubscopes": [
+    {
+      "parent": "D-01",
+      "scope": "Desktop OAuth navigation: synthetic system-browser handoff experiment, preserving navigation security."
+    }
+  ],
+  "packages": [
+    {
+      "id": "FP-01",
+      "title": "可信候选与可重现基线",
+      "type": "foundation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "foundation-and-execution.md",
+      "sectionLine": 5,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/FP-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "FP-02",
+      "title": "可复用的合成性能实验与最小观测",
+      "type": "foundation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "foundation-and-execution.md",
+      "sectionLine": 22,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/FP-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "FP-03",
+      "title": "长期资源稳定性与失败矩阵",
+      "type": "foundation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "foundation-and-execution.md",
+      "sectionLine": 52,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/FP-03.md",
+      "promptCount": 1
+    },
+    {
+      "id": "FP-04",
+      "title": "分组实施、独立验收与集成",
+      "type": "foundation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "foundation-and-execution.md",
+      "sectionLine": 66,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/FP-04.md",
+      "promptCount": 1
+    },
+    {
+      "id": "B-01",
+      "title": "配对挑战唯一拥有者",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 33,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/B-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "B-02",
+      "title": "空增量、游标和可见集合有界化",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 76,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/B-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "B-03",
+      "title": "JSONL 追加只读取安全尾部",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 58,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/B-03.md",
+      "promptCount": 1
+    },
+    {
+      "id": "A-02",
+      "title": "在线备份完整校验可取消且不占主循环",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 118,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/A-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "PB-01",
+      "title": "有 Devin 候选才枚举进程",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 136,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/PB-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "PB-02",
+      "title": "快照按页存储、按变更复核",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 100,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/PB-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "PB-03",
+      "title": "文件型 token 扫描复用解析事实",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 154,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/PB-03.md",
+      "promptCount": 1
+    },
+    {
+      "id": "PF-F2",
+      "title": "公开构建资产的缓存、预压缩和异步交付",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 172,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/PF-F2.md",
+      "promptCount": 1
+    },
+    {
+      "id": "W-01",
+      "title": "普通 JSON 请求的总期限和代次取消",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 27,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/W-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "W-02",
+      "title": "保留单飞同步期间的尾随事件",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 39,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/W-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "W-03",
+      "title": "分页去重索引增量维护",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 51,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/W-03.md",
+      "promptCount": 1
+    },
+    {
+      "id": "A-01",
+      "title": "Office worker 展开前预算，以及解析韧性回归",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 62,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/A-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "PF-F1",
+      "title": "合同生成拆分和页面按需加载",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 74,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/PF-F1.md",
+      "promptCount": 1
+    },
+    {
+      "id": "PF-F3",
+      "title": "Owner 周期刷新不抢占仍有效的本轮",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 98,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/PF-F3.md",
+      "promptCount": 1
+    },
+    {
+      "id": "D-01",
+      "title": "实例信任与实际请求通道",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 45,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/D-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "D-02",
+      "title": "有界偏好保存与关闭 flush",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 58,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/D-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "D-03",
+      "title": "准确的最终 staging 与升级清单",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 69,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/D-03.md",
+      "promptCount": 1
+    },
+    {
+      "id": "M-01",
+      "title": "Android 加密草稿命名空间",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 80,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/M-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "M-02",
+      "title": "Harmony 录音启动事务",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 91,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/M-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "M-03",
+      "title": "Harmony 投影清理和完成后轮询",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 102,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/M-03.md",
+      "promptCount": 1
+    },
+    {
+      "id": "M-04",
+      "title": "跨端快照线性去重",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 113,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/M-04.md",
+      "promptCount": 1
+    },
+    {
+      "id": "M-05",
+      "title": "Apple 成果预览预算与缓存",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 124,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/M-05.md",
+      "promptCount": 1
+    },
+    {
+      "id": "M-06",
+      "title": "Android 限流兼容",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 137,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/M-06.md",
+      "promptCount": 1
+    },
+    {
+      "id": "N-01",
+      "title": "授权内的形象资源版本复用",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 148,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/N-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "N-02",
+      "title": "有界坏曲遍历与局部播放器释放",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 159,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/N-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "PK-01",
+      "title": "运行制品与诊断 map 分离",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 170,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/PK-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "PK-02",
+      "title": "Windows native 运行文件闭包",
+      "type": "formal",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 181,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/PK-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "MB-01",
+      "title": "500ms 空队列与索引——先测再选分支",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 190,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/MB-01.md",
+      "promptCount": 2
+    },
+    {
+      "id": "MB-02",
+      "title": "目录遍历、每轮预算与昂贵适配隔离",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 214,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/MB-02.md",
+      "promptCount": 2
+    },
+    {
+      "id": "MB-03",
+      "title": "Codex session_index 名称索引",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 238,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/MB-03.md",
+      "promptCount": 2
+    },
+    {
+      "id": "MB-04",
+      "title": "captureLegacy 扫描与权限账本增量",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 262,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/MB-04.md",
+      "promptCount": 2
+    },
+    {
+      "id": "MB-05",
+      "title": "匿名配对资源预算",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "backend.md",
+      "sectionLine": 286,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/MB-05.md",
+      "promptCount": 2
+    },
+    {
+      "id": "WA-M1",
+      "title": "官网访问、样式与资产预算",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 122,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/WA-M1.md",
+      "promptCount": 2
+    },
+    {
+      "id": "WA-M2",
+      "title": "隐藏 Device 的保活与多标签/同页轮询协作",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 134,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/WA-M2.md",
+      "promptCount": 2
+    },
+    {
+      "id": "WA-M3",
+      "title": "离线 shell 内容摘要和升级原子性",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 148,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/WA-M3.md",
+      "promptCount": 2
+    },
+    {
+      "id": "WA-M4",
+      "title": "长列表、图片与媒体缓存的 trace 驱动立项",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "web-admin.md",
+      "sectionLine": 160,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/WA-M4.md",
+      "promptCount": 2
+    },
+    {
+      "id": "NP-01",
+      "title": "macOS 菜单每秒分配",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 192,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-01.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-02",
+      "title": "display 天气任务所有者",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 201,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-02.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-03",
+      "title": "Harmony 音乐 FD 所有权",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 210,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-03.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-04",
+      "title": "Harmony 形象缓存垃圾与配额",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 219,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-04.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-05",
+      "title": "runtime 多入口重复与模块初始化",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 230,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-05.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-06",
+      "title": "legacy 发行选装与可恢复回退",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 241,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-06.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-07",
+      "title": "macOS 工具双管道 drain",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 252,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-07.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-08",
+      "title": "Android lost 摘要短暂残留",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 263,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-08.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-09",
+      "title": "已下载成果的单独 grant 撤权",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 274,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-09.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-10",
+      "title": "同步与响应全局预算",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 285,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-10.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-11",
+      "title": "Harmony 前台弱网恢复",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 296,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-11.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-12",
+      "title": "推送退订、重连和长稳平台矩阵",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 307,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-12.md",
+      "promptCount": 1
+    },
+    {
+      "id": "NP-13",
+      "title": "Apple 本地图片读取与 normalize 主线程",
+      "type": "investigation-and-conditional-implementation",
+      "status": "plan-ready-not-implemented",
+      "ownerDocument": "native-packaging.md",
+      "sectionLine": 318,
+      "promptLocation": "Within the same section; apply the document common preconditions.",
+      "standalonePrompt": "prompts/NP-13.md",
+      "promptCount": 1
+    }
+  ]
+}
