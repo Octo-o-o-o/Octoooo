@@ -1,4 +1,6 @@
 export { createRequestId } from "./request-id.js";
+export { PersonalInputClient } from "./personal-input.js";
+export type { PersonalInputBoundary, PersonalInputPermission, PersonalInputSubmission, PersonalInputReceipt } from "./personal-input.js";
 import { validateContract, validDeviceHttpContract, validR6Contract, validConsumptionContract, validAssistantContract, validPresentationContract, validAgentInputContract } from "@anyvia/contracts/browser";
 import type { Activity, ReplyRecord, EventEnvelope } from "@anyvia/contracts/types";
 import type { AgentCatalog, AgentQueue, AgentMessageView, SourceObservation, UsageView, ConsumptionResponse, QuotaProjection, AssistantReply, AssistantActionResult } from "@anyvia/contracts/resources";
@@ -57,7 +59,8 @@ export class DeviceClient {
   }
   async request<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
     const url = this.url(path);
-    if (!/^\/v[12]\/(?:activities(?:[/?]|$)|replies(?:[/?]|$)|quota(?:[/?]|$)|usage(?:[/?]|$)|source-observations(?:[/?]|$)|sync\/|agent-input\/|assistant\/|consumption(?:[/?]|$)|presentation\/)/u.test(new URL(url).pathname)) throw new Error("Not a device API");
+    const personalInput = path === "/v3/device/personal/input" && options.method === "POST";
+    if (!personalInput && !/^\/v[12]\/(?:activities(?:[/?]|$)|replies(?:[/?]|$)|quota(?:[/?]|$)|usage(?:[/?]|$)|source-observations(?:[/?]|$)|sync\/|agent-input\/|assistant\/|consumption(?:[/?]|$)|presentation\/)/u.test(new URL(url).pathname)) throw new Error("Not a device API");
     const generation = this.generation;
     const response = await this.fetcher(url, { ...options, credentials: "omit", cache: "no-store", redirect: "error",
       headers: { "Content-Type": "application/json", "Octoooo-Consumption-Version": "1", ...this.headers() } });
@@ -75,7 +78,7 @@ export class DeviceClient {
     const pathname = new URL(url).pathname;
     const contract = pathname === "/v2/sync/snapshot" ? "snapshot-page" : pathname === "/v2/sync/delta" ? "delta-page" : null;
     const method = (options.method ?? "GET").toUpperCase();
-    const httpContract = pathname === "/v1/activities" ? "activities"
+    const httpContract = personalInput ? "personal-device-input" : pathname === "/v1/activities" ? "activities"
       : /^\/v1\/activities\/[0-9a-f-]{36}\/(read|dismiss)$/.test(pathname) ? "activity-result"
       : pathname === "/v1/quota" ? "quota" : pathname === "/v2/source-observations" ? "sources"
       : pathname === "/v2/usage" ? "usage"

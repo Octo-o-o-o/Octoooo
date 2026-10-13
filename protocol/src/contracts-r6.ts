@@ -15,6 +15,6 @@ export function validPresentationContract(kind: "bootstrap" | "preferences" | "j
 
 export function validAgentInputContract(kind: "catalog" | "queue" | "message", value: unknown): boolean { return schemaValidatorFor(`urn:octoooo:schema:agent-input-${kind}:1`)(value); }
 
-export const deviceHttpContractNames = ["activities", "activity-result", "quota", "sources", "usage", "preferences-receipt", "cancel-receipt", "playback-receipt", "energy-envelope"] as const;
+export const deviceHttpContractNames = ["activities", "activity-result", "quota", "sources", "usage", "preferences-receipt", "cancel-receipt", "playback-receipt", "energy-envelope", "personal-device-input"] as const;
 export type DeviceHttpContract = typeof deviceHttpContractNames[number];
 export function validDeviceHttpContract(kind: DeviceHttpContract, value: unknown): boolean { return schemaValidatorFor(`urn:octoooo:schema:http-${kind}:1`)(value); }
