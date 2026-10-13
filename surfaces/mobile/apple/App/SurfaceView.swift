@@ -7,13 +7,13 @@ import UIKit
 
 struct SurfaceView: View {
     @ObservedObject var store: SurfaceStore
+    @AppStorage("anyvia.experience.focus") private var focusExperience = false
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var media = DisplayMedia()
     @StateObject private var stage = PresentationRuntime()
     @AppStorage("anyvia.reply.autoSpeak") private var autoSpeakReplies = false
     @AppStorage(AnyviaTheme.defaultsKey) private var appearance = "light"
-    @AppStorage("anyvia.experience.focus") private var focusExperience = false
     @State private var tab = SurfaceView.initialTab
     @State private var pages = SurfacePageConfig.load()
     @State private var selectedActivity = ""
@@ -499,7 +499,22 @@ struct SurfaceView: View {
     }
 
     #if os(watchOS)
-    private var watchContent: some View {
+    @ViewBuilder private var watchContent: some View {
+        if focusExperience {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text("ANYVIA / 现在").font(.caption2).foregroundStyle(blue)
+                    PersonalWatchDraftPane(embedded: true)
+                    NavigationLink("展开共享事项") { ScrollView { personalSummaryPane.padding(12) } }
+                    Button("其他功能") { focusExperience = false }
+                    Button("连接设置") { settings = true }
+                }.padding(.horizontal, 8)
+            }.background(Color(red: 0.125, green: 0.137, blue: 0.125))
+                .accessibilityIdentifier("focus-watch-home")
+        } else { legacyWatchContent }
+    }
+
+    private var legacyWatchContent: some View {
         TabView {
             PersonalWatchDraftPane()
             ScrollView {
@@ -542,6 +557,7 @@ struct SurfaceView: View {
         NavigationStack {
             Form {
                 Section("字体大小") {
+                    Toggle("当前意图首页", isOn: $focusExperience)
                     Picker("档位", selection: $fontStepRaw) {
                         ForEach(FontStep.allCases, id: \.rawValue) { step in
                             Text(step.label).tag(step.rawValue)
