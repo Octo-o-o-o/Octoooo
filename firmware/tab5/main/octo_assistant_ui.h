@@ -59,6 +59,7 @@ void octo_network_agent_retry(void);
 bool octo_network_agent_pending(void);
 /* 轮询最近一次提交的请求状态。 */
 void octo_network_agent_queue(void);
+bool octo_network_agent_listen(void);
 /* 撤回排队中的提问（网关按消息 revision 校验，已派发会拒绝并如实显示）。 */
 void octo_network_agent_withdraw(void);
 
