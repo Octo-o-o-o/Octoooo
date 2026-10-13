@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L03 · 竖屏显示器</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L03</p>
+    <h1>竖屏显示器</h1>
+    <p class="why">9:16 柱、常亮副屏。列表优先单列，不要侧栏、不要 Desk 平板那套横竖底栏。输入按 none：键鼠在主屏。</p>
+    <div class="kit-meta">
+      <span>9:16 柱</span><span>420×720</span><span>input none</span><span>C-PORT · P1</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel monitor portrait-mon">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">OCTOOOO</span><span><i class="dot"></i> portrait · 27″</span></div>
+        <main class="pad fill col">
+          <div class="block-st block-st-pairing">
+            <div class="h">配对这台竖屏</div>
+            <p class="muted">随主机。码：<b>184 293</b></p>
+            <div class="card">副屏不单独成会话</div>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="big">21:26</div>
+            <p class="muted">没有未读。网关 Mac mini · 3 hosts</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="card">Claude · MBP · 进行中<br><span class="tiny">fresh 4s · 常亮</span></div>
+            <div class="card">Codex · 空闲</div>
+            <div class="card">额度 19% · 窗未满</div>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="card hot"><b>2 未读</b><p class="muted">额度窗口 81% · 一条失败</p></div>
+            <div class="card">Codex 等你看 diff</div>
+            <div class="card">失败：test-inbox timeout</div>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="card attn"><b>需要拍板</b><p>是否允许改 docs/02？</p>
+              <div class="btns need-A">
+                <button class="btn pri">draft 批准</button>
+                <button class="btn">拒绝</button>
+              </div>
+              <p class="tiny">竖屏副屏：弱端，只写 draft。真批去主键盘。</p>
+            </div>
+          </div>
+          <div class="block-st block-st-composing">
+            <div class="card">本面无输入<br><span class="muted">去 L01 / 主键盘写</span></div>
+          </div>
+          <div class="block-st block-st-stale">
+            <div class="card"><span class="chip">旧</span> 仍显示上一帧 · 16 分钟前</div>
+            <div class="card">禁动作</div>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="card">OFFLINE · 保留上帧 · 禁动作</div>
+          </div>
+        </main>
+      </div>
+      <div class="stand"></div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>不是 L05 Desk 平板竖：无触、无底栏、阅读距离是桌面副屏。</li>
+        <li>复用 L01 的状态卡片语义，改成单列列表，去掉侧栏。</li>
+        <li>常亮 monitor 是主路径；MA 也只 draft。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

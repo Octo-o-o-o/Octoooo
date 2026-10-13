@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:presentation-speech:1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "presentation.speech"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intent": {
+          "const": "auto"
+        },
+        "opaque_ref": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "assistant_reply"
+            },
+            "conversation": {
+              "type": "string"
+            },
+            "turn": {
+              "type": "string"
+            },
+            "result_kind": {
+              "enum": [
+                "reply",
+                "action_result"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "conversation",
+            "turn",
+            "result_kind"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "generation",
+        "intent",
+        "opaque_ref",
+        "origin"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "presentation.speech"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intent": {
+          "const": "hitl"
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "client_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "attention"
+            },
+            "episode_id": {
+              "type": "string"
+            },
+            "source_identity_key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "episode_id",
+            "source_identity_key"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "generation",
+        "intent",
+        "job_id",
+        "client_generation",
+        "origin"
+      ]
+    }
+  ]
+}

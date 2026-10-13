@@ -1,0 +1,57 @@
+import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
+
+export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if (method === "GET") {
+    const fixed: Record<string, OwnerHttpContract | "consumption"> = {
+      "/v1/devices": "devices", "/v1/pairings": "pairings", "/v1/context": "context", "/v1/test-inbox": "replies",
+      "/v1/owner/activities": "activity-page", "/v2/owner/management": "management", "/v2/owner/feishu": "feishu",
+      "/v2/owner/presentation/profiles": "profiles", "/v2/owner/consumption": "consumption",
+    };
+    if (fixed[path]) return fixed[path];
+    if (/^\/v1\/owner\/activities\/[a-f0-9-]{36}$/.test(path)) return "activity-detail";
+    if (/^\/v1\/activities\/[a-f0-9-]{36}\/why$/.test(path)) return "routing";
+    if (/^\/v1\/owner\/devices\/[^/]+\/query-grant$/.test(path)) return "authorization";
+    if (/^\/v2\/owner\/presentation\/devices\/[^/]+\/preferences$/.test(path)) return "preferences";
+  }
+  if (method === "POST") {
+    const fixed: Record<string, OwnerHttpContract> = {
+      "/v1/context": "context-update", "/v2/owner/feishu": "feishu", "/v2/owner/presentation/profiles": "profile-saved",
+      "/v2/owner/presentation/preferences": "preferences", "/v2/owner/presentation/grants": "granted",
+      "/v2/owner/presentation/hitl": "hitl", "/v2/owner/presentation/avatars": "avatar-staged",
+      "/v2/owner/presentation/avatars/publish": "avatar-published",
+    };
+    if (fixed[path]) return fixed[path];
+    if (/^\/v1\/pairings\/[0-9]{6}\/approve$/.test(path)) return "approval";
+    if (/^\/v1\/devices\/[a-z0-9][a-z0-9-]{1,62}\/revoke$/.test(path)) return "revoke";
+    if (/^\/v1\/devices\/[a-z0-9][a-z0-9-]{1,62}\/rotate$/.test(path)) return "rotate";
+    if (/^\/v2\/owner\/presentation\/profiles\/[a-f0-9]{32}\/secret$/.test(path)) return "secret-stored";
+    if (/^\/v2\/owner\/presentation\/profiles\/[a-f0-9]{32}\/revoke$/.test(path)) return "profile-revoked";
+    if (/^\/v2\/owner\/presentation\/avatars\/[a-f0-9]{32}\/grants$/.test(path)) return "avatar-granted";
+  }
+  if (method === "PATCH" && /^\/v2\/owner\/presentation\/profiles\/[a-f0-9]{32}$/.test(path)) return "profile-saved";
+  if (method === "PUT") {
+    if (/^\/v1\/owner\/devices\/[^/]+\/(query-grant|parent)$/.test(path)) return "authorization";
+    if (/^\/v2\/owner\/management\/(device|source)\/[^/]+$/.test(path)) return "updated";
+  }
+  return null;
+}
+
+export function validOwnerResponse(kind: OwnerHttpContract, path: string, value: unknown, input?: BodyInit | null): boolean {
+  if (!validOwnerHttpContract(kind, value)) return false;
+  const body = value as Record<string, unknown>;
+  const segments = path.split("/");
+  if (kind === "activity-detail" && (body.activity as { id: string }).id !== segments[4]) return false;
+  if (kind === "routing" && body.activity_id !== segments[3]) return false;
+  if ((kind === "revoke" || kind === "rotate") && ((body.device as { id: string }).id !== segments[3]
+    || ((body.device as { revoked_at: string | null }).revoked_at === null) !== (kind === "rotate"))) return false;
+  if (kind === "profile-saved" && segments.length === 6 && body.id !== segments[5]) return false;
+  if (typeof input === "string" && ["hitl", "avatar-published", "context-update", "approval"].includes(kind)) {
+    const request = JSON.parse(input) as Record<string, unknown>;
+    if (kind === "hitl" && (body.enabled !== request.enabled || body.device_id !== (request.enabled ? request.device_id : null))) return false;
+    if (kind === "avatar-published" && body.id !== request.id) return false;
+    if (kind === "context-update" && (body.context as { context: string }).context !== request.context) return false;
+    if (kind === "approval" && (body.role !== request.role || body.target !== request.target
+      || JSON.stringify([...(body.scopes as string[])].sort()) !== JSON.stringify([...(request.scopes as string[])].sort()))) return false;
+  }
+  return true;
+}

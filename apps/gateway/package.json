@@ -1,0 +1,38 @@
+{
+  "name": "@anyvia/gateway",
+  "version": "0.1.0-local.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/gateway.d.ts",
+      "import": "./dist/gateway.js"
+    }
+  },
+  "bin": {
+    "octo": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node ../../scripts/copy-avatar-decoder.mjs --gateway",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anyvia/client": "workspace:*",
+    "@anyvia/connector-api": "workspace:*",
+    "@anyvia/contracts": "workspace:*",
+    "@larksuiteoapi/node-sdk": "1.74.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "better-sqlite3": "12.11.1",
+    "dotenv": "^17.4.2",
+    "fastify": "5.12.5",
+    "ws": "^8.21.3",
+    "yaml": "^2.9.0"
+  }
+}

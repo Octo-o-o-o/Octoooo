@@ -1,0 +1,10 @@
+{
+  "abstract-logging@2.0.1": {
+    "file": "abstract-logging-2.0.1.txt",
+    "sha256": "af128b943225bc9740716e077e7aedae2f1804bce7106c4b28021f2cc24a0ebf",
+    "source": "https://jsumners.mit-license.org/",
+    "packageReadme": "https://github.com/jsumners/abstract-logging/blob/80dfaef91ee87008f4ed2b6e78921d383bccd406/Readme.md",
+    "retrieved": "2026-09-29",
+    "note": "Full notice from the published package Readme license link; upstream page uses current year. No project license reclassification."
+  }
+}

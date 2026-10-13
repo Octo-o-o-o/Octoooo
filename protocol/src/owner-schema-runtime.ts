@@ -1,0 +1,13 @@
+import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
+import formatsModule, { type FormatsPlugin } from "ajv-formats";
+import { readFileSync } from "node:fs";
+
+const ajv = new Ajv2020({ strict: true, allErrors: true });
+(formatsModule as unknown as FormatsPlugin)(ajv);
+const schemas = ["activity", "owner/common", "owner/activity-detail", "owner/activity-page", "owner/approval", "owner/authorization", "owner/avatar-granted", "owner/avatar-published", "owner/avatar-staged", "owner/context", "owner/context-update", "owner/devices", "owner/feishu", "owner/granted", "owner/hitl", "owner/management", "owner/pairings", "owner/preferences", "owner/profile-revoked", "owner/profile-saved", "owner/profiles", "owner/replies", "owner/revoke", "owner/rotate", "owner/routing", "owner/secret-stored", "owner/updated"];
+for (const path of schemas) ajv.addSchema(JSON.parse(readFileSync(new URL(`../docs/contracts/${path}.schema.json`, import.meta.url), "utf8")) as object);
+export function schemaValidatorFor(id: string): ValidateFunction {
+  const validator = ajv.getSchema(id);
+  if (validator === undefined) throw new Error(`未加载契约 ${id}`);
+  return validator;
+}

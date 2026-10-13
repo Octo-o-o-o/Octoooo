@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:http-activity-result:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "activity",
+    "event"
+  ],
+  "properties": {
+    "activity": {
+      "$ref": "urn:octoooo:schema:activity:1.1.0"
+    },
+    "event": {
+      "anyOf": [
+        {
+          "$ref": "urn:octoooo:schema:event-envelope:1.1.0"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
