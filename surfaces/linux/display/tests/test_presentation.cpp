@@ -6,8 +6,50 @@
 #include <QTemporaryDir>
 #include <QFile>
 #include <QBuffer>
+#include <QSslSocket>
+#include <QSslKey>
+#include <QProcess>
+#include <QDir>
+#include <functional>
 
 namespace anyvia::display {
+class PersonalTlsFixture : public QTcpServer {
+public:
+    QSslCertificate certificate; QSslKey key;
+    QList<QJsonObject> requests;
+    QJsonObject submitted;
+    bool loseSubmit=false;
+    int delay=0;
+    std::function<QJsonObject(const QJsonObject&)> response;
+protected:
+    void incomingConnection(qintptr descriptor) override {
+        auto* socket=new QSslSocket(this); socket->setSocketDescriptor(descriptor);
+        socket->setLocalCertificate(certificate); socket->setPrivateKey(key);
+        socket->setPeerVerifyMode(QSslSocket::VerifyNone);
+        auto bytes=std::make_shared<QByteArray>(); auto handled=std::make_shared<bool>(false);
+        connect(socket,&QSslSocket::readyRead,socket,[this,socket,bytes,handled] {
+            if (*handled) return;
+            bytes->append(socket->readAll()); const int split=bytes->indexOf("\r\n\r\n"); if(split<0)return;
+            const auto header=bytes->left(split); int length=-1;
+            for(const auto& line:header.split('\n')) if(line.toLower().startsWith("content-length:")) length=line.mid(15).trimmed().toInt();
+            if(length<0 || bytes->size()<split+4+length)return;
+            *handled=true;
+            if(!header.startsWith("POST /v3/device/personal/input ") || !header.contains("Bearer synthetic-token")) {socket->abort(); return;}
+            const auto request=QJsonDocument::fromJson(bytes->mid(split+4,length)).object(); requests.append(request);
+            if(request["action"]==QJsonValue("submit")) {
+                submitted=request;
+                if(loseSubmit){socket->abort();return;}
+            }
+            const auto body=QJsonDocument(response(request)).toJson(QJsonDocument::Compact);
+            QTimer::singleShot(delay,socket,[socket,body]{
+                socket->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: "+QByteArray::number(body.size())+"\r\n\r\n"+body);
+                socket->disconnectFromHost();
+            });
+        });
+        connect(socket,&QSslSocket::disconnected,socket,&QObject::deleteLater);
+        socket->startServerEncryption();
+    }
+};
 class SpeechOutputTest : public QObject {
     Q_OBJECT
     QTcpServer server;
@@ -31,6 +73,48 @@ class SpeechOutputTest : public QObject {
           {"perSubmission",QJsonObject{{"maxRequests",1},{"maxCostMicros",1000000},{"costUnit","prompt-request"}}}};
     }
 private slots:
+    void personalTlsLostReceiptRestartAndPrivacy() {
+        QVERIFY(qEnvironmentVariable("ANYVIA_ISOLATED_NATIVE_TEST")=="1");
+        QTemporaryDir dir; const auto certPath=dir.filePath("certificate.pem"),keyPath=dir.filePath("key.pem");
+        QProcess openssl;
+        openssl.start("openssl",{"req","-x509","-newkey","rsa:2048","-nodes","-keyout",keyPath,"-out",certPath,"-days","1","-subj","/CN=isolated-anyvia-test"});
+        QVERIFY(openssl.waitForFinished(15000)); QCOMPARE(openssl.exitCode(),0);
+        QFile certFile(certPath), keyFile(keyPath); QVERIFY(certFile.open(QIODevice::ReadOnly)); QVERIFY(keyFile.open(QIODevice::ReadOnly));
+        const auto cert=certFile.readAll();
+        QFile pinned("/var/lib/anyvia-display/lan-device.pem"); QVERIFY(pinned.open(QIODevice::WriteOnly|QIODevice::Truncate)); QCOMPARE(pinned.write(cert),qint64(cert.size())); pinned.close();
+        PersonalTlsFixture tls; tls.certificate=QSslCertificate(cert); tls.key=QSslKey(keyFile.readAll(),QSsl::Rsa);
+        QHostAddress address;
+        for(const auto& candidate:QNetworkInterface::allAddresses()) if(candidate.protocol()==QAbstractSocket::IPv4Protocol && !candidate.isLoopback()) {address=candidate;break;}
+        QVERIFY(!address.isNull()); QVERIFY(tls.listen(address,9443));
+        auto permission=personalPermission();
+        tls.response=[&](const QJsonObject& request)->QJsonObject {
+            if(request["action"]==QJsonValue("catalog"))return {{"version",1},{"permissions",QJsonArray{permission}}};
+            const auto input=tls.submitted["input"].toObject();
+            return {{"version",1},{"requestId",input["requestId"]},{"submissionId",input["id"]},{"permissionId",input["permissionId"]},
+              {"dispatchId",input["id"]},{"execution","not_attested"},{"state","acknowledged"}};
+        };
+        const auto file=dir.filePath("credentials"); const auto endpoint=QString("http://%1:8787").arg(address.toString());
+        GatewaySession session({},file); bind(session); session.endpoint_=endpoint;
+        session.refresh_personal_inputs(); QTRY_VERIFY_WITH_TIMEOUT(!session.personal_busy_,5000); QCOMPARE(session.personal_inputs().size(),1);
+        QVERIFY(!session.personal_selected()); QVERIFY(session.select_personal_input(permission["id"].toString()));
+        QVERIFY(session.begin_personal_draft()); QVERIFY(session.edit_voice_draft("private text for exact case"));
+        tls.loseSubmit=true; session.send_voice_draft();
+        QTRY_VERIFY_WITH_TIMEOUT(!tls.submitted.isEmpty(),5000); QTRY_VERIFY_WITH_TIMEOUT(!session.personal_busy_,5000);
+        QVERIFY(session.personal_pending()); QCOMPARE(tls.submitted["expected"],permission["expected"]);
+        QCOMPARE(tls.submitted["input"].toObject()["route"].toObject()["connectionId"],permission["target"].toObject()["connectionId"]);
+        session.send_voice_draft(); QCOMPARE(tls.requests.size(),2);
+        const auto original=session.personal_original_;
+        session.clear_personal_view();
+        GatewaySession restarted({},file); bind(restarted); restarted.endpoint_=endpoint;
+        restarted.check_personal_receipt(); QTRY_VERIFY_WITH_TIMEOUT(!restarted.personal_busy_,5000);
+        QCOMPARE(tls.requests.size(),3); QCOMPARE(tls.requests.last()["action"],QJsonValue("status"));
+        QCOMPARE(tls.requests.last()["requestId"],original["requestId"]); QVERIFY(!restarted.personal_pending());
+        QVERIFY(restarted.personal_notice().contains(QStringLiteral("执行结果未证实")));
+        tls.delay=150; restarted.refresh_personal_inputs();
+        QTRY_COMPARE_WITH_TIMEOUT(tls.requests.size(),4,5000); restarted.clear_personal_view(); QTest::qWait(200);
+        QVERIFY(restarted.personal_inputs().isEmpty()); QVERIFY(restarted.personal_notice().isEmpty());
+        pinned.remove();
+    }
     void personalExactPermissionAndReceiptContract() {
         auto p=personalPermission(); QVERIFY(personal_input::permission(p));
         auto expired=p; expired["expiresAt"]=1; QVERIFY(!personal_input::permission(expired));
