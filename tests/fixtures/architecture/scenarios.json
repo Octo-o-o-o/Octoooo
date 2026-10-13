@@ -1,0 +1,607 @@
+[
+  {
+    "id": "SYNC-01-atomic-pages-and-read",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true
+        }
+      },
+      {
+        "op": "delta",
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true,
+          "firstStatus": "read"
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-02-missing-first",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-03-repeat-page",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-04-missing-offset",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "patch": {
+          "offset": 51
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-05-snapshot-generation",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "patch": {
+          "snapshot_id": "00000000-0000-4000-8000-000000000099"
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-06-authorization-generation",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "patch": {
+          "authorization": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-07-watermark-change",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "patch": {
+          "watermark": 107
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-08-revoke-and-late-response",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true
+        }
+      },
+      {
+        "op": "device_revoked",
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "epoch": 0
+      }
+    ]
+  },
+  {
+    "id": "SYNC-09-expired-page",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "expired": true
+      }
+    ]
+  },
+  {
+    "id": "SYNC-10-delta-gap",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true
+        }
+      },
+      {
+        "op": "delta",
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "patch": {
+          "from": 105
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-11-delta-generation",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true
+        }
+      },
+      {
+        "op": "delta",
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "patch": {
+          "authorization": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-12-expired-cursor",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true
+        }
+      },
+      {
+        "op": "resync_required",
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-13-unknown-field",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "patch": {
+          "unexpected": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-14-unknown-version",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "patch": {
+          "schema_version": "9.0.0"
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-15-duplicate-item",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        },
+        "duplicate": true
+      }
+    ]
+  },
+  {
+    "id": "SYNC-16-old-delta-response",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true
+        }
+      },
+      {
+        "op": "delta",
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true,
+          "firstStatus": "read"
+        }
+      },
+      {
+        "op": "delta",
+        "expect": {
+          "accepted": false,
+          "count": 53,
+          "cursor": true,
+          "firstStatus": "read"
+        },
+        "requestedCursor": "stale-cursor"
+      }
+    ]
+  },
+  {
+    "id": "SYNC-17-delta-before-terminal",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "delta",
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-18-recovery",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "PROJECTION-01-authorized-summary",
+    "protocol": "1.2.0",
+    "mode": "restricted-projection",
+    "capability": "authorized-summary+invalidation",
+    "steps": [
+      {
+        "op": "snapshot",
+        "projection": true,
+        "expect": {
+          "accepted": true,
+          "count": 1,
+          "cursor": true
+        }
+      },
+      {
+        "op": "authorization_changed",
+        "expect": {
+          "accepted": false,
+          "count": 0,
+          "cursor": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "SYNC-19-late-page-after-commit",
+    "protocol": "1.2.0",
+    "mode": "full-replica",
+    "capability": "snapshot+delta",
+    "steps": [
+      {
+        "op": "snapshot",
+        "index": 0,
+        "expect": {
+          "accepted": true,
+          "count": 0,
+          "cursor": false
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": true,
+          "count": 53,
+          "cursor": true
+        }
+      },
+      {
+        "op": "snapshot",
+        "index": 1,
+        "expect": {
+          "accepted": false,
+          "count": 53,
+          "cursor": true
+        }
+      }
+    ]
+  }
+]

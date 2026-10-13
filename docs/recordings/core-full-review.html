@@ -1,0 +1,2527 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>core-1-assembled Review</title>
+  <style>
+    :root{color-scheme:light;--bg:#f6f7f4;--ink:#17211b;--muted:#66746b;--line:#d9dfd8;--card:#fff;--accent:#1d6f42;--bad:#b42318}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{padding:28px 32px 20px;border-bottom:1px solid var(--line);background:#fff}
+    h1{margin:0 0 8px;font-size:28px;letter-spacing:0}
+    h2{margin:0 0 14px;font-size:18px}
+    a{color:var(--accent)}
+    main{display:grid;grid-template-columns:minmax(360px,1.1fr) minmax(320px,.9fr);gap:18px;padding:20px 24px 32px}
+    section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:0 10px 28px rgba(23,33,27,.05)}
+    video,img{width:100%;max-height:72vh;object-fit:contain;border-radius:6px;background:#111}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .badge{display:inline-flex;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700}
+    .badge.ok{background:#e5f4ea;color:#146232}
+    .badge.fail{background:#fde8e6;color:var(--bad)}
+    .muted{color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+    th{color:#526057;background:#f8faf7}
+    details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+    summary{cursor:pointer;font-weight:700}
+    pre{overflow:auto;background:#111a14;color:#e9f5eb;border-radius:6px;padding:12px}
+    @media (max-width: 960px){main{grid-template-columns:1fr;padding:14px}.grid{grid-template-columns:1fr}header{padding:22px 18px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>core-1-assembled Review</h1>
+    <div class="muted">core-1-assembled · desktop · </div>
+    <div class="badges">
+      <span class="badge ok">page errors</span>
+      <span class="badge ok">response errors</span>
+      <span class="badge ok">media gates</span>
+      <span class="badge ok">captions</span>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Final Video</h2>
+      <video src="core-full-demo.mp4" controls playsinline poster="core-full-cover.png"></video><p><a href="core-full-demo.mp4">Final video</a></p>
+      <details><summary>Source video</summary><video src="page@cb1696999cbbd1272eaad5d6dcbcdb4e.webm" controls playsinline></video><p><a href="page@cb1696999cbbd1272eaad5d6dcbcdb4e.webm">Source video</a></p></details>
+    </section>
+    <section>
+      <h2>Quality Summary</h2>
+      <ul><li>3 console error(s)</li></ul>
+      <details><summary>Media report</summary><pre>{
+  &quot;report&quot;: &quot;docs/recordings/core-full-report.json&quot;,
+  &quot;scenario&quot;: &quot;core-1-assembled&quot;,
+  &quot;steps&quot;: 17,
+  &quot;captions&quot;: 19,
+  &quot;pageErrors&quot;: 0,
+  &quot;responseErrors&quot;: 0,
+  &quot;failures&quot;: 0,
+  &quot;media&quot;: {
+    &quot;output&quot;: {
+      &quot;path&quot;: &quot;./core-full-demo.mp4&quot;,
+      &quot;durationSeconds&quot;: 173.36,
+      &quot;sizeBytes&quot;: 5473764,
+      &quot;video&quot;: {
+        &quot;codec&quot;: &quot;h264&quot;,
+        &quot;width&quot;: 1440,
+        &quot;height&quot;: 960,
+        &quot;frameRate&quot;: &quot;25/1&quot;
+      },
+      &quot;audioStreams&quot;: 1,
+      &quot;coverArtStreams&quot;: [
+        {
+          &quot;index&quot;: 2,
+          &quot;codec&quot;: &quot;png&quot;,
+          &quot;width&quot;: 1280,
+          &quot;height&quot;: 720,
+          &quot;attachedPic&quot;: true,
+          &quot;tags&quot;: {}
+        }
+      ],
+      &quot;audioVolume&quot;: {
+        &quot;meanVolumeDb&quot;: -23,
+        &quot;maxVolumeDb&quot;: -5.9
+      }
+    },
+    &quot;source&quot;: {
+      &quot;path&quot;: &quot;./core-full-source.mp4&quot;,
+      &quot;durationSeconds&quot;: 171.34322,
+      &quot;sizeBytes&quot;: 5237936,
+      &quot;video&quot;: {
+        &quot;index&quot;: 0,
+        &quot;codec_name&quot;: &quot;h264&quot;,
+        &quot;codec_long_name&quot;: &quot;H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10&quot;,
+        &quot;profile&quot;: &quot;High&quot;,
+        &quot;codec_type&quot;: &quot;video&quot;,
+        &quot;codec_tag_string&quot;: &quot;avc1&quot;,
+        &quot;codec_tag&quot;: &quot;0x31637661&quot;,
+        &quot;mime_codec_string&quot;: &quot;avc1.640028&quot;,
+        &quot;width&quot;: 1440,
+        &quot;height&quot;: 960,
+        &quot;coded_width&quot;: 1440,
+        &quot;coded_height&quot;: 960,
+        &quot;has_b_frames&quot;: 2,
+        &quot;sample_aspect_ratio&quot;: &quot;1:1&quot;,
+        &quot;display_aspect_ratio&quot;: &quot;3:2&quot;,
+        &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+        &quot;level&quot;: 40,
+        &quot;color_range&quot;: &quot;tv&quot;,
+        &quot;color_space&quot;: &quot;bt470bg&quot;,
+        &quot;chroma_location&quot;: &quot;left&quot;,
+        &quot;field_order&quot;: &quot;progressive&quot;,
+        &quot;is_avc&quot;: &quot;true&quot;,
+        &quot;nal_length_size&quot;: &quot;4&quot;,
+        &quot;id&quot;: &quot;0x1&quot;,
+        &quot;r_frame_rate&quot;: &quot;25/1&quot;,
+        &quot;avg_frame_rate&quot;: &quot;25/1&quot;,
+        &quot;time_base&quot;: &quot;1/12800&quot;,
+        &quot;start_pts&quot;: 297,
+        &quot;start_time&quot;: &quot;0.023203&quot;,
+        &quot;duration_ts&quot;: 2192896,
+        &quot;duration&quot;: &quot;171.320000&quot;,
+        &quot;bit_rate&quot;: &quot;128666&quot;,
+        &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+        &quot;nb_frames&quot;: &quot;4283&quot;,
+        &quot;extradata_size&quot;: 48,
+        &quot;disposition&quot;: {
+          &quot;default&quot;: 1,
+          &quot;dub&quot;: 0,
+          &quot;original&quot;: 0,
+          &quot;comment&quot;: 0,
+          &quot;lyrics&quot;: 0,
+          &quot;karaoke&quot;: 0,
+          &quot;forced&quot;: 0,
+          &quot;hearing_impaired&quot;: 0,
+          &quot;visual_impaired&quot;: 0,
+          &quot;clean_effects&quot;: 0,
+          &quot;attached_pic&quot;: 0,
+          &quot;timed_thumbnails&quot;: 0,
+          &quot;non_diegetic&quot;: 0,
+          &quot;captions&quot;: 0,
+          &quot;descriptions&quot;: 0,
+          &quot;metadata&quot;: 0,
+          &quot;dependent&quot;: 0,
+          &quot;still_image&quot;: 0,
+          &quot;multilayer&quot;: 0
+        },
+        &quot;tags&quot;: {
+          &quot;language&quot;: &quot;und&quot;,
+          &quot;handler_name&quot;: &quot;VideoHandler&quot;,
+          &quot;encoder&quot;: &quot;Lavc63.1.101 libx264&quot;
+        }
+      }
+    },
+    &quot;durationRatio&quot;: 1.0117704102911105,
+    &quot;narration&quot;: {
+      &quot;path&quot;: &quot;./core-full-narration-report.json&quot;,
+      &quot;padMode&quot;: &quot;none&quot;,
+      &quot;padBufferMs&quot;: null,
+      &quot;usePaddedFilter&quot;: false,
+      &quot;sourceDurationMs&quot;: 171343,
+      &quot;expectedDurationMs&quot;: 173343,
+      &quot;totalPaddingMs&quot;: 0,
+      &quot;paddedCues&quot;: 0,
+      &quot;outputDurationMs&quot;: 173360,
+      &quot;driftMs&quot;: 17,
+      &quot;toleranceMs&quot;: 3467
+    },
+    &quot;frameReview&quot;: {
+      &quot;video&quot;: &quot;./core-full-demo.mp4&quot;,
+      &quot;outputDir&quot;: &quot;./core-full-frame-review&quot;,
+      &quot;contactSheet&quot;: &quot;./core-full-frame-review/contact-sheet.png&quot;,
+      &quot;cueSource&quot;: &quot;narration-report&quot;,
+      &quot;timeScale&quot;: 1,
+      &quot;sampleCount&quot;: 80,
+      &quot;totalCandidateFrames&quot;: 136,
+      &quot;offsetsMs&quot;: [
+        -220,
+        -80,
+        80,
+        220
+      ],
+      &quot;samples&quot;: [
+        {
+          &quot;cueIndex&quot;: 1,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 1944,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/001-01-01-事项来到眼前-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 1,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 2084,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/002-01-01-事项来到眼前-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 1,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 2244,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/003-01-01-事项来到眼前-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 1,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 2384,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/004-01-01-事项来到眼前-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 1,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 10444,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/005-01-01-事项来到眼前-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 1,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 10584,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/006-01-01-事项来到眼前-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 1,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 10744,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/007-01-01-事项来到眼前-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 1,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 10884,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/008-01-01-事项来到眼前-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 2,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;实时投递&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 10688,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/009-02-实时投递-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 2,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;实时投递&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 10828,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/010-02-实时投递-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 2,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;实时投递&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 10988,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/011-02-实时投递-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 2,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;实时投递&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 11128,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/012-02-实时投递-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 2,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;实时投递&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 19189,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/013-02-实时投递-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 2,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;实时投递&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 19329,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/014-02-实时投递-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 2,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;实时投递&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 19489,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/015-02-实时投递-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 2,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;实时投递&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 19629,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/016-02-实时投递-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 3,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;看清来源与上下文&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 19472,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/017-03-看清来源与上下文-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 3,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;看清来源与上下文&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 19612,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/018-03-看清来源与上下文-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 3,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;看清来源与上下文&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 19772,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/019-03-看清来源与上下文-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 3,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;看清来源与上下文&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 19912,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/020-03-看清来源与上下文-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 3,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;看清来源与上下文&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 27974,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/021-03-看清来源与上下文-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 3,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;看清来源与上下文&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 28114,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/022-03-看清来源与上下文-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 3,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;看清来源与上下文&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 28274,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/023-03-看清来源与上下文-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 3,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;看清来源与上下文&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 28414,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/024-03-看清来源与上下文-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 4,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;回发边界&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 28233,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/025-04-回发边界-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 4,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;回发边界&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 28373,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/026-04-回发边界-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 4,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;回发边界&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 28533,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/027-04-回发边界-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 4,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;回发边界&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 28673,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/028-04-回发边界-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 4,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;回发边界&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 38234,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/029-04-回发边界-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 4,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;回发边界&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 38374,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/030-04-回发边界-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 4,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;回发边界&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 38534,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/031-04-回发边界-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 4,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;回发边界&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 38674,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/032-04-回发边界-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 5,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;只读一次&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 38523,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/033-05-只读一次-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 5,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;只读一次&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 38663,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/034-05-只读一次-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 5,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;只读一次&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 38823,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/035-05-只读一次-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 5,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;只读一次&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 38963,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/036-05-只读一次-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 5,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;只读一次&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 47023,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/037-05-只读一次-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 5,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;只读一次&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 47163,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/038-05-只读一次-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 5,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;只读一次&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 47323,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/039-05-只读一次-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 5,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;只读一次&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 47463,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/040-05-只读一次-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 6,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;结束一条事项&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 47277,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/041-06-结束一条事项-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 6,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;结束一条事项&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 47417,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/042-06-结束一条事项-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 6,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;结束一条事项&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 47577,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/043-06-结束一条事项-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 6,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;结束一条事项&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 47717,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/044-06-结束一条事项-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 6,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;结束一条事项&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 55779,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/045-06-结束一条事项-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 6,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;结束一条事项&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 55919,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/046-06-结束一条事项-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 6,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;结束一条事项&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 56079,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/047-06-结束一条事项-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 6,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;结束一条事项&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 56219,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/048-06-结束一条事项-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 7,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 60304,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/049-07-02-完整找回与隐私-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 7,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 60444,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/050-07-02-完整找回与隐私-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 7,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 60604,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/051-07-02-完整找回与隐私-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 7,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 60744,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/052-07-02-完整找回与隐私-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 7,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 68805,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/053-07-02-完整找回与隐私-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 7,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 68945,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/054-07-02-完整找回与隐私-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 7,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 69105,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/055-07-02-完整找回与隐私-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 7,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 69245,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/056-07-02-完整找回与隐私-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 8,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;本人可查阅&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 69062,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/057-08-本人可查阅-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 8,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;本人可查阅&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 69202,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/058-08-本人可查阅-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 8,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;本人可查阅&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 69362,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/059-08-本人可查阅-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 8,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;本人可查阅&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 69502,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/060-08-本人可查阅-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 8,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;本人可查阅&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 77563,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/061-08-本人可查阅-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 8,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;本人可查阅&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 77703,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/062-08-本人可查阅-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 8,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;本人可查阅&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 77863,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/063-08-本人可查阅-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 8,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;本人可查阅&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 78003,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/064-08-本人可查阅-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 9,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;锁定管理面&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 77842,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/065-09-锁定管理面-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 9,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;锁定管理面&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 77982,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/066-09-锁定管理面-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 9,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;锁定管理面&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 78142,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/067-09-锁定管理面-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 9,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;锁定管理面&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 78282,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/068-09-锁定管理面-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 9,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;锁定管理面&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 86344,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/069-09-锁定管理面-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 9,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;锁定管理面&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 86484,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/070-09-锁定管理面-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 9,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;锁定管理面&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 86644,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/071-09-锁定管理面-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 9,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;锁定管理面&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 86784,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/072-09-锁定管理面-end-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 10,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 86706,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/073-10-勿扰仍可找回-start-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 10,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 86846,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/074-10-勿扰仍可找回-start-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 10,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 87006,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/075-10-勿扰仍可找回-start-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 10,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+          &quot;boundary&quot;: &quot;start&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 87146,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/076-10-勿扰仍可找回-start-plus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 10,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -220,
+          &quot;atMs&quot;: 95208,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/077-10-勿扰仍可找回-end-minus220.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 10,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: -80,
+          &quot;atMs&quot;: 95348,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/078-10-勿扰仍可找回-end-minus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 10,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 80,
+          &quot;atMs&quot;: 95508,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/079-10-勿扰仍可找回-end-plus80.png&quot;
+        },
+        {
+          &quot;cueIndex&quot;: 10,
+          &quot;kind&quot;: &quot;caption&quot;,
+          &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+          &quot;boundary&quot;: &quot;end&quot;,
+          &quot;offsetMs&quot;: 220,
+          &quot;atMs&quot;: 95648,
+          &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/080-10-勿扰仍可找回-end-plus220.png&quot;
+        }
+      ]
+    }
+  }
+}</pre></details>
+      <details><summary>Narration report</summary><pre>{
+  &quot;engine&quot;: &quot;macos-say&quot;,
+  &quot;voice&quot;: &quot;Tingting (Chinese (China mainland))&quot;,
+  &quot;cues&quot;: [
+    {
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;body&quot;: &quot;来源统一汇入收件箱，两块屏共享同一条事项。&quot;,
+      &quot;text&quot;: &quot;01 · 事项来到眼前。来源统一汇入收件箱，两块屏共享同一条事项。&quot;,
+      &quot;sourceStartMs&quot;: 164,
+      &quot;sourceEndMs&quot;: 8664,
+      &quot;index&quot;: 1,
+      &quot;startMs&quot;: 2164,
+      &quot;endMs&quot;: 10664,
+      &quot;sourceWindowStartMs&quot;: 164,
+      &quot;sourceWindowEndMs&quot;: 8908,
+      &quot;windowEndMs&quot;: 10908,
+      &quot;audioDurationMs&quot;: 7504,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8500
+    },
+    {
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;body&quot;: &quot;新事项直接出现，无需刷新页面。&quot;,
+      &quot;text&quot;: &quot;实时投递。新事项直接出现，无需刷新页面。&quot;,
+      &quot;sourceStartMs&quot;: 8908,
+      &quot;sourceEndMs&quot;: 17409,
+      &quot;index&quot;: 2,
+      &quot;startMs&quot;: 10908,
+      &quot;endMs&quot;: 19409,
+      &quot;sourceWindowStartMs&quot;: 8908,
+      &quot;sourceWindowEndMs&quot;: 17692,
+      &quot;windowEndMs&quot;: 19692,
+      &quot;audioDurationMs&quot;: 4843,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8501
+    },
+    {
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;body&quot;: &quot;打开详情，核对正文、来源和投递信息。&quot;,
+      &quot;text&quot;: &quot;看清来源与上下文。打开详情，核对正文、来源和投递信息。&quot;,
+      &quot;sourceStartMs&quot;: 17692,
+      &quot;sourceEndMs&quot;: 26194,
+      &quot;index&quot;: 3,
+      &quot;startMs&quot;: 19692,
+      &quot;endMs&quot;: 28194,
+      &quot;sourceWindowStartMs&quot;: 17692,
+      &quot;sourceWindowEndMs&quot;: 26453,
+      &quot;windowEndMs&quot;: 28453,
+      &quot;audioDurationMs&quot;: 6784,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8502
+    },
+    {
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;body&quot;: &quot;回复已记入测试收件箱；当前不会执行真实 Agent 操作。&quot;,
+      &quot;text&quot;: &quot;回发边界。回复已记入测试收件箱；当前不会执行真实 Agent 操作。&quot;,
+      &quot;sourceStartMs&quot;: 26453,
+      &quot;sourceEndMs&quot;: 36454,
+      &quot;index&quot;: 4,
+      &quot;startMs&quot;: 28453,
+      &quot;endMs&quot;: 38454,
+      &quot;sourceWindowStartMs&quot;: 26453,
+      &quot;sourceWindowEndMs&quot;: 36743,
+      &quot;windowEndMs&quot;: 38743,
+      &quot;audioDurationMs&quot;: 6815,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 10001
+    },
+    {
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;body&quot;: &quot;已读在另一浏览器同步消失，历史页仍可找回。&quot;,
+      &quot;text&quot;: &quot;只读一次。已读在另一浏览器同步消失，历史页仍可找回。&quot;,
+      &quot;sourceStartMs&quot;: 36743,
+      &quot;sourceEndMs&quot;: 45243,
+      &quot;index&quot;: 5,
+      &quot;startMs&quot;: 38743,
+      &quot;endMs&quot;: 47243,
+      &quot;sourceWindowStartMs&quot;: 36743,
+      &quot;sourceWindowEndMs&quot;: 45497,
+      &quot;windowEndMs&quot;: 47497,
+      &quot;audioDurationMs&quot;: 5873,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8500
+    },
+    {
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;body&quot;: &quot;关闭后不再占据未读列表，权威状态保持一致。&quot;,
+      &quot;text&quot;: &quot;结束一条事项。关闭后不再占据未读列表，权威状态保持一致。&quot;,
+      &quot;sourceStartMs&quot;: 45497,
+      &quot;sourceEndMs&quot;: 53999,
+      &quot;index&quot;: 6,
+      &quot;startMs&quot;: 47497,
+      &quot;endMs&quot;: 55999,
+      &quot;sourceWindowStartMs&quot;: 45497,
+      &quot;sourceWindowEndMs&quot;: 55960,
+      &quot;windowEndMs&quot;: 57960,
+      &quot;audioDurationMs&quot;: 6495,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8502
+    },
+    {
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;body&quot;: &quot;本人管理视图可以查看全部事项，包括敏感内容。&quot;,
+      &quot;text&quot;: &quot;02 · 完整找回与隐私。本人管理视图可以查看全部事项，包括敏感内容。&quot;,
+      &quot;sourceStartMs&quot;: 164,
+      &quot;sourceEndMs&quot;: 8665,
+      &quot;index&quot;: 1,
+      &quot;startMs&quot;: 60524,
+      &quot;endMs&quot;: 69025,
+      &quot;sourceWindowStartMs&quot;: 164,
+      &quot;sourceWindowEndMs&quot;: 8922,
+      &quot;windowEndMs&quot;: 69282,
+      &quot;audioDurationMs&quot;: 7493,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8501
+    },
+    {
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;body&quot;: &quot;敏感事项保留完整内容，便于本人处理。&quot;,
+      &quot;text&quot;: &quot;本人可查阅。敏感事项保留完整内容，便于本人处理。&quot;,
+      &quot;sourceStartMs&quot;: 8922,
+      &quot;sourceEndMs&quot;: 17423,
+      &quot;index&quot;: 2,
+      &quot;startMs&quot;: 69282,
+      &quot;endMs&quot;: 77783,
+      &quot;sourceWindowStartMs&quot;: 8922,
+      &quot;sourceWindowEndMs&quot;: 17702,
+      &quot;windowEndMs&quot;: 78062,
+      &quot;audioDurationMs&quot;: 5468,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8501
+    },
+    {
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;body&quot;: &quot;回到普通设备权限后，敏感原文不再出现在页面。&quot;,
+      &quot;text&quot;: &quot;锁定管理面。回到普通设备权限后，敏感原文不再出现在页面。&quot;,
+      &quot;sourceStartMs&quot;: 17702,
+      &quot;sourceEndMs&quot;: 26204,
+      &quot;index&quot;: 3,
+      &quot;startMs&quot;: 78062,
+      &quot;endMs&quot;: 86564,
+      &quot;sourceWindowStartMs&quot;: 17702,
+      &quot;sourceWindowEndMs&quot;: 26566,
+      &quot;windowEndMs&quot;: 86926,
+      &quot;audioDurationMs&quot;: 6690,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8502
+    },
+    {
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;body&quot;: &quot;勿扰期间没有推送目标的事项，仍保存在全部列表。&quot;,
+      &quot;text&quot;: &quot;勿扰仍可找回。勿扰期间没有推送目标的事项，仍保存在全部列表。&quot;,
+      &quot;sourceStartMs&quot;: 26566,
+      &quot;sourceEndMs&quot;: 35068,
+      &quot;index&quot;: 4,
+      &quot;startMs&quot;: 86926,
+      &quot;endMs&quot;: 95428,
+      &quot;sourceWindowStartMs&quot;: 26566,
+      &quot;sourceWindowEndMs&quot;: 35334,
+      &quot;windowEndMs&quot;: 95694,
+      &quot;audioDurationMs&quot;: 6935,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8502
+    },
+    {
+      &quot;title&quot;: &quot;状态立即回读&quot;,
+      &quot;body&quot;: &quot;即使没有推送目标，标为已读后也能看到确认结果。&quot;,
+      &quot;text&quot;: &quot;状态立即回读。即使没有推送目标，标为已读后也能看到确认结果。&quot;,
+      &quot;sourceStartMs&quot;: 35334,
+      &quot;sourceEndMs&quot;: 43836,
+      &quot;index&quot;: 5,
+      &quot;startMs&quot;: 95694,
+      &quot;endMs&quot;: 104196,
+      &quot;sourceWindowStartMs&quot;: 35334,
+      &quot;sourceWindowEndMs&quot;: 44094,
+      &quot;windowEndMs&quot;: 104454,
+      &quot;audioDurationMs&quot;: 6918,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8502
+    },
+    {
+      &quot;title&quot;: &quot;集中审计回程&quot;,
+      &quot;body&quot;: &quot;管理面提供回发记录入口，回程仍限定在无工具测试端。&quot;,
+      &quot;text&quot;: &quot;集中审计回程。管理面提供回发记录入口，回程仍限定在无工具测试端。&quot;,
+      &quot;sourceStartMs&quot;: 44094,
+      &quot;sourceEndMs&quot;: 52595,
+      &quot;index&quot;: 6,
+      &quot;startMs&quot;: 104454,
+      &quot;endMs&quot;: 112955,
+      &quot;sourceWindowStartMs&quot;: 44094,
+      &quot;sourceWindowEndMs&quot;: 54600,
+      &quot;windowEndMs&quot;: 114960,
+      &quot;audioDurationMs&quot;: 7563,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8501
+    },
+    {
+      &quot;title&quot;: &quot;03 · 接入与恢复&quot;,
+      &quot;body&quot;: &quot;已批准的浏览器具备明确身份、权限和撤销入口。&quot;,
+      &quot;text&quot;: &quot;03 · 接入与恢复。已批准的浏览器具备明确身份、权限和撤销入口。&quot;,
+      &quot;sourceStartMs&quot;: 165,
+      &quot;sourceEndMs&quot;: 8666,
+      &quot;index&quot;: 1,
+      &quot;startMs&quot;: 117525,
+      &quot;endMs&quot;: 126026,
+      &quot;sourceWindowStartMs&quot;: 165,
+      &quot;sourceWindowEndMs&quot;: 8934,
+      &quot;windowEndMs&quot;: 126294,
+      &quot;audioDurationMs&quot;: 7086,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8501
+    },
+    {
+      &quot;title&quot;: &quot;适配日常屏幕&quot;,
+      &quot;body&quot;: &quot;同一份事项可以使用纸感界面，也提供墨水屏模式。&quot;,
+      &quot;text&quot;: &quot;适配日常屏幕。同一份事项可以使用纸感界面，也提供墨水屏模式。&quot;,
+      &quot;sourceStartMs&quot;: 8934,
+      &quot;sourceEndMs&quot;: 17435,
+      &quot;index&quot;: 2,
+      &quot;startMs&quot;: 126294,
+      &quot;endMs&quot;: 134795,
+      &quot;sourceWindowStartMs&quot;: 8934,
+      &quot;sourceWindowEndMs&quot;: 17710,
+      &quot;windowEndMs&quot;: 135070,
+      &quot;audioDurationMs&quot;: 6909,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8501
+    },
+    {
+      &quot;title&quot;: &quot;断网不冒充提交&quot;,
+      &quot;body&quot;: &quot;离线输入保留在页面，界面明确提示尚未提交。&quot;,
+      &quot;text&quot;: &quot;断网不冒充提交。离线输入保留在页面，界面明确提示尚未提交。&quot;,
+      &quot;sourceStartMs&quot;: 17710,
+      &quot;sourceEndMs&quot;: 26211,
+      &quot;index&quot;: 3,
+      &quot;startMs&quot;: 135070,
+      &quot;endMs&quot;: 143571,
+      &quot;sourceWindowStartMs&quot;: 17710,
+      &quot;sourceWindowEndMs&quot;: 32699,
+      &quot;windowEndMs&quot;: 150059,
+      &quot;audioDurationMs&quot;: 7005,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8501
+    },
+    {
+      &quot;title&quot;: &quot;恢复连接&quot;,
+      &quot;body&quot;: &quot;重新鉴权并同步状态，草稿留给本人确认后发送。&quot;,
+      &quot;text&quot;: &quot;恢复连接。重新鉴权并同步状态，草稿留给本人确认后发送。&quot;,
+      &quot;sourceStartMs&quot;: 32699,
+      &quot;sourceEndMs&quot;: 41200,
+      &quot;index&quot;: 4,
+      &quot;startMs&quot;: 150059,
+      &quot;endMs&quot;: 158560,
+      &quot;sourceWindowStartMs&quot;: 32699,
+      &quot;sourceWindowEndMs&quot;: 41847,
+      &quot;windowEndMs&quot;: 159207,
+      &quot;audioDurationMs&quot;: 6617,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 8501
+    },
+    {
+      &quot;title&quot;: &quot;回到可核对的记录&quot;,
+      &quot;body&quot;: &quot;回发记录可查；真实通知、原 Agent 与真机仍待实测。&quot;,
+      &quot;text&quot;: &quot;回到可核对的记录。回发记录可查；真实通知、原 Agent 与真机仍待实测。&quot;,
+      &quot;sourceStartMs&quot;: 41847,
+      &quot;sourceEndMs&quot;: 51848,
+      &quot;index&quot;: 5,
+      &quot;startMs&quot;: 159207,
+      &quot;endMs&quot;: 169208,
+      &quot;sourceWindowStartMs&quot;: 41847,
+      &quot;sourceWindowEndMs&quot;: 55960,
+      &quot;windowEndMs&quot;: 173320,
+      &quot;audioDurationMs&quot;: 7430,
+      &quot;paddingMs&quot;: 0,
+      &quot;durationMs&quot;: 10001
+    }
+  ],
+  &quot;padMode&quot;: &quot;none&quot;,
+  &quot;timeline&quot;: {
+    &quot;sourceDurationMs&quot;: 171343,
+    &quot;outputDurationMs&quot;: 173360,
+    &quot;expectedDurationMs&quot;: 173343,
+    &quot;totalPaddingMs&quot;: 0,
+    &quot;paddedCues&quot;: 0
+  },
+  &quot;coverIntro&quot;: {
+    &quot;introDurationMs&quot;: 2000,
+    &quot;shiftedByMs&quot;: 2000,
+    &quot;updatedAt&quot;: &quot;2026-09-08T13:56:02.260Z&quot;
+  },
+  &quot;outputDurationSeconds&quot;: 173.36
+}</pre></details>
+    </section>
+    <section>
+      <h2>Cover</h2>
+      <a href="core-full-cover.png"><img src="core-full-cover.png" alt="Final cover"></a><p><a href="core-full-cover.png">Final cover</a></p>
+      <details open><summary>Cover candidates</summary><a href="core-full-cover-candidates/contact-sheet.png"><img src="core-full-cover-candidates/contact-sheet.png" alt="Cover candidates"></a><p><a href="core-full-cover-candidates/contact-sheet.png">Cover candidates</a></p></details>
+      <details><summary>Cover candidates JSON</summary><pre>{
+  &quot;dir&quot;: &quot;./core-full-cover-candidates&quot;,
+  &quot;contactSheet&quot;: &quot;./core-full-cover-candidates/contact-sheet.png&quot;,
+  &quot;items&quot;: [
+    {
+      &quot;index&quot;: 1,
+      &quot;ratio&quot;: 0.12,
+      &quot;seconds&quot;: 20.5611864,
+      &quot;frame&quot;: &quot;./core-full-cover-candidates/candidate-01-frame.png&quot;,
+      &quot;cover&quot;: &quot;./core-full-cover-candidates/candidate-01-cover.png&quot;
+    },
+    {
+      &quot;index&quot;: 2,
+      &quot;ratio&quot;: 0.22,
+      &quot;seconds&quot;: 37.6955084,
+      &quot;frame&quot;: &quot;./core-full-cover-candidates/candidate-02-frame.png&quot;,
+      &quot;cover&quot;: &quot;./core-full-cover-candidates/candidate-02-cover.png&quot;
+    },
+    {
+      &quot;index&quot;: 3,
+      &quot;ratio&quot;: 0.36,
+      &quot;seconds&quot;: 61.6835592,
+      &quot;frame&quot;: &quot;./core-full-cover-candidates/candidate-03-frame.png&quot;,
+      &quot;cover&quot;: &quot;./core-full-cover-candidates/candidate-03-cover.png&quot;
+    },
+    {
+      &quot;index&quot;: 4,
+      &quot;ratio&quot;: 0.5,
+      &quot;seconds&quot;: 85.67161,
+      &quot;frame&quot;: &quot;./core-full-cover-candidates/candidate-04-frame.png&quot;,
+      &quot;cover&quot;: &quot;./core-full-cover-candidates/candidate-04-cover.png&quot;
+    },
+    {
+      &quot;index&quot;: 5,
+      &quot;ratio&quot;: 0.66,
+      &quot;seconds&quot;: 113.08652520000001,
+      &quot;frame&quot;: &quot;./core-full-cover-candidates/candidate-05-frame.png&quot;,
+      &quot;cover&quot;: &quot;./core-full-cover-candidates/candidate-05-cover.png&quot;
+    },
+    {
+      &quot;index&quot;: 6,
+      &quot;ratio&quot;: 0.82,
+      &quot;seconds&quot;: 140.5014404,
+      &quot;frame&quot;: &quot;./core-full-cover-candidates/candidate-06-frame.png&quot;,
+      &quot;cover&quot;: &quot;./core-full-cover-candidates/candidate-06-cover.png&quot;
+    }
+  ]
+}</pre></details>
+    </section>
+    <section>
+      <h2>Frame Review</h2>
+      <a href="core-full-frame-review/contact-sheet.png"><img src="core-full-frame-review/contact-sheet.png" alt="Frame review contact sheet"></a><p><a href="core-full-frame-review/contact-sheet.png">Frame review contact sheet</a></p>
+      <details><summary>Frame review JSON</summary><pre>{
+  &quot;video&quot;: &quot;./core-full-demo.mp4&quot;,
+  &quot;outputDir&quot;: &quot;./core-full-frame-review&quot;,
+  &quot;contactSheet&quot;: &quot;./core-full-frame-review/contact-sheet.png&quot;,
+  &quot;cueSource&quot;: &quot;narration-report&quot;,
+  &quot;timeScale&quot;: 1,
+  &quot;sampleCount&quot;: 80,
+  &quot;totalCandidateFrames&quot;: 136,
+  &quot;offsetsMs&quot;: [
+    -220,
+    -80,
+    80,
+    220
+  ],
+  &quot;samples&quot;: [
+    {
+      &quot;cueIndex&quot;: 1,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 1944,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/001-01-01-事项来到眼前-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 1,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 2084,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/002-01-01-事项来到眼前-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 1,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 2244,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/003-01-01-事项来到眼前-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 1,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 2384,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/004-01-01-事项来到眼前-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 1,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 10444,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/005-01-01-事项来到眼前-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 1,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 10584,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/006-01-01-事项来到眼前-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 1,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 10744,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/007-01-01-事项来到眼前-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 1,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 10884,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/008-01-01-事项来到眼前-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 2,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 10688,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/009-02-实时投递-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 2,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 10828,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/010-02-实时投递-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 2,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 10988,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/011-02-实时投递-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 2,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 11128,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/012-02-实时投递-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 2,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 19189,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/013-02-实时投递-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 2,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 19329,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/014-02-实时投递-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 2,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 19489,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/015-02-实时投递-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 2,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 19629,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/016-02-实时投递-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 3,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 19472,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/017-03-看清来源与上下文-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 3,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 19612,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/018-03-看清来源与上下文-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 3,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 19772,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/019-03-看清来源与上下文-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 3,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 19912,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/020-03-看清来源与上下文-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 3,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 27974,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/021-03-看清来源与上下文-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 3,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 28114,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/022-03-看清来源与上下文-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 3,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 28274,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/023-03-看清来源与上下文-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 3,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 28414,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/024-03-看清来源与上下文-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 4,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 28233,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/025-04-回发边界-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 4,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 28373,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/026-04-回发边界-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 4,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 28533,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/027-04-回发边界-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 4,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 28673,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/028-04-回发边界-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 4,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 38234,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/029-04-回发边界-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 4,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 38374,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/030-04-回发边界-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 4,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 38534,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/031-04-回发边界-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 4,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 38674,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/032-04-回发边界-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 5,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 38523,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/033-05-只读一次-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 5,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 38663,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/034-05-只读一次-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 5,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 38823,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/035-05-只读一次-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 5,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 38963,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/036-05-只读一次-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 5,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 47023,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/037-05-只读一次-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 5,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 47163,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/038-05-只读一次-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 5,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 47323,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/039-05-只读一次-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 5,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 47463,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/040-05-只读一次-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 6,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 47277,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/041-06-结束一条事项-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 6,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 47417,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/042-06-结束一条事项-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 6,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 47577,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/043-06-结束一条事项-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 6,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 47717,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/044-06-结束一条事项-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 6,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 55779,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/045-06-结束一条事项-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 6,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 55919,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/046-06-结束一条事项-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 6,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 56079,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/047-06-结束一条事项-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 6,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 56219,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/048-06-结束一条事项-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 7,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 60304,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/049-07-02-完整找回与隐私-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 7,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 60444,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/050-07-02-完整找回与隐私-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 7,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 60604,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/051-07-02-完整找回与隐私-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 7,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 60744,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/052-07-02-完整找回与隐私-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 7,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 68805,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/053-07-02-完整找回与隐私-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 7,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 68945,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/054-07-02-完整找回与隐私-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 7,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 69105,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/055-07-02-完整找回与隐私-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 7,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 69245,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/056-07-02-完整找回与隐私-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 8,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 69062,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/057-08-本人可查阅-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 8,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 69202,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/058-08-本人可查阅-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 8,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 69362,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/059-08-本人可查阅-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 8,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 69502,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/060-08-本人可查阅-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 8,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 77563,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/061-08-本人可查阅-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 8,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 77703,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/062-08-本人可查阅-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 8,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 77863,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/063-08-本人可查阅-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 8,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 78003,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/064-08-本人可查阅-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 9,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 77842,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/065-09-锁定管理面-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 9,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 77982,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/066-09-锁定管理面-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 9,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 78142,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/067-09-锁定管理面-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 9,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 78282,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/068-09-锁定管理面-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 9,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 86344,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/069-09-锁定管理面-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 9,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 86484,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/070-09-锁定管理面-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 9,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 86644,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/071-09-锁定管理面-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 9,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 86784,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/072-09-锁定管理面-end-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 10,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 86706,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/073-10-勿扰仍可找回-start-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 10,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 86846,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/074-10-勿扰仍可找回-start-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 10,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 87006,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/075-10-勿扰仍可找回-start-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 10,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;boundary&quot;: &quot;start&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 87146,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/076-10-勿扰仍可找回-start-plus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 10,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -220,
+      &quot;atMs&quot;: 95208,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/077-10-勿扰仍可找回-end-minus220.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 10,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: -80,
+      &quot;atMs&quot;: 95348,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/078-10-勿扰仍可找回-end-minus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 10,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 80,
+      &quot;atMs&quot;: 95508,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/079-10-勿扰仍可找回-end-plus80.png&quot;
+    },
+    {
+      &quot;cueIndex&quot;: 10,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;boundary&quot;: &quot;end&quot;,
+      &quot;offsetMs&quot;: 220,
+      &quot;atMs&quot;: 95648,
+      &quot;file&quot;: &quot;docs/recordings/core-full-frame-review/080-10-勿扰仍可找回-end-plus220.png&quot;
+    }
+  ]
+}</pre></details>
+    </section>
+    <section style="grid-column:1/-1">
+      <h2>Caption Timeline</h2>
+      <table>
+    <thead><tr><th>#</th><th>Time</th><th>Kind</th><th>Title</th><th>Body</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>00:02.164 - 00:10.664</td><td>caption</td><td>01 · 事项来到眼前</td><td>来源统一汇入收件箱，两块屏共享同一条事项。</td></tr><tr><td>2</td><td>00:10.908 - 00:19.409</td><td>caption</td><td>实时投递</td><td>新事项直接出现，无需刷新页面。</td></tr><tr><td>3</td><td>00:19.692 - 00:28.194</td><td>caption</td><td>看清来源与上下文</td><td>打开详情，核对正文、来源和投递信息。</td></tr><tr><td>4</td><td>00:28.453 - 00:38.454</td><td>caption</td><td>回发边界</td><td>回复已记入测试收件箱；当前不会执行真实 Agent 操作。</td></tr><tr><td>5</td><td>00:38.743 - 00:47.243</td><td>caption</td><td>只读一次</td><td>已读在另一浏览器同步消失，历史页仍可找回。</td></tr><tr><td>6</td><td>00:47.497 - 00:55.999</td><td>caption</td><td>结束一条事项</td><td>关闭后不再占据未读列表，权威状态保持一致。</td></tr><tr><td>7</td><td>00:57.960 - 01:00.360</td><td>transition</td><td>接下来</td><td>完整找回与隐私</td></tr><tr><td>8</td><td>01:00.524 - 01:09.025</td><td>caption</td><td>02 · 完整找回与隐私</td><td>本人管理视图可以查看全部事项，包括敏感内容。</td></tr><tr><td>9</td><td>01:09.282 - 01:17.783</td><td>caption</td><td>本人可查阅</td><td>敏感事项保留完整内容，便于本人处理。</td></tr><tr><td>10</td><td>01:18.062 - 01:26.564</td><td>caption</td><td>锁定管理面</td><td>回到普通设备权限后，敏感原文不再出现在页面。</td></tr><tr><td>11</td><td>01:26.926 - 01:35.428</td><td>caption</td><td>勿扰仍可找回</td><td>勿扰期间没有推送目标的事项，仍保存在全部列表。</td></tr><tr><td>12</td><td>01:35.694 - 01:44.196</td><td>caption</td><td>状态立即回读</td><td>即使没有推送目标，标为已读后也能看到确认结果。</td></tr><tr><td>13</td><td>01:44.454 - 01:52.955</td><td>caption</td><td>集中审计回程</td><td>管理面提供回发记录入口，回程仍限定在无工具测试端。</td></tr><tr><td>14</td><td>01:54.960 - 01:57.360</td><td>transition</td><td>接下来</td><td>设备管理与断线恢复</td></tr><tr><td>15</td><td>01:57.525 - 02:06.026</td><td>caption</td><td>03 · 接入与恢复</td><td>已批准的浏览器具备明确身份、权限和撤销入口。</td></tr><tr><td>16</td><td>02:06.294 - 02:14.795</td><td>caption</td><td>适配日常屏幕</td><td>同一份事项可以使用纸感界面，也提供墨水屏模式。</td></tr><tr><td>17</td><td>02:15.070 - 02:23.571</td><td>caption</td><td>断网不冒充提交</td><td>离线输入保留在页面，界面明确提示尚未提交。</td></tr><tr><td>18</td><td>02:30.059 - 02:38.560</td><td>caption</td><td>恢复连接</td><td>重新鉴权并同步状态，草稿留给本人确认后发送。</td></tr><tr><td>19</td><td>02:39.207 - 02:49.208</td><td>caption</td><td>回到可核对的记录</td><td>回发记录可查；真实通知、原 Agent 与真机仍待实测。</td></tr>
+    </tbody>
+  </table>
+      <details><summary>Raw report</summary><pre>{
+  &quot;createdAt&quot;: &quot;2026-09-08T13:55:53.405Z&quot;,
+  &quot;scenario&quot;: &quot;core-1-assembled&quot;,
+  &quot;demoData&quot;: {
+    &quot;mode&quot;: &quot;mock&quot;,
+    &quot;production&quot;: false,
+    &quot;backend&quot;: &quot;real Gateway and temporary SQLite; API readback assertions&quot;,
+    &quot;secondBrowser&quot;: &quot;independent Chromium context, checked offscreen&quot;
+  },
+  &quot;captions&quot;: [
+    {
+      &quot;title&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;body&quot;: &quot;来源统一汇入收件箱，两块屏共享同一条事项。&quot;,
+      &quot;startMs&quot;: 2164,
+      &quot;endMs&quot;: 10664,
+      &quot;durationMs&quot;: 8500,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;title&quot;: &quot;实时投递&quot;,
+      &quot;body&quot;: &quot;新事项直接出现，无需刷新页面。&quot;,
+      &quot;startMs&quot;: 10908,
+      &quot;endMs&quot;: 19409,
+      &quot;durationMs&quot;: 8501,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;title&quot;: &quot;看清来源与上下文&quot;,
+      &quot;body&quot;: &quot;打开详情，核对正文、来源和投递信息。&quot;,
+      &quot;startMs&quot;: 19692,
+      &quot;endMs&quot;: 28194,
+      &quot;durationMs&quot;: 8502,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;title&quot;: &quot;回发边界&quot;,
+      &quot;body&quot;: &quot;回复已记入测试收件箱；当前不会执行真实 Agent 操作。&quot;,
+      &quot;startMs&quot;: 28453,
+      &quot;endMs&quot;: 38454,
+      &quot;durationMs&quot;: 10001,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;title&quot;: &quot;只读一次&quot;,
+      &quot;body&quot;: &quot;已读在另一浏览器同步消失，历史页仍可找回。&quot;,
+      &quot;startMs&quot;: 38743,
+      &quot;endMs&quot;: 47243,
+      &quot;durationMs&quot;: 8500,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;title&quot;: &quot;结束一条事项&quot;,
+      &quot;body&quot;: &quot;关闭后不再占据未读列表，权威状态保持一致。&quot;,
+      &quot;startMs&quot;: 47497,
+      &quot;endMs&quot;: 55999,
+      &quot;durationMs&quot;: 8502,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;transition&quot;,
+      &quot;title&quot;: &quot;接下来&quot;,
+      &quot;body&quot;: &quot;完整找回与隐私&quot;,
+      &quot;narration&quot;: false,
+      &quot;durationMs&quot;: 2400,
+      &quot;startMs&quot;: 57960,
+      &quot;endMs&quot;: 60360,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;title&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;body&quot;: &quot;本人管理视图可以查看全部事项，包括敏感内容。&quot;,
+      &quot;startMs&quot;: 60524,
+      &quot;endMs&quot;: 69025,
+      &quot;durationMs&quot;: 8501,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;title&quot;: &quot;本人可查阅&quot;,
+      &quot;body&quot;: &quot;敏感事项保留完整内容，便于本人处理。&quot;,
+      &quot;startMs&quot;: 69282,
+      &quot;endMs&quot;: 77783,
+      &quot;durationMs&quot;: 8501,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;title&quot;: &quot;锁定管理面&quot;,
+      &quot;body&quot;: &quot;回到普通设备权限后，敏感原文不再出现在页面。&quot;,
+      &quot;startMs&quot;: 78062,
+      &quot;endMs&quot;: 86564,
+      &quot;durationMs&quot;: 8502,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;title&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;body&quot;: &quot;勿扰期间没有推送目标的事项，仍保存在全部列表。&quot;,
+      &quot;startMs&quot;: 86926,
+      &quot;endMs&quot;: 95428,
+      &quot;durationMs&quot;: 8502,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;title&quot;: &quot;状态立即回读&quot;,
+      &quot;body&quot;: &quot;即使没有推送目标，标为已读后也能看到确认结果。&quot;,
+      &quot;startMs&quot;: 95694,
+      &quot;endMs&quot;: 104196,
+      &quot;durationMs&quot;: 8502,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;title&quot;: &quot;集中审计回程&quot;,
+      &quot;body&quot;: &quot;管理面提供回发记录入口，回程仍限定在无工具测试端。&quot;,
+      &quot;startMs&quot;: 104454,
+      &quot;endMs&quot;: 112955,
+      &quot;durationMs&quot;: 8501,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;kind&quot;: &quot;transition&quot;,
+      &quot;title&quot;: &quot;接下来&quot;,
+      &quot;body&quot;: &quot;设备管理与断线恢复&quot;,
+      &quot;narration&quot;: false,
+      &quot;durationMs&quot;: 2400,
+      &quot;startMs&quot;: 114960,
+      &quot;endMs&quot;: 117360,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;title&quot;: &quot;03 · 接入与恢复&quot;,
+      &quot;body&quot;: &quot;已批准的浏览器具备明确身份、权限和撤销入口。&quot;,
+      &quot;startMs&quot;: 117525,
+      &quot;endMs&quot;: 126026,
+      &quot;durationMs&quot;: 8501,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;title&quot;: &quot;适配日常屏幕&quot;,
+      &quot;body&quot;: &quot;同一份事项可以使用纸感界面，也提供墨水屏模式。&quot;,
+      &quot;startMs&quot;: 126294,
+      &quot;endMs&quot;: 134795,
+      &quot;durationMs&quot;: 8501,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;title&quot;: &quot;断网不冒充提交&quot;,
+      &quot;body&quot;: &quot;离线输入保留在页面，界面明确提示尚未提交。&quot;,
+      &quot;startMs&quot;: 135070,
+      &quot;endMs&quot;: 143571,
+      &quot;durationMs&quot;: 8501,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;title&quot;: &quot;恢复连接&quot;,
+      &quot;body&quot;: &quot;重新鉴权并同步状态，草稿留给本人确认后发送。&quot;,
+      &quot;startMs&quot;: 150059,
+      &quot;endMs&quot;: 158560,
+      &quot;durationMs&quot;: 8501,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;title&quot;: &quot;回到可核对的记录&quot;,
+      &quot;body&quot;: &quot;回发记录可查；真实通知、原 Agent 与真机仍待实测。&quot;,
+      &quot;startMs&quot;: 159207,
+      &quot;endMs&quot;: 169208,
+      &quot;durationMs&quot;: 10001,
+      &quot;kind&quot;: &quot;caption&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    }
+  ],
+  &quot;steps&quot;: [
+    {
+      &quot;label&quot;: &quot;01 · 事项来到眼前&quot;,
+      &quot;atMs&quot;: 10729,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;实时投递&quot;,
+      &quot;atMs&quot;: 19470,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;看清来源与上下文&quot;,
+      &quot;atMs&quot;: 28241,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;回发边界&quot;,
+      &quot;atMs&quot;: 38497,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;只读一次&quot;,
+      &quot;atMs&quot;: 47302,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/history&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;结束一条事项&quot;,
+      &quot;atMs&quot;: 56065,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;02 · 完整找回与隐私&quot;,
+      &quot;atMs&quot;: 69096,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;本人可查阅&quot;,
+      &quot;atMs&quot;: 77831,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;锁定管理面&quot;,
+      &quot;atMs&quot;: 86623,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;勿扰仍可找回&quot;,
+      &quot;atMs&quot;: 95498,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;状态立即回读&quot;,
+      &quot;atMs&quot;: 104273,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;集中审计回程&quot;,
+      &quot;atMs&quot;: 113040,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/replies&quot;,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;03 · 接入与恢复&quot;,
+      &quot;atMs&quot;: 126093,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/devices&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;适配日常屏幕&quot;,
+      &quot;atMs&quot;: 134840,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/settings&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;断网不冒充提交&quot;,
+      &quot;atMs&quot;: 143620,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;恢复连接&quot;,
+      &quot;atMs&quot;: 158612,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/inbox&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;回到可核对的记录&quot;,
+      &quot;atMs&quot;: 169265,
+      &quot;overflow&quot;: 0,
+      &quot;highlightVisible&quot;: false,
+      &quot;url&quot;: &quot;#/replies&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    }
+  ],
+  &quot;apiAssertions&quot;: [
+    {
+      &quot;label&quot;: &quot;/v1/pairings/157659/approve&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/pairings/335775/approve&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/test-inbox&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/owner/activities?status=all&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-1&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/pairings/430143/approve&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/pairings/568114/approve&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/owner/activities?status=all&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-2&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/pairings/992721/approve&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/pairings/351307/approve&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/events&quot;,
+      &quot;status&quot;: 201,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/devices&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;label&quot;: &quot;/v1/test-inbox&quot;,
+      &quot;status&quot;: 200,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    }
+  ],
+  &quot;consoleMessages&quot;: [
+    {
+      &quot;type&quot;: &quot;error&quot;,
+      &quot;text&quot;: &quot;WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;type&quot;: &quot;error&quot;,
+      &quot;text&quot;: &quot;WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    },
+    {
+      &quot;type&quot;: &quot;error&quot;,
+      &quot;text&quot;: &quot;WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED&quot;,
+      &quot;segment&quot;: &quot;segment-3&quot;
+    }
+  ],
+  &quot;pageErrors&quot;: [],
+  &quot;responseErrors&quot;: [],
+  &quot;qualityGates&quot;: {
+    &quot;maxOverflow&quot;: 0,
+    &quot;allowPageErrors&quot;: false,
+    &quot;allowedResponseErrors&quot;: [],
+    &quot;allowedConsoleErrors&quot;: [
+      &quot;WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED&quot;
+    ],
+    &quot;requireApiSuccess&quot;: true,
+    &quot;requireDbAssertions&quot;: false
+  },
+  &quot;baseUrl&quot;: &quot;http://127.0.0.1:59307&quot;,
+  &quot;completed&quot;: true,
+  &quot;webm&quot;: &quot;./page@cb1696999cbbd1272eaad5d6dcbcdb4e.webm&quot;,
+  &quot;mp4&quot;: &quot;./core-full-demo.mp4&quot;,
+  &quot;video&quot;: &quot;./core-full-demo.mp4&quot;,
+  &quot;stateAssertions&quot;: [
+    {
+      &quot;label&quot;: &quot;reply committed to test-inbox&quot;,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: 1
+    },
+    {
+      &quot;label&quot;: &quot;both surfaces converged to read&quot;,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: 1
+    },
+    {
+      &quot;label&quot;: &quot;owner-only action persisted&quot;,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: 2
+    },
+    {
+      &quot;label&quot;: &quot;two enrolled devices&quot;,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: 3
+    },
+    {
+      &quot;label&quot;: &quot;offline draft submitted only after reconnection&quot;,
+      &quot;ok&quot;: true,
+      &quot;segment&quot;: 3
+    }
+  ],
+  &quot;assembly&quot;: {
+    &quot;schema&quot;: &quot;repo-demo-recorder/segmented-assembly.v1&quot;,
+    &quot;sourceReports&quot;: [
+      &quot;./core-1-report.json&quot;,
+      &quot;./core-2-report.json&quot;,
+      &quot;./core-3-report.json&quot;
+    ],
+    &quot;transitionCount&quot;: 2,
+    &quot;transitionDurationMs&quot;: 2400,
+    &quot;transitionFadeInMs&quot;: 180,
+    &quot;transitionFadeOutMs&quot;: 380
+  },
+  &quot;dbAssertions&quot;: [],
+  &quot;coverIntroMs&quot;: 2000
+}</pre></details>
+    </section>
+  </main>
+</body>
+</html>

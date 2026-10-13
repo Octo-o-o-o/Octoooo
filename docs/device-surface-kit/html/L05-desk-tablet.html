@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L05 · Desk 平板</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L05</p>
+    <h1>Desk 平板</h1>
+    <p class="why">10–13″ 远距常亮。大字 widget 网格，不要做成近距 L01。横 desk-l 用侧栏，竖 desk-p 用底栏。触控输入走 voice-keyboard 或 none。</p>
+    <div class="kit-meta">
+      <span>10–13″ 横/竖</span><span>desk-l 820×512 · desk-p 512×680</span><span>voice+key / none</span><span>Android Desk / iPad Pro</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="desk-l" class="on">desk-l</button>
+        <button data-set="variant" data-value="desk-p">desk-p</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="voice-keyboard">voice+key</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel tablet desk-l" data-variant-host data-variant="desk-l" data-variants="desk-l desk-p">
+      <div class="screen" id="screen" data-role="MA" data-input="voice-keyboard" data-state="approval">
+        <div class="top"><span class="brand">OCTOOOO</span><span><i class="dot"></i> desk pad</span></div>
+        <div class="app fill">
+          <div data-show-variant="desk-l">
+            <nav class="nav-side">
+              <button class="on">收件箱 2</button>
+              <button>仪表盘</button>
+              <button>历史</button>
+              <button>设备</button>
+            </nav>
+          </div>
+          <main class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对这台 Desk 平板</div>
+              <p class="muted">码：<b>184 293</b> · 支架远距</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="grid grid-2">
+                <div class="card"><div class="huge">21:26</div><p class="muted">无未读</p></div>
+                <div class="card"><div class="big">3</div><p class="muted">hosts</p></div>
+              </div>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="grid grid-2">
+                <div class="card"><div class="h">Claude</div><p class="muted">进行中 · fresh 4s</p></div>
+                <div class="card"><div class="h">额度</div><p class="muted">19%</p></div>
+              </div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="grid grid-2">
+                <div class="card hot"><div class="big">2</div><p>未读</p></div>
+                <div class="card"><div class="h">失败 1</div><p class="muted">额度 81%</p></div>
+              </div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="card attn"><b>需要拍板</b><p>是否允许改 docs/02？</p>
+                <div class="btns need-A">
+                  <button class="btn pri">draft 批准</button>
+                  <button class="btn">拒绝</button>
+                  <button class="btn ghost">稍后</button>
+                </div>
+                <p class="tiny">访客 Desk / 弱 token：只 draft。强登录才真批。</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">远距：优先 PTT，少打长文</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="card"><span class="chip">旧</span> 上一帧 · 16 分钟前</div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">OFFLINE · 保留上帧 · 禁动作</div>
+            </div>
+          </main>
+        </div>
+        <div class="composer need-I">
+          <div class="ptt need-voice" style="width:40px;height:40px;margin:0">PTT</div>
+          <input class="need-keys" placeholder="补一句…" />
+          <button class="btn pri">回发</button>
+        </div>
+        <div data-show-variant="desk-p" hidden>
+          <nav class="nav-bot">
+            <button class="on">收件箱</button>
+            <button>仪表盘</button>
+            <button>历史</button>
+            <button>设备</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>远距大字 widget，不是 L01 近距多列，也不是 L06 单手热区。</li>
+        <li>横复用侧栏、竖改底栏；同一文件切 variant。</li>
+        <li>Android Desk / iPad Pro / Fire 10 落本族。手持 mini 走 L06。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

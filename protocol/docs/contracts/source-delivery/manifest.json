@@ -1,0 +1,17 @@
+{
+  "protocol": "anyvia.source-delivery/1",
+  "status": "frozen_local_candidate",
+  "consumerReleaseAllowed": false,
+  "algorithm": "SHA-256",
+  "files": {
+    "README.md": "48a46948378a032cfcae9c80f362b05beda3f59b59ef802bd598338842c28e0f",
+    "config.example.json": "0d3130d2195503bba57b45d8dde899b6fda4a6638b3df2d6ca0ca339f509ff6c",
+    "error.schema.json": "4fe2ce4a92ac78eb6cf5f3f1ad3ab627af1d6361e5dfe27a66c7cd05d1272d2d",
+    "fixtures.json": "99728caf40d683fc1c7e1201a18dca7f4c100feb75fb85fae4d13c4cb343de73",
+    "jcs-vectors.json": "ac68c22c32a31522480e490d2bd9a4119f9bd2a838667930f5cf9f9aec1be4fe",
+    "query.schema.json": "d91f3ab6ca8a06bec6d583d971f155275e3d9895526d25d0cad8c90b10c45f2d",
+    "receipt.schema.json": "b46e4d5c270bfac4de7d98c2273c6cd3d72d79514cf6fdde0aa9b4ad9a0e762e",
+    "request.schema.json": "6d6ba11bfe529a27726003639f0cbb7bc4a7808ed02e63913658d0c419365c6b"
+  },
+  "providerLocalRequiredPassed": true
+}

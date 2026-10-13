@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L44 · 随身无屏语音</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L44</p>
+    <h1>随身无屏语音</h1>
+    <p class="why">个人听写通道：AirPods、口袋跑步、watchOS/iOS 快捷指令。不是房间音箱 L31（灯+播报给一屋人），也不是 L18 App / L21 横幅。产品是话术状态机；可选一张系统听写条，不要画假手机底栏。</p>
+    <div class="kit-meta">
+      <span>无内容像素</span><span>入耳 / 口袋 / 听写条</span><span>input=voice</span><span>快捷指令 P1</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="buds" class="on">入耳</button>
+        <button data-set="variant" data-value="sheet">听写条</button>
+        <button data-set="variant" data-value="car">车内方向盘</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel earbuds buds" data-variant-host data-variant="buds" data-variants="buds sheet car">
+      <div class="screen" id="screen" data-role="MAI" data-input="voice" data-state="composing">
+        <div data-show-variant="buds">
+          <p class="tiny">入耳灯</p>
+        </div>
+        <div data-show-variant="sheet" hidden>
+          <p class="tiny">系统听写条 · 无 App chrome</p>
+        </div>
+        <div data-show-variant="car" hidden>
+          <p class="tiny">方向盘 PTT · 无 8:3 中控</p>
+        </div>
+        <div class="block-st block-st-pairing">
+          <div class="h">耳内嘀一声</div>
+          <p class="tiny">「到电脑确认配对」</p>
+        </div>
+        <div class="block-st block-st-idle">
+          <div class="h">静</div>
+          <p class="tiny">待命 · 看不见 L08</p>
+        </div>
+        <div class="block-st block-st-monitor">
+          <div class="h">正在说</div>
+          <p class="tiny">「Claude 进行中。」</p>
+        </div>
+        <div class="block-st block-st-unread">
+          <div class="h">正在说</div>
+          <p class="tiny">「两条未读。」</p>
+        </div>
+        <div class="block-st block-st-approval">
+          <div class="h">请到电脑</div>
+          <p class="tiny need-A">口头确认只记草稿</p>
+        </div>
+        <div class="block-st block-st-composing">
+          <div class="need-voice" style="width:28px;height:28px;border-radius:50%;background:#1f6feb;margin:8px auto;box-shadow:0 0 0 10px #1f6feb33"></div>
+          <div class="h">正在听</div>
+          <p class="tiny need-I">说完即停 · 回 test-inbox</p>
+        </div>
+        <div class="block-st block-st-stale">
+          <div class="h">「状态可能过时」</div>
+        </div>
+        <div class="block-st block-st-offline">
+          <div class="h">无声 / 断连音</div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>L31 是房间音箱：灯给一屋人、常驻唤醒。本族是随身、别人听不见或只听自己。</li>
+        <li>快捷指令无主 UI；AirPods 无像素；口袋看不见底栏。</li>
+        <li>I 是主路径。A 口头后仍到强设备。车内无 CP/AA 中控时也走本族，不套 L30。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

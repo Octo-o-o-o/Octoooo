@@ -1,0 +1,4906 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Anyvia Gateway HTTP operation index",
+    "version": "0.1.0-local.1",
+    "description": "Generated from the checked entry ledger and runtime route registry. Path versions, negotiated protocol versions and resource schema versions are separate. An operation without content schema is indexed, not claimed to have complete wire schema coverage."
+  },
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "E001",
+        "summary": "health.readiness",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "health.readiness",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway.ts",
+        "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/local/identity": {
+      "get": {
+        "operationId": "E002",
+        "summary": "health.desktopInstanceProof",
+        "description": "Actor: literal loopback + 64-hex challenge. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "health.desktopInstanceProof",
+        "x-actor": "literal loopback + 64-hex challenge",
+        "x-authority": "apps/gateway/src/gateway.ts",
+        "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/owner/feishu": {
+      "get": {
+        "operationId": "E003",
+        "summary": "im.health",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "im.health",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/channels/feishu/channel.ts",
+        "x-handler": "apps/gateway/src/gateway/integration-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/feishu.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "E004",
+        "summary": "im.manage",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "im.manage",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/channels/feishu/channel.ts",
+        "x-handler": "apps/gateway/src/gateway/integration-http.ts",
+        "x-write-upper-bound": [
+          "feishu_settings",
+          "feishu_bindings",
+          "feishu_pairings",
+          "feishu_inbox",
+          "feishu_outbox",
+          "feishu_actions",
+          "feishu_subscriptions",
+          "feishu_commands",
+          "feishu_control_trials",
+          "feishu_faults",
+          "feishu_changes",
+          "feishu_notified"
+        ],
+        "x-side-effects": [
+          "allowlisted private IM transport",
+          "core ports for device/activity/control; no native approval claim"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/feishu.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/management": {
+      "get": {
+        "operationId": "E005",
+        "summary": "authorization.describe",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "authorization.describe",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/management-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/management.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/management/device/{id}": {
+      "put": {
+        "operationId": "E006",
+        "summary": "authorization.manageDevice",
+        "description": "Actor: owner static token; device binding_id/generation must match. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "authorization.manageDevice",
+        "x-actor": "owner static token; device binding_id/generation must match",
+        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/management-http.ts",
+        "x-write-upper-bound": [
+          "devices",
+          "query_authorizations",
+          "legacy_object_grants",
+          "authorization_audit",
+          "management_switches",
+          "management_audit"
+        ],
+        "x-side-effects": [
+          "invalidate authorization fingerprint and sessions"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/updated.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/management/source/{id}": {
+      "put": {
+        "operationId": "E007",
+        "summary": "authorization.manageSource",
+        "description": "Actor: owner static token; source must be registered. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "authorization.manageSource",
+        "x-actor": "owner static token; source must be registered",
+        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/management-http.ts",
+        "x-write-upper-bound": [
+          "devices",
+          "query_authorizations",
+          "legacy_object_grants",
+          "authorization_audit",
+          "management_switches",
+          "management_audit"
+        ],
+        "x-side-effects": [
+          "invalidate authorization fingerprint and sessions"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/updated.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/device/push": {
+      "get": {
+        "operationId": "E008",
+        "summary": "push.status",
+        "description": "Actor: device activity:view. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "push.status",
+        "x-actor": "device activity:view",
+        "x-authority": "apps/gateway/src/modules/push/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/integration-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "post": {
+        "operationId": "E009",
+        "summary": "push.register",
+        "description": "Actor: device activity:view. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "push.register",
+        "x-actor": "device activity:view",
+        "x-authority": "apps/gateway/src/modules/push/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/integration-http.ts",
+        "x-write-upper-bound": [
+          "native_push_registrations",
+          "native_push_attempts"
+        ],
+        "x-side-effects": [
+          "platform push on later authorized activity delivery"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "delete": {
+        "operationId": "E010",
+        "summary": "push.remove",
+        "description": "Actor: device activity:view. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "push.remove",
+        "x-actor": "device activity:view",
+        "x-authority": "apps/gateway/src/modules/push/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/integration-http.ts",
+        "x-write-upper-bound": [
+          "native_push_registrations",
+          "native_push_attempts"
+        ],
+        "x-side-effects": [
+          "platform push on later authorized activity delivery"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/sync/snapshot": {
+      "get": {
+        "operationId": "E011",
+        "summary": "sync.snapshot",
+        "description": "Actor: device activity:view + object grants. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "sync.snapshot",
+        "x-actor": "device activity:view + object grants",
+        "x-authority": "apps/gateway/src/modules/sync/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [
+          "sync_changes",
+          "sync_timed_projections",
+          "sync_snapshots",
+          "sync_cursors"
+        ],
+        "x-side-effects": [
+          "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/1.2.0/snapshot-page.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/sync/delta": {
+      "get": {
+        "operationId": "E012",
+        "summary": "sync.delta",
+        "description": "Actor: device activity:view + object grants. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "sync.delta",
+        "x-actor": "device activity:view + object grants",
+        "x-authority": "apps/gateway/src/modules/sync/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [
+          "sync_changes",
+          "sync_timed_projections",
+          "sync_snapshots",
+          "sync_cursors"
+        ],
+        "x-side-effects": [
+          "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/1.2.0/delta-page.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/aindle/usage": {
+      "post": {
+        "operationId": "E013",
+        "summary": "usage.ingest",
+        "description": "Actor: source static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "usage.ingest",
+        "x-actor": "source static token",
+        "x-authority": "apps/gateway/src/modules/usage/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/source-http.ts",
+        "x-write-upper-bound": [
+          "usage_observations",
+          "usage_health",
+          "quota_windows",
+          "sync_changes"
+        ],
+        "x-side-effects": [
+          "authorized sync projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "sourceBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/consumption/glance": {
+      "get": {
+        "operationId": "E014",
+        "summary": "consumption.glance",
+        "description": "Actor: device consumption:glance + explicit version 1 + eligible profile/grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "consumption.glance",
+        "x-actor": "device consumption:glance + explicit version 1 + eligible profile/grant",
+        "x-authority": "apps/gateway/src/modules/consumption/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/consumption": {
+      "get": {
+        "operationId": "E015",
+        "summary": "consumption.list",
+        "description": "Actor: device consumption:view + version 1 + eligible profile/grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "consumption.list",
+        "x-actor": "device consumption:view + version 1 + eligible profile/grant",
+        "x-authority": "apps/gateway/src/modules/consumption/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/consumption/response.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/consumption": {
+      "get": {
+        "operationId": "E016",
+        "summary": "consumption.ownerList",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "consumption.ownerList",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/consumption/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/consumption/response.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/usage": {
+      "get": {
+        "operationId": "E017",
+        "summary": "usage.list",
+        "description": "Actor: device quota:view + grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "usage.list",
+        "x-actor": "device quota:view + grant",
+        "x-authority": "apps/gateway/src/modules/usage/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/usage.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/usage": {
+      "get": {
+        "operationId": "E018",
+        "summary": "usage.ownerList",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "usage.ownerList",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/usage/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/source-observations": {
+      "get": {
+        "operationId": "E019",
+        "summary": "source.list",
+        "description": "Actor: device activity:view + grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "source.list",
+        "x-actor": "device activity:view + grant",
+        "x-authority": "apps/gateway/src/modules/sources/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/sources.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "E021",
+        "summary": "source.ingest",
+        "description": "Actor: source static token + source enabled. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "source.ingest",
+        "x-actor": "source static token + source enabled",
+        "x-authority": "apps/gateway/src/modules/sources/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/source-http.ts",
+        "x-write-upper-bound": [
+          "source_observations",
+          "source_current",
+          "source_health",
+          "source_hook_status",
+          "attention_intents",
+          "agent_attention_requests",
+          "agent_attention_outbox",
+          "agent_attention_session_ends",
+          "sync_changes"
+        ],
+        "x-side-effects": [
+          "transactional attention hook",
+          "post-commit attention and media pump"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/sources.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "sourceBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/source-observations": {
+      "get": {
+        "operationId": "E020",
+        "summary": "source.ownerList",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "source.ownerList",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/sources/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/resources-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/events": {
+      "post": {
+        "operationId": "E022",
+        "summary": "activity.create",
+        "description": "Actor: source static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "activity.create",
+        "x-actor": "source static token",
+        "x-authority": "apps/gateway/src/modules/activity/application/delivery.ts",
+        "x-handler": "apps/gateway/src/gateway/activity-create-http.ts",
+        "x-write-upper-bound": [
+          "activities",
+          "deliveries",
+          "test_inbox",
+          "events"
+        ],
+        "x-side-effects": [
+          "JSONL after commit",
+          "authorized WS projection",
+          "routing/push/callback delivery only on creation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "sourceBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/callbacks/ntfy/{uuid}/{signature}": {
+      "post": {
+        "operationId": "E023",
+        "summary": "activity.acknowledge",
+        "description": "Actor: channel/activity HMAC. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          },
+          {
+            "name": "signature",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "64 lowercase hex HMAC"
+          }
+        ],
+        "x-use-case": "activity.acknowledge",
+        "x-actor": "channel/activity HMAC",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/callback-http.ts",
+        "x-write-upper-bound": [
+          "activities",
+          "deliveries",
+          "test_inbox",
+          "events"
+        ],
+        "x-side-effects": [
+          "JSONL after commit",
+          "authorized WS projection",
+          "routing/push/callback delivery only on creation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "options": {
+        "operationId": "E024",
+        "summary": "static.callbackPreflight",
+        "description": "Actor: callback CORS policy. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          },
+          {
+            "name": "signature",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "64 lowercase hex HMAC"
+          }
+        ],
+        "x-use-case": "static.callbackPreflight",
+        "x-actor": "callback CORS policy",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/callback-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/callbacks/mac/{uuid}/{signature}": {
+      "post": {
+        "operationId": "E025",
+        "summary": "activity.acknowledge",
+        "description": "Actor: channel/activity HMAC. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          },
+          {
+            "name": "signature",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "64 lowercase hex HMAC"
+          }
+        ],
+        "x-use-case": "activity.acknowledge",
+        "x-actor": "channel/activity HMAC",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/callback-http.ts",
+        "x-write-upper-bound": [
+          "activities",
+          "deliveries",
+          "test_inbox",
+          "events"
+        ],
+        "x-side-effects": [
+          "JSONL after commit",
+          "authorized WS projection",
+          "routing/push/callback delivery only on creation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "options": {
+        "operationId": "E026",
+        "summary": "static.callbackPreflight",
+        "description": "Actor: callback CORS policy. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          },
+          {
+            "name": "signature",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "64 lowercase hex HMAC"
+          }
+        ],
+        "x-use-case": "static.callbackPreflight",
+        "x-actor": "callback CORS policy",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/callback-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/context": {
+      "get": {
+        "operationId": "E027",
+        "summary": "routing.getContext",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "routing.getContext",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/routing/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/owner-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "post": {
+        "operationId": "E028",
+        "summary": "routing.setContext",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "routing.setContext",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/routing/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/owner-http.ts",
+        "x-write-upper-bound": [
+          "context_state",
+          "events"
+        ],
+        "x-side-effects": [
+          "JSONL after commit",
+          "notification.policy.changed"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/context-update.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/activities/{uuid}/why": {
+      "get": {
+        "operationId": "E029",
+        "summary": "routing.explain",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          }
+        ],
+        "x-use-case": "routing.explain",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/routing/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/owner-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/routing.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/pairings/{code}/approve": {
+      "post": {
+        "operationId": "E030",
+        "summary": "identity.approve",
+        "description": "Actor: owner static token; requested role/profile/capabilities. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "six decimal digits"
+          }
+        ],
+        "x-use-case": "identity.approve",
+        "x-actor": "owner static token; requested role/profile/capabilities",
+        "x-authority": "apps/gateway/src/modules/identity/application/administration.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [
+          "devices",
+          "pairings",
+          "events",
+          "query_authorizations",
+          "legacy_object_grants",
+          "authorization_audit"
+        ],
+        "x-side-effects": [
+          "issue or invalidate device credentials",
+          "disconnect obsolete sessions",
+          "JSONL after commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/approval.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/pairings": {
+      "get": {
+        "operationId": "E031",
+        "summary": "identity.pending",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "identity.pending",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/store.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/pairings.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "operationId": "E032",
+        "summary": "identity.devices",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "identity.devices",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/store.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/devices.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/devices/{id}/revoke": {
+      "post": {
+        "operationId": "E033",
+        "summary": "identity.revoke",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "identity.revoke",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/identity/application/administration.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [
+          "devices",
+          "pairings",
+          "events",
+          "query_authorizations",
+          "legacy_object_grants",
+          "authorization_audit"
+        ],
+        "x-side-effects": [
+          "issue or invalidate device credentials",
+          "disconnect obsolete sessions",
+          "JSONL after commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/revoke.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/devices/{id}/rotate": {
+      "post": {
+        "operationId": "E034",
+        "summary": "identity.rotate",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "identity.rotate",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/identity/application/administration.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [
+          "devices",
+          "pairings",
+          "events",
+          "query_authorizations",
+          "legacy_object_grants",
+          "authorization_audit"
+        ],
+        "x-side-effects": [
+          "issue or invalidate device credentials",
+          "disconnect obsolete sessions",
+          "JSONL after commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/rotate.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/owner/devices/{id}/query-grant": {
+      "get": {
+        "operationId": "E035",
+        "summary": "authorization.queryGrant",
+        "description": "Actor: owner static token; PUT rechecks binding after body read. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "authorization.queryGrant",
+        "x-actor": "owner static token; PUT rechecks binding after body read",
+        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/authorization.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "E036",
+        "summary": "authorization.queryGrant",
+        "description": "Actor: owner static token; PUT rechecks binding after body read. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "authorization.queryGrant",
+        "x-actor": "owner static token; PUT rechecks binding after body read",
+        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [
+          "devices",
+          "query_authorizations",
+          "legacy_object_grants",
+          "authorization_audit",
+          "management_switches",
+          "management_audit"
+        ],
+        "x-side-effects": [
+          "invalidate authorization fingerprint and sessions"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/authorization.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/owner/devices/{id}/parent": {
+      "put": {
+        "operationId": "E037",
+        "summary": "authorization.bindChild",
+        "description": "Actor: owner static token + child cannot expand parent grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "authorization.bindChild",
+        "x-actor": "owner static token + child cannot expand parent grant",
+        "x-authority": "apps/gateway/src/modules/authorization/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [
+          "devices",
+          "query_authorizations",
+          "legacy_object_grants",
+          "authorization_audit",
+          "management_switches",
+          "management_audit"
+        ],
+        "x-side-effects": [
+          "invalidate authorization fingerprint and sessions"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/authorization.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/activities": {
+      "get": {
+        "operationId": "E038",
+        "summary": "activity.inboxOrHistory",
+        "description": "Actor: device activity:view + per-object grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "activity.inboxOrHistory",
+        "x-actor": "device activity:view + per-object grant",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/activity-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/activities.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v1/activities/{uuid}/read": {
+      "post": {
+        "operationId": "E039",
+        "summary": "activity.read",
+        "description": "Actor: device activity:read + per-object grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          }
+        ],
+        "x-use-case": "activity.read",
+        "x-actor": "device activity:read + per-object grant",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/activity-http.ts",
+        "x-write-upper-bound": [
+          "activities",
+          "deliveries",
+          "test_inbox",
+          "events"
+        ],
+        "x-side-effects": [
+          "JSONL after commit",
+          "authorized WS projection",
+          "routing/push/callback delivery only on creation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/activity-result.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v1/activities/{uuid}/dismiss": {
+      "post": {
+        "operationId": "E040",
+        "summary": "activity.dismiss",
+        "description": "Actor: device activity:read + per-object grant. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          }
+        ],
+        "x-use-case": "activity.dismiss",
+        "x-actor": "device activity:read + per-object grant",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/activity-http.ts",
+        "x-write-upper-bound": [
+          "activities",
+          "deliveries",
+          "test_inbox",
+          "events"
+        ],
+        "x-side-effects": [
+          "JSONL after commit",
+          "authorized WS projection",
+          "routing/push/callback delivery only on creation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/activity-result.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v1/replies": {
+      "post": {
+        "operationId": "E041",
+        "summary": "activity.reply",
+        "description": "Actor: device reply:create + optional activity grant; auth rechecked after body. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "activity.reply",
+        "x-actor": "device reply:create + optional activity grant; auth rechecked after body",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/activity-http.ts",
+        "x-write-upper-bound": [
+          "activities",
+          "deliveries",
+          "test_inbox",
+          "events"
+        ],
+        "x-side-effects": [
+          "JSONL after commit",
+          "authorized WS projection",
+          "routing/push/callback delivery only on creation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/quota": {
+      "get": {
+        "operationId": "E042",
+        "summary": "usage.quota",
+        "description": "Actor: device quota:view + grant, or owner static token when device header absent. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "usage.quota",
+        "x-actor": "device quota:view + grant, or owner static token when device header absent",
+        "x-authority": "apps/gateway/src/modules/usage/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/quota.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/agent-control/projects": {
+      "get": {
+        "operationId": "E043",
+        "summary": "agent.ownerProjects",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.ownerProjects",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "post": {
+        "operationId": "E045",
+        "summary": "agent.projects",
+        "description": "Actor: owner static token + pinned target / operation-specific checks. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.projects",
+        "x-actor": "owner static token + pinned target / operation-specific checks",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [
+          "agent_projects",
+          "agent_grants",
+          "agent_sessions",
+          "agent_messages",
+          "agent_actions",
+          "agent_restricted_devices"
+        ],
+        "x-side-effects": [
+          "pinned native Connector calls after durable dispatch marker",
+          "unknown requires explicit reconciliation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/agent-control/unknown": {
+      "get": {
+        "operationId": "E044",
+        "summary": "agent.ownerUnknown",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.ownerUnknown",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/agent-control/prepare": {
+      "post": {
+        "operationId": "E046",
+        "summary": "agent.prepare",
+        "description": "Actor: owner static token + pinned target / operation-specific checks. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.prepare",
+        "x-actor": "owner static token + pinned target / operation-specific checks",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [
+          "agent_projects",
+          "agent_grants",
+          "agent_sessions",
+          "agent_messages",
+          "agent_actions",
+          "agent_restricted_devices"
+        ],
+        "x-side-effects": [
+          "pinned native Connector calls after durable dispatch marker",
+          "unknown requires explicit reconciliation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/agent-control/grants": {
+      "post": {
+        "operationId": "E047",
+        "summary": "agent.grants",
+        "description": "Actor: owner static token + pinned target / operation-specific checks. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.grants",
+        "x-actor": "owner static token + pinned target / operation-specific checks",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [
+          "agent_projects",
+          "agent_grants",
+          "agent_sessions",
+          "agent_messages",
+          "agent_actions",
+          "agent_restricted_devices"
+        ],
+        "x-side-effects": [
+          "pinned native Connector calls after durable dispatch marker",
+          "unknown requires explicit reconciliation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/agent-control/adopt": {
+      "post": {
+        "operationId": "E048",
+        "summary": "agent.adopt",
+        "description": "Actor: owner static token + pinned target / operation-specific checks. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.adopt",
+        "x-actor": "owner static token + pinned target / operation-specific checks",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [
+          "agent_projects",
+          "agent_grants",
+          "agent_sessions",
+          "agent_messages",
+          "agent_actions",
+          "agent_restricted_devices"
+        ],
+        "x-side-effects": [
+          "pinned native Connector calls after durable dispatch marker",
+          "unknown requires explicit reconciliation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/agent-control/reconcile": {
+      "post": {
+        "operationId": "E049",
+        "summary": "agent.reconcile",
+        "description": "Actor: owner static token + pinned target / operation-specific checks. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.reconcile",
+        "x-actor": "owner static token + pinned target / operation-specific checks",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [
+          "agent_projects",
+          "agent_grants",
+          "agent_sessions",
+          "agent_messages",
+          "agent_actions",
+          "agent_restricted_devices"
+        ],
+        "x-side-effects": [
+          "pinned native Connector calls after durable dispatch marker",
+          "unknown requires explicit reconciliation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/agent-input/catalog": {
+      "get": {
+        "operationId": "E050",
+        "summary": "agent.catalog",
+        "description": "Actor: device identity + project/session/message ownership. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.catalog",
+        "x-actor": "device identity + project/session/message ownership",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/agent-input/catalog.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/agent-input/queue": {
+      "get": {
+        "operationId": "E051",
+        "summary": "agent.queue",
+        "description": "Actor: device identity + project/session/message ownership. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.queue",
+        "x-actor": "device identity + project/session/message ownership",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/agent-input/queue.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/agent-input/request": {
+      "get": {
+        "operationId": "E052",
+        "summary": "agent.request",
+        "description": "Actor: device identity + project/session/message ownership. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.request",
+        "x-actor": "device identity + project/session/message ownership",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/agent-input/message.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/agent-input/requests": {
+      "post": {
+        "operationId": "E053",
+        "summary": "agent.requests",
+        "description": "Actor: device identity + current project grant/revision/TTL. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.requests",
+        "x-actor": "device identity + current project grant/revision/TTL",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [
+          "agent_projects",
+          "agent_grants",
+          "agent_sessions",
+          "agent_messages",
+          "agent_actions",
+          "agent_restricted_devices"
+        ],
+        "x-side-effects": [
+          "pinned native Connector calls after durable dispatch marker",
+          "unknown requires explicit reconciliation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/agent-input/message.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/agent-input/actions": {
+      "post": {
+        "operationId": "E054",
+        "summary": "agent.actions",
+        "description": "Actor: device identity + current project grant/revision/TTL. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "agent.actions",
+        "x-actor": "device identity + current project grant/revision/TTL",
+        "x-authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/agent-input-http.ts",
+        "x-write-upper-bound": [
+          "agent_projects",
+          "agent_grants",
+          "agent_sessions",
+          "agent_messages",
+          "agent_actions",
+          "agent_restricted_devices"
+        ],
+        "x-side-effects": [
+          "pinned native Connector calls after durable dispatch marker",
+          "unknown requires explicit reconciliation"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/agent-input/message.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v1/assistant/turns": {
+      "post": {
+        "operationId": "E055",
+        "summary": "voice.turn",
+        "description": "Actor: device activity:view + quota:view; identity rechecked after LLM. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "voice.turn",
+        "x-actor": "device activity:view + quota:view; identity rechecked after LLM",
+        "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/assistant-http.ts",
+        "x-write-upper-bound": [
+          "activities",
+          "deliveries",
+          "test_inbox",
+          "events",
+          "presentation_refs",
+          "presentation_jobs"
+        ],
+        "x-side-effects": [
+          "in-memory conversation and confirmation binding",
+          "optional LLM/STT",
+          "confirmed authorized core action",
+          "speech reference/pump"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/assistant/reply.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v1/assistant/confirmations": {
+      "post": {
+        "operationId": "E056",
+        "summary": "voice.confirm",
+        "description": "Actor: device activity:view + bound confirmation/turn/TTL; late identity recheck. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "voice.confirm",
+        "x-actor": "device activity:view + bound confirmation/turn/TTL; late identity recheck",
+        "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/assistant-http.ts",
+        "x-write-upper-bound": [
+          "activities",
+          "deliveries",
+          "test_inbox",
+          "events",
+          "presentation_refs",
+          "presentation_jobs"
+        ],
+        "x-side-effects": [
+          "in-memory conversation and confirmation binding",
+          "optional LLM/STT",
+          "confirmed authorized core action",
+          "speech reference/pump"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/assistant/action-result.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v1/assistant/status": {
+      "get": {
+        "operationId": "E057",
+        "summary": "voice.status",
+        "description": "Actor: device activity:view or owner static token without device header. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "voice.status",
+        "x-actor": "device activity:view or owner static token without device header",
+        "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/assistant-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/test-inbox": {
+      "get": {
+        "operationId": "E058",
+        "summary": "activity.replies",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "activity.replies",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/owner-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/replies.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/owner/activities": {
+      "get": {
+        "operationId": "E059",
+        "summary": "activity.ownerPage",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "activity.ownerPage",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/owner-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/activity-page.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/owner/activities/{uuid}": {
+      "get": {
+        "operationId": "E060",
+        "summary": "activity.ownerDetail",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          }
+        ],
+        "x-use-case": "activity.ownerDetail",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/owner-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/activity-detail.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/bootstrap": {
+      "get": {
+        "operationId": "E061",
+        "summary": "presentation.bootstrap",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.bootstrap",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/bootstrap.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/preferences": {
+      "get": {
+        "operationId": "E062",
+        "summary": "presentation.preferences",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.preferences",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/preferences.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "E063",
+        "summary": "presentation.updatePreferences",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.updatePreferences",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/preferences-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "E064",
+        "summary": "presentation.updatePreferences",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.updatePreferences",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/preferences-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/references": {
+      "get": {
+        "operationId": "E065",
+        "summary": "presentation.references",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.references",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/references.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/previews": {
+      "post": {
+        "operationId": "E066",
+        "summary": "presentation.preview",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.preview",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/job.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/speech-jobs": {
+      "get": {
+        "operationId": "E067",
+        "summary": "presentation.openJobs",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.openJobs",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/jobs.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "E068",
+        "summary": "presentation.createJob",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.createJob",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/job.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/speech-jobs/{hex32}": {
+      "get": {
+        "operationId": "E069",
+        "summary": "presentation.job",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.job",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/job.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/audio/{hex32}": {
+      "get": {
+        "operationId": "E070",
+        "summary": "presentation.audio",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.audio",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/presentation/envelopes/{hex32}": {
+      "get": {
+        "operationId": "E071",
+        "summary": "presentation.envelope",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.envelope",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/energy-envelope.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/speech-jobs/{hex32}/start": {
+      "post": {
+        "operationId": "E072",
+        "summary": "presentation.start",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.start",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/start.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/speech-jobs/{hex32}/renew": {
+      "post": {
+        "operationId": "E073",
+        "summary": "presentation.renew",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.renew",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/renew.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/speech-jobs/{hex32}/cancel": {
+      "post": {
+        "operationId": "E074",
+        "summary": "presentation.cancel",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.cancel",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/cancel-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/speech-jobs/{hex32}/playback": {
+      "post": {
+        "operationId": "E075",
+        "summary": "presentation.playback",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.playback",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/playback-receipt.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/avatars/{hex32}/manifest": {
+      "get": {
+        "operationId": "E076",
+        "summary": "presentation.avatarManifest",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.avatarManifest",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/presentation/avatar-manifest.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v2/presentation/avatars/{hex32}/assets/{asset}": {
+      "get": {
+        "operationId": "E077",
+        "summary": "presentation.avatarAsset",
+        "description": "Actor: device presentation policy + active binding/grant/revision; operation-specific media fence. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          },
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "[A-Za-z0-9._-]{1,64}"
+          }
+        ],
+        "x-use-case": "presentation.avatarAsset",
+        "x-actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/owner/presentation/profiles": {
+      "get": {
+        "operationId": "E078",
+        "summary": "presentation.profiles",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.profiles",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/profiles.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "E079",
+        "summary": "presentation.saveProfile",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.saveProfile",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/profile-saved.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/profiles/{hex32}/secret": {
+      "post": {
+        "operationId": "E080",
+        "summary": "presentation.putSecret",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.putSecret",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/secret-stored.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/profiles/{hex32}": {
+      "patch": {
+        "operationId": "E081",
+        "summary": "presentation.updateProfile",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.updateProfile",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/profile-saved.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/profiles/{hex32}/revoke": {
+      "post": {
+        "operationId": "E082",
+        "summary": "presentation.revokeProfile",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.revokeProfile",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/profile-revoked.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/preferences": {
+      "post": {
+        "operationId": "E083",
+        "summary": "presentation.ownerPreferences",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.ownerPreferences",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/preferences.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/devices/{id}/preferences": {
+      "get": {
+        "operationId": "E084",
+        "summary": "presentation.devicePrefs",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "presentation.devicePrefs",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/preferences.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/avatars/publish": {
+      "post": {
+        "operationId": "E085",
+        "summary": "presentation.publishAvatar",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.publishAvatar",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/avatar-published.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/grants": {
+      "post": {
+        "operationId": "E086",
+        "summary": "presentation.grant",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.grant",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/granted.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/hitl": {
+      "post": {
+        "operationId": "E087",
+        "summary": "presentation.setHitl",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.setHitl",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/hitl.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/avatars": {
+      "post": {
+        "operationId": "E088",
+        "summary": "presentation.importAvatar",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "presentation.importAvatar",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/avatar-staged.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v2/owner/presentation/avatars/{hex32}": {
+      "get": {
+        "operationId": "E089",
+        "summary": "presentation.ownerAvatar",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.ownerAvatar",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/owner/presentation/avatars/{hex32}/grants": {
+      "post": {
+        "operationId": "E090",
+        "summary": "presentation.grantAvatar",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "hex32",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "32 lowercase hex characters"
+          }
+        ],
+        "x-use-case": "presentation.grantAvatar",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/modules/presentation/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/presentation-http.ts",
+        "x-write-upper-bound": [
+          "presentation_profiles",
+          "presentation_grants",
+          "presentation_prefs",
+          "presentation_settings",
+          "presentation_jobs",
+          "presentation_attention",
+          "presentation_refs",
+          "presentation_avatars",
+          "presentation_avatar_files",
+          "presentation_avatar_grants",
+          "presentation_audio",
+          "presentation_avatar_stage",
+          "presentation_avatar_stage_files",
+          "presentation_avatar_releases",
+          "presentation_avatar_release_files"
+        ],
+        "x-side-effects": [
+          "secret file adapter",
+          "bounded decoder worker",
+          "TTS provider",
+          "fenced audio/avatar streaming"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/avatar-granted.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/owner": {
+      "get": {
+        "operationId": "E091",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/client.js": {
+      "get": {
+        "operationId": "E092",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/gateway-url.js": {
+      "get": {
+        "operationId": "E093",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/presentation.js": {
+      "get": {
+        "operationId": "E094",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/usage-consumption.js": {
+      "get": {
+        "operationId": "E095",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/tasks.js": {
+      "get": {
+        "operationId": "E096",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/": {
+      "get": {
+        "operationId": "E097",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/offline.html": {
+      "get": {
+        "operationId": "E098",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/app.js": {
+      "get": {
+        "operationId": "E099",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/sw.js": {
+      "get": {
+        "operationId": "E100",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/device-id.js": {
+      "get": {
+        "operationId": "E101",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/styles.css": {
+      "get": {
+        "operationId": "E102",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/manifest.webmanifest": {
+      "get": {
+        "operationId": "E103",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/favicon.svg": {
+      "get": {
+        "operationId": "E104",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/icons/icon.svg": {
+      "get": {
+        "operationId": "E105",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/icons/icon-192.png": {
+      "get": {
+        "operationId": "E106",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/icons/icon-512.png": {
+      "get": {
+        "operationId": "E107",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/icons/icon-maskable-512.png": {
+      "get": {
+        "operationId": "E108",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/assets/{asset}": {
+      "get": {
+        "operationId": "E189",
+        "summary": "static.deviceAsset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "[A-Za-z0-9._-]{1,64}"
+          }
+        ],
+        "x-use-case": "static.deviceAsset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public static response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/index.html": {
+      "get": {
+        "operationId": "E190",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public static response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/pcm-capture.js": {
+      "get": {
+        "operationId": "E191",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public static response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/anyvia-device-sw.js": {
+      "get": {
+        "operationId": "E192",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public static response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/owner-assets/assets/{asset}": {
+      "get": {
+        "operationId": "E193",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "[A-Za-z0-9._-]{1,64}"
+          }
+        ],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public static response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/owner-assets/pcm-capture.js": {
+      "get": {
+        "operationId": "E194",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public static response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v2/source-deliveries/{uuid}": {
+      "put": {
+        "operationId": "http.sourceDelivery.accept",
+        "summary": "sourceDelivery.accept",
+        "description": "Actor: source. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          },
+          {
+            "name": "Anyvia-Receiver-Epoch",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-use-case": "sourceDelivery.accept",
+        "x-actor": "source",
+        "x-authority": "apps/gateway/src/modules/source-delivery/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/source-delivery-http.ts",
+        "x-write-upper-bound": [
+          "source_delivery_receiver",
+          "source_deliveries",
+          "activities",
+          "events"
+        ],
+        "x-side-effects": [
+          "pure Activity routing after commit"
+        ],
+        "responses": {
+          "200": {
+            "description": "Original accepted receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/receipt.schema.json"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Durably accepted receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/receipt.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed stable error, no negative acceptance inference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../contracts/source-delivery/request.schema.json"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sourceBearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "http.sourceDelivery.query",
+        "summary": "sourceDelivery.query",
+        "description": "Actor: source. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific"
+          },
+          {
+            "name": "Anyvia-Receiver-Epoch",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-use-case": "sourceDelivery.query",
+        "x-actor": "source",
+        "x-authority": "apps/gateway/src/modules/source-delivery/application/service.ts",
+        "x-handler": "apps/gateway/src/gateway/source-delivery-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "closed no-store receipt response; no external action"
+        ],
+        "responses": {
+          "200": {
+            "description": "Durably accepted receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/query.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Closed stable error, no negative acceptance inference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/source-delivery/error.schema.json"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sourceBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ownerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Owner management trust domain only; never send through Device SDK."
+      },
+      "sourceBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "deviceBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "deviceId": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Octo-Device-Id"
+      }
+    }
+  },
+  "x-version-negotiation": {
+    "rest": "Octoooo-Protocol-Version / Accept; 1.0.0 and 1.1.0",
+    "sync": "schema_version 1.2.0",
+    "consumption": "Octoooo-Consumption-Version: 1",
+    "package": "independently versioned local candidate"
+  },
+  "x-specification": "https://spec.openapis.org/oas/v3.1.1.html"
+}

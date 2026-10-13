@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-common:1",
+  "$defs": {
+    "device": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "surface",
+            "source",
+            "observer"
+          ]
+        },
+        "target": {
+          "enum": [
+            "web-surface",
+            "mac-notification"
+          ]
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "activity:view",
+              "activity:read",
+              "reply:create",
+              "event:create",
+              "quota:view",
+              "consumption:view",
+              "consumption:glance"
+            ]
+          }
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revoked_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "form_factor": {
+          "enum": [
+            "computer",
+            "mobile",
+            "tablet",
+            "wearable",
+            "ambient",
+            "iot"
+          ]
+        },
+        "occasion": {
+          "enum": [
+            "work",
+            "life",
+            "mixed"
+          ]
+        },
+        "mobility": {
+          "enum": [
+            "mobile",
+            "fixed"
+          ]
+        },
+        "presentation_cap": {
+          "enum": [
+            "silent",
+            "summary",
+            "full"
+          ]
+        },
+        "auth_class": {
+          "enum": [
+            "weak",
+            "strong"
+          ]
+        },
+        "profile_source": {
+          "type": "object",
+          "properties": {
+            "form_factor": {
+              "enum": [
+                "owner_override",
+                "requested_profile",
+                "default"
+              ]
+            },
+            "occasion": {
+              "enum": [
+                "owner_override",
+                "requested_profile",
+                "default"
+              ]
+            },
+            "mobility": {
+              "enum": [
+                "owner_override",
+                "requested_profile",
+                "default"
+              ]
+            },
+            "presentation_cap": {
+              "enum": [
+                "owner_override",
+                "requested_profile",
+                "default"
+              ]
+            },
+            "auth_class": {
+              "enum": [
+                "owner_override",
+                "requested_profile",
+                "default"
+              ]
+            }
+          },
+          "required": [
+            "form_factor",
+            "occasion",
+            "mobility",
+            "presentation_cap",
+            "auth_class"
+          ],
+          "additionalProperties": true
+        },
+        "protocol_version": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "device_profile",
+              "presentation_tiers",
+              "consumption_v1"
+            ]
+          }
+        },
+        "token_hash": false
+      },
+      "required": [
+        "id",
+        "label",
+        "role",
+        "target",
+        "scopes",
+        "approved_at",
+        "revoked_at",
+        "form_factor",
+        "occasion",
+        "mobility",
+        "presentation_cap",
+        "auth_class",
+        "profile_source",
+        "protocol_version",
+        "capabilities"
+      ],
+      "additionalProperties": true
+    },
+    "authorization": {
+      "type": "object",
+      "properties": {
+        "binding_id": {
+          "type": "string"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mode": {
+          "enum": [
+            "legacy",
+            "explicit"
+          ]
+        },
+        "grant": {
+          "type": "object",
+          "properties": {
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "activity_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source_keys": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "include_history": {
+              "type": "boolean"
+            },
+            "all_capabilities": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "source_ids",
+            "activity_ids",
+            "source_keys",
+            "include_history"
+          ],
+          "additionalProperties": true
+        },
+        "parent_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "binding_id",
+        "generation",
+        "mode",
+        "grant",
+        "parent_id"
+      ],
+      "additionalProperties": true
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "form_factor": {
+          "enum": [
+            "computer",
+            "mobile",
+            "tablet",
+            "wearable",
+            "ambient",
+            "iot"
+          ]
+        },
+        "occasion": {
+          "enum": [
+            "work",
+            "life",
+            "mixed"
+          ]
+        },
+        "mobility": {
+          "enum": [
+            "mobile",
+            "fixed"
+          ]
+        },
+        "presentation_cap": {
+          "enum": [
+            "silent",
+            "summary",
+            "full"
+          ]
+        },
+        "auth_class": {
+          "enum": [
+            "weak",
+            "strong"
+          ]
+        }
+      },
+      "required": [
+        "form_factor",
+        "occasion",
+        "mobility",
+        "presentation_cap",
+        "auth_class"
+      ],
+      "additionalProperties": true
+    },
+    "reply": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "device_id": {
+          "type": "string"
+        },
+        "activity_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "correlation_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "device_id",
+        "activity_id",
+        "request_id",
+        "text",
+        "created_at",
+        "correlation_id"
+      ],
+      "additionalProperties": true
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "enum": [
+            "home",
+            "away",
+            "dnd"
+          ]
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "context",
+        "updated_at"
+      ],
+      "additionalProperties": true
+    },
+    "pairing": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[0-9]{6}$"
+        },
+        "device_id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "device_id",
+        "label",
+        "expires_at"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

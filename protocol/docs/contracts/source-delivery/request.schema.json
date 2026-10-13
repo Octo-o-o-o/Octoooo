@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:source-delivery:request:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "sourceRef",
+    "createdAt",
+    "acceptBefore",
+    "notice"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "anyvia.source-delivery/1"
+    },
+    "sourceRef": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "acceptBefore": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "body",
+        "urgency",
+        "sensitivity",
+        "presentation_request",
+        "actions"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "urgency": {
+          "enum": [
+            "low",
+            "normal",
+            "high",
+            "critical"
+          ]
+        },
+        "sensitivity": {
+          "enum": [
+            "low",
+            "high"
+          ]
+        },
+        "presentation_request": {
+          "enum": [
+            "silent",
+            "summary",
+            "full"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    }
+  }
+}

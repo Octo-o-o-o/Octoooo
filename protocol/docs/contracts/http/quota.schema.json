@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:http-quota:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "quota"
+  ],
+  "properties": {
+    "quota": {
+      "$ref": "urn:octoooo:schema:quota:1.1.0"
+    }
+  }
+}

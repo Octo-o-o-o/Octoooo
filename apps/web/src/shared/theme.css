@@ -1,0 +1,186 @@
+:root {
+  color-scheme: dark;
+  --font-ui:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: var(--font-ui);
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+  --pad-page: clamp(14px, 3vw, 28px);
+  --nav-w: 14rem;
+  --touch-min: max(44px, 2.75rem);
+  --dur: 0.18s;
+}
+
+/* ---------- 皮肤 1 · 控制台（默认） ---------- */
+:root,
+html[data-skin="console"] {
+  color-scheme: dark;
+  --bg: #0b0c0e;
+  --bg-grad: radial-gradient(circle at 15% 0%, #16202b 0, transparent 34rem),
+    linear-gradient(160deg, #0d1013 0%, #0b0c0e 70%);
+  --panel: #121418;
+  --panel-2: #171a1f;
+  --border: #22262c;
+  --border-strong: #2c3138;
+  --text: #e8eaed;
+  --muted: #9aa3ad;
+  --faint: #69707a;
+  --accent: #6ea8fe;
+  --accent-contrast: #0b1220;
+  --accent-soft: #6ea8fe1f;
+  --ok: #3fb68b;
+  --warn: #d9a13f;
+  --bad: #e05d5d;
+  --ok-soft: #3fb68b1f;
+  --warn-soft: #d9a13f1f;
+  --bad-soft: #e05d5d1f;
+  --shadow: 0 1px 2px #0008;
+  --glow: none;
+}
+
+/* ---------- 皮肤 2 · 纸墨 ---------- */
+html[data-skin="paper"] {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --bg-grad: radial-gradient(circle at 85% 0%, #efe8d8 0, transparent 30rem),
+    linear-gradient(160deg, #f7f4ec 0%, #f4f1ea 70%);
+  --panel: #fffdf7;
+  --panel-2: #faf6ec;
+  --border: #e4ddcd;
+  --border-strong: #d5ccb7;
+  --text: #201d17;
+  --muted: #6d675a;
+  --faint: #9a917e;
+  --accent: #a6402d;
+  --accent-contrast: #fffdf7;
+  --accent-soft: #a6402d12;
+  --ok: #3e6b4f;
+  --warn: #a67c2e;
+  --bad: #a6402d;
+  --ok-soft: #3e6b4f14;
+  --warn-soft: #a67c2e14;
+  --bad-soft: #a6402d12;
+  --shadow: 0 1px 2px #4a3b2122, 0 8px 28px #4a3b2112;
+  --glow: none;
+  --font-display: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 6px;
+}
+
+/* ---------- 皮肤 3 · 磷光终端 ---------- */
+html[data-skin="phosphor"] {
+  color-scheme: dark;
+  --bg: #020805;
+  --bg-grad: radial-gradient(circle at 50% 120%, #04180d 0, transparent 40rem),
+    #020805;
+  --panel: #04100a;
+  --panel-2: #06170e;
+  --border: #0f2e1d;
+  --border-strong: #1d5c3a;
+  --text: #57ff9a;
+  --muted: #2f8f57;
+  --faint: #1d5c3a;
+  --accent: #57ff9a;
+  --accent-contrast: #020805;
+  --accent-soft: #57ff9a14;
+  --ok: #57ff9a;
+  --warn: #ffc26e;
+  --bad: #ff7a6e;
+  --ok-soft: #57ff9a14;
+  --warn-soft: #ffc26e14;
+  --bad-soft: #ff7a6e14;
+  --shadow: none;
+  --glow: 0 0 7px;
+  --font-ui: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: var(--font-ui);
+  --radius-s: 0;
+  --radius-m: 2px;
+  --radius-l: 4px;
+}
+
+html[data-skin="phosphor"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 2px,
+    #00000033 2px 4px
+  );
+}
+
+/* ---------- 皮肤 4 · 霁蓝（已认可浅色基线，对齐 design-demos/approved-demo 设计 token） ---------- */
+html[data-skin="daylight"] {
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --bg-grad: radial-gradient(circle at 15% 0%, #4268ee0d 0, transparent 34rem),
+    linear-gradient(160deg, #f7f9fc 0%, #f5f7fa 70%);
+  --panel: #ffffff;
+  --panel-2: #fafbfc;
+  --border: #e9edf3;
+  --border-strong: #d8dfe9;
+  --text: #172135;
+  --muted: #536078;
+  --faint: #7d8797;
+  --accent: #4268ee;
+  --accent-contrast: #ffffff;
+  --accent-soft: #eef2ff;
+  --ok: #21967a;
+  --warn: #bb7e25;
+  --bad: #c55f69;
+  --ok-soft: #eaf6f0;
+  --warn-soft: #fff5e7;
+  --bad-soft: #fceff1;
+  --shadow: 0 5px 25px rgba(36, 52, 89, 0.025), 0 1px 3px rgba(36, 52, 89, 0.02);
+  --glow: none;
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+}
+
+/* ---------- e-ink / 低功耗叠加层（最高优先级） ---------- */
+html[data-eink="true"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-grad: none;
+  --panel: #ffffff;
+  --panel-2: #ffffff;
+  --border: #000000;
+  --border-strong: #000000;
+  --text: #000000;
+  --muted: #000000;
+  --faint: #333333;
+  --accent: #000000;
+  --accent-contrast: #ffffff;
+  --accent-soft: transparent;
+  --ok: #000000;
+  --warn: #000000;
+  --bad: #000000;
+  --ok-soft: transparent;
+  --warn-soft: transparent;
+  --bad-soft: transparent;
+  --shadow: none;
+  --glow: none;
+}
+
+html[data-eink="true"] body::after {
+  display: none;
+}
+
+html[data-eink="true"],
+html[data-eink="true"] * {
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-eink="true"] .conn-pill i,
+html[data-eink="true"] .badge i,
+html[data-eink="true"] .unread-dot {
+  box-shadow: none !important;
+}

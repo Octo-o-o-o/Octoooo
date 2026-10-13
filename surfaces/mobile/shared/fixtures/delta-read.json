@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.2.0",
+  "authorization": "05da20835ef5b756a8b3cbb7bca7e6f3a2aa58414df67722f03e3c4ee852d6de",
+  "from": 106,
+  "through": 108,
+  "changes": [
+    {
+      "sequence": 107,
+      "kind": "activity",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "operation": "upsert",
+      "value": {
+        "schema_version": "1.1.0",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner": "owner",
+        "correlation_id": "837714fe-9875-4656-83f8-0f4571661c7d",
+        "title": "原生合成事项 1",
+        "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+        "source": {
+          "id": "native-fixture",
+          "kind": "source"
+        },
+        "urgency": "normal",
+        "sensitivity": "low",
+        "presentation_request": "full",
+        "actions": [],
+        "status": "read",
+        "created_at": "2026-09-12T17:57:04.621Z",
+        "updated_at": "2026-09-12T17:57:45.207Z",
+        "read_at": "2026-09-12T17:57:45.207Z",
+        "dismissed_at": null,
+        "deliveries": [
+          {
+            "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+            "status": "read",
+            "updated_at": "2026-09-12T17:57:45.207Z",
+            "acknowledged_at": null
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 108,
+      "kind": "activity",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "operation": "upsert",
+      "value": {
+        "schema_version": "1.1.0",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "owner": "owner",
+        "correlation_id": "837714fe-9875-4656-83f8-0f4571661c7d",
+        "title": "原生合成事项 1",
+        "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+        "source": {
+          "id": "native-fixture",
+          "kind": "source"
+        },
+        "urgency": "normal",
+        "sensitivity": "low",
+        "presentation_request": "full",
+        "actions": [],
+        "status": "read",
+        "created_at": "2026-09-12T17:57:04.621Z",
+        "updated_at": "2026-09-12T17:57:45.207Z",
+        "read_at": "2026-09-12T17:57:45.207Z",
+        "dismissed_at": null,
+        "deliveries": [
+          {
+            "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+            "status": "read",
+            "updated_at": "2026-09-12T17:57:45.207Z",
+            "acknowledged_at": null
+          }
+        ]
+      }
+    }
+  ],
+  "has_more": false,
+  "cursor": "3d8e2937-d54b-4655-89e6-bb559825f615"
+}

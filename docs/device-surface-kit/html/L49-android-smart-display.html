@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L49 · 桌面智慧屏</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L49</p>
+    <h1>桌面智慧屏</h1>
+    <p class="why">插电固定的安卓带屏音箱/智慧屏，约 8″ 1280×800。功能与 Tab5 对齐：用量 / 事项 / 设置三页，用量是细条卡不是整屏大字。不是口袋手机，也不是可带走的 Desk 平板。</p>
+    <div class="kit-meta">
+      <span>8″ 1280×800</span><span>线框 640×400</span><span>固定 ambient</span><span>P0 GM800</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="touch">touch</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel hub">
+      <div class="screen" id="screen" data-role="M" data-input="touch" data-state="monitor">
+        <div class="top"><span class="brand">ANYVIA</span><span>智慧屏 · 桌面</span></div>
+        <div class="pad fill col" style="justify-content:center;gap:12px">
+          <div class="block-st block-st-pairing">
+            <div class="big">184 293</div>
+            <p class="muted">到电脑核对配对码 · 只批查看</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="big">21:26</div>
+            <p class="muted">桌上没事 · 用量与来源空着就空着</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="big">Claude 进行中</div>
+            <p class="muted">fresh · 扫视，不要当平板作业</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="big">2 未读</div>
+            <p class="muted">额度 81% · 点开仍不自动已读</p>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="big">有待批</div>
+            <p class="muted">改 docs/02 · 这块屏不能批准</p>
+            <p class="tiny need-A">点这里仍是 draft · 请到电脑</p>
+          </div>
+          <div class="block-st block-st-composing">
+            <div class="h">这块屏不写</div>
+            <p class="tiny">智慧屏无回发、无 shell、无真批准</p>
+          </div>
+          <div class="block-st block-st-stale">
+            <span class="chip">旧</span>
+            <div class="h">上一帧可能过时</div>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="big">—</div>
+            <p class="muted">OFFLINE · 禁动作</p>
+          </div>
+          <div class="btns" style="max-width:360px">
+            <button class="btn" type="button">标为已读</button>
+            <button class="btn ghost" type="button">去电脑</button>
+          </div>
+          <p class="tiny">大字少块 · 固定插电 · 不是 Android 手机/平板壳</p>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>姿态是桌上电器，不是可拿走的 Pad；yaml 用 <code>kind:ambient</code>，不要进 <code>android-tbd</code>。</li>
+        <li>比 L05 远、比 L33 少语音；触控是扫视，不是作业密度。</li>
+        <li>首机国美云 GM800（1280×800@160dpi）。独立 APK <code>org.octoooo.r6.display</code>。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

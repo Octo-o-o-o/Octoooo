@@ -1,0 +1,88 @@
+{
+  "schema": "repo-demo-recorder/segmented-assembly.v1",
+  "createdAt": "2026-09-08T13:55:48.017Z",
+  "outputVideo": "./core-full-source.mp4",
+  "segmentCount": 3,
+  "transitionCount": 2,
+  "transitionDurationMs": 2400,
+  "transitionFadeInMs": 180,
+  "transitionFadeOutMs": 380,
+  "target": {
+    "width": 1440,
+    "height": 960,
+    "fps": 25
+  },
+  "renderer": "chromium",
+  "skippedReason": null,
+  "segments": [
+    {
+      "index": 0,
+      "id": "segment-1",
+      "video": "./core-1-narrated.mp4",
+      "normalizedVideo": "./core-full-source-segments/segment-01.mp4",
+      "report": "./core-1-report.json",
+      "title": "事项投递与处理",
+      "durationMs": 55960,
+      "startMs": 0,
+      "endMs": 55960
+    },
+    {
+      "index": 1,
+      "id": "segment-2",
+      "video": "./core-2-narrated.mp4",
+      "normalizedVideo": "./core-full-source-segments/segment-02.mp4",
+      "report": "./core-2-report.json",
+      "title": "完整找回与隐私",
+      "durationMs": 54600,
+      "startMs": 58360,
+      "endMs": 112960
+    },
+    {
+      "index": 2,
+      "id": "segment-3",
+      "video": "./core-3-narrated.mp4",
+      "normalizedVideo": "./core-full-source-segments/segment-03.mp4",
+      "report": "./core-3-report.json",
+      "title": "设备管理与断线恢复",
+      "durationMs": 55960,
+      "startMs": 115360,
+      "endMs": 171320
+    }
+  ],
+  "transitions": [
+    {
+      "index": 1,
+      "afterSegment": "segment-1",
+      "beforeSegment": "segment-2",
+      "label": "接下来",
+      "title": "完整找回与隐私",
+      "subtitle": "继续同一条演示流程",
+      "line": "本人管理视图可以查看全部事项，包括敏感内容。",
+      "progress": "2/3",
+      "frame": "./core-full-source-segments/transition-01-frame.png",
+      "cover": "./core-full-source-segments/transition-01-cover.png",
+      "video": "./core-full-source-segments/transition-01.mp4",
+      "startMs": 55960,
+      "endMs": 58360
+    },
+    {
+      "index": 2,
+      "afterSegment": "segment-2",
+      "beforeSegment": "segment-3",
+      "label": "接下来",
+      "title": "设备管理与断线恢复",
+      "subtitle": "继续同一条演示流程",
+      "line": "已批准的浏览器具备明确身份、权限和撤销入口。",
+      "progress": "3/3",
+      "frame": "./core-full-source-segments/transition-02-frame.png",
+      "cover": "./core-full-source-segments/transition-02-cover.png",
+      "video": "./core-full-source-segments/transition-02.mp4",
+      "startMs": 112960,
+      "endMs": 115360
+    }
+  ],
+  "output": {
+    "durationSeconds": 171.34322,
+    "sizeBytes": 5237936
+  }
+}

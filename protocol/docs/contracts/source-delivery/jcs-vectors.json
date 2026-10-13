@@ -1,0 +1,73 @@
+[
+  {
+    "name": "complete-put",
+    "input": {
+      "protocol": "anyvia.source-delivery/1",
+      "sourceRef": "task:fixture.1",
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "acceptBefore": "2026-10-01T23:00:00.000Z",
+      "notice": {
+        "title": " 请查看😀 ",
+        "body": "纯通知 <script>fixture</script>\né",
+        "urgency": "normal",
+        "sensitivity": "high",
+        "presentation_request": "summary",
+        "actions": []
+      }
+    },
+    "canonical": "{\"acceptBefore\":\"2026-10-01T23:00:00.000Z\",\"createdAt\":\"2026-10-01T00:00:00.000Z\",\"notice\":{\"actions\":[],\"body\":\"纯通知 <script>fixture</script>\\né\",\"presentation_request\":\"summary\",\"sensitivity\":\"high\",\"title\":\" 请查看😀 \",\"urgency\":\"normal\"},\"protocol\":\"anyvia.source-delivery/1\",\"sourceRef\":\"task:fixture.1\"}",
+    "payloadDigest": "sha256:3a320a172e7414d901f9fe532da8591cf8e6122bf59fe53ad7bf6c765fdfa355",
+    "canonicalUtf8Hex": "7b226163636570744265666f7265223a22323032362d31302d30315432333a30303a30302e3030305a222c22637265617465644174223a22323032362d31302d30315430303a30303a30302e3030305a222c226e6f74696365223a7b22616374696f6e73223a5b5d2c22626f6479223a22e7baafe9809ae79fa5203c7363726970743e666978747572653c2f7363726970743e5c6e65cc81222c2270726573656e746174696f6e5f72657175657374223a2273756d6d617279222c2273656e7369746976697479223a2268696768222c227469746c65223a2220e8afb7e69fa5e79c8bf09f988020222c22757267656e6379223a226e6f726d616c227d2c2270726f746f636f6c223a22616e797669612e736f757263652d64656c69766572792f31222c22736f75726365526566223a227461736b3a666978747572652e31227d"
+  },
+  {
+    "name": "rfc8785-numbers",
+    "input": {
+      "numbers": [
+        333333333.3333333,
+        1e+30,
+        4.5,
+        0.002,
+        1e-27
+      ],
+      "literals": [
+        null,
+        true,
+        false
+      ]
+    },
+    "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27]}",
+    "payloadDigest": "sha256:f9ef8430c38ca3edd7fb96a698d14fdf39c74c63299627162d38b59af2af5abb",
+    "canonicalUtf8Hex": "7b226c69746572616c73223a5b6e756c6c2c747275652c66616c73655d2c226e756d62657273223a5b3333333333333333332e333333333333332c31652b33302c342e352c302e3030322c31652d32375d7d"
+  },
+  {
+    "name": "utf16-order",
+    "input": {
+      "": "private",
+      "😀": "emoji",
+      "\r": "control",
+      "1": "one"
+    },
+    "canonical": "{\"\\r\":\"control\",\"1\":\"one\",\"😀\":\"emoji\",\"\":\"private\"}",
+    "payloadDigest": "sha256:4cbd6d598d21eab7b101813a327d8616dbf44735618388d7ae0e43e76ad2ddb4",
+    "canonicalUtf8Hex": "7b225c72223a22636f6e74726f6c222c2231223a226f6e65222c22f09f9880223a22656d6f6a69222c22ee8080223a2270726976617465227d"
+  },
+  {
+    "name": "no-normalization",
+    "input": {
+      "b": "é",
+      "a": "é"
+    },
+    "canonical": "{\"a\":\"é\",\"b\":\"é\"}",
+    "payloadDigest": "sha256:bf691ed1b655fba67dbd0f711a09c1da8325f683e1c1f418b9cf770aa87926d0",
+    "canonicalUtf8Hex": "7b2261223a2265cc81222c2262223a22c3a9227d"
+  },
+  {
+    "name": "escaped-string",
+    "input": {
+      "string": "€$\u000f\nA'B\"\\\\\"/"
+    },
+    "canonical": "{\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}",
+    "payloadDigest": "sha256:ca355c6f913afd1af684476e56a97043696f617c7e34c84221c5643b66842a63",
+    "canonicalUtf8Hex": "7b22737472696e67223a22e282ac245c75303030665c6e4127425c225c5c5c5c5c222f227d"
+  }
+]

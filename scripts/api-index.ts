@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { httpRoutes } from "../apps/gateway/src/gateway/http-routes.js";
+
+interface Entry { id: string; transport: string; method?: string; entry: string; actor: string; useCase: string; authority: string; handler?: string; writes: string[]; sideEffects: string[] }
+type Json = Record<string, unknown>;
+const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
+const responseContracts: Record<string, string> = {
+  "sourceDelivery.accept": "source-delivery/receipt", "sourceDelivery.query": "source-delivery/query",
+  "routing.context": "owner/context",
+  "routing.setContext": "owner/context-update",
+  "routing.explain": "owner/routing",
+  "identity.approve": "owner/approval",
+  "identity.pending": "owner/pairings",
+  "identity.devices": "owner/devices",
+  "identity.revoke": "owner/revoke",
+  "identity.rotate": "owner/rotate",
+  "authorization.queryGrant": "owner/authorization",
+  "authorization.bindChild": "owner/authorization",
+  "activity.replies": "owner/replies",
+  "activity.ownerPage": "owner/activity-page",
+  "activity.ownerDetail": "owner/activity-detail",
+  "presentation.profiles": "owner/profiles",
+  "presentation.saveProfile": "owner/profile-saved",
+  "presentation.updateProfile": "owner/profile-saved",
+  "presentation.putSecret": "owner/secret-stored",
+  "presentation.revokeProfile": "owner/profile-revoked",
+  "presentation.ownerPreferences": "owner/preferences",
+  "presentation.devicePrefs": "owner/preferences",
+  "presentation.grant": "owner/granted",
+  "presentation.setHitl": "owner/hitl",
+  "presentation.importAvatar": "owner/avatar-staged",
+  "presentation.publishAvatar": "owner/avatar-published",
+  "presentation.grantAvatar": "owner/avatar-granted",
+
+  "activity.query": "http/activities", "activity.inboxOrHistory": "http/activities", "activity.read": "http/activity-result", "activity.markRead": "http/activity-result", "activity.dismiss": "http/activity-result", "usage.quota": "http/quota",
+  "presentation.cancel": "http/cancel-receipt", "presentation.playback": "http/playback-receipt", "presentation.envelope": "http/energy-envelope",
+  "sync.snapshot": "1.2.0/snapshot-page", "sync.delta": "1.2.0/delta-page", "consumption.list": "consumption/response", "consumption.ownerList": "consumption/response",
+  "agent.catalog": "agent-input/catalog", "agent.queue": "agent-input/queue", "agent.request": "agent-input/message", "agent.requests": "agent-input/message", "agent.actions": "agent-input/message",
+  "voice.turn": "assistant/reply", "voice.confirm": "assistant/action-result",
+  "presentation.bootstrap": "presentation/bootstrap", "presentation.preferences": "presentation/preferences", "presentation.updatePreferences": "http/preferences-receipt",
+  "presentation.references": "presentation/references", "presentation.preview": "presentation/job", "presentation.openJobs": "presentation/jobs", "presentation.createJob": "presentation/job", "presentation.job": "presentation/job",
+  "presentation.start": "presentation/start", "presentation.renew": "presentation/renew", "presentation.avatarManifest": "presentation/avatar-manifest",
+};
+function responseContract(entry: Entry): string | undefined {
+  if (entry.entry === "/v2/owner/feishu") return "owner/feishu";
+  if (entry.entry === "/v2/owner/management") return "owner/management";
+  if (entry.entry.startsWith("/v2/owner/management/")) return "owner/updated";
+  return entry.entry === "/v2/source-observations" ? "http/sources" : entry.entry === "/v2/usage" ? "http/usage" : responseContracts[entry.useCase];
+}
+function files(root: string): string[] { return readdirSync(root, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? files(join(root, entry.name)) : [join(root, entry.name)]).sort(); }
+
+function contractLinks(root: string, path: string): Json {
+  let consumers: string[], tests: string[], fixtures: string[] = [];
+  if (path.startsWith("source-delivery/")) {
+    consumers = ["apps/gateway/src/gateway/source-delivery-http.ts"];
+    tests = ["tests/source-delivery.test.ts"];
+    fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
+  } else if (path.startsWith("owner/")) {
+    consumers = ["apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
+    tests = ["tests/owner-response-contracts.test.ts", "tests/web-products.test.ts"];
+  } else if (path.startsWith("http/")) {
+    consumers = ["packages/client/src/client.ts", "packages/client/src/presentation.ts"];
+    tests = ["tests/http-response-contracts.test.ts", "tests/device-client.test.ts", "tests/presentation-sdk.test.ts"];
+    fixtures = ["tests/fixtures/architecture/http-responses.json"];
+  } else if (path.startsWith("agent-input/")) {
+    consumers = ["packages/client/src/client.ts", "apps/web/src/device/tasks.tsx"];
+    tests = ["tests/device-client.test.ts", "tests/agent-input-gateway.test.ts"];
+  } else if (path.startsWith("presentation/")) {
+    consumers = ["packages/client/src/presentation.ts", "packages/client/src/session.ts", "apps/web/src/presentation/device.tsx"];
+    tests = ["tests/presentation-sdk.test.ts", "tests/presentation-gateway.test.ts", "tests/web-products.test.ts"];
+  } else if (path.startsWith("assistant/")) {
+    consumers = ["packages/client/src/client.ts", "packages/client/src/session.ts", "apps/web/src/device/assistant.tsx"];
+    tests = ["tests/device-client.test.ts", "tests/assistant-http.test.ts", "tests/voice-assistant.test.ts"];
+  } else if (path.startsWith("audio/")) {
+    consumers = ["packages/client/src/session.ts"];
+    tests = ["tests/device-session.test.ts", "tests/audio.test.ts", "tests/web-products.test.ts"];
+  } else if (path.startsWith("consumption/")) {
+    consumers = ["packages/client/src/client.ts", "apps/web/src/device/resources.tsx"];
+    tests = ["tests/device-client.test.ts", "tests/consumption.test.ts", "tests/web-products.test.ts"];
+  } else if (path.startsWith("1.2.0/")) {
+    const name = path.slice("1.2.0/".length);
+    if (name.startsWith("source-observation-input")) {
+      consumers = ["apps/gateway/src/modules/sources/application/service.ts"];
+      tests = ["tests/source-observations.test.ts", "tests/r6-contract.test.ts"];
+      fixtures = ["tests/fixtures/r6/codex-thread-read.json", "tests/fixtures/r6/claude-hook.json"];
+    } else if (name.startsWith("source-observation") || name.startsWith("usage-view")) {
+      consumers = ["packages/client/src/client.ts", "packages/client/src/cache.ts"];
+      tests = ["tests/device-client.test.ts", "tests/r6-contract.test.ts", "tests/source-observations.test.ts"];
+    } else {
+      consumers = ["packages/client/src/cache.ts", "firmware/tab5/main/octo_page.c"];
+      tests = ["tests/sync.test.ts", "tests/architecture-package.test.ts", "scripts/test-architecture-package.ts"];
+      fixtures = ["surfaces/mobile/shared/fixtures/snapshot-pages.json", "surfaces/mobile/shared/fixtures/delta-read.json", "tests/fixtures/architecture/page-only-catalogue.json"];
+    }
+  } else if (["activity", "event-envelope", "provider-inventory", "quota"].some(name => path === `${name}.schema.json` || path === `history/${name}.1.0.0.schema.json`)) {
+    consumers = path.includes("provider-inventory") ? ["apps/gateway/src/providers.ts"] : ["packages/client/src/client.ts", "apps/gateway/src/gateway/protocol.ts"];
+    tests = ["tests/contracts.test.ts", "tests/architecture-package.test.ts"];
+    fixtures = ["tests/fixtures/architecture/validation.json"];
+  } else throw new Error(`Missing contract consumer/fixture map: ${path}`);
+  for (const source of [...consumers, ...tests, ...fixtures]) assert(readFileSync(join(root, source)).length > 0, `Missing contract source: ${source}`);
+  return { consumers, fixtureSources: fixtures.map(source => ({ source, sha256: createHash("sha256").update(readFileSync(join(root, source))).digest("hex") })),
+    inlineFixtureTests: tests, coverageMeaning: "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result." };
+}
+
+export function apiDocuments(root: string): Record<string, Json> {
+  const inventory = JSON.parse(readFileSync(join(root, "docs/api-entrypoints.json"), "utf8")) as { entries: Entry[]; parameterRules: Record<string, string> };
+  const http = inventory.entries.filter(entry => entry.transport === "HTTP"), ws = inventory.entries.filter(entry => entry.transport === "WS");
+  assert.deepEqual(http.map(entry => `${entry.method} ${entry.entry} ${entry.useCase}`).sort(), httpRoutes.map(route => `${route.method} ${route.url} ${route.useCase}`).sort(), "HTTP inventory/registration drift");
+  const paths: Record<string, Json> = {};
+  for (const entry of http) {
+    const path = entry.entry.replace(/:([A-Za-z0-9_]+)/g, "{$1}"), method = entry.method!.toLowerCase();
+    const parameters: Json[] = [...entry.entry.matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1], in: "path", required: true, schema: { type: "string" }, description: inventory.parameterRules[match[1]!] ?? "Public asset name; exact static allowlist applies." }));
+    const schema = responseContract(entry);
+    const operation: Json = { operationId: entry.id, summary: entry.useCase, description: `Actor: ${entry.actor}. Authorization and side-effect rules remain application checks.`,
+      parameters, "x-use-case": entry.useCase, "x-actor": entry.actor, "x-authority": entry.authority,
+      "x-handler": entry.handler ?? "apps/gateway/src/gateway/protocol-adapter.ts", "x-write-upper-bound": entry.writes, "x-side-effects": entry.sideEffects,
+      responses: { "2XX": { description: "Successful response. Protocol version negotiation and projection apply.", ...(schema ? { content: { "application/json": { schema: reference(schema) } } } : {}) }, default: { description: "Rejected request; status and payload are preserved by the application handler. No retry is implied." } },
+    };
+    if (entry.useCase.startsWith("sourceDelivery.")) {
+      parameters.push({ name: "Anyvia-Receiver-Epoch", in: "header", required: true, schema: { type: "string", format: "uuid" } });
+      if (entry.method === "PUT") operation.requestBody = { required: true, content: { "application/json": { schema: reference("source-delivery/request") } } };
+      operation.responses = { [entry.method === "PUT" ? "201" : "200"]: { description: "Durably accepted receipt", content: { "application/json": { schema: reference(schema!) } } },
+        ...(entry.method === "PUT" ? { "200": { description: "Original accepted receipt", content: { "application/json": { schema: reference(schema!) } } } } : {}),
+        default: { description: "Closed stable error, no negative acceptance inference", content: { "application/json": { schema: reference("source-delivery/error") } } } };
+    }
+    if (entry.actor.startsWith("owner")) operation.security = [{ ownerBearer: [] }];
+    else if (entry.actor.startsWith("source")) operation.security = [{ sourceBearer: [] }];
+    else if (entry.actor.startsWith("device")) operation.security = [{ deviceBearer: [], deviceId: [] }];
+    else operation.security = [];
+    if (!schema && !entry.useCase.startsWith("static.")) operation["x-response-validation"] = "See the named runtime handler and contract index; this operation index does not invent a permissive response schema.";
+    const item = paths[path] ?? {}; assert(!item[method], `Duplicate operation ${method} ${path}`); item[method] = operation; paths[path] = item;
+  }
+  const openapi: Json = { openapi: "3.1.1", info: { title: "Anyvia Gateway HTTP operation index", version: "0.1.0-local.1", description: "Generated from the checked entry ledger and runtime route registry. Path versions, negotiated protocol versions and resource schema versions are separate. An operation without content schema is indexed, not claimed to have complete wire schema coverage." },
+    jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema", paths,
+    components: { securitySchemes: { ownerBearer: { type: "http", scheme: "bearer", description: "Owner management trust domain only; never send through Device SDK." }, sourceBearer: { type: "http", scheme: "bearer" }, deviceBearer: { type: "http", scheme: "bearer" }, deviceId: { type: "apiKey", in: "header", name: "X-Octo-Device-Id" } } },
+    "x-version-negotiation": { rest: "Octoooo-Protocol-Version / Accept; 1.0.0 and 1.1.0", sync: "schema_version 1.2.0", consumption: "Octoooo-Consumption-Version: 1", package: "independently versioned local candidate" },
+    "x-specification": "https://spec.openapis.org/oas/v3.1.1.html" };
+  const messages: Record<string, Json> = {}, operations: Record<string, Json> = {};
+  for (const entry of ws) {
+    messages[entry.entry] = { name: entry.entry, title: entry.useCase, summary: entry.actor, "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts", "x-authority": entry.authority, "x-write-upper-bound": entry.writes, "x-side-effects": entry.sideEffects };
+    operations[entry.id] = { action: "receive", channel: { $ref: "#/channels/device" }, messages: [{ $ref: `#/channels/device/messages/${entry.entry}` }], summary: entry.useCase };
+  }
+  const output: Record<string, string | undefined> = {
+    hello: undefined, "pairing.required": undefined, "pairing.approved": undefined, "auth.ok": undefined, sync: undefined,
+    "activity.created": undefined, "activity.updated": undefined, "activity.delivery.updated": undefined, "reply.accepted": undefined,
+    "quota.sync": undefined, "quota.updated": undefined, "notification.policy.changed": undefined, "assistant.status": undefined,
+    "assistant.reply": "assistant/reply", "assistant.action_result": "assistant/action-result", "audio.accepted": undefined, "audio.result": "audio/result", "presentation.speech": "presentation/speech", pong: undefined, error: undefined,
+  };
+  for (const [name, schema] of Object.entries(output)) {
+    const key = `out.${name}`;
+    messages[key] = { name, ...(schema ? { payload: { schemaFormat: "application/schema+json;version=draft-2020-12", schema: reference(schema) } } : {}), "x-contract-boundary": schema ? "canonical JSON Schema" : "negotiated runtime envelope; see Gateway projection/session tests" };
+    operations[key] = { action: "send", channel: { $ref: "#/channels/device" }, messages: [{ $ref: `#/channels/device/messages/${key}` }] };
+  }
+  const asyncapi: Json = { asyncapi: "3.0.0", info: { title: "Anyvia Gateway WebSocket operation index", version: "0.1.0-local.1", description: "Gateway perspective: receive is device-to-Gateway. Pairing is unprivileged; auth/scopes/grants and session generation are enforced per message. Binary audio is encoded in bounded JSON audio.chunk messages. Payload absence means envelope validation is documented in runtime tests, not an unrestricted payload contract." },
+    defaultContentType: "application/json", channels: { device: { address: "/ws", messages } }, operations,
+    "x-negotiation": { versions: ["1.0.0", "1.1.0"], timeoutMs: 10000, consumption: "explicit /ws?consumption=1 offer", deviceTLS: "device-ingress.ts restricts message types before application dispatch" },
+    "x-specification": "https://www.asyncapi.com/docs/reference/specification/v3.0.0" };
+  const schemas = files(join(root, "protocol/docs/contracts")).filter(file => file.endsWith(".schema.json")).map(file => {
+    const bytes = readFileSync(file), schema = JSON.parse(bytes.toString()) as { $id: string };
+    const path = relative(join(root, "protocol/docs/contracts"), file);
+    return { id: schema.$id, schema: `../contracts/${path}`, sha256: createHash("sha256").update(bytes).digest("hex"),
+      ...contractLinks(root, path), validatorRegistry: "protocol/src/schema-runtime.ts", nodeEntry: "@anyvia/contracts", browserEntry: "@anyvia/contracts/browser",
+      httpOperations: http.filter(entry => `${responseContract(entry)}.schema.json` === path).map(entry => entry.id),
+      websocketMessages: Object.entries(output).filter(([, value]) => `${value}.schema.json` === path).map(([name]) => name) };
+  });
+  return { "openapi.json": openapi, "asyncapi.json": asyncapi, "contract-index.json": { schemaVersion: 1, generated: true, scope: "Canonical schema IDs, byte hashes, validator registry, fixture and consumer source map, and direct operation payload references. Source mapping is not a test execution claim; empty operation references do not mean the schema is unused.", schemas } };
+}

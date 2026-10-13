@@ -1,0 +1,2 @@
+# Preserve upstream vendored bytes and their recorded checksums.
+examples/architecture/c-host/vendor/* whitespace=-blank-at-eol,-blank-at-eof

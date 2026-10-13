@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-activity-detail:1",
+  "type": "object",
+  "properties": {
+    "activity": {
+      "$ref": "urn:octoooo:schema:activity:1.1.0"
+    }
+  },
+  "required": [
+    "activity"
+  ],
+  "additionalProperties": true
+}
