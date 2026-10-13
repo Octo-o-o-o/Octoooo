@@ -1,0 +1,111 @@
+/* Anyvia's USB companion surface. Frames are volatile; this firmware has no Agent dispatch API. */
+#include <stdatomic.h>
+#include <stdio.h>
+#include <string.h>
+#include "bsp/esp-bsp.h"
+#include "driver/usb_serial_jtag.h"
+#include "esp_heap_caps.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "lvgl.h"
+#include "mini_display.h"
+#include "mini_protocol.h"
+
+#define FRAME_LEASE_US (15LL * 1000000LL)
+static uint8_t *pixels;
+static lv_obj_t *picture, *notice;
+static lv_image_dsc_t descriptor;
+static SemaphoreHandle_t tx;
+static atomic_bool private_mode = false;
+static bool long_press;
+
+static void emit(const char *line) {
+    if (xSemaphoreTake(tx, pdMS_TO_TICKS(100)) == pdTRUE) {
+        usb_serial_jtag_write_bytes(line, strlen(line), pdMS_TO_TICKS(100));
+        xSemaphoreGive(tx);
+    }
+}
+/* Caller holds LVGL lock. Also clears pixel RAM so a later redraw cannot restore private text. */
+static void clear_screen(const char *text) {
+    memset(pixels, 0, MINI_PAYLOAD_BYTES);
+    lv_image_cache_drop(&descriptor);
+    lv_obj_add_flag(picture, LV_OBJ_FLAG_HIDDEN);
+    lv_label_set_text(notice, text);
+    lv_obj_remove_flag(notice, LV_OBJ_FLAG_HIDDEN);
+}
+static void touch(lv_event_t *event) {
+    lv_event_code_t code = lv_event_get_code(event);
+    if (code == LV_EVENT_PRESSED) long_press = false;
+    if (code == LV_EVENT_LONG_PRESSED) {
+        long_press = true; atomic_store(&private_mode, true);
+        clear_screen("ANYVIA\n\nPrivate\nTap to continue");
+        emit("ANYVIA {\"type\":\"privacy\"}\n");
+    }
+    if (code != LV_EVENT_CLICKED || long_press) return;
+    if (atomic_exchange(&private_mode, false)) {
+        clear_screen("ANYVIA\n\nConnecting...");
+        emit("ANYVIA {\"type\":\"resume\"}\n"); return;
+    }
+    lv_point_t point; lv_indev_get_point(lv_indev_active(), &point);
+    emit(point.x < 233 ? "ANYVIA {\"type\":\"previous\"}\n" : "ANYVIA {\"type\":\"next\"}\n");
+}
+void app_main(void) {
+    tx = xSemaphoreCreateMutex();
+    pixels = heap_caps_calloc(1, MINI_PAYLOAD_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    uint8_t *incoming = heap_caps_malloc(MINI_PAYLOAD_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!tx || !pixels || !incoming) return;
+    usb_serial_jtag_driver_config_t usb = { .tx_buffer_size = 4096, .rx_buffer_size = 8192 };
+    ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+    if (!mini_display_start()) { emit("ANYVIA {\"type\":\"error\",\"code\":\"display_init\"}\n"); return; }
+    bsp_display_lock(-1);
+    lv_obj_t *screen = lv_screen_active();
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0x202320), 0);
+    lv_obj_remove_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+    descriptor = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565,
+        .w = MINI_WIDTH, .h = MINI_HEIGHT, .stride = MINI_WIDTH * 2 }, .data_size = MINI_PAYLOAD_BYTES, .data = pixels };
+    picture = lv_image_create(screen); lv_image_set_src(picture, &descriptor); lv_obj_center(picture);
+    lv_obj_remove_flag(picture, LV_OBJ_FLAG_CLICKABLE);
+    notice = lv_label_create(screen); lv_obj_set_width(notice, 300); lv_obj_center(notice);
+    lv_obj_set_style_text_align(notice, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_color(notice, lv_color_hex(0xF7F5F0), 0);
+    lv_obj_set_style_text_font(notice, &lv_font_montserrat_24, 0);
+    lv_obj_remove_flag(notice, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(screen, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(screen, touch, LV_EVENT_ALL, NULL);
+    clear_screen("ANYVIA\n\nConnect your companion\nHold to hide");
+    mini_display_brightness_set(25); bsp_display_unlock();
+    mini_parser_t parser; mini_parser_init(&parser, incoming, MINI_PAYLOAD_BYTES);
+    uint8_t buffer[4096]; int64_t last_frame = 0, last_ready = 0; uint32_t last_sequence = 0; bool have_frame = false;
+    while (true) {
+        int64_t now = esp_timer_get_time();
+        if (now - last_ready > 5000000) { emit("ANYVIA {\"type\":\"ready\",\"firmware\":\"anyvia-round-175c-v1\",\"width\":466,\"height\":466}\n"); last_ready = now; }
+        if (have_frame && now - last_frame > FRAME_LEASE_US) {
+            bsp_display_lock(-1); clear_screen("ANYVIA\n\nConnection lost\nContent cleared"); bsp_display_unlock();
+            have_frame = false; last_sequence = 0; memset(incoming, 0, MINI_PAYLOAD_BYTES);
+        }
+        int count = usb_serial_jtag_read_bytes(buffer, sizeof(buffer), pdMS_TO_TICKS(100));
+        size_t offset = 0;
+        while (count > 0 && offset < (size_t)count) {
+            size_t consumed = 0;
+            mini_feed_result_t result = mini_parser_feed(&parser, buffer + offset, count - offset, &consumed, esp_timer_get_time());
+            offset += consumed; if (!consumed) break;
+            if (result != MINI_FEED_FRAME) continue;
+            uint32_t seq = parser.header.seq;
+            bool accepted = !atomic_load(&private_mode) && (!have_frame || (int32_t)(seq - last_sequence) > 0);
+            if (accepted) {
+                bsp_display_lock(-1);
+                // Recheck under the UI lock: a long press may have arrived while waiting.
+                accepted = !atomic_load(&private_mode);
+                if (accepted) {
+                    memcpy(pixels, incoming, MINI_PAYLOAD_BYTES); lv_image_cache_drop(&descriptor);
+                    lv_image_set_src(picture, &descriptor); lv_obj_remove_flag(picture, LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_add_flag(notice, LV_OBJ_FLAG_HIDDEN); lv_obj_invalidate(picture);
+                    last_sequence = seq; last_frame = esp_timer_get_time(); have_frame = true;
+                }
+                bsp_display_unlock();
+            }
+            memset(incoming, 0, MINI_PAYLOAD_BYTES);
+            char ack[128]; snprintf(ack, sizeof(ack), "ANYVIA {\"type\":\"frame\",\"seq\":%lu,\"accepted\":%s}\n", (unsigned long)seq, accepted ? "true" : "false"); emit(ack);
+        }
+    }
+}

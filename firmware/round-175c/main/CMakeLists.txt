@@ -1,0 +1,1 @@
+idf_component_register(SRCS main.c mini_protocol.c mini_display.c mini_display_policy.c INCLUDE_DIRS . PRIV_REQUIRES driver esp_driver_spi esp_driver_usb_serial_jtag esp_timer esp_psram esp_lcd nvs_flash)
