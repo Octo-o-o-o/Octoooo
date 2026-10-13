@@ -1,0 +1,29 @@
+.intent-focus { padding: 0 0 env(safe-area-inset-bottom); }
+.intent-focus .focus-eyebrow { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; color: var(--muted); }
+.intent-focus .focus-heading { padding-block: 12px 24px; }
+.intent-focus .focus-heading h1 { font-family: var(--font-display); font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 500; letter-spacing: -.07em; margin-bottom: 16px; }
+.intent-focus .focus-heading > p:last-child { color: var(--muted); }
+.intent-focus .focus-destination { border-block: 1px solid var(--border-strong); padding: 20px 0 4px; }
+.intent-focus .focus-destination select { max-width: 100%; }
+.intent-focus .focus-workspace { display: grid; grid-template-columns: minmax(0, 1fr); }
+.intent-focus .focus-response { padding: 36px 0 24px; min-width: 0; }
+.intent-focus .focus-response h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 500; }
+.intent-focus .focus-response-text { white-space: pre-wrap; font-size: 1.2rem; line-height: 1.85; }
+.intent-focus .focus-caption { color: var(--muted); font-size: .8125rem; margin-block: 16px; }
+.intent-focus .focus-compose { min-width: 0; margin-top: 0; padding-top: 24px; border-top: 1px solid var(--border-strong); }
+.intent-focus .focus-compose > section { margin: 0; }
+.intent-focus .focus-compose > section .action-row .btn:first-child { flex: 1; padding: 20px; border: 1px solid var(--text); background: var(--text); color: var(--bg); font-size: 1.15rem; }
+.intent-focus .focus-compose textarea { min-height: 96px; }
+.intent-focus .focus-history { border-top: 1px solid var(--border-strong); padding-block: 20px; }
+.intent-focus summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+.focus-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 899px) {
+  .intent-focus .focus-heading { padding-block: 0 12px; }
+  .intent-focus .focus-heading h1 { font-size: 2.8rem; margin-bottom: 12px; }
+  .intent-focus .focus-compose { order: -1; border-top: 0; padding-top: 20px; }
+  .intent-focus .focus-response { border-top: 1px solid var(--border-strong); padding-top: 24px; }
+}
+@media (min-width: 900px) {
+  .intent-focus .focus-workspace { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; }
+  .intent-focus .focus-compose { border-top: 0; padding-top: 36px; }
+}

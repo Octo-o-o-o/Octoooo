@@ -1,0 +1,14 @@
+{
+  "baseline": "578de74",
+  "files": {
+    "apps/web/src/device/device.tsx": "341ecd8efe28df0880d07db878bb4e95bcb6309fffd9024d0d34f2737837d8b0",
+    "apps/web/src/device/tasks.tsx": "cb813390a71b47c77c3cc887d5128a35500b94e024c327a868fc7dba272c7d7a",
+    "apps/web/src/device/focus.css": "bc97fb823e71e611221f050027d17198d8ef7a30601dd0d218a950bdd7fe6edf",
+    "apps/web/src/shared/microphone.tsx": "98d41d06a9dffb801ba2f2a4036b4fd35fd640d57b2427ab09ad1e416e20e10e",
+    "scripts/verify-ai-native-focus.mjs": "b0be5cae25779969513d3be9ca5b48c76833d3550c6e8f68eda0f474485f39b0",
+    "tests/fixtures/ai-native-focus.tsx": "1330e3c3479b268952df0e80bef12f6cfedcf5661fed9630789208ba603e60cf",
+    "tests/fixtures/ai-native-device-transport.ts": "e2f8cbdde0f38302415acb59e967d7edeeb41d148b414243e5a8d3b89f6822c9",
+    "docs/plan/2026-10-13-ai-native/PLAN.md": "2b274f5e9a7e669339265e243c7e970d6ba5c2d89933a1cf32560fbb14e340b5"
+  },
+  "scope": "P1 source and verification candidate; no deployment"
+}

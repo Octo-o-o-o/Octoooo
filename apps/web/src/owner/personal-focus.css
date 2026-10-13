@@ -1,0 +1,14 @@
+.personal-focus { max-width: 80rem; margin: 2rem auto; overflow-wrap: anywhere; }
+.personal-focus h1 { font-size: clamp(2.2rem,5vw,4.5rem); line-height: 1.15; letter-spacing: -.04em; margin: 1rem 0 3rem; }
+.personal-focus .focus-eyebrow { color: var(--muted); font-size: .85rem; }
+.personal-focus-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 3rem; }
+.personal-focus label { display: grid; gap: .8rem; }
+.personal-focus input { min-width: 0; width: 100%; box-sizing: border-box; }
+.focus-case-options { display: grid; gap: .5rem; margin-block: 1rem; }
+.focus-case-options button { text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.focus-case-options small { display: block; margin-top: .5rem; color: var(--muted); }
+.focus-case-options [aria-pressed="true"] { border-color: var(--accent); }
+.focus-current { padding: 1.5rem; border-inline-start: 2px solid var(--accent); }
+.focus-current h2 { font-size: clamp(1.5rem,3vw,2.8rem); }
+.focus-secondary { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--muted); }
+@media(max-width: 760px) { .personal-focus-grid { grid-template-columns: 1fr; gap: 1.5rem; } .personal-focus { margin-block: 1rem; } .personal-focus h1 { margin-bottom: 2rem; } }

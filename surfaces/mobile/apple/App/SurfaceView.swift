@@ -13,6 +13,7 @@ struct SurfaceView: View {
     @StateObject private var stage = PresentationRuntime()
     @AppStorage("anyvia.reply.autoSpeak") private var autoSpeakReplies = false
     @AppStorage(AnyviaTheme.defaultsKey) private var appearance = "light"
+    @AppStorage("anyvia.experience.focus") private var focusExperience = false
     @State private var tab = SurfaceView.initialTab
     @State private var pages = SurfacePageConfig.load()
     @State private var selectedActivity = ""
@@ -136,6 +137,7 @@ struct SurfaceView: View {
         }
         .onChange(of: store.speechSerial) { _, _ in
             let batch = store.drainSpeech()
+            if focusExperience && tab == .standby && !voice { stage.stop(); return }
             let admitted = batch.filter { $0.admittedForDevice(autoReplies: autoSpeakReplies, localReplyPlayback: voice) }
             stage.enqueue(admitted, store: store)
         }
@@ -154,6 +156,7 @@ struct SurfaceView: View {
             }
         }
         .onChange(of: tab) { _, _ in resetNavigationIdle() }
+        .onChange(of: focusExperience) { _, _ in stage.stop(); inputConsent = false; tab = .standby }
         .background { SurfaceInteractionObserver { resetNavigationIdle() } }
         .statusBarHidden(isPad)
         .persistentSystemOverlays(isPad ? .hidden : .automatic)
@@ -184,7 +187,10 @@ struct SurfaceView: View {
 
     private func resetNavigationIdle() { idleTick = 0 }
 
-    private var padContent: some View {
+    @ViewBuilder private var padContent: some View {
+        if focusExperience && tab == .standby {
+            NavigationStack { focusContent }
+        } else {
         TabView(selection: $tab) {
             ForEach(visibleTabs, id: \.self) { item in
                 NavigationStack { tabPage(item) }
@@ -195,6 +201,46 @@ struct SurfaceView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bottomNavigation
         }
+        }
+    }
+
+    private var focusContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                Text("现在").font(.subheadline).foregroundStyle(.secondary)
+                Text("接着，说。").font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                Text("录下想法，核对目标，再把这一句交给 Agent。")
+                    .foregroundStyle(.secondary)
+                if !store.connected { SurfaceConnectionPanel(store: store) }
+                personalInputPane
+                Button { stage.stop(); voiceKeyboard = false; voice = true } label: {
+                    Label("向已授权会话说一句", systemImage: "mic.fill")
+                        .font(.title3).frame(maxWidth: .infinity, minHeight: 64)
+                }.buttonStyle(.borderedProminent).accessibilityIdentifier("focus-session-voice")
+                NavigationLink { detailPage("成果版本", requiresConnection: true) { PersonalArtifactsPane(store: store) } } label: {
+                    Label("展开当前成果", systemImage: "doc.richtext")
+                }
+                NavigationLink { detailPage("本人共享的事项", requiresConnection: true) { personalSummaryPane } } label: {
+                    Label("选择共享事项", systemImage: "text.bubble")
+                }
+                Text("个人任务与已有会话分别使用原授权。收听需要有效音频许可；这里不会自动朗读。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }.padding(24).frame(maxWidth: 840, alignment: .leading).frame(maxWidth: .infinity)
+        }
+        .background(AnyviaTheme.canvas)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("其他功能") {
+                    ForEach(visibleTabs.filter { $0 != .standby }, id: \.self) { item in
+                        Button(item.title) { tab = item }
+                    }
+                    Button("返回原首页") { focusExperience = false }
+                }
+            }
+        }
+        .onAppear { stage.stop(); inputExpanded = true; inputConsent = false }
+        .onDisappear { inputConsent = false; store.clearPersonalInput() }
+        .accessibilityIdentifier("focus-home")
     }
 
     private var dockPhotographic: Bool { tab == .standby }
@@ -211,6 +257,7 @@ struct SurfaceView: View {
     private var bottomNavigation: some View {
         HStack(spacing: 12) {
             Menu {
+                Button("体验当前意图首页") { focusExperience = true; tab = .standby }
                 Section("切换页面") {
                     ForEach(visibleTabs.filter { $0 != .settings }, id: \.self) { item in
                         Button { leaveStandby(item) } label: {
