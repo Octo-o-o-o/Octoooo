@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L07 · 旧 4:3 弱 Web</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .eink-skin { background: #f4efe4 !important; color: #111 !important; }
+    .eink-skin .muted, .eink-skin .tiny, .eink-skin .top { color: #444 !important; }
+    .eink-skin .brand { color: #111 !important; }
+    .eink-skin .card { border-color: #111; background: transparent; }
+    .eink-skin .btn { background: #eee; color: #111; border-color: #111; }
+    .eink-skin .btn.pri { background: #111; color: #f4efe4; }
+    .eink-skin .chip { border-color: #111; color: #111; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L07</p>
+    <h1>旧 4:3 弱 Web</h1>
+    <p class="why">iPad 2 @1x，1024×768 逻辑可像旧 9.7，运行时不能当现代平板。大字单列。ES5、无 safe-area、15s 轮询。主要 M，输入 none 或极少触。</p>
+    <div class="kit-meta">
+      <span>4:3 @1x</span><span>legacy 720 宽 + Home</span><span>ES5 · 无 safe-area · 15s</span><span>T-IPAD2 · P0</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel tablet legacy">
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">OCTOOOO</span><span>iPad 2 · 15s 轮询</span></div>
+        <main class="pad fill col">
+          <p class="tiny"><span class="chip">ES5</span> <span class="chip">无 safe-area</span> <span class="chip">15s</span></p>
+          <div class="block-st block-st-pairing">
+            <div class="h">配对旧平板</div>
+            <p class="muted">码：<b>184 293</b> · 浏览器极弱</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="big">21:26</div>
+            <p class="muted">没有未读。下一帧 15s</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="card"><div class="h">Claude · 进行中</div><p class="muted">快照 12s 前 · 不是推送</p></div>
+            <div class="card">额度 19%</div>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="card hot"><b>2 未读</b><p class="muted">额度 81% · 一条失败</p></div>
+            <div class="card">Codex 等你看 diff</div>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="card attn"><b>需要拍板</b><p>是否允许改 docs/02？</p>
+              <div class="btns need-A">
+                <button class="btn pri">draft 批准</button>
+                <button class="btn">稍后</button>
+              </div>
+              <p class="tiny">弱 Web：只 draft。真批去电脑。</p>
+            </div>
+          </div>
+          <div class="block-st block-st-composing">
+            <div class="card">本面几乎无输入<br><span class="muted">不要假设现代键盘/PTT</span></div>
+          </div>
+          <div class="block-st block-st-stale">
+            <div class="card"><span class="chip">旧</span> 快照超过 15s · 16 分钟前</div>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="card">OFFLINE · 保留上帧 · 禁动作</div>
+          </div>
+        </main>
+      </div>
+      <div class="home"></div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>布局可像旧 9.7 单列，运行时不能并进 L05：ES5、无 safe-area、15s 快照。</li>
+        <li>Home 键、直角大边框是壳，不是刘海/岛。</li>
+        <li>黑白线框即可；主要 M，批准只 draft。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

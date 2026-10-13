@@ -1,0 +1,520 @@
+{
+  "createdAt": "2026-09-08T13:55:53.405Z",
+  "scenario": "core-1-assembled",
+  "demoData": {
+    "mode": "mock",
+    "production": false,
+    "backend": "real Gateway and temporary SQLite; API readback assertions",
+    "secondBrowser": "independent Chromium context, checked offscreen"
+  },
+  "captions": [
+    {
+      "title": "01 · 事项来到眼前",
+      "body": "来源统一汇入收件箱，两块屏共享同一条事项。",
+      "startMs": 2164,
+      "endMs": 10664,
+      "durationMs": 8500,
+      "kind": "caption",
+      "segment": "segment-1"
+    },
+    {
+      "title": "实时投递",
+      "body": "新事项直接出现，无需刷新页面。",
+      "startMs": 10908,
+      "endMs": 19409,
+      "durationMs": 8501,
+      "kind": "caption",
+      "segment": "segment-1"
+    },
+    {
+      "title": "看清来源与上下文",
+      "body": "打开详情，核对正文、来源和投递信息。",
+      "startMs": 19692,
+      "endMs": 28194,
+      "durationMs": 8502,
+      "kind": "caption",
+      "segment": "segment-1"
+    },
+    {
+      "title": "回发边界",
+      "body": "回复已记入测试收件箱；当前不会执行真实 Agent 操作。",
+      "startMs": 28453,
+      "endMs": 38454,
+      "durationMs": 10001,
+      "kind": "caption",
+      "segment": "segment-1"
+    },
+    {
+      "title": "只读一次",
+      "body": "已读在另一浏览器同步消失，历史页仍可找回。",
+      "startMs": 38743,
+      "endMs": 47243,
+      "durationMs": 8500,
+      "kind": "caption",
+      "segment": "segment-1"
+    },
+    {
+      "title": "结束一条事项",
+      "body": "关闭后不再占据未读列表，权威状态保持一致。",
+      "startMs": 47497,
+      "endMs": 55999,
+      "durationMs": 8502,
+      "kind": "caption",
+      "segment": "segment-1"
+    },
+    {
+      "kind": "transition",
+      "title": "接下来",
+      "body": "完整找回与隐私",
+      "narration": false,
+      "durationMs": 2400,
+      "startMs": 57960,
+      "endMs": 60360,
+      "segment": "segment-2"
+    },
+    {
+      "title": "02 · 完整找回与隐私",
+      "body": "本人管理视图可以查看全部事项，包括敏感内容。",
+      "startMs": 60524,
+      "endMs": 69025,
+      "durationMs": 8501,
+      "kind": "caption",
+      "segment": "segment-2"
+    },
+    {
+      "title": "本人可查阅",
+      "body": "敏感事项保留完整内容，便于本人处理。",
+      "startMs": 69282,
+      "endMs": 77783,
+      "durationMs": 8501,
+      "kind": "caption",
+      "segment": "segment-2"
+    },
+    {
+      "title": "锁定管理面",
+      "body": "回到普通设备权限后，敏感原文不再出现在页面。",
+      "startMs": 78062,
+      "endMs": 86564,
+      "durationMs": 8502,
+      "kind": "caption",
+      "segment": "segment-2"
+    },
+    {
+      "title": "勿扰仍可找回",
+      "body": "勿扰期间没有推送目标的事项，仍保存在全部列表。",
+      "startMs": 86926,
+      "endMs": 95428,
+      "durationMs": 8502,
+      "kind": "caption",
+      "segment": "segment-2"
+    },
+    {
+      "title": "状态立即回读",
+      "body": "即使没有推送目标，标为已读后也能看到确认结果。",
+      "startMs": 95694,
+      "endMs": 104196,
+      "durationMs": 8502,
+      "kind": "caption",
+      "segment": "segment-2"
+    },
+    {
+      "title": "集中审计回程",
+      "body": "管理面提供回发记录入口，回程仍限定在无工具测试端。",
+      "startMs": 104454,
+      "endMs": 112955,
+      "durationMs": 8501,
+      "kind": "caption",
+      "segment": "segment-2"
+    },
+    {
+      "kind": "transition",
+      "title": "接下来",
+      "body": "设备管理与断线恢复",
+      "narration": false,
+      "durationMs": 2400,
+      "startMs": 114960,
+      "endMs": 117360,
+      "segment": "segment-3"
+    },
+    {
+      "title": "03 · 接入与恢复",
+      "body": "已批准的浏览器具备明确身份、权限和撤销入口。",
+      "startMs": 117525,
+      "endMs": 126026,
+      "durationMs": 8501,
+      "kind": "caption",
+      "segment": "segment-3"
+    },
+    {
+      "title": "适配日常屏幕",
+      "body": "同一份事项可以使用纸感界面，也提供墨水屏模式。",
+      "startMs": 126294,
+      "endMs": 134795,
+      "durationMs": 8501,
+      "kind": "caption",
+      "segment": "segment-3"
+    },
+    {
+      "title": "断网不冒充提交",
+      "body": "离线输入保留在页面，界面明确提示尚未提交。",
+      "startMs": 135070,
+      "endMs": 143571,
+      "durationMs": 8501,
+      "kind": "caption",
+      "segment": "segment-3"
+    },
+    {
+      "title": "恢复连接",
+      "body": "重新鉴权并同步状态，草稿留给本人确认后发送。",
+      "startMs": 150059,
+      "endMs": 158560,
+      "durationMs": 8501,
+      "kind": "caption",
+      "segment": "segment-3"
+    },
+    {
+      "title": "回到可核对的记录",
+      "body": "回发记录可查；真实通知、原 Agent 与真机仍待实测。",
+      "startMs": 159207,
+      "endMs": 169208,
+      "durationMs": 10001,
+      "kind": "caption",
+      "segment": "segment-3"
+    }
+  ],
+  "steps": [
+    {
+      "label": "01 · 事项来到眼前",
+      "atMs": 10729,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-1"
+    },
+    {
+      "label": "实时投递",
+      "atMs": 19470,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-1"
+    },
+    {
+      "label": "看清来源与上下文",
+      "atMs": 28241,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-1"
+    },
+    {
+      "label": "回发边界",
+      "atMs": 38497,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-1"
+    },
+    {
+      "label": "只读一次",
+      "atMs": 47302,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/history",
+      "segment": "segment-1"
+    },
+    {
+      "label": "结束一条事项",
+      "atMs": 56065,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-1"
+    },
+    {
+      "label": "02 · 完整找回与隐私",
+      "atMs": 69096,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-2"
+    },
+    {
+      "label": "本人可查阅",
+      "atMs": 77831,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-2"
+    },
+    {
+      "label": "锁定管理面",
+      "atMs": 86623,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-2"
+    },
+    {
+      "label": "勿扰仍可找回",
+      "atMs": 95498,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-2"
+    },
+    {
+      "label": "状态立即回读",
+      "atMs": 104273,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-2"
+    },
+    {
+      "label": "集中审计回程",
+      "atMs": 113040,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/replies",
+      "segment": "segment-2"
+    },
+    {
+      "label": "03 · 接入与恢复",
+      "atMs": 126093,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/devices",
+      "segment": "segment-3"
+    },
+    {
+      "label": "适配日常屏幕",
+      "atMs": 134840,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/settings",
+      "segment": "segment-3"
+    },
+    {
+      "label": "断网不冒充提交",
+      "atMs": 143620,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-3"
+    },
+    {
+      "label": "恢复连接",
+      "atMs": 158612,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox",
+      "segment": "segment-3"
+    },
+    {
+      "label": "回到可核对的记录",
+      "atMs": 169265,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/replies",
+      "segment": "segment-3"
+    }
+  ],
+  "apiAssertions": [
+    {
+      "label": "/v1/pairings/157659/approve",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-1"
+    },
+    {
+      "label": "/v1/pairings/335775/approve",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-1"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-1"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-1"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-1"
+    },
+    {
+      "label": "/v1/test-inbox",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-1"
+    },
+    {
+      "label": "/v1/owner/activities?status=all",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-1"
+    },
+    {
+      "label": "/v1/pairings/430143/approve",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-2"
+    },
+    {
+      "label": "/v1/pairings/568114/approve",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-2"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-2"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-2"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-2"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-2"
+    },
+    {
+      "label": "/v1/owner/activities?status=all",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-2"
+    },
+    {
+      "label": "/v1/pairings/992721/approve",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-3"
+    },
+    {
+      "label": "/v1/pairings/351307/approve",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-3"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-3"
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true,
+      "segment": "segment-3"
+    },
+    {
+      "label": "/v1/devices",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-3"
+    },
+    {
+      "label": "/v1/test-inbox",
+      "status": 200,
+      "ok": true,
+      "segment": "segment-3"
+    }
+  ],
+  "consoleMessages": [
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "segment": "segment-3"
+    },
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "segment": "segment-3"
+    },
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "segment": "segment-3"
+    }
+  ],
+  "pageErrors": [],
+  "responseErrors": [],
+  "qualityGates": {
+    "maxOverflow": 0,
+    "allowPageErrors": false,
+    "allowedResponseErrors": [],
+    "allowedConsoleErrors": [
+      "WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "requireApiSuccess": true,
+    "requireDbAssertions": false
+  },
+  "baseUrl": "http://127.0.0.1:59307",
+  "completed": true,
+  "webm": "./page@cb1696999cbbd1272eaad5d6dcbcdb4e.webm",
+  "mp4": "./core-full-demo.mp4",
+  "video": "./core-full-demo.mp4",
+  "stateAssertions": [
+    {
+      "label": "reply committed to test-inbox",
+      "ok": true,
+      "segment": 1
+    },
+    {
+      "label": "both surfaces converged to read",
+      "ok": true,
+      "segment": 1
+    },
+    {
+      "label": "owner-only action persisted",
+      "ok": true,
+      "segment": 2
+    },
+    {
+      "label": "two enrolled devices",
+      "ok": true,
+      "segment": 3
+    },
+    {
+      "label": "offline draft submitted only after reconnection",
+      "ok": true,
+      "segment": 3
+    }
+  ],
+  "assembly": {
+    "schema": "repo-demo-recorder/segmented-assembly.v1",
+    "sourceReports": [
+      "./core-1-report.json",
+      "./core-2-report.json",
+      "./core-3-report.json"
+    ],
+    "transitionCount": 2,
+    "transitionDurationMs": 2400,
+    "transitionFadeInMs": 180,
+    "transitionFadeOutMs": 380
+  },
+  "dbAssertions": [],
+  "coverIntroMs": 2000
+}

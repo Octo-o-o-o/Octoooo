@@ -1,0 +1,722 @@
+[
+  {
+    "repo_index": 2,
+    "path": "docs/private/plan/main-consolidation/Deferred-P2.md",
+    "sha256": "ce9272b802878b4ee42307e7381bcdb5bbc61a3549df1138d50a1c2c29c50fa9",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-main-consolidation-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 2,
+    "path": "docs/private/plan/main-consolidation/impl-prompt.md",
+    "sha256": "d71928b3d280f9c9d90980d14d76c8f2bd0d4221eeddeafe474aa591a1d6f6e4",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-main-consolidation-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 2,
+    "path": "docs/private/plan/main-consolidation/initial-tool-precheck.md",
+    "sha256": "829c19ef67bd16a7e02ce8c5c908354e78839fa1a2db6c575d8390a414b0984f",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-main-consolidation-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 2,
+    "path": "docs/private/plan/main-consolidation/review-1-prompt.md",
+    "sha256": "322103b30aaeba5be7be96e5359de566c2b9c50567b0461d4a0c11eb903f6de8",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-main-consolidation-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 2,
+    "path": "docs/private/plan/main-consolidation/review-1.md",
+    "sha256": "da131daf04022026cbf5f73cf02fedf71174e50598f0dd70a7971289cfda568f",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-main-consolidation-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/acceptance-contract.md",
+    "sha256": "166124e895e1a689b89cb9e6807af61e1ff2ad5464dc5b7b6ffddf75157b606c",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/aindle-reference/README.md",
+    "sha256": "34f762b9d84fc6b9ed5413fac3f515c48edb67d0a2879bcfbef65fc3d111b70a",
+    "kind": "external-reference-not-product-contract",
+    "current_reference": "experiments/watch-lite/AINDLE-REFERENCE.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/aindle-reference/README.zh-CN.md",
+    "sha256": "edf92fdd698f22e2065b77a1c2a6614ed99b2734f01dfffc217b14623c824a7e",
+    "kind": "external-reference-not-product-contract",
+    "current_reference": "experiments/watch-lite/AINDLE-REFERENCE.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/final-readback.md",
+    "sha256": "2f03f801a410a12f1d2a89d9951e5691d76a6d950dbc2f7b945f87e888ad3c60",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/implementation-1.md",
+    "sha256": "f27a3f1e47125e793f67d074af4ff269d40964c741112e362859baff938b45d9",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/initial-unimplemented.md",
+    "sha256": "796dd99ee4d4474db599f7b1e018db624fe7e6f59424e6f3e0975a131607e5a9",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/CLAUDE-CODE-FABLE-5.1-HANDOFF.md",
+    "sha256": "e33d40253876757e13d8e50b10803df1eacf237775ed14c70dca6ab725d0a51e",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/carryover-red.md",
+    "sha256": "56e1d69444443418c7147ccd75dda340a2940135183503546b852a9070c7fa8b",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/final-readback.md",
+    "sha256": "0ce7890b0f98c700f7c67e1207de336747e820e140d8d9a224223d645936667e",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/repair-6-prompt.md",
+    "sha256": "28ebd2c51162cf46fbaa6fec97b66942e9c6ac6e7c750306342dedcc13e14c00",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/repair-7-action-note.md",
+    "sha256": "c6fa18cbd3a7e7e1756875f4ba268ea1501e814b5d0348274b17d4b6fae8470a",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/repair-7-prompt.md",
+    "sha256": "06f7951af6bba00832491aa354041d34fa5509b1b439dd1a951cc87d23373aac",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/repair-8-action-note.md",
+    "sha256": "fd534d353918d82564c7f11cd93560b6b3f08fe1e676c536977e1392950a5b45",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/repair-8-prompt.md",
+    "sha256": "08895ca74c83b677c86a230e0c292896dc0473bc4714f5ae74c5af7b6a5a25f9",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/review-7-last.md",
+    "sha256": "a978677d3b8e7e65685d8c6ceac5df77c043f992585d4965a7ca5ba144d3ac39",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/review-7-prompt.md",
+    "sha256": "648cdd0f42ad897a38a750bfca1b1f254d76371798c7d5a5c1428d54a66b586d",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/review-8-last.md",
+    "sha256": "0adcaaec515f32c67af2ab0ecf8beb32e6f8e194c8154845854816594d21de16",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/review-8-normalized.md",
+    "sha256": "856fb58c7648bba5610c3c9ef419a1f751cb613f6cb1165e5a0f752f4b5c46c9",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/review-8-prompt.md",
+    "sha256": "60418dbdefa7e96ade7a9d417ba9bc394619d9cebc9736c16746a5d70c3aaf18",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-2/review-8-root-reconcile.md",
+    "sha256": "d9e9619c521fe14d976dc4a7ee98577006b3973a48d0cbefb6d757141d2aaa6b",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/supervisor-precheck-20260906.md",
+    "sha256": "31501e532de8614f649622e8e34606a65dc0641f6f1382c31ffe9d0a0f20d700",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/carryover-red.md",
+    "sha256": "16a308c189f99ac245a3cff6d2801551a05f82cbf873ee9544647d76b9316963",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/cycle-3-routing-note.md",
+    "sha256": "8a34374da9a2f02357c0562af1919146ff61f61e5de8089129cfeab9c292bf90",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/repair-10-action-note.md",
+    "sha256": "9704e851dd32858da12a7a62e732cb4e0e8970a1cf71e0faeeeca4e15e854de1",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/repair-10-prompt.md",
+    "sha256": "6c392a9d2c6a5c7e0a5ae1eec095db448a3e7ca7fc2eba256701d77da56a8544",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/repair-11-action-note.md",
+    "sha256": "d80c69817de92e56ac90feea1293bf0de8c03b2d51c4e4d8a892e906e79d051a",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/repair-11-prompt.md",
+    "sha256": "a55dda43986b79889a8e0e3b83dd490ee75a2c24007d209e61f52a58a0c3c7a7",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/repair-9-action-note.md",
+    "sha256": "ca3aa28f2341c420f1b43242622a05e1a0a0f7577b234ded6d38e4385b523bc5",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/repair-9-prompt.md",
+    "sha256": "48f657a7144680d5737c181e323d05e1e071e65e5b5a373e437cb689a298c3ae",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/review-10-last.md",
+    "sha256": "0721608bc9a28ab0880f89df0b4464c2c47b0a54618b4ef27fc915b796d82fe6",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/review-10-prompt.md",
+    "sha256": "51e6cf3bc35ee1f7cb58810e7b27319b703742fe36f2e294a895794cacd0d0f7",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/review-11-last.md",
+    "sha256": "57762a5df05fecdca9009ea7dd595383dacb0754a25529e7d60127302014126c",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/review-11-prompt.md",
+    "sha256": "d347506daefa473d63774122cb0dbb6047462aa1a222a861cb02a57b00eefb1d",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/review-9-id-reconcile.md",
+    "sha256": "32bd7eed1539a34d6cdfec2cec45b36f3edb67d645c08d006007b7fda1853bef",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/review-9-last.md",
+    "sha256": "e689554056dada90ea5964f959565d0108a0724983b8dde925845ac3d841b1b2",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-3/review-9-prompt.md",
+    "sha256": "0208e182bcc245fbc32fe9413caf36c71520a55669f86403ae68684b463273da",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/carryover-red.md",
+    "sha256": "e01f40344e4cd931774bb0b236a22bc09e4d3998db9f74cbead28ca638ab3e0a",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/repair-12-action-note.md",
+    "sha256": "a003d2e9f8a1ce6ff959079fed43ad809ba0da194ce4b049f17243407c37bddb",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/repair-12-prompt.md",
+    "sha256": "c07c4aa475a627ecda8363e049780302cd2605068df6ce0b649d1b4743d2664b",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/repair-13-action-note.md",
+    "sha256": "f8fbc2170ba4b92bb295c03dee78eb885d7aa674b7afd4cb9d5e5703d0a6e1f1",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/repair-13-prompt.md",
+    "sha256": "b416640d791334a154f35b3a8736197fb58f6319887109ceb33b6b33f52cd680",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/review-12-last.md",
+    "sha256": "d47278031c2fb8da71b9bed93f35f51ffeb3609b599cc2c622b1d8aaa0813540",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/review-12-prompt.md",
+    "sha256": "61ccfb398010586a8792bbc623e1ae2029368af168ea936955e62afcf9ae2669",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/review-13-id-reconcile.md",
+    "sha256": "e75e37da471ae0eb3b5da70ac35c22cadd5f8865f03400ca7ca76fe81892eb82",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/review-13-last.md",
+    "sha256": "205c0bae4f541bb338c66beb70a4d741c3a193945c6365a3692df5628a6e5153",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-4/review-13-prompt.md",
+    "sha256": "697bf8d5ec7521fffaf368be7c1a335114b4cd5dfad991c7c975f9c716103a2f",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-5/carryover-red.md",
+    "sha256": "59aabed385af835dabc19d333b310422fb7af0b7d5e15aa161110999426ae2b0",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-5/final-readback.md",
+    "sha256": "efd08db9d52b3b02aa46b1ce8ac12e2f1ddea723cbda3446da362e85ad9248fb",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-5/native-ui-attempt-2-runbook.md",
+    "sha256": "58eaace7a38e5ebf72313163d71efba7428091bab20d6cbfa98b74783e7f0a7e",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-5/repair-14-action-note.md",
+    "sha256": "ea23e055b9ee53b2b63dd50430ecf74dacb62ee724b27df8b7dfd494c4e3b30f",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-5/repair-14-prompt.md",
+    "sha256": "dcea0a95474ef58e536e82dd7ce2ddaed7e1511604230db4da5a6fbd21a34538",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-5/review-14-last.md",
+    "sha256": "d97d2f12687b5ec02e916409580b55c4b1e92ef3c6a698481dfb394ecc03c8eb",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906-5/review-14-prompt.md",
+    "sha256": "dbc6736a01422f2a2e2262c4406c03329d61759997ae289e666feaf1358de00d",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906/carryover-red.md",
+    "sha256": "d8569af0fb8d6104c31d6ca267db7e90d3d37fd6536ce305abc8afc90794a8f7",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906/repair-4-prompt.md",
+    "sha256": "1987e5683010032b2a5c1e17fe6585a05c09191012718096f5f5ebebe5e9509f",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906/repair-5-prompt.md",
+    "sha256": "4b7d4eb7ec72b9edbf8a2519a3387dcaf05f676a3880057915ab67d8359f5db5",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906/review-5-id-reconcile.md",
+    "sha256": "d76b1c997afa9eca6cf03cc5f2398d65844267fff7ab1819a8342e7e9691ee6c",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906/review-5-last.md",
+    "sha256": "61bbee3e19ae223ece233813f3f378ddc0c4ac2d1d9c7dc81a6009434fa45216",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906/review-5-prompt.md",
+    "sha256": "af23596887c14859d728a40456f5b01f751ec6b32222e7daf421ebc44b644a54",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906/review-6-last.md",
+    "sha256": "91fc9f10b6cd5e6204626b94831ac0b9ed448bb0dd36b917c56b2323b004b8d6",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/owner-recovery-20260906/review-6-prompt.md",
+    "sha256": "dc329fc4cda033e606432e54f2911b2d224c33ff4c5a90ec97f6c68fad1c2afe",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/parent-prompt.md",
+    "sha256": "be96c154af18dd2bdffc2140e158379bab377ae0c205f2efc4e78bf7baeaff81",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/reconcile.md",
+    "sha256": "0a41f8f0d5b778dcd31359844e9ee00278eebbc247e3598a5e880547a0b4479d",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/repair-1-prompt.md",
+    "sha256": "3ac7599a8bf8aff6a6148763f48eddb1b656aaf413c76bfa7e1d5b5ed95df2a5",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/repair-2-prompt.md",
+    "sha256": "47318498dcdc66a330e0249ccf3975b3d4f9064252885f22194bee5ae2d2d4e5",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/repair-3-prompt.md",
+    "sha256": "e3d0b0c1965941d26ef43fdd2a74364fb13937e31d2517dd820b524d64fa6d60",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-1-last.md",
+    "sha256": "5b8ea218cff5f4b7ed7e7cb34d6f9c870b578dc4278f09d4344376e953a9cd73",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-1-prompt.md",
+    "sha256": "eb75303c4a518e995e1a3395828d00dc55cf20d20ae45ae0e3eb470a3daa0804",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-2-last.md",
+    "sha256": "b0b48186d8b86d17d5bd92fbbaa06bebfcf8c23f7cf0a935003697a62d5284bf",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-2-prompt.md",
+    "sha256": "b7205d0e6be82f3ddc4dc178b212a813b03f3733151821a7265a5b90b8107221",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-3-last.md",
+    "sha256": "949e1c4204c0b489b7185c8b1206ac1bb191539640cf60c880a35bdd3d0f52f8",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-3-prompt.md",
+    "sha256": "eee62d16ab181c124dd0981de2324888c78592bc7fa9fc1576f0d6bb00e61884",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-3-root-cause-reconcile.md",
+    "sha256": "78869b8dd8e6bed0fa1e54917544be5ca311ba9955b4ef4f7f527e5321706aaa",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-4-last.md",
+    "sha256": "35504cfda3e3bce3aaf366ca946e4ded2b9ca9117831bcbb70fd0ee0f0d59af8",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-4-normalized.md",
+    "sha256": "3e7b4b340e13349d70da3384f7cfe90aa8651e5b4de81a717608ad73dc004384",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 4,
+    "path": "docs/plan/octoooo-watch-lite/review-4-prompt.md",
+    "sha256": "a00baa88370c55d5d6a06b2e1e17ad78847b9e84f116e1397293651c6f7978a1",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-05-watch-lite-readback-Astra.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/c2-inventory/C2-action-plan.md",
+    "sha256": "6949e974942dd67d92c38d4e2525258cda263ef1a582e28bf6d926c134a31cb8",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/c2-inventory/GT3-sdk-access.md",
+    "sha256": "ec7238cf4b98ada53134fc09fec02a8ae4e0066f7883756092bea58738a411da",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/consolidation-20260913/FINAL.md",
+    "sha256": "eba182f646f5fafd4aa2d94b57ad6cf5b4ca65e2a2770648a928b83e4f1cad81",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/consolidation-20260913/review-repair/review.md",
+    "sha256": "a3c44fcad214b14b75d8039ac96141003294781ced6ff014bbc4b7bc15ba4e7e",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/consolidation-20260913/review/review.md",
+    "sha256": "64a95811fe22964d7aa728a2cdeee2cee56bac5bb207ea08cc080c7a29960acf",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/final-review/FINAL-STATUS.md",
+    "sha256": "5aec25bbc2e05a74e66a5528ff77007b9891879771398f20094a41b76db6325b",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/final-review/round-1/review.md",
+    "sha256": "eef1a4d11c0b6b9473177c69a8c731fb20bc6f68defe8e253f18f383892c015f",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/final-review/round-2/review.md",
+    "sha256": "435af9173574c27a5b11fdc874d15179d37a4e8f0d954a045ec8549723c78f3d",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  },
+  {
+    "repo_index": 17,
+    "path": "artifacts/r6/final-review/round-3/review.md",
+    "sha256": "3f25d7db31740e00b1ee596f2ad512acdfd7a229aa3b823e59c5c70d2176d1f6",
+    "kind": "historical-workflow-artifact",
+    "current_reference": "docs/review/2026-09-13-r6-duplicate-consolidation.md",
+    "preservation": "private deduplicated history; not a current execution instruction"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "createdAt": "2026-09-08T13:56:02.261Z",
+  "sourceVideo": "./core-full-source.mp4",
+  "cover": "./core-full-cover.png",
+  "outputVideo": "./core-full-demo.mp4",
+  "visibleIntro": {
+    "enabled": true,
+    "introDurationMs": 2000,
+    "introBackground": "0x101612"
+  },
+  "shiftedNarrationVtt": null,
+  "shiftedNarrationReport": {
+    "path": "./core-full-narration-report.json",
+    "introDurationMs": 2000,
+    "shiftedByMs": 2000
+  },
+  "sourceStreams": 2,
+  "mappedSourceStreams": 2,
+  "mainVideo": {
+    "codec": "h264",
+    "width": 1440,
+    "height": 960,
+    "frameRate": "25/1"
+  },
+  "audioStreams": 1,
+  "coverArtStreams": [
+    {
+      "index": 2,
+      "codec": "png",
+      "width": 1280,
+      "height": 720,
+      "attachedPic": true,
+      "tags": {}
+    }
+  ],
+  "format": {
+    "durationSeconds": 173.36,
+    "sizeBytes": 5473764
+  }
+}

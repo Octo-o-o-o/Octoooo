@@ -1,0 +1,16 @@
+{
+	"CommonInfo":{
+		"project.ide.version":"6.1.1.268",
+		"current.select.product":"default",
+		"current.select.buildMode":"",
+		"crossplatform.projectType":""
+	},
+	"BuildOptions":{
+		"SELECT_BUILD_PRODUCT":"default",
+		"BUNDLE_NAME":"org.octoooo.r6.harmony",
+		"BUILD_PATH":{
+			"OUTPUT_PATH":"/Users/wangyixiao/WorkSpace/Octoooo/surfaces/mobile/harmonyos/build/outputs/default"
+		},
+		"SELECT_BUILD_MODE":""
+	}
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L10 · 折叠内屏</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .crease {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
+      background: #0008; transform: translateX(-50%); pointer-events: none; z-index: 4;
+    }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L10</p>
+    <h1>折叠内屏</h1>
+    <p class="why">近 1:1 内屏（约 520×520），中间一条物理折痕。上内容、下按钮。不要把细分割线对齐折痕。不是 16:10 Pad。</p>
+    <div class="kit-meta">
+      <span>近 1:1</span><span>520×520</span><span>voice+key / none</span><span>Fold / Mate X 内</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="voice-keyboard">voice+key</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel tablet" style="width:520px">
+      <div class="screen" id="screen" data-role="MA" data-input="voice-keyboard" data-state="approval" style="height:520px">
+        <div class="crease" title="折痕"></div>
+        <div class="top"><span class="brand">OCTOOOO</span><span><i class="dot"></i> fold 内</span></div>
+        <main class="pad fill col">
+          <div class="block-st block-st-pairing">
+            <div class="h">配对折叠内屏</div>
+            <p class="muted">码：<b>184 293</b> · 外屏是 L11/L08</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="big">21:26</div>
+            <p class="muted">没有未读。网关 Mac mini · 3 hosts</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="card">Claude · MBP · 进行中<br><span class="tiny">fresh 4s · 内容避开中缝对齐</span></div>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="card hot"><b>2 未读</b><p class="muted">额度窗口 81% · 一条失败</p></div>
+            <div class="card">Codex 等你看 diff</div>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="card attn"><b>需要拍板</b><p>是否允许改 docs/02？</p>
+              <p class="tiny">按钮在折痕下方，不在中缝画竖分割线。</p>
+            </div>
+          </div>
+          <div class="block-st block-st-composing">
+            <p class="muted">上半看上下文，下半 PTT / 短句</p>
+          </div>
+          <div class="block-st block-st-stale">
+            <div class="card"><span class="chip">旧</span> 仍显示上一帧 · 16 分钟前</div>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="card">OFFLINE · 保留上帧 · 禁动作</div>
+          </div>
+        </main>
+        <div class="pad" style="border-top:0">
+          <div class="block-st block-st-approval">
+            <div class="btns need-A">
+              <button class="btn pri">draft 批准</button>
+              <button class="btn">拒绝</button>
+              <button class="btn ghost">稍后</button>
+            </div>
+          </div>
+          <div class="composer need-I">
+            <div class="ptt need-voice" style="width:40px;height:40px;margin:0">PTT</div>
+            <input class="need-keys" placeholder="补一句…" />
+            <button class="btn pri">回发</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>近方形柔性屏，不是 L05 16:10 Pad，也不是 L40 双独立屏铰链。</li>
+        <li>折痕是物理竖线；UI 用上下分区，避免中缝当栏分割。</li>
+        <li>外屏封面走 L11，外屏像直板走 L08。弱端批准 draft。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

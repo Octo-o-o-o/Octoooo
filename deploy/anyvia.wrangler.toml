@@ -1,0 +1,11 @@
+# Anyvia 官网 — Workers 静态资产 + 自定义域
+# 部署: wrangler deploy -c deploy/anyvia.wrangler.toml
+name = "anyvia-site"
+compatibility_date = "2026-09-16"
+
+[assets]
+directory = "../anyvia-site"
+
+[[routes]]
+pattern = "anyvia.octoooo.com"
+custom_domain = true
