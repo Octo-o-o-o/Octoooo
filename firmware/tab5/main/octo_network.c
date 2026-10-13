@@ -1,3 +1,4 @@
+#include <stdatomic.h>
 #include "bounded_text.h"
 #include "../../shared/consumption_glance.h"
 #include "presentation_avatar_esp.h"
@@ -136,6 +137,7 @@ static char s_agent_request_id[40];
 static char s_agent_text[OAC_TEXT_MAX];
 static bool s_agent_pending_valid;
 static bool s_agent_retry_allowed;
+static atomic_uint s_agent_epoch;
 static int s_agent_msg_revision;
 
 static void assistant_disconnected(void);
@@ -736,6 +738,7 @@ static void send_authentication(void)
 static void clear_projection_locked(bool disconnected)
 {
     if (disconnected) octo_glance_bind(NULL, NULL, NULL);
+    atomic_fetch_add(&s_agent_epoch, 1);
     ++s_projection_epoch;
     s_projection_has_lease = false;
     if (disconnected) s_authenticated = false;
@@ -753,6 +756,7 @@ static void clear_projection_locked(bool disconnected)
             octo_ui_voice_event(OCTO_UI_VOICE_FAILED, "连接已中断，请重试");
         }
         assistant_disconnected();
+        octo_assistant_ui_invalidate();
     }
 }
 
@@ -1603,11 +1607,17 @@ static cJSON *agent_http_json(bool post, const char *path, const char *body, int
 /* 打开助手页时拉一次目录：项目与会话目标均来自网关授权面，设备不缓存业务语义。 */
 static void agent_fetch_catalog(void)
 {
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(false, "/v2/agent-input/catalog", NULL, &status);
+    xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGive(s_projection_mutex); cJSON_Delete(json); return;
+    }
     if (!cJSON_IsObject(json)) {
         octo_assistant_ui_catalog(NULL, 0, NULL, 0, "项目目录暂不可用，仅能使用通用助手");
         cJSON_Delete(json);
+        xSemaphoreGive(s_projection_mutex);
         return;
     }
     static octo_agent_project_t projects[OCTO_AGENT_PROJECT_MAX];
@@ -1637,6 +1647,7 @@ static void agent_fetch_catalog(void)
     }
     octo_assistant_ui_catalog(projects, project_count, sessions, session_count, NULL);
     cJSON_Delete(json);
+    xSemaphoreGive(s_projection_mutex);
 }
 
 /* POST /v2/agent-input/requests：正文由缓存参数 marshalling；网关按 request_id 幂等，
@@ -1675,9 +1686,14 @@ static void agent_submit_post(void)
         octo_assistant_ui_project_failed("请求构造失败，请重试");
         return;
     }
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(true, "/v2/agent-input/requests", wire, &status);
     cJSON_free(wire);
+    xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGive(s_projection_mutex); cJSON_Delete(json); return;
+    }
     if (status == 202 && cJSON_IsObject(json) && agent_receipt_matches(json)) {
         s_agent_pending_valid = false;
         agent_pending_clear();
@@ -1688,6 +1704,7 @@ static void agent_submit_post(void)
         octo_assistant_ui_project_failed(detail != NULL ? detail : "回执未知，请先核对原请求。");
     }
     cJSON_Delete(json);
+    xSemaphoreGive(s_projection_mutex);
 }
 
 static void agent_queue_poll(void)
@@ -1695,8 +1712,13 @@ static void agent_queue_poll(void)
     if (s_agent_request_id[0] == '\0') return;
     char path[128];
     snprintf(path, sizeof(path), "/v2/agent-input/request?request_id=%s", s_agent_request_id);
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(false, path, NULL, &status);
+    xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGive(s_projection_mutex); cJSON_Delete(json); return;
+    }
     if (status == 200 && cJSON_IsObject(json) && agent_receipt_matches(json)) {
         if (s_agent_pending_valid) {
             s_agent_pending_valid = false; s_agent_retry_allowed = false; agent_pending_clear();
@@ -1714,6 +1736,7 @@ static void agent_queue_poll(void)
     }
     /* 其余失败保持上次状态，下一轮轮询再试。 */
     cJSON_Delete(json);
+    xSemaphoreGive(s_projection_mutex);
 }
 
 /* POST /v2/agent-input/actions 撤回排队中的提问：body 需要消息当前 revision（轮询时缓存），
@@ -1735,9 +1758,14 @@ static void agent_withdraw_post(void)
     char *wire = body != NULL ? cJSON_PrintUnformatted(body) : NULL;
     cJSON_Delete(body);
     if (wire == NULL) return;
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(true, "/v2/agent-input/actions", wire, &status);
     cJSON_free(wire);
+    xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGive(s_projection_mutex); cJSON_Delete(json); return;
+    }
     if (status == 200 && cJSON_IsObject(json)) {
         octo_assistant_ui_queue_state(json_string(json, "state"), json_string(json, "reason"),
                                       json_string(json, "result"));
@@ -1746,6 +1774,7 @@ static void agent_withdraw_post(void)
         octo_assistant_ui_queue_state("queued", "撤回没有成功，可以重试或稍后核对", NULL);
     }
     cJSON_Delete(json);
+    xSemaphoreGive(s_projection_mutex);
 }
 
 static void assistant_command(uint8_t command)

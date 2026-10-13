@@ -4,6 +4,7 @@
 #include "octo_power.h"
 #include "octo_sound.h"
 #include "octo_voice.h"
+#include "passport_speech.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1000,6 +1001,7 @@ static void render_content(void)
 
 static void render(void)
 {
+    passport_speech_set_ui_muted(page == VOICE || page == PAIR || !authenticated);
     skin_reset();
     render_content();
     skin_finish();
@@ -1108,6 +1110,9 @@ bool octo_voice_project_round(void)
 
 static void voice_target_cycle(int delta)
 {
+    if (agent_pending_live) return;
+    agent_poll_done = true;
+    voice_phase = V_READY;
     const int total = voice_target_total();
     if (total < 1) return;
     int next = voice_target + 1 + delta;
@@ -1190,6 +1195,7 @@ static void voice_page_text(char *out, size_t size)
 
 static void voice_render(void)
 {
+    passport_speech_set_ui_muted(true);
     if (voice_pages_dirty) voice_paginate();
     skin_voice_layout();
     static int logged_phase=-1;static unsigned logged_page=99,logged_turn;
@@ -1309,7 +1315,7 @@ static void voice_exit(void)
 {
     octo_voice_cancel();
     if (voice_phase == V_DRAFT || voice_phase == V_EDIT) { voice_reply[0] = '\0'; voice_transcript[0] = '\0'; }
-    voice_phase=V_READY;voice_new_conversation=true;page=page_coerce(voice_return_page);render_pending=true;
+    voice_phase=agent_pending_live ? V_FAILED : V_READY;voice_new_conversation=true;page=page_coerce(voice_return_page);render_pending=true;
     last_input_tick=lv_tick_get();idle_stage=0;
     arm_wake_music();
     ESP_LOGI("passport_ui","voice exit: cancel pending turn, resume music after 500ms");
@@ -1968,6 +1974,15 @@ void octo_ui_invalidate_projection(void)
 {
     if (!bsp_lvgl_lock(-1)) return;
     authenticated = online = false;
+    passport_speech_set_ui_muted(true);
+    voice_target_chosen = false; voice_target = -1;
+    agent_project_count = agent_session_count = 0;
+    memset(agent_projects, 0, sizeof(agent_projects)); memset(agent_sessions, 0, sizeof(agent_sessions));
+    memset(&voice_record_project, 0, sizeof(voice_record_project));
+    voice_record_session[0] = voice_active_session[0] = voice_reply[0] = voice_transcript[0] = 0;
+    voice_pages_dirty = true; agent_poll_done = true;
+    agent_pending_live = octo_voice_agent_pending();
+    voice_phase = agent_pending_live ? V_FAILED : V_READY;
     memset(items, 0, sizeof(items)); count = selected = 0;
     memset(&quota, 0, sizeof(quota)); quota_seen = false;
     account_index = window_index = 0;
@@ -1994,6 +2009,7 @@ void octo_ui_set_status(const char *s, bool connected)
     if (!strcmp(s, "已安全连接")) {
         authenticated = true;
         if (!focus_home_entered || page == PAIR) {
+            passport_speech_set_ui_muted(true);
             focus_home_entered = true; page = VOICE; voice_return_page = BADGE;
             voice_phase = V_READY; voice_target_chosen = false;
             octo_voice_agent_catalog(); octo_voice_request_status();

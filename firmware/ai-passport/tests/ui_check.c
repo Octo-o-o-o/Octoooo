@@ -34,6 +34,8 @@ void octo_voice_release(void) { ++voice_releases; }
 void octo_voice_cancel(void) { ++voice_cancels; }
 void octo_voice_confirm(bool accept) { ++voice_confirms; last_confirm_accept = accept; }
 void octo_voice_request_status(void) { ++voice_status_requests; }
+static bool speech_ui_muted;
+void passport_speech_set_ui_muted(bool muted) { speech_ui_muted = muted; }
 static unsigned agent_submits, agent_retries;
 static bool agent_pending;
 static char submitted_draft[OAC_TEXT_MAX], submitted_session[40];

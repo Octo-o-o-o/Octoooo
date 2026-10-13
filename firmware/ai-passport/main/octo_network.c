@@ -125,6 +125,7 @@ static char s_agent_request_id[40];
 static char s_agent_text[OAC_TEXT_MAX];
 static bool s_agent_pending_valid;
 static bool s_agent_retry_allowed;
+static atomic_uint s_agent_epoch;
 
 static bool starts_with(const char *value, const char *prefix)
 {
@@ -387,6 +388,7 @@ static void invalidate_projection(void)
     presentation_avatar_bind(NULL, octo_ui_presentation_poster);
     passport_speech_cancel();
     xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    atomic_fetch_add(&s_agent_epoch, 1);
     s_authenticated = false;
     voice_disconnected();
     clear_activities();
@@ -1186,11 +1188,17 @@ static cJSON *agent_http_json(bool post, const char *path, const char *body, int
 /* 进入语音页时拉一次目录：项目与会话目标均来自网关授权面。 */
 static void agent_fetch_catalog(void)
 {
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(false, "/v2/agent-input/catalog", NULL, &status);
+    xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGiveRecursive(s_projection_mutex); cJSON_Delete(json); return;
+    }
     if (!cJSON_IsObject(json)) {
         octo_ui_agent_catalog(NULL, 0, NULL, 0, "项目目录暂不可用");
         cJSON_Delete(json);
+        xSemaphoreGiveRecursive(s_projection_mutex);
         return;
     }
     static octo_agent_project_t projects[OCTO_AGENT_PROJECT_MAX];
@@ -1219,6 +1227,7 @@ static void agent_fetch_catalog(void)
     }
     octo_ui_agent_catalog(projects, project_count, sessions, session_count, NULL);
     cJSON_Delete(json);
+    xSemaphoreGiveRecursive(s_projection_mutex);
 }
 
 /* POST /v2/agent-input/requests：网关按 request_id 幂等，重试与首次共用本函数不双发。 */
@@ -1256,9 +1265,14 @@ static void agent_submit_post(void)
         octo_ui_agent_failed("请求构造失败，请重试");
         return;
     }
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(true, "/v2/agent-input/requests", wire, &status);
     cJSON_free(wire);
+    xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGiveRecursive(s_projection_mutex); cJSON_Delete(json); return;
+    }
     if (status == 202 && cJSON_IsObject(json) && agent_receipt_matches(json)) {
         s_agent_pending_valid = false;
         octo_ui_agent_done(json_string(json, "session_id"));
@@ -1268,6 +1282,7 @@ static void agent_submit_post(void)
         octo_ui_agent_failed(detail != NULL ? detail : "回执未知，请先核对原请求。");
     }
     cJSON_Delete(json);
+    xSemaphoreGiveRecursive(s_projection_mutex);
 }
 
 static void agent_queue_poll(void)
@@ -1275,8 +1290,13 @@ static void agent_queue_poll(void)
     if (s_agent_request_id[0] == '\0') return;
     char path[128];
     snprintf(path, sizeof(path), "/v2/agent-input/request?request_id=%s", s_agent_request_id);
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     int status = 0;
     cJSON *json = agent_http_json(false, path, NULL, &status);
+    xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
+        xSemaphoreGiveRecursive(s_projection_mutex); cJSON_Delete(json); return;
+    }
     if (status == 200 && cJSON_IsObject(json) && agent_receipt_matches(json)) {
         if (s_agent_pending_valid) {
             s_agent_pending_valid = false; s_agent_retry_allowed = false;
@@ -1291,6 +1311,7 @@ static void agent_queue_poll(void)
     }
     /* 其余失败保持上次状态，下一轮轮询再试。 */
     cJSON_Delete(json);
+    xSemaphoreGiveRecursive(s_projection_mutex);
 }
 
 static void voice_command(const octo_action_message_t *action)

@@ -23,6 +23,7 @@ static SemaphoreHandle_t s_codec;
 static esp_codec_dev_handle_t s_speaker;
 static size_t s_written;
 static atomic_bool s_cancelled;
+static atomic_bool s_ui_muted = true;
 static atomic_uint s_epoch;
 static unsigned s_pending_epoch;
 static int s_assigned, s_device_generation;
@@ -172,7 +173,7 @@ static void speech_cancel_cb(void *ctx) {
 }
 
 static int speech_stopped(void *ctx) {
-    return ((speech_job_t *)ctx)->epoch != s_epoch || octo_audio_is_recording();
+    return s_ui_muted || ((speech_job_t *)ctx)->epoch != s_epoch || octo_audio_is_recording();
 }
 
 static long long speech_now(void *ctx) {
@@ -230,6 +231,7 @@ static void speech_worker(void *arg) {
 }
 
 static void schedule(const char *turn, const char *token, const char *result_kind, int assigned, int device_generation) {
+    if (s_ui_muted) return;
     if (turn == NULL || token == NULL || turn[0] == '\0' || token[0] == '\0') return;
     if (s_lock == NULL) s_lock = xSemaphoreCreateMutex();
     if (s_lock == NULL) return;
@@ -238,6 +240,7 @@ static void schedule(const char *turn, const char *token, const char *result_kin
         return;
     }
     const unsigned generation = atomic_fetch_add(&s_epoch, 1) + 1;
+    if (s_ui_muted) return;
     s_cancelled = true;
     octo_speech_end();
     xSemaphoreTake(s_lock, portMAX_DELAY);
@@ -262,6 +265,10 @@ void octo_speech_end(void) {
 
 void octo_speech_schedule(const char *turn, const char *token, const char *result_kind) {
     schedule(turn, token, result_kind, 0, 0);
+}
+void octo_speech_set_ui_muted(bool muted) {
+    const bool before = atomic_exchange(&s_ui_muted, muted);
+    if (muted && !before) octo_speech_cancel();
 }
 void octo_speech_assigned(const char *job, const char *token, int device_generation) {
     if (job == NULL || strlen(job) != 32 || device_generation < 0) return;

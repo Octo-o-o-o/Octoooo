@@ -13,6 +13,7 @@ int main(void) {
  cfg.sleep=3; idle_stage=0; reveal_active=false;
  octo_ui_set_status("已安全连接",true); tick(NULL);
  assert(page==VOICE && voice_phase==V_READY && !voice_target_chosen);
+ assert(speech_ui_muted);
  octo_agent_project_t project={0};
  strcpy(project.id,"project-fixture"); strcpy(project.revision,"revision-fixture"); strcpy(project.name,"验收项目");
  octo_ui_agent_catalog(&project,1,NULL,0,NULL); tick(NULL);
@@ -35,7 +36,10 @@ int main(void) {
  click_key(BSP_BTN_OK); assert(agent_submits==1);
  octo_ui_agent_failed("回执未知"); tick(NULL);
  assert(agent_pending_live);
- hold_key(BSP_BTN_OK); assert(agent_retries==1 && agent_submits==1);
+ hold_key(BSP_BTN_UP); assert(page!=VOICE);
+ hold_key(BSP_BTN_OK); assert(page==VOICE && agent_retries==1);
+ octo_ui_agent_failed("回执仍未知"); tick(NULL);
+ hold_key(BSP_BTN_OK); assert(agent_retries==2 && agent_submits==1);
  agent_pending=false; octo_ui_agent_done("original-session"); tick(NULL);
  octo_ui_agent_state("completed",NULL,LONG_REPLY); tick(NULL);
  assert(voice_phase==V_PROJECT_REPLY && voice_page_count>1);
@@ -45,6 +49,9 @@ int main(void) {
  voice_status=voice_ready;
  hold_key(BSP_BTN_OK);
  assert(!voice_record_project.id[0] && !strcmp(voice_record_session,"original-session"));
+ octo_ui_invalidate_projection(); tick(NULL);
+ assert(!voice_reply[0] && !voice_transcript[0] && !voice_target_chosen && !voice_active_session[0]);
+ assert(speech_ui_muted);
  puts("PASS: explicit target, keyboard editing, UTF-8 delete, long/short exclusion, single dispatch, original receipt and paginated result");
  return 0;
 }

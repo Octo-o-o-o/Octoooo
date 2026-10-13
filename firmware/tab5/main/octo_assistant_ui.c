@@ -67,6 +67,8 @@ static bool s_target_chosen;
 static lv_obj_t *s_target_btn, *s_picker, *s_picker_list, *s_withdraw;
 static char s_project_session[40];
 static bool s_project_has_result;
+static void set_phase(assistant_phase_t phase, const char *detail);
+static void stop_queue_poll(void);
 static bool s_pending_live;
 static lv_timer_t *s_queue_timer;
 static lv_obj_t *s_draft, *s_draft_keyboard;
@@ -244,6 +246,10 @@ bool octo_assistant_ui_project_round(void)
 
 static void picker_select(int index)
 {
+    if (octo_network_agent_pending()) return;
+    stop_queue_poll();
+    lv_label_set_text(s_reply, "");
+    set_phase(A_READY, NULL);
     const int total = (int)target_total();
     if (total <= 0) return;
     if (index < 0) index = total - 1;
@@ -580,6 +586,7 @@ static void close_panel(bool restore_host)
     stop_queue_poll();
     s_picker_open = false;
     s_open = false;
+    octo_speech_set_ui_muted(false);
     hidden(s_panel, true);
     if (restore_host) octo_ui_assistant_closed();
 }
@@ -588,6 +595,7 @@ void octo_assistant_ui_open(void)
 {
     if (s_panel == NULL || s_open) return;
     s_open = true;
+    octo_speech_set_ui_muted(true);
     s_round_cancelled = false;
     s_picker_open = false;
     hidden(s_picker, true);
@@ -633,7 +641,7 @@ static void withdraw_event(lv_event_t *event)
 static void mic_event(lv_event_t *event)
 {
     (void)event;
-    if (!s_target_chosen) { show_picker(); return; }
+    if (!s_target_chosen && !s_pending_live) { show_picker(); return; }
     if (s_phase_id == A_DRAFT) {
         const char *draft = lv_textarea_get_text(s_draft);
         if (draft == NULL || draft[0] == '\0' || strlen(draft) >= OAC_TEXT_MAX) return;
@@ -741,6 +749,22 @@ void octo_assistant_ui_project_failed(const char *detail)
     if (!s_open || !bsp_display_lock(1000)) return;
     s_pending_live = octo_network_agent_pending();
     set_phase(A_FAILED, detail != NULL && detail[0] ? detail : "项目请求发送失败。");
+    bsp_display_unlock();
+}
+
+void octo_assistant_ui_invalidate(void)
+{
+    if (!s_panel || !bsp_display_lock(1000)) return;
+    stop_queue_poll(); s_round_cancelled = true;
+    s_target = -1; s_target_chosen = false; s_catalog_loaded = false;
+    s_project_count = s_session_count = 0;
+    memset(s_projects, 0, sizeof(s_projects)); memset(s_sessions, 0, sizeof(s_sessions));
+    memset(&s_record_project, 0, sizeof(s_record_project));
+    s_record_session[0] = s_project_session[0] = 0;
+    lv_label_set_text(s_reply, ""); lv_label_set_text(s_transcript, ""); lv_textarea_set_text(s_draft, "");
+    button_text(s_target_btn, "选择接收方");
+    s_pending_live = octo_network_agent_pending();
+    set_phase(A_FAILED, "设备授权已中断。重新连接后核对原请求。");
     bsp_display_unlock();
 }
 

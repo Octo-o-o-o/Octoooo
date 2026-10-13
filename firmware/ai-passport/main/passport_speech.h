@@ -1,4 +1,6 @@
 #pragma once
+#include <stdbool.h>
+void passport_speech_set_ui_muted(bool muted);
 void passport_speech_schedule(const char *turn, const char *token, const char *result_kind);
 void passport_speech_cancel(void);
 

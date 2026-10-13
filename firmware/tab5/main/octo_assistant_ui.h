@@ -40,6 +40,7 @@ void octo_assistant_ui_catalog(const octo_agent_project_t *projects, unsigned pr
                                const octo_agent_session_t *sessions, unsigned session_count, const char *note);
 void octo_assistant_ui_project_done(const char *session_id);
 void octo_assistant_ui_project_failed(const char *detail);
+void octo_assistant_ui_invalidate(void);
 void octo_assistant_ui_queue_state(const char *state, const char *reason, const char *result);
 /* 录音完成回调里读取：本轮走 agent-input 转写还是助手音频。 */
 bool octo_assistant_ui_project_round(void);
