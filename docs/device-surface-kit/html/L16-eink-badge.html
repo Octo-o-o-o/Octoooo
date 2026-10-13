@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L16 · 墨水徽章</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L16</p>
+    <h1>墨水徽章</h1>
+    <p class="why">2.13″ 量级、画布按 420×160 线框（物理常 250×122）。一行名字/状态 + 一句。无输入、无触。秒级刷新，纸色黑字。</p>
+    <div class="kit-meta">
+      <span>420×160 线框</span><span>250×122 物理</span><span>input none</span><span>2.13″ / 2.9″</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="badge" class="on">badge</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel eink badge" data-variant-host data-variant="badge" data-variants="badge">
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="pad fill" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="block-st block-st-pairing">
+            <div class="h">OCTOOOO · 配对</div>
+            <p>码 184 293 · 去电脑</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="h">OCTOOOO · 空闲</div>
+            <p>没有未读 · 21:26</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="h">OCTOOOO · 进行中</div>
+            <p>Claude · fresh 4s</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="h">OCTOOOO · 2 未读</div>
+            <p>额度 81% · 一条失败</p>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="h">OCTOOOO · 待拍板</div>
+            <p>改 docs/02？ · <span class="need-A">去电脑 draft</span></p>
+          </div>
+          <div class="block-st block-st-composing">
+            <div class="h">OCTOOOO · 无输入</div>
+            <p>徽章不能写 · <span class="need-I">去电脑</span></p>
+          </div>
+          <div class="block-st block-st-stale">
+            <div class="h">OCTOOOO · 旧</div>
+            <p>上一帧 Claude · 16 分钟前</p>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="h">OCTOOOO · OFFLINE</div>
+            <p>保留上帧 · 禁动作</p>
+          </div>
+        </div>
+        <p class="tiny pad">无触 · 无输入条</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>一行身份 + 一句，不是缩过的 L12，也不是 400×300 桌牌（L17）。</li>
+        <li>无输入。MA 只在字里写「去电脑 draft」，不要画按钮。</li>
+        <li>代表：2.13″ 250×122；2.9″ 可拉长一句，不换族。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

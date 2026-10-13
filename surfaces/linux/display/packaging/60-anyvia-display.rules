@@ -1,0 +1,4 @@
+KERNEL=="event*", ATTRS{name}=="gslX6801", GROUP="input", MODE="0660"
+KERNEL=="fb0", GROUP="video", MODE="0660"
+SUBSYSTEM=="drm", GROUP="video", MODE="0660"
+SUBSYSTEM=="sound", GROUP="audio", MODE="0660"

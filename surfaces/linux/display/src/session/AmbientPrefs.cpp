@@ -1,0 +1,109 @@
+#include "session/AmbientPrefs.h"
+
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <cctype>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
+
+namespace anyvia::display {
+namespace {
+
+std::string json_string(const std::string& json, const char* key) {
+    const std::string needle = std::string("\"") + key + "\":\"";
+    const auto start = json.find(needle);
+    if (start == std::string::npos) return {};
+    const auto from = start + needle.size();
+    const auto end = json.find('"', from);
+    if (end == std::string::npos) return {};
+    return json.substr(from, end - from);
+}
+
+int json_int(const std::string& json, const char* key, int fallback) {
+    const std::string needle = std::string("\"") + key + "\":";
+    const auto start = json.find(needle);
+    if (start == std::string::npos) return fallback;
+    auto from = start + needle.size();
+    while (from < json.size() && (json[from] == ' ' || json[from] == '\t')) from += 1;
+    if (from >= json.size()) return fallback;
+    bool neg = json[from] == '-';
+    if (neg) from += 1;
+    if (from >= json.size() || !std::isdigit(static_cast<unsigned char>(json[from]))) return fallback;
+    int value = 0;
+    while (from < json.size() && std::isdigit(static_cast<unsigned char>(json[from]))) {
+        value = value * 10 + (json[from] - '0');
+        from += 1;
+    }
+    return neg ? -value : value;
+}
+
+bool json_bool(const std::string& json, const char* key, bool fallback) {
+    const std::string needle = std::string("\"") + key + "\":";
+    const auto start = json.find(needle);
+    if (start == std::string::npos) return fallback;
+    const auto from = start + needle.size();
+    if (json.compare(from, 4, "true") == 0) return true;
+    if (json.compare(from, 5, "false") == 0) return false;
+    return fallback;
+}
+
+void write_private(const std::filesystem::path& file, const std::string& body) {
+    std::filesystem::create_directories(file.parent_path());
+    const auto tmp = file.string() + ".tmp";
+    const int fd = ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
+    if (fd < 0) throw std::runtime_error("prefs temp open failed");
+    const auto wrote = ::write(fd, body.data(), body.size());
+    ::fchmod(fd, S_IRUSR | S_IWUSR);
+    ::close(fd);
+    if (wrote != static_cast<ssize_t>(body.size())) {
+        ::unlink(tmp.c_str());
+        throw std::runtime_error("prefs temp write failed");
+    }
+    std::filesystem::rename(tmp, file);
+    ::chmod(file.c_str(), S_IRUSR | S_IWUSR);
+}
+
+}  // namespace
+
+AmbientPrefs load_ambient_prefs(const std::filesystem::path& file) {
+    AmbientPrefs prefs;
+    if (!std::filesystem::exists(file)) return prefs;
+    std::ifstream in(file);
+    std::ostringstream buf;
+    buf << in.rdbuf();
+    const auto json = buf.str();
+    prefs.skin = skin_from_id(json_string(json, "skin"));
+    prefs.idle_sec = json_int(json, "idle_sec", kIdleDefault);
+    bool known_idle = false;
+    for (int option : kIdleOptions) {
+        if (option == prefs.idle_sec) known_idle = true;
+    }
+    if (!known_idle) prefs.idle_sec = kIdleDefault;
+    prefs.photos = json_bool(json, "photos", true);
+    prefs.wake_chime = json_bool(json, "wake_chime", true);
+    prefs.volume = clamp_volume(json_int(json, "volume", kVolumeDefault));
+    const auto folder = json_string(json, "folder");
+    prefs.folder = folder.empty() ? kFilterAll : folder;
+    prefs.shuffle = json_bool(json, "shuffle", false);
+    prefs.want_play = json_bool(json, "want_play", false);
+    prefs.minimal = json_bool(json, "minimal", false);
+    return prefs;
+}
+
+void save_ambient_prefs(const std::filesystem::path& file, const AmbientPrefs& prefs) {
+    if (prefs.folder.find('"') != std::string::npos) throw std::runtime_error("prefs folder has quote");
+    std::ostringstream json;
+    json << "{\"skin\":\"" << skin_id(prefs.skin) << "\",\"idle_sec\":" << prefs.idle_sec
+         << ",\"photos\":" << (prefs.photos ? "true" : "false")
+         << ",\"wake_chime\":" << (prefs.wake_chime ? "true" : "false")
+         << ",\"volume\":" << clamp_volume(prefs.volume)
+         << ",\"folder\":\"" << prefs.folder << "\",\"shuffle\":" << (prefs.shuffle ? "true" : "false")
+         << ",\"want_play\":" << (prefs.want_play ? "true" : "false")
+         << ",\"minimal\":" << (prefs.minimal ? "true" : "false") << "}\n";
+    write_private(file, json.str());
+}
+
+}  // namespace anyvia::display

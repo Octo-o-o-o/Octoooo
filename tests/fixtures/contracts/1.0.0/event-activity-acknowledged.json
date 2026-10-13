@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "00000000-0000-4000-8000-000000000021",
+  "correlation_id": "00000000-0000-4000-8000-000000000010",
+  "type": "activity.acknowledged",
+  "occurred_at": "2026-09-04T12:00:00Z",
+  "source": { "id": "owner", "kind": "owner" },
+  "subject": { "kind": "activity", "id": "00000000-0000-4000-8000-000000000001" },
+  "security": {
+    "source_trust": "owner",
+    "action_risk": "L1",
+    "side_effect_allowed": false
+  },
+  "payload": {
+    "kind": "inline",
+    "payload_version": "1.0.0",
+    "content_type": "application/json",
+    "data": {
+      "activity_id": "00000000-0000-4000-8000-000000000001",
+      "status": "acknowledged"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+#!/bin/sh
+pipe=/run/anyvia-panel
+rm -f "$pipe"
+mkfifo -m 0660 "$pipe"
+chgrp video "$pipe"
+exec 3<>"$pipe"
+while read -r cmd <&3; do
+    for d in /sys/class/backlight/*; do
+        [ -d "$d" ] || continue
+        if [ "$cmd" = "0" ]; then
+            echo 0 > "$d/brightness"
+        else
+            cat "$d/max_brightness" > "$d/brightness"
+        fi
+    done
+done
