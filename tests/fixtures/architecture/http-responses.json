@@ -325,5 +325,11 @@
       ],
       "owner_secret": "synthetic-forbidden-property"
     }
-  }
+  },
+  { "contract": "personal-device-input", "valid": true, "value": { "version": 1, "permissions": [] } },
+  { "contract": "personal-device-input", "valid": false, "value": { "version": 1, "permissions": [], "owner_secret": "synthetic-forbidden-property" } },
+  { "contract": "personal-device-input", "valid": false, "value": { "version": 1, "permissions": [{}] } },
+  { "contract": "personal-device-artifacts", "valid": true, "value": { "version": 1, "artifacts": [] } },
+  { "contract": "personal-device-artifacts", "valid": false, "value": { "version": 1, "artifacts": [], "owner_secret": "synthetic-forbidden-property" } },
+  { "contract": "personal-device-artifacts", "valid": false, "value": { "version": 1, "artifacts": [{}] } }
 ]
