@@ -754,11 +754,16 @@ private:
         label(artifact_list_next_,QStringLiteral("%1/%2 下一组").arg(artifact_list_page_+1).arg(pages),18,copper);
         if(previews.isEmpty())label(QRect(400,160,w-464,h-400),artifacts_->busy()?QStringLiteral("正在核对读取许可…"):QStringLiteral("点一个明确版本，展开查看。\n没有读取许可时，不显示示例成果。"),32,paper);
         const int count=previews.size(),column=count?(w-432)/count:0;
-        QString key=QString::number(column)+":"+QString::number(h);
+        QString key=QString::number(column)+":"+QString::number(h)+":"+QString::number(artifact_metadata_);
         for(const auto& preview:previews)key+=preview.ref["versionId"].toString()+preview.ref["sha256"].toString();
         if(key!=artifact_layout_key_){
             artifact_text_page_=0; artifact_layout_key_=key;
-            for(int i=0;i<count;++i)artifact_text_pages_[i]=paginate_text(previews[i].text,face(count==2?20:28),column-24,h-384);
+            for(int i=0;i<count;++i){
+                const auto ref=previews[i].ref;
+                const auto metadata=QStringLiteral("%1\n文件 %2\n原版本 %3\nSHA256 %4\n许可 %5 / v%6\n到期 %7")
+                    .arg(ref["title"].toString(),ref["fileName"].toString(),ref["versionId"].toString(),ref["sha256"].toString(),ref["grantId"].toString(),QString::number(ref["grantRevision"].toDouble(),'f',0),QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(ref["expiresAt"].toDouble())).toString("yyyy-MM-dd HH:mm:ss"));
+                artifact_text_pages_[i]=paginate_text(artifact_metadata_?metadata:previews[i].text,face(count==2?20:28),column-24,h-384);
+            }
         }
         int text_pages=1;
         for(int i=0;i<count;++i){
@@ -767,7 +772,7 @@ private:
             label(QRect(x,164,column-24,56),(preview.ref["sourceKind"].toString()=="agent_output"?QStringLiteral("Agent 产物"):QStringLiteral("本人导入"))+
                 (preview.ref["sourceControl"].toString()=="verified"?QStringLiteral(" · 来源控制已核实"):QStringLiteral(" · 来源控制未核实")),16,paper);
             const QRect content(x,232,column-24,h-384);
-            if(!preview.image.isNull()) {
+            if(!artifact_metadata_ && !preview.image.isNull()) {
                 const auto fitted=preview.image.size().scaled(content.size(),Qt::KeepAspectRatio);QRect target(QPoint(0,0),fitted);target.moveCenter(content.center());p->drawImage(target,preview.image);
             } else {
                 text_pages=qMax(text_pages,artifact_text_pages_[i].size());
@@ -776,6 +781,8 @@ private:
             }
         }
         artifact_text_prev_=QRect(w-440,h-132,168,64);artifact_text_next_=QRect(w-256,h-132,208,64);
+        artifact_meta_btn_=QRect(48,h-116,300,48);
+        label(artifact_meta_btn_,artifact_metadata_?QStringLiteral("返回内容"):QStringLiteral("查看完整版本与校验"),18,copper);
         artifact_text_page_=qBound(0,artifact_text_page_,text_pages-1);
         label(artifact_text_prev_,QStringLiteral("‹ 上一页"),18,copper);
         label(artifact_text_next_,QStringLiteral("%1/%2 下一页 ›").arg(artifact_text_page_+1).arg(text_pages),18,copper);
@@ -785,6 +792,7 @@ private:
         if(artifact_public_.contains(pt)){return_to_public();return;}
         if(artifact_close_.contains(pt)){artifacts_->clear();return;}
         if(artifacts_->busy())return;
+        if(artifact_meta_btn_.contains(pt)){artifact_metadata_=!artifact_metadata_;artifact_layout_key_.clear();return;}
         if(artifact_list_prev_.contains(pt))artifact_list_page_=qMax(0,artifact_list_page_-1);
         else if(artifact_list_next_.contains(pt))++artifact_list_page_;
         else if(artifact_text_prev_.contains(pt))artifact_text_page_=qMax(0,artifact_text_page_-1);
@@ -3408,6 +3416,8 @@ private:
     QVector<QJsonObject> artifact_hit_refs_;
     int artifact_list_page_=0,artifact_text_page_=0;
     QString artifact_layout_key_;
+    bool artifact_metadata_=false;
+    QRect artifact_meta_btn_;
     QStringList artifact_text_pages_[2];
     anyvia::display::KeyPad* keys_;
     anyvia::display::WeatherClient weather_;

@@ -11,6 +11,19 @@ namespace anyvia::display {
 // Test fixture injection only; the real window handlers and session methods run below.
 class SpeechOutputTest {
 public:
+    static void artifactFixture(PersonalArtifactReader* reader) {
+        reader->active_=true;reader->space_=reader->session_->personal_space();reader->case_=reader->session_->personal_case();
+        for(int i=0;i<2;++i){
+            QJsonObject ref{{"grantId",QString("30000000-0000-4000-8000-%1").arg(i+1,12,10,QChar('0'))},{"grantRevision",1},
+              {"spaceId",reader->space_},{"caseId",reader->case_},{"artifactId","30000000-0000-4000-8000-000000000030"},
+              {"versionId",QString("40000000-0000-4000-8000-%1").arg(i+1,12,10,QChar('0'))},{"title",QStringLiteral("合成验收文档 · %1").arg(i+1)},
+              {"fileName","synthetic.txt"},{"sha256",QString(64,QChar('a'))},{"expiresAt",static_cast<double>(QDateTime::currentMSecsSinceEpoch()+60000)},
+              {"sourceKind","agent_output"},{"sourceControl","unverified"},{"mimeType","text/plain"},{"byteLength",100}};
+            reader->refs_.append(ref);
+            const auto text=QStringLiteral("这是合成界面验收文档，不是真实 Agent 结果。\n版本 %1：保留书柜，调整书桌位置；不发布。\n").arg(i+1).repeated(i?12:8);
+            reader->previews_.append({ref,text,{}});
+        }
+    }
     static void personalFixture(GatewaySession* s) {
         s->token_="synthetic-focus-token"; s->authenticated_=true;
         s->personal_inputs_={};
@@ -173,7 +186,17 @@ public:
         check(window.personal_picker_ && window.session_->personal_selected(),"active capture cannot fall back to v2 target");
         window.recording_=false; window.focus_select_target_=false;
         window.draw_focus(&pp,1280,800); pp.end(); personal.save("/tmp/anyvia-personal-focus.png");
-        window.open_text_draft(); check(window.session_->voice_ui()==anyvia::display::VoiceUi::Draft,"personal keyboard opens editable review");
+        anyvia::display::SpeechOutputTest::artifactFixture(window.artifacts_);
+        QImage canvas(1280,800,QImage::Format_ARGB32_Premultiplied);QPainter cp(&canvas);
+        window.draw_artifacts(&cp,1280,800);
+        check(window.artifact_hits_.size()==2,"two explicit artifact versions are reachable");
+        check(!window.artifact_list_next_.intersects(window.artifact_meta_btn_),"artifact controls do not overlap");
+        check(window.artifact_text_pages_[0].size()>1 && window.artifact_text_pages_[1].size()>1,"long fixed versions are paginated");
+        window.hit_artifacts(window.artifact_text_next_.center());window.draw_artifacts(&cp,1280,800);
+        check(window.artifact_text_page_==1,"actual canvas next page advances");
+        cp.end();canvas.save("/tmp/anyvia-personal-canvas.png");
+        window.open_text_draft();check(!window.artifacts_->active(),"new input clears artifact view and bytes");
+        check(window.session_->voice_ui()==anyvia::display::VoiceUi::Draft,"personal keyboard opens editable review");
         window.edit_draft_key(QStringLiteral("不发布，仅修改第二版。"));
         check(window.session_->transcript()==QStringLiteral("不发布，仅修改第二版。"),"personal draft keeps original negation");
         check(!window.session_->personal_pending(),"typing is not dispatch");

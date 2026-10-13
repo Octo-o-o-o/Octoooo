@@ -18,6 +18,7 @@ namespace anyvia::display {
 // A personal input permission never grants file bytes. Every preview below uses
 // a separate device artifact grant, its fixed hash, and pre/post read checks.
 class PersonalArtifactReader final : public QObject {
+    friend class SpeechOutputTest;
 public:
     struct Preview { QJsonObject ref; QString text; QImage image; };
     explicit PersonalArtifactReader(GatewaySession* session,QObject* parent=nullptr):QObject(parent),session_(session) {

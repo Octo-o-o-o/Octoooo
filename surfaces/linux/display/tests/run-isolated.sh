@@ -34,4 +34,5 @@ if [ -d /evidence ]; then
  cp /tmp/anyvia-public-standby.png /evidence/
  cp /tmp/anyvia-focus-home.png /evidence/
  cp /tmp/anyvia-personal-focus.png /evidence/
+ cp /tmp/anyvia-personal-canvas.png /evidence/
 fi
