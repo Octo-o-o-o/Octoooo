@@ -522,7 +522,7 @@ static void set_phase(assistant_phase_t phase, const char *detail)
     lv_label_set_text(s_phase_label, PHASE_TEXT[phase]);
     if (phase == A_RECORDING) button_text(s_mic, "结束说话，核对文字");
     else if (phase == A_DRAFT) button_text(s_mic, "确认发送");
-    else if (phase == A_FAILED && s_pending_live) button_text(s_mic, "重试提交");
+    else if (phase == A_FAILED && s_pending_live) button_text(s_mic, "核对原请求 / 重试");
     else if (phase == A_FAILED) button_text(s_mic, "再说一次");
     else if (phase == A_REPLY) button_text(s_mic, "继续提问");
     else if (phase == A_PROJECT_DONE) button_text(s_mic, "再问一句");
@@ -664,7 +664,7 @@ static void mic_event(lv_event_t *event)
     octo_speech_cancel();
     memset(&s_record_project, 0, sizeof(s_record_project));
     copy_text(s_record_session, sizeof(s_record_session), s_project_session);
-    if (s_target >= 0 && (unsigned)s_target < s_project_count) s_record_project = s_projects[s_target];
+    if (!s_record_session[0] && s_target >= 0 && (unsigned)s_target < s_project_count) s_record_project = s_projects[s_target];
     if (octo_audio_start_assistant() != ESP_OK) {
         set_phase(A_FAILED, "麦克风暂时不可用，请稍后重试。");
         return;
@@ -737,7 +737,7 @@ void octo_assistant_ui_project_done(const char *session_id)
 void octo_assistant_ui_project_failed(const char *detail)
 {
     if (!s_open || !bsp_display_lock(1000)) return;
-    s_pending_live = true;
+    s_pending_live = octo_network_agent_pending();
     set_phase(A_FAILED, detail != NULL && detail[0] ? detail : "项目请求发送失败。");
     bsp_display_unlock();
 }

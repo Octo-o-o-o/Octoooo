@@ -19,6 +19,28 @@ class SpeechOutputTest : public QObject {
         session.endpoint_ = root(); session.token_ = QStringLiteral("synthetic-token"); session.authenticated_ = true;
     }
 private slots:
+    void keyboard_draft_requires_one_target_and_explicit_dispatch() {
+        QTemporaryDir dir;
+        GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        const int before = paths.size();
+        QVERIFY(!session.begin_text_draft({}, {}, {}));
+        QVERIFY(!session.begin_text_draft("project", "revision", "session"));
+        QVERIFY(session.begin_text_draft({}, {}, "chosen-session"));
+        QVERIFY(session.edit_voice_draft(QStringLiteral("修订后🙂")));
+        QCOMPARE(session.transcript(), QStringLiteral("修订后🙂"));
+        QVERIFY(!session.edit_voice_draft(QString(4001, QChar('x'))));
+        QCOMPARE(session.transcript(), QStringLiteral("修订后🙂"));
+        QTest::qWait(30);
+        QCOMPARE(paths.size(), before);
+        session.clear_personal_view();
+        QVERIFY(!session.edit_voice_draft("late edit"));
+        QVERIFY(session.transcript().isEmpty());
+        session.send_voice_draft();
+        QTest::qWait(30);
+        QCOMPARE(paths.size(), before);
+        session.pending_request_ = "unresolved";
+        QVERIFY(!session.begin_text_draft({}, {}, "another-session"));
+    }
     void project_receipt_is_bound_to_original_request_and_session() {
         QTemporaryDir dir;
         GatewaySession session({}, dir.filePath("credentials")); bind(session);

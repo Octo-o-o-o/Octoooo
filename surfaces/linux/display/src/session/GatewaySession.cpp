@@ -741,6 +741,26 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
     voice_timer_.start(45000);
 }
 
+bool GatewaySession::edit_voice_draft(const QString& text) {
+    if (!authenticated_ || voice_ui_ != VoiceUi::Draft || !project_voice_ || text.toUtf8().size() > 4000) return false;
+    transcript_ = text;
+    emit changed();
+    return true;
+}
+
+bool GatewaySession::begin_text_draft(const QString& project_id, const QString& revision, const QString& session_id) {
+    if (!authenticated_ || project_request_unresolved() ||
+        (session_id.isEmpty() == project_id.isEmpty()) ||
+        (!project_id.isEmpty() && revision.isEmpty())) return false;
+    cancel_voice();
+    project_voice_ = true;
+    pending_project_id_ = project_id; pending_project_revision_ = revision; pending_project_session_ = session_id;
+    transcript_.clear();
+    voice_ui_ = VoiceUi::Draft;
+    emit changed();
+    return true;
+}
+
 void GatewaySession::send_voice_draft() {
     if (!authenticated_ || voice_ui_ != VoiceUi::Draft || !project_voice_ || transcript_.trimmed().isEmpty()) return;
     // Retain the target captured with this recording, not the current catalog selection.

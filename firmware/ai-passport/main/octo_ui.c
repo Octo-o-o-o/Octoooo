@@ -336,7 +336,7 @@ static void detail_motion(void);
 static lv_obj_t *voice_root, *voice_title, *voice_note, *voice_body, *voice_footer, *voice_wave;
 /* 语音阶段只由本地按键与网关真实事件推进；等待阶段没有虚构进度。 */
 typedef enum { V_READY, V_LISTEN, V_UPLOAD, V_RECOGNIZE, V_THINK, V_REPLY, V_CHOICE, V_ACTION, V_SHORT, V_FAILED,
-               V_SEND, V_QUEUED, V_DRAFT } voice_phase_t;
+               V_SEND, V_QUEUED, V_DRAFT, V_EDIT } voice_phase_t;
 static voice_phase_t voice_phase;
 static uint32_t voice_started, voice_page_started, voice_frame;
 static unsigned voice_turn, voice_page, voice_visible, voice_page_count = 1;
@@ -359,6 +359,9 @@ static char agent_queue_label[48];
 static uint32_t agent_poll_tick;
 static octo_agent_project_t voice_record_project;
 static char voice_record_session[40];
+static const char voice_edit_alphabet[] = " abcdefghijklmnopqrstuvwxyz0123456789,.?!-";
+static unsigned voice_edit_letter;
+static unsigned voice_long_keys;
 static bool voice_waiting(void);
 static const char *voice_refusal(void);
 static void voice_render(void);
@@ -1197,11 +1200,12 @@ static void voice_render(void)
                         voice_phase == V_REPLY ? (voice_result_page ? "操作结果" : "助手回复") :
                         voice_phase == V_CHOICE ? "需要你确认" : voice_phase == V_ACTION ? "正在提交" :
                         voice_phase == V_SEND ? "正在发送" : voice_phase == V_QUEUED ? "项目已接收" :
-                        voice_phase == V_DRAFT ? "核对后发送" : voice_phase == V_FAILED ? "没有完成" : "Anyvia · 接着说";
+                        voice_phase == V_EDIT ? "编辑文字" : voice_phase == V_DRAFT ? "核对后发送" : voice_phase == V_FAILED ? "没有完成" : "Anyvia · 接着说";
     lv_label_set_text(voice_title, title);
     if ((voice_phase == V_REPLY || voice_phase == V_DRAFT) && voice_page_count > 1) snprintf(text,sizeof(text),"第 %u 轮 · %u / %u",voice_turn,voice_page+1,voice_page_count);
     else if (voice_phase == V_REPLY || voice_phase == V_THINK) snprintf(text,sizeof(text),"第 %u 轮",voice_turn);
     else snprintf(text,sizeof(text),"%s",voice_target_name());
+    if (voice_phase == V_EDIT) snprintf(text,sizeof(text),"选择字符：%s%c",voice_edit_letter == 0 ? "空格" : "",voice_edit_alphabet[voice_edit_letter]);
     lv_label_set_text(voice_note,text);
     if (voice_phase == V_LISTEN) lv_label_set_text(voice_body,octo_sound_mic_level()==-2 ? "麦克风暂时不可用，\n请松开后重试。" : "我在听，请说。\n\n松开后先核对文字。");
     else if (voice_phase == V_UPLOAD) lv_label_set_text(voice_body,"已松开，正在把录音\n发给网关……");
@@ -1213,7 +1217,8 @@ static void voice_render(void)
     } else if (voice_phase == V_CHOICE) {
         for(int i=0;i<2;++i){char choice[sizeof(voice_options[i]) + 2];snprintf(choice,sizeof(choice),"%s%.*s",cfg.skin!=1&&(unsigned)i==voice_choice?"> ":"",(int)sizeof(voice_options[i])-1,voice_options[i]);lv_label_set_text(voice_choices[i],choice);}
         lv_label_set_text(voice_body,voice_reply);
-    } else if (voice_phase == V_REPLY || voice_phase == V_DRAFT) {
+    } else if (voice_phase == V_REPLY || voice_phase == V_DRAFT || voice_phase == V_EDIT) {
+        if (voice_phase == V_EDIT) voice_page = voice_page_count - 1;
         voice_page_text(text,sizeof(text));
         lv_label_set_text(voice_body,text);
     } else if (voice_phase == V_ACTION) lv_label_set_text(voice_body,"正在提交你的选择，\n以网关返回的结果为准。");
@@ -1239,15 +1244,16 @@ static void voice_render(void)
         }
         else lv_label_set_text(voice_body,"按住确定，说出你的问题。\n松开后发送。");
     }
-    if (voice_phase == V_DRAFT) lv_label_set_text(voice_footer, voice_page + 1 < voice_page_count
+    if (voice_phase == V_EDIT) lv_label_set_text(voice_footer,"上下选字 · 短按确定输入\n长按确定核对 · 长按下删除");
+    else if (voice_phase == V_DRAFT) lv_label_set_text(voice_footer, voice_page + 1 < voice_page_count
         ? "上下翻页 · 确定看下一页\n尚未发送 · 长按上取消"
-        : "短按确定发送 · 上键回看\n尚未发送 · 长按上取消");
+        : "短按确定发送 · 长按下编辑\n尚未发送 · 长按上取消");
     else if (voice_phase == V_CHOICE) lv_label_set_text(voice_footer,"上下选择 · 确定提交\n长按确定重说 · 长按上返回");
     else if (voice_phase == V_REPLY) lv_label_set_text(voice_footer,voice_auto ? "自动翻页 · 上下手动翻\n按住确定继续 · 长按上返回" : "已暂停自动 · 长按下恢复\n按住确定继续 · 长按上返回");
     else if (voice_phase == V_LISTEN) lv_label_set_text(voice_footer,"松开后核对文字\n长按上键取消并返回");
     else if (voice_phase == V_QUEUED) lv_label_set_text(voice_footer,"上/下键换目标\n按住确定再问 · 长按上返回");
     else if (voice_waiting()) lv_label_set_text(voice_footer,"请稍候\n长按上键取消并返回");
-    else if (voice_target_total()>1) lv_label_set_text(voice_footer,"上/下键换目标\n按住确定说话 · 长按上返回");
+    else if (voice_target_total()>1) lv_label_set_text(voice_footer,"上下换目标 · 短按确定写字\n按住确定说话 · 长按上返回");
     else lv_label_set_text(voice_footer,"按住确定说话 · 松开发送\n长按上键返回");
 }
 
@@ -1260,7 +1266,7 @@ static void voice_fail(const char *text)
 
 static void voice_begin(void)
 {
-    if (voice_phase == V_DRAFT || voice_waiting() || agent_pending_live) return;
+    if (voice_phase == V_DRAFT || voice_phase == V_EDIT || voice_waiting() || agent_pending_live) return;
     wake_sound_pending=false;music_idle_armed=false;octo_sound_stop();
     voice_volume=0;voice_auto=true;voice_started=lv_tick_get();
     idle_stage=0;last_input_tick=voice_started;
@@ -1296,7 +1302,7 @@ static void voice_finish(void)
 static void voice_exit(void)
 {
     octo_voice_cancel();
-    if (voice_phase == V_DRAFT) { voice_reply[0] = '\0'; voice_transcript[0] = '\0'; }
+    if (voice_phase == V_DRAFT || voice_phase == V_EDIT) { voice_reply[0] = '\0'; voice_transcript[0] = '\0'; }
     voice_phase=V_READY;voice_new_conversation=true;page=page_coerce(voice_return_page);render_pending=true;
     last_input_tick=lv_tick_get();idle_stage=0;
     arm_wake_music();
@@ -1305,8 +1311,29 @@ static void voice_exit(void)
 
 static void voice_key(passport_key_t key)
 {
+    const unsigned bit = 1u << key.button;
+    if (key.event == BSP_BTN_PRESS) voice_long_keys &= ~bit;
+    if (key.event == BSP_BTN_LONG) voice_long_keys |= bit;
+    if (key.event == BSP_BTN_CLICK && (voice_long_keys & bit)) return;
     if (key.event==BSP_BTN_LONG && key.button==BSP_BTN_UP) { voice_exit(); return; }
+    if (voice_phase == V_EDIT) {
+        size_t length = strlen(voice_reply);
+        if (key.event == BSP_BTN_LONG && key.button == BSP_BTN_OK) {
+            voice_phase = V_DRAFT; voice_page = 0;
+        } else if (key.event == BSP_BTN_LONG && key.button == BSP_BTN_DOWN && length) {
+            --length; while (length && ((unsigned char)voice_reply[length] & 0xC0) == 0x80) --length;
+            voice_reply[length] = '\0';
+        } else if (key.event == BSP_BTN_CLICK) {
+            if (key.button == BSP_BTN_OK && length + 1 < sizeof(voice_reply)) {
+                voice_reply[length] = voice_edit_alphabet[voice_edit_letter]; voice_reply[length + 1] = '\0';
+            } else if (key.button == BSP_BTN_UP) voice_edit_letter = (voice_edit_letter + sizeof(voice_edit_alphabet) - 2) % (sizeof(voice_edit_alphabet) - 1);
+            else if (key.button == BSP_BTN_DOWN) voice_edit_letter = (voice_edit_letter + 1) % (sizeof(voice_edit_alphabet) - 1);
+        }
+        voice_pages_dirty = true; voice_visible = OAC_TEXT_MAX; voice_render();
+        return;
+    }
     if (voice_phase == V_DRAFT) {
+        if (key.event == BSP_BTN_LONG && key.button == BSP_BTN_DOWN) { voice_phase = V_EDIT; voice_render(); return; }
         if (key.event != BSP_BTN_CLICK) return;
         if (key.button == BSP_BTN_OK && voice_page + 1 >= voice_page_count) {
             if (!voice_reply[0] || (!voice_record_project.id[0] && !voice_record_session[0])) return;
@@ -1322,6 +1349,17 @@ static void voice_key(passport_key_t key)
         return;
     }
     if (key.button==BSP_BTN_OK) {
+        if (key.event == BSP_BTN_CLICK && voice_phase == V_READY && authenticated && voice_target_chosen && voice_target >= 0 && !agent_pending_live) {
+            memset(&voice_record_project, 0, sizeof(voice_record_project)); voice_record_session[0] = '\0';
+            if (voice_target < (int)agent_project_count) voice_record_project = agent_projects[voice_target];
+            else {
+                const unsigned index = (unsigned)voice_target - agent_project_count;
+                if (index >= agent_session_count) return;
+                copy_text(voice_record_session, agent_sessions[index].id, sizeof(voice_record_session));
+            }
+            voice_reply[0] = '\0'; voice_pages_dirty = true; voice_visible = OAC_TEXT_MAX;
+            voice_phase = V_EDIT; voice_auto = false; voice_render(); return;
+        }
         /* 提交失败且网络层还握着 pending：长按确定重发同一 request_id，不重新录音。 */
         if(key.event==BSP_BTN_LONG && voice_phase==V_FAILED && agent_pending_live) {
             voice_phase=V_SEND;voice_started=lv_tick_get();voice_render();
@@ -2126,7 +2164,7 @@ void octo_ui_agent_catalog(const octo_agent_project_t *projects, unsigned projec
                            const char *error)
 {
     if (!bsp_lvgl_lock(-1)) return;
-    if (voice_phase == V_LISTEN || voice_phase == V_DRAFT || voice_waiting()) { bsp_lvgl_unlock(); return; }
+    if (voice_phase == V_LISTEN || voice_phase == V_DRAFT || voice_phase == V_EDIT || voice_waiting()) { bsp_lvgl_unlock(); return; }
     voice_target_chosen = false;
     agent_project_count = 0; agent_session_count = 0;
     for (unsigned i = 0; projects && i < project_count && i < OCTO_AGENT_PROJECT_MAX; ++i)
@@ -2160,6 +2198,7 @@ void octo_ui_agent_done(const char *session_id)
 void octo_ui_agent_failed(const char *detail)
 {
     if (!bsp_lvgl_lock(-1)) return;
+    agent_pending_live = octo_voice_agent_pending();
     /* pending 仍在网络层：失败页长按确定可按同一 request_id 重试。 */
     if (page == VOICE) {
         copy_text(voice_reply, detail != NULL ? detail : "项目请求发送失败。", sizeof(voice_reply));

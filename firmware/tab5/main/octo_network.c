@@ -135,6 +135,7 @@ static char s_agent_session[40];
 static char s_agent_request_id[40];
 static char s_agent_text[OAC_TEXT_MAX];
 static bool s_agent_pending_valid;
+static bool s_agent_retry_allowed;
 static int s_agent_msg_revision;
 
 static void assistant_disconnected(void);
@@ -1071,6 +1072,7 @@ static void handle_message(const char *payload)
         octo_ui_set_status("已安全连接 · 正在读取分页快照", true);
         octo_network_submit_action(OCTO_UI_ACTION_PAGE_FIRST, NULL, NULL);
         assistant_request_status();
+        octo_network_agent_catalog();
     } else if (strcmp(type, "presentation.speech") == 0 && s_authenticated) {
         const char *intent = json_string(message, "intent");
         const cJSON *generation = cJSON_GetObjectItemCaseSensitive(message, "generation");
@@ -1639,6 +1641,17 @@ static void agent_fetch_catalog(void)
 
 /* POST /v2/agent-input/requests：正文由缓存参数 marshalling；网关按 request_id 幂等，
  * 重试与首次提交共用本函数不会双发。 */
+static bool agent_receipt_matches(const cJSON *json)
+{
+    const char *id = json_string(json, "id"), *session = json_string(json, "session_id");
+    const char *state = json_string(json, "state");
+    if (!id || !session || !state || strcmp(id, s_agent_request_id) || !session[0] ||
+        (s_agent_session[0] && strcmp(session, s_agent_session))) return false;
+    return !strcmp(state, "queued") || !strcmp(state, "dispatching") || !strcmp(state, "delivered") ||
+        !strcmp(state, "completed") || !strcmp(state, "delivery_unknown") || !strcmp(state, "cancelled") ||
+        !strcmp(state, "expired") || !strcmp(state, "failed");
+}
+
 static void agent_submit_post(void)
 {
     if (!s_agent_pending_valid) {
@@ -1665,14 +1678,14 @@ static void agent_submit_post(void)
     int status = 0;
     cJSON *json = agent_http_json(true, "/v2/agent-input/requests", wire, &status);
     cJSON_free(wire);
-    if (status == 202 && cJSON_IsObject(json)) {
+    if (status == 202 && cJSON_IsObject(json) && agent_receipt_matches(json)) {
         s_agent_pending_valid = false;
         agent_pending_clear();
         octo_assistant_ui_project_done(json_string(json, "session_id"));
     } else {
         const char *detail = cJSON_IsObject(json) ? json_string(json, "error") : NULL;
         if (detail == NULL && cJSON_IsObject(json)) detail = json_string(json, "message");
-        octo_assistant_ui_project_failed(detail != NULL ? detail : "项目请求发送失败。");
+        octo_assistant_ui_project_failed(detail != NULL ? detail : "回执未知，请先核对原请求。");
     }
     cJSON_Delete(json);
 }
@@ -1684,11 +1697,18 @@ static void agent_queue_poll(void)
     snprintf(path, sizeof(path), "/v2/agent-input/request?request_id=%s", s_agent_request_id);
     int status = 0;
     cJSON *json = agent_http_json(false, path, NULL, &status);
-    if (status == 200 && cJSON_IsObject(json)) {
+    if (status == 200 && cJSON_IsObject(json) && agent_receipt_matches(json)) {
+        if (s_agent_pending_valid) {
+            s_agent_pending_valid = false; s_agent_retry_allowed = false; agent_pending_clear();
+            octo_assistant_ui_project_done(json_string(json, "session_id"));
+        }
         const cJSON *revision = cJSON_GetObjectItemCaseSensitive(json, "revision");
         if (cJSON_IsNumber(revision)) s_agent_msg_revision = (int)revision->valuedouble;
         octo_assistant_ui_queue_state(json_string(json, "state"), json_string(json, "reason"),
                                       json_string(json, "result"));
+    } else if (s_agent_pending_valid) {
+        s_agent_retry_allowed = status == 404;
+        octo_assistant_ui_project_failed(s_agent_retry_allowed ? "原请求不存在。再次确认可重试同一请求。" : "回执仍未知。保留原请求，不会自动重发。");
     } else if (status == 403 || status == 404) {
         octo_assistant_ui_queue_state("failed", "请求不可见或授权已失效", NULL);
     }
@@ -1738,7 +1758,12 @@ static void assistant_command(uint8_t command)
         agent_fetch_catalog();
         return;
     }
-    if (command == ASSISTANT_COMMAND_AGENT_SUBMIT || command == ASSISTANT_COMMAND_AGENT_RETRY) {
+    if (command == ASSISTANT_COMMAND_AGENT_RETRY) {
+        if (s_agent_retry_allowed) { s_agent_retry_allowed = false; agent_submit_post(); }
+        else agent_queue_poll();
+        return;
+    }
+    if (command == ASSISTANT_COMMAND_AGENT_SUBMIT) {
         agent_submit_post();
         return;
     }
@@ -1821,6 +1846,7 @@ void octo_network_agent_catalog(void)
 void octo_network_agent_submit(const char *project_id, const char *revision, const char *session_id,
                                const char *request_id, const char *text)
 {
+    if (s_agent_pending_valid) { octo_assistant_ui_project_failed("先核对上一次请求，未创建新请求。"); return; }
     const bool has_project = project_id != NULL && project_id[0] != '\0';
     const bool has_session = session_id != NULL && session_id[0] != '\0';
     if (request_id == NULL || strlen(request_id) != 36 || text == NULL || text[0] == '\0' ||
@@ -1834,6 +1860,7 @@ void octo_network_agent_submit(const char *project_id, const char *revision, con
     strlcpy(s_agent_request_id, request_id, sizeof(s_agent_request_id));
     strlcpy(s_agent_text, text, sizeof(s_agent_text));
     s_agent_pending_valid = true;
+    s_agent_retry_allowed = false;
     agent_pending_save();
     assistant_enqueue(ASSISTANT_COMMAND_AGENT_SUBMIT);
 }

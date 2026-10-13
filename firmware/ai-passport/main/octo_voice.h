@@ -40,6 +40,7 @@ void octo_voice_agent_submit(const char *project_id, const char *revision, const
                              const char *text);
 /* 重发最近一次缓存的请求（同 request_id，网关幂等去重）。 */
 void octo_voice_agent_retry(void);
+bool octo_voice_agent_pending(void);
 /* 轮询最近一次提交的请求状态。 */
 void octo_voice_agent_queue(void);
 /* 网络 → UI（回调上下文为网络任务，只允许拷贝状态、置刷新标志）。 */

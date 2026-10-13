@@ -85,6 +85,8 @@ public:
     void cancel_voice();
     void set_voice_review_required(bool required) { voice_review_required_ = required; }
     void send_voice_draft();
+    bool edit_voice_draft(const QString& text);
+    bool begin_text_draft(const QString& project_id, const QString& revision, const QString& session_id);
     void clear_personal_view();
     void confirm_voice(const QString& option);
     void show_voice_error(const QString& text);

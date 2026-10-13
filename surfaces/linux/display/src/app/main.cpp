@@ -38,6 +38,10 @@
 #include <QTimeZone>
 #include <QTimer>
 #include <QTextLayout>
+#include <QTextBoundaryFinder>
+#include <QKeyEvent>
+#include <QKeySequence>
+#include <QClipboard>
 
 #include <algorithm>
 #include <cmath>
@@ -440,6 +444,18 @@ public:
     }
 
 protected:
+    void keyPressEvent(QKeyEvent* event) override {
+        if (public_standby_ || !draft_editing_ || session_->voice_ui() != anyvia::display::VoiceUi::Draft) {
+            QRasterWindow::keyPressEvent(event); return;
+        }
+        privacy_idle_ms_ = 0;
+        if (event->key() == Qt::Key_Escape) { draft_editing_ = false; review_page_ = 0; update(); return; }
+        if (event->key() == Qt::Key_Backspace) edit_draft_key(QStringLiteral("删除"));
+        else if (event->matches(QKeySequence::Paste)) edit_draft_key(QGuiApplication::clipboard()->text());
+        else if (!event->text().isEmpty()) edit_draft_key(event->text());
+        event->accept();
+    }
+
     void paintEvent(QPaintEvent*) override {
         const auto orient = gm800_orient(width(), height());
         QPainter p(this);
@@ -589,6 +605,8 @@ private:
         if (!focus_experience_) return;
         public_standby_ = true;
         reviewed_draft_.clear(); review_page_ = 0;
+        focus_response_.clear(); focus_response_pages_.clear(); focus_response_page_ = 0;
+        draft_editing_ = false;
         privacy_idle_ms_ = 0;
         capture_.cancel(); recording_ = false; level_ = 0;
         music_.set_blanked(true);
@@ -648,12 +666,22 @@ private:
         const QString response = recording_ ? QStringLiteral("我在听。\n说完，先核对文字。")
             : busy ? session_->voice_headline()
             : session_->project_queue_text().isEmpty() ? session_->reply_text() : session_->project_queue_text();
-        text(QRect(left, 220, content_w, h - 440), response.isEmpty()
+        if (focus_response_ != response) { focus_response_ = response; focus_response_page_ = 0; }
+        focus_response_pages_ = paginate_text(response, face(32), content_w, h - 480);
+        focus_response_page_ = qBound(0, focus_response_page_, focus_response_pages_.size() - 1);
+        text(QRect(left, 220, content_w, h - 480), response.isEmpty()
             ? (focus_target_label_.isEmpty() ? QStringLiteral("先选接收方。\n然后，说你想做的事。") : QStringLiteral("接着说。\n这次想推进什么？"))
-            : response, response.isEmpty() ? 48 : 32, paper);
+            : focus_response_pages_.at(focus_response_page_), response.isEmpty() ? 48 : 32, paper);
+        focus_previous_btn_ = focus_next_btn_ = QRect();
+        if (focus_response_pages_.size() > 1) {
+            focus_previous_btn_ = QRect(w - 376, h - 244, 136, 64);
+            focus_next_btn_ = QRect(w - 232, h - 244, 152, 64);
+            text(focus_previous_btn_, QStringLiteral("‹ 上一页"), 18, copper);
+            text(focus_next_btn_, QStringLiteral("%1/%2 下一页 ›").arg(focus_response_page_ + 1).arg(focus_response_pages_.size()), 18, copper);
+        }
         text(QRect(left, h - 220, content_w, 48), recording_
             ? QStringLiteral("%1 秒 / %2 秒 · 点击结束").arg(capture_.elapsed_ms() / 1000).arg(anyvia::display::kMaxVoiceMs / 1000)
-            : busy ? session_->voice_support() : session_->project_notice(), 18, copper);
+            : busy ? session_->voice_support() : focus_response_pages_.size() > 1 ? QString() : session_->project_notice(), 18, copper);
         p->fillRect(48, h - 152, w - 96, 1, QColor("#4D504B"));
         focus_talk_btn_ = QRect((w - 388) / 2, h - 116, 388, 72);
         fill_round(p, focus_talk_btn_, copper, 36);
@@ -664,6 +692,7 @@ private:
         text(QRect(48, h - 130, qMax(120, (w - 388) / 2 - 72), 100), QStringLiteral("转写后核对发送\n收听待授权音频接入"), 16, paper);
         focus_cancel_btn_ = QRect(w - 216, h - 116, 168, 72);
         if (recording_ || busy) text(focus_cancel_btn_, QStringLiteral("取消本次输入"), 18, paper);
+        else text(focus_cancel_btn_, QStringLiteral("键盘输入"), 20, paper);
         if (!focus_menu_) return;
         const QStringList labels{QStringLiteral("事项与历史"), QStringLiteral("用量"), QStringLiteral("消耗"), QStringLiteral("设置")};
         const int menu_w = 300;
@@ -856,8 +885,11 @@ private:
                 else session_->check_project_receipt();
                 return;
             }
+            if (focus_previous_btn_.contains(pt)) { focus_response_page_ = qMax(0, focus_response_page_ - 1); return; }
+            if (focus_next_btn_.contains(pt)) { focus_response_page_ = qMin(focus_response_pages_.size() - 1, focus_response_page_ + 1); return; }
             if (focus_target_btn_.contains(pt)) open_focus_voice(true);
             else if (focus_talk_btn_.contains(pt)) open_focus_voice();
+            else if (focus_cancel_btn_.contains(pt)) open_text_draft();
             return;
         }
         if (focus_experience_ && clock_btn_.contains(pt) && !pages_editor_ && !motion_picker_) {
@@ -2787,15 +2819,36 @@ private:
                 reviewed_draft_ = session_->transcript();
                 review_page_ = 0;
             }
-            review_pages_ = paginate_text(reviewed_draft_, face(24), full.width() - 128, full.height() - 320);
+            review_pages_ = paginate_text(reviewed_draft_, face(24), full.width() - 128, full.height() - (draft_editing_ ? 480 : 320));
             const int pages = review_pages_.size();
+            if (draft_editing_) review_page_ = pages - 1;
             review_page_ = qBound(0, review_page_, pages - 1);
             p->setPen(kInk); p->setFont(face(30));
-            p->drawText(QRect(64, 40, full.width() - 128, 60), Qt::AlignLeft,
+            p->drawText(QRect(64, 40, full.width() - 416, 60), Qt::AlignLeft,
                         QStringLiteral("核对后发送 · %1 / %2").arg(review_page_ + 1).arg(pages));
             p->setFont(face(24));
-            p->drawText(QRect(64, 136, full.width() - 128, full.height() - 320),
+            p->drawText(QRect(64, 136, full.width() - 128, full.height() - (draft_editing_ ? 480 : 320)),
                         Qt::AlignTop | Qt::TextWordWrap, review_pages_.at(review_page_));
+            draft_edit_btn_ = QRect(full.width() - 300, 32, 236, 64);
+            draw_pill(p, draft_edit_btn_, draft_editing_ ? QStringLiteral("完成编辑") : QStringLiteral("编辑文字"), false, false);
+            draft_keys_.clear(); draft_key_values_.clear();
+            if (draft_editing_) {
+                const QStringList rows{QStringLiteral("1234567890"), QStringLiteral("qwertyuiop"), QStringLiteral("asdfghjkl"), QStringLiteral("zxcvbnm,.?")};
+                const int key_w = (full.width() - 128) / 10;
+                for (int row = 0; row < rows.size(); ++row) for (int col = 0; col < rows[row].size(); ++col) {
+                    const QRect key(64 + col * key_w, full.height() - 358 + row * 44, key_w - 6, 40);
+                    const QString value(rows[row][col]);
+                    draft_keys_.append(key); draft_key_values_.append(value);
+                    draw_pill(p, key, value, false, false);
+                }
+                close_btn_ = QRect(64, full.height() - 116, 180, 72);
+                cancel_btn_ = QRect(268, full.height() - 116, 180, 72);
+                talk_btn_ = QRect(full.width() - 304, full.height() - 116, 240, 72);
+                draw_pill(p, close_btn_, QStringLiteral("空格"), false, false);
+                draw_pill(p, cancel_btn_, QStringLiteral("删除"), false, false);
+                draw_pill(p, talk_btn_, QStringLiteral("完成编辑"), true, false);
+                return;
+            }
             p->setFont(face(18)); p->setPen(kMeta);
             p->drawText(QRect(64, full.height() - 180, full.width() - 128, 36), Qt::AlignLeft,
                         QStringLiteral("尚未发送。接收方保持为录音时所选目标。"));
@@ -2994,8 +3047,20 @@ private:
     }
 
     void hit_voice(const QPoint& pt) {
+        if (session_->voice_ui() == anyvia::display::VoiceUi::Draft) {
+            if (draft_edit_btn_.contains(pt)) { draft_editing_ = !draft_editing_; review_page_ = 0; return; }
+            if (draft_editing_) {
+                if (talk_btn_.contains(pt)) { draft_editing_ = false; review_page_ = 0; return; }
+                if (close_btn_.contains(pt)) edit_draft_key(QStringLiteral(" "));
+                else if (cancel_btn_.contains(pt)) edit_draft_key(QStringLiteral("删除"));
+                else for (int i = 0; i < draft_keys_.size(); ++i) if (draft_keys_[i].contains(pt)) edit_draft_key(draft_key_values_[i]);
+                return;
+            }
+        }
         const auto current_ui = session_->voice_ui();
         if (focus_experience_ && !focus_select_target_ && current_ui != anyvia::display::VoiceUi::Draft && current_ui != anyvia::display::VoiceUi::Confirm) {
+            if (focus_previous_btn_.contains(pt)) { focus_response_page_ = qMax(0, focus_response_page_ - 1); return; }
+            if (focus_next_btn_.contains(pt)) { focus_response_page_ = qMin(focus_response_pages_.size() - 1, focus_response_page_ + 1); return; }
             if (focus_public_btn_.contains(pt)) { return_to_public(); return; }
             const bool busy = current_ui == anyvia::display::VoiceUi::Uploading || current_ui == anyvia::display::VoiceUi::Recognizing || current_ui == anyvia::display::VoiceUi::Processing;
             if (focus_cancel_btn_.contains(pt) && (recording_ || busy)) {
@@ -3003,6 +3068,7 @@ private:
             }
             if (!recording_ && !busy && focus_more_btn_.contains(pt)) { voice_open_ = false; focus_menu_ = true; return; }
             if (!recording_ && !busy && focus_target_btn_.contains(pt)) { focus_select_target_ = true; return; }
+            if (!recording_ && !busy && focus_cancel_btn_.contains(pt)) { open_text_draft(); return; }
             if (focus_talk_btn_.contains(pt) && !busy) {
                 if (recording_) finish_talk();
                 else if (session_->project_retry_allowed()) session_->retry_project_request();
@@ -3087,10 +3153,8 @@ private:
         }
     }
 
-    void start_talk() {
-        if (!session_->is_authenticated()) return;
-        if (session_->project_request_unresolved()) { session_->check_project_receipt(); return; }
-        if (ask_project_ && project_pick_ < 0 && project_session_id_.isEmpty()) return;
+    bool capture_target() {
+        if (ask_project_ && project_pick_ < 0 && project_session_id_.isEmpty()) return false;
         captured_project_id_.clear(); captured_project_revision_.clear();
         captured_session_id_ = project_session_id_;
         if (ask_project_ && captured_session_id_.isEmpty()) {
@@ -3099,19 +3163,45 @@ private:
                 captured_project_revision_ = focus_project_revision_;
             } else {
             const auto projects = session_->projects();
-            if (project_pick_ < 0 || project_pick_ >= projects.size()) return;
+            if (project_pick_ < 0 || project_pick_ >= projects.size()) return false;
             const auto item = projects.at(project_pick_).toObject();
             captured_project_id_ = item.value(QStringLiteral("id")).toString();
             captured_project_revision_ = item.value(QStringLiteral("workspace_revision")).toString();
             }
-            if (captured_project_id_.isEmpty() || captured_project_revision_.isEmpty()) return;
+            if (captured_project_id_.isEmpty() || captured_project_revision_.isEmpty()) return false;
         }
+        return true;
+    }
+
+    void open_text_draft() {
+        if (!session_->is_authenticated() || session_->project_request_unresolved()) return;
+        ask_project_ = true;
+        if (!capture_target()) { open_focus_voice(true); return; }
+        if (!session_->begin_text_draft(captured_project_id_, captured_project_revision_, captured_session_id_)) return;
+        voice_open_ = true; focus_select_target_ = false; draft_editing_ = true;
+    }
+
+    void start_talk() {
+        if (!session_->is_authenticated()) return;
+        if (session_->project_request_unresolved()) { session_->check_project_receipt(); return; }
+        if (!capture_target()) return;
         if (!capture_.start()) {
             session_->show_voice_error(QStringLiteral("麦克风暂时不可用，请稍后重试。"));
             return;
         }
         recording_ = true;
         music_.set_recording(true);
+    }
+
+    void edit_draft_key(const QString& value) {
+        QString text = session_->transcript();
+        if (value == QStringLiteral("删除")) {
+            QTextBoundaryFinder boundary(QTextBoundaryFinder::Grapheme, text);
+            boundary.toEnd(); const int position = boundary.toPreviousBoundary();
+            if (position >= 0) text.truncate(position);
+        } else text += value;
+        session_->edit_voice_draft(text);
+        update();
     }
 
     void finish_talk() {
@@ -3246,8 +3336,16 @@ private:
     QString captured_project_id_, captured_project_revision_, captured_session_id_;
     QRect focus_public_btn_, focus_more_btn_, focus_target_btn_, focus_talk_btn_, focus_cancel_btn_;
     QRect focus_menu_hits_[4];
+    QString focus_response_;
+    QStringList focus_response_pages_;
+    int focus_response_page_ = 0;
+    QRect focus_previous_btn_, focus_next_btn_;
     QString reviewed_draft_;
     QStringList review_pages_;
+    bool draft_editing_ = false;
+    QRect draft_edit_btn_;
+    QVector<QRect> draft_keys_;
+    QStringList draft_key_values_;
     int review_page_ = 0;
     bool public_standby_ = false;
     bool was_authenticated_ = false;
