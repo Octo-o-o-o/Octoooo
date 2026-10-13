@@ -28,13 +28,45 @@ class SurfaceUiTest {
         compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("settings").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
     }
     private fun hideKeyboard() {
-        compose.activityRule.scenario.onActivity { activity ->
-            val view = activity.currentFocus ?: activity.window.decorView
-            activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view.windowToken, 0)
-            view.clearFocus()
-        }
+        // Complete editing through the field's public IME action. Its focus
+        // manager belongs to the sheet window, unlike the Activity decor view.
+        compose.onNodeWithTag("endpoint").performImeAction()
+        compose.onNodeWithTag("endpoint").assertIsNotFocused()
+    }
+    private fun tapPairAfterLayoutSettles() {
+        // IME/inset changes can clip the button after scrolling. Wait for a
+        // nonempty stable target, then send real touchscreen events to the
+        // full-screen settings window. Keep screenshots and server assertions.
+        val pair = compose.onNodeWithTag("pair")
+        pair.performScrollTo().assertIsEnabled()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        var previous: androidx.compose.ui.geometry.Rect? = null
+        var stableSince = android.os.SystemClock.uptimeMillis()
         compose.waitUntil(10000) {
-            androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == false
+            val bounds = pair.fetchSemanticsNode().boundsInWindow
+            val now = android.os.SystemClock.uptimeMillis()
+            if (bounds.width <= 0f || bounds.height <= 0f) {
+                pair.performScrollTo()
+                previous = null
+                stableSince = now
+                return@waitUntil false
+            }
+            if (bounds != previous) {
+                previous = bounds
+                stableSince = now
+            }
+            now - stableSince >= 300
+        }
+        pair.assertIsDisplayed().assertIsEnabled()
+        val bounds = pair.fetchSemanticsNode().boundsInWindow
+        android.util.Log.i("AnyviaUiTest", "Pair system tap bounds=$bounds")
+        screenshot("pair-target-${android.os.SystemClock.uptimeMillis()}.png")
+        val now = android.os.SystemClock.uptimeMillis()
+        for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+            val event = android.view.MotionEvent.obtain(now, android.os.SystemClock.uptimeMillis(), action,
+                bounds.center.x, bounds.center.y, 0)
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            try { assertTrue(automation.injectInputEvent(event, true)) } finally { event.recycle() }
         }
     }
     private fun returnFromSettings() {
@@ -104,7 +136,7 @@ class SurfaceUiTest {
         compose.onNodeWithTag("pair").performScrollTo().assertIsDisplayed()
         val approvalsBefore = control("evidence").getInt("pairing_approvals")
         assertNull(CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load())
-        compose.onNodeWithTag("pair").performClick()
+        tapPairAfterLayoutSettles()
         waitForPairing(approvalsBefore)
         compose.waitUntil(10000) { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load() != null }
         compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
@@ -130,7 +162,7 @@ class SurfaceUiTest {
         compose.onNodeWithTag("pair").performScrollTo().assertIsDisplayed()
         val approvalsBefore = control("evidence").getInt("pairing_approvals")
         assertNull(CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load())
-        compose.onNodeWithTag("pair").performClick()
+        tapPairAfterLayoutSettles()
         waitForPairing(approvalsBefore)
         compose.waitUntil(10000) { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load() != null }
         compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}

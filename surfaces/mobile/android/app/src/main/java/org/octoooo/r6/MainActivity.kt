@@ -28,6 +28,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -231,7 +236,12 @@ class MainActivity:ComponentActivity(){
             TextButton(onClick={speaker.stop()}){Text("停止朗读")}
             Text("设备配对",style=MaterialTheme.typography.headlineSmall)
             Text("在主人端核对配对码并批准来源和用量范围。",style=MaterialTheme.typography.bodySmall)
-            OutlinedTextField(value=endpoint,onValueChange={endpoint=it},label={Text("HTTPS 网关地址")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("endpoint"))
+            val endpointFocus = LocalFocusManager.current
+            val endpointKeyboard = LocalSoftwareKeyboardController.current
+            OutlinedTextField(value=endpoint,onValueChange={endpoint=it},label={Text("HTTPS 网关地址")},singleLine=true,
+                keyboardOptions=KeyboardOptions(imeAction=ImeAction.Done),
+                keyboardActions=KeyboardActions(onDone={endpointFocus.clearFocus();endpointKeyboard?.hide()}),
+                modifier=Modifier.fillMaxWidth().testTag("endpoint"))
             Button(onClick={client.connect(endpoint)},modifier=Modifier.testTag("pair")){Text("请求配对")}
             state.pairingCode?.let{Text(it,fontSize=32.sp,modifier=Modifier.testTag("pairing-code"))}
             Text(state.status,modifier=Modifier.testTag("connection-status"))
@@ -434,8 +444,9 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
                     Text("${target.getString("provider")} · 事项 ${body.getJSONObject("caseScope").getString("caseId")} · 连接 ${target.getString("connectionId")}",style=MaterialTheme.typography.bodySmall)
                     val model=body.getJSONObject("target").optJSONObject("modelTarget")
                     if(model!=null)Text("模型${model.getString("modelId")}；接收方${model.getString("recipientId")}；每次税前USD ${body.getJSONObject("perSubmission").getLong("maxCostMicros")/1000000.0}上限，最多${body.getInt("maxSubmissions")}次；不保证整个账户账单。",style=MaterialTheme.typography.bodySmall)
-                    else
-                    Text("每次1个请求，最多${body.getInt("maxSubmissions")}次。金额未知；次数不是货币上限。仅文字，不含资料读取、批准或媒体权限。",style=MaterialTheme.typography.bodySmall)
+                    else {
+                        Text("每次1个请求，最多${body.getInt("maxSubmissions")}次。金额未知；次数不是货币上限。仅文字，不含资料读取、批准或媒体权限。",style=MaterialTheme.typography.bodySmall)
+                    }
                     Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=consent,onCheckedChange={consent=it});Text("已核对本次原目标与费用范围")}
                 }
                 Button(onClick={controller.send(selected,mediaContext.takeIf{it.isNotEmpty()});consent=false},enabled=consent&&selected.isNotEmpty()&&input.text.isNotBlank()&&!input.busy&&!input.hasRequest&&(input.media==null||(mediaContext in input.mediaContexts&&input.mediaPermissionId==selected&&input.mediaSession?.state=="ready"))){Text("保存并发送一次原请求")}
