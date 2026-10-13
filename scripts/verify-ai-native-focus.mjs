@@ -10,7 +10,7 @@ mkdirSync(out,{recursive:true});
 const require=createRequire(import.meta.url);
 // Use installed package bytes without repairing unrelated broken workspace links.
 function pkg(name){
-  try{return dirname(require.resolve(`${name}/package.json`));}catch{}
+  try{return dirname(require.resolve(`${name}/package.json`));}catch{ /* Fall back to the installed pnpm store below. */ }
   const prefix=name.replaceAll('/','+')+'@';
   const entry=readdirSync(join(root,'node_modules/.pnpm')).find(x=>x.startsWith(prefix)&&existsSync(join(root,'node_modules/.pnpm',x,'node_modules',name,'package.json')));
   if(!entry)throw Error(`Missing installed dependency: ${name}`);

@@ -1,0 +1,11 @@
+{
+  "candidate": "23e370e",
+  "originalBinarySha256": "2f737c8a2a424d9415c24f405b99658fe19c01f840925d1073e37f979832b55f",
+  "rendered": true,
+  "candidatePids": [
+    25663
+  ],
+  "captureDevicesOpen": [],
+  "originalServiceRestored": true,
+  "originalBinaryUnchanged": true
+}

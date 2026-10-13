@@ -48,6 +48,17 @@ export default tseslint.config(
     },
   },
   eslint.configs.recommended,
+  {
+    files: ["scripts/verify-ai-native-focus.mjs"],
+    languageOptions: {
+      // Playwright callbacks execute in the fixture page, not in Node.
+      globals: Object.fromEntries([
+        "window", "document", "navigator", "Event", "innerWidth", "scrollTo",
+        "sessionStorage", "location", "crypto", "requestAnimationFrame",
+        "captureFixture", "focusFixture", "presentationFixture", "ownerFocusFixture",
+      ].map((name) => [name, "readonly"])),
+    },
+  },
   ...tseslint.configs.recommended,
   {
     files: ["design-demos/2026-10-11-website/**/*.cjs"],
