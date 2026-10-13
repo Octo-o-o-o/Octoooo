@@ -376,7 +376,12 @@ public:
         music_.load(QString::fromStdString(prefs_.folder), prefs_.volume, prefs_.shuffle, prefs_.want_play);
         speech_ = new anyvia::display::SpeechOutput(session_, &music_, this);
         artifacts_=new anyvia::display::PersonalArtifactReader(session_,this);
-        artifacts_->changed=[this]{artifact_layout_key_.clear();update();};
+        artifacts_->changed=[this]{
+            artifact_layout_key_.clear();
+            artifact_text_pages_[0].clear();artifact_text_pages_[1].clear();
+            artifact_hits_.clear();artifact_hit_refs_.clear();
+            update();
+        };
         // Focus remains silent until an explicit, licensed listening control is available.
         speech_->set_ui_muted(focus_experience_);
         clock_.setInterval(33);

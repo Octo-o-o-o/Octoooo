@@ -196,6 +196,8 @@ public:
         check(window.artifact_text_page_==1,"actual canvas next page advances");
         cp.end();canvas.save("/tmp/anyvia-personal-canvas.png");
         window.open_text_draft();check(!window.artifacts_->active(),"new input clears artifact view and bytes");
+        check(window.artifact_text_pages_[0].isEmpty() && window.artifact_text_pages_[1].isEmpty() && window.artifact_hit_refs_.isEmpty(),
+              "reader clear must also erase copied window text and reference caches");
         check(window.session_->voice_ui()==anyvia::display::VoiceUi::Draft,"personal keyboard opens editable review");
         window.edit_draft_key(QStringLiteral("不发布，仅修改第二版。"));
         check(window.session_->transcript()==QStringLiteral("不发布，仅修改第二版。"),"personal draft keeps original negation");
