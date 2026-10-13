@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Octoooo · BlackBerry Q10 — 概念 Demo</title>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<style>
+  /* ---------- Q10 机身(深色塑料 + 金属 fret) ---------- */
+  .frame-q10 {
+    width: 380px;
+    border-radius: 32px;
+    padding: 0 0 14px;
+    background: linear-gradient(165deg, #2a2d32, #121316 42%, #1e2024 72%, #0b0c0e);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* 顶部:听筒 + LED + BlackBerry 标 */
+  .q-top { padding: 13px 0 0; }
+  .q-ear {
+    position: relative;
+    width: 58px; height: 5px; margin: 0 auto;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #000, #1a1c1f);
+    box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .q-led {
+    position: absolute; right: 34px; top: 13px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff7a6b, #a02520 70%);
+    box-shadow: 0 0 5px rgba(224, 93, 93, 0.55);
+  }
+  .q-logo {
+    margin-top: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    color: #9aa0a8;
+  }
+  .q-logo .wm { font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; }
+  .q-logo svg { display: block; opacity: 0.9; }
+
+  /* 屏幕槽(1:1 方形 LCD) */
+  .q-screen-bay {
+    margin: 11px 12px 0;
+    border-radius: 9px;
+    padding: 6px;
+    background: #000;
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,0.05),
+      inset 0 2px 8px rgba(0,0,0,0.9),
+      0 1px 0 rgba(255,255,255,0.04);
+  }
+  .frame-q10 .screen {
+    width: 100%; height: 344px;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    background: #050807;
+  }
+  /* 磷光微反射 + 扫描线 + vignette(克制,不压字) */
+  .frame-q10 .screen::before {
+    content: ""; position: absolute; inset: 0; z-index: 29; pointer-events: none;
+    background: radial-gradient(130% 60% at 50% -18%, rgba(159, 232, 201, 0.045), transparent 60%);
+  }
+  .frame-q10 .screen::after {
+    content: ""; position: absolute; inset: 0; z-index: 30; pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.11) 0 1px, transparent 1px 3px),
+      radial-gradient(125% 95% at 50% 42%, transparent 60%, rgba(0,0,0,0.30) 100%);
+  }
+
+  /* 屏幕与键盘之间的金属条 */
+  .q-fret-wide {
+    margin: 9px 30px 0; height: 3px; border-radius: 2px;
+    background: linear-gradient(180deg, #585d64, #2c2f34 55%, #45494f);
+    box-shadow: 0 1px 1px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+
+  /* ---------- 物理 QWERTY 键盘 ---------- */
+  .q-kb { padding: 8px 13px 0; }
+  .q-row { display: flex; gap: 4px; }
+  .q-fret {
+    height: 3px; margin: 3px -2px; border-radius: 2px;
+    background: linear-gradient(180deg, #565b62, #2a2d31 55%, #42464c);
+    box-shadow: 0 1px 1px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.13);
+  }
+  .q-key {
+    position: relative;
+    flex: 1 1 0;
+    height: 27px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #35383d, #222429 55%, #1b1d21);
+    box-shadow:
+      0 2px 2px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+    color: #d4d8dd;
+    user-select: none;
+  }
+  .q-key .a {
+    position: absolute; top: 2.5px; left: 50%; transform: translateX(-50%);
+    font-size: 6px; color: #a07f43;
+    font-family: var(--mono);
+    opacity: 0.9;
+  }
+  .q-key .c { font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; margin-top: 3px; }
+  .q-key.noalt .c { margin-top: 0; }
+  .q-key.wide { flex: 1.45 1 0; }
+  .q-key.space { flex: 4.6 1 0; }
+  .q-key.fn .c { font-size: 7.5px; font-weight: 650; letter-spacing: 0.06em; color: #b9bec5; }
+  .q-key .glyph { font-size: 11px; }
+
+  /* ---------- 磷光绿终端 · 44 列字符网格 ---------- */
+  .tscr {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    padding: 11px 12px 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.45;
+    color: #9fe8c9;
+  }
+  .tbright { color: #9fe8c9; text-shadow: 0 0 6px rgba(159, 232, 201, 0.28); }
+  .tdim { color: #5bbf95; }
+  .tfaint { color: #3f7a61; }
+  .told { color: #4a8468; }               /* 历史值:降亮但仍可读 */
+
+  /* 网格行:每个 cell 显式 ch 宽度,CJK 按 2 列预算,列位逐行一致 */
+  .tl { display: flex; align-items: baseline; white-space: nowrap; }
+  .tl > span { flex: none; overflow: hidden; }
+  .tl .fill { flex: 1 1 auto; }
+  .tl .r { text-align: right; }
+  .tl .c { text-align: center; }
+  .tl.head { font-size: 11px; padding-bottom: 2px; }
+  .tl.title { font-size: 13px; font-weight: 700; padding: 3px 0 2px; }
+  .tl.body { padding: 3px 0; }
+  .tl.note { font-size: 10.5px; padding: 3px 0; white-space: normal; }
+
+  /* 字符分隔线:─ 铺满整行,超出部分裁切 */
+  .rl {
+    overflow: hidden; white-space: nowrap;
+    color: rgba(95, 191, 149, 0.35);
+    padding: 4px 0;
+    user-select: none;
+  }
+  .rl.light { color: rgba(95, 191, 149, 0.2); }
+
+  .tspacer { flex: 1; }
+  .tfoot { font-size: 10.5px; }
+  .tfoot.ctr { text-align: center; }
+
+  /* 底部页签条:1 用量 | 2 任务 | 3 待查看,当前页反色 */
+  .ttabs {
+    display: flex;
+    border-top: 1px solid rgba(95, 191, 149, 0.32);
+    margin: 0 -12px;
+  }
+  .ttabs span {
+    flex: 1; text-align: center;
+    font-size: 10.5px; padding: 7px 0 8px;
+    color: #5bbf95;
+    letter-spacing: 0.03em;
+  }
+  .ttabs span + span { border-left: 1px solid rgba(95, 191, 149, 0.22); }
+  .ttabs span.on {
+    background: #9fe8c9; color: #050807; font-weight: 700;
+    text-shadow: none;
+  }
+
+  .q-led.ok { background: radial-gradient(circle at 35% 35%, #7be8b0, #1d7a4c 70%); box-shadow: 0 0 6px rgba(63,182,139,0.6); }
+  .q-led.warn { background: radial-gradient(circle at 35% 35%, #f0c47a, #8a6420 70%); box-shadow: 0 0 6px rgba(217,161,63,0.6); }
+  .q-key { cursor: pointer; user-select: none; }
+  .q-key.lit { box-shadow: inset 0 0 0 1.5px rgba(159,232,201,0.55), 0 2px 6px rgba(0,0,0,0.5); }
+  .ttabs span { cursor: pointer; }
+</style>
+</head>
+<body>
+<script>
+  window.OCTO_DEVICE = { name: "BlackBerry Q10", note: "Term49 · 1/2/3 切页" };
+  window.OCTO_SCENES = [
+    { id: "usage",     t: "用量",     d: "第 1 页 · 个人 A 双订阅 · 已用 42% 是消耗,不是剩余", group: "usage" },
+    { id: "tasks",     t: "任务",     d: "第 2 页 · 未读 ● 独立于 等你/进行中 状态 · 只读", group: "flow" },
+    { id: "attention", t: "待查看",   d: "第 3 页 · 最小投影「有一项需要查看」,详情回手机/电脑", group: "flow" },
+    { id: "detail",    t: "用量详情", d: "窗口 / 已用 / 重置 / 采集 / freshness · 不同账号不可相加", group: "usage" },
+    { id: "stale",     t: "过期",     d: "历史快照降亮 · 最新状态未知 · 按 1 重试 · 不归零", group: "usage" }
+  ];
+</script>
+
+<div class="stage">
+  <header class="stage-head">
+    <div class="brand">Octoooo · Surface Q10</div>
+    <h1>BlackBerry Q10</h1>
+    <div class="sub">既有 Term49 兼容端 · 不新建原生工程 · 物理键 1/2/3 切页 · 全部数据为合成演示</div>
+  </header>
+
+  <div class="device frame-q10">
+    <!-- 顶部:听筒 / LED / BlackBerry 标 -->
+    <div class="q-top">
+      <div class="q-ear"></div>
+      <div class="q-led"></div>
+      <div class="q-logo">
+        <svg width="20" height="10" viewBox="0 0 20 10" fill="#9aa0a8">
+          <circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="14" cy="2" r="1.6"/><circle cx="19" cy="2" r="1.2"/>
+          <circle cx="5" cy="8" r="1.6"/><circle cx="11" cy="8" r="1.6"/><circle cx="17" cy="8" r="1.6"/>
+        </svg>
+        <span class="wm">BlackBerry</span>
+      </div>
+    </div>
+
+    <!-- 屏幕 -->
+    <div class="q-screen-bay">
+      <div class="screen">
+
+        <!-- 01 用量(第 1 页) · 44 列网格 -->
+        <section class="scene" data-scene="usage">
+          <div class="tscr">
+            <div class="tl head"><span class="tfaint" style="width:13ch">OCTO · TERM49</span><span class="fill"></span><span class="tfaint r" style="width:11ch">9月9日 周三</span></div>
+            <div class="tl title"><span class="tbright" style="width:6ch">个人 A</span><span class="fill"></span><span class="tdim r" style="width:10ch"><span class="tnum">21:07</span> 采集</span></div>
+            <div class="rl">────────────────────────────────────────────────────</div>
+            <div class="tl body">
+              <span class="tbright" style="width:8ch">Codex</span><span class="tdim tnum" style="width:3ch">5h</span><span class="fill"></span>
+              <span class="tbright r tnum" style="width:8ch">已用 42%</span><span style="width:2ch"></span><span class="tdim r tnum" style="width:8ch">剩余 58%</span>
+            </div>
+            <div class="tl body" style="padding-top:0;">
+              <span style="width:14ch">[<span class="tbright">█████</span><span class="tfaint">░░░░░░░</span>]<span class="tfaint"></span></span><span class="fill"></span>
+              <span class="tfaint r" style="width:10ch">重置 <span class="tnum">23:00</span></span>
+            </div>
+            <div class="tl body">
+              <span class="tbright" style="width:8ch">Claude</span><span class="tdim tnum" style="width:3ch">5h</span><span class="fill"></span>
+              <span class="tbright r tnum" style="width:8ch">已用 28%</span><span style="width:2ch"></span><span class="tdim r tnum" style="width:8ch">剩余 72%</span>
+            </div>
+            <div class="tl body" style="padding-top:0;">
+              <span style="width:14ch">[<span class="tbright">███</span><span class="tfaint">░░░░░░░░░</span>]</span><span class="fill"></span>
+              <span class="tfaint r" style="width:10ch">重置 <span class="tnum">23:00</span></span>
+            </div>
+            <div class="rl light">────────────────────────────────────────────────────</div>
+            <div class="tl note"><span class="tfaint">已用为窗口内消耗占比,非剩余</span></div>
+            <div class="tspacer"></div>
+            <div class="tl tfoot"><span class="tfaint" style="width:12ch">订阅 2 · 5h</span><span class="fill"></span><span class="tfaint r">采集 <span class="tnum">21:07</span> · fresh</span></div>
+            <div class="tl tfoot ctr" style="padding:5px 0 7px;"><span class="fill tfaint c">按 1 / 2 / 3 切页 · 本端只读</span></div>
+            <div class="ttabs">
+              <span class="on tnum" data-key="usage">1 用量</span><span class="tnum" data-key="tasks">2 任务</span><span class="tnum" data-key="attention">3 待查看</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 任务(第 2 页) -->
+        <section class="scene" data-scene="tasks">
+          <div class="tscr">
+            <div class="tl head"><span class="tfaint" style="width:13ch">OCTO · TERM49</span><span class="fill"></span><span class="tfaint r" style="width:11ch">9月9日 周三</span></div>
+            <div class="tl title"><span class="tbright" style="width:9ch">任务 · 3 条</span><span class="fill"></span><span class="tdim r" style="width:10ch"><span class="tnum">21:08</span> 更新</span></div>
+            <div class="rl">────────────────────────────────────────────────────</div>
+            <div class="tl body" style="font-size:10.5px;">
+              <span style="width:2ch"></span><span class="tfaint" style="width:7ch">来源</span><span class="fill tfaint">内容</span>
+              <span class="tfaint r" style="width:8ch">状态</span><span class="tfaint r" style="width:6ch">时间</span>
+            </div>
+            <div class="tl body">
+              <span class="tbright c" style="width:2ch">●</span><span class="tbright" style="width:7ch">Atlas</span><span class="fill tbright">更新方案草稿</span>
+              <span class="tbright r" style="width:8ch">等你</span><span class="tdim r tnum" style="width:6ch">21:06</span>
+            </div>
+            <div class="tl body">
+              <span class="tbright c" style="width:2ch">●</span><span class="tbright" style="width:7ch">Docs</span><span class="fill tbright">资料整理</span>
+              <span class="tbright r" style="width:8ch">等你</span><span class="tdim r tnum" style="width:6ch">20:48</span>
+            </div>
+            <div class="tl body">
+              <span style="width:2ch"></span><span class="tdim" style="width:7ch">Build</span><span class="fill tdim">运行测试</span>
+              <span class="tdim r" style="width:8ch">进行中</span><span class="tfaint r tnum" style="width:6ch">19:12</span>
+            </div>
+            <div class="rl light">────────────────────────────────────────────────────</div>
+            <div class="tl note"><span class="tfaint">● 为未读,独立于任务状态</span></div>
+            <div class="tspacer"></div>
+            <div class="tl tfoot"><span class="tfaint" style="width:14ch">等你 2 · 进行中 1</span><span class="fill"></span><span class="tfaint r">更新 <span class="tnum">21:08</span></span></div>
+            <div class="tl tfoot ctr" style="padding:5px 0 7px;"><span class="fill tfaint c">本端只读 · 批准与回复在来源设备</span></div>
+            <div class="ttabs">
+              <span class="tnum" data-key="usage">1 用量</span><span class="on tnum" data-key="tasks">2 任务</span><span class="tnum" data-key="attention">3 待查看</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 待查看(第 3 页) -->
+        <section class="scene" data-scene="attention">
+          <div class="tscr">
+            <div class="tl head"><span class="tfaint" style="width:13ch">OCTO · TERM49</span><span class="fill"></span><span class="tfaint r" style="width:11ch">9月9日 周三</span></div>
+            <div class="tl title"><span class="tbright tnum" style="width:9ch">2 项待查看</span><span class="fill"></span><span class="tdim r" style="width:10ch"><span class="tnum">21:08</span> 更新</span></div>
+            <div class="rl">────────────────────────────────────────────────────</div>
+            <div class="tl body">
+              <span class="tbright c" style="width:2ch">●</span><span class="tbright" style="width:15ch">有一项需要查看</span><span class="tfaint c" style="width:3ch">—</span><span class="tdim" style="width:7ch">Atlas</span>
+              <span class="fill"></span><span class="tdim r tnum" style="width:6ch">21:06</span>
+            </div>
+            <div class="tl body">
+              <span class="tbright c" style="width:2ch">●</span><span class="tbright" style="width:15ch">有一项需要查看</span><span class="tfaint c" style="width:3ch">—</span><span class="tdim" style="width:7ch">Docs</span>
+              <span class="fill"></span><span class="tdim r tnum" style="width:6ch">20:48</span>
+            </div>
+            <div class="rl light">────────────────────────────────────────────────────</div>
+            <div class="tl note"><span class="tfaint">详情请在手机/电脑上查看<br>本端只读,无批准与回复</span></div>
+            <div class="tspacer"></div>
+            <div class="tl tfoot"><span class="tfaint" style="width:14ch">最小投影 · 2 项</span><span class="fill"></span><span class="tfaint r">更新 <span class="tnum">21:08</span></span></div>
+            <div class="tl tfoot ctr" style="padding:5px 0 7px;"><span class="fill tfaint c">按 2 查看任务列表</span></div>
+            <div class="ttabs">
+              <span class="tnum" data-key="usage">1 用量</span><span class="tnum" data-key="tasks">2 任务</span><span class="on tnum" data-key="attention">3 待查看</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 用量详情 -->
+        <section class="scene" data-scene="detail">
+          <div class="tscr">
+            <div class="tl head"><span class="tfaint" style="width:13ch">OCTO · TERM49</span><span class="fill"></span><span class="tfaint r" style="width:11ch">9月9日 周三</span></div>
+            <div class="tl title"><span class="tbright" style="width:16ch">Codex · 个人 A</span><span class="fill"></span><span class="tdim r" style="width:6ch">详情</span></div>
+            <div class="rl">────────────────────────────────────────────────────</div>
+            <div class="tl body"><span class="tdim" style="width:12ch">窗口</span><span class="fill"></span><span class="tbright r tnum">5h</span></div>
+            <div class="tl body"><span class="tdim" style="width:12ch">已用</span><span class="fill"></span><span class="tbright r tnum">42% (已用,非剩余)</span></div>
+            <div class="tl body"><span class="tdim" style="width:12ch">剩余</span><span class="fill"></span><span class="tbright r tnum">58%</span></div>
+            <div class="tl body"><span class="tdim" style="width:12ch">重置</span><span class="fill"></span><span class="tbright r tnum">23:00</span></div>
+            <div class="tl body"><span class="tdim" style="width:12ch">采集</span><span class="fill"></span><span class="tbright r tnum">21:07</span></div>
+            <div class="tl body"><span class="tdim" style="width:12ch">freshness</span><span class="fill"></span><span class="tbright r">fresh</span></div>
+            <div class="rl light">────────────────────────────────────────────────────</div>
+            <div class="tl note"><span class="tfaint">不同账号不可相加 · Claude 个人 A 为另一份订阅</span></div>
+            <div class="tspacer"></div>
+            <div class="tl tfoot ctr" style="padding:5px 0 7px;"><span class="fill tfaint c">按 1 返回用量页</span></div>
+            <div class="ttabs">
+              <span class="on tnum" data-key="usage">1 用量</span><span class="tnum" data-key="tasks">2 任务</span><span class="tnum" data-key="attention">3 待查看</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 过期 -->
+        <section class="scene" data-scene="stale">
+          <div class="tscr">
+            <div class="tl head"><span class="tfaint" style="width:13ch">OCTO · TERM49</span><span class="fill"></span><span class="tfaint r" style="width:11ch">9月9日 周三</span></div>
+            <div class="tl title"><span class="tbright" style="width:14ch">! 数据已过期</span><span class="fill"></span><span class="tdim r" style="width:8ch">历史快照</span></div>
+            <div class="rl">────────────────────────────────────────────────────</div>
+            <div class="tl body"><span class="tdim" style="width:12ch">上次采集</span><span class="fill"></span><span class="tbright r tnum">21:07</span></div>
+            <div class="tl body">
+              <span class="told" style="width:8ch">Codex</span><span class="told tnum" style="width:3ch">5h</span><span class="fill"></span>
+              <span class="told r tnum">已用 42% · 历史值</span>
+            </div>
+            <div class="tl body">
+              <span class="told" style="width:8ch">Claude</span><span class="told tnum" style="width:3ch">5h</span><span class="fill"></span>
+              <span class="told r tnum">已用 28% · 历史值</span>
+            </div>
+            <div class="rl light">────────────────────────────────────────────────────</div>
+            <div class="tl body"><span class="tdim">最新状态未知,</span><span class="tbright">按 1 重试</span></div>
+            <div class="tl note"><span class="tfaint">保留历史值,不自动归零</span></div>
+            <div class="tspacer"></div>
+            <div class="tl tfoot"><span class="tfaint" style="width:16ch">历史快照 · 21:07</span><span class="fill"></span><span class="tfaint r">不归零</span></div>
+            <div class="tl tfoot ctr" style="padding:5px 0 7px;"><span class="fill tfaint c">按 1 重试 · 按 2 / 3 切页</span></div>
+            <div class="ttabs">
+              <span class="on tnum" data-key="usage">1 用量</span><span class="tnum" data-key="tasks">2 任务</span><span class="tnum" data-key="attention">3 待查看</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="q-fret-wide"></div>
+
+    <!-- 物理 QWERTY 键盘 -->
+    <div class="q-kb">
+      <div class="q-row">
+        <div class="q-key lit" data-key="usage" title="alt+1"><span class="a">1</span><span class="c">Q</span></div>
+        <div class="q-key lit" data-key="tasks" title="alt+2"><span class="a">2</span><span class="c">W</span></div>
+        <div class="q-key lit" data-key="attention" title="alt+3"><span class="a">3</span><span class="c">E</span></div>
+        <div class="q-key"><span class="a">4</span><span class="c">R</span></div>
+        <div class="q-key"><span class="a">5</span><span class="c">T</span></div>
+        <div class="q-key"><span class="a">6</span><span class="c">Y</span></div>
+        <div class="q-key"><span class="a">7</span><span class="c">U</span></div>
+        <div class="q-key"><span class="a">8</span><span class="c">I</span></div>
+        <div class="q-key"><span class="a">9</span><span class="c">O</span></div>
+        <div class="q-key"><span class="a">0</span><span class="c">P</span></div>
+      </div>
+      <div class="q-fret"></div>
+      <div class="q-row">
+        <div class="q-key"><span class="a">+</span><span class="c">A</span></div>
+        <div class="q-key"><span class="a">!</span><span class="c">S</span></div>
+        <div class="q-key"><span class="a">@</span><span class="c">D</span></div>
+        <div class="q-key"><span class="a">?</span><span class="c">F</span></div>
+        <div class="q-key"><span class="a">(</span><span class="c">G</span></div>
+        <div class="q-key"><span class="a">)</span><span class="c">H</span></div>
+        <div class="q-key"><span class="a">"</span><span class="c">J</span></div>
+        <div class="q-key"><span class="a">'</span><span class="c">K</span></div>
+        <div class="q-key"><span class="a">/</span><span class="c">L</span></div>
+      </div>
+      <div class="q-fret"></div>
+      <div class="q-row">
+        <div class="q-key fn wide noalt"><span class="c">alt</span></div>
+        <div class="q-key"><span class="a">%</span><span class="c">Z</span></div>
+        <div class="q-key"><span class="a">*</span><span class="c">X</span></div>
+        <div class="q-key"><span class="a">;</span><span class="c">C</span></div>
+        <div class="q-key"><span class="a">:</span><span class="c">V</span></div>
+        <div class="q-key"><span class="a">-</span><span class="c">B</span></div>
+        <div class="q-key"><span class="a">_</span><span class="c">N</span></div>
+        <div class="q-key"><span class="a">=</span><span class="c">M</span></div>
+        <div class="q-key fn wide noalt"><span class="glyph">⌫</span></div>
+      </div>
+      <div class="q-fret"></div>
+      <div class="q-row">
+        <div class="q-key fn wide noalt"><span class="c">sym</span></div>
+        <div class="q-key noalt"><span class="c">,</span></div>
+        <div class="q-key space noalt"><span class="c"></span></div>
+        <div class="q-key noalt"><span class="c">.</span></div>
+        <div class="q-key fn wide noalt"><span class="glyph">↵</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/r6-state.js"></script>
+<script src="assets/shell.js"></script>
+
+<script>
+(function () {
+  var led = document.querySelector(".q-led");
+  function setLED() {
+    var h = location.hash.replace("#", "") || "usage";
+    led.className = "q-led " + (h === "stale" ? "warn" : "ok");
+  }
+  window.addEventListener("hashchange", setLED);
+  setLED();
+  document.querySelectorAll(".q-key").forEach(function (k) {
+    k.addEventListener("click", function () {
+      k.classList.remove("key-pressed"); void k.offsetWidth;
+      k.classList.add("key-pressed");
+      var t = k.dataset.key;
+      if (t) location.hash = "#" + t;
+    });
+  });
+  document.querySelectorAll(".ttabs [data-key]").forEach(function (t) {
+    t.addEventListener("click", function () { location.hash = "#" + t.dataset.key; });
+  });
+})();
+</script>
+</body>
+</html>

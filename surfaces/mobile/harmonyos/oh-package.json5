@@ -1,0 +1,10 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "octoooo-surfaces",
+  "version": "0.1.0",
+  "description": "Octoooo isolated native candidate",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.28"
+  }
+}

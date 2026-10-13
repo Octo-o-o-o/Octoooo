@@ -1,0 +1,27 @@
+# 不要在未验证设备节点前套 Protect* 把 fb/input/audio 隔掉。
+[Unit]
+Description=Anyvia Linux display
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=anyvia
+Group=anyvia
+WorkingDirectory=/var/lib/anyvia-display
+Environment=QT_QPA_PLATFORM=linuxfb:nographicsmodeswitch
+Environment=QT_QUICK_BACKEND=software
+Environment=QT_QPA_FB_HIDECURSOR=1
+Environment=QT_QPA_PRESERVE_CONSOLE_STATE=1
+Environment=QT_QPA_EGLFS_NO_LIBINPUT=1
+Environment=ANYVIA_ENDPOINT=http://192.168.31.132:8788
+Environment=XDG_RUNTIME_DIR=/tmp/runtime-anyvia
+ExecStartPre=/bin/mkdir -p /tmp/runtime-anyvia
+ExecStartPre=/bin/chown anyvia:anyvia /tmp/runtime-anyvia
+ExecStart=/usr/local/bin/anyvia-display
+Restart=on-failure
+RestartSec=3
+StartLimitBurst=5
+
+[Install]
+WantedBy=multi-user.target

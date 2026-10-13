@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L37 · 空间浮窗</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .space { flex: 1; position: relative; overflow: hidden; }
+    .float {
+      position: absolute;
+      border: 1px solid #79b8ff66;
+      background: #0d1117cc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 40px #0008, 0 0 0 1px #ffffff10;
+    }
+    .float.a { left: 12%; top: 14%; width: 46%; transform: rotate(-3deg); }
+    .float.b { right: 10%; bottom: 16%; width: 36%; transform: rotate(4deg); }
+    .hand {
+      position: absolute;
+      right: 18px; top: 18px;
+      font: 10px/1.4 ui-monospace, Menlo, monospace;
+      color: #9aa3ad;
+      border: 1px dashed #388bfd88;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .pinch { display: inline-block; width: 22px; height: 22px; border: 2px solid #79b8ff; border-radius: 50%; vertical-align: middle; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L37</p>
+    <h1>空间浮窗</h1>
+    <p class="why">Vision / Quest：浮窗 + 手势提示，不是把 L01 按 2D 断点放大。短戴扫视为主。P4 远期。窗漂在空间里，铰链/桌面栅格不适用。</p>
+    <div class="kit-meta">
+      <span>空间窗</span><span>眼+手+语音</span><span>短戴 M</span><span>Vision / Quest</span><span>P4</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="vision" class="on">vision</button>
+        <button data-set="variant" data-value="quest">quest</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none" class="on">none</button>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel spatial vision" data-variant-host data-variant="vision" data-variants="vision quest">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top">
+          <span class="brand">SPATIAL</span>
+          <span data-show-variant="vision">Vision · 注视+捏合</span>
+          <span data-show-variant="quest" hidden>Quest · 手/柄</span>
+        </div>
+        <div class="space">
+          <div class="hand"><i class="pinch"></i>捏合 / 远隔点按<br>不是指针点击栅格</div>
+          <div class="float a">
+            <div class="block-st block-st-pairing"><div class="h">空间里出码</div><p class="muted">184 293 · 批在 L34/电脑</p></div>
+            <div class="block-st block-st-idle"><div class="big">21:26</div><p class="muted">无事项 · 短戴</p></div>
+            <div class="block-st block-st-monitor"><div class="h">Claude · 进行中</div><p class="tiny">fresh 4s · 一窗一事</p></div>
+            <div class="block-st block-st-unread"><div class="h">2 未读</div><p class="muted">浮窗角标，不是桌面列表</p></div>
+            <div class="block-st block-st-approval"><div class="h">需要拍板</div><p class="muted">去强设备。本窗不当 2D 批准页。</p><p class="tiny need-A">捏合 ≠ 已批准（P4 / 弱）</p></div>
+            <div class="block-st block-st-composing"><p class="muted">Siri / 语音一句</p><div class="ptt need-voice">PTT</div></div>
+            <div class="block-st block-st-stale"><span class="chip">旧</span> 上一窗还停着</div>
+            <div class="block-st block-st-offline"><p class="muted">—— · 禁手势动作</p></div>
+          </div>
+          <div class="float b">
+            <p class="tiny">第二浮窗 · 深度另层</p>
+            <p class="muted">禁止：把 1280 工作面拉满虚拟屏。</p>
+            <p class="tiny need-I">I 只语音，无键行。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>空间窗 + 手势，不是 2D 断点（Pocket/Desk）的沉浸放大。</li>
+        <li>Vision / Quest 输入骨架不同，但同族：浮窗，不套笔记本栏。</li>
+        <li>P4：短戴 M，批准回 L01/L34。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

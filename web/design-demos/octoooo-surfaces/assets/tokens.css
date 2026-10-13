@@ -1,0 +1,61 @@
+/* ============================================================
+   Octoooo · 多端概念 Demo — 设计令牌
+   基线: docs/image2code/20260909-2202-octoooo-first-wave/02-design-system.md
+   全部为合成数据,仅用于设计确认。
+   ============================================================ */
+
+:root {
+  /* 基础色板(合同值,勿改) */
+  --bg: #0b0c0e;
+  --panel: #121418;
+  --panel-2: #16181d;
+  --panel-3: #1b1e24;
+  --text: #e8eaed;
+  --muted: #9aa3ad;
+  --faint: #5c6470;
+  --accent: #6ea8fe;
+  --success: #3fb68b;
+  --attention: #d9a13f;
+  --error: #e05d5d;
+  --violet: #a48cff;
+
+  /* 衍生 */
+  --hairline: rgba(255, 255, 255, 0.07);
+  --hairline-strong: rgba(255, 255, 255, 0.12);
+  --accent-dim: rgba(110, 168, 254, 0.14);
+  --success-dim: rgba(63, 182, 139, 0.14);
+  --attention-dim: rgba(217, 161, 63, 0.14);
+  --error-dim: rgba(224, 93, 93, 0.13);
+  --violet-dim: rgba(164, 140, 255, 0.14);
+
+  /* 间距 / 圆角 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r1: 8px; --r2: 12px; --r3: 18px;
+
+  /* 字体 */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* 舞台(设备外的展示空间) */
+  --stage-bg: #07080b;
+  --rail-bg: rgba(16, 18, 22, 0.82);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--stage-bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button { font-family: inherit; }
+
+/* 数字统一等宽,避免跳动 */
+.num, time, .tnum { font-variant-numeric: tabular-nums; }
+
+::selection { background: rgba(110, 168, 254, 0.3); }

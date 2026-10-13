@@ -1,0 +1,77 @@
+[
+  {
+    "scenario": "pending_home",
+    "file": "pending_home.json",
+    "pending": 2
+  },
+  {
+    "scenario": "tasks_0",
+    "file": "tasks_0.json",
+    "pending": 0
+  },
+  {
+    "scenario": "tasks_1",
+    "file": "tasks_1.json",
+    "pending": 1
+  },
+  {
+    "scenario": "tasks_3",
+    "file": "tasks_3.json",
+    "pending": 2
+  },
+  {
+    "scenario": "tasks_10",
+    "file": "tasks_10.json",
+    "pending": 2
+  },
+  {
+    "scenario": "quota_edges",
+    "file": "quota_edges.json",
+    "pending": 2
+  },
+  {
+    "scenario": "offline_desktop",
+    "file": "offline_desktop.json",
+    "pending": 2
+  },
+  {
+    "scenario": "offline_source",
+    "file": "offline_source.json",
+    "pending": 2
+  },
+  {
+    "scenario": "stale",
+    "file": "stale.json",
+    "pending": 2
+  },
+  {
+    "scenario": "identity_collision",
+    "file": "identity_collision.json",
+    "pending": 0
+  },
+  {
+    "scenario": "shared_quota",
+    "file": "shared_quota.json",
+    "pending": 2
+  },
+  {
+    "scenario": "gone_source",
+    "file": "gone_source.json",
+    "pending": 2
+  },
+  {
+    "scenario": "host_offline",
+    "file": "host_offline.json",
+    "pending": 2
+  },
+  {
+    "scenario": "history_mixed",
+    "file": "history_mixed.json",
+    "pending": 2
+  },
+  {
+    "scenario": "empty_all",
+    "file": "empty_all.json",
+    "pending": 0
+  }
+]
