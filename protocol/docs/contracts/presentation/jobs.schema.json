@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:presentation-jobs:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "jobs": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "submitting",
+              "ready",
+              "upstream_unknown",
+              "failed",
+              "cancelled",
+              "expired"
+            ]
+          },
+          "playback": {
+            "enum": [
+              "not_started",
+              "start_committed",
+              "playing",
+              "done",
+              "cancelled",
+              "expired",
+              "playback_unknown"
+            ]
+          },
+          "intent": {
+            "enum": [
+              "auto",
+              "manual",
+              "preview",
+              "hitl"
+            ]
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bytes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "amount": {
+                "enum": [
+                  "unknown",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "calls",
+              "bytes",
+              "amount"
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sample_rate_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "real_service": {
+            "const": "pending_probe"
+          },
+          "client_generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "origin": {
+            "$ref": "urn:octoooo:schema:presentation-references:1#/properties/references/items/properties/origin"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "playback",
+          "intent",
+          "cost",
+          "error",
+          "sample_rate_source",
+          "real_service",
+          "client_generation",
+          "origin"
+        ]
+      }
+    }
+  },
+  "required": [
+    "jobs"
+  ]
+}

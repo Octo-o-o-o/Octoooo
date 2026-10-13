@@ -1,0 +1,329 @@
+[
+  {
+    "contract": "activities",
+    "valid": true,
+    "value": {
+      "activities": [
+        {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000002",
+          "owner": "owner",
+          "correlation_id": "00000000-0000-4000-8000-000000000011",
+          "title": "高敏摘要事项",
+          "body": "含两个 choice actions",
+          "source": {
+            "id": "webhook",
+            "kind": "source"
+          },
+          "urgency": "high",
+          "sensitivity": "high",
+          "presentation_request": "summary",
+          "actions": [
+            {
+              "id": "confirm",
+              "label": "确认",
+              "kind": "choice"
+            },
+            {
+              "id": "defer",
+              "label": "稍后",
+              "kind": "choice"
+            },
+            {
+              "id": "reject",
+              "label": "拒绝",
+              "kind": "choice"
+            }
+          ],
+          "status": "unread",
+          "created_at": "2026-09-04T12:00:00Z",
+          "updated_at": "2026-09-04T12:00:00Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": []
+        }
+      ]
+    }
+  },
+  {
+    "contract": "activities",
+    "valid": false,
+    "value": {
+      "activities": [
+        {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000002",
+          "owner": "owner",
+          "correlation_id": "00000000-0000-4000-8000-000000000011",
+          "title": "高敏摘要事项",
+          "body": "含两个 choice actions",
+          "source": {
+            "id": "webhook",
+            "kind": "source"
+          },
+          "urgency": "high",
+          "sensitivity": "high",
+          "presentation_request": "summary",
+          "actions": [
+            {
+              "id": "confirm",
+              "label": "确认",
+              "kind": "choice"
+            },
+            {
+              "id": "defer",
+              "label": "稍后",
+              "kind": "choice"
+            },
+            {
+              "id": "reject",
+              "label": "拒绝",
+              "kind": "choice"
+            }
+          ],
+          "status": "unread",
+          "created_at": "2026-09-04T12:00:00Z",
+          "updated_at": "2026-09-04T12:00:00Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": []
+        }
+      ],
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "activity-result",
+    "valid": true,
+    "value": {
+      "activity": {
+        "schema_version": "1.1.0",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "owner": "owner",
+        "correlation_id": "00000000-0000-4000-8000-000000000011",
+        "title": "高敏摘要事项",
+        "body": "含两个 choice actions",
+        "source": {
+          "id": "webhook",
+          "kind": "source"
+        },
+        "urgency": "high",
+        "sensitivity": "high",
+        "presentation_request": "summary",
+        "actions": [
+          {
+            "id": "confirm",
+            "label": "确认",
+            "kind": "choice"
+          },
+          {
+            "id": "defer",
+            "label": "稍后",
+            "kind": "choice"
+          },
+          {
+            "id": "reject",
+            "label": "拒绝",
+            "kind": "choice"
+          }
+        ],
+        "status": "unread",
+        "created_at": "2026-09-04T12:00:00Z",
+        "updated_at": "2026-09-04T12:00:00Z",
+        "read_at": null,
+        "dismissed_at": null,
+        "deliveries": []
+      },
+      "event": null
+    }
+  },
+  {
+    "contract": "activity-result",
+    "valid": false,
+    "value": {
+      "activity": {
+        "schema_version": "1.1.0",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "owner": "owner",
+        "correlation_id": "00000000-0000-4000-8000-000000000011",
+        "title": "高敏摘要事项",
+        "body": "含两个 choice actions",
+        "source": {
+          "id": "webhook",
+          "kind": "source"
+        },
+        "urgency": "high",
+        "sensitivity": "high",
+        "presentation_request": "summary",
+        "actions": [
+          {
+            "id": "confirm",
+            "label": "确认",
+            "kind": "choice"
+          },
+          {
+            "id": "defer",
+            "label": "稍后",
+            "kind": "choice"
+          },
+          {
+            "id": "reject",
+            "label": "拒绝",
+            "kind": "choice"
+          }
+        ],
+        "status": "unread",
+        "created_at": "2026-09-04T12:00:00Z",
+        "updated_at": "2026-09-04T12:00:00Z",
+        "read_at": null,
+        "dismissed_at": null,
+        "deliveries": []
+      },
+      "event": null,
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "quota",
+    "valid": true,
+    "value": {
+      "quota": {
+        "schema_version": "1.1.0",
+        "generated_at": "2026-09-29T00:00:00Z",
+        "sampler": {
+          "configured": false,
+          "interval_ms": 60000,
+          "last_attempt_at": null,
+          "last_success_at": null,
+          "last_error": null
+        },
+        "accounts": []
+      }
+    }
+  },
+  {
+    "contract": "quota",
+    "valid": false,
+    "value": {
+      "quota": {
+        "schema_version": "1.1.0",
+        "generated_at": "2026-09-29T00:00:00Z",
+        "sampler": {
+          "configured": false,
+          "interval_ms": 60000,
+          "last_attempt_at": null,
+          "last_success_at": null,
+          "last_error": null
+        },
+        "accounts": []
+      },
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "sources",
+    "valid": true,
+    "value": {
+      "observations": [],
+      "granted": false
+    }
+  },
+  {
+    "contract": "sources",
+    "valid": false,
+    "value": {
+      "observations": [],
+      "granted": false,
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "usage",
+    "valid": true,
+    "value": {
+      "facts": [],
+      "health": []
+    }
+  },
+  {
+    "contract": "usage",
+    "valid": false,
+    "value": {
+      "facts": [],
+      "health": [],
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "preferences-receipt",
+    "valid": true,
+    "value": {
+      "revision": 1
+    }
+  },
+  {
+    "contract": "preferences-receipt",
+    "valid": false,
+    "value": {
+      "revision": 1,
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "cancel-receipt",
+    "valid": true,
+    "value": {
+      "state": "cancelled",
+      "playback": "cancelled"
+    }
+  },
+  {
+    "contract": "cancel-receipt",
+    "valid": false,
+    "value": {
+      "state": "cancelled",
+      "playback": "cancelled",
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "playback-receipt",
+    "valid": true,
+    "value": {
+      "playback": "done"
+    }
+  },
+  {
+    "contract": "playback-receipt",
+    "valid": false,
+    "value": {
+      "playback": "done",
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "energy-envelope",
+    "valid": true,
+    "value": {
+      "hop_ms": 10,
+      "values": [
+        0,
+        0.5,
+        1
+      ]
+    }
+  },
+  {
+    "contract": "energy-envelope",
+    "valid": false,
+    "value": {
+      "hop_ms": 10,
+      "values": [
+        0,
+        0.5,
+        1
+      ],
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  }
+]

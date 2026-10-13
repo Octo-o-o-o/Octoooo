@@ -1,0 +1,48 @@
+--- a/firmware/tab5/managed_components/espressif__esp_hosted/host/mcu/eh_host_mcu_transport/src/eh_host_bus_sdio.c
++++ b/firmware/tab5/managed_components/espressif__esp_hosted/host/mcu/eh_host_mcu_transport/src/eh_host_bus_sdio.c
+@@ -979,8 +979,32 @@
+ 			pkt_stats.sta_tx_trans_in++;
+ #endif
+ 
++		/* Rejecting a zero-copy frame must still release its transferred ownership. */
++		if (buf_handle.payload_zcopy) {
++			sendbuf = buf_handle.payload;
++			free_func = buf_handle.free_buf_handle;
++		}
++
++		if (buf_handle.payload_len > MAX_SDIO_BUFFER_SIZE - sizeof(struct esp_payload_header)) {
++			ESP_LOGE(TAG, "Pkt len [%u] > Max [%u]. Drop",
++					buf_handle.payload_len, MAX_SDIO_BUFFER_SIZE - sizeof(struct esp_payload_header));
++			goto done;
++		}
++
+ 		if (!buf_handle.payload_zcopy) {
++			/* The CMD53 write emits block_send_len bytes (frame + slave pad),
++			 * so the buffer must cover the block-rounded frame length — not
++			 * the raw payload, and not always a full MAX_SDIO_BUFFER_SIZE.
++			 * Size to the rounded frame and prefer external DMA RAM via the
++			 * aligned port allocator so bursts can't exhaust internal DMA. */
++			uint32_t tx_alloc = ((uint32_t)len + sizeof(struct esp_payload_header)
++					+ ESP_BLOCK_SIZE - 1) / ESP_BLOCK_SIZE * ESP_BLOCK_SIZE;
++#if EH_HOST_USE_MEMPOOL
+ 			sendbuf = sdio_buffer_alloc(MEMSET_REQUIRED);
++#else
++			sendbuf = eh_host_port_dma_alloc_aligned(tx_alloc, HOSTED_MEM_ALIGNMENT_64);
++			if (sendbuf) memset(sendbuf, 0, tx_alloc);
++#endif
+ 			free_func = sdio_buffer_free;
+ 		} else {
+ 			sendbuf = buf_handle.payload;
+@@ -1004,12 +1028,6 @@
+ 		if (!buf_handle.payload_zcopy && mempool_oom_logged) {
+ 			ESP_LOGW(TAG, "mempool OOM end");
+ 			mempool_oom_logged = false;
+-		}
+-
+-		if (buf_handle.payload_len > MAX_SDIO_BUFFER_SIZE - sizeof(struct esp_payload_header)) {
+-			ESP_LOGE(TAG, "Pkt len [%u] > Max [%u]. Drop",
+-					buf_handle.payload_len, MAX_SDIO_BUFFER_SIZE - sizeof(struct esp_payload_header));
+-			goto done;
+ 		}
+ 
+ 		payload_header = (struct esp_payload_header *) sendbuf;

@@ -1,0 +1,18 @@
+# Install on GM800 Ubuntu after it has a default route. Do not install a desktop.
+# Architecture is arm64; sources must be ubuntu-ports, not ubuntu/.
+# Minimal image has no ca-certificates: use HTTP long enough to install
+# ca-certificates, then switch the same mirror back to HTTPS.
+#
+# apt-get update
+# apt-get install --no-install-recommends \
+#   ca-certificates alsa-utils evtest iproute2 fonts-wqy-microhei \
+#   g++ make cmake \
+#   qtbase5-dev libqt5websockets5-dev libasound2-dev qtdeclarative5-dev qtquickcontrols2-5-dev \
+#   qml-module-qtquick2 qml-module-qtquick-window2 \
+#   qml-module-qtquick-layouts qml-module-qtquick-controls2 \
+#   ffmpeg
+# ffmpeg 只为背景音乐解码 mp3；没有它时 wav 仍走 aplay。不要装桌面。
+#
+# Capture is hw:0,0 S16_LE 16kHz 4ch; plughw if you need a converted mono file.
+# Qt 5.15 on jammy is the first candidate (linuxfb mature). Qt 6 is not frozen yet.
+# Reject: ubuntu-desktop, xorg, lightdm, sddm, gdm3, xfce, lxde, weston.

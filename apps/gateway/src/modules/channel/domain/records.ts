@@ -1,0 +1,3 @@
+export interface Binding { id: string; installation: string; actor: string; chat: string; device: string; generation: number; state: string; subscribed: number; route: string | null; route_revision: number; fingerprint: string }
+export interface Incoming { id: string; event: string; message: string; binding: string; generation: number; fingerprint: string; payload: string; hash: string; state: string; business: string; created: number; route: string | null; route_revision: number }
+export interface Outgoing { id: string; binding: string; generation: number; fingerprint: string; anchor: string | null; content: string; state: string; remote: string | null; reason: string; created: number }

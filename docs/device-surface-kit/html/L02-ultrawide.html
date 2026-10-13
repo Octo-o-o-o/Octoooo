@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L02 · 超宽</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L02</p>
+    <h1>超宽</h1>
+    <p class="why">21:9 / 32:9 是分区问题，不是把 L01 的 16:9 拉宽。34″ 一条工作带；49″（32:9）左右两栏：左工作、右扫视。</p>
+    <div class="kit-meta">
+      <span>21:9 / 32:9</span><span>屏约 1100×360</span><span>keyboard / none</span><span>C-UW21/32 · P2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="21-9" class="on">21-9</button>
+        <button data-set="variant" data-value="32-9">32-9</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keyboard">keyboard</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel monitor ultrawide 21-9" data-variant-host data-variant="21-9" data-variants="21-9 32-9">
+      <div class="screen" id="screen" data-role="MA" data-input="keyboard" data-state="unread">
+        <div class="top"><span class="brand">OCTOOOO</span><span><i class="dot"></i> uw · 34″ / 49″</span></div>
+        <div class="app fill">
+          <main class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="row">
+                <div class="card grow"><div class="h">配对超宽屏</div><p class="muted">码：<b>184 293</b> · 随主机会话</p></div>
+                <div class="card"><span class="chip">C-UW</span> 不是独立设备</div>
+              </div>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="row">
+                <div class="big">21:26</div>
+                <div class="grow"><p class="muted">没有未读。网关 Mac mini · 3 hosts</p></div>
+                <div class="card">额度 19% 闲</div>
+              </div>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="row">
+                <div class="card grow">Claude · MBP · 进行中<br><span class="tiny">fresh 4s · 左工作带</span></div>
+                <div class="card">Codex 空闲</div>
+                <div class="card">fresh 4s</div>
+              </div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="row">
+                <div class="card hot grow"><b>2 未读</b><p class="muted">额度窗口 81% · 一条失败</p></div>
+                <div class="card">Codex 等你看 diff</div>
+                <div class="card">额度告警</div>
+              </div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="row">
+                <div class="card attn grow"><b>需要拍板</b><p>是否允许改 docs/02？</p>
+                  <div class="btns need-A">
+                    <button class="btn pri">批准</button>
+                    <button class="btn">拒绝</button>
+                    <button class="btn ghost">稍后</button>
+                  </div>
+                  <p class="tiny">强主机可真批。无键访客只能看。</p>
+                </div>
+                <div class="card">来自 Claude · 16s</div>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">回发只进 test-inbox · 超宽底栏一行，不要在右栏再开编辑器</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="row">
+                <div class="card grow"><span class="chip">旧</span> 仍显示上一帧 · 16 分钟前</div>
+                <div class="card">禁动作</div>
+              </div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">OFFLINE · 保留上帧 · 禁动作</div>
+            </div>
+          </main>
+          <aside class="pad" data-show-variant="32-9" hidden style="width:38%;border-left:1px solid #30363d;flex:none">
+            <p class="tiny">右栏扫视 · 32:9</p>
+            <div class="block-st block-st-pairing"><div class="card">等主机批配对</div></div>
+            <div class="block-st block-st-idle"><div class="card">3 hosts 静</div></div>
+            <div class="block-st block-st-monitor"><div class="card">fresh 4s</div></div>
+            <div class="block-st block-st-unread"><div class="card hot">角标 2</div></div>
+            <div class="block-st block-st-approval"><div class="card attn">待批 1 · 看左栏</div></div>
+            <div class="block-st block-st-composing"><div class="card">主栏在写</div></div>
+            <div class="block-st block-st-stale"><div class="card"><span class="chip">旧</span> 16m</div></div>
+            <div class="block-st block-st-offline"><div class="card">—</div></div>
+          </aside>
+        </div>
+        <div class="composer need-I">
+          <input class="need-keys" placeholder="补一句到原会话…" />
+          <button class="btn pri">回发</button>
+        </div>
+      </div>
+      <div class="stand"></div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>不是 16:9 拉宽：高度只有一条带，分区要按超宽重排。</li>
+        <li>21:9 横带扫视；32:9 左工作右扫视，右栏不复用 L01 侧栏。</li>
+        <li>复用 L01 的角色/状态语义与批准文案，不复用其三栏桌面骨架。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

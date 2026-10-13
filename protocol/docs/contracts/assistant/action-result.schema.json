@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:assistant-action-result:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "conversation_id",
+    "turn_id",
+    "confirmation_id",
+    "status",
+    "text"
+  ],
+  "properties": {
+    "type": {
+      "const": "assistant.action_result"
+    },
+    "conversation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "turn_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "confirmation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "executed",
+        "already_done",
+        "cancelled",
+        "expired",
+        "failed"
+      ]
+    },
+    "text": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "duplicate": {
+      "const": true
+    },
+    "speech": {
+      "type": "string"
+    }
+  }
+}

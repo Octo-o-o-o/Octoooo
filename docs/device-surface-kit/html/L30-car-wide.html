@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L30 · 车机扫视</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L30</p>
+    <h1>车机扫视</h1>
+    <p class="why">CarPlay / Android Auto，8:3 扫视（线框 1000×300）。一眼标题 + 语音。驾驶时隐藏 A/I，或标「停车后再批」。不要做成手机列表横拉。</p>
+    <div class="kit-meta">
+      <span>8:3</span><span>线框 1000×300</span><span>触≥76dp + 语音</span><span>P2 CarPlay</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="drive" class="on">drive</button>
+        <button data-set="variant" data-value="parked">parked</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="voice">voice</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel car" data-variant-host data-variant="drive" data-variants="drive parked">
+      <div class="screen" id="screen" data-role="M" data-input="voice" data-state="monitor">
+        <div class="top"><span class="brand">OCTOOOO</span><span>CarPlay · 8:3</span></div>
+        <div class="pad fill" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+          <div class="grow">
+            <div class="block-st block-st-pairing">
+              <div class="big">配对车机</div>
+              <p class="muted">到电脑输入 184 293 · 驾驶中不扫码</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="big">21:26 · 无事项</div>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="big">Claude 进行中</div>
+              <p class="muted">fresh · 说「Octoooo 状态」</p>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="big">2 未读</div>
+              <p class="muted">额度 81% · 先听摘要</p>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="big">有待批</div>
+              <p class="need-A muted" data-show-variant="drive">停车后再批</p>
+              <p class="tiny" data-show-variant="drive">驾驶隐藏批准</p>
+              <div class="btns need-A" data-show-variant="parked" hidden style="max-width:280px;margin-top:6px">
+                <button class="btn pri">批准</button>
+                <button class="btn">拒绝</button>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="need-I muted" data-show-variant="drive">停车后再说长句</p>
+              <div class="need-I" data-show-variant="parked" hidden>
+                <div class="ptt need-voice" style="width:48px;height:48px;margin:0">PTT</div>
+              </div>
+              <p class="tiny" data-show-variant="drive">驾驶隐藏 I</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <span class="chip">旧</span> <span class="big">上帧</span>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="big">—</div>
+              <p class="muted">OFFLINE · 禁动作</p>
+            </div>
+          </div>
+          <div class="need-voice" style="flex:none;text-align:center">
+            <div class="ptt" style="width:64px;height:64px;margin:0">听</div>
+            <p class="tiny">语音</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>8:3 一眼扫视，不是 16:9 Desk，也不是手机横屏。</li>
+        <li>驾驶只 M；A/I 隐藏或写「停车后再批」。</li>
+        <li>Tesla 超宽可作更宽变体，仍是扫视不是桌面。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

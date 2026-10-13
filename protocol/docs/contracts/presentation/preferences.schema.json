@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:presentation-preferences:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "configured": {
+      "type": "boolean"
+    },
+    "desired_enabled": {
+      "type": "boolean"
+    },
+    "effective_enabled": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "preferences_writable": {
+      "type": "boolean"
+    },
+    "desired_avatar": {
+      "type": "boolean"
+    },
+    "avatar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configured": {
+          "type": "boolean"
+        },
+        "desired_enabled": {
+          "type": "boolean"
+        },
+        "effective_enabled": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "variant": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "configured",
+        "desired_enabled",
+        "effective_enabled",
+        "reason",
+        "id",
+        "version",
+        "variant"
+      ]
+    }
+  },
+  "required": [
+    "configured",
+    "desired_enabled",
+    "effective_enabled",
+    "reason",
+    "revision",
+    "preferences_writable",
+    "desired_avatar",
+    "avatar"
+  ]
+}

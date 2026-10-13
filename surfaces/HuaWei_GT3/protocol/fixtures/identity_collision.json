@@ -1,0 +1,246 @@
+{
+  "home": {
+    "protocol_version": 1,
+    "message_id": "msg_a7837332f39c46e8",
+    "session_id": "m1-local",
+    "type": "home.summary",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "connection": {
+        "desktop": "online",
+        "phone": "not_in_path",
+        "source": "online",
+        "desktop_label": "已连接",
+        "phone_label": "本路未用手机",
+        "source_label": "已连接"
+      },
+      "freshness": {
+        "observed_at": "2026-09-09T11:59:52Z",
+        "generated_at": "2026-09-09T11:59:58Z",
+        "age_ms": 8000,
+        "age_label": "刚刚",
+        "stale": false,
+        "status": "fresh",
+        "sla_ms": 60000,
+        "cache_note": "采集时间，不是界面生成时间"
+      },
+      "pending_count": 0,
+      "task_count": 3,
+      "headline": {
+        "kind": "task",
+        "title": "fix tests",
+        "project_label": "app · Mac Studio",
+        "ref": "claude:studio:task-a"
+      },
+      "quota_hint": {
+        "account_label": "Claude · work",
+        "window_id": "5h",
+        "used_pct": 64,
+        "status": "fresh",
+        "status_label": "新鲜"
+      },
+      "note": "标题和文件夹不能当身份",
+      "scenario": "identity_collision",
+      "nav": [
+        "inbox",
+        "tasks",
+        "quota",
+        "history"
+      ],
+      "can_reply": false
+    }
+  },
+  "inbox": {
+    "protocol_version": 1,
+    "message_id": "msg_69f77256d64d44ca",
+    "session_id": "m1-local",
+    "type": "inbox.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [],
+      "next_cursor": null,
+      "total": 0,
+      "empty": true,
+      "can_reply": false
+    }
+  },
+  "tasks": {
+    "protocol_version": 1,
+    "message_id": "msg_5d052f422c0e41fc",
+    "session_id": "m1-local",
+    "type": "tasks.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [
+        {
+          "id": "claude:studio:task-a",
+          "task_id": "claude:studio:task-a",
+          "identity_kind": "stable",
+          "title": "fix tests",
+          "project_label": "app · Mac Studio",
+          "source_label": "Claude",
+          "state": "running",
+          "state_label": "运行中",
+          "note": "",
+          "age_label": "刚刚",
+          "can_target": true
+        },
+        {
+          "id": "claude:old-mbp:task-b",
+          "task_id": "claude:old-mbp:task-b",
+          "identity_kind": "stable",
+          "title": "fix tests",
+          "project_label": "app · 旧笔记本",
+          "source_label": "Claude",
+          "state": "running",
+          "state_label": "运行中",
+          "note": "同名文件夹，不同主机",
+          "age_label": "16小时前",
+          "can_target": true
+        },
+        {
+          "id": "obs:task:claude:studio:fix tests",
+          "task_id": null,
+          "identity_kind": "observation",
+          "title": "fix tests",
+          "project_label": "app · Mac Studio",
+          "source_label": "Claude",
+          "state": "unknown",
+          "state_label": "状态未知",
+          "note": "无稳定 task ID，仅观察",
+          "age_label": "刚刚",
+          "can_target": false
+        }
+      ],
+      "next_cursor": null,
+      "total": 3,
+      "empty": false
+    }
+  },
+  "quotas": {
+    "protocol_version": 1,
+    "message_id": "msg_73fd9cf7d4e8456a",
+    "session_id": "m1-local",
+    "type": "quotas.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [
+        {
+          "id": "acct-claude-work|5h",
+          "account_id": "acct-claude-work",
+          "window_id": "5h",
+          "account_label": "Claude · work",
+          "used_pct": 64,
+          "used_label": "已用 64%",
+          "pct_text": "64%",
+          "reset_label": "周四 00:00",
+          "status": "fresh",
+          "status_label": "新鲜",
+          "note": "",
+          "age_label": "刚刚",
+          "metric": "used_pct"
+        },
+        {
+          "id": "acct-claude-work|7d",
+          "account_id": "acct-claude-work",
+          "window_id": "7d",
+          "account_label": "Claude · work",
+          "used_pct": 22,
+          "used_label": "已用 22%",
+          "pct_text": "22%",
+          "reset_label": "周五 21:00",
+          "status": "fresh",
+          "status_label": "新鲜",
+          "note": "",
+          "age_label": "刚刚",
+          "metric": "used_pct"
+        },
+        {
+          "id": "acct-cursor-personal|month",
+          "account_id": "acct-cursor-personal",
+          "window_id": "month",
+          "account_label": "Cursor · personal",
+          "used_pct": 100,
+          "used_label": "已用 100%",
+          "pct_text": "100%",
+          "reset_label": "周六 10:00",
+          "status": "cached",
+          "status_label": "缓存",
+          "note": "缓存窗口，不是合计",
+          "age_label": "刚刚",
+          "metric": "used_pct"
+        }
+      ],
+      "next_cursor": null,
+      "total": 3,
+      "empty": false,
+      "selected": {
+        "id": "acct-claude-work|5h",
+        "account_id": "acct-claude-work",
+        "window_id": "5h",
+        "account_label": "Claude · work",
+        "used_pct": 64,
+        "used_label": "已用 64%",
+        "pct_text": "64%",
+        "reset_label": "周四 00:00",
+        "status": "fresh",
+        "status_label": "新鲜",
+        "note": "",
+        "age_label": "刚刚",
+        "metric": "used_pct"
+      },
+      "summed": false,
+      "can_total": false
+    }
+  },
+  "history": {
+    "protocol_version": 1,
+    "message_id": "msg_04c4bf888e9c448e",
+    "session_id": "m1-local",
+    "type": "history.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [
+        {
+          "id": "evt-1",
+          "question_id": "claude:studio:ask-old:r1",
+          "title": "是否继续生成测试",
+          "project_label": "HuaWei_GT3",
+          "source_label": "Claude",
+          "state": "source_received",
+          "state_label": "原任务已接收",
+          "occurred_at": "2026-09-09T10:00:00Z",
+          "can_act": false
+        },
+        {
+          "id": "evt-2",
+          "question_id": "claude:studio:ask-lost:r1",
+          "title": "选择发布渠道",
+          "project_label": "HuaWei_GT3",
+          "source_label": "Claude",
+          "state": "unknown",
+          "state_label": "结果未知",
+          "occurred_at": "2026-09-09T07:00:00Z",
+          "can_act": false
+        },
+        {
+          "id": "evt-3",
+          "question_id": "claude:studio:ask-exp:r2",
+          "title": "旧题已过期",
+          "project_label": "other-app",
+          "source_label": "Claude",
+          "state": "expired",
+          "state_label": "过期",
+          "occurred_at": "2026-09-08T12:00:00Z",
+          "can_act": false
+        }
+      ],
+      "next_cursor": null,
+      "total": 3,
+      "empty": false,
+      "readonly": true,
+      "can_act": false
+    }
+  },
+  "exported_at": "2026-09-09T12:00:00Z"
+}

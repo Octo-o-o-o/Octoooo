@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:presentation-start:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "fence_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "issued_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "may_play": {
+      "type": "boolean"
+    },
+    "playback": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "fence_id",
+    "expires_at",
+    "may_play",
+    "playback"
+  ]
+}

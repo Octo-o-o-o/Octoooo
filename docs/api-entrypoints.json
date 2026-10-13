@@ -1,0 +1,4477 @@
+{
+  "schemaVersion": 1,
+  "scope": "Current Gateway HTTP/WS, octo/backup/installer CLI and Feishu private-message dispatch. Static assets and device-only TLS filtering are explicit. Example Connector host is a separate protocol.",
+  "semantics": "writes are the use-case domain upper bound, not a claim that every branch writes every listed table. Read handlers may refresh local projections where marked. Actor checks remain executable code, not this descriptive index.",
+  "parameterRules": {
+    "uuid": "existing lower-hex/dash 36-character route matcher; payload UUID validation remains handler-specific",
+    "hex32": "32 lowercase hex characters",
+    "id": "handler-specific device/source/opaque ID and URL decoding",
+    "code": "six decimal digits",
+    "signature": "64 lowercase hex HMAC",
+    "asset": "[A-Za-z0-9._-]{1,64}"
+  },
+  "additionalBoundaries": {
+    "deviceTLS": "apps/gateway/src/device-ingress.ts deviceHttpAllowed/deviceSocketAllowed are a narrower allowlist, not a separate business implementation",
+    "cors": "gateway transport/onRequest validates Origin, body and OPTIONS before dispatch; malformed/unknown requests retain existing rejection policy",
+    "connectorHost": "examples/connector-host/server.mjs POST /v1/connector/call, separate instance bearer and pinned protocol/revision/target, no core database access",
+    "presentationTransport": "apps/gateway/src/gateway/presentation-http.ts owns the existing speech/routes.ts route set; production injects core application, SQLite repositories and media adapter",
+    "sourceHost": "examples/source-host/server.mjs GET /v1/source/snapshot; read-only protocol pin, bounded canonical observations/usage; no core database access",
+    "staticProducts": "Default fixed Device shell and hashed assets, /owner plus /owner-assets for trusted embedded Owner. Independent servers select device or owner on separate origins. Legacy regression and rollback use explicit webRoot or ANYVIA_WEB_PRODUCT=legacy; no dual UI runs on one page.",
+    "resourceReads": "apps/gateway/src/gateway/resources-http.ts owns source/usage/consumption/sync GET handlers; core services receive typed actors and query values, not HTTP/SQLite objects.",
+    "routeRegistration": "Each HTTP method/path in this index is registered by Fastify from gateway/http-routes.ts; per-route raw onRequest preserves byte limits and protocol validation. Unknown/malformed requests use the same rejection adapter. This registry does not imply all application extraction is finished.",
+    "workerLifecycle": "gateway/workers.ts registers construction-owned worker cleanup, before-ready/ready starts and ordered stop/drain; startup failure and stop-during-start share the same cleanup ownership.",
+    "negotiation": "gateway/protocol.ts owns HTTP/WS version and capability/profile parsing plus legacy projections; application authorization remains separate."
+  },
+  "domains": {
+    "activity": {
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "effects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ]
+    },
+    "identity": {
+      "authority": "apps/gateway/src/modules/identity/application/service.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "effects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ]
+    },
+    "authorization": {
+      "authority": "apps/gateway/src/modules/authorization/application/service.ts",
+      "writes": [
+        "devices",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit",
+        "management_switches",
+        "management_audit"
+      ],
+      "effects": [
+        "invalidate authorization fingerprint and sessions"
+      ]
+    },
+    "routing": {
+      "authority": "apps/gateway/src/modules/routing/application/service.ts",
+      "writes": [
+        "context_state",
+        "events"
+      ],
+      "effects": [
+        "JSONL after commit",
+        "notification.policy.changed"
+      ]
+    },
+    "source": {
+      "authority": "apps/gateway/src/modules/sources/application/service.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "effects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ]
+    },
+    "usage": {
+      "authority": "apps/gateway/src/modules/usage/application/service.ts",
+      "writes": [
+        "usage_observations",
+        "usage_health",
+        "quota_windows",
+        "sync_changes"
+      ],
+      "effects": [
+        "authorized sync projection"
+      ]
+    },
+    "consumption": {
+      "authority": "apps/gateway/src/modules/consumption/application/service.ts",
+      "writes": [
+        "consumption_datasets",
+        "consumption_snapshots"
+      ],
+      "effects": [
+        "bounded local source reads",
+        "microusd projection; unknown is not zero"
+      ]
+    },
+    "sync": {
+      "authority": "apps/gateway/src/modules/sync/application/service.ts",
+      "writes": [
+        "sync_changes",
+        "sync_timed_projections",
+        "sync_snapshots",
+        "sync_cursors"
+      ],
+      "effects": [
+        "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
+      ]
+    },
+    "agent": {
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "effects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ]
+    },
+    "voice": {
+      "authority": "apps/gateway/src/modules/voice/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events",
+        "presentation_refs",
+        "presentation_jobs"
+      ],
+      "effects": [
+        "in-memory conversation and confirmation binding",
+        "optional LLM/STT",
+        "confirmed authorized core action",
+        "speech reference/pump"
+      ],
+      "mediaAdapter": "apps/gateway/src/adapters/media/transcription.ts",
+      "assistantAuthority": "apps/gateway/src/modules/assistant/application/service.ts"
+    },
+    "presentation": {
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "effects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "storage": "apps/gateway/src/adapters/sqlite/presentation.ts",
+      "avatarAuthority": "apps/gateway/src/modules/avatar/application/service.ts",
+      "avatarStorage": "apps/gateway/src/adapters/sqlite/avatar.ts"
+    },
+    "push": {
+      "authority": "apps/gateway/src/modules/push/application/service.ts",
+      "writes": [
+        "native_push_registrations",
+        "native_push_attempts"
+      ],
+      "effects": [
+        "platform push on later authorized activity delivery"
+      ]
+    },
+    "im": {
+      "authority": "apps/gateway/src/modules/channel/application/service.ts",
+      "writes": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "effects": [
+        "allowlisted private IM transport",
+        "core ports for device/activity/control; no native approval claim"
+      ],
+      "storage": "apps/gateway/src/adapters/sqlite/channel.ts"
+    },
+    "health": {
+      "authority": "apps/gateway/src/gateway.ts",
+      "writes": [],
+      "effects": [
+        "SQLite readiness probe"
+      ]
+    },
+    "static": {
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "effects": [
+        "fixed public static file response"
+      ]
+    }
+  },
+  "entries": [
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/health",
+      "actor": "public",
+      "useCase": "health.readiness",
+      "authority": "apps/gateway/src/gateway.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E001",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/protocol-adapter.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/local/identity",
+      "actor": "literal loopback + 64-hex challenge",
+      "useCase": "health.desktopInstanceProof",
+      "authority": "apps/gateway/src/gateway.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E002",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/protocol-adapter.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/owner/feishu",
+      "actor": "owner static token",
+      "useCase": "im.health",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E003",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/integration-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/feishu",
+      "actor": "owner static token",
+      "useCase": "im.manage",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "sideEffects": [
+        "allowlisted private IM transport",
+        "core ports for device/activity/control; no native approval claim"
+      ],
+      "actions": [
+        "enable",
+        "approve",
+        "abandon_outbox",
+        "discard_inbox",
+        "acknowledge_gap",
+        "revoke"
+      ],
+      "additionalWrites": [
+        "devices",
+        "pairings",
+        "query_authorizations",
+        "legacy_object_grants"
+      ],
+      "id": "E004",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/integration-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/owner/management",
+      "actor": "owner static token",
+      "useCase": "authorization.describe",
+      "authority": "apps/gateway/src/modules/authorization/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E005",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/management-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "PUT",
+      "entry": "/v2/owner/management/device/:id",
+      "actor": "owner static token; device binding_id/generation must match",
+      "useCase": "authorization.manageDevice",
+      "authority": "apps/gateway/src/modules/authorization/application/service.ts",
+      "writes": [
+        "devices",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit",
+        "management_switches",
+        "management_audit"
+      ],
+      "sideEffects": [
+        "invalidate authorization fingerprint and sessions"
+      ],
+      "id": "E006",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/management-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "PUT",
+      "entry": "/v2/owner/management/source/:id",
+      "actor": "owner static token; source must be registered",
+      "useCase": "authorization.manageSource",
+      "authority": "apps/gateway/src/modules/authorization/application/service.ts",
+      "writes": [
+        "devices",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit",
+        "management_switches",
+        "management_audit"
+      ],
+      "sideEffects": [
+        "invalidate authorization fingerprint and sessions"
+      ],
+      "id": "E007",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/management-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/device/push",
+      "actor": "device activity:view",
+      "useCase": "push.status",
+      "authority": "apps/gateway/src/modules/push/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E008",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/integration-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/device/push",
+      "actor": "device activity:view",
+      "useCase": "push.register",
+      "authority": "apps/gateway/src/modules/push/application/service.ts",
+      "writes": [
+        "native_push_registrations",
+        "native_push_attempts"
+      ],
+      "sideEffects": [
+        "platform push on later authorized activity delivery"
+      ],
+      "id": "E009",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/integration-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "DELETE",
+      "entry": "/v2/device/push",
+      "actor": "device activity:view",
+      "useCase": "push.remove",
+      "authority": "apps/gateway/src/modules/push/application/service.ts",
+      "writes": [
+        "native_push_registrations",
+        "native_push_attempts"
+      ],
+      "sideEffects": [
+        "platform push on later authorized activity delivery"
+      ],
+      "id": "E010",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/integration-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/sync/snapshot",
+      "actor": "device activity:view + object grants",
+      "useCase": "sync.snapshot",
+      "authority": "apps/gateway/src/modules/sync/application/service.ts",
+      "writes": [
+        "sync_changes",
+        "sync_timed_projections",
+        "sync_snapshots",
+        "sync_cursors"
+      ],
+      "sideEffects": [
+        "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
+      ],
+      "id": "E011",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/sync/delta",
+      "actor": "device activity:view + object grants",
+      "useCase": "sync.delta",
+      "authority": "apps/gateway/src/modules/sync/application/service.ts",
+      "writes": [
+        "sync_changes",
+        "sync_timed_projections",
+        "sync_snapshots",
+        "sync_cursors"
+      ],
+      "sideEffects": [
+        "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
+      ],
+      "id": "E012",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/aindle/usage",
+      "actor": "source static token",
+      "useCase": "usage.ingest",
+      "authority": "apps/gateway/src/modules/usage/application/service.ts",
+      "writes": [
+        "usage_observations",
+        "usage_health",
+        "quota_windows",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "authorized sync projection"
+      ],
+      "id": "E013",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/source-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/consumption/glance",
+      "actor": "device consumption:glance + explicit version 1 + eligible profile/grant",
+      "useCase": "consumption.glance",
+      "authority": "apps/gateway/src/modules/consumption/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E014",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/consumption",
+      "actor": "device consumption:view + version 1 + eligible profile/grant",
+      "useCase": "consumption.list",
+      "authority": "apps/gateway/src/modules/consumption/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E015",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/owner/consumption",
+      "actor": "owner static token",
+      "useCase": "consumption.ownerList",
+      "authority": "apps/gateway/src/modules/consumption/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E016",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/usage",
+      "actor": "device quota:view + grant",
+      "useCase": "usage.list",
+      "authority": "apps/gateway/src/modules/usage/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E017",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/owner/usage",
+      "actor": "owner static token",
+      "useCase": "usage.ownerList",
+      "authority": "apps/gateway/src/modules/usage/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E018",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/source-observations",
+      "actor": "device activity:view + grant",
+      "useCase": "source.list",
+      "authority": "apps/gateway/src/modules/sources/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E019",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/owner/source-observations",
+      "actor": "owner static token",
+      "useCase": "source.ownerList",
+      "authority": "apps/gateway/src/modules/sources/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E020",
+      "handler": "apps/gateway/src/gateway/resources-http.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/source-observations",
+      "actor": "source static token + source enabled",
+      "useCase": "source.ingest",
+      "authority": "apps/gateway/src/modules/sources/application/service.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "id": "E021",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/source-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/events",
+      "actor": "source static token",
+      "useCase": "activity.create",
+      "authority": "apps/gateway/src/modules/activity/application/delivery.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E022",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/activity-create-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/callbacks/ntfy/:uuid/:signature",
+      "actor": "channel/activity HMAC",
+      "useCase": "activity.acknowledge",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E023",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/callback-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "OPTIONS",
+      "entry": "/v1/callbacks/ntfy/:uuid/:signature",
+      "actor": "callback CORS policy",
+      "useCase": "static.callbackPreflight",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E024",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/callback-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/callbacks/mac/:uuid/:signature",
+      "actor": "channel/activity HMAC",
+      "useCase": "activity.acknowledge",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E025",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/callback-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "OPTIONS",
+      "entry": "/v1/callbacks/mac/:uuid/:signature",
+      "actor": "callback CORS policy",
+      "useCase": "static.callbackPreflight",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E026",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/callback-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/context",
+      "actor": "owner static token",
+      "useCase": "routing.getContext",
+      "authority": "apps/gateway/src/modules/routing/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E027",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/owner-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/context",
+      "actor": "owner static token",
+      "useCase": "routing.setContext",
+      "authority": "apps/gateway/src/modules/routing/application/service.ts",
+      "writes": [
+        "context_state",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "notification.policy.changed"
+      ],
+      "id": "E028",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/owner-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/activities/:uuid/why",
+      "actor": "owner static token",
+      "useCase": "routing.explain",
+      "authority": "apps/gateway/src/modules/routing/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E029",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/owner-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/pairings/:code/approve",
+      "actor": "owner static token; requested role/profile/capabilities",
+      "useCase": "identity.approve",
+      "authority": "apps/gateway/src/modules/identity/application/administration.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "id": "E030",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/pairings",
+      "actor": "owner static token",
+      "useCase": "identity.pending",
+      "authority": "apps/gateway/src/store.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E031",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/devices",
+      "actor": "owner static token",
+      "useCase": "identity.devices",
+      "authority": "apps/gateway/src/store.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E032",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/devices/:id/revoke",
+      "actor": "owner static token",
+      "useCase": "identity.revoke",
+      "authority": "apps/gateway/src/modules/identity/application/administration.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "id": "E033",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/devices/:id/rotate",
+      "actor": "owner static token",
+      "useCase": "identity.rotate",
+      "authority": "apps/gateway/src/modules/identity/application/administration.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "id": "E034",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/owner/devices/:id/query-grant",
+      "actor": "owner static token; PUT rechecks binding after body read",
+      "useCase": "authorization.queryGrant",
+      "authority": "apps/gateway/src/modules/authorization/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E035",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "PUT",
+      "entry": "/v1/owner/devices/:id/query-grant",
+      "actor": "owner static token; PUT rechecks binding after body read",
+      "useCase": "authorization.queryGrant",
+      "authority": "apps/gateway/src/modules/authorization/application/service.ts",
+      "writes": [
+        "devices",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit",
+        "management_switches",
+        "management_audit"
+      ],
+      "sideEffects": [
+        "invalidate authorization fingerprint and sessions"
+      ],
+      "id": "E036",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "PUT",
+      "entry": "/v1/owner/devices/:id/parent",
+      "actor": "owner static token + child cannot expand parent grant",
+      "useCase": "authorization.bindChild",
+      "authority": "apps/gateway/src/modules/authorization/application/service.ts",
+      "writes": [
+        "devices",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit",
+        "management_switches",
+        "management_audit"
+      ],
+      "sideEffects": [
+        "invalidate authorization fingerprint and sessions"
+      ],
+      "id": "E037",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/activities",
+      "actor": "device activity:view + per-object grant",
+      "useCase": "activity.inboxOrHistory",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "query": {
+        "scope": [
+          "absent",
+          "history"
+        ]
+      },
+      "id": "E038",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/activity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/activities/:uuid/read",
+      "actor": "device activity:read + per-object grant",
+      "useCase": "activity.read",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E039",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/activity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/activities/:uuid/dismiss",
+      "actor": "device activity:read + per-object grant",
+      "useCase": "activity.dismiss",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E040",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/activity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/replies",
+      "actor": "device reply:create + optional activity grant; auth rechecked after body",
+      "useCase": "activity.reply",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E041",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/activity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/quota",
+      "actor": "device quota:view + grant, or owner static token when device header absent",
+      "useCase": "usage.quota",
+      "authority": "apps/gateway/src/modules/usage/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E042",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/protocol-adapter.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/agent-control/projects",
+      "actor": "owner static token",
+      "useCase": "agent.ownerProjects",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E043",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/agent-control/unknown",
+      "actor": "owner static token",
+      "useCase": "agent.ownerUnknown",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E044",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/agent-control/projects",
+      "actor": "owner static token + pinned target / operation-specific checks",
+      "useCase": "agent.projects",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "id": "E045",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/agent-control/prepare",
+      "actor": "owner static token + pinned target / operation-specific checks",
+      "useCase": "agent.prepare",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "id": "E046",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/agent-control/grants",
+      "actor": "owner static token + pinned target / operation-specific checks",
+      "useCase": "agent.grants",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "id": "E047",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/agent-control/adopt",
+      "actor": "owner static token + pinned target / operation-specific checks",
+      "useCase": "agent.adopt",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "id": "E048",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/agent-control/reconcile",
+      "actor": "owner static token + pinned target / operation-specific checks",
+      "useCase": "agent.reconcile",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "id": "E049",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/agent-input/catalog",
+      "actor": "device identity + project/session/message ownership",
+      "useCase": "agent.catalog",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E050",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/agent-input/queue",
+      "actor": "device identity + project/session/message ownership",
+      "useCase": "agent.queue",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E051",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/agent-input/request",
+      "actor": "device identity + project/session/message ownership",
+      "useCase": "agent.request",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E052",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/agent-input/requests",
+      "actor": "device identity + current project grant/revision/TTL",
+      "useCase": "agent.requests",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "id": "E053",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/agent-input/actions",
+      "actor": "device identity + current project grant/revision/TTL",
+      "useCase": "agent.actions",
+      "authority": "apps/gateway/src/modules/agent-input/application/service.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "id": "E054",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/agent-input-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/assistant/turns",
+      "actor": "device activity:view + quota:view; identity rechecked after LLM",
+      "useCase": "voice.turn",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events",
+        "presentation_refs",
+        "presentation_jobs"
+      ],
+      "sideEffects": [
+        "in-memory conversation and confirmation binding",
+        "optional LLM/STT",
+        "confirmed authorized core action",
+        "speech reference/pump"
+      ],
+      "id": "E055",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/assistant-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/assistant/confirmations",
+      "actor": "device activity:view + bound confirmation/turn/TTL; late identity recheck",
+      "useCase": "voice.confirm",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events",
+        "presentation_refs",
+        "presentation_jobs"
+      ],
+      "sideEffects": [
+        "in-memory conversation and confirmation binding",
+        "optional LLM/STT",
+        "confirmed authorized core action",
+        "speech reference/pump"
+      ],
+      "id": "E056",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/assistant-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/assistant/status",
+      "actor": "device activity:view or owner static token without device header",
+      "useCase": "voice.status",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E057",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/assistant-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/test-inbox",
+      "actor": "owner static token",
+      "useCase": "activity.replies",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E058",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/owner-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/owner/activities",
+      "actor": "owner static token",
+      "useCase": "activity.ownerPage",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E059",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/owner-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/owner/activities/:uuid",
+      "actor": "owner static token",
+      "useCase": "activity.ownerDetail",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E060",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/owner-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/bootstrap",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.bootstrap",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E061",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/preferences",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.preferences",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E062",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "PATCH",
+      "entry": "/v2/presentation/preferences",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.updatePreferences",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E063",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/presentation/preferences",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.updatePreferences",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E064",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/references",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.references",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E065",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/presentation/previews",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.preview",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E066",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/speech-jobs",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.openJobs",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E067",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/presentation/speech-jobs",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.createJob",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E068",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/speech-jobs/:hex32",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.job",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E069",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/audio/:hex32",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.audio",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E070",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/envelopes/:hex32",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.envelope",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E071",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/presentation/speech-jobs/:hex32/start",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.start",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E072",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/presentation/speech-jobs/:hex32/renew",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.renew",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E073",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/presentation/speech-jobs/:hex32/cancel",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.cancel",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E074",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/presentation/speech-jobs/:hex32/playback",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.playback",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E075",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/avatars/:hex32/manifest",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.avatarManifest",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E076",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/presentation/avatars/:hex32/assets/:asset",
+      "actor": "device presentation policy + active binding/grant/revision; operation-specific media fence",
+      "useCase": "presentation.avatarAsset",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E077",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/owner/presentation/profiles",
+      "actor": "owner static token",
+      "useCase": "presentation.profiles",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E078",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/profiles",
+      "actor": "owner static token",
+      "useCase": "presentation.saveProfile",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E079",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/profiles/:hex32/secret",
+      "actor": "owner static token",
+      "useCase": "presentation.putSecret",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E080",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "PATCH",
+      "entry": "/v2/owner/presentation/profiles/:hex32",
+      "actor": "owner static token",
+      "useCase": "presentation.updateProfile",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E081",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/profiles/:hex32/revoke",
+      "actor": "owner static token",
+      "useCase": "presentation.revokeProfile",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E082",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/preferences",
+      "actor": "owner static token",
+      "useCase": "presentation.ownerPreferences",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E083",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/owner/presentation/devices/:id/preferences",
+      "actor": "owner static token",
+      "useCase": "presentation.devicePrefs",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E084",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/avatars/publish",
+      "actor": "owner static token",
+      "useCase": "presentation.publishAvatar",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E085",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/grants",
+      "actor": "owner static token",
+      "useCase": "presentation.grant",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E086",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/hitl",
+      "actor": "owner static token",
+      "useCase": "presentation.setHitl",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E087",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/avatars",
+      "actor": "owner static token",
+      "useCase": "presentation.importAvatar",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E088",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v2/owner/presentation/avatars/:hex32",
+      "actor": "owner static token",
+      "useCase": "presentation.ownerAvatar",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E089",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/owner/presentation/avatars/:hex32/grants",
+      "actor": "owner static token",
+      "useCase": "presentation.grantAvatar",
+      "authority": "apps/gateway/src/modules/presentation/application/service.ts",
+      "writes": [
+        "presentation_profiles",
+        "presentation_grants",
+        "presentation_prefs",
+        "presentation_settings",
+        "presentation_jobs",
+        "presentation_attention",
+        "presentation_refs",
+        "presentation_avatars",
+        "presentation_avatar_files",
+        "presentation_avatar_grants",
+        "presentation_audio",
+        "presentation_avatar_stage",
+        "presentation_avatar_stage_files",
+        "presentation_avatar_releases",
+        "presentation_avatar_release_files"
+      ],
+      "sideEffects": [
+        "secret file adapter",
+        "bounded decoder worker",
+        "TTS provider",
+        "fenced audio/avatar streaming"
+      ],
+      "id": "E090",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/presentation-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/owner",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E091",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/client.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E092",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/gateway-url.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E093",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/presentation.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E094",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/usage-consumption.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E095",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/tasks.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E096",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E097",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/offline.html",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E098",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/app.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E099",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/sw.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E100",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/device-id.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E101",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/styles.css",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E102",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/manifest.webmanifest",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E103",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/favicon.svg",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E104",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/icons/icon.svg",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E105",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/icons/icon-192.png",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E106",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/icons/icon-512.png",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E107",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/icons/icon-maskable-512.png",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E108",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "pair.request",
+      "actor": "unauthenticated WS + validated request/profile",
+      "useCase": "identity.requestPairing",
+      "authority": "apps/gateway/src/store.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "id": "E109"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "auth",
+      "actor": "device token + protocol/capability negotiation",
+      "useCase": "identity.authenticate",
+      "authority": "apps/gateway/src/store.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "id": "E110"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "activity.read",
+      "actor": "device activity:read + object grant",
+      "useCase": "activity.read",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E111"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "activity.dismiss",
+      "actor": "device activity:read + object grant",
+      "useCase": "activity.dismiss",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E112"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "reply.submit",
+      "actor": "device reply:create + optional object grant",
+      "useCase": "activity.reply",
+      "authority": "apps/gateway/src/modules/activity/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "id": "E113"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "agent-input.audio.begin",
+      "actor": "device + at least one project grant",
+      "useCase": "voice.transcriptionBegin",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E114"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "audio.begin",
+      "actor": "device reply:create or assistant scopes",
+      "useCase": "voice.audioBegin",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E115"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "audio.chunk",
+      "actor": "device + owned live audio session + byte/sequence limits",
+      "useCase": "voice.audioChunk",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E116"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "audio.end",
+      "actor": "device + owned session + late identity/scope recheck",
+      "useCase": "voice.audioEnd",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events",
+        "presentation_refs",
+        "presentation_jobs"
+      ],
+      "sideEffects": [
+        "in-memory conversation and confirmation binding",
+        "optional LLM/STT",
+        "confirmed authorized core action",
+        "speech reference/pump"
+      ],
+      "id": "E117"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "audio.cancel",
+      "actor": "device + owned audio session",
+      "useCase": "voice.audioCancel",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E118"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "assistant.status",
+      "actor": "authenticated device",
+      "useCase": "voice.status",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E119"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "assistant.turn",
+      "actor": "device activity:view + use-case authorization",
+      "useCase": "voice.turn",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events",
+        "presentation_refs",
+        "presentation_jobs"
+      ],
+      "sideEffects": [
+        "in-memory conversation and confirmation binding",
+        "optional LLM/STT",
+        "confirmed authorized core action",
+        "speech reference/pump"
+      ],
+      "id": "E120"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "assistant.confirm",
+      "actor": "device activity:view + bound confirmation",
+      "useCase": "voice.confirm",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events",
+        "presentation_refs",
+        "presentation_jobs"
+      ],
+      "sideEffects": [
+        "in-memory conversation and confirmation binding",
+        "optional LLM/STT",
+        "confirmed authorized core action",
+        "speech reference/pump"
+      ],
+      "id": "E121"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "assistant.cancel",
+      "actor": "device + bound conversation/turn",
+      "useCase": "voice.cancel",
+      "authority": "apps/gateway/src/modules/assistant/application/service.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E122"
+    },
+    {
+      "transport": "WS",
+      "method": "MESSAGE",
+      "entry": "ping",
+      "actor": "authenticated device",
+      "useCase": "health.pong",
+      "authority": "apps/gateway/src/gateway.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "id": "E123"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "send",
+      "actor": "source",
+      "useCase": "activity.create",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E124"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "pair approve",
+      "actor": "owner",
+      "useCase": "identity.approve",
+      "authority": "apps/gateway/src/modules/identity/application/administration.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E125"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "devices list",
+      "actor": "owner",
+      "useCase": "identity.devices",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E126"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "devices revoke",
+      "actor": "owner",
+      "useCase": "identity.revoke",
+      "authority": "apps/gateway/src/modules/identity/application/administration.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E127"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "devices rotate",
+      "actor": "owner",
+      "useCase": "identity.rotate",
+      "authority": "apps/gateway/src/modules/identity/application/administration.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E128"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "inbox",
+      "actor": "owner",
+      "useCase": "activity.replies",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E129"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "context [home|away|dnd]",
+      "actor": "owner",
+      "useCase": "routing.getOrSetContext",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "context_state",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "notification.policy.changed"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E130"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "why",
+      "actor": "owner",
+      "useCase": "routing.explain",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E131"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "voice doctor",
+      "actor": "local operator",
+      "useCase": "voice.doctor",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E132"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe sessions",
+      "actor": "source + explicitly configured local session roots",
+      "useCase": "source.scanAndIngest",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E133"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe capabilities",
+      "actor": "local operator",
+      "useCase": "source.capabilities",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E134"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "sources list",
+      "actor": "owner",
+      "useCase": "source.ownerList",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E135"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "devices query-grant [--apply]",
+      "actor": "owner; preview unless --apply",
+      "useCase": "authorization.queryGrant",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "devices",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit",
+        "management_switches",
+        "management_audit"
+      ],
+      "sideEffects": [
+        "invalidate authorization fingerprint and sessions"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E136"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "voice status",
+      "actor": "owner",
+      "useCase": "voice.status",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E137"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe kimi-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E138"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe codebuddy-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E139"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe qoder-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E140"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe qwen-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E141"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe kimi-claude-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E142"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe glm-claude-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E143"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe opencode-event",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E144"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe claude-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E145"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe codex-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E146"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "observe cursor-hook",
+      "actor": "source + bounded/redacted native hook",
+      "useCase": "source.hook",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "source_observations",
+        "source_current",
+        "source_health",
+        "source_hook_status",
+        "attention_intents",
+        "agent_attention_requests",
+        "agent_attention_outbox",
+        "agent_attention_session_ends",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "transactional attention hook",
+        "post-commit attention and media pump"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E147"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "agent-projects help",
+      "actor": "local operator",
+      "useCase": "agent.help",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E148"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "agent-projects list",
+      "actor": "owner",
+      "useCase": "agent.list",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E149"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "agent-projects unknown",
+      "actor": "owner",
+      "useCase": "agent.unknown",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E150"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "agent-projects register",
+      "actor": "owner",
+      "useCase": "agent.register",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E151"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "agent-projects grant",
+      "actor": "owner",
+      "useCase": "agent.grant",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E152"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "agent-projects revoke",
+      "actor": "owner",
+      "useCase": "agent.revoke",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E153"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "agent-projects adopt",
+      "actor": "owner",
+      "useCase": "agent.adopt",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E154"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "agent-projects reconcile",
+      "actor": "owner",
+      "useCase": "agent.reconcile",
+      "authority": "apps/gateway/src/cli.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "delegation": "HTTP core authority; doctor and scan may read explicitly configured local processes/files",
+      "id": "E155"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/help",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "im.help",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E156"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/pair",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "identity.requestPairing",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E157"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/unbind",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "identity.revoke",
+      "authority": "apps/gateway/src/modules/identity/application/administration.ts",
+      "writes": [
+        "devices",
+        "pairings",
+        "events",
+        "query_authorizations",
+        "legacy_object_grants",
+        "authorization_audit"
+      ],
+      "sideEffects": [
+        "issue or invalidate device credentials",
+        "disconnect obsolete sessions",
+        "JSONL after commit"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E158"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/subscribe on|off",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "im.subscribe",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "sideEffects": [
+        "allowlisted private IM transport",
+        "core ports for device/activity/control; no native approval claim"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E159"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/tasks",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "source.query",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E160"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/attention",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "source.query",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E161"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/usage",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "usage.query",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E162"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/unread",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "activity.query",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E163"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/read",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "activity.read",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E164"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/dismiss",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "activity.dismiss",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "activities",
+        "deliveries",
+        "test_inbox",
+        "events"
+      ],
+      "sideEffects": [
+        "JSONL after commit",
+        "authorized WS projection",
+        "routing/push/callback delivery only on creation"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E165"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/projects",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.catalog",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E166"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/sessions",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.sessions",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E167"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/use",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "im.route",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "sideEffects": [
+        "allowlisted private IM transport",
+        "core ports for device/activity/control; no native approval claim"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E168"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/result",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.result",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E169"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/queue",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.queue",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E170"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/promote",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.promote",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E171"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/cancel",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.cancelQueued",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E172"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/steer",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "im.prepareConfirmation",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "sideEffects": [
+        "allowlisted private IM transport",
+        "core ports for device/activity/control; no native approval claim"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E173"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/confirm",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.confirmSteer",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E174"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "/new",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.newSession",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E175"
+    },
+    {
+      "transport": "IM",
+      "method": "PRIVATE_MESSAGE",
+      "entry": "plain text or quoted reply",
+      "actor": "installation/tenant/actor/chat allowlist; paired binding except help/pair; control requires real acceptance + core authorization",
+      "useCase": "agent.append",
+      "authority": "apps/gateway/src/channels/feishu/channel.ts",
+      "writes": [
+        "agent_projects",
+        "agent_grants",
+        "agent_sessions",
+        "agent_messages",
+        "agent_actions",
+        "agent_restricted_devices"
+      ],
+      "sideEffects": [
+        "pinned native Connector calls after durable dispatch marker",
+        "unknown requires explicit reconciliation"
+      ],
+      "additionalWrites": [
+        "feishu_settings",
+        "feishu_bindings",
+        "feishu_pairings",
+        "feishu_inbox",
+        "feishu_outbox",
+        "feishu_actions",
+        "feishu_subscriptions",
+        "feishu_commands",
+        "feishu_control_trials",
+        "feishu_faults",
+        "feishu_changes",
+        "feishu_notified"
+      ],
+      "additionalSideEffects": [
+        "durable inbox/outbox bookkeeping and allowlisted private reply; unknown is not replayed"
+      ],
+      "id": "E176"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "backup create",
+      "actor": "local operator with owned private paths",
+      "useCase": "backup.create",
+      "authority": "apps/gateway/src/backup.ts",
+      "writes": [
+        "isolated SQLite snapshot/restore copy; original source database unchanged"
+      ],
+      "sideEffects": [
+        "private filesystem verification/copy/manifest; create may enforce explicit backup retention; prepare-restore quarantines old effects and revokes credentials"
+      ],
+      "id": "E177"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "backup verify",
+      "actor": "local operator with owned private paths",
+      "useCase": "backup.verify",
+      "authority": "apps/gateway/src/backup.ts",
+      "writes": [],
+      "sideEffects": [
+        "private filesystem verification/copy/manifest; create may enforce explicit backup retention; prepare-restore quarantines old effects and revokes credentials"
+      ],
+      "id": "E178"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "backup prepare-restore",
+      "actor": "local operator with owned private paths",
+      "useCase": "backup.prepare-restore",
+      "authority": "apps/gateway/src/backup.ts",
+      "writes": [
+        "isolated SQLite snapshot/restore copy; original source database unchanged"
+      ],
+      "sideEffects": [
+        "private filesystem verification/copy/manifest; create may enforce explicit backup retention; prepare-restore quarantines old effects and revokes credentials"
+      ],
+      "id": "E179"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia start",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.start",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E180"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia init",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.init",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E181"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia status",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.status",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E182"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia probe",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.probe",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E183"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia describe",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.describe",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E184"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia configure",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.configure",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E185"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia owner-token",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.owner-token",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E186"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia cli",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.cli",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E187"
+    },
+    {
+      "transport": "CLI",
+      "method": "COMMAND",
+      "entry": "anyvia help",
+      "actor": "local operator + explicit instance home",
+      "useCase": "installer.help",
+      "authority": "apps/gateway/src/installer.ts",
+      "writes": [],
+      "sideEffects": [
+        "instance filesystem/config/process according to command; cli delegates to octo; owner-token prints only by explicit invocation"
+      ],
+      "id": "E188"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/assets/:asset",
+      "actor": "public",
+      "useCase": "static.deviceAsset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public static response"
+      ],
+      "id": "E189",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/index.html",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public static response"
+      ],
+      "id": "E190",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/pcm-capture.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public static response"
+      ],
+      "id": "E191",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/anyvia-device-sw.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public static response"
+      ],
+      "id": "E192",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/owner-assets/assets/:asset",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public static response"
+      ],
+      "id": "E193",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/owner-assets/pcm-capture.js",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public static response"
+      ],
+      "id": "E194",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
+    }
+  ]
+}

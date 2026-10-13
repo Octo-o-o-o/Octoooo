@@ -1,0 +1,11 @@
+{
+  "extends": "./apps/gateway/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "apps/gateway/src",
+    "outDir": "dist"
+  },
+  "include": [
+    "apps/gateway/src/**/*.ts"
+  ],
+  "exclude": []
+}
