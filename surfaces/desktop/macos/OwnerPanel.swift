@@ -22,6 +22,7 @@ struct PanelIdentity: Codable {
     private var ownerToken = ""
     private let focused: Bool
     private var closed = false
+    private var escapeMonitor: Any?
     private var openFullPanel: (() -> Void)?
     var onClose: (() -> Void)?
     init(host: GatewayHost, focused: Bool = false, openFullPanel: (() -> Void)? = nil) throws {
@@ -56,6 +57,10 @@ struct PanelIdentity: Codable {
         if focused {
             window.minSize = NSSize(width: 400, height: 560)
             window.setContentSize(NSSize(width: 520, height: 740)); window.center(); window.delegate = self
+            escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self, event.window === self.window, event.keyCode == 53 else { return event }
+                self.close(); return nil
+            }
         }
         let accessory = NSTitlebarAccessoryViewController()
         let sample = NSButton(title: focused ? "打开完整面板" : "发送测试消息", target: self, action: focused ? #selector(openFull) : #selector(sendDemo))
@@ -110,7 +115,7 @@ struct PanelIdentity: Codable {
         return url.scheme == "http" && url.host == origin.host && url.port == origin.port && url.path == "/owner" && url.user == nil && url.password == nil
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard ["anyviaIdentity", "anyviaReset", "anyviaPreference"].contains(message.name), message.frameInfo.isMainFrame, trusted(message.frameInfo.request.url), trusted(webView.url),
+        guard !closed, ["anyviaIdentity", "anyviaReset", "anyviaPreference"].contains(message.name), message.frameInfo.isMainFrame, trusted(message.frameInfo.request.url), trusted(webView.url),
               message.frameInfo.securityOrigin.protocol == "http", message.frameInfo.securityOrigin.host == "127.0.0.1",
               message.frameInfo.securityOrigin.port == origin.port,
               let body = message.body as? [String: Any] else { return }
@@ -194,6 +199,7 @@ struct PanelIdentity: Codable {
     func windowWillClose(_ notification: Notification) { if focused { close() } }
     func close() {
         guard !closed else { return }; closed = true
+        if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor); self.escapeMonitor = nil }
         webView.stopLoading(); webView.configuration.userContentController.removeAllUserScripts()
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaIdentity")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaReset")

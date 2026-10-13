@@ -78,9 +78,16 @@ public sealed class DesktopContext : ApplicationContext
     private string LoginCommand()=>"\""+Environment.ProcessPath+"\" --home \""+host.Home+"\"";
     private void Refresh(){setup.RefreshState(host,busy);tray.Text=("Anyvia · "+host.Status)[..Math.Min(63,("Anyvia · "+host.Status).Length)];}
     private async Task Run(Func<Task> action){if(busy)return;busy=true;Refresh();try{await action();}catch(Exception ex){MessageBox.Show(setup,ex.Message,"Anyvia");}finally{busy=false;Refresh();}}
-    private async Task OpenPanel()=>await Run(async()=>{if(!host.Ready || !await host.Probe())throw new InvalidOperationException("请先启动并验证本机网关");if(panel is null || panel.IsDisposed)panel=new OwnerPanel(host);panel.Show();panel.Activate();});
+    private async Task OpenPanel()=>await Run(async()=>{
+        if(!host.Ready || !await host.Probe())throw new InvalidOperationException("请先启动并验证本机网关");
+        if(intentPanel is not null) { await intentPanel.CloseAndDrain(); intentPanel = null; }
+        if(panel is null || panel.IsDisposed)panel=new OwnerPanel(host);panel.Show();panel.Activate();
+    });
     private async Task OpenIntent()=>await Run(async()=>{
         if(!host.Ready || !await host.Probe())throw new InvalidOperationException("请先启动并验证本机网关");
+        // Keep one identity writer. An already-open full panel takes precedence and keeps its drafts.
+        if(panel is not null && !panel.IsDisposed) { panel.Show(); panel.Activate(); return; }
+        if(intentPanel is not null && intentPanel.IsDisposed) { await intentPanel.CloseAndDrain(); intentPanel = null; }
         if(intentPanel is null || intentPanel.IsDisposed)intentPanel=new OwnerPanel(host,true,()=>setup.BeginInvoke(async()=>await OpenPanel()));
         intentPanel.Show();intentPanel.Activate();
     });

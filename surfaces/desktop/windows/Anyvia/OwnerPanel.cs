@@ -18,6 +18,7 @@ public sealed class OwnerPanel : Form
     public string? LoadError { get; private set; }
     public Task<string> Evaluate(string script) => view.CoreWebView2.ExecuteScriptAsync(script);
     public bool Loaded => view.CoreWebView2 is not null && Trusted(view.CoreWebView2.Source);
+    public async Task CloseAndDrain() { if (!IsDisposed) Close(); await persistence; if (failed) throw new InvalidOperationException("面板身份未能保存，请核对本机存储后重试。"); }
     internal async Task ProbeNavigationIsolation(string remoteOrigin)
     {
         var core=view.CoreWebView2;var environment=core.Environment;
@@ -107,7 +108,7 @@ public sealed class OwnerPanel : Form
             if (picker.ShowDialog(this) == DialogResult.OK) e.ResultFilePath=picker.FileName; else e.Cancel=true;
         };
         core.WebMessageReceived += (_,e) => {
-            if (failed || !Trusted(e.Source) || !Trusted(core.Source)) return;
+            if (IsDisposed || failed || !Trusted(e.Source) || !Trusted(core.Source)) return;
             try {
                 using var document = JsonDocument.Parse(e.WebMessageAsJson);
                 var message = document.RootElement.Clone();
@@ -123,6 +124,7 @@ public sealed class OwnerPanel : Form
     {
         try {
             await previous;
+            if (failed) return;
             if (!message.TryGetProperty("kind",out var kind)) return;
             string type=kind.GetString() ?? "";
             if (type == "identity" && message.EnumerateObject().Count()==3 && message.GetProperty("id").GetString()==host.State.id) {
@@ -136,12 +138,18 @@ public sealed class OwnerPanel : Form
                 else if (value.ValueKind==JsonValueKind.String && System.Text.Encoding.UTF8.GetByteCount(value.GetString()!)<=8192) host.State.preferences[key]=value.GetString()!; else return;
             } else if(type=="reset" && message.EnumerateObject().Count()==1) { host.State.id="web-desktop-"+Guid.NewGuid(); host.State.token=null; }
             else return;
-            await host.SaveState(); await UpdateBootstrap();
-            if(type=="reset") BeginInvoke(()=>view.CoreWebView2.Reload());
-        } catch(Exception) { failed=true; view.CoreWebView2.Stop(); MessageBox.Show(this,"面板身份无法安全保存。请关闭面板后重试。","连接信息未保存"); }
+            await host.SaveState();
+            if (IsDisposed) return;
+            try { await UpdateBootstrap(); } catch when (IsDisposed) { return; }
+            if(!IsDisposed && type=="reset") BeginInvoke(()=>{ if(!IsDisposed) view.CoreWebView2.Reload(); });
+        } catch(Exception) {
+            failed=true;
+            if (!IsDisposed) { view.CoreWebView2.Stop(); MessageBox.Show(this,"面板身份无法安全保存。请关闭面板后重试。","连接信息未保存"); }
+        }
     }
     private async Task UpdateBootstrap()
     {
+        if (IsDisposed) return;
         static string Json(object? value)=>JsonSerializer.Serialize(value);
         if (bootstrap is not null) view.CoreWebView2.RemoveScriptToExecuteOnDocumentCreated(bootstrap);
         var script = $$$$"""

@@ -85,6 +85,7 @@ import ServiceManagement
     @objc func openPanel() {
         Task {
             guard await host.probe() else { host.fail(DesktopFailure(message: "网关身份或就绪状态已变化，请重新连接。")); return }
+            intentPanel?.close(); intentPanel = nil
             do { if panel == nil { panel = try OwnerPanel(host: host) }; panel?.show() }
             catch { host.fail(error) }
         }
@@ -98,6 +99,8 @@ import ServiceManagement
     @objc func openIntent() {
         Task {
             guard !terminating, await host.probe() else { return }
+            // Avoid a second cached identity writer and preserve drafts in an open full panel.
+            if let panel { panel.show(); return }
             do {
                 if intentPanel == nil {
                     intentPanel = try OwnerPanel(host: host, focused: true, openFullPanel: { [weak self] in self?.openPanel() })
