@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:host:receipt:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "tenant_id",
+    "node_id",
+    "effect_id",
+    "event_id",
+    "binding_digest",
+    "journal_seq",
+    "phase",
+    "outcome",
+    "native_session_id",
+    "native_turn_id",
+    "native_request_id",
+    "cost",
+    "evidence_digest",
+    "evidence"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "anyvia.host/1"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "effect_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "binding_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "journal_seq": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "phase": {
+      "enum": [
+        "received",
+        "handoff_intent",
+        "native_accepted",
+        "terminal"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "completed",
+        "failed",
+        "not_executed",
+        "unknown",
+        null
+      ]
+    },
+    "native_session_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "native_turn_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "native_request_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "unit",
+        "amount"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "unknown",
+            "partial",
+            "confirmed"
+          ]
+        },
+        "unit": {
+          "const": "microusd"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "evidence_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "continuity",
+        "all_writers_excluded",
+        "permanently_blocked",
+        "native_verified"
+      ],
+      "properties": {
+        "continuity": {
+          "type": "boolean"
+        },
+        "all_writers_excluded": {
+          "type": "boolean"
+        },
+        "permanently_blocked": {
+          "type": "boolean"
+        },
+        "native_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "result": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  }
+}

@@ -23,6 +23,10 @@
     "./source-http": {
       "types": "./dist/source-http.d.ts",
       "import": "./dist/source-http.js"
+    },
+    "./execution": {
+      "types": "./dist/execution.d.ts",
+      "import": "./dist/execution.js"
     }
   },
   "scripts": {

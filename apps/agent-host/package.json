@@ -1,0 +1,35 @@
+{
+  "name": "@anyvia/agent-host",
+  "version": "0.1.0-local.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13 <23"
+  },
+  "bin": {
+    "anyvia-host": "dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/supervisor.d.ts",
+      "import": "./dist/supervisor.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "service"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anyvia/contracts": "workspace:*",
+    "@anyvia/connector-api": "workspace:*",
+    "better-sqlite3": "12.11.1",
+    "ws": "^8.21.3",
+    "https-proxy-agent": "9.1.0",
+    "koffi": "3.1.6"
+  }
+}

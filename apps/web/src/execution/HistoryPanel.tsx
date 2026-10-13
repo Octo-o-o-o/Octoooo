@@ -1,0 +1,8 @@
+import { useEffect, useRef, useState } from "react";
+import type { TaskProjection } from "@anyvia/contracts/host";
+export function HistoryPanel({ load, open }: { load(cursor: string | null): Promise<{ items: TaskProjection[]; next: string | null }>; open(task: TaskProjection): void }) {
+  const [items, setItems] = useState<TaskProjection[]>([]), [next, setNext] = useState<string | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false); const live = useRef(true), loading = useRef(false), reader = useRef(load); reader.current = load;
+  const page = async (cursor: string | null) => { if (loading.current) return; loading.current = true; setBusy(true); try { const result = await reader.current(cursor); if (!live.current) return; setItems(old => cursor === null ? result.items : [...new Map([...old, ...result.items].map(item => [item.id, item])).values()]); setNext(result.next); setError(""); } catch (error) { if (live.current) { setItems([]); setNext(null); setError(error instanceof Error ? error.message : "历史记录暂不可读取"); } } finally { loading.current = false; if (live.current) setBusy(false); } };
+  useEffect(() => { live.current = true; void page(null); return () => { live.current = false; }; }, []);
+  return <section className="task-list"><h2>我的历史任务</h2><p>每页重新检查当前账号和设备权限，按创建时间和任务身份继续读取。</p>{error && <p role="alert">{error}</p>}{items.map(task => <button key={task.id} className="task-row" onClick={() => open(task)}><span>{task.state}</span><span className="task-id">{task.id}</span><span>{task.billing}</span></button>)}{next && <button disabled={busy} onClick={() => void page(next)}>读取下一页</button>}{busy && <p>正在核对历史权限…</p>}</section>;
+}

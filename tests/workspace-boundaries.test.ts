@@ -24,7 +24,7 @@ describe("workspace dependency counterexamples", () => {
   ])("rejects actual invalid consumer source: %s", (source, error) => {
     const root = mkdtempSync(join(tmpdir(), "anyvia-boundaries-"));
     try {
-      for (const [path, name] of [["protocol", "contracts"], ["packages/client", "client"], ["packages/connector-api", "connector-api"], ["apps/gateway", "gateway"], ["apps/web", "web"]]) {
+      for (const [path, name] of [["protocol", "contracts"], ["packages/client", "client"], ["packages/connector-api", "connector-api"], ["apps/gateway", "gateway"], ["apps/web", "web"], ["apps/agent-host", "agent-host"]]) {
         mkdirSync(join(root, path!, "src"), { recursive: true });
         writeFileSync(join(root, path!, "package.json"), JSON.stringify({ name: `@anyvia/${name}`, dependencies: { "@anyvia/contracts": "workspace:*" }, exports: { ".": "./dist/index.js" } }));
       }

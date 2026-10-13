@@ -16,6 +16,7 @@ html[data-product="owner"] .workspace-space-control{min-width:0;flex:1}
 html[data-product="owner"] .workspace-selector select{width:100%;max-width:100%}
 html[data-product="owner"] .workspace-selector{padding-block:8px;border-block:1px solid var(--border)}
 @media(min-width:1000px){.owner-primary-pages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){html[data-product="owner"] .product-nav:has(.owner-product-nav){overflow-x:hidden;overflow-y:auto}}
 /* Keep the selected space readable in both the narrow sidebar and the phone header. */
 html[data-product="owner"] .workspace-space-control{flex-basis:100%}
 html[data-product="owner"] .workspace-selector>button{min-height:44px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-s);background:var(--panel);color:var(--text)}

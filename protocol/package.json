@@ -55,6 +55,30 @@
     "./source-delivery": {
       "types": "./generated/node/source-delivery.d.ts",
       "node": "./generated/node/source-delivery.js"
+    },
+    "./host": {
+      "types": "./generated/node/host.d.ts",
+      "default": "./generated/node/host.js"
+    },
+    "./host-ticket": {
+      "types": "./generated/node/host-ticket.d.ts",
+      "node": "./generated/node/host-ticket.js"
+    },
+    "./execution-routes": {
+      "types": "./generated/node/execution-routes.d.ts",
+      "default": "./generated/node/execution-routes.js"
+    },
+    "./host-frames": {
+      "types": "./generated/node/host-frames.d.ts",
+      "default": "./generated/node/host-frames.js"
+    },
+    "./opencode-control": {
+      "types": "./generated/node/opencode-control.d.ts",
+      "node": "./generated/node/opencode-control.js"
+    },
+    "./host-runtime-policy": {
+      "types": "./generated/node/host-runtime-policy.d.ts",
+      "node": "./generated/node/host-runtime-policy.js"
     }
   },
   "dependencies": {

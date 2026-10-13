@@ -5,6 +5,7 @@ import type { ControlProject, ControlMessage, Session } from "../../modules/agen
 
 /** The existing tables and transition writes remain the rollback boundary. */
 export class InputRepository {
+  private readonly ownerId = randomUUID();
   constructor(private readonly db: Database.Database) {
     db.exec(`
       CREATE TABLE IF NOT EXISTS agent_projects (id TEXT PRIMARY KEY,name TEXT NOT NULL,cwd TEXT NOT NULL,endpoint TEXT NOT NULL,workspace TEXT NOT NULL);
@@ -14,8 +15,19 @@ export class InputRepository {
       CREATE TABLE IF NOT EXISTS agent_restricted_devices (device_id TEXT PRIMARY KEY);
       CREATE INDEX IF NOT EXISTS agent_pending ON agent_messages(session_id,state,position);
       CREATE TABLE IF NOT EXISTS agent_actions (id TEXT PRIMARY KEY,device_id TEXT NOT NULL,request_hash TEXT NOT NULL,message_id TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS agent_dispatch_claims(message_id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,claim_until INTEGER NOT NULL,pid INTEGER);
+      CREATE TABLE IF NOT EXISTS agent_session_positions(session_id TEXT PRIMARY KEY,next_position INTEGER NOT NULL);
     `);
-    db.prepare("UPDATE agent_messages SET state='delivery_unknown',reason='restart_during_dispatch' WHERE state='dispatching'").run();
+    if (!(db.prepare("PRAGMA table_info(agent_dispatch_claims)").all() as Array<{ name: string }>).some(row => row.name === "pid")) db.exec("ALTER TABLE agent_dispatch_claims ADD COLUMN pid INTEGER");
+    // One-time initialization; allocation subsequently uses this row, never MAX()+1.
+    db.prepare("INSERT OR IGNORE INTO agent_session_positions SELECT s.id,coalesce(max(m.position),0)+1 FROM agent_sessions s LEFT JOIN agent_messages m ON m.session_id=s.id GROUP BY s.id").run();
+  }
+  /** Explicit recovery, separate from repository construction; another live claimant is untouched. */
+  recoverOrphanedDispatches(now = Date.now()): void {
+    this.db.transaction(() => {
+      const rows = this.db.prepare("SELECT m.id,c.claim_until,c.pid FROM agent_messages m LEFT JOIN agent_dispatch_claims c ON c.message_id=m.id WHERE m.state='dispatching'").all() as Array<{ id: string; claim_until: number | null; pid: number | null }>;
+      for (const row of rows) { let alive = false; if (row.pid) { try { process.kill(row.pid, 0); alive = true; } catch { /* absence is only a reason to freeze, never a nonexecution proof */ } } if (!alive && (row.claim_until === null || row.claim_until <= now)) this.db.prepare("UPDATE agent_messages SET state='delivery_unknown',reason='restart_during_dispatch' WHERE id=? AND state='dispatching'").run(row.id); }
+    }).immediate();
   }
   completedMessageIds(device: string): string[] {
     return (this.db.prepare("SELECT id FROM agent_messages WHERE device_id=? AND state='completed' ORDER BY rowid DESC LIMIT 20").all(device) as Array<{ id: string }>).map(row => row.id);
@@ -46,8 +58,12 @@ export class InputRepository {
     return !!this.db.prepare("SELECT 1 FROM agent_messages WHERE session_id=? AND (state='delivery_unknown' OR (state='failed' AND reason='owner_abandoned_unknown'))").get(sessionId);
   }
   update(id: string, state: string, reason = "", nativeTurn?: string, result?: string): void {
-    this.db.prepare("UPDATE agent_messages SET state=?,reason=?,revision=revision+1,native_turn=coalesce(?,native_turn),result=coalesce(?,result) WHERE id=?")
-      .run(state, reason, nativeTurn ?? null, result ?? null, id);
+    this.db.transaction(() => {
+      if (state === "dispatching") this.db.prepare("INSERT INTO agent_dispatch_claims(message_id,owner_id,claim_until,pid) VALUES(?,?,?,?) ON CONFLICT(message_id) DO UPDATE SET owner_id=excluded.owner_id,claim_until=excluded.claim_until,pid=excluded.pid").run(id, this.ownerId, Date.now() + 15000, process.pid);
+      else this.db.prepare("DELETE FROM agent_dispatch_claims WHERE message_id=? AND owner_id=?").run(id, this.ownerId);
+      this.db.prepare("UPDATE agent_messages SET state=?,reason=?,revision=revision+1,native_turn=coalesce(?,native_turn),result=coalesce(?,result) WHERE id=?")
+        .run(state, reason, nativeTurn ?? null, result ?? null, id);
+    }).immediate();
   }
   queue(sessionId: string): ControlMessage[] {
     return this.db.prepare("SELECT * FROM agent_messages WHERE session_id=? ORDER BY position").all(sessionId) as ControlMessage[];
@@ -66,6 +82,9 @@ export class InputRepository {
     const existing = this.nativeSession(project.endpoint, nativeId);
     if (existing && existing.id !== sessionId) throw new ApplicationError("原生线程已绑定另一会话队列，保持冻结", "conflict");
     this.db.prepare("UPDATE agent_sessions SET native_id=? WHERE id=?").run(nativeId, sessionId);
+  }
+  commitCreatedSession(messageId: string, sessionId: string, nativeId: string): void {
+    this.db.transaction(() => { this.bind(sessionId, nativeId); this.update(messageId, "queued"); }).immediate();
   }
   pause(sessionId: string): void { this.db.prepare("UPDATE agent_sessions SET paused=1 WHERE id=?").run(sessionId); }
   result(id: string, result: string): void { this.db.prepare("UPDATE agent_messages SET result=? WHERE id=?").run(result, id); }
@@ -93,13 +112,16 @@ export class InputRepository {
       if (count.n >= 64) throw new ApplicationError("待处理提问过多，请先处理已有队列", "exhausted");
       const target = session ?? { id: randomUUID(), project_id: project.id, native_id: null, source_key: null, title: [...text].slice(0, 40).join(""), paused: 0 };
       if (!session) this.insertSession(target);
-      const pending = this.db.prepare("SELECT count(*) AS n,coalesce(max(position),0) AS last FROM agent_messages WHERE session_id=?").get(target.id) as { n: number; last: number };
+      this.db.prepare("INSERT OR IGNORE INTO agent_session_positions VALUES(?,1)").run(target.id);
+      const position = (this.db.prepare("SELECT next_position FROM agent_session_positions WHERE session_id=?").get(target.id) as { next_position: number }).next_position;
+      if (!Number.isSafeInteger(position) || position >= Number.MAX_SAFE_INTEGER) throw new ApplicationError("会话位置计数器已耗尽", "exhausted");
       const active = this.db.prepare("SELECT count(*) AS n FROM agent_messages WHERE session_id=? AND state='queued'").get(target.id) as { n: number };
       if (active.n >= 32) throw new ApplicationError("会话队列已满", "exhausted");
-      const row: ControlMessage = { id, device_id: device, identity, session_id: target.id, request_hash: fingerprint, text, state: "queued", position: pending.last + 1, revision: 1, native_turn: null, result: "", reason: "", expires_at: Date.now() + 86400000 };
+      const row: ControlMessage = { id, device_id: device, identity, session_id: target.id, request_hash: fingerprint, text, state: "queued", position, revision: 1, native_turn: null, result: "", reason: "", expires_at: Date.now() + 86400000 };
       this.db.prepare("INSERT INTO agent_messages VALUES (@id,@device_id,@identity,@session_id,@request_hash,@text,@state,@position,@revision,@native_turn,@result,@reason,@expires_at)").run(row);
+      this.db.prepare("UPDATE agent_session_positions SET next_position=next_position+1 WHERE session_id=?").run(target.id);
       return row;
-    })();
+    }).immediate();
   }
   queueAction(id: string, device: string, digest: string, message: ControlMessage, session: Session, action: unknown): void {
     this.db.transaction(() => {

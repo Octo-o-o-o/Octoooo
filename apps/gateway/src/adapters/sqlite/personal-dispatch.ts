@@ -424,11 +424,12 @@ export class PersonalDispatch {
   }
   /** Synchronous final adapter handoff under the authoritative short transaction. No second consume/reservation. */
   withConsumedDelivery(id:string,host:DispatchHost,binding:PersonalDispatchBinding,write:()=>void):void {
+    if(typeof write!=="function"||write.constructor.name==="AsyncFunction")throw new ClientError("Final delivery writer must be synchronous",422);
     this.vault.withObservedTime(()=>{const now=this.time();this.db.transaction(()=>{
       const row=this.row(id),item=this.intent(row);this.host(item.value,host);
       if(!["admitted","unknown"].includes(row.state)||!item.value.permit?.consumed||item.value.permit.expiresAt<=now||dispatchEffectDigest(binding)!==dispatchEffectDigest(item.value.binding))return fail("Final adapter delivery binding expired or changed");
       const grant=this.validate(item.value,now);if(grant.mandateBinding)this.mandates!.assertReservation(grant.mandateBinding,grant,id);
-      write();
+      const result:unknown=write();if(result&&typeof (result as {then?:unknown}).then==="function")throw new ClientError("Final delivery writer must be synchronous",422);
     }).immediate();},this.now);
   }
   /** 同一实际writer同时受若干既有许可约束；没有新的admission、permit或自动重试。 */

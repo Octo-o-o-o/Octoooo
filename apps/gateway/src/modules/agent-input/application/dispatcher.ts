@@ -36,8 +36,8 @@ export class InputDispatcher {
           current = await create();
           if (!matchesSession(adapter, current)) throw new ApplicationError("原生会话工作区不匹配");
           session.native_id = current.id;
-          this.context.repository.bind(session.id, current.id);
-          this.context.repository.update(next.id, "queued");
+          if (this.context.repository.commitCreatedSession) this.context.repository.commitCreatedSession(next.id, session.id, current.id);
+          else { this.context.repository.bind(session.id, current.id); this.context.repository.update(next.id, "queued"); }
           if (!this.context.readyToSend(next, project)) return;
           if (this.context.repository.restricted(next.device_id) && !(current.policy?.filesystem === "read-only" && current.policy.approval === "never" && current.policy.network === "disabled")) {
             this.context.repository.update(next.id, "failed", "effective_native_policy_unverified"); return;

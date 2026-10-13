@@ -7184,6 +7184,1168 @@
       "sideEffects": [
         "Explicit Owner business plan, confirmation, submission and status operations through the scoped SayDo connection; unknown results are not automatically replayed."
       ]
+    },
+    {
+      "id": "execution.session",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/session",
+      "actor": "oidc_session",
+      "useCase": "execution.session",
+      "authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.login",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/login",
+      "actor": "oidc_pkce",
+      "useCase": "execution.login",
+      "authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.callback",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/callback",
+      "actor": "oidc_pkce",
+      "useCase": "execution.callback",
+      "authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings",
+        "collaboration.auth_sessions"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.refresh",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/refresh",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.refresh",
+      "authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.auth_sessions"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.logout",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/logout",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.logout",
+      "authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.auth_sessions"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.directory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/directory",
+      "actor": "oidc_session",
+      "useCase": "execution.directory",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.tasks",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/tasks",
+      "actor": "oidc_session",
+      "useCase": "execution.tasks",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.submit",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/tasks",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.submit",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.tasks",
+        "collaboration.agent_messages",
+        "collaboration.budgets",
+        "collaboration.streams",
+        "collaboration.events",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.cancel",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/tasks/:id/cancel",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.cancel",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.tasks",
+        "collaboration.agent_actions",
+        "collaboration.attempts",
+        "collaboration.budgets",
+        "collaboration.checkouts",
+        "collaboration.nodes",
+        "collaboration.streams",
+        "collaboration.events",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.approvals",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/approvals",
+      "actor": "oidc_session",
+      "useCase": "execution.approvals",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.decide",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/approvals/:id/decide",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.decide",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.approvals",
+        "collaboration.personal_dispatches",
+        "collaboration.streams",
+        "collaboration.events",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.share",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/tasks/:id/share",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.share",
+      "authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.session_shares"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.revokeShare",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/shares/:id/revoke",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.revokeShare",
+      "authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.session_shares",
+        "collaboration.streams"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.drain",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/nodes/:id/drain",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.drain",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.resumeNode",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/nodes/:id/resume",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.resumeNode",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.revokeNode",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/nodes/:id/revoke",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.revokeNode",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.hostHello",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/hello",
+      "actor": "host_certificate",
+      "useCase": "execution.hostHello",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes",
+        "collaboration.streams"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.hostPoll",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/host/poll",
+      "actor": "host_certificate",
+      "useCase": "execution.hostPoll",
+      "authority": "apps/gateway/src/adapters/host-transport/delivery.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.hostAck",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/ack",
+      "actor": "host_certificate",
+      "useCase": "execution.hostAck",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.deliveries"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.hostReceipt",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/receipt",
+      "actor": "host_certificate",
+      "useCase": "execution.hostReceipt",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.receipts",
+        "collaboration.effects",
+        "collaboration.agent_messages",
+        "collaboration.personal_dispatches",
+        "collaboration.tasks",
+        "collaboration.attempts",
+        "collaboration.nodes",
+        "collaboration.checkouts",
+        "collaboration.budgets",
+        "collaboration.audit",
+        "collaboration.streams",
+        "collaboration.events"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.taskDetail",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/tasks/:id",
+      "actor": "oidc_session",
+      "useCase": "execution.taskDetail",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.artifact",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/artifacts/:id",
+      "actor": "oidc_session",
+      "useCase": "execution.artifact",
+      "authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.cloudAccounts",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/hosted/accounts",
+      "actor": "oidc_session",
+      "useCase": "execution.cloudAccounts",
+      "authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.allocate",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/hosted/allocations",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.allocate",
+      "authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.allocations",
+        "collaboration.cleanup_obligations",
+        "collaboration.personal_dispatches",
+        "collaboration.effects",
+        "collaboration.grants",
+        "collaboration.budgets",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.pairStart",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/pairing/start",
+      "actor": "enrollment_key_proof",
+      "useCase": "execution.pairStart",
+      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.pairPoll",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/pairing/poll",
+      "actor": "enrollment_key_proof",
+      "useCase": "execution.pairPoll",
+      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings",
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.pairApprove",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/pairing/approve",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.pairApprove",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings",
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.passkeyRegisterOptions",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/passkey/register/options",
+      "actor": "one_use_device_bootstrap",
+      "useCase": "execution.passkeyRegisterOptions",
+      "authority": "apps/gateway/src/adapters/host-transport/passkey.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.passkeyRegisterFinish",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/passkey/register/finish",
+      "actor": "webauthn_uv_bootstrap",
+      "useCase": "execution.passkeyRegisterFinish",
+      "authority": "apps/gateway/src/adapters/host-transport/passkey.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings",
+        "collaboration.devices",
+        "collaboration.identities"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.passkeyLoginOptions",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/passkey/login/options",
+      "actor": "device_webauthn_challenge",
+      "useCase": "execution.passkeyLoginOptions",
+      "authority": "apps/gateway/src/adapters/host-transport/passkey.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.passkeyLoginFinish",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/passkey/login/finish",
+      "actor": "webauthn_uv",
+      "useCase": "execution.passkeyLoginFinish",
+      "authority": "apps/gateway/src/adapters/host-transport/passkey.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings",
+        "collaboration.auth_sessions",
+        "collaboration.identities"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.profile",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/manage/profiles",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.profile",
+      "authority": "apps/gateway/src/modules/execution/application/management.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.profiles",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.grant",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/manage/grants",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.grant",
+      "authority": "apps/gateway/src/modules/execution/application/management.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.grants",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.invite",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/manage/invitations",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.invite",
+      "authority": "apps/gateway/src/modules/execution/application/management.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.invitations",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.spaceMembers",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/manage/space-members",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.spaceMembers",
+      "authority": "apps/gateway/src/modules/execution/application/management.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.spaces",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.manifest",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/nodes/:id/manifest",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.manifest",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes",
+        "collaboration.instances",
+        "collaboration.checkouts"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.snapshot",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/snapshots",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.snapshot",
+      "authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.snapshots"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.snapshotPage",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/snapshots/:id/pages/:page",
+      "actor": "oidc_session",
+      "useCase": "execution.snapshotPage",
+      "authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.delta",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/delta",
+      "actor": "oidc_session",
+      "useCase": "execution.delta",
+      "authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.hostPrepared",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/prepared",
+      "actor": "host_certificate",
+      "useCase": "execution.hostPrepared",
+      "authority": "apps/gateway/src/adapters/host-transport/prepare-queue.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.hostApproval",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/approval",
+      "actor": "host_certificate",
+      "useCase": "execution.hostApproval",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.approvals",
+        "collaboration.tasks",
+        "collaboration.events",
+        "collaboration.streams"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.hostRotate",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/rotate",
+      "actor": "host_certificate_enrollment_key",
+      "useCase": "execution.hostRotate",
+      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.artifactBegin",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/artifact-uploads",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.artifactBegin",
+      "authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.artifact_uploads",
+        "collaboration.tasks"
+      ],
+      "sideEffects": [
+        "private object staging; no publication before domain commit"
+      ]
+    },
+    {
+      "id": "execution.artifactChunk",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/artifact-uploads/:id/chunks/:index",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.artifactChunk",
+      "authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.artifact_uploads"
+      ],
+      "sideEffects": [
+        "private object staging; no publication before domain commit"
+      ]
+    },
+    {
+      "id": "execution.artifactCommit",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/artifact-uploads/:id/commit",
+      "actor": "oidc_session_csrf",
+      "useCase": "execution.artifactCommit",
+      "authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.artifact_uploads",
+        "collaboration.artifacts",
+        "collaboration.tasks"
+      ],
+      "sideEffects": [
+        "private object staging; no publication before domain commit"
+      ]
+    },
+    {
+      "id": "execution.hostArtifactBegin",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/artifact-uploads",
+      "actor": "host_certificate_effect",
+      "useCase": "execution.hostArtifactBegin",
+      "authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.artifact_uploads",
+        "collaboration.tasks"
+      ],
+      "sideEffects": [
+        "private object staging; publication only after authorization and domain commit"
+      ]
+    },
+    {
+      "id": "execution.hostArtifactChunk",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/artifact-uploads/:id/chunks/:index",
+      "actor": "host_certificate_effect",
+      "useCase": "execution.hostArtifactChunk",
+      "authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.artifact_uploads"
+      ],
+      "sideEffects": [
+        "private object staging; publication only after authorization and domain commit"
+      ]
+    },
+    {
+      "id": "execution.hostArtifactCommit",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/artifact-uploads/:id/commit",
+      "actor": "host_certificate_effect",
+      "useCase": "execution.hostArtifactCommit",
+      "authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.artifact_uploads",
+        "collaboration.artifacts",
+        "collaboration.tasks"
+      ],
+      "sideEffects": [
+        "private object staging; publication only after authorization and domain commit"
+      ]
+    },
+    {
+      "id": "execution.sources",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/sources",
+      "actor": "oidc_session",
+      "useCase": "execution.sources",
+      "authority": "apps/gateway/src/modules/execution/application/sources.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.sourceCreate",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/sources",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.sourceCreate",
+      "authority": "apps/gateway/src/modules/execution/application/sources.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.sources",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.sourceConsent",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/sources/:id/consent",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.sourceConsent",
+      "authority": "apps/gateway/src/modules/execution/application/sources.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.sources",
+        "collaboration.streams",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.sourceDelete",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/sources/:id/delete",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.sourceDelete",
+      "authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.sources",
+        "collaboration.deletions",
+        "collaboration.streams"
+      ],
+      "sideEffects": [
+        "independent recovery deletion anchor"
+      ]
+    },
+    {
+      "id": "execution.vaultStatus",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/vault",
+      "actor": "oidc_session",
+      "useCase": "execution.vaultStatus",
+      "authority": "apps/gateway/src/modules/execution/application/vaults.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.vaultUnlock",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/vault/unlock",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.vaultUnlock",
+      "authority": "apps/gateway/src/modules/execution/application/vaults.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.vaults",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "private scoped key storage"
+      ]
+    },
+    {
+      "id": "execution.vaultLock",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/vault/lock",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.vaultLock",
+      "authority": "apps/gateway/src/modules/execution/application/vaults.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.vaults",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "private scoped key storage"
+      ]
+    },
+    {
+      "id": "execution.vaultRotate",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/vault/rotate",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.vaultRotate",
+      "authority": "apps/gateway/src/modules/execution/application/vaults.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.vaults",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "private scoped key storage"
+      ]
+    },
+    {
+      "id": "execution.budget",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/manage/budgets",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.budget",
+      "authority": "apps/gateway/src/modules/execution/application/management.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.budgets",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.hostReceipts",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/receipts",
+      "actor": "host_certificate",
+      "useCase": "execution.hostReceipts",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.receipts",
+        "collaboration.effects",
+        "collaboration.agent_messages",
+        "collaboration.personal_dispatches",
+        "collaboration.tasks",
+        "collaboration.attempts",
+        "collaboration.nodes",
+        "collaboration.checkouts",
+        "collaboration.budgets",
+        "collaboration.audit",
+        "collaboration.streams",
+        "collaboration.events"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.taskHistory",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/tasks/page",
+      "actor": "oidc_session",
+      "useCase": "execution.taskHistory",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.budgetStatus",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/manage/budgets",
+      "actor": "oidc_session",
+      "useCase": "execution.budgetStatus",
+      "authority": "apps/gateway/src/modules/execution/application/management.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized projection; no native write"
+      ]
+    },
+    {
+      "id": "execution.allocations",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/hosted/allocations",
+      "actor": "oidc_session",
+      "useCase": "execution.allocations",
+      "authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized original PersonalDispatch lifecycle; reconcile reuses the original resource/effect identity"
+      ]
+    },
+    {
+      "id": "execution.allocationStop",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/hosted/allocations/:id/stop",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.allocationStop",
+      "authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "allocations"
+      ],
+      "sideEffects": [
+        "authorized original PersonalDispatch lifecycle; reconcile reuses the original resource/effect identity"
+      ]
+    },
+    {
+      "id": "execution.allocationReconcile",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/hosted/allocations/:id/reconcile",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.allocationReconcile",
+      "authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "allocations",
+        "personal_dispatches",
+        "cleanup_obligations",
+        "audit"
+      ],
+      "sideEffects": [
+        "authorized original PersonalDispatch lifecycle; reconcile reuses the original resource/effect identity"
+      ]
+    },
+    {
+      "id": "execution.allocationReady",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/hosted/allocations/:id/ready",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.allocationReady",
+      "authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "allocations",
+        "tasks"
+      ],
+      "sideEffects": [
+        "authorized original PersonalDispatch lifecycle; reconcile reuses the original resource/effect identity"
+      ]
+    },
+    {
+      "id": "execution.approvalCleared",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/approval-cleared",
+      "actor": "host_certificate",
+      "useCase": "execution.approvalCleared",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.approvals",
+        "collaboration.tasks",
+        "collaboration.streams",
+        "collaboration.events",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.beginProbe",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/nodes/:id/probe",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.beginProbe",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.probeChallenge",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/host/probe/challenge",
+      "actor": "host_certificate",
+      "useCase": "execution.probeChallenge",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "none: authorized read-only response"
+      ]
+    },
+    {
+      "id": "execution.probeReport",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/probe",
+      "actor": "host_certificate",
+      "useCase": "execution.probeReport",
+      "authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "id": "execution.workspace",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/tasks/:id/workspace",
+      "actor": "human_strong_session_csrf",
+      "useCase": "execution.workspace",
+      "authority": "apps/gateway/src/modules/personal/application/workspace-prerequisites.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.personal_dispatches",
+        "collaboration.effects",
+        "collaboration.deliveries",
+        "collaboration.streams",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
     }
   ]
 }

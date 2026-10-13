@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>Label</key><string>com.anyvia.agent-host</string><key>ProgramArguments</key><array><string>@NODE@</string><string>@INSTALL@/dist/main.js</string><string>run</string><string>@CONFIG@</string></array><key>WorkingDirectory</key><string>@INSTALL@</string><key>RunAtLoad</key><true/><key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict><key>Umask</key><integer>63</integer><key>ProcessType</key><string>Background</string><key>ExitTimeOut</key><integer>30</integer></dict></plist>

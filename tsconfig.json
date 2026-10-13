@@ -33,6 +33,7 @@
     "examples/architecture/**/*.ts",
     "protocol/src/**/*.ts",
     "packages/*/src/**/*.ts",
-    "apps/gateway/src/**/*.ts"
+    "apps/gateway/src/**/*.ts",
+    "apps/agent-host/src/**/*.ts"
   ]
 }

@@ -96,7 +96,9 @@ export class PersonalVault {
   }
   /** Synchronous application boundary. Observe once, before any transaction which may roll back. */
   withObservedTime<T>(action: (effectiveTime: number, wallTime: number) => T, clock: () => number = this.now): T {
-    if (this.operationClock) return action(this.operationClock.effective, this.operationClock.wall);
+    if (action.constructor.name === "AsyncFunction") throw new ClientError("资料时钟事务必须同步执行", 422);
+    const invoke = (effective: number, wall: number): T => { const value = action(effective, wall); if (value && typeof (value as {then?:unknown}).then === "function") throw new ClientError("资料时钟事务不能返回 thenable", 422); return value; };
+    if (this.operationClock) return invoke(this.operationClock.effective, this.operationClock.wall);
     if (this.disposed || !this.db.open) throw new ClientError("资料库已关闭", 503);
     if (this.db.inTransaction) throw new ClientError("资料时钟必须在外层事务之前观察", 409);
     const wall = clock();
@@ -107,7 +109,7 @@ export class PersonalVault {
       return value;
     }).immediate();
     this.operationClock = { effective, wall };
-    try { return action(effective, wall); } finally {
+    try { return invoke(effective, wall); } finally {
       this.operationClock = null;
       // Only committed projection changes invalidate the shared derived cache.
       if (this.searchSnapshot && !this.db.inTransaction) {

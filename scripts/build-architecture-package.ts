@@ -79,7 +79,8 @@ copy("tests/firmware/tab5-page.c", "c/tab5-page-test.c");
 for (const file of files(join(root, "examples/architecture/c-host"))) copy(relative(root, file), `c/${relative(join(root, "examples/architecture/c-host"), file)}`);
 const vendor = JSON.parse(readFileSync(join(output, "c/vendor/sources.json"), "utf8")) as { files: Record<string, { sha256: string }> };
 for (const [name, expected] of Object.entries(vendor.files)) assert.equal(hash(join(output, "c/vendor", name)), expected.sha256);
-compileTypeScript([join(root, "protocol/src/source-delivery.ts"), join(root, "protocol/src/contracts.ts"), join(root, "protocol/src/contracts-r6.ts"), join(root, "protocol/src/owner-contracts.ts"), join(root, "protocol/src/sync-types.ts"), join(root, "protocol/src/types.ts"), join(root, "protocol/src/resources.ts")], join(root, "protocol/src"), join(output, "node"));
+assert.equal(hash(join(root, "protocol/src/opencode-contract.json")), hash(join(root, "apps/gateway/src/adapters/opencode-contract.json")), "Pinned OpenCode contract mirror drift");
+compileTypeScript([join(root, "protocol/src/host-runtime-policy.ts"), join(root, "protocol/src/opencode-control.ts"), join(root, "protocol/src/host-frames.ts"), join(root, "protocol/src/execution-routes.ts"), join(root, "protocol/src/host.ts"), join(root, "protocol/src/host-ticket.ts"), join(root, "protocol/src/source-delivery.ts"), join(root, "protocol/src/contracts.ts"), join(root, "protocol/src/contracts-r6.ts"), join(root, "protocol/src/owner-contracts.ts"), join(root, "protocol/src/sync-types.ts"), join(root, "protocol/src/types.ts"), join(root, "protocol/src/resources.ts")], join(root, "protocol/src"), join(output, "node"));
 const schemaMap = Object.fromEntries(files(join(output, "docs/contracts")).map((file) =>
   [relative(join(output, "docs/contracts"), file).replaceAll("\\", "/"), readFileSync(file, "utf8")]));
 const browserAjv = new Ajv2020({ strict: true, allErrors: true, inlineRefs: false, code: { source: true } });
@@ -90,7 +91,7 @@ mkdirSync(join(output, "browser"), { recursive: true });
 const schemaRefs = (select: (name: string) => boolean) => Object.fromEntries(Object.entries(schemaMap).filter(([name]) => select(name)).map(([, schema]) => {
   const id = (JSON.parse(schema) as { $id: string }).$id; return [id, id];
 }));
-writeFileSync(join(output, "browser/schema-validators.cjs"), standaloneCode(browserAjv, schemaRefs(name => !name.startsWith("owner/"))));
+writeFileSync(join(output, "browser/schema-validators.cjs"), standaloneCode(browserAjv, schemaRefs(name => !name.startsWith("owner/") && !name.startsWith("host/"))));
 // Node and browser execute the same precompiled schemas; neither compiles Ajv at process startup.
 function nodeRuntime(name: string, include: (path: string) => boolean) {
   const selected = Object.fromEntries(Object.entries(schemaMap).filter(([path]) => include(path)));

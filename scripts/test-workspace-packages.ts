@@ -31,7 +31,10 @@ try {
     const result = JSON.parse(run(`pack-${name}`, "pnpm", ["pack", "--json", "--pack-destination", consumer], join(root, "packages", name))) as { filename: string };
     assert(result.filename); dependencies[`@anyvia/${name}`] = `file:${result.filename}`;
   }
-  writeFileSync(join(consumer, "package.json"), JSON.stringify({ private: true, type: "module", dependencies }));
+  // Every private workspace edge must resolve to this exact packed artifact.
+  // npm must not query a registry for an unpublished matching peer version.
+  const overrides = Object.fromEntries(Object.keys(dependencies).map(name => [name, `$${name}`]));
+  writeFileSync(join(consumer, "package.json"), JSON.stringify({ private: true, type: "module", dependencies, overrides }));
   run("install", "npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--prefer-offline"], consumer);
   writeFileSync(join(consumer, "consumer.mjs"), `
 import assert from 'node:assert/strict';
@@ -43,6 +46,20 @@ assert.equal(validOwnerHttpContract('granted', {granted:false}),false);
 assert.deepEqual(activityStatuses,['unread','read','dismissed']);
 import { ConnectorRegistry, ConnectorError, acceptedTurn } from '@anyvia/connector-api';
 import { SourceConnectors } from '@anyvia/connector-api/sources';
+import { HOST_PROTOCOL, decimal, decodeTarget } from '@anyvia/contracts/host';
+import { ExecutionClient, ExecutionSnapshotAssembler } from '@anyvia/client/execution';
+import { requireExecution } from '@anyvia/connector-api/execution';
+assert.equal(HOST_PROTOCOL,'anyvia.host/1');
+assert.equal(decimal('9007199254740993'),'9007199254740993');
+assert.throws(()=>decimal(9007199254740993));
+assert.throws(()=>decodeTarget({target_kind:'native',allocation_id:'mixed-infrastructure'}));
+assert.throws(()=>requireExecution({capabilities:{protocol:'legacy',operations:[]}},'append'),e=>e.code==='unsupported_capability');
+const calls=[];const execution=new ExecutionClient({request:async(path,input)=>{calls.push({path,input});return [];}});
+await execution.tasks();assert.equal(calls[0].path,'/v1/execution/tasks');
+const projection=new ExecutionSnapshotAssembler();
+const page={snapshot_id:'s',stream_id:'stream',stream_generation:'1',authorization_generation:'1',authority_id:'authority',base_seq:'7',page:0,pages:2,digest:'fixture',items:[{id:'task'}]};
+assert.equal(projection.accept(page,()=>true).complete,false);assert.deepEqual(projection.value(),[]);
+assert.throws(()=>projection.accept({...page,page:1,authorization_generation:'2'},()=>true),/CURSOR_EXPIRED/);assert.deepEqual(projection.value(),[]);
 const sources = new SourceConnectors();
 sources.register({id:'outside-observer',version:'1',nativeCompatibility:'synthetic only',capabilities:['observe'],handlers:{observe:(input,context)=>({...input,...context.identity,observation_id:context.eventId,source_observed_at:context.observedAt})}});
 const observation=sources.handler('outside-observer','observe')({schema_version:'1.2.0',native_id:'fixture',status:'unknown',capability:'observe',availability:'unreachable',reason:null,title:'synthetic'}, {identity:{source_id:'fixture',instance_id:'isolated',host_id:'local'},eventId:'event',observedAt:new Date().toISOString()});
