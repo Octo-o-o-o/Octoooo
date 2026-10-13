@@ -66,6 +66,7 @@ static bool s_catalog_loaded;
 static bool s_target_chosen;
 static lv_obj_t *s_target_btn, *s_picker, *s_picker_list, *s_withdraw;
 static char s_project_session[40];
+static bool s_project_has_result;
 static bool s_pending_live;
 static lv_timer_t *s_queue_timer;
 static lv_obj_t *s_draft, *s_draft_keyboard;
@@ -340,7 +341,7 @@ static bool awaiting_gateway(void)
 static void update_scroll_cue(void)
 {
     if (s_scroll_cue == NULL || s_reply_box == NULL) return;
-    if (s_phase_id != A_REPLY) {
+    if (s_phase_id != A_REPLY && !(s_phase_id == A_PROJECT_DONE && s_project_has_result)) {
         hidden(s_scroll_cue, true);
         return;
     }
@@ -366,7 +367,7 @@ static void apply_layout(void)
     const bool upload = s_phase_id == A_UPLOADING;
     const bool recognize = s_phase_id == A_RECOGNIZING;
     const bool processing = s_phase_id == A_PROCESSING;
-    const bool reply = s_phase_id == A_REPLY;
+    const bool reply = s_phase_id == A_REPLY || (s_phase_id == A_PROJECT_DONE && s_project_has_result);
     const bool confirm = s_phase_id == A_CONFIRMING;
     const bool executing = s_phase_id == A_EXECUTING;
     const bool failed = s_phase_id == A_FAILED;
@@ -380,7 +381,7 @@ static void apply_layout(void)
     const bool cancel = recording || upload || recognize || processing || draft;
     const bool idle = invitation || reply || failed || project_done;
 
-    hidden(s_focus, !focus);
+    hidden(s_focus, !focus || (project_done && s_project_has_result));
     hidden(s_draft, !draft);
     hidden(s_draft_keyboard, !draft);
     hidden(s_note, !note);
@@ -517,6 +518,7 @@ static void apply_confirm_text(const char *text)
 
 static void set_phase(assistant_phase_t phase, const char *detail)
 {
+    if (phase != A_PROJECT_DONE) s_project_has_result = false;
     s_phase_id = phase;
     s_phase_tick = lv_tick_get();
     lv_label_set_text(s_phase_label, PHASE_TEXT[phase]);
@@ -744,9 +746,14 @@ void octo_assistant_ui_project_failed(const char *detail)
 
 void octo_assistant_ui_queue_state(const char *state, const char *reason, const char *result)
 {
-    (void)result;
     if (!s_open || s_phase_id != A_PROJECT_DONE || !bsp_display_lock(1000)) return;
     lv_label_set_text(s_support, queue_label(state, reason));
+    lv_label_set_text(s_phase_label, queue_label(state, NULL));
+    if (result != NULL && result[0]) {
+        s_project_has_result = true;
+        lv_label_set_text(s_reply, result);
+        apply_layout();
+    }
     /* 终态或送达未知停轮询；送达未知不自动重发，保持如实显示。 */
     if (state != NULL &&
         (strcmp(state, "completed") == 0 || strcmp(state, "cancelled") == 0 ||

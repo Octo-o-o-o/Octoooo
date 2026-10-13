@@ -48,6 +48,6 @@ void octo_ui_agent_catalog(const octo_agent_project_t *projects, unsigned projec
                            const octo_agent_session_t *sessions, unsigned session_count, const char *note);
 void octo_ui_agent_done(const char *session_id);
 void octo_ui_agent_failed(const char *detail);
-void octo_ui_agent_state(const char *state, const char *reason);
+void octo_ui_agent_state(const char *state, const char *reason, const char *result);
 /* UI 提供：本轮录音走 agent-input 转写（选中项目/会话目标）还是助手音频。 */
 bool octo_voice_project_round(void);

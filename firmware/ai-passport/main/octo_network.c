@@ -1282,12 +1282,12 @@ static void agent_queue_poll(void)
             s_agent_pending_valid = false; s_agent_retry_allowed = false;
             octo_ui_agent_done(json_string(json, "session_id"));
         }
-        octo_ui_agent_state(json_string(json, "state"), json_string(json, "reason"));
+        octo_ui_agent_state(json_string(json, "state"), json_string(json, "reason"), json_string(json, "result"));
     } else if (s_agent_pending_valid) {
         s_agent_retry_allowed = status == 404;
         octo_ui_agent_failed(s_agent_retry_allowed ? "原请求不存在。再次确认可重试同一请求。" : "回执仍未知。保留原请求，不会自动重发。");
     } else if (status == 403 || status == 404) {
-        octo_ui_agent_state("failed", "请求不可见或授权已失效");
+        octo_ui_agent_state("failed", "请求不可见或授权已失效", NULL);
     }
     /* 其余失败保持上次状态，下一轮轮询再试。 */
     cJSON_Delete(json);

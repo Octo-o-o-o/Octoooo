@@ -11,6 +11,12 @@ target_compile_definitions(ui_check PRIVATE OCTO_QUOTA_MAX_ACCOUNTS=8)
 
 target_compile_options(ui_check PRIVATE -UNDEBUG)
 
+add_executable(focus_check ../../shared/consumption_glance.c focus_check.c ../main/lv_font_passport_16.c ../main/lv_font_passport_small.c ../main/passport_badge_image.c ../main/passport_qr_images.c)
+target_include_directories(focus_check PRIVATE include ../../tab5/main ../../shared/octo_assistant ../components/bsp/include)
+target_link_libraries(focus_check PRIVATE lvgl m)
+target_compile_definitions(focus_check PRIVATE OCTO_QUOTA_MAX_ACCOUNTS=8)
+target_compile_options(focus_check PRIVATE -UNDEBUG)
+
 add_executable(consumption_wide ../../tab5/tests/consumption_render.c ../../tab5/main/octo_theme.c ../../tab5/main/lv_font_octo_ui_22.c ../../shared/lv_font_consumption_64.c ../../shared/consumption_glance.c)
 target_link_libraries(consumption_wide PRIVATE lvgl m)
 target_compile_options(consumption_wide PRIVATE -UNDEBUG)
