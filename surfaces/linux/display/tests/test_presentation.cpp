@@ -1,4 +1,5 @@
 #include "audio/SpeechOutput.h"
+#include "session/PersonalInputContract.h"
 #include <QTest>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -21,7 +22,56 @@ class SpeechOutputTest : public QObject {
     void bind(GatewaySession& session) {
         session.endpoint_ = root(); session.token_ = QStringLiteral("synthetic-token"); session.authenticated_ = true;
     }
+    QJsonObject personalPermission() const {
+        return {{"id","10000000-0000-4000-8000-000000000001"},{"revision",1},{"label","Synthetic case"},{"spaceId","synthetic-space"},
+          {"expected",QJsonObject{{"nodeId","synthetic-node"},{"authorityEpoch",1},{"vaultGeneration",1},{"restrictionSequence",0}}},
+          {"target",QJsonObject{{"hostId","synthetic-host"},{"connectionId","10000000-0000-4000-8000-000000000002"},{"connectionRevision",1},{"connectionEpoch",1},{"provider","claude"}}},
+          {"caseScope",QJsonObject{{"caseId","10000000-0000-4000-8000-000000000003"},{"caseRevision",2},{"controlGeneration",1},{"hardConstraintsRevision",1}}},
+          {"expiresAt",static_cast<double>(QDateTime::currentMSecsSinceEpoch()+60000)},{"maxSubmissions",2},
+          {"perSubmission",QJsonObject{{"maxRequests",1},{"maxCostMicros",1000000},{"costUnit","prompt-request"}}}};
+    }
 private slots:
+    void personalExactPermissionAndReceiptContract() {
+        auto p=personalPermission(); QVERIFY(personal_input::permission(p));
+        auto expired=p; expired["expiresAt"]=1; QVERIFY(!personal_input::permission(expired));
+        auto changed=p; auto target=changed["target"].toObject(); target["connectionEpoch"]=0;
+        changed["target"]=target; QVERIFY(!personal_input::permission(changed));
+        changed=p; changed["allowedParts"]=QJsonArray{"image"}; QVERIFY(!personal_input::permission(changed));
+        const QJsonObject original{{"id","10000000-0000-4000-8000-000000000004"},{"requestId","10000000-0000-4000-8000-000000000005"},{"permissionId",p["id"]}};
+        QJsonObject receipt{{"version",1},{"requestId",original["requestId"]},{"submissionId",original["id"]},{"permissionId",p["id"]},{"dispatchId",QJsonValue(QJsonValue::Null)},{"execution","not_attested"},{"state","acknowledged"}};
+        QVERIFY(personal_input::receipt(receipt,original));
+        receipt["execution"]="completed"; QVERIFY(!personal_input::receipt(receipt,original));
+        receipt["execution"]="not_attested"; receipt["requestId"]=original["id"]; QVERIFY(!personal_input::receipt(receipt,original));
+    }
+    void personalReceiptRestartKeepsOnlyOpaqueIdentityAndBlocksCorruption() {
+        QTemporaryDir dir; const auto file=dir.filePath("credentials");
+        GatewaySession session({},file); bind(session);
+        session.personal_inputs_={personalPermission()};
+        QVERIFY(session.select_personal_input(personalPermission()["id"].toString()));
+        QVERIFY(session.begin_personal_draft()); QVERIFY(session.edit_voice_draft("PRIVATE_DRAFT_NEVER_PERSIST"));
+        session.personal_original_={{"id","10000000-0000-4000-8000-000000000004"},{"requestId","10000000-0000-4000-8000-000000000005"},{"permissionId",personalPermission()["id"]}};
+        session.personal_boundary_=personalPermission()["expected"].toObject(); QVERIFY(session.save_personal_receipt());
+        QFile record(file+".personal-receipt"); QVERIFY(record.open(QIODevice::ReadOnly)); const auto bytes=record.readAll(); record.close();
+        QVERIFY(!bytes.contains("PRIVATE_DRAFT_NEVER_PERSIST")); QVERIFY(!bytes.contains("synthetic-token"));
+        GatewaySession restored({},file); bind(restored); restored.restore_personal_receipt();
+        QCOMPARE(restored.personal_original_,session.personal_original_); QVERIFY(restored.personal_pending());
+        restored.personal_inputs_={personalPermission()}; QVERIFY(!restored.select_personal_input(personalPermission()["id"].toString()));
+        session.clear_personal_view(); QVERIFY(session.transcript().isEmpty()); QVERIFY(!session.personal_selected());
+        QVERIFY(record.open(QIODevice::WriteOnly|QIODevice::Truncate)); record.write("bad"); record.close();
+        GatewaySession corrupt({},file); bind(corrupt); corrupt.restore_personal_receipt();
+        QVERIFY(corrupt.personal_storage_error_); corrupt.personal_inputs_={personalPermission()};
+        QVERIFY(!corrupt.select_personal_input(personalPermission()["id"].toString()));
+    }
+    void personalRecognitionIsEditableAndNeverDispatches() {
+        QTemporaryDir dir; GatewaySession session({},dir.filePath("credentials")); bind(session);
+        session.personal_inputs_={personalPermission()}; QVERIFY(session.select_personal_input(personalPermission()["id"].toString()));
+        session.personal_voice_=true; session.audio_id_="personal-audio";
+        const int before=paths.size();
+        session.handle_audio_result({{"audio_id","personal-audio"},{"status","recognized"},{"text","核对否定词，不要发布"}});
+        QCOMPARE(session.voice_ui(),VoiceUi::Draft); QVERIFY(session.edit_voice_draft("只改草稿，不发布"));
+        QTest::qWait(30); QCOMPARE(paths.size(),before); QVERIFY(!session.personal_pending());
+        session.clear_personal_view(); session.send_voice_draft(); QTest::qWait(30); QCOMPARE(paths.size(),before);
+    }
     void keyboard_draft_requires_one_target_and_explicit_dispatch() {
         QTemporaryDir dir;
         GatewaySession session({}, dir.filePath("credentials")); bind(session);

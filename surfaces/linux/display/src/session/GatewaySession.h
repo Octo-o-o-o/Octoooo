@@ -65,6 +65,18 @@ public:
     void start(const QString& endpoint);
     void request_pair();
     void clear_pair();
+    void refresh_personal_inputs();
+    bool select_personal_input(const QString& id);
+    void leave_personal_input();
+    void check_personal_receipt();
+    bool begin_personal_draft();
+    const QJsonArray& personal_inputs() const { return personal_inputs_; }
+    bool personal_selected() const { return !personal_permission_.isEmpty(); }
+    bool personal_pending() const { return !personal_original_.isEmpty(); }
+    QString personal_notice() const { return personal_notice_; }
+    QString personal_description() const;
+    QString personal_label() const { return personal_permission_["label"].toString(); }
+    bool personal_can_input() const;
     void refresh();
     void mark_read(const QString& id);
     void upload_voice(const QByteArray& mono_pcm, bool project = false, const QString& project_id = QString(),
@@ -152,6 +164,16 @@ private:
     void handle_assistant_reply(const QJsonObject& object);
     void post_project_request();
     bool accept_project_receipt(const QJsonObject& object);
+    void personal_request(const QJsonObject& body, bool catalog);
+    void submit_personal_draft();
+    bool save_personal_receipt();
+    void restore_personal_receipt();
+    QString personal_binding() const;
+    QJsonArray personal_inputs_;
+    QJsonObject personal_permission_, personal_original_, personal_boundary_;
+    QString personal_notice_;
+    bool personal_busy_ = false;
+    bool personal_storage_error_ = false;
 
     SessionIdentity identity_;
     QString creds_file_;
@@ -203,6 +225,7 @@ private:
     std::uint64_t voice_generation_ = 0;
     std::uint64_t personal_view_generation_ = 0;
     bool project_voice_ = false;
+    bool personal_voice_ = false;
     bool voice_review_required_ = false;
     QString pending_project_id_;
     QString pending_project_revision_;

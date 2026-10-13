@@ -5,6 +5,7 @@
 #include "platform/Uuid.h"
 #include "session/Credentials.h"
 #include "session/PairingPolicy.h"
+#include "session/PersonalInputContract.h"
 
 #include <QAbstractSocket>
 #include <QJsonArray>
@@ -14,6 +15,11 @@
 #include <QNetworkInterface>
 #include <QDebug>
 #include <QFile>
+#include <QSaveFile>
+#include <memory>
+#include <QMap>
+#include <QFileInfo>
+#include <QCryptographicHash>
 #include <QSslCertificate>
 #include <QSslConfiguration>
 #include <QSslError>
@@ -193,6 +199,7 @@ void GatewaySession::on_closed() {
 }
 
 void GatewaySession::abort_http() {
+    personal_busy_ = false;
     const auto replies = http_.findChildren<QNetworkReply*>();
     for (auto* reply : replies) reply->abort();
     http_.clearConnectionCache();
@@ -430,12 +437,12 @@ void GatewaySession::handle_audio_result(const QJsonObject& object) {
     if (status == QLatin1String("recognized")) {
         transcript_ = json_text(object, "text");
         voice_timer_.stop();
-        if (project_voice_) {
+        if (project_voice_ || personal_voice_) {
             if (transcript_.trimmed().isEmpty()) {
                 fail_voice(QStringLiteral("没有听到有效内容，请再说一次。"));
                 return;
             }
-            if (voice_review_required_) {
+            if (voice_review_required_ || personal_voice_) {
                 audio_id_.clear(); // A duplicate recognition result cannot create another draft/send.
                 voice_ui_ = VoiceUi::Draft;
                 voice_headline_ = QStringLiteral("核对你要发送的话");
@@ -677,6 +684,7 @@ void GatewaySession::mark_read(const QString& id) {
 void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, const QString& project_id,
                                   const QString& revision, const QString& session_id) {
     emit speech_cancelled();
+    if (personal_selected() && !personal_can_input()) { fail_voice(QStringLiteral("个人许可不可用或原请求尚待核对，录音未上传。")); return; }
     if (token_.isEmpty() || !authenticated_ || socket_.state() != QAbstractSocket::ConnectedState) {
         fail_voice(token_.isEmpty() ? QStringLiteral("请先完成本机配对。") : QStringLiteral("网络尚未连接，请等待自动恢复。"));
         return;
@@ -696,7 +704,8 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
         fail_voice(QStringLiteral("没有听到声音，请靠近麦克风再说一次"));
         return;
     }
-    project_voice_ = project;
+    personal_voice_ = personal_selected();
+    project_voice_ = project && !personal_voice_;
     pending_project_id_ = project_id;
     pending_project_revision_ = revision;
     pending_project_session_ = session_id;
@@ -713,8 +722,8 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
         ? QStringLiteral("只生成文字草稿，核对后再发送。")
         : QStringLiteral("识别后自动提交，可以取消本轮。");
     emit changed();
-    send_json({
-        {QStringLiteral("type"), project ? QStringLiteral("agent-input.audio.begin") : QStringLiteral("audio.begin")},
+    QJsonObject begin{
+        {QStringLiteral("type"), project && !personal_voice_ ? QStringLiteral("agent-input.audio.begin") : QStringLiteral("audio.begin")},
         {QStringLiteral("audio_id"), audio_id_},
         {QStringLiteral("codec"), QStringLiteral("pcm-s16le")},
         {QStringLiteral("sample_rate"), kSampleRate},
@@ -722,7 +731,9 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
         {QStringLiteral("duration_ms"), ms},
         {QStringLiteral("conversation_id"), conversation_id_},
         {QStringLiteral("turn_id"), turn_id_},
-    });
+    };
+    if (personal_voice_) begin.insert(QStringLiteral("submit"), false);
+    send_json(begin);
     constexpr int chunk = 12000;
     int seq = 0;
     for (int offset = 0; offset < mono_pcm.size(); offset += chunk, ++seq) {
@@ -742,7 +753,7 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
 }
 
 bool GatewaySession::edit_voice_draft(const QString& text) {
-    if (!authenticated_ || voice_ui_ != VoiceUi::Draft || !project_voice_ || text.toUtf8().size() > 4000) return false;
+    if (!authenticated_ || voice_ui_ != VoiceUi::Draft || (!project_voice_ && !personal_selected()) || text.toUtf8().size() > 4000) return false;
     transcript_ = text;
     emit changed();
     return true;
@@ -762,6 +773,7 @@ bool GatewaySession::begin_text_draft(const QString& project_id, const QString& 
 }
 
 void GatewaySession::send_voice_draft() {
+    if (personal_selected()) { submit_personal_draft(); return; }
     if (!authenticated_ || voice_ui_ != VoiceUi::Draft || !project_voice_ || transcript_.trimmed().isEmpty()) return;
     // Retain the target captured with this recording, not the current catalog selection.
     voice_ui_ = VoiceUi::Processing;
@@ -774,6 +786,8 @@ void GatewaySession::send_voice_draft() {
 void GatewaySession::clear_personal_view() {
     ++personal_view_generation_;
     ++voice_generation_;
+    personal_inputs_ = {}; personal_permission_ = {}; personal_original_ = {}; personal_boundary_ = {};
+    personal_notice_.clear(); personal_busy_ = false;
     transcript_.clear(); reply_text_.clear(); confirm_question_.clear(); confirm_target_.clear();
     project_queue_text_.clear(); active_project_session_.clear(); active_project_request_.clear(); project_result_revision_ = 0; project_notice_.clear();
     projects_ = QJsonArray(); project_sessions_ = QJsonArray();
@@ -805,6 +819,7 @@ void GatewaySession::cancel_voice() {
     turn_id_.clear();
     confirmation_id_.clear();
     project_voice_ = false;
+    personal_voice_ = false;
     pending_project_id_.clear();
     pending_project_revision_.clear();
     pending_project_session_.clear();
@@ -880,6 +895,157 @@ void trust_pinned(QNetworkReply* reply) {
         if (!pinned.isEmpty() && !peer.isNull() && peer == pinned.first()) reply->ignoreSslErrors();
     });
 }
+}
+
+
+QString GatewaySession::personal_binding() const {
+    const QByteArray value=endpoint_.toUtf8()+QByteArray(1,'\0')+identity_.device_id.toUtf8()+QByteArray(1,'\0')+token_.toUtf8();
+    return QString::fromLatin1(QCryptographicHash::hash(value,QCryptographicHash::Sha256).toHex());
+}
+
+bool GatewaySession::save_personal_receipt() {
+    // Receipt identity only: no plaintext draft, token, model or target content on disk.
+    QSaveFile file(creds_file_+QStringLiteral(".personal-receipt"));
+    if (!file.open(QIODevice::WriteOnly) || !file.setPermissions(QFile::ReadOwner|QFile::WriteOwner)) return false;
+    const QJsonObject value{{"version",1},{"binding",personal_binding()},{"original",personal_original_},{"expected",personal_boundary_}};
+    const auto bytes=QJsonDocument(value).toJson(QJsonDocument::Compact);
+    if (file.write(bytes)!=bytes.size()) return false;
+    return file.commit();
+}
+
+void GatewaySession::restore_personal_receipt() {
+    if (!personal_original_.isEmpty()) return;
+    QFile file(creds_file_+QStringLiteral(".personal-receipt"));
+    personal_storage_error_=false;
+    if (!file.exists()) return;
+    if (QFileInfo(file).isSymLink() || !file.open(QIODevice::ReadOnly) || file.size()>4096) {
+        personal_storage_error_=true; personal_notice_=QStringLiteral("原请求记录无法核对，已阻止新发送。"); return;
+    }
+    const auto object=QJsonDocument::fromJson(file.readAll()).object();
+    const auto original=object["original"].toObject(), expected=object["expected"].toObject();
+    if (object["version"]!=QJsonValue(1) || object["binding"].toString()!=personal_binding()) {
+        personal_storage_error_=true; personal_notice_=QStringLiteral("原请求属于另一设备身份，请先在主人端核对。"); return;
+    }
+    if (original.isEmpty() && expected.isEmpty()) return;
+    if (original.size()!=3 || !personal_input::uuid(original["id"]) || !personal_input::uuid(original["requestId"]) ||
+        !personal_input::uuid(original["permissionId"]) || !personal_input::boundary(expected)) {
+        personal_storage_error_=true; personal_notice_=QStringLiteral("原请求记录损坏，已阻止新发送。"); return;
+    }
+    personal_original_=original; personal_boundary_=expected;
+    personal_notice_=QStringLiteral("有待核对的原请求。只能查询回执，不会自动重发。");
+}
+
+QString GatewaySession::personal_description() const {
+    const auto p=personal_permission_, t=p["target"].toObject(), c=p["caseScope"].toObject(), cost=p["perSubmission"].toObject();
+    if (p.isEmpty()) return QStringLiteral("个人事项 · 精确许可 v3");
+    return QStringLiteral("%1 · 事项 %2 / v%3\n%4 · %5\n每次最多 %6 %7 · 许可到 %8")
+        .arg(p["label"].toString(),c["caseId"].toString(),QString::number(c["caseRevision"].toDouble(),'f',0),t["provider"].toString(),t["hostId"].toString(),
+             QString::number(cost["maxCostMicros"].toDouble(),'f',0),cost["costUnit"].toString(),
+             QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(p["expiresAt"].toDouble())).toString("HH:mm"))
+        +QStringLiteral("\n连接 %1 / v%2\n模型 %3").arg(t["connectionId"].toString(),QString::number(t["connectionRevision"].toDouble(),'f',0),
+          t["modelTarget"].isObject()?t["modelTarget"].toObject()["modelId"].toString():QStringLiteral("原生订阅会话"));
+}
+bool GatewaySession::personal_can_input() const {
+    return authenticated_ && !personal_busy_ && !personal_pending() && !personal_storage_error_ && personal_input::permission(personal_permission_);
+}
+
+void GatewaySession::refresh_personal_inputs() {
+    if (!authenticated_ || personal_busy_) return;
+    restore_personal_receipt();
+    personal_request({{"action","catalog"}},true);
+}
+
+bool GatewaySession::select_personal_input(const QString& id) {
+    if (!authenticated_ || personal_busy_ || personal_pending() || personal_storage_error_ || project_request_unresolved()) return false;
+    for (const auto& v:personal_inputs_) {
+        const auto p=v.toObject();
+        if (p["id"].toString()!=id || !personal_input::permission(p)) continue;
+        cancel_voice(); clear_project_result(); personal_permission_=p;
+        personal_notice_=personal_description()+QStringLiteral("\n尚未发送。草稿仅留当前个人页面；离开清除。"); emit changed(); return true;
+    }
+    return false;
+}
+void GatewaySession::leave_personal_input() {
+    cancel_voice(); personal_permission_={}; transcript_.clear();
+}
+bool GatewaySession::begin_personal_draft() {
+    if (!authenticated_ || personal_busy_ || personal_pending() || personal_storage_error_ || !personal_input::permission(personal_permission_)) return false;
+    cancel_voice(); transcript_.clear(); voice_ui_=VoiceUi::Draft; emit changed(); return true;
+}
+void GatewaySession::submit_personal_draft() {
+    if (!authenticated_ || personal_busy_ || personal_pending() || personal_storage_error_ || voice_ui_!=VoiceUi::Draft ||
+        !personal_input::permission(personal_permission_) || transcript_.trimmed().isEmpty() || transcript_.toUtf8().size()>4000) return;
+    const auto id=[] {return QUuid::createUuid().toString(QUuid::WithoutBraces);};
+    const auto target=personal_permission_["target"].toObject();
+    QJsonObject input{{"id",id()},{"permissionId",personal_permission_["id"]},{"requestId",id()},
+        {"draftId",id()},{"draftRevision",1},{"text",transcript_},
+        {"route",QJsonObject{{"hostId",target["hostId"]},{"connectionId",target["connectionId"]}}}};
+    personal_original_={{"id",input["id"]},{"permissionId",input["permissionId"]},{"requestId",input["requestId"]}};
+    personal_boundary_=personal_permission_["expected"].toObject();
+    if (!save_personal_receipt()) {
+        personal_storage_error_=true; personal_notice_=QStringLiteral("未发送：无法保存原请求编号。请保留草稿并检查本机存储。"); emit changed(); return;
+    }
+    voice_ui_=VoiceUi::Idle; transcript_.clear();
+    personal_request({{"action","submit"},{"input",input},{"expected",personal_boundary_}},false);
+}
+void GatewaySession::check_personal_receipt() {
+    if (!authenticated_ || personal_busy_) return;
+    restore_personal_receipt();
+    if (!personal_pending() || personal_storage_error_) { emit changed(); return; }
+    personal_request({{"action","status"},{"requestId",personal_original_["requestId"]},{"expected",personal_boundary_}},false);
+}
+void GatewaySession::personal_request(const QJsonObject& body, bool catalog) {
+    if (!authenticated_ || personal_busy_) return;
+    const auto base=project_base(endpoint_); if (!base.isValid()) return;
+    QNetworkRequest req(base.resolved(QUrl(QStringLiteral("/v3/device/personal/input"))));
+    req.setRawHeader("Authorization",QByteArray("Bearer ")+token_.toUtf8());
+    req.setRawHeader("X-Octo-Device-Id",identity_.device_id.toUtf8());
+    req.setRawHeader("Content-Type","application/json"); req.setRawHeader("Cache-Control","no-store");
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::ManualRedirectPolicy);
+    req.setSslConfiguration(project_ssl());
+    personal_busy_=true;
+    personal_notice_=catalog ? QStringLiteral("正在读取明确授予本机的事项许可…") : QStringLiteral("正在核对原请求；不代表 Agent 已完成。"); emit changed();
+    auto* reply=http_.post(req,QJsonDocument(body).toJson(QJsonDocument::Compact)); reply->setReadBufferSize(65537); trust_pinned(reply);
+    const auto generation=personal_view_generation_; const int epoch=epoch_;
+    const auto original=personal_original_;
+    auto bytes=std::make_shared<QByteArray>();
+    connect(reply,&QIODevice::readyRead,reply,[reply,bytes] {
+        bytes->append(reply->readAll()); if (bytes->size()>65536) reply->abort();
+    });
+    QTimer::singleShot(20000,reply,[reply]{if(!reply->isFinished())reply->abort();});
+    connect(reply,&QNetworkReply::finished,this,[this,reply,bytes,catalog,generation,epoch,original]{
+        reply->deleteLater();
+        if (generation!=personal_view_generation_ || epoch!=epoch_ || !authenticated_) return;
+        personal_busy_=false; bytes->append(reply->readAll());
+        const auto value=QJsonDocument::fromJson(*bytes).object();
+        if (reply->error()!=QNetworkReply::NoError || reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()!=200 || bytes->size()>65536) {
+            if (catalog) personal_inputs_={};
+            personal_notice_=catalog ? QStringLiteral("无法读取个人许可；不会替换成其他接收方。") : QStringLiteral("原请求回执未知。保留原编号，仅允许继续核对。");
+            emit changed(); return;
+        }
+        if (catalog) {
+            const auto permissions=value["permissions"].toArray(); QSet<QString> seen;
+            bool valid=value["version"]==QJsonValue(1) && value["permissions"].isArray() && permissions.size()<=32;
+            for (const auto& v:permissions) {
+                const auto p=v.toObject(); const auto id=p["id"].toString();
+                if (!personal_input::permission(p) || seen.contains(id)) valid=false;
+                seen.insert(id);
+            }
+            personal_inputs_=valid ? permissions : QJsonArray();
+            personal_notice_=valid ? QStringLiteral("请选择精确事项、接收方与费用许可；不默认选择。") : QStringLiteral("许可目录不完整或已过期，未接受。");
+        } else if (!personal_input::receipt(value,original)) {
+            personal_notice_=QStringLiteral("回执与原请求不匹配；状态仍未知。");
+        } else {
+            const auto state=value["state"].toString();
+            const QMap<QString,QString> labels{{"prepared","准备中"},{"pending","等待接收"},{"admitted","已准入"},{"acknowledged","已确认接收"},{"unknown","未知"},{"cancelled","已取消"},{"failed","未发送成功"}};
+            personal_notice_=QStringLiteral("%1\n原请求 %2\n执行结果未证实；这不是完成回执。").arg(labels.value(state),original["requestId"].toString());
+            if (QStringList{"acknowledged","cancelled","failed"}.contains(state)) {
+                personal_original_={}; personal_boundary_={};
+                if (!save_personal_receipt()) { personal_original_=original; personal_storage_error_=true; personal_notice_+=QStringLiteral("\n本机回执记录未更新，暂不允许新发送。"); }
+            }
+        }
+        emit changed();
+    });
 }
 
 void GatewaySession::refresh_projects() {

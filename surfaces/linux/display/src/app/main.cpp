@@ -641,6 +641,7 @@ private:
         focus_menu_ = false;
         ask_project_ = true;
         session_->refresh_projects();
+        session_->refresh_personal_inputs();
         update();
     }
 
@@ -659,12 +660,14 @@ private:
         const int left = qMax(48, w * 18 / 100);
         const int content_w = w - left - 80;
         focus_target_btn_ = QRect(left, 124, content_w, 70);
-        text(QRect(left, 108, content_w, 32), QStringLiteral("当前接收方 · 已授权原生会话"), 16, copper);
-        text(focus_target_btn_, focus_target_label_.isEmpty() ? QStringLiteral("选择要继续的会话  ›") : focus_target_label_ + QStringLiteral("  ›"), 24, paper);
+        text(QRect(left, 108, content_w, 32), session_->personal_selected() ? QStringLiteral("当前事项 · 精确个人许可 v3") : QStringLiteral("当前接收方 · 已授权原生会话 v2"), 16, copper);
+        const auto target_label=session_->personal_selected() ? session_->personal_label() : focus_target_label_;
+        text(focus_target_btn_, target_label.isEmpty() ? QStringLiteral("选择要继续的事项  ›") : target_label + QStringLiteral("  ›"), 24, paper);
         const auto ui = session_->voice_ui();
         const bool busy = ui == anyvia::display::VoiceUi::Uploading || ui == anyvia::display::VoiceUi::Recognizing || ui == anyvia::display::VoiceUi::Processing;
         const QString response = recording_ ? QStringLiteral("我在听。\n说完，先核对文字。")
             : busy ? session_->voice_headline()
+            : session_->personal_selected() ? session_->personal_notice()
             : session_->project_queue_text().isEmpty() ? session_->reply_text() : session_->project_queue_text();
         if (focus_response_ != response) { focus_response_ = response; focus_response_page_ = 0; }
         focus_response_pages_ = paginate_text(response, face(32), content_w, h - 480);
@@ -686,11 +689,11 @@ private:
         focus_talk_btn_ = QRect((w - 388) / 2, h - 116, 388, 72);
         fill_round(p, focus_talk_btn_, copper, 36);
         text(focus_talk_btn_.adjusted(64, 0, -24, 0), recording_ ? QStringLiteral("结束说话，核对文字")
-            : busy ? session_->voice_phase_label() : session_->project_request_unresolved()
+            : busy ? session_->voice_phase_label() : session_->personal_pending() ? QStringLiteral("核对原个人请求") : session_->project_request_unresolved()
             ? (session_->project_retry_allowed() ? QStringLiteral("重试同一请求") : QStringLiteral("核对原请求回执"))
             : QStringLiteral("说一句，继续这件事"), 24, ink);
         focus_listen_btn_ = QRect();
-        if (!recording_ && !busy && !session_->project_result_id().isEmpty()) {
+        if (!session_->personal_selected() && !recording_ && !busy && !session_->project_result_id().isEmpty()) {
             focus_listen_btn_ = QRect(48, h - 116, qMax(120, (w - 388) / 2 - 72), 72);
             text(focus_listen_btn_, speech_->listening() ? QStringLiteral("停止收听") : QStringLiteral("听当前结果"), 20, copper);
             text(QRect(left, h - 184, content_w, 30), speech_->listen_notice(), 14, paper);
@@ -715,6 +718,7 @@ private:
         ask_project_ = true;
         focus_select_target_ = choose_target || focus_target_label_.isEmpty();
         session_->refresh_projects();
+        session_->refresh_personal_inputs();
         if (!focus_select_target_) start_talk();
     }
 
@@ -879,6 +883,7 @@ private:
         if (focus_experience_ && focus_home_) {
             if (focus_public_btn_.contains(pt)) { return_to_public(); return; }
             if (focus_more_btn_.contains(pt)) { focus_menu_ = !focus_menu_; return; }
+            if (focus_talk_btn_.contains(pt) && session_->personal_pending()) { session_->check_personal_receipt(); return; }
             if (focus_menu_) {
                 const Page pages[] = {Page::Inbox, Page::Usage, Page::Consumption, Page::Settings};
                 for (int i = 0; i < 4; ++i) if (focus_menu_hits_[i].contains(pt)) {
@@ -2817,6 +2822,38 @@ private:
         }
         p->fillRect(full, kBg);
         const auto ui = session_->voice_ui();
+        if (focus_experience_ && focus_select_target_ && personal_picker_ && ui != anyvia::display::VoiceUi::Draft) {
+            p->setPen(kInk); p->setFont(face(30));
+            p->drawText(QRect(48, 24, full.width()-96, 64), QStringLiteral("选择个人事项 · 明确许可 v3"));
+            personal_hits_.clear(); personal_ids_.clear();
+            const auto inputs=session_->personal_inputs();
+            const int pages=qMax(1,(inputs.size()+2)/3); personal_picker_page_=qBound(0,personal_picker_page_,pages-1);
+            for (int index=personal_picker_page_*3; index<qMin(inputs.size(),personal_picker_page_*3+3); ++index) {
+                const auto item=inputs[index].toObject(), target=item["target"].toObject(), scope=item["caseScope"].toObject(), cost=item["perSubmission"].toObject();
+                const QRect row(48,112+(index%3)*160,full.width()-96,144);
+                fill_round(p,row,kCard,16); p->setPen(kInk); p->setFont(face(22));
+                const QString label=QStringLiteral("%1 · %2 / v%3\n%4 · %5\n每次 %6 %7 · 许可 %8")
+                    .arg(item["label"].toString(),scope["caseId"].toString(),QString::number(scope["caseRevision"].toDouble(),'f',0),target["provider"].toString(),target["hostId"].toString(),
+                         QString::number(cost["maxCostMicros"].toDouble(),'f',0),cost["costUnit"].toString(),item["id"].toString());
+                p->drawText(row.adjusted(20,12,-20,-12),Qt::AlignLeft|Qt::AlignVCenter|Qt::TextWordWrap,label);
+                personal_hits_.append(row); personal_ids_.append(item["id"].toString());
+            }
+            if (inputs.isEmpty()) {
+                p->setFont(face(26)); p->drawText(QRect(64,160,full.width()-128,240),Qt::TextWordWrap,
+                    QStringLiteral("没有取得可用个人许可。\n请在主人端授予本机明确事项、接收方和预算。\n不会自动改用原生会话权限。"));
+            }
+            personal_refresh_=QRect(48,full.height()-104,240,72);
+            personal_legacy_=QRect(304,full.height()-104,260,72);
+            personal_previous_=QRect(full.width()-464,full.height()-104,184,72);
+            personal_next_=QRect(full.width()-264,full.height()-104,216,72);
+            draw_pill(p,personal_refresh_,session_->personal_pending()?QStringLiteral("核对原请求"):QStringLiteral("重新读取"),true,false);
+            draw_pill(p,personal_legacy_,QStringLiteral("原生会话 v2"),false,false);
+            draw_pill(p,personal_previous_,QStringLiteral("上一页"),false,false);
+            draw_pill(p,personal_next_,QStringLiteral("%1/%2 下一页").arg(personal_picker_page_+1).arg(pages),false,false);
+            p->setPen(kMeta); p->setFont(face(16));
+            p->drawText(QRect(48,full.height()-180,full.width()-96,64),Qt::TextWordWrap,session_->personal_notice());
+            return;
+        }
         if (focus_experience_ && !focus_select_target_ && ui != anyvia::display::VoiceUi::Draft && ui != anyvia::display::VoiceUi::Confirm) {
             draw_focus(p, full.width(), full.height());
             return;
@@ -2898,6 +2935,7 @@ private:
                 return placed;
             };
             mode_anyvia_ = focus_experience_ ? QRect() : chip(QStringLiteral("通用助手"), !ask_project_, 120);
+            mode_personal_ = focus_experience_ ? chip(QStringLiteral("个人事项 v3"),false,160) : QRect();
             const auto projects = session_->projects();
             for (int i = 0; i < projects.size() && i < 6; ++i) {
                 const auto item = projects.at(i).toObject();
@@ -3054,6 +3092,22 @@ private:
     }
 
     void hit_voice(const QPoint& pt) {
+        if (focus_experience_ && focus_select_target_ && personal_picker_ && session_->voice_ui()!=anyvia::display::VoiceUi::Draft) {
+            if (personal_refresh_.contains(pt)) {
+                if (session_->personal_pending()) session_->check_personal_receipt(); else session_->refresh_personal_inputs();
+            } else if (personal_legacy_.contains(pt)) {
+                if (!session_->personal_pending()) { session_->leave_personal_input(); personal_picker_=false; session_->refresh_projects(); }
+            } else if (personal_previous_.contains(pt)) personal_picker_page_=qMax(0,personal_picker_page_-1);
+            else if (personal_next_.contains(pt)) ++personal_picker_page_;
+            else for(int i=0;i<personal_hits_.size();++i) if(personal_hits_[i].contains(pt)) {
+                if(session_->select_personal_input(personal_ids_[i])) {
+                    focus_target_label_=session_->personal_label(); focus_select_target_=false;
+                    captured_project_id_.clear(); captured_project_revision_.clear(); captured_session_id_.clear();
+                }
+                return;
+            }
+            return;
+        }
         if (session_->voice_ui() == anyvia::display::VoiceUi::Draft) {
             if (draft_edit_btn_.contains(pt)) { draft_editing_ = !draft_editing_; review_page_ = 0; return; }
             if (draft_editing_) {
@@ -3107,11 +3161,13 @@ private:
                                    ui == anyvia::display::VoiceUi::Recognizing ||
                                    ui == anyvia::display::VoiceUi::Processing;
         if (!target_locked) {
+            if (mode_personal_.contains(pt)) { personal_picker_=true; session_->refresh_personal_inputs(); return; }
             if (mode_anyvia_.contains(pt)) {
                 ask_project_ = false; project_pick_ = -1; project_session_id_.clear();
                 return;
             }
             for (int i = 0; i < project_hit_count_; ++i) if (project_hits_[i].contains(pt)) {
+                session_->leave_personal_input();
                 ask_project_ = true; project_pick_ = i; project_session_id_.clear();
                 session_->clear_project_result();
                 focus_target_label_ = project_names_[i];
@@ -3120,6 +3176,7 @@ private:
                 return;
             }
             for (int i = 0; i < session_hit_count_; ++i) if (session_hits_[i].contains(pt)) {
+                session_->leave_personal_input();
                 ask_project_ = true;
                 session_->clear_project_result();
                 project_session_id_ = session_ids_[i];
@@ -3162,6 +3219,7 @@ private:
     }
 
     bool capture_target() {
+        if (session_->personal_selected()) return true;
         if (ask_project_ && project_pick_ < 0 && project_session_id_.isEmpty()) return false;
         captured_project_id_.clear(); captured_project_revision_.clear();
         captured_session_id_ = project_session_id_;
@@ -3184,6 +3242,10 @@ private:
     void open_text_draft() {
         speech_->cancel();
         if (!session_->is_authenticated() || session_->project_request_unresolved()) return;
+        if (session_->personal_selected()) {
+            if (session_->begin_personal_draft()) { voice_open_=true; focus_select_target_=false; draft_editing_=true; }
+            return;
+        }
         ask_project_ = true;
         if (!capture_target()) { open_focus_voice(true); return; }
         if (!session_->begin_text_draft(captured_project_id_, captured_project_revision_, captured_session_id_)) return;
@@ -3193,6 +3255,8 @@ private:
     void start_talk() {
         speech_->cancel();
         if (!session_->is_authenticated()) return;
+        if (session_->personal_pending()) { session_->check_personal_receipt(); return; }
+        if (session_->personal_selected() && !session_->personal_can_input()) { session_->show_voice_error(QStringLiteral("个人许可已过期或正在核对，请重新读取。")); return; }
         if (session_->project_request_unresolved()) { session_->check_project_receipt(); return; }
         if (!capture_target()) return;
         if (!capture_.start()) {
@@ -3345,6 +3409,11 @@ private:
     QString focus_project_id_, focus_project_revision_;
     QString captured_project_id_, captured_project_revision_, captured_session_id_;
     QRect focus_public_btn_, focus_more_btn_, focus_target_btn_, focus_talk_btn_, focus_cancel_btn_;
+    bool personal_picker_=true;
+    int personal_picker_page_=0;
+    QVector<QRect> personal_hits_;
+    QStringList personal_ids_;
+    QRect mode_personal_,personal_refresh_,personal_legacy_,personal_previous_,personal_next_;
     QRect focus_menu_hits_[4];
     QString focus_response_;
     QStringList focus_response_pages_;
