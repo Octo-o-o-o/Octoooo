@@ -1,0 +1,187 @@
+{
+  "name": "core-walkthrough",
+  "title": "核心浏览路径录屏",
+  "baseUrl": "runtime:127.0.0.1:dynamic-port",
+  "language": "zh-CN",
+  "subtitles": "open",
+  "surface": "desktop",
+  "surfaces": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "videoSize": {
+        "width": 1440,
+        "height": 960
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1
+    }
+  },
+  "primarySurface": "desktop",
+  "audience": "internal-review",
+  "polish": "formal-delivery",
+  "narrative": {
+    "angle": "proof",
+    "avoidVisibleTerms": [],
+    "defaultCaptionPattern": "操作目标 + 验收点"
+  },
+  "narration": {
+    "enabled": true,
+    "provider": "macos-say",
+    "engine": "macos-say",
+    "language": "zh-CN",
+    "voice": "Tingting (Chinese (China mainland))",
+    "rate": 180,
+    "mix": "replace",
+    "timing": "report",
+    "padMode": "freeze",
+    "padBufferMs": 300,
+    "maxPaddingMs": 60000
+  },
+  "style": "qa-proof",
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "recording": {
+    "videoSize": {
+      "width": 1440,
+      "height": 960
+    },
+    "orientation": "landscape"
+  },
+  "device": {
+    "isMobile": false,
+    "hasTouch": false,
+    "deviceScaleFactor": 1,
+    "userAgent": null
+  },
+  "overlay": {
+    "animation": "safe-opacity",
+    "settleMs": 160,
+    "chapterBanner": false,
+    "chapterPosition": "top-center",
+    "captionPosition": "bottom-left"
+  },
+  "cover": {
+    "enabled": true,
+    "mode": "with-candidates",
+    "width": 1280,
+    "height": 720,
+    "title": "项目演示",
+    "subtitle": "可验证的产品走查",
+    "line": "核心浏览路径",
+    "badge": "已验证演示",
+    "timestamp": "auto"
+  },
+  "segmentation": {
+    "enabled": true,
+    "reviewEachSegment": true,
+    "mergeAfterPass": true,
+    "rerecordOnFailure": false,
+    "transitionCover": {
+      "enabled": "auto",
+      "durationMs": 2400,
+      "fadeInMs": 180,
+      "fadeOutMs": 380,
+      "style": "subtle-subcover",
+      "label": "接下来"
+    }
+  },
+  "preflight": {
+    "steps": []
+  },
+  "auth": {
+    "mode": "dev-login-or-storage-state",
+    "storageState": null,
+    "endpoint": null,
+    "payload": null
+  },
+  "data": {
+    "mode": "mock",
+    "strategy": "readonly",
+    "cleanup": false,
+    "backupCommand": null,
+    "seedCommand": null,
+    "demoPrefix": "演示",
+    "productionWarning": null
+  },
+  "server": {
+    "command": null,
+    "strategy": "Gateway constructed in recorder; temporary storage, notifications disabled"
+  },
+  "outputs": {
+    "dir": "docs/recordings",
+    "mp4": true,
+    "webm": true,
+    "report": true,
+    "finalScreenshot": true,
+    "sidecarSubtitles": false,
+    "narratedMp4": true,
+    "narrationTranscript": true,
+    "mediaReport": true,
+    "reviewPage": true,
+    "polishedMp4": false,
+    "screenStudioHandoff": false,
+    "coverImage": true,
+    "coverCandidates": true,
+    "coverIntro": true,
+    "coverEmbedReport": true,
+    "gapTrimReport": true,
+    "assembledMp4": true,
+    "assemblyReport": true,
+    "segmentTransitionCovers": true
+  },
+  "postProduction": {
+    "polishPreset": "customer-desktop",
+    "screenStudioTarget": "desktop",
+    "useScreenStudioFor": []
+  },
+  "review": {
+    "writeFrameReview": true,
+    "frameReviewDir": "docs/recordings/core-walkthrough-frame-review",
+    "sampleCueKinds": [
+      "chapter",
+      "caption"
+    ],
+    "sampleOffsetsMs": [
+      -220,
+      -80,
+      80,
+      220
+    ]
+  },
+  "qualityGates": {
+    "maxOverflow": 0,
+    "allowPageErrors": false,
+    "allowedResponseErrors": [],
+    "allowedConsoleErrors": [],
+    "requireApiSuccess": false,
+    "requireDbAssertions": false,
+    "media": {
+      "requireAudio": true,
+      "minDurationRatio": 0.98,
+      "maxDurationRatio": null,
+      "minAudioMaxDb": -50,
+      "expectWidth": 1440,
+      "expectHeight": 960
+    }
+  },
+  "flows": [
+    {
+      "id": "core-1",
+      "description": "实时投递、详情、回发、已读、历史、关闭"
+    },
+    {
+      "id": "core-2",
+      "description": "owner 全部、隐私锁定、dnd找回、状态回读"
+    },
+    {
+      "id": "core-3",
+      "description": "设备管理、纸感皮肤、真实Gateway停机/重启、草稿回发"
+    }
+  ]
+}

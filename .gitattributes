@@ -1,0 +1,5 @@
+# Canonical generated contracts/manifests use LF bytes on every checkout.
+* text=auto eol=lf
+
+# Preserve upstream vendored bytes and their recorded checksums.
+examples/architecture/c-host/vendor/* -text whitespace=-blank-at-eol,-blank-at-eof

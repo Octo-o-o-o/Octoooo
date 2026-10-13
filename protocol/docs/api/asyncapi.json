@@ -1,0 +1,766 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Anyvia Gateway WebSocket operation index",
+    "version": "0.1.0-local.1",
+    "description": "Gateway perspective: receive is device-to-Gateway. Pairing is unprivileged; auth/scopes/grants and session generation are enforced per message. Binary audio is encoded in bounded JSON audio.chunk messages. Payload absence means envelope validation is documented in runtime tests, not an unrestricted payload contract."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "device": {
+      "address": "/ws",
+      "messages": {
+        "pair.request": {
+          "name": "pair.request",
+          "title": "identity.requestPairing",
+          "summary": "unauthenticated WS + validated request/profile",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/store.ts",
+          "x-write-upper-bound": [
+            "devices",
+            "pairings",
+            "events",
+            "query_authorizations",
+            "legacy_object_grants",
+            "authorization_audit"
+          ],
+          "x-side-effects": [
+            "issue or invalidate device credentials",
+            "disconnect obsolete sessions",
+            "JSONL after commit"
+          ]
+        },
+        "auth": {
+          "name": "auth",
+          "title": "identity.authenticate",
+          "summary": "device token + protocol/capability negotiation",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/store.ts",
+          "x-write-upper-bound": [
+            "devices",
+            "pairings",
+            "events",
+            "query_authorizations",
+            "legacy_object_grants",
+            "authorization_audit"
+          ],
+          "x-side-effects": [
+            "issue or invalidate device credentials",
+            "disconnect obsolete sessions",
+            "JSONL after commit"
+          ]
+        },
+        "activity.read": {
+          "name": "activity.read",
+          "title": "activity.read",
+          "summary": "device activity:read + object grant",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+          "x-write-upper-bound": [
+            "activities",
+            "deliveries",
+            "test_inbox",
+            "events"
+          ],
+          "x-side-effects": [
+            "JSONL after commit",
+            "authorized WS projection",
+            "routing/push/callback delivery only on creation"
+          ]
+        },
+        "activity.dismiss": {
+          "name": "activity.dismiss",
+          "title": "activity.dismiss",
+          "summary": "device activity:read + object grant",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+          "x-write-upper-bound": [
+            "activities",
+            "deliveries",
+            "test_inbox",
+            "events"
+          ],
+          "x-side-effects": [
+            "JSONL after commit",
+            "authorized WS projection",
+            "routing/push/callback delivery only on creation"
+          ]
+        },
+        "reply.submit": {
+          "name": "reply.submit",
+          "title": "activity.reply",
+          "summary": "device reply:create + optional object grant",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/activity/application/service.ts",
+          "x-write-upper-bound": [
+            "activities",
+            "deliveries",
+            "test_inbox",
+            "events"
+          ],
+          "x-side-effects": [
+            "JSONL after commit",
+            "authorized WS projection",
+            "routing/push/callback delivery only on creation"
+          ]
+        },
+        "agent-input.audio.begin": {
+          "name": "agent-input.audio.begin",
+          "title": "voice.transcriptionBegin",
+          "summary": "device + at least one project grant",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [],
+          "x-side-effects": [
+            "authorized read/projection"
+          ]
+        },
+        "audio.begin": {
+          "name": "audio.begin",
+          "title": "voice.audioBegin",
+          "summary": "device reply:create or assistant scopes",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [],
+          "x-side-effects": [
+            "authorized read/projection"
+          ]
+        },
+        "audio.chunk": {
+          "name": "audio.chunk",
+          "title": "voice.audioChunk",
+          "summary": "device + owned live audio session + byte/sequence limits",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [],
+          "x-side-effects": [
+            "authorized read/projection"
+          ]
+        },
+        "audio.end": {
+          "name": "audio.end",
+          "title": "voice.audioEnd",
+          "summary": "device + owned session + late identity/scope recheck",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [
+            "activities",
+            "deliveries",
+            "test_inbox",
+            "events",
+            "presentation_refs",
+            "presentation_jobs"
+          ],
+          "x-side-effects": [
+            "in-memory conversation and confirmation binding",
+            "optional LLM/STT",
+            "confirmed authorized core action",
+            "speech reference/pump"
+          ]
+        },
+        "audio.cancel": {
+          "name": "audio.cancel",
+          "title": "voice.audioCancel",
+          "summary": "device + owned audio session",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [],
+          "x-side-effects": [
+            "authorized read/projection"
+          ]
+        },
+        "assistant.status": {
+          "name": "assistant.status",
+          "title": "voice.status",
+          "summary": "authenticated device",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [],
+          "x-side-effects": [
+            "authorized read/projection"
+          ]
+        },
+        "assistant.turn": {
+          "name": "assistant.turn",
+          "title": "voice.turn",
+          "summary": "device activity:view + use-case authorization",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [
+            "activities",
+            "deliveries",
+            "test_inbox",
+            "events",
+            "presentation_refs",
+            "presentation_jobs"
+          ],
+          "x-side-effects": [
+            "in-memory conversation and confirmation binding",
+            "optional LLM/STT",
+            "confirmed authorized core action",
+            "speech reference/pump"
+          ]
+        },
+        "assistant.confirm": {
+          "name": "assistant.confirm",
+          "title": "voice.confirm",
+          "summary": "device activity:view + bound confirmation",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [
+            "activities",
+            "deliveries",
+            "test_inbox",
+            "events",
+            "presentation_refs",
+            "presentation_jobs"
+          ],
+          "x-side-effects": [
+            "in-memory conversation and confirmation binding",
+            "optional LLM/STT",
+            "confirmed authorized core action",
+            "speech reference/pump"
+          ]
+        },
+        "assistant.cancel": {
+          "name": "assistant.cancel",
+          "title": "voice.cancel",
+          "summary": "device + bound conversation/turn",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/modules/assistant/application/service.ts",
+          "x-write-upper-bound": [],
+          "x-side-effects": [
+            "authorized read/projection"
+          ]
+        },
+        "ping": {
+          "name": "ping",
+          "title": "health.pong",
+          "summary": "authenticated device",
+          "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+          "x-authority": "apps/gateway/src/gateway.ts",
+          "x-write-upper-bound": [],
+          "x-side-effects": [
+            "authorized read/projection"
+          ]
+        },
+        "out.hello": {
+          "name": "hello",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.pairing.required": {
+          "name": "pairing.required",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.pairing.approved": {
+          "name": "pairing.approved",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.auth.ok": {
+          "name": "auth.ok",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.sync": {
+          "name": "sync",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.activity.created": {
+          "name": "activity.created",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.activity.updated": {
+          "name": "activity.updated",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.activity.delivery.updated": {
+          "name": "activity.delivery.updated",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.reply.accepted": {
+          "name": "reply.accepted",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.quota.sync": {
+          "name": "quota.sync",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.quota.updated": {
+          "name": "quota.updated",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.notification.policy.changed": {
+          "name": "notification.policy.changed",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.assistant.status": {
+          "name": "assistant.status",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.assistant.reply": {
+          "name": "assistant.reply",
+          "payload": {
+            "schemaFormat": "application/schema+json;version=draft-2020-12",
+            "schema": {
+              "$ref": "../contracts/assistant/reply.schema.json"
+            }
+          },
+          "x-contract-boundary": "canonical JSON Schema"
+        },
+        "out.assistant.action_result": {
+          "name": "assistant.action_result",
+          "payload": {
+            "schemaFormat": "application/schema+json;version=draft-2020-12",
+            "schema": {
+              "$ref": "../contracts/assistant/action-result.schema.json"
+            }
+          },
+          "x-contract-boundary": "canonical JSON Schema"
+        },
+        "out.audio.accepted": {
+          "name": "audio.accepted",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.audio.result": {
+          "name": "audio.result",
+          "payload": {
+            "schemaFormat": "application/schema+json;version=draft-2020-12",
+            "schema": {
+              "$ref": "../contracts/audio/result.schema.json"
+            }
+          },
+          "x-contract-boundary": "canonical JSON Schema"
+        },
+        "out.presentation.speech": {
+          "name": "presentation.speech",
+          "payload": {
+            "schemaFormat": "application/schema+json;version=draft-2020-12",
+            "schema": {
+              "$ref": "../contracts/presentation/speech.schema.json"
+            }
+          },
+          "x-contract-boundary": "canonical JSON Schema"
+        },
+        "out.pong": {
+          "name": "pong",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        },
+        "out.error": {
+          "name": "error",
+          "x-contract-boundary": "negotiated runtime envelope; see Gateway projection/session tests"
+        }
+      }
+    }
+  },
+  "operations": {
+    "E109": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/pair.request"
+        }
+      ],
+      "summary": "identity.requestPairing"
+    },
+    "E110": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/auth"
+        }
+      ],
+      "summary": "identity.authenticate"
+    },
+    "E111": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/activity.read"
+        }
+      ],
+      "summary": "activity.read"
+    },
+    "E112": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/activity.dismiss"
+        }
+      ],
+      "summary": "activity.dismiss"
+    },
+    "E113": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/reply.submit"
+        }
+      ],
+      "summary": "activity.reply"
+    },
+    "E114": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/agent-input.audio.begin"
+        }
+      ],
+      "summary": "voice.transcriptionBegin"
+    },
+    "E115": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/audio.begin"
+        }
+      ],
+      "summary": "voice.audioBegin"
+    },
+    "E116": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/audio.chunk"
+        }
+      ],
+      "summary": "voice.audioChunk"
+    },
+    "E117": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/audio.end"
+        }
+      ],
+      "summary": "voice.audioEnd"
+    },
+    "E118": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/audio.cancel"
+        }
+      ],
+      "summary": "voice.audioCancel"
+    },
+    "E119": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/assistant.status"
+        }
+      ],
+      "summary": "voice.status"
+    },
+    "E120": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/assistant.turn"
+        }
+      ],
+      "summary": "voice.turn"
+    },
+    "E121": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/assistant.confirm"
+        }
+      ],
+      "summary": "voice.confirm"
+    },
+    "E122": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/assistant.cancel"
+        }
+      ],
+      "summary": "voice.cancel"
+    },
+    "E123": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/ping"
+        }
+      ],
+      "summary": "health.pong"
+    },
+    "out.hello": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.hello"
+        }
+      ]
+    },
+    "out.pairing.required": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.pairing.required"
+        }
+      ]
+    },
+    "out.pairing.approved": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.pairing.approved"
+        }
+      ]
+    },
+    "out.auth.ok": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.auth.ok"
+        }
+      ]
+    },
+    "out.sync": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.sync"
+        }
+      ]
+    },
+    "out.activity.created": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.activity.created"
+        }
+      ]
+    },
+    "out.activity.updated": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.activity.updated"
+        }
+      ]
+    },
+    "out.activity.delivery.updated": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.activity.delivery.updated"
+        }
+      ]
+    },
+    "out.reply.accepted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.reply.accepted"
+        }
+      ]
+    },
+    "out.quota.sync": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.quota.sync"
+        }
+      ]
+    },
+    "out.quota.updated": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.quota.updated"
+        }
+      ]
+    },
+    "out.notification.policy.changed": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.notification.policy.changed"
+        }
+      ]
+    },
+    "out.assistant.status": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.assistant.status"
+        }
+      ]
+    },
+    "out.assistant.reply": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.assistant.reply"
+        }
+      ]
+    },
+    "out.assistant.action_result": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.assistant.action_result"
+        }
+      ]
+    },
+    "out.audio.accepted": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.audio.accepted"
+        }
+      ]
+    },
+    "out.audio.result": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.audio.result"
+        }
+      ]
+    },
+    "out.presentation.speech": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.presentation.speech"
+        }
+      ]
+    },
+    "out.pong": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.pong"
+        }
+      ]
+    },
+    "out.error": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/device"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/device/messages/out.error"
+        }
+      ]
+    }
+  },
+  "x-negotiation": {
+    "versions": [
+      "1.0.0",
+      "1.1.0"
+    ],
+    "timeoutMs": 10000,
+    "consumption": "explicit /ws?consumption=1 offer",
+    "deviceTLS": "device-ingress.ts restricts message types before application dispatch"
+  },
+  "x-specification": "https://www.asyncapi.com/docs/reference/specification/v3.0.0"
+}

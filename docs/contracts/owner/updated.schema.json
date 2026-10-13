@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-updated:1",
+  "type": "object",
+  "properties": {
+    "updated": {
+      "const": true
+    }
+  },
+  "required": [
+    "updated"
+  ],
+  "additionalProperties": true
+}

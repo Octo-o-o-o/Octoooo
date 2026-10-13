@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-context-update:1",
+  "type": "object",
+  "properties": {
+    "context": {
+      "$ref": "urn:octoooo:schema:owner-common:1#/$defs/context"
+    },
+    "event_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "context",
+    "event_id"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:http-activities:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "activities"
+  ],
+  "properties": {
+    "activities": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:octoooo:schema:activity:1.1.0"
+      }
+    }
+  }
+}

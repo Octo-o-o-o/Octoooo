@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:audio-result:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "audio_id",
+    "status"
+  ],
+  "properties": {
+    "type": {
+      "const": "audio.result"
+    },
+    "audio_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "recognized",
+        "failed",
+        "cancelled",
+        "unconfigured"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "error": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "code": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "conversation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "turn_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "recognized"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  ]
+}

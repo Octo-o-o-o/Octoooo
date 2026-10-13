@@ -1,0 +1,261 @@
+{
+  "reviewed_commit": "b5cc797ad19c56aadd18603c99793c96e3eba1ae",
+  "evidence_root": "/tmp/octoooo-r8-acceptance.TjluA8",
+  "verification_level": "self-check of repaired candidate; no physical-device or independent GREEN",
+  "runs": [
+    {
+      "name": "core",
+      "status": "failed",
+      "exit_code": 2,
+      "duration_seconds": 10.04,
+      "log": "core.log",
+      "log_sha256": "79590c010d3c72e119bed02bfc7bdcf5cca1339c3b3d6ff8f9f432773decc304",
+      "log_verified": true
+    },
+    {
+      "name": "core-final",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 284.051,
+      "log": "core-final.log",
+      "log_sha256": "138651add623a37b82c39facb5030e45117ef62c73b38a70b8bebc8fa36eceb8",
+      "log_verified": true
+    },
+    {
+      "name": "swift",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 12.054,
+      "log": "swift.log",
+      "log_sha256": "37ad7f9b61a4d916790e589554eccd9185842df1fcab22772c4a827d9ac8b10e",
+      "log_verified": true
+    },
+    {
+      "name": "android",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 23.098,
+      "log": "android.log",
+      "log_sha256": "813ead31d50339773ef20115b51749ae2d04cb57bd7c2600d5fef8ec88dd6f2e",
+      "log_verified": true
+    },
+    {
+      "name": "harmony-final",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 40.165,
+      "log": "harmony-final.log",
+      "log_sha256": "fcabbd934d878375486706d2c7783949e07716ddff660ddfafcd20b02fd53d6a",
+      "log_verified": true
+    },
+    {
+      "name": "tab5",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 69.229,
+      "log": "tab5.log",
+      "log_sha256": "701ae30da9de2132d82d08a8176412857ebfbe1a7b89f07982cd7b446c679843",
+      "log_verified": true
+    },
+    {
+      "name": "gt3",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 1.004,
+      "log": "gt3.log",
+      "log_sha256": "5a4c1efcffa91a7dbe81f29bd981de8a9a03cb172585fd734a7105daa52de54f",
+      "log_verified": true
+    },
+    {
+      "name": "native-apple",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 128.439,
+      "log": "native-apple.log",
+      "log_sha256": "b22162ec3b5aba31930de123ab03978b49a339ae3b05280d5e2e629d434e12e5",
+      "log_verified": true
+    },
+    {
+      "name": "native-android",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 210.609,
+      "log": "native-android.log",
+      "log_sha256": "a30f203963039502bada55e5e4a842631aa73b6dee61c8990bf56f4243370ea4",
+      "log_verified": true
+    },
+    {
+      "name": "native-watches",
+      "status": "failed",
+      "exit_code": 2,
+      "duration_seconds": 92.301,
+      "log": "native-watches.log",
+      "log_sha256": "7ae57f551fbbf8064e1a6333c9194a2d22f28ec6ae26ff2e4dc54878747cb07a",
+      "log_verified": true
+    },
+    {
+      "name": "weak",
+      "status": "failed",
+      "exit_code": 1,
+      "duration_seconds": 22.088,
+      "log": "weak.log",
+      "log_sha256": "c53d719e658fcecb3ed2155aeff39099538d0021242a043563d58a093194fe68",
+      "log_verified": true
+    },
+    {
+      "name": "weak-chromium",
+      "status": "failed",
+      "exit_code": 1,
+      "duration_seconds": 25.115,
+      "log": "weak-chromium.log",
+      "log_sha256": "2dfee54b60c8b3702dfc7e23a33ccd3e70cbf80724764a6706d10c06dad6e5b2",
+      "log_verified": true
+    },
+    {
+      "name": "q10",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 1.006,
+      "log": "q10.log",
+      "log_sha256": "d7fa46f5df4936a5cca1300d6508856442db91f6610af41e0b0d12a9649dfc1e",
+      "log_verified": true
+    },
+    {
+      "name": "demo-stable",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 68.282,
+      "log": "demo-stable.log",
+      "log_sha256": "10e74fe2a3dd4597d36a1d3cca433998088a9b695422ee69d2e6ae9fa462667f",
+      "log_verified": true
+    },
+    {
+      "name": "tab5-final",
+      "status": "completed",
+      "exit_code": 0,
+      "duration_seconds": 53.187,
+      "log": "tab5-final.log",
+      "log_sha256": "7f23ec8c541303191e43804a7c8a1d8752ae4392e077a5ccc34690e3887172c9",
+      "log_verified": true
+    }
+  ],
+  "native": [
+    {
+      "results": "surfaces/artifacts/r6/verify-android-20260920T014424297109Z/results.json",
+      "sha256": "0cbfb94e3c2364c13ec51d4a5eef06b779002da091df148053b01a9f532d5074",
+      "status": "see top-level process exit",
+      "checks": [
+        {
+          "label": "gradle-version",
+          "exit_code": 0,
+          "sha256": "94b44a50951ff8588d3b1a98eee56a1de653c2db9f2f9ca10ebccbf03658d42f",
+          "log_verified": true
+        },
+        {
+          "label": "android-build-lint-unit",
+          "exit_code": 0,
+          "sha256": "1847a23a0228af159391b66a4311f68f748affb855338b71ffc545d8a9741a5f",
+          "log_verified": true
+        },
+        {
+          "label": "phone-pad-ui",
+          "exit_code": 0,
+          "sha256": "dce72328d4e39cb51aac17a0fcdcbd7421bdfffcd2a337f4f04c1364554bfa8c",
+          "log_verified": true
+        },
+        {
+          "label": "android12-largefont-ui",
+          "exit_code": 0,
+          "sha256": "3df0f617fb1fea22ec5f22897cbfd222a22f8f91627b1f449f02610a0c950d60",
+          "log_verified": true
+        }
+      ]
+    },
+    {
+      "results": "surfaces/artifacts/r6/verify-apple-20260920T014215672627Z/results.json",
+      "sha256": "d22375a49ca9803c8924dd110561cae3871a76aa2bef4fcbdf3f20749f3ad58f",
+      "status": "see top-level process exit",
+      "checks": [
+        {
+          "label": "xcode-version",
+          "exit_code": 0,
+          "sha256": "694b44731d0b415c5b11d844151e466d7f5e200a95627efda377f232f1a6ab77",
+          "log_verified": true
+        },
+        {
+          "label": "swift-version",
+          "exit_code": 0,
+          "sha256": "df9a79afbb2eb356f8381fbc0edb8c69c7500b8f5b18ae594be7ced187275e13",
+          "log_verified": true
+        },
+        {
+          "label": "apple-clear-lifecycle",
+          "exit_code": 0,
+          "sha256": "3f4b625419703002fab81bce5c6e4f15a6f733d377540b887a65b85674327f16",
+          "log_verified": true
+        },
+        {
+          "label": "core-unit",
+          "exit_code": 0,
+          "sha256": "47ac5bb1b5274c0fe46c343f01bb61cf62dcf01b5fa950fcf3f8a3ac6963d4ff",
+          "log_verified": true
+        },
+        {
+          "label": "apple-native-ui",
+          "exit_code": 0,
+          "sha256": "e84b34f39f260484bb86eb173eacd5d062f7c5fb39185e6a9a461ec462860f4a",
+          "log_verified": true
+        }
+      ]
+    },
+    {
+      "results": "surfaces/artifacts/r6/verify-watches-20260920T014755088272Z/results.json",
+      "sha256": "30e5ffd2cd229972337785d406ca7c4ab83252b7267f62a4af1ee5e4845908ff",
+      "status": "PARTIAL",
+      "checks": [
+        {
+          "label": "watchos-native-ui",
+          "exit_code": 0,
+          "sha256": "00ea7de0458f9d3abd2218e4c30151448dd36d5f23e25b48712aa9715ec9b0d3",
+          "log_verified": true
+        },
+        {
+          "label": "wear-build-lint-unit",
+          "exit_code": 0,
+          "sha256": "521fb2524eab7ac9a011747dab0d2fb153d7802c28fddb133cbd01cf7598d3be",
+          "log_verified": true
+        },
+        {
+          "label": "wear-native-ui",
+          "exit_code": 0,
+          "sha256": "208dce01f33a2df43d7b247336e47058916cc658932ec3d0eaadf3e522303079",
+          "log_verified": true
+        },
+        {
+          "label": "gt3-lite-protocol",
+          "exit_code": 0,
+          "sha256": "7c950e7eb6195b0b7c82a01186913c5df30c2fd7fc723588d7261a7cf24ff689",
+          "log_verified": true
+        },
+        {
+          "label": "gt3-bridge-unit",
+          "exit_code": 0,
+          "sha256": "4922f2305d861841d587d93135c151bef4e44152099a8675919c16d8b6749dfc",
+          "log_verified": true
+        }
+      ]
+    }
+  ],
+  "demo": {
+    "pages": 15,
+    "scenes": 238,
+    "failures": [],
+    "details_sha256": "fa97c5774c5db48a1503349d911169676996b3e728117cd666db8a8cdab9b75e"
+  },
+  "artifacts": {
+    "tab5_sha256": "804b346084aedbe466865887eb2ac2cf2e9640b21401aa26f5207c5c84808a77",
+    "android_sha256": "0333e186149c2752ec636a2e95a0441e2710bbd10bb8bdaaa3377292946b922d",
+    "wear_sha256": "7e5bcde598085800c8eae7910de8ac46bfe9ef4d8a93aa9a9733da0c8a90f62b",
+    "harmony_sha256": "5ebe56bb4945bfa2cb8005cc412e995f2bbd6545f1baa7028bdac4033ebbcf12"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "aindle.snapshot.v2",
+  "generatedAt": "2026-09-05T12:00:00.000Z",
+  "hub": { "id": "hub-src-mini", "label": "Mac mini" },
+  "freshness": { "oldestHostMs": 21600000, "staleHosts": ["host-src-mbp"] },
+  "hosts": [
+    {
+      "id": "host-src-mbp",
+      "label": "MacBook Pro",
+      "os": "darwin",
+      "seenAt": "2026-09-05T11:59:50.000Z",
+      "status": "ok"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "sub-src-claude-home",
+      "tool": "Claude",
+      "label": "Claude · Home",
+      "windows": [{ "key": "5h", "pct": 62, "resetsAt": "2026-09-05T14:00:00.000Z" }],
+      "confidence": "live"
+    }
+  ],
+  "runs": [
+    {
+      "id": "run-src-wait-1",
+      "hostId": "host-src-mbp",
+      "tool": "Codex",
+      "title": "Windows agent 骨架",
+      "state": "wait",
+      "lastActivityAt": "2026-09-05T05:55:00.000Z",
+      "detail": "等待提问",
+      "initiator": "human",
+      "initiatorConfidence": "direct",
+      "stateConfidence": "direct",
+      "waitReason": "needs_input"
+    }
+  ],
+  "monitorPeriod": "1h"
+}

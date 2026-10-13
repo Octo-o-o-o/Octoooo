@@ -1,0 +1,9 @@
+packages:
+  - protocol
+  - packages/*
+  - apps/*
+storeDir: .pnpm-store
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+  protobufjs: false
