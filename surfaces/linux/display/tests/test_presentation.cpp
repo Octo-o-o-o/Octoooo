@@ -48,6 +48,20 @@ private slots:
         });
     }
     void init() { paths.clear(); enabled = true; holdRenew = false; }
+    void authorizationRestartClearsOldProjectionAndVoice() {
+        QTemporaryDir dir;
+        GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        session.activities_.append(ActivityRow{});
+        session.sources_.append(ActivityRow{});
+        session.usage_line_ = QStringLiteral("old private usage");
+        session.reply_text_ = QStringLiteral("old private response");
+        session.project_queue_text_ = QStringLiteral("old private queue");
+        session.start(QStringLiteral("invalid endpoint"));
+        QVERIFY(!session.is_authenticated());
+        QVERIFY(session.activities_.isEmpty()); QVERIFY(session.sources_.isEmpty());
+        QVERIFY(session.usages_.isEmpty()); QVERIFY(session.usage_line_.isEmpty());
+        QVERIFY(session.reply_text_.isEmpty()); QVERIFY(session.project_queue_text_.isEmpty());
+    }
     void localPrivacyMuteRejectsQueuedAndLateWork() {
         QTemporaryDir dir;
         GatewaySession session({}, dir.filePath("credentials")); bind(session);

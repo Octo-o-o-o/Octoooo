@@ -102,6 +102,9 @@ public:
         window.handle_tap(QPoint(1, 1), 1280, 800);
         check(window.public_standby_, "background touch must not expose personal content");
         window.handle_tap(window.public_enter_.center(), 1280, 800);
+        check(window.public_standby_, "saved token must not reveal content before live authorization");
+        window.session_->clear_pair();
+        window.handle_tap(window.public_enter_.center(), 1280, 800);
         check(!window.public_standby_ && !window.voice_open_ && !window.recording_,
               "personal entry must not record or submit");
         window.idle_sec_ = 0;

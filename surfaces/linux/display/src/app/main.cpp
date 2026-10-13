@@ -572,6 +572,8 @@ private:
     }
 
     void enter_personal() {
+        // A saved token is not current authorization. Unpaired devices may open pairing.
+        if (session_->paired() && !session_->is_authenticated()) return;
         public_standby_ = false; privacy_idle_ms_ = 0;
         // This is a privacy curtain, not Owner authentication or a new grant.
         page_ = coerce_page(Page::Inbox);
@@ -587,7 +589,8 @@ private:
         public_enter_ = QRect((w - 360) / 2, h / 2 + 60, 360, 84);
         fill_round(p, public_enter_, QColor("#8b4b2d"), 24);
         p->setPen(Qt::white); p->setFont(face(24));
-        p->drawText(public_enter_, Qt::AlignCenter, QStringLiteral("进入已授权内容"));
+        p->drawText(public_enter_, Qt::AlignCenter, session_->paired() && !session_->is_authenticated()
+            ? QStringLiteral("等待设备授权验证") : QStringLiteral("进入已授权内容"));
         p->setPen(QColor("#625e57")); p->setFont(face(18));
         p->drawText(QRect(48, h - 110, w - 96, 60), Qt::AlignCenter,
                     QStringLiteral("公共待机 · 不显示个人事项 · 语音不自动播放"));

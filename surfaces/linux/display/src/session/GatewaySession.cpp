@@ -112,11 +112,13 @@ void GatewaySession::start(const QString& endpoint) {
     authenticated_ = false;
     consumption_ = {}; consumption_pending_ = false;
     endpoint_ = endpoint;
+    usages_.clear(); activities_.clear(); sources_.clear();
+    usage_line_.clear(); inbox_line_.clear(); task_line_.clear();
     pairing_code_.clear();
     daily_ok_ = false;
     has_reply_ = false;
     token_.clear();
-    cancel_voice();
+    clear_personal_view();
     if (const auto saved = load_credentials(creds_file_.toStdString())) {
         if (saved->device_id == identity_.device_id.toStdString()) {
             token_ = QString::fromStdString(saved->token);
