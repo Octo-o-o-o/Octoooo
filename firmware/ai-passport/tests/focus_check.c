@@ -36,6 +36,7 @@ int main(void) {
  click_key(BSP_BTN_OK); assert(agent_submits==1);
  octo_ui_agent_failed("回执未知"); tick(NULL);
  assert(agent_pending_live);
+ click_key(BSP_BTN_DOWN); assert(voice_phase==V_FAILED && agent_pending_live);
  hold_key(BSP_BTN_UP); assert(page!=VOICE);
  hold_key(BSP_BTN_OK); assert(page==VOICE && agent_retries==1);
  octo_ui_agent_failed("回执仍未知"); tick(NULL);

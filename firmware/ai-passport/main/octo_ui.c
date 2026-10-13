@@ -1391,7 +1391,6 @@ static void voice_key(passport_key_t key)
               voice_target_total()>=1) {
         /* 空闲/失败/已排队态：上/下键循环切换提问目标（通用助手→项目→会话）。 */
         voice_target_cycle(key.button==BSP_BTN_DOWN ? 1 : -1);
-        if (voice_phase==V_FAILED) voice_phase=V_READY;
         voice_render();
     } else if(voice_phase==V_REPLY || voice_phase==V_PROJECT_REPLY) {
         if(key.event==BSP_BTN_LONG && key.button==BSP_BTN_DOWN) {
