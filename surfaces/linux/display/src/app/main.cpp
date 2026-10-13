@@ -717,8 +717,10 @@ private:
         voice_open_ = true;
         ask_project_ = true;
         focus_select_target_ = choose_target || focus_target_label_.isEmpty();
-        session_->refresh_projects();
-        session_->refresh_personal_inputs();
+        if (focus_select_target_) {
+            session_->refresh_projects();
+            session_->refresh_personal_inputs();
+        }
         if (!focus_select_target_) start_talk();
     }
 
@@ -2825,6 +2827,8 @@ private:
         if (focus_experience_ && focus_select_target_ && personal_picker_ && ui != anyvia::display::VoiceUi::Draft) {
             p->setPen(kInk); p->setFont(face(30));
             p->drawText(QRect(48, 24, full.width()-96, 64), QStringLiteral("选择个人事项 · 明确许可 v3"));
+            personal_exit_=QRect(full.width()-288,24,240,64);
+            draw_pill(p,personal_exit_,QStringLiteral("返回公共待机"),false,false);
             personal_hits_.clear(); personal_ids_.clear();
             const auto inputs=session_->personal_inputs();
             const int pages=qMax(1,(inputs.size()+2)/3); personal_picker_page_=qBound(0,personal_picker_page_,pages-1);
@@ -3093,6 +3097,7 @@ private:
 
     void hit_voice(const QPoint& pt) {
         if (focus_experience_ && focus_select_target_ && personal_picker_ && session_->voice_ui()!=anyvia::display::VoiceUi::Draft) {
+            if (personal_exit_.contains(pt)) { return_to_public(); return; }
             if (personal_refresh_.contains(pt)) {
                 if (session_->personal_pending()) session_->check_personal_receipt(); else session_->refresh_personal_inputs();
             } else if (personal_legacy_.contains(pt)) {
@@ -3413,7 +3418,7 @@ private:
     int personal_picker_page_=0;
     QVector<QRect> personal_hits_;
     QStringList personal_ids_;
-    QRect mode_personal_,personal_refresh_,personal_legacy_,personal_previous_,personal_next_;
+    QRect mode_personal_,personal_refresh_,personal_legacy_,personal_previous_,personal_next_,personal_exit_;
     QRect focus_menu_hits_[4];
     QString focus_response_;
     QStringList focus_response_pages_;
