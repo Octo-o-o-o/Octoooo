@@ -8,6 +8,52 @@ function createRequestId() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+// packages/client/src/personal-artifacts.ts
+function identity(ref) {
+  return JSON.stringify([
+    ref.grantId,
+    ref.grantRevision,
+    ref.spaceId,
+    ref.caseId,
+    ref.artifactId,
+    ref.versionId,
+    ref.sha256,
+    ref.title,
+    ref.fileName,
+    ref.mimeType,
+    ref.byteLength,
+    ref.expiresAt,
+    ref.sourceKind,
+    ref.sourceControl
+  ]);
+}
+var PersonalArtifactClient = class {
+  constructor(device) {
+    this.device = device;
+  }
+  device;
+  async catalog(signal) {
+    const result = await this.device.request("/v3/device/personal/artifacts", { ...signal ? { signal } : {} });
+    if (!Array.isArray(result.artifacts) || new Set(result.artifacts.map((r) => r.grantId)).size !== result.artifacts.length) throw new Error("\u6210\u679C\u6388\u6743\u76EE\u5F55\u4E0D\u5339\u914D\u3002");
+    return result.artifacts;
+  }
+  async content(ref, signal) {
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(ref.grantId)) throw new Error("\u6210\u679C\u5F15\u7528\u65E0\u6548\u3002");
+    const path = `/v3/device/personal/artifacts?grantId=${ref.grantId}`;
+    const check = async () => {
+      const current = await this.device.request(path, { signal });
+      if (signal.aborted || current.expiresAt <= Date.now() || identity(current) !== identity(ref)) throw new Error("\u539F\u6210\u679C\u7248\u672C\u6216\u8BFB\u53D6\u8BB8\u53EF\u5DF2\u53D8\u5316\uFF0C\u672A\u5C55\u5F00\u5185\u5BB9\u3002");
+    };
+    await check();
+    const blob = await this.device.media(`${path}&content=1`, { type: "application/octet-stream", maxBytes: ref.byteLength, signal });
+    const bytes = await blob.arrayBuffer();
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (bytes.byteLength !== ref.byteLength || hash !== ref.sha256) throw new Error("\u6210\u679C\u5185\u5BB9\u4E0E\u8FD9\u4E2A\u56FA\u5B9A\u7248\u672C\u4E0D\u5339\u914D\u3002");
+    await check();
+    return new Blob([bytes], { type: ref.mimeType });
+  }
+};
+
 // protocol/generated/browser/index.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -36227,8 +36273,55 @@ function validAgentInputContract(kind, value) {
   return schemaValidatorFor(`urn:octoooo:schema:agent-input-${kind}:1`)(value);
 }
 function validDeviceHttpContract(kind, value) {
-  return schemaValidatorFor(`urn:octoooo:schema:http-${kind}:1`)(value);
+  return schemaValidatorFor(`urn:octoooo:schema:${kind === "personal-device-artifacts" ? "" : "http-"}${kind}:1`)(value);
 }
+
+// packages/client/src/personal-input.ts
+var uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/iu;
+function permissionValid(permission) {
+  if (!validDeviceHttpContract("personal-device-input", { version: 1, permissions: [permission] }) || permission.expiresAt <= Date.now() || permission.target.modelTarget && permission.target.modelTarget.billing.expiresAt <= Date.now()) throw new Error("\u4E2A\u4EBA\u8F93\u5165\u8BB8\u53EF\u5DF2\u8FC7\u671F\u6216\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u91CD\u65B0\u8BFB\u53D6\u3002");
+}
+function bindReceipt(value, original) {
+  if (value.requestId !== original.requestId || value.submissionId !== original.id || value.permissionId !== original.permissionId || value.dispatchId !== null && value.dispatchId !== original.id || value.execution !== "not_attested") throw new Error("\u56DE\u6267\u4E0E\u539F\u8BF7\u6C42\u4E0D\u5339\u914D\uFF1B\u7ED3\u679C\u672A\u77E5\u3002");
+  return value;
+}
+var PersonalInputClient = class {
+  constructor(device) {
+    this.device = device;
+  }
+  device;
+  request(body, signal) {
+    return this.device.request("/v3/device/personal/input", { method: "POST", body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(2e4)]) : AbortSignal.timeout(2e4) });
+  }
+  async catalog(signal) {
+    const value = await this.request({ action: "catalog" }, signal);
+    if (!Array.isArray(value.permissions) || new Set(value.permissions.map((p) => p.id)).size !== value.permissions.length) throw new Error("\u4E2A\u4EBA\u8F93\u5165\u76EE\u5F55\u4E0D\u5339\u914D\u3002");
+    for (const permission of value.permissions) permissionValid(permission);
+    return value.permissions;
+  }
+  prepare(permission, draft) {
+    permissionValid(permission);
+    if (!uuid.test(draft.id) || !Number.isSafeInteger(draft.revision) || draft.revision < 1 || !draft.text.trim() || new TextEncoder().encode(draft.text).length > 16384 || permission.allowedParts && !permission.allowedParts.includes("text")) throw new Error("\u8349\u7A3F\u4E0D\u7B26\u5408\u5F53\u524D\u8BB8\u53EF\u3002");
+    return {
+      id: createRequestId(),
+      requestId: createRequestId(),
+      permissionId: permission.id,
+      draftId: draft.id,
+      draftRevision: draft.revision,
+      text: draft.text,
+      route: { hostId: permission.target.hostId, connectionId: permission.target.connectionId }
+    };
+  }
+  async submit(original, permission, signal) {
+    permissionValid(permission);
+    if (original.permissionId !== permission.id || original.route.hostId !== permission.target.hostId || original.route.connectionId !== permission.target.connectionId)
+      throw new Error("\u63A5\u6536\u65B9\u5DF2\u53D8\u5316\uFF0C\u539F\u8349\u7A3F\u672A\u53D1\u9001\u3002");
+    return bindReceipt(await this.request({ action: "submit", input: original, expected: permission.expected }, signal), original);
+  }
+  async status(original, expected, signal) {
+    return bindReceipt(await this.request({ action: "status", requestId: original.requestId, expected }, signal), original);
+  }
+};
 
 // packages/client/src/cache.ts
 var SyncCache = class {
@@ -36349,9 +36442,9 @@ var DeviceClient = class {
   socketUrl() {
     return this.url("/ws").replace(/^http/u, "ws");
   }
-  bind(identity) {
-    if (identity?.id === this.identity?.id && identity?.token === this.identity?.token) return;
-    this.identity = identity ? { ...identity } : null;
+  bind(identity2) {
+    if (identity2?.id === this.identity?.id && identity2?.token === this.identity?.token) return;
+    this.identity = identity2 ? { ...identity2 } : null;
     this.invalidate();
   }
   invalidate() {
@@ -36382,7 +36475,9 @@ var DeviceClient = class {
   }
   async request(path, options = {}) {
     const url = this.url(path);
-    if (!/^\/v[12]\/(?:activities(?:[/?]|$)|replies(?:[/?]|$)|quota(?:[/?]|$)|usage(?:[/?]|$)|source-observations(?:[/?]|$)|sync\/|agent-input\/|assistant\/|consumption(?:[/?]|$)|presentation\/)/u.test(new URL(url).pathname)) throw new Error("Not a device API");
+    const personalInput = path === "/v3/device/personal/input" && options.method === "POST";
+    const personalArtifacts = (options.method ?? "GET") === "GET" && /^\/v3\/device\/personal\/artifacts(?:\?grantId=[a-f0-9-]{36})?$/.test(path);
+    if (!personalInput && !personalArtifacts && !/^\/v[12]\/(?:activities(?:[/?]|$)|replies(?:[/?]|$)|quota(?:[/?]|$)|usage(?:[/?]|$)|source-observations(?:[/?]|$)|sync\/|agent-input\/|assistant\/|consumption(?:[/?]|$)|presentation\/)/u.test(new URL(url).pathname)) throw new Error("Not a device API");
     const generation = this.generation;
     const response = await this.fetcher(url, {
       ...options,
@@ -36405,7 +36500,7 @@ var DeviceClient = class {
     const pathname = new URL(url).pathname;
     const contract = pathname === "/v2/sync/snapshot" ? "snapshot-page" : pathname === "/v2/sync/delta" ? "delta-page" : null;
     const method = (options.method ?? "GET").toUpperCase();
-    const httpContract = pathname === "/v1/activities" ? "activities" : /^\/v1\/activities\/[0-9a-f-]{36}\/(read|dismiss)$/.test(pathname) ? "activity-result" : pathname === "/v1/quota" ? "quota" : pathname === "/v2/source-observations" ? "sources" : pathname === "/v2/usage" ? "usage" : (method === "PATCH" || method === "POST") && pathname === "/v2/presentation/preferences" ? "preferences-receipt" : method === "POST" && /^\/v2\/presentation\/speech-jobs\/[a-f0-9]{32}\/cancel$/.test(pathname) ? "cancel-receipt" : method === "POST" && /^\/v2\/presentation\/speech-jobs\/[a-f0-9]{32}\/playback$/.test(pathname) ? "playback-receipt" : /^\/v2\/presentation\/envelopes\/[a-f0-9]{32}$/.test(pathname) ? "energy-envelope" : null;
+    const httpContract = personalArtifacts ? "personal-device-artifacts" : personalInput ? "personal-device-input" : pathname === "/v1/activities" ? "activities" : /^\/v1\/activities\/[0-9a-f-]{36}\/(read|dismiss)$/.test(pathname) ? "activity-result" : pathname === "/v1/quota" ? "quota" : pathname === "/v2/source-observations" ? "sources" : pathname === "/v2/usage" ? "usage" : (method === "PATCH" || method === "POST") && pathname === "/v2/presentation/preferences" ? "preferences-receipt" : method === "POST" && /^\/v2\/presentation\/speech-jobs\/[a-f0-9]{32}\/cancel$/.test(pathname) ? "cancel-receipt" : method === "POST" && /^\/v2\/presentation\/speech-jobs\/[a-f0-9]{32}\/playback$/.test(pathname) ? "playback-receipt" : /^\/v2\/presentation\/envelopes\/[a-f0-9]{32}$/.test(pathname) ? "energy-envelope" : null;
     const assistantKind = pathname === "/v1/assistant/turns" ? "reply" : pathname === "/v1/assistant/confirmations" ? "action-result" : null;
     if (httpContract && !validDeviceHttpContract(httpContract, body) || assistantKind && !validAssistantContract(assistantKind, body) || pathname === "/v2/consumption" && !validConsumptionContract(body) || contract && !validR6Contract(contract, body)) {
       this.invalidate();
@@ -36438,7 +36533,8 @@ var DeviceClient = class {
     return body;
   }
   async media(path, options) {
-    if (!/^\/v2\/presentation\/(?:audio\/[a-f0-9]{32}|avatars\/[a-f0-9]{32}\/assets\/[A-Za-z0-9._-]{1,64})$/.test(path) || !Number.isSafeInteger(options.maxBytes) || options.maxBytes < 1 || options.maxBytes > 16777216) throw new ClientFailure("Invalid media request", 400);
+    const artifact = options.type === "application/octet-stream" && /^\/v3\/device\/personal\/artifacts\?grantId=[a-f0-9-]{36}&content=1$/.test(path);
+    if (!artifact && !/^\/v2\/presentation\/(?:audio\/[a-f0-9]{32}|avatars\/[a-f0-9]{32}\/assets\/[A-Za-z0-9._-]{1,64})$/.test(path) || !Number.isSafeInteger(options.maxBytes) || options.maxBytes < 1 || options.maxBytes > 16777216) throw new ClientFailure("Invalid media request", 400);
     const generation = this.generation, signal = options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(1e4)]) : AbortSignal.timeout(1e4);
     const response = await this.fetcher(this.url(path), { credentials: "omit", cache: "no-store", redirect: "error", signal, headers: this.headers() });
     if (generation !== this.generation) {
@@ -36579,6 +36675,8 @@ var DeviceClient = class {
 export {
   ClientFailure,
   DeviceClient,
+  PersonalArtifactClient,
+  PersonalInputClient,
   SyncCache,
   createRequestId
 };
