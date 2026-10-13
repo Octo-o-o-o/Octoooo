@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { spawn } from "node:child_process";
+import { mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadConfig } from "./config.js";
+import { Gateway } from "./gateway.js";
+import { ensurePrivateDirectory, readPrivateFileSync, writePrivateFileExclusive } from "./private-fs.js";
+import { loadRuntimeEnvFile } from "./runtime-env.js";
+import { redactErrorMessage } from "./redact.js";
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const command = args.shift() ?? "start";
+  if (["help", "--help", "-h"].includes(command)) {
+    console.log("Anyvia Gateway: anyvia [start|init|status|probe|describe|configure|owner-token|cli] [--home <directory>] [arguments]\nconfigure --port <1-65535> --session-scan <true|false>（停止后设置）\nstart 自动初始化并以前台方式运行；Ctrl+C 停止。默认数据目录 ~/.anyvia。\nowner-token 显式显示管理密钥；请仅在自己的终端运行。\nanyvia cli send hello：向本机网关发送一条消息。");
+    return;
+  }
+  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
+  let requestedHome: string | undefined;
+  if (args[0] === "--home") {
+    args.shift(); requestedHome = args.shift();
+    if (!requestedHome || requestedHome.startsWith("--")) throw new Error("--home 缺少目录");
+  }
+  if (!["cli", "configure"].includes(command) && args.length !== 0) throw new Error("参数格式：--home <directory>");
+  const home = resolve(requestedHome ?? process.env.ANYVIA_HOME ?? join(homedir(), ".anyvia"));
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const metadata = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { anyviaRuntime?: { platform: string; arch: string; abi: string } };
+  const runtime = metadata.anyviaRuntime;
+  if (!runtime || runtime.platform !== process.platform || runtime.arch !== process.arch || runtime.abi !== process.versions.modules) {
+    throw new Error("安装包与当前 OS/CPU/Node ABI 不匹配；请使用匹配的安装包及 Node 22。");
+  }
+  const envFile = join(home, "gateway.env");
+  let saved = loadRuntimeEnvFile(envFile);
+  if (!saved) {
+    if (!["init", "start"].includes(command)) throw new Error("尚未初始化；先运行 anyvia init");
+    ensurePrivateDirectory(home);
+    const entries = {
+      OCTO_HOST: "127.0.0.1", OCTO_PORT: "8787", OCTO_SESSION_SCAN: "false",
+      OCTO_SOURCE_TOKEN: randomBytes(32).toString("hex"), OCTO_OWNER_TOKEN: randomBytes(32).toString("hex"),
+    };
+    writePrivateFileExclusive(envFile, Object.entries(entries).map(([key, value]) => `${key}=${value}`).join("\n") + "\n");
+    saved = loadRuntimeEnvFile(envFile)!;
+  }
+  const env = {
+    ...saved,
+    OCTO_DB_PATH: saved.OCTO_DB_PATH ?? join(home, "data", "gateway.sqlite"),
+    OCTO_EVENT_LOG: saved.OCTO_EVENT_LOG ?? join(home, "logs", "events.jsonl"),
+    OCTO_DEVICES_PATH: saved.OCTO_DEVICES_PATH ?? join(root, "devices.yaml"),
+  };
+  const config = loadConfig(env, home, { envFile });
+  config.webRoot = new URL("../web/", import.meta.url).href;
+  const localHost = config.host === "0.0.0.0" ? "127.0.0.1" : config.host === "::" ? "[::1]" : config.host.includes(":") ? `[${config.host}]` : config.host;
+  const url = `http://${localHost}:${config.port}`;
+  const instance = createHash("sha256").update(config.ownerToken).digest("hex");
+  if (command === "describe") {
+    console.log(JSON.stringify({ home, port: config.port, host: config.host, url, instance, sessionScan: config.sessionScan?.enabled ?? false })); return;
+  }
+  const probe = async (): Promise<boolean> => {
+    const challenge = randomBytes(32).toString("hex");
+    try {
+      const response = await fetch(`${url}/v1/local/identity?challenge=${challenge}`, { signal: AbortSignal.timeout(1500), redirect: "error" });
+      if (!response.ok) return false;
+      const body = await response.json() as { proof?: string };
+      if (typeof body.proof !== "string" || !/^[a-f0-9]{64}$/u.test(body.proof)) return false;
+      return timingSafeEqual(Buffer.from(body.proof, "hex"), createHmac("sha256", config.ownerToken).update(`anyvia-desktop-v1:${challenge}`).digest());
+    } catch { return false; }
+  };
+  if (command === "probe") {
+    if (!await probe()) throw new Error("未发现与当前实例匹配的就绪网关");
+    console.log(JSON.stringify({ ready: true, url, instance })); return;
+  }
+  if (command === "configure") {
+    const updates: Record<string, string> = {};
+    for (let index = 0; index < args.length; index += 2) {
+      const key = args[index]; const value = args[index + 1];
+      if (key === "--port" && value && /^[1-9][0-9]{0,4}$/u.test(value) && Number(value) <= 65535 && !updates.OCTO_PORT) updates.OCTO_PORT = value;
+      else if (key === "--session-scan" && ["true", "false"].includes(value ?? "") && !updates.OCTO_SESSION_SCAN) updates.OCTO_SESSION_SCAN = value!;
+      else throw new Error("configure 只接受一次 --port <1-65535> 和 --session-scan <true|false>");
+    }
+    if (!Object.keys(updates).length) throw new Error("没有配置变更");
+    if (await probe()) throw new Error("请先停止此实例，再修改设置");
+    const lock = join(home, ".gateway-config.lock");
+    mkdirSync(lock, { mode: 0o700 });
+    const temporary = join(lock, "gateway.env");
+    try {
+      const original = readPrivateFileSync(envFile);
+      const current = loadRuntimeEnvFile(envFile)!;
+      const next = { ...current, ...updates };
+      if (updates.OCTO_PORT && current.OCTO_URL) {
+        const endpoint = new URL(current.OCTO_URL); endpoint.port = updates.OCTO_PORT; next.OCTO_URL = endpoint.origin; updates.OCTO_URL = endpoint.origin;
+      }
+      loadConfig({ ...next, OCTO_DB_PATH: env.OCTO_DB_PATH, OCTO_EVENT_LOG: env.OCTO_EVENT_LOG, OCTO_DEVICES_PATH: env.OCTO_DEVICES_PATH }, home, { envFile });
+      const retained = original.split(/\r?\n/u).filter((line) => {
+        const key = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=/u.exec(line)?.[1];
+        return key === undefined || !Object.hasOwn(updates, key);
+      }).join("\n");
+      const content = `${retained}\n${Object.entries(updates).map(([key, value]) => `${key}=${value}`).join("\n")}\n`;
+      writePrivateFileExclusive(temporary, content);
+      if (readPrivateFileSync(envFile) !== original) throw new Error("配置已变更，请重新读取后再保存");
+      renameSync(temporary, envFile);
+    } finally { rmSync(lock, { recursive: true }); }
+    console.log(JSON.stringify({ saved: true })); return;
+  }
+  if (command === "cli") {
+    const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("OCTO_") && !key.startsWith("DOTENV_")));
+    const child = spawn(process.execPath, [join(root, "runtime/cli.mjs"), ...args], {
+      env: { ...cleanEnv, ...env, DOTENV_CONFIG_PATH: envFile }, cwd: home, stdio: "inherit",
+    });
+    child.once("error", () => { console.error("无法启动 CLI"); process.exitCode = 1; });
+    child.once("exit", (code) => { process.exitCode = code ?? 1; });
+    return;
+  }
+  if (command === "owner-token") { console.log(config.ownerToken); return; }
+  if (command === "init") { console.log(JSON.stringify({ initialized: true, home, config: envFile })); return; }
+  if (command === "status") {
+    if (!await probe()) throw new Error("网关未就绪或实例不匹配");
+    const response = await fetch(`${url}/v1/devices`, {
+      headers: { Authorization: `Bearer ${config.ownerToken}` }, signal: AbortSignal.timeout(5000), redirect: "error",
+    });
+    if (!response.ok) throw new Error(`网关未就绪或凭据不匹配 (${response.status})`);
+    console.log(JSON.stringify({ ready: true, home })); return;
+  }
+  const gateway = new Gateway(config);
+  const address = await gateway.start();
+  console.log(JSON.stringify({ event: "gateway.started", ...address, owner: `${address.url}/owner`, home, config: envFile }));
+  for (const signal of ["SIGTERM", "SIGINT"] as const) process.once(signal, () => {
+    void gateway.stop().then(() => process.exit(0), () => process.exit(1));
+  });
+  const parent = Number(process.env.ANYVIA_DESKTOP_PARENT_PID);
+  if (Number.isInteger(parent) && parent > 1 && parent === process.ppid) {
+    const watchdog = setInterval(() => {
+      if (process.ppid !== parent) { clearInterval(watchdog); void gateway.stop().then(() => process.exit(0), () => process.exit(1)); }
+    }, 1000);
+    watchdog.unref();
+  }
+}
+
+void main().catch((error: unknown) => {
+  console.error(redactErrorMessage(error, "网关操作失败"));
+  process.exitCode = 1;
+});

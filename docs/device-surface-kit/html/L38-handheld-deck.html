@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L38 · 掌机握持</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .grip {
+      position: absolute; top: 18px; bottom: 18px; width: 40px;
+      display: flex; flex-direction: column; justify-content: space-around; align-items: center;
+      pointer-events: none;
+    }
+    .grip.l { left: 4px; }
+    .grip.r { right: 4px; }
+    .grip .stick { width: 22px; height: 22px; border: 2px solid #666; border-radius: 50%; }
+    .grip .plus { width: 16px; height: 16px; background: linear-gradient(#555,#555) center/16px 4px no-repeat, linear-gradient(#555,#555) center/4px 16px no-repeat; }
+    .grip .abxy { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .grip .abxy i { width: 10px; height: 10px; border-radius: 50%; background: #555; }
+    .deck-warn { color: #d29922; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L38</p>
+    <h1>掌机握持</h1>
+    <p class="why">Steam Deck 类：7″ <b>1280×800</b>，线框 720×400，左右留白当手柄。弱键盘（屏幕键盘），<b>不宜 approver</b>。不要和笔记本窗口化 1280（L01 narrow）合并——握持距离、双手柄、无实体键。</p>
+    <div class="kit-meta">
+      <span>7″ 1280×800</span><span>16:10 握持</span><span>弱键</span><span>不宜 A</span><span>P2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="deck" class="on">deck</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none" class="on">none</button>
+        <button data-set="input" data-value="keyboard">keyboard</button>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel deck" data-variant-host data-variant="deck" data-variants="deck">
+      <div class="grip l"><i class="stick"></i><i class="plus"></i><i class="stick"></i></div>
+      <div class="grip r"><i class="stick"></i><span class="abxy"><i></i><i></i><i></i><i></i></span><i class="stick"></i></div>
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">OCTOOOO</span><span>Deck · 7″ · ≠ L01 1280</span></div>
+        <div class="app fill">
+          <main class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对这台掌机</div>
+              <p class="muted">码：<b>184 293</b> · 批在电脑 / L34</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="big">21:26</div>
+              <p class="muted">没有未读 · 沙发握持</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="card">Claude · MBP · 进行中<br><span class="tiny">fresh 4s · 弱 M</span></div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="card hot"><b>2 未读</b><p class="muted">一眼摘要，不做桌面侧栏</p></div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="card attn">
+                <b>需要拍板</b>
+                <p>是否允许改 docs/02？</p>
+                <p class="tiny deck-warn">不宜 approver：手柄面不真批，去 L01 / L34。</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">屏幕键盘弱，短句而已</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="card"><span class="chip">旧</span> 上一帧 · 16 分钟前</div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">OFFLINE · 禁动作</div>
+            </div>
+          </main>
+        </div>
+        <div class="composer need-I">
+          <div class="ptt need-voice" style="width:40px;height:40px;margin:0">PTT</div>
+          <input class="need-keys" placeholder="弱 OSK · 不宜长输入…" />
+          <button class="btn pri">回发</button>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>逻辑宽也可到 1280，但是双手柄 + 远距握持 + 无实体键盘，≠ L01 笔记本 1280。</li>
+        <li>Ally 100% 缩放会误判「大屏 Desk」——仍走本族，不升 L01。</li>
+        <li>弱 M；A 回电脑。左右 48px 留白就是手柄，不是窄边框。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

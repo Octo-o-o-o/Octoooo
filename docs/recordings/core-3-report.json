@@ -1,0 +1,163 @@
+{
+  "createdAt": "2026-09-08T13:46:31.736Z",
+  "scenario": "core-3",
+  "demoData": {
+    "mode": "mock",
+    "backend": "real Gateway + temporary SQLite + JSONL",
+    "secondSurface": "separate Chromium context, assertions only",
+    "production": false
+  },
+  "captions": [
+    {
+      "title": "03 · 接入与恢复",
+      "body": "已批准的浏览器具备明确身份、权限和撤销入口。",
+      "startMs": 165,
+      "endMs": 8666,
+      "durationMs": 8501,
+      "kind": "caption"
+    },
+    {
+      "title": "适配日常屏幕",
+      "body": "同一份事项可以使用纸感界面，也提供墨水屏模式。",
+      "startMs": 8934,
+      "endMs": 17435,
+      "durationMs": 8501,
+      "kind": "caption"
+    },
+    {
+      "title": "断网不冒充提交",
+      "body": "离线输入保留在页面，界面明确提示尚未提交。",
+      "startMs": 17710,
+      "endMs": 26211,
+      "durationMs": 8501,
+      "kind": "caption"
+    },
+    {
+      "title": "恢复连接",
+      "body": "重新鉴权并同步状态，草稿留给本人确认后发送。",
+      "startMs": 32699,
+      "endMs": 41200,
+      "durationMs": 8501,
+      "kind": "caption"
+    },
+    {
+      "title": "回到可核对的记录",
+      "body": "回发记录可查；真实通知、原 Agent 与真机仍待实测。",
+      "startMs": 41847,
+      "endMs": 51848,
+      "durationMs": 10001,
+      "kind": "caption"
+    }
+  ],
+  "steps": [
+    {
+      "label": "03 · 接入与恢复",
+      "atMs": 8733,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/devices"
+    },
+    {
+      "label": "适配日常屏幕",
+      "atMs": 17480,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/settings"
+    },
+    {
+      "label": "断网不冒充提交",
+      "atMs": 26260,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "恢复连接",
+      "atMs": 41252,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/inbox"
+    },
+    {
+      "label": "回到可核对的记录",
+      "atMs": 51905,
+      "overflow": 0,
+      "highlightVisible": false,
+      "url": "#/replies"
+    }
+  ],
+  "apiAssertions": [
+    {
+      "label": "/v1/pairings/992721/approve",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "label": "/v1/pairings/351307/approve",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/events",
+      "status": 201,
+      "ok": true
+    },
+    {
+      "label": "/v1/devices",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "label": "/v1/test-inbox",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "consoleMessages": [
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    }
+  ],
+  "pageErrors": [],
+  "responseErrors": [],
+  "qualityGates": {
+    "maxOverflow": 0,
+    "allowPageErrors": false,
+    "allowedResponseErrors": [],
+    "allowedConsoleErrors": [
+      "WebSocket connection to 'ws://127.0.0.1:60890/ws' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "requireApiSuccess": true,
+    "requireDbAssertions": false
+  },
+  "baseUrl": "http://127.0.0.1:60890",
+  "completed": true,
+  "webm": "./page@909f7ca050b135e8b72e07c64e772fd1.webm",
+  "mp4": "./core-3.mp4",
+  "video": "./core-3.mp4",
+  "stateAssertions": [
+    {
+      "label": "two enrolled devices",
+      "ok": true
+    },
+    {
+      "label": "offline draft submitted only after reconnection",
+      "ok": true
+    }
+  ],
+  "expectedFault": "Temporary Gateway deliberately stopped and restarted on same port"
+}

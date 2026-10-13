@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L27 · HMI 800×480</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L27</p>
+    <h1>HMI 800×480</h1>
+    <p class="why">CrowPanel 墙挂，800×480（线框 640×384）。2–3 个大钮，一臂距离。variant short = 480×272 更矮（Basic 4.3）。不是 Tab5 列表，也不是 Desk 平板密度。</p>
+    <div class="kit-meta">
+      <span>800×480</span><span>short 480×272</span><span>墙挂大钮</span><span>P1 CrowPanel</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="std" class="on">std</button>
+        <button data-set="variant" data-value="short">short</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel hmi" data-variant-host data-variant="std" data-variants="std short">
+      <div class="screen" id="screen" data-role="MA" data-input="none" data-state="approval">
+        <div class="top"><span class="brand">OCTOOOO</span><span>CrowPanel · 墙挂</span></div>
+        <div class="pad fill col">
+          <div class="block-st block-st-pairing">
+            <div class="h">配对墙挂屏</div>
+            <p class="muted">码 184 293</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="big">21:26</div>
+            <p class="muted">无事项 · home</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="h">Claude 进行中</div>
+            <p class="tiny">fresh 4s</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="h">2 未读 · 额度 81%</div>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="h">改 docs/02？</div>
+            <p class="tiny">墙挂弱认证 · 只 draft</p>
+          </div>
+          <div class="block-st block-st-composing">
+            <p class="muted">墙挂不打字</p>
+            <div class="ptt need-voice" style="width:56px;height:56px">PTT</div>
+          </div>
+          <div class="block-st block-st-stale">
+            <span class="chip">旧</span> <span class="muted">上帧 · 16 分前</span>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="h">OFFLINE</div>
+            <p class="muted">禁动作</p>
+          </div>
+          <div class="btns flex-st flex-st-idle flex-st-monitor flex-st-unread" style="margin-top:auto">
+            <button class="btn" type="button">看一眼</button>
+            <button class="btn" type="button">去电脑</button>
+            <button class="btn" type="button" data-show-variant="std">历史</button>
+          </div>
+          <div class="btns flex-st flex-st-approval" style="margin-top:auto">
+            <button class="btn pri need-A" type="button">批准</button>
+            <button class="btn need-A" type="button">拒绝</button>
+            <button class="btn ghost need-A" type="button" data-show-variant="std">稍后</button>
+          </div>
+          <div class="btns flex-st flex-st-pairing" style="margin-top:auto">
+            <button class="btn" type="button">已输入码</button>
+            <button class="btn" type="button">取消</button>
+          </div>
+          <div class="btns flex-st flex-st-composing" style="margin-top:auto">
+            <button class="btn need-I" type="button">预置</button>
+            <button class="btn" type="button">去电脑</button>
+          </div>
+          <div class="btns flex-st flex-st-stale flex-st-offline" style="margin-top:auto">
+            <button class="btn" type="button" disabled>不可用</button>
+            <button class="btn ghost" type="button">去电脑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>墙挂一臂：2–3 大钮，不是 Tab5 行列表，也不是 10″ Desk widget。</li>
+        <li>short 只变矮（480×272），钮减到 2 个。</li>
+        <li>CoreS3 / 2.4″ / Pi 7″ v1 可缩放到本族，不新建。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    var host = document.querySelector("[data-variant-host]");
+    var screen = host.querySelector(".screen");
+    function fit() {
+      var v = host.getAttribute("data-variant");
+      if (v === "short") {
+        host.style.width = "480px";
+        screen.style.height = "272px";
+      } else {
+        host.style.width = "";
+        screen.style.height = "";
+      }
+    }
+    fit();
+    new MutationObserver(fit).observe(host, { attributes: true });
+  </script>
+</body>
+</html>

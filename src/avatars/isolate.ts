@@ -1,0 +1,200 @@
+import { execFileSync, spawn } from "node:child_process";
+import { chmodSync, copyFileSync, existsSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { createServer, type AddressInfo } from "node:net";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ClientError } from "../client-error.js";
+import type { SpriteVariant } from "./inspect-pack.js";
+
+export interface IsolatedPack {
+  variants: SpriteVariant[];
+}
+
+export function isolationWorkerOptions(): { env: Record<string, never>; resourceLimits: { maxOldGenerationSizeMb: number } } {
+  return { env: {}, resourceLimits: { maxOldGenerationSizeMb: 64 } };
+}
+
+const AVATAR_STORAGE_CAP = 32 * 1024 * 1024;
+export { AVATAR_STORAGE_CAP };
+
+let pendingDecodes = 0;
+let decodeQueue: Promise<unknown> = Promise.resolve();
+let sandboxReady: Promise<void> | null = null;
+export let lastDecoderRssBytes = 0;
+
+function noteDecoderRss(pid: number): void {
+  try {
+    const text = execFileSync("ps", ["-o", "rss=", "-p", String(pid)], { encoding: "utf8" }).trim();
+    const kb = Number(text);
+    if (Number.isFinite(kb) && kb > 0) lastDecoderRssBytes = Math.max(lastDecoderRssBytes, kb * 1024);
+  } catch {
+    // 子进程可能已经退出。RSS 采样不是堆上限。
+  }
+}
+
+export function inspectIsolated(bytes: Buffer): Promise<IsolatedPack> {
+  if (pendingDecodes >= 2) return Promise.reject(new ClientError("解码繁忙，请稍后重试", 429));
+  pendingDecodes += 1;
+  const run = decodeQueue.then(() => decodeIsolated(bytes), () => decodeIsolated(bytes));
+  decodeQueue = run.then(() => undefined, () => undefined);
+  return run.finally(() => { pendingDecodes -= 1; });
+}
+
+function stageDecoder(): { script: string; directory: string; node: string } {
+  const directory = realpathSync(mkdtempSync(join(tmpdir(), "anyvia-avatar-decode-")));
+  for (const name of ["decode-pack.mjs", "inspect-pack.mjs"]) {
+    copyFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), join(directory, name));
+  }
+  return { script: join(directory, "decode-pack.mjs"), directory, node: realpathSync(process.execPath) };
+}
+
+function permissionFlag(): string | null {
+  const major = Number(process.versions.node.split(".")[0] ?? "0");
+  if (major >= 22) return "--permission";
+  if (major >= 20) return "--experimental-permission";
+  return null;
+}
+
+function sandboxLaunch(extraArgs: string[]): { command: string; args: string[]; cwd: string; container?: string } | null {
+  const permission = permissionFlag();
+  if (permission === null) return null;
+  const { script, directory, node } = stageDecoder();
+  const nodeArgs = [permission, `--allow-fs-read=${directory}`, "--max-old-space-size=64", script, ...extraArgs];
+  if (process.platform === "darwin" || process.env.ANYVIA_AVATAR_DECODER_IMAGE) {
+    // A VM-backed cgroup supplies the hard total-memory limit unavailable through macOS ulimit.
+    try {
+      const selected = process.env.ANYVIA_AVATAR_DECODER_IMAGE ?? "anyvia-avatar-decoder:1";
+      const digest = execFileSync("docker", ["image", "inspect", "--format", "{{.Id}}", selected], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 2000 }).trim();
+      if (!/^sha256:[0-9a-f]{64}$/.test(digest)) throw new Error("Invalid image");
+      chmodSync(directory, 0o755);
+      const container = `anyvia-avatar-${randomUUID()}`;
+      return { command: "docker", container, cwd: directory, args: ["run", "--rm", "--pull=never", "--name", container,
+        "--network=none", "--memory=256m", "--memory-swap=256m", "--cpus=1", "--pids-limit=16", "--read-only",
+        "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534", "-i",
+        "--mount", `type=bind,source=${directory},target=/decoder,readonly`, "--workdir=/decoder", digest,
+        "node", "--permission", "--allow-fs-read=/decoder", "--max-old-space-size=64", "/decoder/decode-pack.mjs", "--stdio-json", ...extraArgs] };
+    } catch {
+      rmSync(directory, { recursive: true, force: true });
+      return null;
+    }
+  }
+  if (existsSync("/usr/bin/bwrap") && existsSync("/usr/bin/prlimit")) {
+      return {
+      command: "/usr/bin/bwrap",
+      args: ["--unshare-net", "--die-with-parent", "--ro-bind", directory, directory, "--ro-bind", "/usr", "/usr", "--ro-bind", node, node, "--ro-bind-try", "/lib", "/lib", "--ro-bind-try", "/lib64", "/lib64", "--dev", "/dev", "--proc", "/proc", "/usr/bin/prlimit", "--as=1073741824", "--", node, "--disable-wasm-trap-handler", ...nodeArgs],
+      cwd: directory,
+    };
+  }
+  rmSync(directory, { recursive: true, force: true });
+  return null;
+}
+
+function runDecoder(extraArgs: string[], stdin?: Buffer): Promise<unknown> {
+  const launch = sandboxLaunch(extraArgs);
+  if (launch === null) return Promise.reject(new ClientError(permissionFlag() === null ? "解码隔离需要 Node.js 20 或更新版本，已关闭图片包导入" : "图片包导入需要受限解码环境：macOS 请准备本地 anyvia-avatar-decoder:1 Docker 镜像；Linux 需要 bwrap 和 prlimit"));
+  return new Promise((resolve, reject) => {
+    const child = spawn(launch.command, launch.args, {
+      cwd: launch.cwd,
+      stdio: launch.container ? ["pipe", "pipe", "ignore"] : ["pipe", "ignore", "ignore", "ipc"],
+      serialization: "advanced",
+      env: { PATH: process.env.PATH ?? "" },
+    });
+    let settled = false;
+    const cleanupContainer = () => {
+      if (launch.container) {
+        const cleanup = spawn("docker", ["rm", "-f", launch.container], { stdio: "ignore" });
+        cleanup.on("error", () => {});
+      }
+    };
+    const fail = (message: string) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      child.kill("SIGKILL");
+      cleanupContainer();
+      reject(new ClientError(message));
+    };
+    const timer = setTimeout(() => fail("解码超时"), launch.container ? 8000 : 2000);
+    if (child.pid !== undefined) noteDecoderRss(child.pid);
+    const receive = (message: unknown) => {
+      if (child.pid !== undefined) noteDecoderRss(child.pid);
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!launch.container) child.kill("SIGKILL");
+      resolve(message);
+    };
+    child.once("message", receive);
+    if (launch.container) {
+      const chunks: Buffer[] = []; let bytes = 0;
+      child.stdout?.on("data", (chunk: Buffer) => {
+        bytes += chunk.length;
+        if (bytes > 48 * 1024 * 1024) { fail("解码输出过大"); return; }
+        chunks.push(chunk);
+      });
+      child.stdout?.once("end", () => {
+        try { receive(JSON.parse(Buffer.concat(chunks).toString("utf8"))); } catch { fail("解码进程未返回有效结果"); }
+      });
+    }
+    child.once("error", () => fail("解码进程失败"));
+    child.stdin?.on("error", () => fail("解码输入失败"));
+    child.once("close", () => {
+      fail("解码进程未返回结果");
+      rmSync(launch.cwd, { recursive: true, force: true });
+    });
+    if (stdin !== undefined) {
+      child.stdin?.end(stdin);
+    } else child.stdin?.end();
+  });
+}
+
+async function checkDecoderSandbox(): Promise<void> {
+  // A refused connection is meaningful only while the parent is listening.
+  const probe = createServer((socket) => socket.destroy());
+  await new Promise<void>((resolve, reject) => {
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", resolve);
+  });
+  try {
+    const port = (probe.address() as AddressInfo).port;
+    const message = await runDecoder(["--self-check", `--probe-port=${port}`, "--probe=/etc/hosts", `--probe=${realpathSync(fileURLToPath(import.meta.url))}`]);
+    const report = message as { fsDenied?: boolean; netDenied?: boolean };
+    if (report.fsDenied !== true || report.netDenied !== true) throw new ClientError("解码隔离没有同时挡住文件和网络");
+  } finally {
+    await new Promise<void>((resolve) => probe.close(() => resolve()));
+  }
+}
+
+export function assertDecoderSandbox(): Promise<void> {
+  sandboxReady ??= checkDecoderSandbox().catch((error: unknown) => {
+    sandboxReady = null;
+    throw error;
+  });
+  return sandboxReady;
+}
+
+function imageBytes(value: unknown): Buffer {
+  if (typeof value === "object" && value !== null && typeof (value as { base64?: unknown }).base64 === "string") return Buffer.from((value as { base64: string }).base64, "base64");
+  if (Buffer.isBuffer(value)) return value;
+  if (value instanceof Uint8Array) return Buffer.from(value);
+  if (typeof value === "object" && value !== null && (value as { type?: unknown }).type === "Buffer" && Array.isArray((value as { data?: unknown }).data)) {
+    return Buffer.from((value as { data: number[] }).data);
+  }
+  throw new ClientError("形象素材无效");
+}
+
+async function decodeIsolated(bytes: Buffer): Promise<IsolatedPack> {
+  await assertDecoderSandbox();
+  const message = await runDecoder([], bytes) as { ok?: boolean; variants?: SpriteVariant[]; message?: string };
+  if (message.ok && message.variants) {
+    return {
+      variants: message.variants.map((variant) => ({
+        ...variant,
+        files: variant.files.map((file) => ({ ...file, data: imageBytes(file.data) })),
+      })),
+    };
+  }
+  throw new ClientError(message.message ?? "解码失败");
+}

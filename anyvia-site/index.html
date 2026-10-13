@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+
+<html data-lang="zh" data-theme="light" lang="zh-CN">
+<head>
+<!-- Anyvia 官网 · 源码 anyvia-site/index.html · 由设计稿 2 整合 · 2026-09-16 --><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#F7F5F0" name="theme-color"/><meta content="light dark" name="color-scheme"/><meta content="Anyvia，让手边的设备成为通往你已有 AI Agent 的入口。输入随处发生，回应恰好抵达。" name="description"/><title>Anyvia — 你的 AI，就在手边。</title><link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="assets/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="assets/apple-touch-icon.png" rel="apple-touch-icon"/><meta content="Anyvia — 你的 AI，就在手边。" property="og:title"/><meta content="任何设备，触达你已有的 Agent。Reach your agents. Any device." property="og:description"/><meta content="https://anyvia.octoooo.com/assets/og.png" property="og:image"/><meta content="website" property="og:type"/><meta content="https://anyvia.octoooo.com/" property="og:url"/><meta content="summary_large_image" name="twitter:card"/>
+<script id="appearance-boot">/* Set appearance before first paint; file:// and blocked storage are supported. */
+(()=>{let theme='system',lang='zh';try{const t=localStorage.getItem('anyvia-theme');if(['light','dark','system'].includes(t))theme=t;const l=localStorage.getItem('anyvia-lang');if(['zh','en'].includes(l))lang=l;}catch{}const root=document.documentElement;root.dataset.themePreference=theme;root.dataset.theme=theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;root.dataset.lang=lang;root.lang=lang==='zh'?'zh-CN':'en';})();</script><style id="anyvia-styles">
+:root{--paper:#F7F5F0;--ink:#202320;--copper:#B76546;--warm:#ece9e1;--muted:#73766e;--line:rgba(32,35,32,.17);--white:#fffef9;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--gutter:clamp(24px,5vw,96px);--ease:cubic-bezier(.19,1,.22,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}::selection{background:var(--copper);color:var(--paper)}button,a,input{ -webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer}button,a{touch-action:manipulation}button{border:0;background:none}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--copper);outline-offset:7px}button:disabled{cursor:default}svg{overflow:visible}svg.icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}button .icon,a .icon{transition:transform .35s var(--ease)}p,h1,h2,h3{margin:0}h1,h2,h3{font-weight:500}p{color:var(--muted)}.wrap{width:min(100%,1600px);margin-inline:auto;padding-inline:var(--gutter)}.mono{font-family:var(--mono);font-size:10px;letter-spacing:1.25px}.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:2px;line-height:1.4;text-transform:uppercase;display:flex;align-items:center;gap:12px}.eyebrow::before{content:"";width:22px;height:1px;background:var(--copper)}.tiny-dot{width:5px;height:5px;background:var(--copper);border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.skip{position:fixed;left:24px;top:-70px;padding:10px 20px;background:var(--ink);color:var(--paper);z-index:500}.skip{top:12px;transform:translateY(-150%);opacity:0;pointer-events:none}.skip:focus{top:12px;transform:none;opacity:1;pointer-events:auto}.text-button{display:inline-flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid currentColor;font-size:13px;font-weight:500;line-height:1.5}.text-button:hover .icon{transform:translateX(5px)}.text-button .icon{width:19px;height:19px}.pill{background:var(--ink);color:var(--paper);padding:14px 23px;border-radius:2px;display:inline-flex;align-items:center;justify-content:space-between;gap:24px;font-size:12px}.pill:hover{background:var(--copper)}.pill:hover .icon{transform:translate(3px,-3px)}.section-meta{display:flex;gap:24px;align-items:center;border-top:1px solid var(--line);padding-top:24px;font-size:11px;letter-spacing:.4px}.section-meta .mono{color:var(--copper)}.section-head{font-size:clamp(32px,3.55vw,56px);line-height:1.35;letter-spacing:-2px;font-weight:450}.section-head em{font-style:normal;color:var(--copper)}.reveal{opacity:1}.js .reveal{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1.2s var(--ease)}.js .reveal.in{opacity:1;transform:none}.inline-link{text-decoration:underline;text-underline-offset:4px}.site-header{height:94px;position:relative;z-index:50}.site-header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;line-height:1}.brand .mark{display:block;width:29px;height:24px;color:var(--ink)}.brand-word{font-size:28px;font-weight:680;letter-spacing:-1.55px}.header-center{font-size:10px;letter-spacing:1.5px;color:var(--muted);margin-left:7vw}.main-nav{display:flex;gap:32px;align-items:center;font-size:12px}.main-nav>a{position:relative}.main-nav>a:after{content:"";position:absolute;left:0;right:100%;bottom:-6px;height:1px;background:var(--copper);transition:right .3s}.main-nav>a:hover:after{right:0}.nav-actions{display:flex;align-items:center;gap:20px}.language{font-family:var(--mono);font-size:10px;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.2}.language .active{color:var(--ink)}.language .inactive{color:#909186}.language .divider{margin:0 6px;color:#b1b2a7}.menu-toggle{display:none}.reading-progress{position:fixed;top:0;left:0;height:2px;background:var(--copper);z-index:100;width:0;pointer-events:none}.hero{position:relative;min-height:785px;height:calc(100svh - 94px);max-height:1050px;isolation:isolate}.hero-text{position:absolute;left:var(--gutter);top:57px;z-index:3;pointer-events:none}.hero-text>*{pointer-events:auto}.hero-text .eyebrow{margin-bottom:29px}.hero h1{font-size:clamp(70px,6.35vw,104px);line-height:1.2;font-weight:490;letter-spacing:-5.5px;max-width:650px}.hero h1 .copper{color:var(--copper)}.hero-copy{font-size:13px;line-height:1.95;margin-top:24px;letter-spacing:.1px;max-width:370px}.hero-cta{margin-top:22px;gap:40px}.hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:1}.hero-art .h-fiber{fill:none;stroke:#aba99c;stroke-width:.55;opacity:.43}.hero-art .h-fiber.active{stroke:var(--copper);opacity:.59}.hero-art .h-line{fill:none;stroke:var(--copper);stroke-width:1.1;opacity:.5}.hero-art .h-secondary{fill:none;stroke:var(--copper);stroke-width:.8;stroke-dasharray:3 5;opacity:.4}.device-tiny{font-family:var(--mono);font-size:7px;letter-spacing:.8px;fill:var(--ink)}.device-numeral{font-family:var(--sans);letter-spacing:-1px}.screen-hair{fill:none;stroke:#96988c;stroke-width:1.2;opacity:.5}.hero-node{outline:none;cursor:pointer}.hero-node .node-art{transition:filter .4s,opacity .4s}.hero-node:hover .node-art,.hero-node:focus .node-art{filter:drop-shadow(0 7px 9px #20232015)}.hero-node .node-tag{font-family:var(--mono);font-size:9px;letter-spacing:.6px;fill:var(--muted);transition:fill .2s}.hero-node:hover .node-tag,.hero-node.is-selected .node-tag{fill:var(--copper)}.hero-node .node-indicator{fill:var(--copper);opacity:0;transition:opacity .3s}.hero-node.is-selected .node-indicator{opacity:1}.h-label{font-family:var(--mono);font-size:8px;letter-spacing:1.8px;fill:var(--muted)}.portal-name{font-family:var(--sans);font-size:26px;font-weight:550;letter-spacing:-1.4px;fill:var(--ink)}.hero-foot{position:absolute;left:var(--gutter);right:var(--gutter);bottom:25px;display:flex;align-items:center;justify-content:space-between;z-index:5;font-size:10px;color:var(--muted)}.hero-foot-left{display:flex;align-items:center;gap:23px}.hero-foot-left .mono{font-size:9px;letter-spacing:.7px}.scroll-cue{display:flex;align-items:center;gap:20px;color:var(--ink);font-size:11px}.scroll-cue .icon{width:17px;height:17px}.hero-route{padding:5px 0;border-bottom:1px solid var(--line);color:var(--ink);font-family:var(--mono);font-size:9px;letter-spacing:.3px}.hero-motion{display:flex;align-items:center;gap:6px;font-size:10px;padding:6px}.hero-motion .icon{width:13px;height:13px}.floating{animation:float 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.float-b{animation-delay:-2.6s;animation-duration:8s}.float-c{animation-delay:-4.1s;animation-duration:9s}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.arrival-ring{fill:none;stroke:var(--copper);stroke-width:1;opacity:0}.hero-instruction{position:absolute;right:var(--gutter);top:68px;z-index:3;font-size:9px;line-height:1.7;letter-spacing:.9px;color:var(--muted);text-align:right}.hero-instruction b{font-weight:400;color:var(--copper)}
+/* The open-space manifesto */
+.principle{padding-top:74px;padding-bottom:92px}.principle-grid{display:grid;grid-template-columns:1fr 1.42fr;gap:12%;margin-top:60px;align-items:start}.principle-mark{position:relative;height:330px;display:flex;align-items:center}.via-word{font-size:clamp(150px,17vw,260px);line-height:1;letter-spacing:-18px;font-weight:420;position:relative;z-index:2}.via-word .dot{color:var(--copper)}.principle-mark svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}.principle-caption{position:absolute;bottom:3px;left:3px;font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--muted)}.principle-body .section-head{font-size:clamp(31px,3.1vw,49px)}.principle-body>p{margin-top:24px;max-width:430px;font-size:13px;line-height:2}.principle-list{margin-top:37px}.principle-row{padding:15px 0;border-top:1px solid var(--line);display:flex;gap:24px;justify-content:space-between;font-size:11px}.principle-row b{font-weight:500;white-space:nowrap}.principle-row span{color:var(--muted);text-align:right}.principle-row:last-child{padding-bottom:0}.principle-row .icon{width:16px}
+/* A routing instrument, not a chat window */
+.lab{background:var(--ink);color:var(--paper);padding:54px 0 38px;position:relative;overflow:hidden;--line:rgba(247,245,240,.18);--muted:#aaa99e}.lab .section-meta{border-top-color:rgba(247,245,240,.2)}.lab-head{display:flex;align-items:end;justify-content:space-between;gap:50px;margin-top:45px}.lab-head p{max-width:310px;font-size:12px;line-height:2;align-self:center}.lab-head .section-head{font-size:clamp(35px,4.2vw,65px)}.lab-context{display:flex;gap:32px;align-items:center;margin-top:37px;border-bottom:1px solid var(--line)}.lab-context button{position:relative;padding:16px 0;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);white-space:nowrap}.lab-context button .icon{width:17px;height:17px}.lab-context button::after{content:"";position:absolute;left:0;right:100%;bottom:-1px;height:2px;background:var(--copper);transition:right .35s}.lab-context button[aria-pressed="true"]{color:var(--paper)}.lab-context button[aria-pressed="true"]:after{right:0}.context-caption{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.5px;color:var(--muted)}.instrument{display:grid;grid-template-columns:185px 1fr;gap:35px;min-height:427px;position:relative}.input-controls{padding-top:36px;border-right:1px solid var(--line);padding-right:27px;position:relative;z-index:3}.control-label{font-size:9px;letter-spacing:1.4px;color:var(--muted);font-family:var(--mono)}.input-options{display:flex;flex-direction:column;gap:2px;margin:13px 0 23px}.input-option{display:flex;align-items:center;gap:11px;font-size:11px;padding:10px 0;color:var(--muted);text-align:left}.input-option .icon{width:18px;height:18px}.input-option::after{content:"";width:4px;height:4px;border-radius:50%;margin-left:auto;background:var(--copper);opacity:0}.input-option[aria-pressed="true"]{color:var(--paper)}.input-option[aria-pressed="true"]::after{opacity:1}.agent-options{display:flex;flex-direction:column;gap:7px;margin-top:13px}.agent-option{font-size:11px;text-align:left;color:var(--muted);padding:2px 0;display:flex;align-items:center;gap:8px}.agent-option .agent-radio{width:8px;height:8px;border:1px solid #77796e;border-radius:50%;display:inline-flex}.agent-option[aria-pressed="true"]{color:var(--paper)}.agent-option[aria-pressed="true"] .agent-radio{border-color:var(--copper);background:var(--copper);box-shadow:inset 0 0 0 2px var(--ink)}.routing-stage{position:relative;min-width:0;height:422px}.routing-svg{position:absolute;inset:0;width:100%;height:100%}.routing-svg .wire{stroke:#707269;fill:none;stroke-width:.8;opacity:.5}.routing-svg .wire-ghost{stroke:#707269;stroke-dasharray:3 6;opacity:.18;fill:none;stroke-width:.8}.routing-svg .wire-hot{stroke:var(--copper);fill:none;stroke-width:1.4;opacity:0;transition:opacity .3s}.routing-svg .wire-hot.on{opacity:1}.routing-svg .stage-node{fill:var(--ink);stroke:#5a5f52;stroke-width:.7}.routing-svg text{font-family:var(--sans)}.routing-svg .lab-tiny{font-family:var(--mono);fill:#9a9d8e;font-size:8px;letter-spacing:.8px}.routing-svg .lab-white{fill:var(--paper)}.lab-agent{position:absolute;top:31px;left:49%;transform:translateX(-50%);text-align:center}.lab-agent h3{font-size:17px;letter-spacing:-.4px;font-weight:500}.lab-agent .agent-tag{font-family:var(--mono);font-size:8px;letter-spacing:1.2px;color:var(--muted);margin-bottom:6px}.lab-agent .agent-role{font-size:9px;color:var(--muted);margin-top:6px}.lab-agent .agent-role .tiny-dot{width:4px;height:4px;transition:background .3s}.lab-gateway{position:absolute;left:37%;top:45%;width:70px;transform:translate(-50%,-50%);text-align:center}.lab-gateway .mark{width:42px;height:33px;display:block;margin:auto;color:var(--paper)}.lab-gateway .gateway-label{font-size:13px;letter-spacing:-.5px;margin-top:9px}.lab-gateway .gateway-role{font-family:var(--mono);font-size:7px;letter-spacing:1px;color:var(--muted);white-space:nowrap;position:relative;left:50%;transform:translateX(-50%);width:140px}.stage-input{position:absolute;left:2%;top:45%;transform:translateY(-50%);text-align:center;min-width:80px}.stage-input .icon{width:32px;height:32px;stroke-width:1}.stage-input .stage-input-label{font-size:9px;color:var(--muted);margin-top:11px}.stage-input .stage-wave{display:flex;height:15px;align-items:center;justify-content:center;gap:3px;margin-top:11px}.stage-wave i{display:block;width:2px;background:var(--copper);height:4px}.stage-wave i:nth-child(2n){height:12px}.stage-wave i:nth-child(3n){height:8px}.stage-wave.active i{animation:wave .7s ease-in-out infinite alternate}.stage-wave.active i:nth-child(2n){animation-delay:-.3s}.stage-wave.active i:nth-child(3n){animation-delay:-.5s}@keyframes wave{to{height:3px;opacity:.4}}.stage-quote{position:absolute;left:0;bottom:24px;width:49%;padding:12px 16px;border-left:1px solid var(--copper);color:#ddd9cc;font-size:12px;line-height:1.7}.stage-quote small{display:block;font-size:8px;letter-spacing:1px;margin-bottom:7px;color:var(--muted);font-family:var(--mono)}.output-device{position:absolute;right:1%;top:40%;transform:translateY(-30%);width:235px;transition:opacity .25s,transform .35s var(--ease)}.output-device .output-label{font-family:var(--mono);font-size:8px;letter-spacing:1px;margin-bottom:14px;color:var(--muted)}.output-shell{border:1px solid #676c5f;border-radius:10px;padding:6px;position:relative;min-height:145px;background:#2d302a}.output-screen{border-radius:5px;background:#F0EDE3;color:var(--ink);padding:16px 17px;min-height:129px}.screen-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:7px;letter-spacing:.7px;border-bottom:1px solid #2023201c;padding-bottom:7px}.screen-dot{width:4px;height:4px;background:var(--copper);border-radius:50%;opacity:.3}.screen-dot.on{opacity:1}.output-title{font-size:14px;margin-top:14px;line-height:1.6;letter-spacing:-.2px}.output-sub{font-size:8px;color:var(--muted);margin-top:8px}.output-stand{height:18px;width:2px;background:#74796b;margin:auto;position:relative}.output-stand:after{content:"";position:absolute;width:70px;left:-34px;bottom:0;height:1px;background:#74796b}.output-device[data-mode="away"]{width:138px;right:6%;top:32%}.output-device[data-mode="away"] .output-shell{border-radius:23px;padding:6px;min-height:221px}.output-device[data-mode="away"] .output-screen{border-radius:17px;min-height:207px;padding:20px 12px}.output-device[data-mode="away"] .output-screen:before{content:"";display:block;background:var(--ink);width:29px;height:5px;border-radius:4px;margin:-12px auto 16px}.output-device[data-mode="away"] .output-stand{display:none}.output-device[data-mode="away"] .output-title{font-size:12px}.output-device[data-mode="away"] .output-sub{font-size:8px;line-height:1.8}.output-device[data-mode="dnd"]{width:226px;right:1%}.output-device[data-mode="dnd"] .output-shell{border:1px dashed #7a7d6f;padding:0;border-radius:0;background:transparent}.output-device[data-mode="dnd"] .output-screen{background:transparent;color:var(--paper);min-height:145px}.output-device[data-mode="dnd"] .screen-top{border-bottom-color:#f7f5f02b}.output-device[data-mode="dnd"] .output-sub{color:#aaa99e}.output-device[data-mode="dnd"] .output-stand{display:none}.output-reason{font-size:9px;color:var(--muted);line-height:1.7;text-align:center;margin-top:16px}.lab-action-row{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:30px;padding:20px 0}.run-button{display:flex;align-items:center;gap:17px;color:var(--paper);font-size:12px;padding:0;min-width:170px}.run-circle{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid #8a8c7d;border-radius:50%;transition:background .3s,border-color .3s}.run-button:hover .run-circle{background:var(--copper);border-color:var(--copper)}.run-button .run-circle .icon{width:16px;height:16px}.route-steps{display:flex;gap:28px;font-size:10px;color:#898d7e;align-items:center;flex-wrap:wrap}.route-step{display:flex;align-items:center;gap:8px;transition:color .3s}.route-step .step-no{font-family:var(--mono);font-size:8px;color:inherit}.route-step.active{color:var(--paper)}.route-step.complete{color:#c2876a}.lab-bottom{display:flex;justify-content:space-between;align-items:start;gap:35px;padding-top:22px}.lab-live{font-size:11px;line-height:1.7;color:#cfcec1;min-height:20px}.lab-disclaimer{font-size:9px;line-height:1.8;max-width:350px;color:#909485}.lab-disclaimer button{text-decoration:underline;text-underline-offset:3px;color:#c9cbbd;font-size:inherit;padding:0}
+/* A single shared reading state, spread over very different surfaces */
+.shared{padding-top:94px;padding-bottom:95px}.shared-intro{display:flex;justify-content:space-between;align-items:end;gap:55px;margin-top:46px}.shared-intro p{font-size:12px;line-height:2;max-width:295px}.shared-demo{height:378px;position:relative;display:flex;align-items:center;justify-content:center;gap:65px;margin-top:40px}.shared-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.shared-wires path{fill:none;stroke:var(--copper);stroke-width:.8;opacity:.4}.shared-wires .sync-wave{stroke-width:2;opacity:0}.shared-wires .sync-wave.syncing{stroke-dasharray:90 1300;animation:sync-travel 1.2s var(--ease) forwards;opacity:1}@keyframes sync-travel{from{stroke-dashoffset:1400}to{stroke-dashoffset:0;opacity:0}}.shared-unit{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}.shared-frame{position:relative;background:var(--ink);padding:7px;border:1px solid #64685a;box-shadow:0 15px 34px #2023200c;border-radius:12px}.shared-screen{background:var(--paper);padding:17px 18px;border-radius:5px;width:258px;height:155px;position:relative}.shared-screen header{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:8px;line-height:1;border-bottom:1px solid var(--line);padding-bottom:10px;letter-spacing:.3px}.unread-badge{background:var(--copper);color:var(--paper);border-radius:8px;font-size:8px;min-width:15px;height:15px;display:flex;align-items:center;justify-content:center;transition:all .5s}.read-done .unread-badge{color:var(--muted);background:#2023200a}.shared-screen .shared-title{font-size:13px;margin-top:14px;line-height:1.6;transition:color .4s}.shared-screen .shared-source{font-size:8px;margin-top:5px;color:var(--muted)}.read-button{font-size:9px;margin-top:12px;padding:3px 0;color:var(--copper);display:flex;align-items:center;gap:6px;border-bottom:1px solid #b7654640}.read-button .icon{width:12px;height:12px}.read-button:disabled{color:var(--muted);border-bottom-color:transparent}.shared-stand{height:30px;width:43px;border-bottom:3px solid #71776a;border-left:7px solid transparent;border-right:7px solid transparent;position:relative}.shared-stand::after{content:"";position:absolute;left:50%;top:0;height:27px;width:2px;background:#929786}.shared-phone .shared-frame{border-radius:27px;padding:6px}.shared-phone .shared-screen{width:145px;height:244px;border-radius:20px;padding:26px 13px 16px}.shared-phone .shared-screen::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:31px;height:6px;border-radius:5px;background:var(--ink)}.shared-phone .shared-screen::after{content:"";position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:32px;height:3px;border-radius:3px;background:#20232044}.shared-phone .shared-screen header{font-size:7px;padding-top:4px}.shared-phone .shared-title{margin-top:28px;font-size:12px}.shared-phone .shared-source{font-size:7px}.shared-phone .read-button{margin-top:25px}.shared-eink .shared-frame{background:#e0dfd3;border:1px solid #acae9e;border-radius:8px;padding:8px 20px 8px 8px}.shared-eink .shared-screen{width:160px;height:202px;border:1px solid #20232030;border-radius:2px;padding:17px 15px}.shared-eink .shared-title{font-size:12px;margin-top:24px}.shared-eink .unread-badge{background:var(--ink);border-radius:0}.shared-eink .shared-screen:after{content:"";position:absolute;right:-14px;top:70px;width:4px;height:15px;border-top:3px solid #858b7c;border-bottom:3px solid #858b7c}.shared-eink .read-only-label{font-size:8px;margin-top:18px;color:var(--muted);display:flex;align-items:center;gap:4px}.shared-eink .read-only-label .icon{width:10px;height:10px}.device-label{margin-top:22px;font-size:9px;letter-spacing:.4px;color:var(--muted);text-align:center}.device-label b{display:block;font-size:10px;font-weight:500;color:var(--ink);margin-bottom:3px}.shared-num{position:absolute;font-family:var(--sans);font-size:300px;color:#20232004;line-height:1;left:-5px;top:24px;z-index:0;font-weight:300;letter-spacing:-20px}.shared-bottom{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:28px;padding-top:26px}.sync-state{display:flex;align-items:center;gap:14px}.sync-state .state-token{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:5px 9px;font-family:var(--mono);font-size:8px;letter-spacing:.4px}.sync-state p{font-size:11px;line-height:1.7}.sync-state strong{color:var(--ink);font-weight:500}.reset-button{font-size:10px;display:flex;align-items:center;gap:9px;white-space:nowrap;padding:8px 0}.reset-button .icon{width:14px;height:14px}.read-footnote{font-size:9px;margin-top:16px;color:var(--muted);line-height:1.8;max-width:840px}
+/* Device index, intentionally not a card grid */
+.atlas{padding-top:34px;padding-bottom:80px}.atlas-head{display:flex;align-items:end;justify-content:space-between;gap:50px;margin-top:44px}.atlas-head p{font-size:12px;max-width:300px;line-height:2}.device-shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:60px;border-bottom:1px solid var(--line)}.shelf-device{padding:10px 0 25px;text-align:left;position:relative;color:var(--muted);min-width:0}.shelf-device:after{content:"";position:absolute;bottom:-1px;height:2px;left:0;right:100%;background:var(--copper);transition:right .35s}.shelf-device[aria-pressed="true"]:after{right:0}.shelf-device .shelf-image{width:100%;height:158px;overflow:visible;transition:transform .5s var(--ease),opacity .3s;opacity:.65}.shelf-device:hover .shelf-image,.shelf-device[aria-pressed="true"] .shelf-image{transform:translateY(-7px);opacity:1}.shelf-device .shelf-num{font-family:var(--mono);font-size:8px;letter-spacing:1px;color:#96978b}.shelf-name{display:block;margin-top:20px;font-size:12px;color:var(--ink);font-weight:500}.shelf-status{font-size:8px;display:block;margin-top:5px;white-space:nowrap;color:var(--muted)}.shelf-status:before{content:"";width:4px;height:4px;border:1px solid #8a8d7c;display:inline-block;border-radius:50%;margin-right:5px;vertical-align:middle}.shelf-device[data-evidence="device"] .shelf-status:before{background:var(--copper);border-color:var(--copper)}.atlas-detail{display:grid;grid-template-columns:1fr 1.4fr .8fr;gap:35px;padding-top:27px;min-height:130px}.atlas-detail h3{font-size:19px;letter-spacing:-.5px;font-weight:500}.atlas-detail .mono{font-size:8px;letter-spacing:.8px;color:var(--copper);margin-top:6px;display:block}.atlas-detail p{font-size:11px;line-height:1.95;max-width:470px}.atlas-detail .atlas-level{font-size:10px;text-align:right;color:var(--muted);padding-top:4px}.atlas-detail .atlas-level b{font-size:10px;color:var(--ink);display:block;font-weight:500;margin-bottom:6px}.atlas-future{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:10px;line-height:1.7;margin-top:18px}.atlas-future .icon{width:14px;height:14px}.boundary{border-top:1px solid var(--line);margin-top:35px}.boundary summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:23px 0;font-size:12px}.boundary summary::-webkit-details-marker{display:none}.boundary summary .icon{width:15px;height:15px;transition:transform .25s}.boundary[open] summary .icon{transform:rotate(180deg)}.boundary-content{padding:2px 0 23px;display:grid;grid-template-columns:repeat(3,1fr);gap:35px}.boundary-content p{font-size:10px;line-height:1.9}.boundary-content b{display:block;color:var(--ink);font-size:11px;font-weight:500;margin-bottom:8px}
+/* A quiet ending; the path stays open. */
+.closing{border-top:1px solid var(--line);overflow:hidden;position:relative;padding-top:75px;padding-bottom:50px}.closing-grid{display:flex;justify-content:space-between;align-items:center;gap:40px;position:relative;z-index:2}.closing h2{font-size:clamp(47px,6.8vw,108px);line-height:1.08;letter-spacing:-5px;font-weight:430}.closing h2 .last{color:var(--copper)}.closing-copy{padding-right:3%;max-width:340px}.closing-copy p{font-size:13px;line-height:2;margin-bottom:29px}.closing-line{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}.closing-line path{stroke:var(--copper);fill:none;stroke-width:.65;opacity:.2}.footer{position:relative;display:flex;justify-content:space-between;align-items:center;gap:25px;padding-top:51px;margin-top:64px;border-top:1px solid var(--line);z-index:2}.footer .brand-word{font-size:25px}.footer .brand .mark{width:24px}.footer-middle{font-size:10px;color:var(--muted)}.footer-links{display:flex;align-items:center;gap:23px}.footer-links button{font-size:10px;padding:4px 0;color:var(--muted)}.footer-links button:hover{color:var(--ink)}.footer-note{font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:25px;letter-spacing:.8px}.mobile-nav{display:none}.modal{position:fixed;inset:0;background:#20232075;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(9px)}.modal[hidden]{display:none}.modal-panel{background:var(--paper);width:min(710px,100%);max-height:85svh;overflow-y:auto;padding:40px;box-shadow:0 20px 90px #0002;position:relative}.modal-top{display:flex;align-items:center;justify-content:space-between;gap:25px;border-bottom:1px solid var(--line);padding-bottom:20px}.modal-top h2{font-size:21px;font-weight:500;letter-spacing:-.7px}.modal-close{padding:3px;display:flex}.modal-copy{font-size:12px;line-height:1.95}.modal-copy h3{font-size:13px;font-weight:600;margin-top:25px;margin-bottom:10px}.modal-copy p{margin-top:12px}.modal-copy ul{padding-left:17px;color:var(--muted);font-size:11px}.modal-copy code{font-family:var(--mono);font-size:10px;overflow-wrap:anywhere}.modal-source{font-size:10px;word-break:break-word;border-top:1px solid var(--line);margin-top:25px;padding-top:16px;color:var(--muted)}.motion-paused .floating,.motion-paused .stage-wave i{animation-play-state:paused!important}.tab-hidden .floating,.tab-hidden .stage-wave i{animation-play-state:paused!important}.js .hero-text{animation:hero-enter 1.3s var(--ease) both}@keyframes hero-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}[data-lang="en"] .hero h1{font-size:clamp(76px,6.7vw,106px);letter-spacing:-5px;line-height:1.05}[data-lang="en"] .hero-copy{max-width:390px}[data-lang="en"] .section-head{letter-spacing:-2.3px;line-height:1.15}[data-lang="en"] .principle-body .section-head{font-size:clamp(34px,3.6vw,56px)}
+
+/* v2 — theme-aware surfaces, intrinsic layouts and full-size touch controls. */
+:root {
+ --paper:#F7F5F0; --ink:#202320; --copper:#B76546; --warm:#ECE9E1;
+ --muted:#666D61; --line:rgba(32,35,32,.17); --white:#FFFEF9;
+ --header-bg:rgba(247,245,240,.94); --header-h:84px;
+ --gutter:clamp(24px,4.5vw,80px); --surface:#F0EDE5;
+ --focus:#9E4F33; --shadow:rgba(14,19,13,.12);
+ color-scheme:light;
+}
+:root[data-theme="dark"] {
+ --paper:#171C18; --ink:#EDEEE6; --copper:#D99270; --warm:#252D26;
+ --muted:#A5AFA1; --line:rgba(232,239,224,.18); --white:#202821;
+ --header-bg:rgba(23,28,24,.95); --surface:#252E27;
+ --focus:#EAA686; --shadow:rgba(0,0,0,.3);
+ color-scheme:dark;
+}
+html {scroll-padding-top:calc(var(--header-h) + 24px); scrollbar-gutter:stable;}
+body {background:var(--paper); color:var(--ink); overflow-wrap:break-word;}
+main {isolation:isolate;}
+button,a,summary {-webkit-tap-highlight-color:transparent;}
+button,a {touch-action:manipulation;}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible {outline-color:var(--focus);outline-offset:4px;}
+button:disabled {opacity:.8;}
+.wrap {width:min(100%,1600px);}
+.wrap > *, .principle-grid > *, .instrument > *, .shared-intro > *, .atlas-detail > *, .closing-grid > * {min-width:0;}
+p {text-wrap:pretty;}
+.section-head {text-wrap:balance;}
+[hidden] {display:none!important;}
+.sr-only {position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;}
+.text-button {min-height:44px;}
+/* Header controls never move into the navigation drawer. */
+.site-header {height:var(--header-h);position:sticky;top:0;z-index:100;width:100%;background:var(--header-bg);border-bottom:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.brand {flex-shrink:0;min-height:44px;}
+.brand-word {font-weight:680;}
+.header-center {margin-left:0;white-space:nowrap;}
+.nav-actions {display:flex;align-items:center;gap:10px;min-width:0;}
+.main-nav {gap:24px;margin-right:14px;white-space:nowrap;}
+.main-nav>a {min-height:44px;display:flex;align-items:center;}
+.main-nav>a:after {bottom:5px;}
+.header-controls {display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.language,.theme-toggle,.menu-toggle,.github-link {height:44px;min-height:44px;min-width:44px;border:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
+.language {font-size:11px;padding:0 9px;min-width:62px;}
+.language .divider {margin:0 6px;color:var(--muted);opacity:.5;}
+.language .inactive {color:var(--muted);}
+.language .active {color:var(--ink);}
+.theme-toggle,.menu-toggle {padding:0;}
+.theme-toggle .icon {width:19px;height:19px;}
+.github-link {gap:8px;padding:0 14px;border:1px solid var(--line);margin-left:6px;transition:color .2s,background .2s,border-color .2s;font-size:12px;white-space:nowrap;}
+.github-link svg {width:18px;height:18px;fill:currentColor;stroke:none;}
+.menu-toggle {display:none;}
+.mobile-nav {position:fixed;top:var(--header-h);left:0;right:0;z-index:99;max-height:calc(100dvh - var(--header-h));overflow-y:auto;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 16px 30px var(--shadow);padding:18px var(--gutter) 24px;display:none;}
+.mobile-nav a {min-height:50px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:15px;}
+.mobile-nav a::after {content:'↗';color:var(--copper);font-size:18px;}
+.mobile-nav a:last-child {border-bottom:0;}
+.reading-progress {z-index:102;}
+/* Main brand marks follow the page; illustrated hardware keeps its material. */
+
+.hero {height:clamp(780px,calc(100svh - var(--header-h)),930px);min-height:780px;max-height:none;overflow:hidden;}
+.hero-text {top:50px;}
+.hero h1 {font-size:clamp(74px,6.35vw,104px);line-height:1.2;letter-spacing:-4.5px;}
+.hero-copy {font-size:14px;max-width:390px;line-height:1.95;}
+.hero-cta {margin-top:22px;font-size:13px;}
+.hero-instruction {top:58px;font-size:10px;line-height:1.9;}
+.hero-art {inset:0;width:100%;height:100%;}
+.mobile-art {display:none;}
+.hero-art .h-fiber {stroke:var(--muted);opacity:.3;}
+.hero-art .h-fiber.active {stroke:var(--copper);opacity:.6;}
+.hero-node .node-tag,.hero-art .h-label {fill:var(--muted);}
+.hero-node .node-art,.shelf-image {--ink:#202320;--paper:#F7F5F0;--muted:#73766e;}
+.hero-node .node-tag {font-size:10px;}
+.hero-node:focus-visible .node-tag {fill:var(--copper);font-weight:700;}
+.hero-node:focus-visible .node-art {filter:drop-shadow(0 0 4px var(--copper));}
+.hero-foot {bottom:20px;gap:20px;}
+.hero-foot-left {gap:14px;min-width:0;}
+.hero-route {font-size:10px;overflow-wrap:anywhere;}
+.hero-motion {min-height:44px;min-width:44px;font-size:11px;padding:8px;}
+.hero-motion .icon {width:15px;height:15px;}
+.scroll-cue {min-height:44px;flex-shrink:0;}
+/* Comfortable copy sizes rather than miniaturizing whole sections. */
+.principle-body>p {font-size:14px;max-width:480px;}
+.principle-row {font-size:12px;}
+.principle-grid {grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);gap:9%;}
+.principle-caption {font-size:10px;}
+.section-meta {font-size:12px;gap:24px;}
+.section-meta>.mono {white-space:nowrap;font-size:10px;}
+.principle-row span {text-wrap:pretty;}
+/* The dark routing theatre is intentionally an inset surface in both themes. */
+.lab {--ink:#202320;--paper:#F7F5F0;--muted:#ACB3A5;--line:rgba(247,245,240,.2);--copper:#D58B6B;--focus:#EAA686;background:var(--ink);color:var(--paper);}
+[data-theme="dark"] .lab {--ink:#101610;--paper:#EDEEE6;--muted:#A4B29F;--line:rgba(237,238,230,.18);--copper:#D99270;}
+.lab-head p {font-size:14px;max-width:345px;}
+.lab-context {gap:32px;}
+.lab-context button {min-height:52px;font-size:13px;}
+.context-caption {font-size:10px;}
+.instrument {grid-template-columns:172px minmax(0,1fr);gap:30px;}
+.input-controls {padding-right:20px;}
+.control-label {font-size:10px;}
+.input-option,.agent-option {font-size:12px;min-height:44px;}
+.agent-options {gap:0;margin-top:8px;}
+.input-options {gap:0;margin-top:8px;}
+.input-option::after {flex-shrink:0;}
+.agent-option .agent-radio {flex-shrink:0;}
+.routing-stage {height:440px;}
+.lab-agent {top:27px;left:47%;max-width:230px;}
+.lab-agent h3 {font-size:19px;}
+.lab-agent .agent-tag {font-size:10px;}
+.lab-agent .agent-role {font-size:11px;}
+.lab-gateway {left:35%;top:44%;width:82px;}
+.lab-gateway .gateway-label {font-size:15px;}
+.lab-gateway .gateway-role {font-size:9px;width:160px;letter-spacing:.5px;}
+.stage-input {left:0;top:44%;min-width:90px;}
+.stage-input .stage-input-label {font-size:11px;}
+.stage-input .stage-wave {margin-top:8px;}
+.stage-quote {font-size:14px;bottom:20px;width:51%;color:var(--paper);}
+.stage-quote small {font-size:10px;}
+.output-device {width:240px;right:0;top:43%;}
+.output-device .output-label {font-size:10px;}
+.output-screen {--muted:#656E5E;color:#202320;background:#F0EDE3;min-height:142px;padding:16px;}
+.screen-top {font-size:9px;}
+.output-title {font-size:15px;}
+.output-sub {font-size:10px;}
+.output-device[data-mode="away"] {width:157px;right:4%;top:33%;}
+.output-device[data-mode="away"] .output-title {font-size:14px;}
+.output-device[data-mode="away"] .output-sub {font-size:10px;}
+.output-device[data-mode="away"] .output-screen {min-height:227px;}
+.output-device[data-mode="dnd"] {width:236px;right:0;}
+.output-device[data-mode="dnd"] .output-screen {--muted:#ACB3A5;min-height:158px;background:var(--ink);}
+.output-device[data-mode="dnd"] .output-shell {background:var(--ink);}
+.output-reason {font-size:11px;}
+[data-theme="dark"] .lab .output-screen {background:#253227;color:#EEF0E7;--muted:#ADB9A7;}
+[data-theme="dark"] .lab .output-shell {background:#1B251D;border-color:#53684F;}
+[data-theme="dark"] .lab .screen-top {border-bottom-color:#EEF0E726;}
+[data-theme="dark"] .lab .output-device[data-mode="dnd"] .output-screen,
+[data-theme="dark"] .lab .output-device[data-mode="dnd"] .output-shell {background:var(--ink);}
+[data-theme="dark"] .lab .output-device[data-mode="away"] .output-screen::before {background:#111811;}
+.run-button {min-height:48px;font-size:14px;}
+.run-circle {height:42px;width:42px;flex-shrink:0;}
+.run-button:disabled {opacity:1;}
+.run-button:disabled .run-circle {border-color:var(--copper);}
+.route-steps {font-size:12px;gap:23px;color:var(--muted);}
+.route-step .step-no {font-size:10px;}
+.lab-live {font-size:13px;min-height:46px;color:#CED6C7;flex:1;}
+.lab-disclaimer {font-size:11px;max-width:360px;color:var(--muted);}
+.lab-disclaimer button {min-height:44px;display:inline-flex;align-items:center;font-size:11px;color:var(--paper);}
+/* Device displays have real space for content and 44px read actions. */
+.shared-intro p,.atlas-head p {font-size:14px;max-width:340px;}
+.shared-demo {height:420px;gap:clamp(24px,4.5vw,65px);}
+.shared-frame {background:#292E28;box-shadow:0 15px 34px var(--shadow);}
+.shared-screen {width:290px;height:211px;padding:18px 20px;}
+.shared-screen header {font-size:10px;}
+.shared-screen .shared-title {font-size:15px;line-height:1.6;}
+.shared-screen .shared-source {font-size:10px;}
+.read-button {min-height:44px;font-size:12px;margin-top:7px;padding:6px 0;line-height:1.4;text-align:left;}
+.read-button .icon {width:15px;height:15px;flex-shrink:0;}
+.unread-badge {height:19px;min-width:19px;font-size:10px;color:#fffef9;}
+.shared-phone .shared-screen {width:170px;height:284px;padding:30px 16px 18px;}
+.shared-phone .shared-screen header {font-size:9px;}
+.shared-phone .shared-title {font-size:14px;margin-top:26px;}
+.shared-phone .shared-source {font-size:9px;}
+.shared-phone .read-button {margin-top:19px;}
+.shared-phone .shared-screen::before {background:#202320;}
+.shared-phone .shared-screen::after {background:var(--muted);}
+.shared-eink .shared-screen {width:178px;height:240px;padding:18px 15px;background:#EAEADF;color:#202320;--ink:#202320;--paper:#EAEADF;--muted:#646A5C;--line:#20232026;}
+.shared-eink .shared-title {font-size:14px;}
+.shared-eink .read-only-label {font-size:10px;min-height:44px;}
+.shared-eink .read-only-label .icon {width:13px;height:13px;}
+.read-done .unread-badge {background:var(--warm);color:var(--muted);}
+.read-done .shared-eink .unread-badge {background:#DDDFD2;color:#586050;}
+.device-label {font-size:11px;max-width:100%;line-height:1.6;}
+.device-label b {font-size:13px;}
+[data-theme="dark"] .shared-screen:not(.shared-eink .shared-screen) {background:var(--surface);}
+[data-theme="dark"] .shared-phone .shared-screen::before {background:#111611;}
+[data-theme="dark"] .shared-num {color:#EDEEE606;}
+.sync-state {min-width:0;flex:1;flex-wrap:wrap;gap:12px;}
+.sync-state .state-token {font-size:10px;white-space:nowrap;}
+.sync-state p {font-size:13px;}
+.reset-button {font-size:12px;min-height:44px;}
+.read-footnote {font-size:11px;max-width:1000px;}
+/* Device index: adapt the grid, never conceal evidence labels. */
+.device-shelf {grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;}
+.shelf-device .shelf-num {font-size:10px;color:var(--muted);}
+.shelf-name {font-size:13px;}
+.shelf-status {font-size:10px;line-height:1.8;white-space:normal;min-height:36px;}
+.shelf-device .shelf-image {opacity:.8;}
+[data-theme="dark"] .shelf-device .shelf-image {opacity:.9;}
+.shelf-device[aria-pressed="true"] .shelf-image {opacity:1;}
+.atlas-detail {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.75fr);gap:30px;}
+.atlas-detail p {font-size:13px;}
+.atlas-detail .mono {font-size:10px;line-height:1.7;overflow-wrap:anywhere;}
+.atlas-detail .atlas-level,.atlas-detail .atlas-level b {font-size:11px;}
+.atlas-future {font-size:12px;align-items:start;}
+.atlas-future .icon {margin-top:3px;}
+.boundary summary {min-height:56px;font-size:14px;gap:20px;}
+.boundary-content p {font-size:13px;}
+.boundary-content b {font-size:14px;}
+.closing-copy p {font-size:14px;}
+.closing h2 {font-size:clamp(54px,6.4vw,96px);letter-spacing:-4px;}
+[data-lang="zh"] .closing h2 {line-height:1.2;letter-spacing:-3px;}
+.footer-links {flex-wrap:wrap;gap:18px;}
+.footer-links button,.footer-links a {font-size:12px;min-height:44px;display:inline-flex;align-items:center;}
+.footer-middle {font-size:12px;}
+.footer-note {font-size:10px;line-height:1.8;}
+.modal {z-index:200;background:rgba(6,12,7,.5);padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));}
+.modal-panel {max-height:calc(100dvh - 48px);max-width:740px;overscroll-behavior:contain;border:1px solid var(--line);}
+.modal-close {height:44px;width:44px;min-width:44px;align-items:center;justify-content:center;}
+.modal-copy,.modal-copy p {font-size:14px;}
+.modal-copy h3 {font-size:15px;}
+.modal-copy ul {font-size:13px;}
+.modal-copy code,.modal-source {font-size:11px;}
+.modal-source {overflow-wrap:anywhere;}
+.theme-system {padding:0;text-decoration:underline;text-underline-offset:4px;color:var(--copper);min-height:44px;}
+@media(hover:hover) and (pointer:fine) {
+ .language:hover,.theme-toggle:hover,.menu-toggle:hover {background:var(--warm);}
+ .github-link:hover {background:var(--ink);color:var(--paper);border-color:var(--ink);}
+ .input-option:hover,.agent-option:hover {color:var(--paper);}
+}
+@media(min-width:1500px) {
+ .hero {height:880px;}
+ .hero-text {top:65px;}
+ .hero-instruction {top:73px;}
+}
+@media(max-width:1350px) {
+ .header-center {display:none;}
+ .hero-foot-left>.mono {display:none;}
+ .instrument {grid-template-columns:148px minmax(0,1fr);gap:24px;}
+ .output-device {width:210px;}
+ .output-device[data-mode="dnd"] {width:210px;}
+ .shared-demo {gap:35px;}
+ .shared-screen {width:260px;}
+ .atlas-detail {grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);}
+ .atlas-detail .atlas-level {grid-column:2;display:flex;flex-wrap:wrap;gap:8px 20px;text-align:left;padding-top:0;}
+}
+@media(max-width:1050px) {
+ :root {--gutter:clamp(24px,4.5vw,45px);--header-h:76px;}
+ .main-nav {display:none;}
+ .menu-toggle {display:inline-flex;}
+ .mobile-nav:not([hidden]) {display:block;}
+ .brand-word {font-size:27px;}
+ /* Tablet: text and drawing participate in document flow. */
+ .hero {height:auto;min-height:0;max-height:none;padding-top:44px;padding-bottom:22px;overflow:hidden;}
+ .hero-text {position:relative;top:auto;left:auto;right:auto;}
+ .hero h1 {font-size:clamp(76px,10vw,100px);max-width:740px;}
+ [data-lang="en"] .hero h1 {font-size:clamp(78px,10vw,102px);max-width:820px;}
+ .hero-text .eyebrow {margin-bottom:24px;}
+ .hero-copy {font-size:15px;max-width:620px;}
+ .hero-cta {margin-top:18px;font-size:14px;}
+ .hero-instruction {top:49px;right:var(--gutter);max-width:190px;font-size:9px;}
+ .hero-art.desktop-art {position:relative;inset:auto;width:calc(100% + 2 * var(--gutter));margin-inline:calc(-1 * var(--gutter));height:auto;aspect-ratio:1440/790;display:block;margin-top:-18px;}
+ .hero-foot {position:relative;inset:auto;display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:0;}
+ .hero-motion span {display:inline;}
+ .hero-route {font-size:11px;}
+ .principle {padding-top:58px;padding-bottom:70px;}
+ .principle-grid {grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:6%;margin-top:42px;}
+ .principle-mark {height:300px;}
+ .via-word {font-size:clamp(160px,21vw,210px);letter-spacing:-14px;}
+ .principle-caption {font-size:9px;}
+ .principle-body .section-head {font-size:clamp(30px,3.8vw,42px);letter-spacing:-1.5px;}
+ [data-lang="en"] .principle-body .section-head {font-size:clamp(33px,4.4vw,46px);}
+ .principle-row {display:block;}
+ .principle-row span {display:block;text-align:left;margin-top:4px;}
+ .section-head {font-size:clamp(34px,4.4vw,46px);letter-spacing:-1.5px;}
+ .lab-head {gap:30px;}
+ .lab-head .section-head {font-size:clamp(38px,4.7vw,51px);}
+ .lab-head p {max-width:270px;}
+ .instrument {grid-template-columns:minmax(0,1fr);gap:0;}
+ .input-controls {display:grid;grid-template-columns:1fr 1fr;gap:24px;border-right:0;border-bottom:1px solid var(--line);padding:20px 0 18px;}
+ .input-options,.agent-options {display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 18px;margin:5px 0 0;}
+ .input-option {gap:7px;}
+ .input-option::after {display:none;}
+ .agent-option {gap:6px;}
+ .routing-stage {height:448px;}
+ .output-device {width:220px;right:1%;}
+ .output-device[data-mode="away"] {right:6%;}
+ .lab-gateway {left:34%;}
+ .lab-agent {left:46%;}
+ .lab-action-row {gap:20px;}
+ .route-steps {gap:15px;font-size:11px;}
+ .lab-bottom {gap:26px;}
+ .lab-disclaimer {max-width:310px;}
+ .shared {padding-block:70px;}
+ .shared-intro p,.atlas-head p {max-width:280px;}
+ .shared-demo {gap:24px;}
+ .shared-screen {width:225px;padding:16px;}
+ .shared-phone .shared-screen {width:157px;}
+ .shared-eink .shared-screen {width:151px;}
+ .device-shelf {grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 30px;border-bottom:0;margin-top:40px;}
+ .shelf-device {border-bottom:1px solid var(--line);padding-bottom:18px;}
+ .shelf-device .shelf-image {height:155px;}
+ .shelf-name {margin-top:12px;}
+ .shelf-status {min-height:20px;font-size:11px;}
+ .atlas-detail {border-top:1px solid var(--line);margin-top:24px;gap:16px 28px;}
+ .boundary-content {gap:24px;}
+ .closing {padding-top:60px;}
+ .closing h2 {font-size:clamp(54px,7vw,76px);letter-spacing:-3px;}
+ .closing-copy {max-width:285px;padding:0;}
+ .footer-middle {display:none;}
+}
+@media(max-width:760px) {
+ .hero-instruction {display:none;}
+ .principle-grid {grid-template-columns:1fr;gap:36px;margin-top:24px;}
+ .principle-mark {height:200px;max-width:400px;}
+ .via-word {font-size:178px;}
+ .principle-caption {bottom:0;}
+ .principle-body .section-head,[data-lang="en"] .principle-body .section-head {font-size:clamp(32px,5.8vw,43px);}
+ .principle-body>p {max-width:600px;}
+ .principle-row {display:flex;align-items:baseline;gap:20px;}
+ .principle-row span {text-align:right;margin-top:0;}
+ .lab-head,.shared-intro,.atlas-head {display:block;margin-top:32px;}
+ .lab-head p,.shared-intro p,.atlas-head p {max-width:530px;margin-top:24px;font-size:14px;line-height:1.95;}
+ .lab-head .section-head {font-size:clamp(37px,6.5vw,49px);}
+ .lab-context {gap:24px;margin-top:27px;}
+ .context-caption {display:none;}
+ .input-controls {gap:14px 24px;}
+ .input-options,.agent-options {gap:4px 12px;}
+ .input-option,.agent-option {font-size:12px;}
+ .routing-stage {height:466px;}
+ .lab-gateway {left:34%;}
+ .lab-agent {left:44%;top:27px;}
+ .output-device {width:190px;right:0;}
+ .output-device[data-mode="dnd"] {width:190px;}
+ .stage-quote {width:54%;}
+ .lab-action-row {flex-wrap:wrap;gap:16px;padding:18px 0;}
+ .route-steps {width:100%;justify-content:space-between;gap:12px;font-size:12px;}
+ .lab-bottom {flex-direction:column;gap:12px;}
+ .lab-live {min-height:46px;}
+ .lab-disclaimer {max-width:100%;font-size:11px;}
+ .shared-demo {height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:28px 24px;max-width:460px;justify-items:center;align-items:start;margin:36px auto 0;}
+ .shared-desktop {grid-column:1 / -1;width:min(100%,340px);}
+ .shared-phone {grid-column:1;grid-row:2;width:min(100%,182px);justify-self:end;}
+ .shared-eink {grid-column:2;grid-row:2;width:min(100%,196px);justify-self:start;padding-top:13px;}
+ .shared-frame {width:100%;}
+ .shared-screen,.shared-phone .shared-screen,.shared-eink .shared-screen {width:100%;}
+ .shared-screen {min-height:211px;height:auto;}
+ .shared-phone .shared-screen {min-height:278px;height:auto;padding:29px 13px 18px;}
+ .shared-eink .shared-screen {min-height:245px;height:auto;padding:18px 12px;}
+ .shared-screen .shared-title {font-size:15px;}
+ .shared-phone .shared-title,.shared-eink .shared-title {font-size:14px;}
+ .shared-phone .read-button {margin-top:20px;}
+ .shared-eink .shared-frame {padding-right:16px;}
+ .shared-num {font-size:240px;top:165px;left:-20px;}
+ .shared-wires {top:60px;height:calc(100% - 90px);}
+ .shared-bottom {align-items:start;gap:18px;}
+ .sync-state {flex-direction:column;align-items:start;gap:14px;}
+ .device-label {margin-top:14px;font-size:10px;}
+ .device-label b {font-size:12px;}
+ .device-shelf {gap:22px;}
+ .atlas-detail {grid-template-columns:1fr;gap:14px;}
+ .atlas-detail p {max-width:none;}
+ .atlas-detail .atlas-level {grid-column:auto;display:flex;}
+ .boundary-content {grid-template-columns:1fr;gap:22px;}
+ .boundary-content p {font-size:14px;}
+ .closing-grid {display:block;}
+ .closing h2 {font-size:clamp(58px,10vw,78px);}
+ .closing-copy {max-width:480px;margin-top:30px;}
+ .closing-copy p {margin-bottom:17px;}
+ .footer {margin-top:40px;padding-top:26px;align-items:start;}
+}
+@media(max-width:700px) {
+ :root {--gutter:clamp(18px,5vw,30px);--header-h:72px;}
+ .site-header-inner {gap:8px;}
+ .brand-word {font-size:25px;letter-spacing:-1.3px;}
+ .brand .mark {width:25px;height:22px;}
+ .hero {padding-top:32px;padding-bottom:22px;}
+ .hero h1 {font-size:clamp(50px,12.4vw,80px);letter-spacing:-3px;line-height:1.2;}
+ [data-lang="en"] .hero h1 {font-size:clamp(49px,12.8vw,82px);letter-spacing:-2.6px;line-height:1.08;}
+ .hero-text .eyebrow {font-size:10px;letter-spacing:1.5px;line-height:1.7;margin-bottom:23px;}
+ .hero-copy,[data-lang="en"] .hero-copy {font-size:14px;max-width:100%;margin-top:22px;line-height:1.9;}
+ .hero-copy br {display:none;}
+ .hero-cta {font-size:13px;margin-top:16px;gap:26px;}
+ .hero-art.desktop-art {display:none;}
+ .hero-art.mobile-art {position:relative;display:block;inset:auto;width:min(100%,460px);height:auto;aspect-ratio:360/420;transform:none;margin:25px auto 8px;overflow:visible;}
+ .mobile-art .node-tag {font-size:10px;}
+ .hero-foot {gap:6px 16px;}
+ .hero-foot-left {width:100%;justify-content:space-between;gap:8px;}
+ .hero-route {font-size:10px;border-bottom:0;line-height:1.8;}
+ .hero-motion {font-size:10px;padding-inline:6px;}
+ .scroll-cue {font-size:11px;gap:13px;min-height:32px;}
+ .section-meta {align-items:start;flex-wrap:wrap;gap:10px 18px;padding-top:19px;font-size:12px;}
+ .section-meta .mono {line-height:1.8;}
+ .principle {padding-top:38px;padding-bottom:54px;}
+ .principle-grid {gap:27px;}
+ .principle-mark {height:192px;max-width:340px;}
+ .principle-row {display:block;font-size:13px;}
+ .principle-row span {display:block;text-align:left;margin-top:5px;font-size:12px;}
+ .principle-list {margin-top:28px;}
+ .lab {padding:38px 0 28px;}
+ .lab-head .section-head,[data-lang="en"] .lab-head .section-head {font-size:clamp(33px,6.2vw,43px);}
+ .lab-context {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+ .lab-context button {padding:13px 0;font-size:12px;gap:8px;justify-content:center;text-align:center;white-space:normal;}
+ .lab-context button .icon {flex-shrink:0;}
+ .input-controls {grid-template-columns:minmax(0,1fr);gap:14px;padding-top:20px;padding-bottom:19px;}
+ .input-group {display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:10px;}
+ .control-label {font-size:10px;line-height:1.8;letter-spacing:.4px;}
+ .input-options,.agent-options {margin:0;gap:4px 16px;}
+ .input-option,.agent-option {font-size:12px;min-height:44px;}
+ /* Portrait routing is a distinct composition. SVG paths are measured from these live nodes. */
+ .routing-stage {height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto;align-items:start;column-gap:24px;row-gap:42px;padding:30px 0 22px;}
+ .routing-stage .routing-svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+ .stage-input,.lab-agent,.lab-gateway,.stage-quote,.output-device,.output-device[data-mode="away"],.output-device[data-mode="dnd"] {position:relative;inset:auto;transform:none;min-width:0;}
+ .stage-input {grid-row:1;grid-column:1;justify-self:start;width:120px;min-height:88px;padding:8px 3px;}
+ .stage-input .icon {width:30px;height:30px;}
+ .stage-input .stage-input-label {font-size:12px;margin-top:8px;}
+ .stage-input .stage-wave {height:14px;}
+ .lab-agent {grid-row:1;grid-column:2;justify-self:end;align-self:start;max-width:170px;padding:6px 2px;text-align:center;min-height:88px;}
+ .lab-agent .agent-tag {font-size:9px;letter-spacing:.5px;line-height:1.6;margin-bottom:7px;}
+ .lab-agent h3 {font-size:18px;}
+ .lab-agent .agent-role {font-size:11px;line-height:1.8;margin-top:6px;}
+ .lab-gateway {grid-row:2;grid-column:1/-1;justify-self:center;width:112px;min-height:84px;text-align:center;}
+ .lab-gateway .mark {width:42px;height:34px;}
+ .lab-gateway .gateway-label {font-size:16px;margin-top:8px;}
+ .lab-gateway .gateway-role {font-size:10px;width:184px;white-space:normal;line-height:1.8;}
+ .output-device {grid-row:3;grid-column:1/-1;justify-self:center;width:min(100%,310px);}
+ .output-device .output-label {text-align:center;font-size:10px;margin-bottom:12px;}
+ .output-screen {padding:18px 20px;min-height:151px;}
+ .output-title {font-size:16px;margin-top:16px;}
+ .output-sub {font-size:11px;margin-top:10px;}
+ .output-reason {font-size:12px;line-height:1.8;margin-top:14px;}
+ .output-device[data-mode="away"] {width:178px;}
+ .output-device[data-mode="away"] .output-screen {padding:23px 16px;min-height:236px;}
+ .output-device[data-mode="away"] .output-title {font-size:15px;}
+ .output-device[data-mode="away"] .output-sub {font-size:11px;}
+ .output-device[data-mode="dnd"] {width:min(100%,310px);}
+ .output-device[data-mode="dnd"] .output-screen {min-height:157px;}
+ .stage-quote {grid-row:4;grid-column:1/-1;width:100%;font-size:14px;padding:10px 15px;margin-top:-13px;line-height:1.8;}
+ .stage-quote small {font-size:10px;line-height:1.8;letter-spacing:.4px;}
+ .lab-action-row {padding:17px 0 20px;gap:18px;}
+ .run-button {width:100%;min-height:52px;font-size:14px;}
+ .route-steps {font-size:11px;gap:12px;}
+ .route-step {gap:7px;}
+ .route-step .step-no {font-size:10px;}
+ .lab-live {font-size:13px;line-height:1.9;}
+ .lab-disclaimer {font-size:11px;line-height:1.9;}
+ .shared {padding-block:52px;}
+ .shared-intro .section-head,.atlas-head .section-head,[data-lang="en"] .shared-intro .section-head,[data-lang="en"] .atlas-head .section-head {font-size:clamp(33px,6.6vw,44px);line-height:1.35;}
+ [data-lang="en"] .shared-intro .section-head,[data-lang="en"] .atlas-head .section-head {line-height:1.15;letter-spacing:-1.5px;}
+ .shared-intro p,.atlas-head p {font-size:14px;}
+ .shared-bottom {margin-top:30px;flex-wrap:wrap;gap:12px;}
+ .sync-state {flex-basis:100%;}
+ .sync-state p {font-size:13px;}
+ .read-footnote {font-size:11px;line-height:1.9;}
+ .atlas {padding-top:20px;padding-bottom:42px;}
+ .device-shelf {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 24px;margin-top:35px;}
+ .shelf-device {padding-top:3px;}
+ .shelf-device .shelf-image {height:145px;}
+ .shelf-name {font-size:14px;}
+ .shelf-status {font-size:11px;min-height:20px;}
+ .atlas-detail {padding:22px 0;border-top:0;border-bottom:1px solid var(--line);min-height:0;grid-column:1/-1;margin:0;gap:12px;}
+ .atlas-detail h3 {font-size:22px;}
+ .atlas-detail p {font-size:13px;line-height:1.95;}
+ .atlas-detail .atlas-level {font-size:11px;gap:4px 16px;}
+ .atlas-detail .mono {font-size:10px;}
+ .atlas-future {font-size:12px;line-height:1.85;margin-top:26px;}
+ .boundary {margin-top:26px;}
+ .boundary summary {font-size:14px;}
+ .closing {padding-top:45px;padding-bottom:24px;}
+ .closing h2 {font-size:clamp(52px,10.5vw,75px);}
+ [data-lang="zh"] .closing h2 {font-size:clamp(49px,10.6vw,74px);}
+ .footer {flex-wrap:wrap;gap:10px 20px;}
+ .footer-links {gap:12px 20px;}
+ .footer-links button,.footer-links a {font-size:12px;}
+ .footer-note {font-size:9px;margin-top:18px;letter-spacing:.4px;}
+ .modal {padding:16px;}
+ .modal-panel {padding:23px;max-height:calc(100dvh - 32px);}
+ .modal-top {gap:10px;padding-bottom:15px;}
+ .modal-top h2 {font-size:20px;line-height:1.6;}
+ .modal-copy,.modal-copy p {font-size:14px;}
+}
+@media(max-width:480px) {
+ :root {--gutter:20px;--header-h:68px;}
+ .brand {gap:7px;}
+ .brand-word {font-size:23px;}
+ .brand .mark {width:23px;height:21px;}
+ .header-controls {gap:3px;}
+ .language {min-width:52px;padding:0 5px;font-size:10px;}
+ .language .divider {margin-inline:4px;}
+ .github-link {width:44px;padding:0;margin-left:0;border-color:transparent;}
+ .github-label {display:none;}
+ .hero {padding-top:28px;}
+ .hero-route {font-size:9px;letter-spacing:.1px;}
+ .hero-motion span {font-size:10px;}
+ .hero .eyebrow {font-size:9px;letter-spacing:1px;}
+ .hero-text .eyebrow {margin-bottom:22px;}
+ .hero-copy,[data-lang="en"] .hero-copy {font-size:14px;}
+ .hero-art.mobile-art {margin-top:28px;}
+ .principle-body .section-head,[data-lang="en"] .principle-body .section-head {font-size:32px;}
+ .lab-head .section-head {font-size:32px;letter-spacing:-1px;}
+ [data-lang="en"] .lab-head .section-head {font-size:36px;letter-spacing:-1.4px;}
+ .lab-context {gap:10px;}
+ .lab-context button {flex-direction:column;gap:7px;min-height:73px;font-size:12px;line-height:1.4;}
+ .input-group {grid-template-columns:1fr;gap:3px;}
+ .input-controls {gap:12px;}
+ .input-options,.agent-options {justify-content:space-between;gap:8px;}
+ .input-option,.agent-option {font-size:12px;}
+ .input-option {gap:7px;}
+ .input-option .icon {width:17px;height:17px;}
+ .agent-option {gap:7px;}
+ .routing-stage {gap:42px 20px;}
+ .lab-agent {max-width:143px;}
+ .lab-agent h3 {font-size:17px;}
+ .stage-input {width:108px;}
+ .route-steps {display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;font-size:12px;}
+ .shared-demo {column-gap:16px;row-gap:25px;}
+ .shared-phone,.shared-eink {width:100%;}
+ .shared-phone .shared-screen {padding:28px 10px 17px;min-height:276px;}
+ .shared-eink .shared-frame {padding:7px 12px 7px 7px;}
+ .shared-eink .shared-screen {padding:16px 9px;min-height:238px;}
+ .shared-screen .shared-source,.shared-phone .shared-source {font-size:9px;}
+ .shared-phone .shared-title,.shared-eink .shared-title {font-size:13px;}
+ .shared-phone .read-button {font-size:11px;}
+ .shared-eink .read-only-label {font-size:10px;}
+ .shared-eink .shared-screen:after {right:-9px;width:3px;}
+ .device-label {font-size:10px;letter-spacing:0;}
+ .shelf-device .shelf-image {height:128px;}
+ .device-shelf {gap:22px 20px;}
+ .section-meta {font-size:11px;}
+ .section-meta .mono {font-size:9px;letter-spacing:1px;}
+ .footer-links {width:100%;justify-content:space-between;gap:8px;}
+}
+@media(max-width:359px) {
+ :root {--gutter:16px;}
+ .site-header-inner {gap:4px;}
+ .brand {gap:6px;}
+ .brand .mark {width:21px;height:19px;}
+ .brand-word {font-size:22px;letter-spacing:-1.25px;}
+ .nav-actions {gap:0;}
+ .header-controls {gap:2px;}
+ .language {min-width:48px;padding:0 3px;}
+ .hero h1 {font-size:47px;letter-spacing:-2.5px;}
+ [data-lang="en"] .hero h1 {font-size:47px;letter-spacing:-2.2px;}
+ .hero-copy,[data-lang="en"] .hero-copy {font-size:14px;}
+ .hero-route {font-size:8px;}
+ .hero-motion {padding:6px;}
+ .hero-motion span {display:none;}
+ .principle-body .section-head,[data-lang="en"] .principle-body .section-head {font-size:29px;letter-spacing:-1.2px;}
+ .lab-head .section-head {font-size:29px;letter-spacing:-1px;}
+ [data-lang="en"] .lab-head .section-head {font-size:32px;}
+ .input-option,.agent-option {font-size:11px;gap:5px;}
+ .input-option .icon {width:16px;height:16px;}
+ .lab-agent .agent-role {font-size:10px;}
+ .shared-intro .section-head,.atlas-head .section-head,[data-lang="en"] .shared-intro .section-head,[data-lang="en"] .atlas-head .section-head {font-size:30px;}
+ .shared-screen .shared-source,.shared-phone .shared-source {font-size:8px;letter-spacing:0;}
+ .shared-eink .read-only-label {font-size:9px;}
+ .shared-phone .read-button {gap:4px;}
+ .device-label {font-size:9px;}
+ .shelf-status {font-size:10px;}
+ .closing h2,[data-lang="zh"] .closing h2 {font-size:49px;letter-spacing:-2.4px;}
+ .modal-panel {padding:18px;}
+ .modal-top h2 {font-size:18px;}
+}
+@media(max-height:500px) and (orientation:landscape) {
+ :root {--header-h:60px;}
+ .hero {padding-top:26px;}
+ .mobile-nav {padding-block:10px;}
+ .mobile-nav a {min-height:44px;}
+ .modal {align-items:flex-start;padding:10px;}
+ .modal-panel {max-height:calc(100dvh - 20px);padding:20px;}
+}
+@supports(padding:max(0px)) {
+ @media(max-width:1050px) {
+  .wrap {padding-left:max(var(--gutter),env(safe-area-inset-left));padding-right:max(var(--gutter),env(safe-area-inset-right));}
+ }
+ .closing {padding-bottom:max(24px,env(safe-area-inset-bottom));}
+}
+@media(prefers-reduced-motion:reduce) {
+ html {scroll-behavior:auto;}
+ *,*::before,*::after {animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
+ .js .reveal {opacity:1;transform:none;}
+ .floating {animation:none!important;}
+}
+@media(prefers-contrast:more) {
+ :root {--muted:var(--ink);--line:currentColor;}
+ .hero-art .h-fiber {opacity:.6;}
+ .shelf-device .shelf-image {opacity:1;}
+}
+@media print {
+ :root {--paper:#fff;--ink:#202320;--muted:#555;--line:#bbb;color-scheme:light;}
+ .site-header,.hero-foot,.hero-instruction,.lab,.shared-demo,.footer-links,.modal,.mobile-nav {display:none!important;}
+ .hero {min-height:0;height:auto;padding-top:20px;}
+ .hero-text {position:static;}
+ .hero h1 {font-size:50px;}
+ .hero-art {display:none!important;}
+ .reveal {opacity:1!important;transform:none!important;}
+ .principle,.shared,.atlas {padding-block:25px;}
+ .section-head,.closing h2 {font-size:32px!important;}
+ a {color:inherit;}
+
+}
+/* Final optical/accessibility refinements shared by both appearances. */
+#hero-agent-name,#hero-mobile-agent-name,.mobile-art>text {fill:var(--ink);}
+@media(max-width:1050px){html{scrollbar-gutter:auto;}}
+@media(max-width:700px){
+ .mobile-art .node-tag{font-size:9px!important;letter-spacing:.45px!important;}
+ .mobile-art .h-label{font-size:7px!important;}
+ #hero-mobile-agent-name{font-size:12px;}
+}
+.hero-art .theme-ink{fill:var(--ink);}
+@media(max-width:700px){.shared-num{left:0;}}
+@media(min-width:1051px) and (max-width:1199px){[data-lang="en"] .hero h1{font-size:70px;}}
+
+/* Brand mark (open A: long stroke + short stroke) — rendered from #i-mark, long stroke follows theme ink, short stroke stays copper. */
+.hero-art .hero-mark{color:var(--ink)}
+/* 05 · Self-hosted install */
+.install{padding-top:20px;padding-bottom:64px}
+.install-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:end;margin:34px 0 40px}
+.install-head p{font-size:15px;color:var(--muted);line-height:1.9;margin:0}
+.install-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.install-step{background:var(--paper);padding:28px 28px 30px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.step-index{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--copper)}
+.install-step h3{margin:0;font-size:18px;font-weight:500;letter-spacing:-.3px}
+.install-step pre{margin:0;background:var(--warm);border-radius:4px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.75;color:var(--ink);-webkit-overflow-scrolling:touch;tab-size:2}
+.install-step pre code{font:inherit;white-space:pre}
+.install-step p{margin:0;font-size:13px;line-height:1.8;color:var(--muted)}
+.install-step p a{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.install-foot{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:30px}
+.closing-actions{display:flex;flex-wrap:wrap;gap:12px 32px}
+.footer-links .footer-ext{color:var(--muted);gap:4px}.footer-links .footer-ext:hover{color:var(--ink)}.footer-links .footer-ext i{font-style:normal;color:var(--copper);font-size:13px;line-height:1}
+@media(max-width:1050px){.install-head{grid-template-columns:1fr;gap:18px}}
+@media(max-width:760px){.install-steps{grid-template-columns:1fr}.install-step{padding:22px 20px 24px}.install{padding-bottom:44px}.install-step pre{font-size:11.5px}}
+</style></head><body>
+<svg aria-hidden="true" height="0" style="position:absolute;overflow:hidden" width="0"><symbol id="i-mark" viewbox="-12 -12 162.9 124"><path fill="currentColor" d="M3.27 94.71 A3.46 3.46 0 0 0 6.22 100.00 L40.27 100.00 A5.41 5.41 0 0 0 44.88 97.43 L88.15 27.15 A3.03 3.03 0 0 0 88.21 24.07 L77.55 5.16 A10.82 10.82 0 0 0 58.92 4.79 Z"></path><path fill="var(--copper)" d="M77.46 52.01 A2.60 2.60 0 0 1 79.74 48.16 L106.75 48.16 A3.46 3.46 0 0 1 109.75 49.88 L136.59 96.10 A2.60 2.60 0 0 1 134.34 100.00 L106.65 100.00 A4.76 4.76 0 0 1 102.47 97.53 Z"></path></symbol><defs><symbol id="i-arrow" viewbox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"></path></symbol><symbol id="i-arrow-up" viewbox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"></path></symbol><symbol id="i-down" viewbox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"></path></symbol><symbol id="i-play" viewbox="0 0 24 24"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"></path></symbol><symbol id="i-pause" viewbox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.7"></path></symbol><symbol id="i-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol><symbol id="i-reset" viewbox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"></path></symbol><symbol id="i-close" viewbox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></symbol><symbol id="i-phone" viewbox="0 0 24 24"><rect height="20" rx="3" width="11" x="6.5" y="2"></rect><path d="M10 5h4M10 19h4"></path></symbol><symbol id="i-watch" viewbox="0 0 24 24"><path d="m8 5 1-4h6l1 4M8 19l1 4h6l1-4"></path><rect height="14" rx="4" width="14" x="5" y="5"></rect><path d="M12 8v4l3 2"></path></symbol><symbol id="i-badge" viewbox="0 0 24 24"><rect height="19" rx="3" width="14" x="5" y="3"></rect><path d="M9 3V1h6v2M8 17h1m3 0h1m3 0h1"></path><rect height="6" rx="1" width="8" x="8" y="7"></rect></symbol><symbol id="i-desktop" viewbox="0 0 24 24"><rect height="13" rx="2" width="20" x="2" y="4"></rect><path d="M9 17v4h6v-4M6 21h12"></path></symbol><symbol id="i-mic" viewbox="0 0 24 24"><rect height="12" rx="3" width="6" x="9" y="2"></rect><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v4m-3 0h6"></path></symbol><symbol id="i-inbox" viewbox="0 0 24 24"><path d="m3 5-2 10v5h22v-5L21 5Z"></path><path d="M1 15h6l2 3h6l2-3h6"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3 9 9 0 1 0 20 15Z"></path></symbol><symbol id="i-house" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z"></path></symbol><symbol id="i-walk" viewbox="0 0 24 24"><circle cx="14" cy="3" r="2"></circle><path d="m7 11 5-5 3 5 5 2m-8-7-2 9-5 7m5-7 5 3 1 4"></path></symbol><symbol id="i-lock" viewbox="0 0 24 24"><rect height="11" rx="2" width="14" x="5" y="10"></rect><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"></path></symbol><symbol id="i-read" viewbox="0 0 24 24"><path d="M3 5h7c2 0 2 2 2 2s0-2 2-2h7v15h-7c-2 0-2 2-2 2s0-2-2-2H3Z"></path><path d="M12 7v15"></path></symbol><symbol id="i-text" viewbox="0 0 24 24"><path d="M4 4h16M12 4v16M8 20h8"></path></symbol><symbol id="i-menu" viewbox="0 0 24 24"><path d="M3 8h18M3 16h18"></path></symbol><symbol id="i-info" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10v1"></path></symbol><symbol id="i-volume" viewbox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"></path></symbol><symbol id="i-spark" viewbox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5"></path></symbol><symbol id="i-eink" viewbox="0 0 24 24"><rect height="20" rx="2" width="16" x="4" y="2"></rect><path d="M7 7h9M7 11h9M7 15h5M18 9v2m0 2v2"></path></symbol><symbol id="i-terminal" viewbox="0 0 24 24"><path d="m4 7 5 5-5 5M12 18h8"></path></symbol><lineargradient id="device-edge" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#eeeeE5"></stop><stop offset=".44" stop-color="#aaafa0"></stop><stop offset=".63" stop-color="#e8e9de"></stop><stop offset="1" stop-color="#8b9281"></stop></lineargradient><lineargradient id="speaker-grad"><stop stop-color="#c5c9b9"></stop><stop offset=".45" stop-color="#ebeade"></stop><stop offset="1" stop-color="#babfac"></stop></lineargradient><g id="art-phone"><ellipse cx="8" cy="86" fill="#202320" opacity=".055" rx="58" ry="10"></ellipse><g transform="rotate(-12)"><rect fill="url(#device-edge)" height="170" rx="18" stroke="#777970" stroke-width="1" width="90" x="-45" y="-88"></rect><rect fill="#202320" height="164" rx="16" width="84" x="-42" y="-85"></rect><rect fill="#F7F5F0" height="151" rx="12" width="74" x="-37" y="-79"></rect><rect fill="#202320" height="5" rx="3" width="24" x="-12" y="-75"></rect><text class="device-tiny" x="-27" y="-46">ANYVIA</text><path class="screen-hair" d="M-26-27H19M-26-17H26"></path><g stroke="#B76546" stroke-linecap="round" stroke-width="2.4"><path d="M-21 10v8M-14 3v22M-7-4v37M0 0v29M7-7v42M14 3v22M21 10v8"></path></g><rect fill="#202320" height="3" opacity=".3" rx="2" width="28" x="-14" y="61"></rect></g></g><g id="art-watch"><ellipse cy="88" fill="#202320" opacity=".04" rx="64" ry="9"></ellipse><g transform="rotate(14)"><path d="M-22-54-18-104H18L22-54M-22 43l4 59h36l4-59" fill="#d3cec1" stroke="#b1ae9f"></path><path d="M-14-101v46M14-101v46M-14 44v54M14 44v54" stroke="#ebe7dd"></path><rect fill="url(#device-edge)" height="104" rx="25" stroke="#73766a" width="80" x="-40" y="-55"></rect><rect fill="#202320" height="96" rx="22" width="72" x="-36" y="-51"></rect><path d="M40-17h4v20h-4" stroke="#73766a" stroke-width="3"></path><text class="device-numeral" fill="#F7F5F0" font-size="21" text-anchor="middle" x="0" y="-16">09:41</text><circle cy="9" fill="none" r="12" stroke="#74766b"></circle><path d="m-5 9 4 4 8-9" fill="none" stroke="#B76546" stroke-width="2"></path></g></g><g id="art-badge"><ellipse cy="78" fill="#202320" opacity=".05" rx="56" ry="8"></ellipse><g transform="rotate(9)"><path d="M-13-61v-27a13 13 0 0 1 26 0v27" fill="none" stroke="#959487" stroke-width="3"></path><rect fill="#d5d4c9" height="128" rx="11" stroke="#919589" width="84" x="-42" y="-60"></rect><rect fill="#202320" height="80" rx="4" width="68" x="-34" y="-51"></rect><text fill="#F7F5F0" font-size="7" letter-spacing="1" text-anchor="middle" x="0" y="-26">ANYVIA</text><path d="M-20-5h5l4-8 5 16 4-10h6l4-8 5 16 4-6h6" fill="none" stroke="#B76546" stroke-width="1.4"></path><g fill="#F7F5F0" stroke="#a9ab9c"><circle cx="-21" cy="46" r="5"></circle><circle cy="46" r="5"></circle><circle cx="21" cy="46" r="5"></circle></g></g></g><g id="art-desktop"><ellipse cy="88" fill="#202320" opacity=".045" rx="102" ry="10"></ellipse><g transform="rotate(-7)"><path d="m-12 30-7 48h67l-23-48" fill="#c8c9c0" stroke="#95978c"></path><path d="M-23 80h77" stroke="#73766a" stroke-width="3"></path><rect fill="url(#device-edge)" height="116" rx="11" stroke="#8c9084" width="182" x="-91" y="-56"></rect><rect fill="#202320" height="108" rx="8" width="174" x="-87" y="-52"></rect><rect fill="#F7F5F0" height="91" rx="3" width="156" x="-78" y="-44"></rect><text class="device-tiny" x="-65" y="-25">ANYVIA</text><circle cx="65" cy="-28" fill="#B76546" r="2"></circle><text class="device-numeral" font-size="25" x="-65" y="5">09:41</text><path class="screen-hair" d="M17-4h43M17 5h34M17 14h39"></path><path d="M-65 29h127" opacity=".2" stroke="#202320" stroke-width=".6"></path><path d="M-65 35h67" stroke="#B76546" stroke-width="2"></path><circle cx="84" cy="0" fill="#72766d" r="2"></circle></g></g><g id="art-eink"><ellipse cy="104" fill="#202320" opacity=".04" rx="84" ry="10"></ellipse><g transform="rotate(11)"><rect fill="#dddcd0" height="196" rx="9" stroke="#a0a393" width="142" x="-71" y="-101"></rect><rect fill="#F7F5F0" height="178" rx="3" stroke="#c3c4b7" width="113" x="-64" y="-93"></rect><text class="device-tiny" x="-51" y="-74">ANYVIA</text><path class="screen-hair" d="M-51-63H35"></path><text class="device-numeral" font-size="26" x="-51" y="-32">01</text><path class="screen-hair" d="M-51-15h71M-51-7h83M-51 1h79M-51 9h54M-51 32h79M-51 40h63M-51 48h73"></path><circle cx="59" cy="-8" fill="#b3b5a4" r="3"></circle><circle cx="59" cy="12" fill="#b3b5a4" r="3"></circle></g></g><g id="art-speaker"><ellipse cy="56" fill="#202320" opacity=".05" rx="62" ry="8"></ellipse><g transform="rotate(-8)"><path d="M-48-31v68c0 22 96 22 96 0v-68" fill="url(#speaker-grad)" stroke="#acae9f"></path><ellipse cy="-31" fill="#e5e3d8" rx="48" ry="16" stroke="#b3b6a6"></ellipse><ellipse cy="-31" fill="none" rx="35" ry="10" stroke="#B76546" stroke-width=".9"></ellipse><path d="M-4-31h8m-4-4v8" stroke="#73786c"></path><g opacity=".2" stroke="#686e60" stroke-width=".6"><path d="M-38-10V37m8-44v48m8-45v48m8-46v48m8-46v48m8-48v48m8-48v48m8-48v48m8-48v48m8-49v48"></path></g></g></g></defs><symbol id="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></symbol><symbol id="i-github" viewbox="0 0 24 24"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.73 2.64 1.23 3.28.94.1-.73.4-1.23.72-1.51-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.01-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.76 10.76 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.61 1.55.23 2.7.12 2.98.72.78 1.15 1.78 1.15 3.01 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"></path></symbol></svg><a class="skip" data-en="Skip to main content" data-zh="跳到主要内容" href="#main">跳到主要内容</a><div aria-hidden="true" class="reading-progress"></div><header class="site-header"><div class="site-header-inner wrap"><a aria-label="Anyvia 首页" class="brand" data-aria-en="Anyvia home" data-aria-zh="Anyvia 首页" href="#top"><svg aria-hidden="true" class="mark" viewbox="-12 -12 162.9 124"><use href="#i-mark"></use></svg><span class="brand-word">Anyvia</span></a><div class="header-center" data-en="A PERSONAL CONNECTION FABRIC" data-zh="一个人的设备 × AI">一个人的设备 × AI</div><div class="nav-actions"><nav aria-label="主导航" class="main-nav" data-aria-en="Main navigation" data-aria-zh="主导航"><a data-en="The idea" data-zh="为什么是 Anyvia" href="#idea">为什么是 Anyvia</a><a data-en="The experience" data-zh="体验通路" href="#experience">体验通路</a><a data-en="The devices" data-zh="设备地图" href="#devices">设备地图</a><a data-en="Install" data-zh="自托管安装" href="#install">自托管安装</a></nav><div class="header-controls"><button aria-label="Switch to English" class="language" id="language" type="button"><span class="active">中</span><span class="divider">/</span><span class="inactive">EN</span></button><button aria-label="切换为深色模式" aria-pressed="false" class="theme-toggle" id="theme-toggle" title="切换为深色模式" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-moon"></use></svg></button><button aria-controls="mobile-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle" id="menu-toggle" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-menu"></use></svg></button><a aria-label="在 GitHub 查看项目（新标签页）" class="github-link" data-aria-en="View the project on GitHub (opens a new tab)" data-aria-zh="在 GitHub 查看项目（新标签页）" href="https://github.com/Octo-o-o-o/Octoooo" id="header-github" rel="noopener noreferrer" target="_blank" title="GitHub · Octo-o-o-o/Octoooo"><svg aria-hidden="true" viewbox="0 0 24 24"><use href="#i-github"></use></svg><span class="github-label">GitHub</span></a></div></div></div></header><nav aria-label="移动导航" class="mobile-nav" data-aria-en="Mobile navigation" data-aria-zh="移动导航" hidden="" id="mobile-nav"><a data-en="The idea" data-zh="为什么是 Anyvia" href="#idea">为什么是 Anyvia</a><a data-en="The experience" data-zh="体验通路" href="#experience">体验通路</a><a data-en="The devices" data-zh="设备地图" href="#devices">设备地图</a><a data-en="Install" data-zh="自托管安装" href="#install">自托管安装</a></nav><main id="main"><section aria-labelledby="hero-title" class="hero wrap" id="top"><div class="hero-text"><div class="eyebrow" data-en="ANY DEVICE. YOUR AGENT." data-zh="任何设备，连接你的 AI。">任何设备，连接你的 AI。</div><h1 id="hero-title"><span data-en="Your AI." data-zh="你的 AI。">你的 AI。</span><br/><span class="copper" data-en="Within reach." data-zh="就在手边。">就在手边。</span></h1><p class="hero-copy" data-en="A way to reach the agents you already trust. &lt;br&gt;From the device at hand. To the moment that matters." data-html="" data-zh="随手拿起一台设备，连接你已经在用的 Agent。&lt;br&gt;让输入从任何一处出发，让回应恰好抵达。">随手拿起一台设备，连接你已经在用的 Agent。<br/>让输入从任何一处出发，让回应恰好抵达。</p><a class="text-button hero-cta" href="#experience"><span data-en="Follow a thought" data-zh="沿着一个想法，走走看">沿着一个想法，走走看</span><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-arrow"></use></svg></a></div><div class="hero-instruction"><span data-en="NOT ANOTHER AI." data-zh="不是新的 AI。">不是新的 AI。</span><br/><b data-en="AN OPEN WAY TO YOURS." data-zh="是你与 AI 之间，开放的路。">是你与 AI 之间，开放的路。</b></div><svg aria-labelledby="hero-svg-title hero-svg-desc" class="hero-art desktop-art" id="hero-art" preserveaspectratio="xMidYMid meet" role="group" viewbox="0 0 1440 820"><title data-en="An open path between your devices and your existing agents" data-zh="Anyvia 输入、Agent 与输出的开放通路" id="hero-svg-title">Anyvia 输入、Agent 与输出的开放通路</title><desc data-en="Phones, watches and voice badges connect to existing agents through Anyvia. Responses find an appropriate surface. The diagram expresses a product direction, not verified support for every connection." data-zh="手机、手表和语音徽章通过 Anyvia 连接已有 Agent，再把回应送到合适的设备。示意图表达产品方向，不代表所有连接都已可用。" id="hero-svg-desc">手机、手表和语音徽章通过 Anyvia 连接已有 Agent，再把回应送到合适的设备。示意图表达产品方向，不代表所有连接都已可用。</desc><g id="hero-parallax"><g class="h-fiber active" data-family="phone"><path d="M 221.49 546.50 C 433.00 659.15, 539.00 404.60, 817.00 422.76"></path><path d="M 221.88 548.00 C 433.00 663.80, 539.00 408.20, 817.00 423.12"></path><path d="M 222.27 549.50 C 433.00 668.45, 539.00 411.80, 817.00 423.48"></path><path d="M 222.66 551.00 C 433.00 673.10, 539.00 415.40, 817.00 423.84"></path><path d="M 223.05 552.50 C 433.00 677.75, 539.00 419.00, 817.00 424.20"></path><path d="M 223.44 554.00 C 433.00 682.40, 539.00 422.60, 817.00 424.56"></path><path d="M 223.83 555.50 C 433.00 687.05, 539.00 426.20, 817.00 424.92"></path><path d="M 224.22 557.00 C 433.00 691.70, 539.00 429.80, 817.00 425.28"></path><path d="M 224.61 558.50 C 433.00 696.35, 539.00 433.40, 817.00 425.64"></path><path d="M 225.00 560.00 C 433.00 701.00, 539.00 437.00, 817.00 426.00"></path><path d="M 225.39 561.50 C 433.00 705.65, 539.00 440.60, 817.00 426.36"></path><path d="M 225.78 563.00 C 433.00 710.30, 539.00 444.20, 817.00 426.72"></path><path d="M 226.17 564.50 C 433.00 714.95, 539.00 447.80, 817.00 427.08"></path><path d="M 226.56 566.00 C 433.00 719.60, 539.00 451.40, 817.00 427.44"></path><path d="M 226.95 567.50 C 433.00 724.25, 539.00 455.00, 817.00 427.80"></path><path d="M 227.34 569.00 C 433.00 728.90, 539.00 458.60, 817.00 428.16"></path><path d="M 227.73 570.50 C 433.00 733.55, 539.00 462.20, 817.00 428.52"></path><path d="M 228.12 572.00 C 433.00 738.20, 539.00 465.80, 817.00 428.88"></path><path d="M 228.51 573.50 C 433.00 742.85, 539.00 469.40, 817.00 429.24"></path></g><g class="h-fiber" data-family="watch"><path d="M 477.66 662.00 C 656.00 694.10, 670.00 384.40, 817.00 423.84"></path><path d="M 478.05 663.50 C 656.00 698.75, 670.00 388.00, 817.00 424.20"></path><path d="M 478.44 665.00 C 656.00 703.40, 670.00 391.60, 817.00 424.56"></path><path d="M 478.83 666.50 C 656.00 708.05, 670.00 395.20, 817.00 424.92"></path><path d="M 479.22 668.00 C 656.00 712.70, 670.00 398.80, 817.00 425.28"></path><path d="M 479.61 669.50 C 656.00 717.35, 670.00 402.40, 817.00 425.64"></path><path d="M 480.00 671.00 C 656.00 722.00, 670.00 406.00, 817.00 426.00"></path><path d="M 480.39 672.50 C 656.00 726.65, 670.00 409.60, 817.00 426.36"></path><path d="M 480.78 674.00 C 656.00 731.30, 670.00 413.20, 817.00 426.72"></path><path d="M 481.17 675.50 C 656.00 735.95, 670.00 416.80, 817.00 427.08"></path><path d="M 481.56 677.00 C 656.00 740.60, 670.00 420.40, 817.00 427.44"></path><path d="M 481.95 678.50 C 656.00 745.25, 670.00 424.00, 817.00 427.80"></path><path d="M 482.34 680.00 C 656.00 749.90, 670.00 427.60, 817.00 428.16"></path></g><g class="h-fiber" data-family="badge"><path d="M 702.66 236.00 C 647.00 305.10, 672.00 428.40, 817.00 423.84"></path><path d="M 703.05 237.50 C 647.00 309.75, 672.00 432.00, 817.00 424.20"></path><path d="M 703.44 239.00 C 647.00 314.40, 672.00 435.60, 817.00 424.56"></path><path d="M 703.83 240.50 C 647.00 319.05, 672.00 439.20, 817.00 424.92"></path><path d="M 704.22 242.00 C 647.00 323.70, 672.00 442.80, 817.00 425.28"></path><path d="M 704.61 243.50 C 647.00 328.35, 672.00 446.40, 817.00 425.64"></path><path d="M 705.00 245.00 C 647.00 333.00, 672.00 450.00, 817.00 426.00"></path><path d="M 705.39 246.50 C 647.00 337.65, 672.00 453.60, 817.00 426.36"></path><path d="M 705.78 248.00 C 647.00 342.30, 672.00 457.20, 817.00 426.72"></path><path d="M 706.17 249.50 C 647.00 346.95, 672.00 460.80, 817.00 427.08"></path><path d="M 706.56 251.00 C 647.00 351.60, 672.00 464.40, 817.00 427.44"></path><path d="M 706.95 252.50 C 647.00 356.25, 672.00 468.00, 817.00 427.80"></path><path d="M 707.34 254.00 C 647.00 360.90, 672.00 471.60, 817.00 428.16"></path></g><g class="h-fiber active" data-family="desktop"><path d="M 917.66 417.00 C 1060.00 439.10, 980.00 217.40, 1139.00 228.84"></path><path d="M 918.05 418.50 C 1060.00 443.75, 980.00 221.00, 1139.00 229.20"></path><path d="M 918.44 420.00 C 1060.00 448.40, 980.00 224.60, 1139.00 229.56"></path><path d="M 918.83 421.50 C 1060.00 453.05, 980.00 228.20, 1139.00 229.92"></path><path d="M 919.22 423.00 C 1060.00 457.70, 980.00 231.80, 1139.00 230.28"></path><path d="M 919.61 424.50 C 1060.00 462.35, 980.00 235.40, 1139.00 230.64"></path><path d="M 920.00 426.00 C 1060.00 467.00, 980.00 239.00, 1139.00 231.00"></path><path d="M 920.39 427.50 C 1060.00 471.65, 980.00 242.60, 1139.00 231.36"></path><path d="M 920.78 429.00 C 1060.00 476.30, 980.00 246.20, 1139.00 231.72"></path><path d="M 921.17 430.50 C 1060.00 480.95, 980.00 249.80, 1139.00 232.08"></path><path d="M 921.56 432.00 C 1060.00 485.60, 980.00 253.40, 1139.00 232.44"></path><path d="M 921.95 433.50 C 1060.00 490.25, 980.00 257.00, 1139.00 232.80"></path><path d="M 922.34 435.00 C 1060.00 494.90, 980.00 260.60, 1139.00 233.16"></path></g><g class="h-fiber" data-family="eink"><path d="M 916.49 412.50 C 1090.00 283.15, 1110.00 537.60, 1280.00 532.76"></path><path d="M 916.88 414.00 C 1090.00 287.80, 1110.00 541.20, 1280.00 533.12"></path><path d="M 917.27 415.50 C 1090.00 292.45, 1110.00 544.80, 1280.00 533.48"></path><path d="M 917.66 417.00 C 1090.00 297.10, 1110.00 548.40, 1280.00 533.84"></path><path d="M 918.05 418.50 C 1090.00 301.75, 1110.00 552.00, 1280.00 534.20"></path><path d="M 918.44 420.00 C 1090.00 306.40, 1110.00 555.60, 1280.00 534.56"></path><path d="M 918.83 421.50 C 1090.00 311.05, 1110.00 559.20, 1280.00 534.92"></path><path d="M 919.22 423.00 C 1090.00 315.70, 1110.00 562.80, 1280.00 535.28"></path><path d="M 919.61 424.50 C 1090.00 320.35, 1110.00 566.40, 1280.00 535.64"></path><path d="M 920.00 426.00 C 1090.00 325.00, 1110.00 570.00, 1280.00 536.00"></path><path d="M 920.39 427.50 C 1090.00 329.65, 1110.00 573.60, 1280.00 536.36"></path><path d="M 920.78 429.00 C 1090.00 334.30, 1110.00 577.20, 1280.00 536.72"></path><path d="M 921.17 430.50 C 1090.00 338.95, 1110.00 580.80, 1280.00 537.08"></path><path d="M 921.56 432.00 C 1090.00 343.60, 1110.00 584.40, 1280.00 537.44"></path><path d="M 921.95 433.50 C 1090.00 348.25, 1110.00 588.00, 1280.00 537.80"></path><path d="M 922.34 435.00 C 1090.00 352.90, 1110.00 591.60, 1280.00 538.16"></path><path d="M 922.73 436.50 C 1090.00 357.55, 1110.00 595.20, 1280.00 538.52"></path><path d="M 923.12 438.00 C 1090.00 362.20, 1110.00 598.80, 1280.00 538.88"></path><path d="M 923.51 439.50 C 1090.00 366.85, 1110.00 602.40, 1280.00 539.24"></path></g><g class="h-fiber" data-family="speaker"><path d="M 917.66 417.00 C 1084.00 396.10, 920.00 666.40, 1074.00 698.84"></path><path d="M 918.05 418.50 C 1084.00 400.75, 920.00 670.00, 1074.00 699.20"></path><path d="M 918.44 420.00 C 1084.00 405.40, 920.00 673.60, 1074.00 699.56"></path><path d="M 918.83 421.50 C 1084.00 410.05, 920.00 677.20, 1074.00 699.92"></path><path d="M 919.22 423.00 C 1084.00 414.70, 920.00 680.80, 1074.00 700.28"></path><path d="M 919.61 424.50 C 1084.00 419.35, 920.00 684.40, 1074.00 700.64"></path><path d="M 920.00 426.00 C 1084.00 424.00, 920.00 688.00, 1074.00 701.00"></path><path d="M 920.39 427.50 C 1084.00 428.65, 920.00 691.60, 1074.00 701.36"></path><path d="M 920.78 429.00 C 1084.00 433.30, 920.00 695.20, 1074.00 701.72"></path><path d="M 921.17 430.50 C 1084.00 437.95, 920.00 698.80, 1074.00 702.08"></path><path d="M 921.56 432.00 C 1084.00 442.60, 920.00 702.40, 1074.00 702.44"></path><path d="M 921.95 433.50 C 1084.00 447.25, 920.00 706.00, 1074.00 702.80"></path><path d="M 922.34 435.00 C 1084.00 451.90, 920.00 709.60, 1074.00 703.16"></path></g><path class="h-line" d="M225 560 C433 701 539 437 817 426" id="hero-path-phone" opacity="0" style="opacity:0"></path><path class="h-line" d="M480 671 C656 722 670 406 817 426" id="hero-path-watch" opacity="0" style="opacity:0"></path><path class="h-line" d="M705 245 C647 333 672 450 817 426" id="hero-path-badge" opacity="0" style="opacity:0"></path><path class="h-line" d="M920 426 C1060 467 980 239 1139 231" id="hero-path-desktop" opacity="0" style="opacity:0"></path><path class="h-line" d="M920 426 C1090 325 1110 570 1280 536" id="hero-path-eink" opacity="0" style="opacity:0"></path><path class="h-line" d="M920 426 C1084 424 920 688 1074 701" id="hero-path-speaker" opacity="0" style="opacity:0"></path><path class="h-secondary" d="M848 466 C795 566 729 561 730 632" id="hero-to-agent"></path><path class="h-secondary" d="M756 632 C756 564 862 583 882 466" id="hero-from-agent"></path><path d="M709 663h130" opacity=".22" stroke="#202320" stroke-width=".5"></path>
+<text class="h-label" data-en="YOUR EXISTING AGENT" data-zh="你已有的 AGENT" text-anchor="middle" x="735" y="688">你已有的 AGENT</text><text class="theme-ink" fill="#202320" font-family="var(--sans)" font-size="14" id="hero-agent-name" letter-spacing="-.3" text-anchor="middle" x="735" y="713">Claude Code</text><text class="h-label" data-en="REASONING &amp; EXECUTION STAY HERE" data-zh="推理与执行，留在原处" style="font-size:6.5px;letter-spacing:.6px" text-anchor="middle" x="735" y="730">推理与执行，留在原处</text>
+<g transform="translate(870 416)"><ellipse cy="69" fill="#202320" opacity=".025" rx="73" ry="11"></ellipse><use class="hero-mark" height="89" href="#i-mark" width="122" x="-61" y="-54"></use><text class="portal-name" text-anchor="middle" y="80">Anyvia</text><text class="h-label" data-en="THE OPEN PASSAGE" data-zh="开放通路" style="font-size:7px;letter-spacing:1px" text-anchor="middle" y="100">开放通路</text></g><g aria-label="选择手机作为输入" class="hero-node is-selected" data-aria-en="Select Phone as input" data-aria-zh="选择手机作为输入" data-kind="input" data-node="phone" role="button" tabindex="0" transform="translate(210 557)"><g class="node-art floating float-c"><use href="#art-phone"></use></g><text class="node-tag" data-en="01 / PHONE" data-zh="01 / 手机输入" text-anchor="middle" x="0" y="-101">01 / 手机输入</text><circle class="node-indicator" cx="0" cy="-88" r="2"></circle></g><g aria-label="选择手表作为输入" class="hero-node" data-aria-en="Select Watch as input" data-aria-zh="选择手表作为输入" data-kind="input" data-node="watch" role="button" tabindex="0" transform="translate(473 654)"><g class="node-art floating float-b"><use href="#art-watch"></use></g><text class="node-tag" data-en="02 / WATCH" data-zh="02 / 手表输入" text-anchor="middle" x="0" y="-123">02 / 手表输入</text><circle class="node-indicator" cx="0" cy="-110" r="2"></circle></g><g aria-label="选择语音徽章作为输入" class="hero-node" data-aria-en="Select Voice badge as input" data-aria-zh="选择语音徽章作为输入" data-kind="input" data-node="badge" role="button" tabindex="0" transform="translate(700 226)"><g class="node-art floating float-c"><use href="#art-badge"></use></g><text class="node-tag" data-en="03 / VOICE" data-zh="03 / 语音输入" text-anchor="middle" x="0" y="-112">03 / 语音输入</text><circle class="node-indicator" cx="0" cy="-99" r="2"></circle></g><g aria-label="选择桌面屏作为输出" class="hero-node is-selected" data-aria-en="Select Desk surface as output" data-aria-zh="选择桌面屏作为输出" data-kind="output" data-node="desktop" role="button" tabindex="0" transform="translate(1181 229)"><g class="node-art floating float-b"><use href="#art-desktop"></use></g><text class="node-tag" data-en="04 / DESK" data-zh="04 / 桌面输出" text-anchor="middle" x="0" y="-83">04 / 桌面输出</text><circle class="node-indicator" cx="0" cy="-70" r="2"></circle></g><g aria-label="选择墨水屏作为输出" class="hero-node" data-aria-en="Select E-ink surface as output" data-aria-zh="选择墨水屏作为输出" data-kind="output" data-node="eink" role="button" tabindex="0" transform="translate(1283 503)"><g class="node-art floating float-c"><use href="#art-eink"></use></g><text class="node-tag" data-en="05 / E-INK" data-zh="05 / 墨水屏输出" text-anchor="middle" x="0" y="-126">05 / 墨水屏输出</text><circle class="node-indicator" cx="0" cy="-113" r="2"></circle></g><g aria-label="选择环境设备作为输出" class="hero-node" data-aria-en="Select Ambient device as output" data-aria-zh="选择环境设备作为输出" data-kind="output" data-node="speaker" role="button" tabindex="0" transform="translate(1095 687)"><g class="node-art floating float-b"><use href="#art-speaker"></use></g><text class="node-tag" data-en="06 / AMBIENT" data-zh="06 / 环境输出" text-anchor="middle" x="0" y="78">06 / 环境输出</text><circle class="node-indicator" cx="0" cy="91" r="2"></circle></g><g aria-hidden="true" id="hero-particles"></g></g></svg><svg aria-label="从手边设备经由 Anyvia 连接原有 Agent 的交互示意" class="hero-art mobile-art" data-aria-en="Interactive paths from nearby devices to your existing agent" data-aria-zh="从手边设备经由 Anyvia 连接原有 Agent 的交互示意" id="hero-art-mobile" role="group" viewbox="0 0 360 420"><g><g class="h-fiber active" data-family="phone"><path d="M 68.36 116.52 C 83.00 153.31, 111.00 179.05, 155.00 184.40"></path><path d="M 68.52 117.14 C 83.00 155.23, 111.00 180.54, 155.00 184.55"></path><path d="M 68.68 117.76 C 83.00 157.16, 111.00 182.02, 155.00 184.70"></path><path d="M 68.84 118.38 C 83.00 159.08, 111.00 183.51, 155.00 184.85"></path><path d="M 69.00 119.00 C 83.00 161.00, 111.00 185.00, 155.00 185.00"></path><path d="M 69.16 119.62 C 83.00 162.92, 111.00 186.49, 155.00 185.15"></path><path d="M 69.32 120.24 C 83.00 164.84, 111.00 187.98, 155.00 185.30"></path><path d="M 69.48 120.86 C 83.00 166.77, 111.00 189.46, 155.00 185.45"></path><path d="M 69.64 121.48 C 83.00 168.69, 111.00 190.95, 155.00 185.60"></path></g><path d="M69 119 C83 161 111 185 155 185" fill="none" id="m-hero-path-phone" opacity="0"></path><g class="h-fiber" data-family="badge"><path d="M 290.36 112.52 C 268.00 148.31, 247.00 178.05, 208.00 184.40"></path><path d="M 290.52 113.14 C 268.00 150.23, 247.00 179.54, 208.00 184.55"></path><path d="M 290.68 113.76 C 268.00 152.16, 247.00 181.02, 208.00 184.70"></path><path d="M 290.84 114.38 C 268.00 154.08, 247.00 182.51, 208.00 184.85"></path><path d="M 291.00 115.00 C 268.00 156.00, 247.00 184.00, 208.00 185.00"></path><path d="M 291.16 115.62 C 268.00 157.92, 247.00 185.49, 208.00 185.15"></path><path d="M 291.32 116.24 C 268.00 159.84, 247.00 186.98, 208.00 185.30"></path><path d="M 291.48 116.86 C 268.00 161.77, 247.00 188.46, 208.00 185.45"></path><path d="M 291.64 117.48 C 268.00 163.69, 247.00 189.95, 208.00 185.60"></path></g><path d="M291 115 C268 156 247 184 208 185" fill="none" id="m-hero-path-badge" opacity="0"></path><g class="h-fiber active" data-family="desktop"><path d="M 154.36 193.52 C 65.00 194.31, 57.00 253.05, 63.00 315.40"></path><path d="M 154.52 194.14 C 65.00 196.23, 57.00 254.54, 63.00 315.55"></path><path d="M 154.68 194.76 C 65.00 198.16, 57.00 256.02, 63.00 315.70"></path><path d="M 154.84 195.38 C 65.00 200.08, 57.00 257.51, 63.00 315.85"></path><path d="M 155.00 196.00 C 65.00 202.00, 57.00 259.00, 63.00 316.00"></path><path d="M 155.16 196.62 C 65.00 203.92, 57.00 260.49, 63.00 316.15"></path><path d="M 155.32 197.24 C 65.00 205.84, 57.00 261.98, 63.00 316.30"></path><path d="M 155.48 197.86 C 65.00 207.77, 57.00 263.46, 63.00 316.45"></path><path d="M 155.64 198.48 C 65.00 209.69, 57.00 264.95, 63.00 316.60"></path></g><path d="M155 196 C65 202 57 259 63 316" fill="none" id="m-hero-path-desktop" opacity="0"></path><g class="h-fiber" data-family="eink"><path d="M 207.36 193.52 C 294.00 192.31, 302.00 249.05, 296.00 303.40"></path><path d="M 207.52 194.14 C 294.00 194.23, 302.00 250.54, 296.00 303.55"></path><path d="M 207.68 194.76 C 294.00 196.16, 302.00 252.02, 296.00 303.70"></path><path d="M 207.84 195.38 C 294.00 198.08, 302.00 253.51, 296.00 303.85"></path><path d="M 208.00 196.00 C 294.00 200.00, 302.00 255.00, 296.00 304.00"></path><path d="M 208.16 196.62 C 294.00 201.92, 302.00 256.49, 296.00 304.15"></path><path d="M 208.32 197.24 C 294.00 203.84, 302.00 257.98, 296.00 304.30"></path><path d="M 208.48 197.86 C 294.00 205.77, 302.00 259.46, 296.00 304.45"></path><path d="M 208.64 198.48 C 294.00 207.69, 302.00 260.95, 296.00 304.60"></path></g><path d="M208 196 C294 200 302 255 296 304" fill="none" id="m-hero-path-eink" opacity="0"></path><path class="h-secondary" d="M174 232 C156 250 151 258 162 274" id="m-hero-to-agent"></path><path class="h-secondary" d="M197 274 C210 259 199 244 188 232" id="m-hero-from-agent"></path><use class="hero-mark" height="42" href="#i-mark" width="57" x="152" y="164"></use><text class="theme-ink" fill="#202320" font-family="var(--sans)" font-size="18" letter-spacing="-.8" text-anchor="middle" x="180" y="228">Anyvia</text><text class="theme-ink" fill="#202320" font-size="10" id="hero-mobile-agent-name" text-anchor="middle" x="180" y="291">Claude Code</text><text class="h-label" data-en="YOUR EXISTING AGENT" data-zh="你已有的 AGENT" style="font-size:5.8px;letter-spacing:.6px" text-anchor="middle" x="180" y="306">你已有的 AGENT</text><g aria-label="选择手机作为输入" class="hero-node is-selected" data-aria-en="Select Phone as input" data-aria-zh="选择手机作为输入" data-kind="input" data-node="phone" role="button" tabindex="0" transform="translate(62 74)"><g class="node-art floating"><g transform="scale(0.58)"><use href="#art-phone"></use></g></g><text class="node-tag" data-en="01 / PHONE" data-zh="01 / 手机输入" style="font-size:7px;letter-spacing:.7px" text-anchor="middle" x="0" y="-65">01 / 手机输入</text></g><g aria-label="选择语音徽章作为输入" class="hero-node" data-aria-en="Select Voice badge as input" data-aria-zh="选择语音徽章作为输入" data-kind="input" data-node="badge" role="button" tabindex="0" transform="translate(291 76)"><g class="node-art floating"><g transform="scale(0.61)"><use href="#art-badge"></use></g></g><text class="node-tag" data-en="02 / VOICE" data-zh="02 / 语音输入" style="font-size:7px;letter-spacing:.7px" text-anchor="middle" x="0" y="-66">02 / 语音输入</text></g><g aria-label="选择桌面屏作为输出" class="hero-node is-selected" data-aria-en="Select Desk surface as output" data-aria-zh="选择桌面屏作为输出" data-kind="output" data-node="desktop" role="button" tabindex="0" transform="translate(63 353)"><g class="node-art floating"><g transform="scale(0.52)"><use href="#art-desktop"></use></g></g><text class="node-tag" data-en="03 / DESK" data-zh="03 / 桌面输出" style="font-size:7px;letter-spacing:.7px" text-anchor="middle" x="0" y="60">03 / 桌面输出</text></g><g aria-label="选择墨水屏作为输出" class="hero-node" data-aria-en="Select E-ink surface as output" data-aria-zh="选择墨水屏作为输出" data-kind="output" data-node="eink" role="button" tabindex="0" transform="translate(296 348)"><g class="node-art floating"><g transform="scale(0.48)"><use href="#art-eink"></use></g></g><text class="node-tag" data-en="04 / E-INK" data-zh="04 / 墨水屏输出" style="font-size:7px;letter-spacing:.7px" text-anchor="middle" x="0" y="65">04 / 墨水屏输出</text></g><g aria-hidden="true" id="hero-mobile-particles"></g></g></svg><div class="hero-foot"><div class="hero-foot-left"><span class="mono" data-en="00 — AN OPEN PATH" data-zh="00 — 开放通路">00 — 开放通路</span><span class="hero-route" id="hero-route">PHONE → CLAUDE CODE → DESK</span><button aria-label="暂停动效" aria-pressed="false" class="hero-motion" id="motion-toggle" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-pause"></use></svg><span data-en="Pause motion" data-zh="暂停动效">暂停动效</span></button></div><a class="scroll-cue" href="#idea"><span data-en="Less interface. More life." data-zh="让连接退后，让生活向前">让连接退后，让生活向前</span><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-down"></use></svg></a></div></section><section aria-labelledby="principle-title" class="principle wrap" id="idea"><div class="section-meta"><span class="mono" data-en="01 / THE IDEA" data-zh="01 / 产品理念">01 / 产品理念</span><span data-en="A connection. Not a replacement." data-zh="连接，而不替代。">连接，而不替代。</span></div><div class="principle-grid"><div aria-hidden="true" class="principle-mark reveal"><svg viewbox="0 0 500 350"><path d="M-55 266 C45 322 357 339 478 175 S260-26 337 12" fill="none" stroke="#B76546" stroke-width=".8"></path><path d="M-55 275 C45 331 365 343 484 179 S269-24 346 14" fill="none" opacity=".3" stroke="#B76546" stroke-width=".6"></path><circle cx="455" cy="204" fill="#B76546" r="3.5"></circle></svg><div class="via-word">via<span class="dot">.</span></div><div class="principle-caption" data-en="ANY + VIA / EVERY WAY TO YOU" data-zh="ANY + VIA / 每一条路，都通向你">ANY + VIA / 每一条路，都通向你</div></div><div class="principle-body reveal"><h2 class="section-head" id="principle-title"><span data-en="Not another agent." data-zh="不是另一个 Agent。">不是另一个 Agent。</span><br/><span data-en="Every way to yours." data-zh="是通往它的每一条路。">是通往它的每一条路。</span></h2><p data-en="You already have your agents, your context and your way of working. Anyvia doesn’t ask you to start again. It connects devices, carries input, and brings progress back into your day." data-zh="你已经有熟悉的 AI、积累的上下文和自己的工作方式。Anyvia 不要求你重新开始。它连接设备、传递输入，把进展与回应带回你的日常。">你已经有熟悉的 AI、积累的上下文和自己的工作方式。Anyvia 不要求你重新开始。它连接设备、传递输入，把进展与回应带回你的日常。</p><div class="principle-list"><div class="principle-row"><b data-en="Keep your intelligence." data-zh="智能，留在原处。">智能，留在原处。</b><span data-en="Your existing agent does the reasoning and work." data-zh="推理与执行，仍由已有 Agent 负责。">推理与执行，仍由已有 Agent 负责。</span></div><div class="principle-row"><b data-en="Bring interaction closer." data-zh="交互，来到身边。">交互，来到身边。</b><span data-en="A word, a voice, a button within reach." data-zh="用文字、语音，或一个顺手的按键。">用文字、语音，或一个顺手的按键。</span></div><div class="principle-row"><b data-en="Keep your attention." data-zh="注意力，归还给你。">注意力，归还给你。</b><span data-en="A considered place and time for each update." data-zh="何时出现、出现在哪里，不再靠碰运气。">何时出现、出现在哪里，不再靠碰运气。</span></div></div></div></div></section><section aria-labelledby="lab-title" class="lab" id="experience"><div class="wrap"><div class="section-meta"><span class="mono" data-en="02 / FOLLOW A THOUGHT" data-zh="02 / 跟随一个想法">02 / 跟随一个想法</span><span data-en="The journey of one thought." data-zh="一个想法，如何来到你面前。">一个想法，如何来到你面前。</span></div><div class="lab-head"><h2 class="section-head reveal" id="lab-title"><span data-en="Not everywhere." data-zh="回应不必无处不在。">回应不必无处不在。</span><br/><em data-en="Just where you are." data-zh="只需，恰好在场。">只需，恰好在场。</em></h2><p data-en="Change the input. Change the moment.&lt;br&gt;Watch the same thought find a different way back.&lt;br&gt;You set the pace. Anyvia connects the path." data-html="" data-zh="换一种输入，换一个场景。&lt;br&gt;看看同一个想法，如何走向不同的出口。&lt;br&gt;你决定节奏，Anyvia 连接通路。">换一种输入，换一个场景。<br/>看看同一个想法，如何走向不同的出口。<br/>你决定节奏，Anyvia 连接通路。</p></div><div aria-label="选择场景" class="lab-context" data-aria-en="Choose a context" data-aria-zh="选择场景" role="group"><button aria-pressed="true" data-context="home" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-house"></use></svg><span data-en="At your desk" data-zh="在桌前">在桌前</span></button><button aria-pressed="false" data-context="away" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-walk"></use></svg><span data-en="On the move" data-zh="离开电脑">离开电脑</span></button><button aria-pressed="false" data-context="dnd" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-moon"></use></svg><span data-en="Do not disturb" data-zh="不被打扰">不被打扰</span></button><span class="context-caption" data-en="HOME / AWAY / DND" data-zh="在桌前 / 离开 / 勿扰">在桌前 / 离开 / 勿扰</span></div><div class="instrument"><aside class="input-controls"><div class="input-group"><div class="control-label" data-en="INPUT" data-zh="输入 / INPUT">输入 / INPUT</div><div class="input-options"><button aria-pressed="false" class="input-option" data-input="phone" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-phone"></use></svg><span data-en="Text" data-zh="手机文字">手机文字</span></button><button aria-pressed="true" class="input-option" data-input="badge" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-mic"></use></svg><span data-en="Voice" data-zh="徽章语音">徽章语音</span></button><button aria-pressed="false" class="input-option" data-input="desktop" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-desktop"></use></svg><span data-en="Touch" data-zh="桌面触控">桌面触控</span></button></div></div><div class="input-group"><div class="control-label" data-en="YOUR AGENT" data-zh="你的 AGENT">你的 AGENT</div><div class="agent-options"><button aria-pressed="true" class="agent-option" data-agent="Claude Code" type="button"><span class="agent-radio"></span>Claude Code</button><button aria-pressed="false" class="agent-option" data-agent="Codex" type="button"><span class="agent-radio"></span>Codex</button><button aria-pressed="false" class="agent-option" data-agent="SayDo" type="button"><span class="agent-radio"></span>SayDo</button></div></div></aside><div class="routing-stage" id="routing-stage"><svg aria-hidden="true" class="routing-svg" preserveaspectratio="none" viewbox="0 0 900 420"><path class="wire" d="M85 190 C150 190 215 190 286 190" id="route-input"></path><path class="wire" d="M330 164 C330 110 350 86 406 86" id="route-agent"></path><path class="wire" d="M473 95 C495 149 470 190 366 190" id="route-return"></path><path class="wire" d="M362 194 C456 194 483 227 605 227" id="route-output"></path><path class="wire-ghost" d="M357 213 C445 306 551 293 630 322"></path><path class="wire-ghost" d="M356 186 C482 134 572 154 631 178"></path><path class="wire-hot" d="M85 190 C150 190 215 190 286 190" data-hot="0"></path><path class="wire-hot" d="M330 164 C330 110 350 86 406 86" data-hot="1"></path><path class="wire-hot" d="M473 95 C495 149 470 190 366 190" data-hot="2"></path><path class="wire-hot" d="M362 194 C456 194 483 227 605 227" data-hot="3"></path><g id="lab-particles"></g><circle cx="286" cy="190" fill="#B76546" r="2"></circle><circle cx="362" cy="194" fill="#B76546" r="2"></circle></svg><div class="stage-input"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-mic" id="stage-input-icon"></use></svg><div class="stage-input-label" id="stage-input-label">徽章语音</div><div aria-hidden="true" class="stage-wave" id="stage-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="lab-agent"><div class="agent-tag" data-en="YOUR EXISTING AGENT" data-zh="你已有的 AGENT">你已有的 AGENT</div><h3 id="lab-agent-name">Claude Code</h3><div class="agent-role" id="agent-role">理解 · 推理 · 执行</div></div><div class="lab-gateway"><svg aria-hidden="true" class="mark" viewbox="-12 -12 162.9 124"><use href="#i-mark"></use></svg><div class="gateway-label">Anyvia</div><div class="gateway-role" data-en="ROUTE · NOT REASON" data-zh="连接，而不替代">连接，而不替代</div></div><div class="stage-quote"><small id="input-format">VOICE → TEXT · SAMPLE INPUT</small><span id="sample-quote">“把刚才的想法整理成三点，等我有空再看。”</span></div><div class="output-device" data-mode="home" id="output-device"><div class="output-label" id="output-label">OUTPUT / DESK SURFACE</div><div class="output-shell"><div class="output-screen"><div class="screen-top"><span>ANYVIA</span><span class="screen-dot" id="screen-dot"></span></div><div class="output-title" id="output-title">一块安静的屏。<br/>等待下一次抵达。</div><div class="output-sub" id="output-sub">演示待开始</div></div></div><div class="output-stand"></div><div class="output-reason" id="output-reason">在桌前，优先当前的屏。</div></div></div></div><div class="lab-action-row"><button class="run-button" id="run-demo" type="button"><span class="run-circle"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-play"></use></svg></span><span id="run-label">让这个想法出发</span></button><div aria-label="通路阶段" class="route-steps" data-aria-en="Route stages" data-aria-zh="通路阶段"><span class="route-step" data-step="0"><span class="step-no">01</span><span data-en="Input" data-zh="输入">输入</span></span><span class="route-step" data-step="1"><span class="step-no">02</span><span data-en="Your agent" data-zh="交给原 Agent">交给原 Agent</span></span><span class="route-step" data-step="2"><span class="step-no">03</span><span data-en="Response" data-zh="回应抵达">回应抵达</span></span><span class="route-step" data-step="3"><span class="step-no">04</span><span data-en="Right surface" data-zh="恰好呈现">恰好呈现</span></span></div></div><div class="lab-bottom"><p aria-live="polite" class="lab-live" id="lab-live" role="status">选择输入与场景，再让想法出发。</p><p class="lab-disclaimer"><span data-en="Concept interaction · Local sample data only. No agent connection or microphone access. Two-way control and device support depend on verification." data-zh="交互概念演示 · 使用本地示例数据，不连接真实 Agent、不采集麦克风。双向接入与设备支持以实际验证为准。">交互概念演示 · 使用本地示例数据，不连接真实 Agent、不采集麦克风。双向接入与设备支持以实际验证为准。</span> <button data-open-notes="" type="button"><span data-en="Current boundaries" data-zh="查看当前边界">查看当前边界</span></button></p></div></div></section><section aria-labelledby="shared-title" class="shared wrap" id="attention"><div class="section-meta"><span class="mono" data-en="03 / ONE SHARED STATE" data-zh="03 / 唯一的已读状态">03 / 唯一的已读状态</span><span data-en="Many surfaces. One thing to remember." data-zh="屏幕很多。事情，只有一件。">屏幕很多。事情，只有一件。</span></div><div class="shared-intro"><h2 class="section-head reveal" id="shared-title"><span data-en="Read it once." data-zh="读过一次。">读过一次。</span><br/><em data-en="Not three more times." data-zh="就不必，再读三次。">就不必，再读三次。</em></h2><p data-en="One activity shouldn’t become three interruptions.&lt;br&gt;Mark it read on an authorized device.&lt;br&gt;The other views share that same state." data-html="" data-zh="同一条事项，不该变成三份打扰。&lt;br&gt;在任一有权限的设备上标为已读，&lt;br&gt;其余视图同步这一个状态。">同一条事项，不该变成三份打扰。<br/>在任一有权限的设备上标为已读，<br/>其余视图同步这一个状态。</p></div><div class="shared-demo" id="shared-demo"><div aria-hidden="true" class="shared-num">01</div><svg aria-hidden="true" class="shared-wires" preserveaspectratio="none" viewbox="0 0 1100 330"><path d="M150 165 C350 0 707 325 950 155"></path><path class="sync-wave" d="M150 165 C350 0 707 325 950 155"></path><path d="M150 169 C350 4 707 329 950 159" opacity=".4"></path></svg><div class="shared-unit shared-desktop"><div class="shared-frame"><div class="shared-screen"><header><span>ANYVIA</span><span class="unread-badge">1</span></header><div class="shared-title" data-en="A design proposal.&lt;br&gt;Ready for your review." data-html="" data-zh="官网设计方案，&lt;br&gt;等你查看。">官网设计方案，<br/>等你查看。</div><div class="shared-source">CLAUDE CODE / A–021</div><button class="read-button" data-mark-read="desktop" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-check"></use></svg><span class="read-button-text" data-en="Mark as read" data-zh="我看过了">我看过了</span></button></div></div><div class="shared-stand"></div><div class="device-label"><b data-en="Desk surface" data-zh="桌面屏">桌面屏</b><span data-en="Full view · Can mark read" data-zh="完整呈现 · 可标已读">完整呈现 · 可标已读</span></div></div><div class="shared-unit shared-phone"><div class="shared-frame"><div class="shared-screen"><header><span>ANYVIA</span><span class="unread-badge">1</span></header><div class="shared-title" data-en="A design proposal.&lt;br&gt;Ready for your review." data-html="" data-zh="官网设计方案，&lt;br&gt;等你查看。">官网设计方案，<br/>等你查看。</div><div class="shared-source">CLAUDE CODE / A–021</div><button class="read-button" data-mark-read="phone" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-check"></use></svg><span class="read-button-text" data-en="Mark as read" data-zh="我看过了">我看过了</span></button></div></div><div class="device-label"><b data-en="Your phone" data-zh="随身手机">随身手机</b><span data-en="Own identity · Can mark read" data-zh="独立身份 · 可标已读">独立身份 · 可标已读</span></div></div><div class="shared-unit shared-eink"><div class="shared-frame"><div class="shared-screen"><header><span>ANYVIA</span><span class="unread-badge">1</span></header><div class="shared-title" data-en="A design proposal.&lt;br&gt;Ready for your review." data-html="" data-zh="官网设计方案，&lt;br&gt;等你查看。">官网设计方案，<br/>等你查看。</div><div class="shared-source">CLAUDE CODE / A–021</div><div class="read-only-label"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-lock"></use></svg><span data-en="Read-only view" data-zh="只读视图" id="eink-read-label">只读视图</span></div></div></div><div class="device-label"><b data-en="E-ink surface" data-zh="墨水屏">墨水屏</b><span data-en="Limited projection · Read-only" data-zh="受限投影 · 只读">受限投影 · 只读</span></div></div></div><div class="shared-bottom"><div class="sync-state"><span class="state-token"><span class="tiny-dot" style="margin:0"></span><span id="state-token">A–021 / UNREAD</span></span><p aria-live="polite" id="sync-message" role="status">试着点一下屏幕里的 <strong>“我看过了”</strong>。</p></div><button class="reset-button" id="reset-read" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-reset"></use></svg><span data-en="Reset" data-zh="重新演示">重新演示</span></button></div><p class="read-footnote" data-en="This demonstrates shared reading state, not remote approval. Reading does not authorize tools or change the agent’s task status. E-ink is a planned projection illustration; externally delivered push notifications may not be retractable." data-zh="这里演示的是共享已读状态，不是远程批准：标为已读不会替你批准工具执行，也不会改变原 Agent 的任务状态。墨水屏为规划投影示意；外部推送通知不承诺同步撤回。">这里演示的是共享已读状态，不是远程批准：标为已读不会替你批准工具执行，也不会改变原 Agent 的任务状态。墨水屏为规划投影示意；外部推送通知不承诺同步撤回。</p></section><section aria-labelledby="atlas-title" class="atlas wrap" id="devices"><div class="section-meta"><span class="mono" data-en="04 / AN EXPANDING ATLAS" data-zh="04 / 不断延伸的设备地图">04 / 不断延伸的设备地图</span><span data-en="New paths for the devices already around you." data-zh="让已有的设备，拥有新的来路。">让已有的设备，拥有新的来路。</span></div><div class="atlas-head"><h2 class="section-head reveal" id="atlas-title"><span data-en="From the first lit screen," data-zh="从已经点亮的屏，">从已经点亮的屏，</span><br/><span data-en="into more of everyday life." data-zh="向更多日常延伸。">向更多日常延伸。</span></h2><p data-en="Not every device needs a brain.&lt;br&gt;It needs a useful role, and a way to connect.&lt;br&gt;Select a form to see where it stands today." data-html="" data-zh="并不是所有设备，都需要变聪明。&lt;br&gt;它们只需要各有所长，并且彼此相连。&lt;br&gt;点击一种形态，了解它现在走到了哪里。">并不是所有设备，都需要变聪明。<br/>它们只需要各有所长，并且彼此相连。<br/>点击一种形态，了解它现在走到了哪里。</p></div><div aria-label="设备形态与验证状态" class="device-shelf" data-aria-en="Device types and verification status" data-aria-zh="设备形态与验证状态" role="group"><button aria-controls="atlas-detail" aria-pressed="true" class="shelf-device" data-evidence="device" data-shelf="desktop" type="button"><span class="shelf-num">01</span><svg aria-hidden="true" class="shelf-image" viewbox="-115 -130 230 250"><use href="#art-desktop"></use></svg><span class="shelf-name">Tab5 / Web</span><span class="shelf-status" data-en="Device evidence" data-zh="真机链路记录">真机链路记录</span></button><button aria-controls="atlas-detail" aria-pressed="false" class="shelf-device" data-evidence="device" data-shelf="badge" type="button"><span class="shelf-num">02</span><svg aria-hidden="true" class="shelf-image" viewbox="-115 -130 230 250"><use href="#art-badge"></use></svg><span class="shelf-name">AI Passport</span><span class="shelf-status" data-en="Device evidence" data-zh="真机链路记录">真机链路记录</span></button><button aria-controls="atlas-detail" aria-pressed="false" class="shelf-device" data-evidence="device" data-shelf="phone" type="button"><span class="shelf-num">03</span><svg aria-hidden="true" class="shelf-image" viewbox="-115 -130 230 250"><use href="#art-phone"></use></svg><span class="shelf-name">iPhone</span><span class="shelf-status" data-en="Device evidence" data-zh="真机链路记录">真机链路记录</span></button><button aria-controls="atlas-detail" aria-pressed="false" class="shelf-device" data-evidence="software" data-shelf="watch" type="button"><span class="shelf-num">04</span><svg aria-hidden="true" class="shelf-image" viewbox="-115 -130 230 250"><use href="#art-watch"></use></svg><span class="shelf-name" data-en="Watch / Wear" data-zh="手表 / Wear OS">手表 / Wear OS</span><span class="shelf-status" data-en="Software / simulator" data-zh="软件或模拟器">软件或模拟器</span></button><button aria-controls="atlas-detail" aria-pressed="false" class="shelf-device" data-evidence="software" data-shelf="eink" type="button"><span class="shelf-num">05</span><svg aria-hidden="true" class="shelf-image" viewbox="-115 -130 230 250"><use href="#art-eink"></use></svg><span class="shelf-name" data-en="E-ink / Q10" data-zh="墨水屏 / Q10">墨水屏 / Q10</span><span class="shelf-status" data-en="Integration in progress" data-zh="集成验证中">集成验证中</span></button><button aria-controls="atlas-detail" aria-pressed="false" class="shelf-device" data-evidence="future" data-shelf="speaker" type="button"><span class="shelf-num">06</span><svg aria-hidden="true" class="shelf-image" viewbox="-115 -130 230 250"><use href="#art-speaker"></use></svg><span class="shelf-name" data-en="Ambient" data-zh="环境设备">环境设备</span><span class="shelf-status" data-en="Future direction" data-zh="未来方向">未来方向</span></button></div><div aria-atomic="true" aria-live="polite" class="atlas-detail" id="atlas-detail"><div><h3 id="atlas-detail-title">在桌前，安静地看见。</h3><span class="mono" id="atlas-detail-tag">TAB5 / WEB · A DESK-SIDE SURFACE</span></div><p id="atlas-detail-copy">Web、Tab5 已有配对、事项、来源、用量与跨端已读的真实链路记录。桌面常驻屏承担看见和轻量交互，不替代已有 Agent 的执行环境。</p><div class="atlas-level"><b id="atlas-evidence">依据仓库 r7 真机记录</b><span id="atlas-limit">不等于独立完整验收</span></div></div><div class="atlas-future"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-arrow"></use></svg><span data-en="Android, HarmonyOS and older devices are also taking shape. Capabilities and permissions are verified per device—not hidden behind a universal-support claim." data-zh="Android、HarmonyOS 与更多旧设备也在延伸中。能力与权限按设备分别验证，不用一张“全平台支持”掩盖差异。">Android、HarmonyOS 与更多旧设备也在延伸中。能力与权限按设备分别验证，不用一张“全平台支持”掩盖差异。</span></div><details class="boundary"><summary><span data-en="An open path is not unlimited access." data-zh="开放通路，不等于无限权限。">开放通路，不等于无限权限。</span><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-down"></use></svg></summary><div class="boundary-content"><p><b data-en="Every device earns its own trust." data-zh="每一台设备，单独被信任。">每一台设备，单独被信任。</b><span data-en="Pairing, individual identities, least privilege and revocation still matter for one person. A limited display doesn’t inherit your phone’s full permissions." data-zh="配对、独立身份、最小权限与撤销，不因为设备属于同一个人就被省略。弱屏不会继承手机的完整权限。">配对、独立身份、最小权限与撤销，不因为设备属于同一个人就被省略。弱屏不会继承手机的完整权限。</span></p><p><b data-en="No roadmap disguised as a release." data-zh="没做到的，不包装成已经做到。">没做到的，不包装成已经做到。</b><span data-en="Real source observations, activities and usage have recorded working paths. Universal control of existing agent sessions is not a delivered capability. Watches and some dedicated displays still need physical validation." data-zh="当前真实来源观察、事项与用量链路已有记录。任意设备控制既有 Agent 会话仍不是通用已交付能力，手表与部分专用屏也仍待真机验证。">当前真实来源观察、事项与用量链路已有记录。任意设备控制既有 Agent 会话仍不是通用已交付能力，手表与部分专用屏也仍待真机验证。</span></p><p><b data-en="Quiet does not mean hidden." data-zh="少打扰，不代表少告诉你。">少打扰，不代表少告诉你。</b><span data-en="Do not disturb retains activities for you to check. Routing has explainable reasons, and stale or unknown states remain explicit. Unseen never means completed." data-zh="勿扰时保留事项，等待主动查看；路由选择有理由，过期或未知如实呈现。不会把“没看见”误写成“已经完成”。">勿扰时保留事项，等待主动查看；路由选择有理由，过期或未知如实呈现。不会把“没看见”误写成“已经完成”。</span></p></div></details></section><section aria-labelledby="install-title" class="install wrap" id="install"><div class="section-meta"><span class="mono" data-en="05 / SELF-HOSTED" data-zh="05 / 自托管安装">05 / 自托管安装</span><span data-en="Open source. Your machine. Your rules." data-zh="开源，跑在自己的机器上。">开源，跑在自己的机器上。</span></div><div class="install-head"><h2 class="section-head reveal" id="install-title"><span data-en="Three minutes," data-zh="三分钟，">三分钟，</span><br/><em data-en="light up your first screen." data-zh="点亮第一块屏。">点亮第一块屏。</em></h2><p data-en="The gateway runs on your own machine. Activities stay in a local SQLite file.&lt;br&gt;No account, no cloud, and routing rules you define." data-html="" data-zh="网关跑在本机，事项落在本地 SQLite。&lt;br&gt;没有账号，没有云端，路由规则由你定义。">网关跑在本机，事项落在本地 SQLite。<br/>没有账号，没有云端，路由规则由你定义。</p></div><ol class="install-steps"><li class="install-step reveal"><span class="step-index">01</span><h3 data-en="Clone and install" data-zh="克隆与安装">克隆与安装</h3><pre><code>git clone https://github.com/Octo-o-o-o/Octoooo.git
+cd Octoooo
+pnpm install --frozen-lockfile
+pnpm env:init -- --env-file .env</code></pre><p data-en="Requires Node 22.13 or newer and pnpm. env:init only fills in missing keys; it never overwrites an existing file." data-zh="需要 Node 22.13 或更高版本与 pnpm。env:init 只补缺失的键，不会覆盖已有配置。">需要 Node 22.13 或更高版本与 pnpm。env:init 只补缺失的键，不会覆盖已有配置。</p></li><li class="install-step reveal"><span class="step-index">02</span><h3 data-en="Start the gateway" data-zh="启动网关">启动网关</h3><pre><code>pnpm dev
+curl http://127.0.0.1:8787/health</code></pre><p data-en="The gateway listens on port 8787. Activities are written to local SQLite and an append-only JSONL log." data-zh="网关在本机 8787 端口启动，事项写入本地 SQLite 与 append-only JSONL。">网关在本机 8787 端口启动，事项写入本地 SQLite 与 append-only JSONL。</p></li><li class="install-step reveal"><span class="step-index">03</span><h3 data-en="Pair your first screen" data-zh="配对第一块屏">配对第一块屏</h3><pre><code>open http://127.0.0.1:8787/
+pnpm exec tsx src/cli.ts pair approve &lt;pairing-code&gt; \
+  --target web-surface \
+  --scopes activity:view,activity:read,reply:create</code></pre><p data-en="The browser shows a six-digit pairing code. Approve it from the CLI and the screen is live. Every surface has its own identity and scopes." data-zh="浏览器显示六位配对码，CLI 批准后这块屏即上线。每块屏都有独立身份与权限范围。">浏览器显示六位配对码，CLI 批准后这块屏即上线。每块屏都有独立身份与权限范围。</p></li><li class="install-step reveal"><span class="step-index">04</span><h3 data-en="Bring more devices in" data-zh="点亮更多设备">点亮更多设备</h3><p data-en="Tab5 firmware, AI Passport, Mac launchd push, watches and voice entry, plus backup and recovery, are covered in the &lt;a href=&quot;https://github.com/Octo-o-o-o/Octoooo/blob/main/docs/08-runbook.md&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;runbook docs/08-runbook.md&lt;/a&gt;." data-zh="Tab5 固件、AI Passport、Mac launchd 推送、手表与语音入口，以及备份与恢复，见 &lt;a href=&quot;https://github.com/Octo-o-o-o/Octoooo/blob/main/docs/08-runbook.md&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;运行手册 docs/08-runbook.md&lt;/a&gt;。" data-html="">Tab5 固件、AI Passport、Mac launchd 推送、手表与语音入口，以及备份与恢复，见 <a href="https://github.com/Octo-o-o-o/Octoooo/blob/main/docs/08-runbook.md" rel="noopener noreferrer" target="_blank">运行手册 docs/08-runbook.md</a>。</p></li></ol><div class="install-foot"><a class="text-button" href="https://github.com/Octo-o-o-o/Octoooo" rel="noopener noreferrer" target="_blank"><span data-en="View the source on GitHub" data-zh="在 GitHub 查看源码">在 GitHub 查看源码</span><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-arrow"></use></svg></a><button class="text-button" data-open-notes="" type="button"><span data-en="What this site does and does not claim" data-zh="这个站点承诺与不承诺什么">这个站点承诺与不承诺什么</span><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-info"></use></svg></button></div></section><section class="closing"><svg aria-hidden="true" class="closing-line" preserveaspectratio="none" viewbox="0 0 1440 650"><path d="M-40 620 C570 720 1260 405 1400 180"></path><path d="M-34 620 C570 715 1258 405 1400 186"></path><path d="M-28 620 C570 710 1256 405 1400 192"></path><path d="M-22 620 C570 705 1254 405 1400 198"></path><path d="M-16 620 C570 700 1252 405 1400 204"></path><path d="M-10 620 C570 695 1250 405 1400 210"></path><path d="M-4 620 C570 690 1248 405 1400 216"></path><path d="M2 620 C570 685 1246 405 1400 222"></path><path d="M8 620 C570 680 1244 405 1400 228"></path><path d="M14 620 C570 675 1242 405 1400 234"></path><path d="M20 620 C570 670 1240 405 1400 240"></path><path d="M26 620 C570 665 1238 405 1400 246"></path><path d="M32 620 C570 660 1236 405 1400 252"></path></svg><div class="wrap"><div class="closing-grid"><h2 class="reveal"><span data-en="Any device." data-zh="任意设备。">任意设备。</span><br/><span data-en="Your agent." data-zh="你的 Agent。">你的 Agent。</span><br/><span class="last" data-en="Your way." data-zh="由你定义。">由你定义。</span></h2><div class="closing-copy"><p data-en="Don’t build your life around an interface.&lt;br&gt;Let the way to your AI fit into your life." data-html="" data-zh="无需围着 AI 生活。&lt;br&gt;让通往它的路，融入你的生活。">无需围着 AI 生活。<br/>让通往它的路，融入你的生活。</p><div class="closing-actions"><a class="text-button" href="#experience"><span data-en="Find another way through" data-zh="再走一条，属于你的路">再走一条，属于你的路</span><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-arrow-up"></use></svg></a><a class="text-button" href="#install"><span data-en="Run it yourself" data-zh="自己跑起来">自己跑起来</span><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-arrow-up"></use></svg></a></div></div></div><footer class="footer"><a aria-label="Anyvia 回到顶部" class="brand" data-aria-en="Anyvia back to top" data-aria-zh="Anyvia 回到顶部" href="#top"><svg aria-hidden="true" class="mark" viewbox="-12 -12 162.9 124"><use href="#i-mark"></use></svg><span class="brand-word">Anyvia</span></a><span class="footer-middle" data-en="Every way, back to you." data-zh="任何来路，通向你。">任何来路，通向你。</span><div class="footer-links"><a class="footer-ext" href="https://octoooo.com" rel="noopener noreferrer" target="_blank" aria-label="OctoLab 官网（新标签页）" data-aria-en="OctoLab website (opens a new tab)" data-aria-zh="OctoLab 官网（新标签页）"><span data-en="OctoLab" data-zh="OctoLab">OctoLab</span><i aria-hidden="true">↗</i></a><a class="footer-ext" href="https://github.com/Octo-o-o-o/Octoooo" rel="noopener noreferrer" target="_blank" aria-label="GitHub 仓库（新标签页）" data-aria-en="GitHub repository (opens a new tab)" data-aria-zh="GitHub 仓库（新标签页）"><span>GitHub</span><i aria-hidden="true">↗</i></a><button data-open-notes="" type="button"><span data-en="About this preview" data-zh="关于此预览">关于此预览</span></button><button id="footer-motion" type="button"><span data-en="Reduce motion" data-zh="减少动态">减少动态</span></button><a aria-label="回到顶部" class="mono" data-aria-en="Back to top" data-aria-zh="回到顶部" href="#top">↑</a></div></footer><div class="footer-note" data-en="ANYVIA / A PERSONAL CONNECTION FABRIC · A PRODUCT BY OCTOLAB · 2026" data-zh="ANYVIA / 一个人的设备 × AI 织网 · OCTOLAB 出品 · 2026">ANYVIA / 一个人的设备 × AI 织网 · OCTOLAB 出品 · 2026</div></div></section></main><div class="modal" hidden="" id="notes-modal"><section aria-labelledby="notes-title" aria-modal="true" class="modal-panel" role="dialog" tabindex="-1"><div class="modal-top"><h2 id="notes-title"><span data-en="Design sources &amp; preview boundaries" data-zh="设计依据与预览边界">设计依据与预览边界</span></h2><button aria-label="关闭说明" class="modal-close" data-aria-en="Close notes" data-aria-zh="关闭说明" id="close-notes" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-close"></use></svg></button></div><div class="modal-copy"><p data-en="This is a static website, not a connected product client. All states, tasks, voice and device results are local examples. It does not access your microphone, accounts, cookies or agents." data-zh="这是一个纯静态的官网页面，不是连接真实服务的产品客户端。所有状态、任务、语音与设备结果都是本地示例；不会访问你的麦克风、账号、Cookie 或 Agent。">这是一个纯静态的官网页面，不是连接真实服务的产品客户端。所有状态、任务、语音与设备结果都是本地示例；不会访问你的麦克风、账号、Cookie 或 Agent。</p><h3><span data-en="Brand sources" data-zh="品牌来源">品牌来源</span></h3><p data-en="The mark is the Anyvia open A: a long stroke and a short stroke that joins it. The short stroke is set in copper, the long stroke follows the theme ink. Its geometry lives in docs/brand/anyvia-mark.svg. Paper #F7F5F0, Ink #202320 and Copper #B76546 are the brand palette; typography uses system font stacks and no font files are bundled." data-zh="主标是 Anyvia 的开放 A：一段长笔画，加一段搭上去的短笔画。短笔画用铜色，长笔画随主题墨色。几何定义在仓库 docs/brand/anyvia-mark.svg。纸白 #F7F5F0、墨黑 #202320、铜色 #B76546 是品牌配色；正文使用系统字体栈，没有打包字体文件。">主标是 Anyvia 的开放 A：一段长笔画，加一段搭上去的短笔画。短笔画用铜色，长笔画随主题墨色。几何定义在仓库 docs/brand/anyvia-mark.svg。纸白 #F7F5F0、墨黑 #202320、铜色 #B76546 是品牌配色；正文使用系统字体栈，没有打包字体文件。</p><h3><span data-en="Repository reading scope" data-zh="项目阅读范围">项目阅读范围</span></h3><p data-en="Reviewed the main-branch structure, README, product background and boundaries, the existing-agent terminal plan, voice-assistant contract, firmware matrix, r6 surface boundaries, r7 execution evidence and follow-up review. Also inspected portions of activity-service, routing and presentation. This is not a claim of a line-by-line whole-repository audit, rerun project tests or physical-device validation." data-zh="核对主分支目录、README、背景与产品边界、既有 Agent 多设备规划的主轴、语音助手契约、固件矩阵、r6 多端边界、r7 真实闭环记录及资料包复核；并抽读 activity-service、routing、presentation 的实际实现。没有声称逐行读完全部代码、复跑项目门禁或完成实机验收。">核对主分支目录、README、背景与产品边界、既有 Agent 多设备规划的主轴、语音助手契约、固件矩阵、r6 多端边界、r7 真实闭环记录及资料包复核；并抽读 activity-service、routing、presentation 的实际实现。没有声称逐行读完全部代码、复跑项目门禁或完成实机验收。</p><h3><span data-en="Demonstration vs. real integration" data-zh="展示与真实接入的区别">展示与真实接入的区别</span></h3><p data-en="The opening network and routing theatre express a target experience, not proof of universal two-way device or agent control. Shared read state changes an Activity, not a tool approval or source task. E-ink, watches and ambient devices have different verification levels, explicitly distinguished in the device index. This page’s source lives in the repository under anyvia-site/ and is deployed at anyvia.octoooo.com." data-zh="首页通路与交互剧场表达目标体验，不能作为任意设备或任意 Agent 已实现双向控制的证据。跨端已读只改变 Activity，不批准工具、不改变源任务。墨水屏、手表、智能家居各有不同完成度；已在设备地图区显式区分。本页源码位于仓库 anyvia-site/，部署于 anyvia.octoooo.com。">首页通路与交互剧场表达目标体验，不能作为任意设备或任意 Agent 已实现双向控制的证据。跨端已读只改变 Activity，不批准工具、不改变源任务。墨水屏、手表、智能家居各有不同完成度；已在设备地图区显式区分。本页源码位于仓库 anyvia-site/，部署于 anyvia.octoooo.com。</p><h3><span data-en="Appearance &amp; local preferences" data-zh="显示与本地偏好">显示与本地偏好</span></h3><p data-en="Use the top-right controls to change the theme and language. Appearance initially follows your system; manual choices are remembered in this browser. Preferences stay local. With storage blocked, switching still works but choices will not survive a reload." data-zh="右上角可切换明暗模式与中英文。首次打开时外观跟随系统；手动选择后，会在此浏览器记住主题与语言。偏好仅保存在本地；浏览器禁止存储时，切换仍然有效，但刷新后不会保留。">右上角可切换明暗模式与中英文。首次打开时外观跟随系统；手动选择后，会在此浏览器记住主题与语言。偏好仅保存在本地；浏览器禁止存储时，切换仍然有效，但刷新后不会保留。</p><button class="theme-system" id="theme-system" type="button"><span data-en="Use system appearance" data-zh="恢复跟随系统外观">恢复跟随系统外观</span></button><div class="modal-source"><div><span data-en="Repository:" data-zh="项目仓库：">项目仓库：</span><code>Octo-o-o-o/Octoooo</code></div><div><span data-en="Read snapshot:" data-zh="阅读快照：">阅读快照：</span><code>ede927aa38349ddcc5b2aa0312fc965d5fba6877</code></div><div><span data-en="Design date: 2026-09-16" data-zh="设计日期： 2026-09-16">设计日期： 2026-09-16</span></div><div style="margin-top:10px"><a class="inline-link" href="https://github.com/Octo-o-o-o/Octoooo/blob/ede927aa38349ddcc5b2aa0312fc965d5fba6877/docs/review/2026-09-15-r7-execution.md" rel="noopener noreferrer" target="_blank"><span data-en="View r7 source record (repository access required)" data-zh="查看 r7 源记录（需要仓库权限）">查看 r7 源记录（需要仓库权限）</span></a></div></div></div></section></div><noscript><div style="padding:20px;text-align:center;background:#202320;color:#F7F5F0">此页面的互动需要启用 JavaScript。品牌与文字内容仍可直接阅读。 / Enable JavaScript to use the interactive demonstrations.</div></noscript><script id="anyvia-app">
+'use strict';
+// All demonstration data is local. There are no network requests, agents or audio capture.
+(() => {
+ const $ = (q,root=document)=>root.querySelector(q), $$=(q,root=document)=>[...root.querySelectorAll(q)];
+ const NS='http://www.w3.org/2000/svg';
+ let packetInk='#B76546',packetLight='#F7F5F0';
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let lang=document.documentElement.dataset.lang==='en'?'en':'zh', paused=reduced.matches, activeModal=null, lastFocus=null;
+ let context='home', input='badge', agent='Claude Code', run=null, read=false, selectedShelf='desktop';
+ let heroInput='phone',heroOutput='desktop',heroVisible=true,labVisible=false,docVisible=!document.hidden;
+ let heroClock=0,frameTime=0,raf=0,runHasFinished=false;
+ const t=(zh,en)=>lang==='zh'?zh:en;
+ document.documentElement.classList.add('js');
+ const strings={
+ home:{label:'OUTPUT / DESK SURFACE',idle:['一块安静的屏。<br>等待下一次抵达。','A quiet screen.<br>Ready when you are.'],reason:['在桌前，优先当前的屏。','At your desk. A fuller view.'],done:['想法已整理成三点。<br>等你有空，慢慢看。','Three clear points.<br>Ready when you are.'],sub:['完整内容 · 桌面呈现','Full view · Desk surface']},
+ away:{label:'OUTPUT / POCKET SURFACE',idle:['带上生活。<br>不必带上每块屏。','Take your day.<br>Not every screen.'],reason:['离开电脑，随身呈现摘要。','Away from the desk. A small update.'],done:['想法已整理。<br>打开查看。','Your notes are ready.<br>Open to view.'],sub:['轻量摘要 · 随身呈现','Brief summary · Pocket surface']},
+ dnd:{label:'OUTPUT / QUIET INBOX',idle:['你先忙。<br>我在这里等。','Go be present.<br>It can wait here.'],reason:['不做外部提醒，保留事项。','Retained in the inbox. No interruption.'],done:['已放入收件箱。<br>不用现在看。','Saved to your inbox.<br>No need to look now.'],sub:['外部提醒 0 · 稍后查看','0 interruptions · View later']}
+ };
+ const shelfData={
+ desktop:{title:['在桌前，安静地看见。','A quiet presence on your desk.'],tag:'TAB5 / WEB · A DESK-SIDE SURFACE',copy:['Web、Tab5 已有配对、事项、来源、用量与跨端已读的真实链路记录。桌面常驻屏承担看见和轻量交互，不替代已有 Agent 的执行环境。','Web and Tab5 have recorded real-device paths for pairing, activities, sources, usage and shared read state. A desk-side screen brings visibility and light interaction; it does not replace your agent’s execution environment.'],evidence:['依据仓库 r7 真机记录','Based on r7 device records'],limit:['不等于独立完整验收','Not a complete independent validation']},
+ badge:{title:['一句话，从身边出发。','A thought starts with a word.'],tag:'AI PASSPORT · A TACTILE VOICE ENTRY',copy:['AI Passport 已有刷入、配对、真实用量和跨端已读记录。固件提供按键与语音入口；语音查询和回程能力受授权与具体链路限制，不能据此宣称能遥控所有 Agent。','AI Passport has flashing, pairing, real usage and shared read-state records. Its firmware provides physical buttons and voice input. Query and return paths remain permission- and integration-specific, not universal agent control.'],evidence:['已有实机链路记录','Recorded physical-device paths'],limit:['各语音与回程路径分别验证','Voice and return paths verified separately']},
+ phone:{title:['离开电脑，也不失去连接。','Step away. Stay in the loop.'],tag:'IPHONE · YOUR OWN DEVICE IDENTITY',copy:['iPhone 开发签名 App 已有安装、独立设备配对、事项／来源／用量三页和撤销后清屏记录。该设备没有回发 scope；这不是已经上架的公开发行 App，APNs 尚未启用。','A development-signed iPhone app has installation, independent pairing, activities / sources / usage and revocation-clearing records. It has no reply scope. This is not a public App Store release; APNs remains disabled.'],evidence:['依据 r7 iPhone 记录','Based on r7 iPhone records'],limit:['开发签名 · 非商店发行','Development-signed · Not a store release']},
+ watch:{title:['抬起手腕，只看必要的。','A glance. Only what matters.'],tag:'WATCHOS / WEAR OS · A GLANCEABLE SURFACE',copy:['watchOS 与 Wear OS 已有软件或模拟器证据，Apple Watch 仍待实机安装验证。当前设计为独立受限身份与只读摘要，不提供已读、回复或审批操作；手机通知镜像不等于独立表端投递。','watchOS and Wear OS have software or simulator evidence; Apple Watch still needs physical installation validation. The current scope is an independent, limited identity and read-only summaries—not read actions, replies or approvals. Notification mirroring is not independent delivery.'],evidence:['软件 / 模拟器层级','Software / simulator level'],limit:['真机闭环仍待验证','Physical end-to-end validation pending']},
+ eink:{title:['旧设备，也有新的位置。','Older devices. A new place in your day.'],tag:'AINDLE / KINDLE / Q10 · A LIMITED PROJECTION',copy:['Aindle / Kindle 与 Q10 的受限投影已有软件候选与测试记录，r7 的真实投影接入仍待完成。墨水屏示意只表达安静的阅读表面，不承诺该设备已通过完整实机、语音或双向输入验收。','Aindle / Kindle and Q10 have limited-projection software candidates and test records. Their real r7 projection integration is still pending. The e-ink illustration expresses a quiet reading surface, not completed hardware, voice or two-way-input validation.'],evidence:['候选与软件测试记录','Candidate and software-test records'],limit:['统一真实投影仍待验证','Real unified projection still pending']},
+ speaker:{title:['连接，最终融入环境。','Eventually, a part of the room.'],tag:'AMBIENT / SMART HOME · A FUTURE DIRECTION',copy:['智能家居、音箱与环境中的更多入口属于产品延伸方向。这里的设备是形态示意，不代表当前已有家庭自动化控制、被动感知、唤醒词或特定音箱的正式兼容。','Smart-home, speaker and other ambient entry points are product directions. These are form illustrations—not a claim of delivered home automation, passive sensing, wake words or support for a particular speaker.'],evidence:['产品方向探索','Product-direction exploration'],limit:['非已交付能力','Not a delivered capability']}
+ };
+ // Preferences are optional and strictly local; no telemetry or network calls.
+ const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+ let themePreference=document.documentElement.dataset.themePreference||'system';
+ let geometryFrame=0;
+ const shelfTagsZh={desktop:'TAB5 / WEB · 桌边的常驻屏',badge:'AI PASSPORT · 触手可及的语音入口',phone:'IPHONE · 独立的设备身份',watch:'WATCHOS / WEAR OS · 抬腕可见',eink:'AINDLE / KINDLE / Q10 · 受限投影',speaker:'环境设备 / 智能家居 · 未来方向'};
+ function savePreference(key,value){try{localStorage.setItem(key,value);}catch{/* Sandboxed/private browsing can reject storage. */}}
+ function syncThemeUI(){
+  const dark=document.documentElement.dataset.theme==='dark';const button=$('#theme-toggle');
+  const label=dark?t('切换为浅色模式','Switch to light mode'):t('切换为深色模式','Switch to dark mode');
+  button.setAttribute('aria-label',label);button.title=label;button.setAttribute('aria-pressed',String(dark));
+  $('use',button).setAttribute('href',dark?'#i-sun':'#i-moon');
+  const themeLabel=$('#theme-system');if(themeLabel)themeLabel.disabled=themePreference==='system';
+ }
+ function applyTheme(preference,persist=true){
+  themePreference=['light','dark','system'].includes(preference)?preference:'system';
+  const resolved=themePreference==='system'?(systemTheme.matches?'dark':'light'):themePreference;
+  const root=document.documentElement;root.dataset.theme=resolved;root.dataset.themePreference=themePreference;
+  root.style.colorScheme=resolved;
+  if(persist)savePreference('anyvia-theme',themePreference);
+  $('meta[name="theme-color"]').content=resolved==='dark'?'#171C18':'#F7F5F0';
+  packetInk=getComputedStyle(root).getPropertyValue('--copper').trim();
+  packetLight='#F7F5F0';syncThemeUI();
+ }
+ $('#theme-toggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+ $('#theme-system').addEventListener('click',()=>applyTheme('system'));
+ systemTheme.addEventListener('change',()=>{if(themePreference==='system')applyTheme('system',false);});
+ window.addEventListener('storage',e=>{if(e.key==='anyvia-theme')applyTheme(e.newValue||'system',false);if(e.key==='anyvia-lang'&&['zh','en'].includes(e.newValue))setLang(e.newValue);});
+ // Small screens keep the device explanation directly below the selected row.
+ function reflowAtlas(){
+  const shelf=$('.device-shelf'),detail=$('#atlas-detail');
+  const buttons=$$('[data-shelf]',shelf);
+  if(matchMedia('(max-width:700px)').matches){
+   const index=buttons.findIndex(b=>b.dataset.shelf===selectedShelf),rowEnd=buttons[Math.min(buttons.length-1,Math.floor(index/2)*2+1)];
+   if(rowEnd.nextElementSibling!==detail)rowEnd.after(detail);
+  }else if(shelf.nextElementSibling!==detail)shelf.after(detail);
+ }
+ function queueGeometry(){if(!geometryFrame)geometryFrame=requestAnimationFrame(()=>{geometryFrame=0;layoutRoutes();});}
+ // Every animated path is attached to actual DOM bounds, not to a scaled screenshot.
+ function layoutRoutes(){
+  const stage=$('#routing-stage'),svg=$('.routing-svg'),r=stage.getBoundingClientRect();if(r.width<1||r.height<1)return;
+  const box=selector=>{const a=$(selector).getBoundingClientRect();return {x:a.left-r.left,y:a.top-r.top,w:a.width,h:a.height,cx:a.left-r.left+a.width/2,cy:a.top-r.top+a.height/2};};
+  const i=box('.stage-input'),g=box('.lab-gateway'),a=box('.lab-agent'),o=box('.output-shell');
+  const round=n=>Math.round(n*10)/10;const point=(x,y)=>`${round(x)} ${round(y)}`;
+  const path=(p0,c0,c1,p1)=>`M${point(...p0)} C${point(...c0)} ${point(...c1)} ${point(...p1)}`;
+  let paths=[];
+  if(matchMedia('(max-width:700px)').matches){
+   const gy=g.y+24;
+   paths=[
+    path([i.cx,i.y+i.h+5],[i.cx,gy],[g.x-25,gy],[g.x+15,gy]),
+    path([g.x+g.w-15,gy],[g.x+g.w+30,gy],[a.cx,a.y+a.h+47],[a.cx,a.y+a.h+5]),
+    path([a.cx+20,a.y+a.h+5],[Math.min(r.width-12,a.cx+70),gy-5],[g.cx+54,g.y+g.h+14],[g.cx+16,g.y+g.h+9]),
+    path([g.cx,g.y+g.h+10],[g.cx,o.y-23],[o.cx,o.y-23],[o.cx,o.y-5])
+   ];
+  }else{
+   const iy=i.y+23,gy=g.y+23;
+   paths=[
+    path([i.x+i.w+8,iy],[i.x+i.w+50,iy],[g.x-38,gy],[g.x-4,gy]),
+    path([g.cx,g.y-5],[g.cx,a.y+a.h+12],[a.x-26,a.y+a.h/2],[a.x-7,a.y+a.h/2]),
+    path([a.x+a.w+7,a.cy],[a.x+a.w+95,a.cy],[g.x+g.w+100,gy],[g.x+g.w+4,gy]),
+    path([g.x+g.w+4,gy+8],[g.x+g.w+64,gy+8],[o.x-58,o.cy],[o.x-6,o.cy])
+   ];
+  }
+  svg.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
+  ['route-input','route-agent','route-return','route-output'].forEach((id,k)=>{
+   const line=$('#'+id);if(line.getAttribute('d')!==paths[k]){line.setAttribute('d',paths[k]);pathCache.delete(id);}
+   $(`.wire-hot[data-hot="${k}"]`).setAttribute('d',paths[k]);
+  });
+  $$('.wire-ghost,.routing-svg>circle').forEach(el=>el.style.display='none');
+ }
+ function inputName(){return ({phone:t('手机文字','Phone text'),badge:t('徽章语音','Badge voice'),desktop:t('桌面触控','Desk touch')})[input];}
+ function heroCaption(){
+  const a={phone:t('手机','PHONE'),watch:t('手表','WATCH'),badge:t('语音','VOICE'),desktop:t('桌面','DESK'),eink:t('墨水屏','E-INK'),speaker:t('环境','AMBIENT')};
+  $('#hero-route').textContent=`${a[heroInput]} → ${agent.toUpperCase()} → ${a[heroOutput]}`;
+  $('#hero-agent-name').textContent=agent;$('#hero-mobile-agent-name').textContent=agent;
+ }
+ function renderShelf(){const d=shelfData[selectedShelf];$('#atlas-detail-title').textContent=d.title[lang==='zh'?0:1];$('#atlas-detail-tag').textContent=lang==='zh'?shelfTagsZh[selectedShelf]:d.tag;$('#atlas-detail-copy').textContent=d.copy[lang==='zh'?0:1];$('#atlas-evidence').textContent=d.evidence[lang==='zh'?0:1];$('#atlas-limit').textContent=d.limit[lang==='zh'?0:1];$$('[data-shelf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shelf===selectedShelf)));reflowAtlas();}
+ function renderRead(){
+  $('#shared-demo').classList.toggle('read-done',read);
+  $$('.unread-badge').forEach(el=>el.textContent=read?'0':'1');
+  $$('[data-mark-read]').forEach(b=>{b.disabled=read;$('.read-button-text',b).textContent=read?t('已读 · 所有视图已同步','Read · Synced'):t('我看过了','Mark as read');});
+  $('#eink-read-label').textContent=read?t('已读 · 只读同步','Read · View synced'):t('只读视图','Read-only view');
+  $('#state-token').textContent=read?t('A–021 / 已读','A–021 / READ'):t('A–021 / 未读','A–021 / UNREAD');
+  $('#sync-message').innerHTML=read?t('<strong>一处已读，其余视图也知道了。</strong> 原 Agent 的任务状态没有改变。','<strong>One read state. Every view knows.</strong> The agent’s task state is unchanged.'):t('试着点一下屏幕里的 <strong>“我看过了”</strong>。','Try <strong>“Mark as read”</strong> on an authorized screen.');
+ }
+ function renderIdle(clear=true){
+  const d=strings[context];$('#output-device').dataset.mode=context;$('#output-label').textContent=lang==='zh'?({home:'输出 / 桌面屏',away:'输出 / 随身设备',dnd:'输出 / 安静收件箱'})[context]:d.label;
+  if(clear){$('#output-title').innerHTML=d.idle[lang==='zh'?0:1];$('#output-sub').textContent=t('演示待开始','Ready to demonstrate');$('#screen-dot').classList.remove('on');}
+  $('#output-reason').textContent=d.reason[lang==='zh'?0:1];
+  $('#stage-input-label').textContent=inputName();$('#stage-input-icon').setAttribute('href','#i-'+({phone:'phone',badge:'mic',desktop:'desktop'})[input]);
+  $('#lab-agent-name').textContent=agent;$('#agent-role').textContent=t('理解 · 推理 · 执行','Understand · Reason · Execute');
+  $('#input-format').textContent=lang==='zh'?({badge:'语音 → 文字 · 示例输入',phone:'文字 · 示例输入',desktop:'触控 → 文字 · 示例输入'})[input]:({badge:'VOICE → TEXT · SAMPLE INPUT',phone:'TEXT · SAMPLE INPUT',desktop:'TOUCH → TEXT · SAMPLE INPUT'})[input];
+  $('#sample-quote').textContent=t('“把刚才的想法整理成三点，等我有空再看。”','“Make three clear points from that idea. I’ll look when I have a moment.”');
+  $$('[data-context]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.context===context)));
+  $$('[data-input]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.input===input)));
+  $$('[data-agent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.agent===agent)));
+  heroCaption();queueGeometry();
+ }
+ function clearRun(){run=null;runHasFinished=false;$('#run-demo').disabled=false;$('#run-label').textContent=t('让这个想法出发','Let the thought travel');$('#lab-particles').replaceChildren();$('#stage-wave').classList.remove('active');$$('.wire-hot').forEach(e=>e.classList.remove('on'));$$('.route-step').forEach(e=>e.classList.remove('active','complete'));$('#lab-live').textContent=t('选择输入与场景，再让想法出发。','Choose an input and a moment. Then follow the thought.');}
+ function stepText(index){return [t(`输入已由${inputName()}接收，准备经由 Anyvia 路由。`,`Input received from ${inputName()}. Anyvia routes the request.`),t(`已交给你选择的 ${agent}。理解与执行留在原 Agent。`,`Handed to your chosen ${agent}. Reasoning and execution stay there.`),t('示例回应已返回 Anyvia，按当前场景选择呈现方式。','The example response returns to Anyvia. The context determines its presentation.'),context==='dnd'?t('勿扰：保留事项，外部提醒为 0。你可以稍后主动查看。','Do not disturb: the activity is retained, with zero external interruptions.'):context==='away'?t('离开电脑：把轻量摘要送到随身设备，其他屏幕无需争抢注意力。','On the move: a brief summary reaches your pocket. The other screens stay quiet.'):t('在桌前：把完整回应留在当前桌面屏，不必拿起另一台设备。','At your desk: the fuller response arrives on the current screen. No need to pick up another device.')][index];}
+ function renderStage(index){
+  $$('.route-step').forEach((el,i)=>{el.classList.toggle('active',i===index);el.classList.toggle('complete',i<index);});
+  $$('.wire-hot').forEach((el,i)=>el.classList.toggle('on',i<=index));$('#lab-live').textContent=stepText(index);$('#stage-wave').classList.toggle('active',index===0&&!paused);
+  $('#agent-role').textContent=index===1?t('正在处理 · 示例状态','Working · Sample state'):index>1?t('示例结果已返回','Sample response returned'):t('理解 · 推理 · 执行','Understand · Reason · Execute');
+ }
+ function finishRun(){
+  run=null;runHasFinished=true;renderStage(3);const d=strings[context];$('#output-title').innerHTML=d.done[lang==='zh'?0:1];$('#output-sub').textContent=d.sub[lang==='zh'?0:1];$('#screen-dot').classList.add('on');$('#run-label').textContent=t('再走一遍这条路','Replay this path');$('#run-demo').disabled=false;$('#lab-particles').replaceChildren();
+ }
+ function startRun(){
+  clearRun();renderIdle();$('#run-label').textContent=t('想法正在流动','A thought in motion');$('#run-demo').disabled=true;
+  if(paused){finishRun();return;}
+  run={time:0,stage:-1,duration:6200};renderStage(0);wake();
+ }
+ function motionUI(){
+  document.body.classList.toggle('motion-paused',paused);$('#motion-toggle').setAttribute('aria-pressed',String(paused));$('#motion-toggle').setAttribute('aria-label',paused?t('恢复动效','Resume motion'):t('暂停动效','Pause motion'));$('#motion-toggle').innerHTML=`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${paused?'play':'pause'}"/></svg><span>${paused?t('恢复动效','Resume'):t('暂停动效','Pause')}</span>`;$('#footer-motion').textContent=paused?t('恢复动态','Resume motion'):t('减少动态','Reduce motion');
+  if(paused){if(run)finishRun();$('#hero-particles').replaceChildren();$('#hero-mobile-particles').replaceChildren();}else wake();
+ }
+ function toggleMotion(){paused=!paused;motionUI();}
+ function setLang(next){
+  lang=next;savePreference('anyvia-lang',lang);document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.documentElement.dataset.lang=lang;
+  $$('[data-zh][data-en]').forEach(el=>{const v=el.dataset[lang];if(el.hasAttribute('data-html'))el.innerHTML=v;else el.textContent=v;});
+  $('#language').innerHTML=lang==='zh'?'<span class="active">中</span><span class="divider">/</span><span class="inactive">EN</span>':'<span class="inactive">中</span><span class="divider">/</span><span class="active">EN</span>';
+  $('#language').setAttribute('aria-label',lang==='zh'?'Switch to English':'切换到中文');
+  document.title=t('Anyvia — 你的 AI，就在手边。','Anyvia — Your AI. Within reach.');
+  $$('[data-aria-zh][data-aria-en]').forEach(el=>el.setAttribute('aria-label',el.dataset[lang==='zh'?'ariaZh':'ariaEn']));
+  $('meta[name="description"]').content=t('Anyvia，让手边的设备成为通往你已有 AI Agent 的入口。输入随处发生，回应恰好抵达。','Anyvia connects the device at hand to the AI agents you already trust. Input starts anywhere. Responses arrive where they belong.');
+  syncThemeUI();
+  const wasDone=runHasFinished;const phase=run?run.stage:null;renderIdle(!wasDone);renderShelf();renderRead();motionUI();
+  if(run)$('#run-label').textContent=t('想法正在流动','A thought in motion');if(wasDone)finishRun();else if(run&&phase>=0)renderStage(phase);else if(!run)$('#run-label').textContent=t('让这个想法出发','Let the thought travel');
+  if(!wasDone&&!run)$('#lab-live').textContent=t('选择输入与场景，再让想法出发。','Choose an input and a moment. Then follow the thought.');
+  syncMenuUI();$('#close-notes').setAttribute('aria-label',t('关闭说明','Close notes'));queueGeometry();
+ }
+ $('#language').addEventListener('click',()=>setLang(lang==='zh'?'en':'zh'));
+ $('#motion-toggle').addEventListener('click',toggleMotion);$('#footer-motion').addEventListener('click',toggleMotion);
+ reduced.addEventListener('change',()=>{paused=reduced.matches;motionUI();});
+ $$('[data-context]').forEach(b=>b.addEventListener('click',()=>{context=b.dataset.context;clearRun();renderIdle();}));
+ $$('[data-input]').forEach(b=>b.addEventListener('click',()=>{input=b.dataset.input;clearRun();renderIdle();}));
+ $$('[data-agent]').forEach(b=>b.addEventListener('click',()=>{agent=b.dataset.agent;clearRun();renderIdle();}));
+ $('#run-demo').addEventListener('click',startRun);
+ $$('[data-shelf]').forEach(b=>b.addEventListener('click',()=>{selectedShelf=b.dataset.shelf;renderShelf();}));
+ $$('[data-mark-read]').forEach(b=>b.addEventListener('click',()=>{read=true;renderRead();if(!paused){const wave=$('.sync-wave');wave.classList.remove('syncing');void wave.getBoundingClientRect();wave.classList.add('syncing');}}));
+ $('#reset-read').addEventListener('click',()=>{read=false;renderRead();$('.sync-wave').classList.remove('syncing');});
+ function syncHeroSelection(){ $$('.hero-node').forEach(n=>{const chosen=n.dataset.kind==='input'?n.dataset.node===heroInput:n.dataset.node===heroOutput;n.classList.toggle('is-selected',chosen);n.setAttribute('aria-pressed',String(chosen));});$$('[data-family]').forEach(n=>n.classList.toggle('active',n.dataset.family===heroInput||n.dataset.family===heroOutput)); }
+ function selectHeroNode(el){
+  if(el.dataset.kind==='input')heroInput=el.dataset.node;else heroOutput=el.dataset.node;
+  $$('.hero-node').forEach(n=>{const chosen=n.dataset.node===heroInput||n.dataset.node===heroOutput;n.classList.toggle('is-selected',chosen);n.setAttribute('aria-pressed',String(chosen));});
+  $$('[data-family]').forEach(n=>n.classList.toggle('active',n.dataset.family===heroInput||n.dataset.family===heroOutput));syncHeroSelection();heroClock=0;heroCaption();wake();
+ }
+ $$('.hero-node').forEach(n=>{n.addEventListener('click',()=>selectHeroNode(n));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectHeroNode(n);}});});
+ const menu=$('#mobile-nav');
+ function syncMenuUI(){const open=!menu.hidden;const button=$('#menu-toggle');button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?t('关闭导航','Close navigation'):t('打开导航','Open navigation'));$('use',button).setAttribute('href',open?'#i-close':'#i-menu');}
+ function closeMenu(restore=false){const wasOpen=!menu.hidden;menu.hidden=true;syncMenuUI();if(wasOpen&&restore)$('#menu-toggle').focus();}
+ $('#menu-toggle').addEventListener('click',()=>{menu.hidden=!menu.hidden;syncMenuUI();});
+ $$('#mobile-nav a').forEach(a=>a.addEventListener('click',()=>closeMenu()));
+ document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!$('#menu-toggle').contains(e.target))closeMenu();});
+ document.addEventListener('focusin',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!$('.site-header').contains(e.target))closeMenu();});
+ function openNotes(){closeMenu();lastFocus=document.activeElement;const m=$('#notes-modal');m.hidden=false;activeModal=m;document.body.style.overflow='hidden';$('.modal-panel',m).focus();}
+ function closeNotes(){if(!activeModal)return;activeModal.hidden=true;activeModal=null;document.body.style.overflow='';if(lastFocus&&typeof lastFocus.focus==='function')lastFocus.focus();}
+ $$('[data-open-notes]').forEach(b=>b.addEventListener('click',openNotes));$('#close-notes').addEventListener('click',closeNotes);$('#notes-modal').addEventListener('click',e=>{if(e.target===$('#notes-modal'))closeNotes();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeNotes();closeMenu(true);}if(e.key==='Tab'&&activeModal){const els=$$('button,a[href],[tabindex="0"]',activeModal).filter(e=>!e.disabled);const first=els[0],last=els[els.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('.modal-panel',activeModal))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+ const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}}),{threshold:.08});$$('.reveal').forEach(el=>obs.observe(el));
+ const visualObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.target.id==='top')heroVisible=e.isIntersecting;else if(e.target.id==='experience')labVisible=e.isIntersecting;});if(heroVisible||labVisible)wake();},{threshold:0});visualObs.observe($('#top'));visualObs.observe($('#experience'));
+ document.addEventListener('visibilitychange',()=>{docVisible=!document.hidden;document.body.classList.toggle('tab-hidden',!docVisible);if(docVisible)wake();});
+ let scrollPending=false;function scrollUpdate(){const range=document.documentElement.scrollHeight-innerHeight;$('.reading-progress').style.width=(range>0?scrollY/range*100:0)+'%';scrollPending=false;}
+ window.addEventListener('scroll',()=>{if(!scrollPending){scrollPending=true;requestAnimationFrame(scrollUpdate);}},{passive:true});window.addEventListener('resize',()=>{scrollUpdate();if(window.matchMedia('(max-width:700px)').matches){if(heroInput==='watch')heroInput='phone';if(heroOutput==='speaker')heroOutput='desktop';}syncHeroSelection();heroCaption();if(innerWidth>1050)closeMenu();reflowAtlas();queueGeometry();});scrollUpdate();
+ // Tiny packets on actual SVG paths, with a discreet tail. No heavy animation library.
+ const pathCache=new Map();function at(id,p){const el=document.getElementById(id);if(!el)return null;let len=pathCache.get(id);if(!len){len=el.getTotalLength();pathCache.set(id,len);}return el.getPointAtLength(Math.max(0,Math.min(1,p))*len);}
+ function drawPacket(group,path,p,light=false){
+  if(!group||p<0||p>1)return;for(let i=7;i>=0;i--){const pp=p-i*.012;if(pp<0)continue;const point=at(path,pp);if(!point)continue;const c=document.createElementNS(NS,'circle');c.setAttribute('cx',point.x);c.setAttribute('cy',point.y);c.setAttribute('r',i===0?(light?3:3.1):Math.max(.5,2-i*.2));c.setAttribute('fill',i===0&&light?packetLight:packetInk);c.setAttribute('opacity',i===0?'1':String(.55-i*.055));group.appendChild(c);}
+ }
+ const smooth=x=>x*x*(3-2*x);
+ function renderHero(dt){heroClock+=dt;const period=11200;let phase=(heroClock%period)/period;const mobile=window.matchMedia('(max-width:700px)').matches;const prefix=mobile?'m-':'';const group=$(mobile?'#hero-mobile-particles':'#hero-particles');group.replaceChildren();let id,p;if(phase<.36){id='hero-path-'+heroInput;p=phase/.36;}else if(phase<.52){id='hero-to-agent';p=(phase-.36)/.16;}else if(phase<.68){id='hero-from-agent';p=(phase-.52)/.16;}else if(phase<.97){id='hero-path-'+heroOutput;p=(phase-.68)/.29;}if(id)drawPacket(group,prefix+id,smooth(p));}
+ function renderRun(dt){if(!run)return;run.time+=dt;const stage=Math.min(3,Math.floor(run.time/1550));if(stage!==run.stage){run.stage=stage;renderStage(stage);}const progress=(run.time%1550)/1550;const group=$('#lab-particles');group.replaceChildren();drawPacket(group,['route-input','route-agent','route-return','route-output'][stage],smooth(progress),true);if(run.time>=run.duration)finishRun();}
+ function frame(now){raf=0;const dt=Math.min(frameTime?now-frameTime:16,65);frameTime=now;if(!paused&&docVisible){if(heroVisible)renderHero(dt);if(labVisible&&run)renderRun(dt);}if(!paused&&docVisible&&(heroVisible||(labVisible&&run)))raf=requestAnimationFrame(frame);else frameTime=0;}
+ function wake(){if(!raf&&!paused&&docVisible&&(heroVisible||(labVisible&&run))){frameTime=0;raf=requestAnimationFrame(frame);}}
+ applyTheme(document.documentElement.dataset.themePreference||'system',false);
+ setLang(lang);syncHeroSelection();queueGeometry();
+ if('ResizeObserver' in window){const routeObserver=new ResizeObserver(queueGeometry);['#routing-stage','.stage-input','.lab-agent','.lab-gateway','#output-device'].forEach(s=>routeObserver.observe($(s)));}
+ document.fonts?.ready.then(queueGeometry);wake();
+})();
+</script></body></html>

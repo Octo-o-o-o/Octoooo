@@ -1,0 +1,65 @@
+# 合同二开与本地检查
+
+P0/P1 合同候选及 P2 中立控制端口均已于 2026-09-27 整合到 main；总体设计见 [终稿](review/2026-09-22-architecture-consolidated-final.md)，限定范围见 [交接](review/2026-09-22-architecture-consolidated-final-IMPL-PROMPT.md)。包说明是 [protocol/README](../protocol/README.md)，P0/P1 历史结果见 [实施记录](review/2026-09-22-architecture-p0-p1-execution.md)，P2 实施历史见 [实施记录](review/2026-09-22-architecture-p2-execution.md)，P2 历史复核见 [P2 复核](review/2026-09-22-architecture-p2-review.md)，当前整合结果见 [09-27 核对](review/2026-09-27-main-reconciliation.md)。
+
+## 公共最小入口
+
+需 Node >=22.13、pnpm 11.20.0、npm、Python 3；pnpm store 固定为候选内 `.pnpm-store`，隔离 HOME 不会将依赖绑定到稍后删除的临时 store。C 样例需 C11 compiler；浏览器样例需 Chromium。项目不依赖全局 IDF 才能验证合同包。不要为合成测试运行 `env:init` 或复制真实 `.env`。
+
+```sh
+pnpm install --frozen-lockfile
+python3 scripts/r6-isolated.py pnpm build
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" pnpm exec playwright install chromium
+python3 scripts/r6-isolated.py pnpm test:architecture-package
+python3 scripts/r6-isolated.py pnpm gate
+git diff --check
+```
+
+`build` 应生成 `dist/cli.js` 与 `dist/index.js`，不是 `dist/src/*`。`gate` 为 lint → typecheck → Web bundle 一致性 → 全 Node 测试 → Chromium → 合成 e2e → build；新增 TS 和 JS 样例已纳入 lint/typecheck，合同索引与既有同步 oracle 纳入根 tests，仓外浏览器和 C 场景由独立 `test:architecture-package` 执行，两个命令都需要通过。样例只启动合成 loopback 服务，不调用真实 Agent。根 `pnpm test` 现明确使用 `vitest run --maxWorkers=2`，因此 `pnpm gate` 同样限制 Node suite 并发；测试发现、断言及 10 秒 hook 超时未删改。前轮默认并发在 browser.close 超时，而限并发全集通过；选择限制峰值资源，代价是可能增加墙钟时间，不宣称修复了所有浏览器清理原因。
+
+根测试的已有固件 host 项可能查找本机 IDF/cJSON，缺工具链时会 skip；这部分保持原行为并如实记录。新增 C host gate 自带校验过的 cJSON 1.7.19，不 skip，不能用旧测试 skip 抵扣。受控设备、签名、Firefox/WebKit、真实来源、持续使用不由本轮包检查证明。
+
+## 权威与生成
+
+| 内容 | 唯一维护位置 | 生成/校验 |
+|---|---|---|
+| 13 份 schema，含三个 1.0 历史文件 | `docs/contracts` | byte copy 至包；`manifest.json` 逐文件 SHA256；不改 `$id` 或版本 |
+| Node schema/语义实现 | `src/contracts.ts`、`src/contracts-r6.ts` | TypeScript 编译；原 import/API 不变 |
+| browser validator | 同一 TS 权威 | 仅将 fs/module 资源装载适配成包内嵌 schema，esbuild 生成 ESM；同一语义逻辑 |
+| 共享 1.2 contracts | `surfaces/mobile/shared/contracts` 既有 symlink | 逐 schema hash 比对；不移动或改写原生引用 |
+| 原 Apple/Android golden vectors | `surfaces/mobile/shared/fixtures` | 原 bytes + `sha256.json` 校验；新索引仅描述和引用 |
+| 新行为向量 | `tests/fixtures/architecture` | validation/scenarios/page-only-catalogue：行为 ID、协议、mode、能力及预期 |
+| C parser | `firmware/tab5/main/octo_page.c/h` | 逐字节导出到包，不修改生产固件；host wrapper 属样例 |
+
+包路径和名称不产生授权；所有输入必须先由服务端裁剪/授权。完整副本与逐页不同：前者终页原子换缓存并接 delta，后者当前页可见、固定容量、terminal cursor 不保存。projection 场景只证明已裁剪数据的呈现和失效，实际对象授权由原 HTTP/WS 门禁覆盖。
+
+## 产品开发入口登记
+
+复用终稿 §5.3 的全平台归属，不新造 SDK/安装工程。下表是已定位的开发入口；命令存在不等于本轮执行，维护者/支持设备/公开许可待所有者确认。
+
+| 产品/目标 | 已有源码或文档入口 | 可运行入口与证据范围 |
+|---|---|---|
+| Gateway、Web；Linux/Windows 桌面 Web | `src`、`web` | 上述根 build/gate；合成浏览器，不是独立桌面安装包 |
+| 仓外 browser/C 参考消费者 | `examples/architecture` | `pnpm test:architecture-package`，每次独立证据目录 |
+| iOS/iPadOS、watchOS | `surfaces/mobile/apple` | `cd surfaces/mobile/apple && swift test`；App/Watch 工程与签名流程见 `surfaces/README.md`；本次 Swift 25 项、iOS/watch 构建与任务专属 iPad/watch 合成 UI 已运行，详见连续实施记录 |
+| Android 手机/平板、display、Wear OS | `surfaces/mobile/android` | `bash surfaces/scripts/verify-surfaces.sh --platform android --mode mock`；须 SDK/local.properties；本次三产品构建/lint、core 和 companion 合成 UI 已运行 |
+| HarmonyOS 手机/平板、完整 wearable | `surfaces/mobile/harmonyos` | `bash surfaces/scripts/verify-surfaces.sh --platform harmony --mode mock`；具体 wearable 设备和 SDK 仍待确认 |
+| GT3 Lite/伴机 bridge | `surfaces/HuaWei_GT3` | `node --test surfaces/HuaWei_GT3/tests/bridge.test.mjs`；完整 SDK/真机未验 |
+| Linux GM800 显示屏 | `surfaces/linux/display` | `cmake -S surfaces/linux/display -B /tmp/anyvia-display-build`，再 `cmake --build /tmp/anyvia-display-build`；本次 clang++ host 核心已构建/测试；Qt/ALSA 产品工具链缺失 |
+| Tab5、AI Passport | `firmware/tab5`、`firmware/ai-passport` | `firmware/README.md` 的独立工具链说明；本轮只导出 parser 作 C host 测试，不刷写 |
+| macOS 通知消费者 | `src/adapters/mac-surface.ts` | `pnpm surface:mac` 是可信宿主工具，依赖 callback secret；本轮不运行，不是普通独立 App |
+| Windows/macOS 独立桌面 App | 主仓未定位发行工程 | 待登记已有外仓/安装包，不能由 Web 测试宣称完成 |
+| 圆形 ESP32、其他外仓设备 | 终稿 §5.3 的外仓/bridge 归属 | Round Agent Monitor 外仓已定位且存在在途 dirty 工作，只读登记；见连续实施记录，不覆盖外仓 |
+
+制品/运行数据仍留原处：根 `dist` 由 build 生成；`artifacts` 保存具名检查/制品记录；设备制品依各原生工程说明生成；`data`、`backups` 的生产者/恢复方式沿用 `scripts/backup.mjs` 与运行手册。本轮没有搬迁、清理或核验私人运行数据。源码、构建、签名、安装、真机与持续使用证据分别记录。
+
+贡献从受影响合同/fixture 和消费者开始：不直接编辑 generated；先运行定向检查再运行上述两项完整门禁。当前没有项目公开许可证，不推定再分发权利；本地包内第三方 license 单独保留。P2 已衔接前序 TTL 修复；中立端口位于 `src/agent-input/port.ts`，Codex 适配位于 `src/adapters/codex-connector.ts`。`src/agent-input.ts` 保留旧导入与构造器，是生产组合入口。无 cwd 的 Ticket connector 仅在 tests 注册，没有新增公开注册字段或真实第二 Agent。
+
+## 连续实施后的模块入口
+
+- Gateway 组合 `src/gateway/composition.ts`，HTTP/WS `transport.ts`，Origin/CORS `origin.ts`，静态托管 `static.ts`，设备续问 HTTP 用例 `agent-input-http.ts`。服务仍由原 Gateway 统一授权和审计，不是第二套业务。
+- 无 DOM TS SDK `src/client` 由生产 Web `web/tasks.js` 消费；旧 `src/sync-cache.ts`、`src/sync.ts` 保持导出兼容。`pnpm build:web-client` 同步浏览器制品。
+- 现行注意力提醒由 AgentAttention 负责请求级去重、tombstone 和新鲜期；ActivityService 提供显式事务 API，JSONL/网络在外层提交后。旧 AttentionIntents 的 pending 记录在启动时迁移，sending/uncertain 保持未知且不重播；旧表保留。
+- Apple App/Watch 继续共用 OctoCore；SurfaceStore 只依赖 Combine。Android companion/display/wear 共用 `:core`；Firebase 仅 companion，AudioRecord 由 companion/display 共用，通过运行时麦克风授权开始录音。原架构候选的 companion 无录音边界已被 09-24/25 语音 UI 实施取代；Wear 仍不因此获得录音能力。
+- Claude hook observer、Aindle usage 接入 `src/connectors/registry.ts`；control 沿 `agent-input/port.ts` 注入，InteractionProvider 尚无已授权真实来源，未做空实现。
+- 三类贡献示例及新门禁见 [CONTRIBUTING](../CONTRIBUTING.md)。当前结果与阻塞见 [连续实施记录](review/2026-09-22-architecture-continuation-execution.md)，旧段落中的历史验收不等于当前产品已发布。
