@@ -11,6 +11,7 @@
 #include "platform/KeyPad.h"
 #include "session/AmbientPrefs.h"
 #include "session/GatewaySession.h"
+#include "session/PersonalArtifactReader.h"
 #include "sync/DisplayAmbient.h"
 #include "sync/UsageBoard.h"
 #include "ui/AgentMark.h"
@@ -374,6 +375,8 @@ public:
         rescan_photos();
         music_.load(QString::fromStdString(prefs_.folder), prefs_.volume, prefs_.shuffle, prefs_.want_play);
         speech_ = new anyvia::display::SpeechOutput(session_, &music_, this);
+        artifacts_=new anyvia::display::PersonalArtifactReader(session_,this);
+        artifacts_->changed=[this]{artifact_layout_key_.clear();update();};
         // Focus remains silent until an explicit, licensed listening control is available.
         speech_->set_ui_muted(focus_experience_);
         clock_.setInterval(33);
@@ -483,6 +486,7 @@ protected:
             draw_pairing(&p, w, h);
             return;
         }
+        if (artifacts_->active()) { draw_artifacts(&p,w,h); return; }
         if (voice_open_) {
             draw_voice(&p, QRect(0, 0, w, h));
             return;
@@ -602,6 +606,7 @@ private:
     }
 
     void return_to_public() {
+        artifacts_->clear();
         if (!focus_experience_) return;
         public_standby_ = true;
         reviewed_draft_.clear(); review_page_ = 0;
@@ -700,7 +705,11 @@ private:
             ? (session_->project_retry_allowed() ? QStringLiteral("重试同一请求") : QStringLiteral("核对原请求回执"))
             : QStringLiteral("说一句，继续这件事"), 24, ink);
         focus_listen_btn_ = QRect();
-        if (!session_->personal_selected() && !recording_ && !busy && !session_->project_result_id().isEmpty()) {
+        focus_canvas_btn_=QRect();
+        if (session_->personal_selected() && !recording_ && !busy) {
+            focus_canvas_btn_=QRect(48,h-116,300,72);
+            text(focus_canvas_btn_,QStringLiteral("展开这件事的成果 ↗"),20,copper);
+        } else if (!session_->personal_selected() && !recording_ && !busy && !session_->project_result_id().isEmpty()) {
             focus_listen_btn_ = QRect(48, h - 116, qMax(120, (w - 388) / 2 - 72), 72);
             text(focus_listen_btn_, speech_->listening() ? QStringLiteral("停止收听") : QStringLiteral("听当前结果"), 20, copper);
             text(QRect(left, h - 184, content_w, 30), speech_->listen_notice(), 14, paper);
@@ -719,7 +728,76 @@ private:
         }
     }
 
+
+    void draw_artifacts(QPainter* p,int w,int h) {
+        const QColor ink("#202320"),paper("#F7F5F0"),copper("#D99576");
+        p->fillRect(0,0,w,h,ink);
+        auto label=[&](QRect r,const QString& text,int size,QColor color){p->setPen(color);p->setFont(face(size));p->drawText(r,Qt::AlignLeft|Qt::AlignVCenter|Qt::TextWordWrap,text);};
+        label(QRect(48,24,w-600,64),QStringLiteral("当前成果 · ")+session_->personal_label(),28,paper);
+        artifact_close_=QRect(w-504,24,216,64);artifact_public_=QRect(w-272,24,224,64);
+        label(artifact_close_,QStringLiteral("收起，继续这件事"),18,copper);
+        label(artifact_public_,QStringLiteral("返回公共待机"),18,paper);
+        artifact_hits_.clear();artifact_hit_refs_.clear();
+        const auto refs=artifacts_->refs(); const int pages=qMax(1,(refs.size()+3)/4);
+        artifact_list_page_=qBound(0,artifact_list_page_,pages-1);
+        const auto previews=artifacts_->previews();
+        for(int i=artifact_list_page_*4;i<qMin(refs.size(),artifact_list_page_*4+4);++i){
+            const auto ref=refs[i].toObject();const QRect row(48,112+(i%4)*120,300,104);
+            fill_round(p,row,QColor("#30342F"),12);
+            const bool compare=previews.size()==1 && previews[0].ref["artifactId"]==ref["artifactId"] && previews[0].ref["versionId"]!=ref["versionId"];
+            p->setFont(face(20));const auto title=QFontMetrics(p->font()).elidedText(ref["title"].toString(),Qt::ElideRight,268);
+            label(row.adjusted(16,8,-16,-8),title+QStringLiteral("\n版本 ")+ref["versionId"].toString().left(8)+(compare?QStringLiteral(" · 对比此版本"):QStringLiteral(" · 查看")),18,copper);
+            artifact_hits_.append(row);artifact_hit_refs_.append(ref);
+        }
+        artifact_list_prev_=QRect(48,h-192,140,64);artifact_list_next_=QRect(204,h-192,144,64);
+        label(artifact_list_prev_,QStringLiteral("‹ 上一组"),18,copper);
+        label(artifact_list_next_,QStringLiteral("%1/%2 下一组").arg(artifact_list_page_+1).arg(pages),18,copper);
+        if(previews.isEmpty())label(QRect(400,160,w-464,h-400),artifacts_->busy()?QStringLiteral("正在核对读取许可…"):QStringLiteral("点一个明确版本，展开查看。\n没有读取许可时，不显示示例成果。"),32,paper);
+        const int count=previews.size(),column=count?(w-432)/count:0;
+        QString key=QString::number(column)+":"+QString::number(h);
+        for(const auto& preview:previews)key+=preview.ref["versionId"].toString()+preview.ref["sha256"].toString();
+        if(key!=artifact_layout_key_){
+            artifact_text_page_=0; artifact_layout_key_=key;
+            for(int i=0;i<count;++i)artifact_text_pages_[i]=paginate_text(previews[i].text,face(count==2?20:28),column-24,h-384);
+        }
+        int text_pages=1;
+        for(int i=0;i<count;++i){
+            const auto& preview=previews[i];const int x=400+i*column;
+            label(QRect(x,112,column-24,56),QStringLiteral("固定版本 ")+preview.ref["versionId"].toString().left(8),22,copper);
+            label(QRect(x,164,column-24,56),(preview.ref["sourceKind"].toString()=="agent_output"?QStringLiteral("Agent 产物"):QStringLiteral("本人导入"))+
+                (preview.ref["sourceControl"].toString()=="verified"?QStringLiteral(" · 来源控制已核实"):QStringLiteral(" · 来源控制未核实")),16,paper);
+            const QRect content(x,232,column-24,h-384);
+            if(!preview.image.isNull()) {
+                const auto fitted=preview.image.size().scaled(content.size(),Qt::KeepAspectRatio);QRect target(QPoint(0,0),fitted);target.moveCenter(content.center());p->drawImage(target,preview.image);
+            } else {
+                text_pages=qMax(text_pages,artifact_text_pages_[i].size());
+                const int page=qMin(artifact_text_page_,artifact_text_pages_[i].size()-1);
+                label(content,artifact_text_pages_[i].value(page),count==2?20:28,paper);
+            }
+        }
+        artifact_text_prev_=QRect(w-440,h-132,168,64);artifact_text_next_=QRect(w-256,h-132,208,64);
+        artifact_text_page_=qBound(0,artifact_text_page_,text_pages-1);
+        label(artifact_text_prev_,QStringLiteral("‹ 上一页"),18,copper);
+        label(artifact_text_next_,QStringLiteral("%1/%2 下一页 ›").arg(artifact_text_page_+1).arg(text_pages),18,copper);
+        label(QRect(48,h-68,w-96,48),artifacts_->notice(),16,paper);
+    }
+    void hit_artifacts(const QPoint& pt) {
+        if(artifact_public_.contains(pt)){return_to_public();return;}
+        if(artifact_close_.contains(pt)){artifacts_->clear();return;}
+        if(artifacts_->busy())return;
+        if(artifact_list_prev_.contains(pt))artifact_list_page_=qMax(0,artifact_list_page_-1);
+        else if(artifact_list_next_.contains(pt))++artifact_list_page_;
+        else if(artifact_text_prev_.contains(pt))artifact_text_page_=qMax(0,artifact_text_page_-1);
+        else if(artifact_text_next_.contains(pt))++artifact_text_page_;
+        else for(int i=0;i<artifact_hits_.size();++i)if(artifact_hits_[i].contains(pt)) {
+            const auto ref=artifact_hit_refs_[i];const auto previews=artifacts_->previews();
+            const bool compare=previews.size()==1 && previews[0].ref["artifactId"]==ref["artifactId"] && previews[0].ref["versionId"]!=ref["versionId"];
+            artifacts_->open(ref,compare);return;
+        }
+    }
+
     void open_focus_voice(bool choose_target = false) {
+        artifacts_->clear();
         speech_->cancel();
         focus_menu_ = false;
         voice_open_ = true;
@@ -886,11 +964,13 @@ private:
             else if (settings_link_.contains(pt)) page_ = Page::Settings;
             return;
         }
+        if (artifacts_->active()) { hit_artifacts(pt); return; }
         if (voice_open_) {
             hit_voice(pt);
             return;
         }
         if (focus_experience_ && focus_home_) {
+            if (focus_canvas_btn_.contains(pt)) { speech_->cancel();artifacts_->refresh();return; }
             if (focus_public_btn_.contains(pt)) { return_to_public(); return; }
             if (focus_more_btn_.contains(pt)) { focus_menu_ = !focus_menu_; return; }
             if (focus_permission_btn_.contains(pt)) { personal_details_=!personal_details_; return; }
@@ -3139,6 +3219,7 @@ private:
         }
         const auto current_ui = session_->voice_ui();
         if (focus_experience_ && !focus_select_target_ && current_ui != anyvia::display::VoiceUi::Draft && current_ui != anyvia::display::VoiceUi::Confirm) {
+            if (focus_canvas_btn_.contains(pt)) { speech_->cancel();artifacts_->refresh();return; }
             if (focus_permission_btn_.contains(pt)) { personal_details_=!personal_details_; return; }
             if (focus_listen_btn_.contains(pt)) { if (speech_->listening()) speech_->cancel(); else speech_->listen_to_result(); return; }
             if (focus_previous_btn_.contains(pt)) { focus_response_page_ = qMax(0, focus_response_page_ - 1); return; }
@@ -3260,6 +3341,7 @@ private:
     }
 
     void open_text_draft() {
+        artifacts_->clear();
         speech_->cancel();
         if (!session_->is_authenticated() || session_->project_request_unresolved()) return;
         if (session_->personal_selected()) {
@@ -3273,6 +3355,7 @@ private:
     }
 
     void start_talk() {
+        artifacts_->clear();
         speech_->cancel();
         // A physical key must not record against the previous target while its picker is open.
         if (focus_experience_ && focus_select_target_) return;
@@ -3319,6 +3402,13 @@ private:
     anyvia::display::Identity identity_;
     QString endpoint_;
     anyvia::display::GatewaySession* session_;
+    anyvia::display::PersonalArtifactReader* artifacts_=nullptr;
+    QRect focus_canvas_btn_,artifact_close_,artifact_public_,artifact_list_prev_,artifact_list_next_,artifact_text_prev_,artifact_text_next_;
+    QVector<QRect> artifact_hits_;
+    QVector<QJsonObject> artifact_hit_refs_;
+    int artifact_list_page_=0,artifact_text_page_=0;
+    QString artifact_layout_key_;
+    QStringList artifact_text_pages_[2];
     anyvia::display::KeyPad* keys_;
     anyvia::display::WeatherClient weather_;
     anyvia::display::MusicPlayer music_;

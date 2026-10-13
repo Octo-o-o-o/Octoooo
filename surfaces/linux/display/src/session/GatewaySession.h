@@ -77,6 +77,8 @@ public:
     QString personal_notice() const { return personal_notice_; }
     QString personal_description() const;
     QString personal_label() const { return personal_permission_["label"].toString(); }
+    QString personal_space() const { return personal_permission_["spaceId"].toString(); }
+    QString personal_case() const { return personal_permission_["caseScope"].toObject()["caseId"].toString(); }
     bool personal_can_input() const;
     void refresh();
     void mark_read(const QString& id);

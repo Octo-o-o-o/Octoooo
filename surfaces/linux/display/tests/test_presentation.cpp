@@ -1,5 +1,6 @@
 #include "audio/SpeechOutput.h"
 #include "session/PersonalInputContract.h"
+#include "session/PersonalArtifactReader.h"
 #include <QTest>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -19,6 +20,8 @@ public:
     QSslCertificate certificate; QSslKey key;
     QList<QJsonObject> requests;
     QJsonObject submitted;
+    std::function<QByteArray(const QString&)> getResponse;
+    QStringList gets;
     bool loseSubmit=false;
     int delay=0;
     std::function<QJsonObject(const QJsonObject&)> response;
@@ -31,11 +34,17 @@ protected:
         connect(socket,&QSslSocket::readyRead,socket,[this,socket,bytes,handled] {
             if (*handled) return;
             bytes->append(socket->readAll()); const int split=bytes->indexOf("\r\n\r\n"); if(split<0)return;
-            const auto header=bytes->left(split); int length=-1;
+            const auto header=bytes->left(split); int length=header.startsWith("GET ")?0:-1;
             for(const auto& line:header.split('\n')) if(line.toLower().startsWith("content-length:")) length=line.mid(15).trimmed().toInt();
             if(length<0 || bytes->size()<split+4+length)return;
             *handled=true;
-            if(!header.startsWith("POST /v3/device/personal/input ") || !header.contains("Bearer synthetic-token")) {socket->abort(); return;}
+            if(!header.contains("Bearer synthetic-token")){socket->abort();return;}
+            if(header.startsWith("GET ") && getResponse) {
+                const auto path=QString::fromLatin1(header.split(' ').value(1));gets.append(path);const auto body=getResponse(path);
+                QTimer::singleShot(delay,socket,[socket,body]{socket->write("HTTP/1.1 200 OK\r\nContent-Length: "+QByteArray::number(body.size())+"\r\nConnection: close\r\n\r\n"+body);socket->disconnectFromHost();});
+                return;
+            }
+            if(!header.startsWith("POST /v3/device/personal/input ")) {socket->abort(); return;}
             const auto request=QJsonDocument::fromJson(bytes->mid(split+4,length)).object(); requests.append(request);
             if(request["action"]==QJsonValue("submit")) {
                 submitted=request;
@@ -114,6 +123,34 @@ private slots:
         tls.delay=150; restarted.refresh_personal_inputs();
         QTRY_COMPARE_WITH_TIMEOUT(tls.requests.size(),4,5000); restarted.clear_personal_view(); QTest::qWait(200);
         QVERIFY(restarted.personal_inputs().isEmpty()); QVERIFY(restarted.personal_notice().isEmpty());
+        tls.delay=0; restarted.personal_inputs_={permission}; QVERIFY(restarted.select_personal_input(permission["id"].toString()));
+        const QByteArray content="fixed original text";
+        QJsonObject first{{"grantId","20000000-0000-4000-8000-000000000001"},{"grantRevision",1},{"spaceId",permission["spaceId"]},
+            {"caseId",permission["caseScope"].toObject()["caseId"]},{"artifactId","20000000-0000-4000-8000-000000000002"},
+            {"versionId","20000000-0000-4000-8000-000000000003"},{"sha256",QString::fromLatin1(QCryptographicHash::hash(content,QCryptographicHash::Sha256).toHex())},
+            {"title","Synthetic artifact"},{"fileName","result.txt"},{"mimeType","text/plain"},{"byteLength",content.size()},
+            {"expiresAt",static_cast<double>(QDateTime::currentMSecsSinceEpoch()+60000)},{"sourceKind","agent_output"},{"sourceControl","unverified"}};
+        auto second=first;second["grantId"]="20000000-0000-4000-8000-000000000004";second["versionId"]="20000000-0000-4000-8000-000000000005";
+        auto other=first;other["grantId"]="20000000-0000-4000-8000-000000000006";other["caseId"]="20000000-0000-4000-8000-000000000007";
+        bool corruptBytes=false,revokeAfterBytes=false;int byteReads=0;
+        tls.getResponse=[&](const QString& path)->QByteArray {
+            if(!path.contains('?'))return QJsonDocument(QJsonObject{{"version",1},{"artifacts",QJsonArray{first,second,other}}}).toJson();
+            if(path.contains("content=1")){++byteReads;return corruptBytes?QByteArray("wrong fixed bytes"):content;}
+            auto ref=path.contains(second["grantId"].toString())?second:first;
+            if(revokeAfterBytes && byteReads>0)ref["grantRevision"]=2;
+            return QJsonDocument(ref).toJson();
+        };
+        PersonalArtifactReader reader(&restarted);reader.refresh();QTRY_VERIFY_WITH_TIMEOUT(!reader.busy(),5000);QCOMPARE(reader.refs().size(),2);
+        reader.open(first);QTRY_VERIFY_WITH_TIMEOUT(!reader.busy(),5000);QCOMPARE(reader.previews().size(),1);QCOMPARE(reader.previews()[0].text,QString::fromUtf8(content));
+        reader.open(second,true);QTRY_VERIFY_WITH_TIMEOUT(!reader.busy(),5000);QCOMPARE(reader.previews().size(),2);
+        const auto lastCheck=QString("/v3/device/personal/artifacts?grantId=")+first["grantId"].toString();
+        QCOMPARE(tls.gets.last(),lastCheck); // Compare revalidates the already-open version too.
+        corruptBytes=true;reader.open(first);QTRY_VERIFY_WITH_TIMEOUT(!reader.busy(),5000);QVERIFY(reader.previews().isEmpty());
+        corruptBytes=false;byteReads=0;revokeAfterBytes=true;reader.refresh();QTRY_VERIFY_WITH_TIMEOUT(!reader.busy(),5000);
+        reader.open(first);QTRY_VERIFY_WITH_TIMEOUT(!reader.busy(),5000);QVERIFY(reader.previews().isEmpty());
+        revokeAfterBytes=false;reader.refresh();QTRY_VERIFY_WITH_TIMEOUT(!reader.busy(),5000);
+        reader.open(first);QTRY_VERIFY_WITH_TIMEOUT(!reader.busy(),5000);QVERIFY(!reader.previews().isEmpty());
+        restarted.authenticated_=false;emit restarted.changed();QVERIFY(!reader.active());QVERIFY(reader.previews().isEmpty());
         pinned.remove();
     }
     void personalExactPermissionAndReceiptContract() {
