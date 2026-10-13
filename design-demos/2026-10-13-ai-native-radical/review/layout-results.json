@@ -1,0 +1,4878 @@
+{
+  "generated": "2026-10-13T03:42:12.243Z",
+  "cases": 51,
+  "failed": 0,
+  "results": [
+    {
+      "concept": "D",
+      "device": "web",
+      "shape": "wide",
+      "width": 1440,
+      "height": 900,
+      "issues": [],
+      "geometry": {
+        "w": 1440,
+        "h": 900,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "web",
+      "shape": "compact",
+      "width": 1024,
+      "height": 768,
+      "issues": [],
+      "geometry": {
+        "w": 1024,
+        "h": 768,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "desktop",
+      "shape": "full",
+      "width": 1180,
+      "height": 800,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 800,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "desktop",
+      "shape": "float",
+      "width": 420,
+      "height": 620,
+      "issues": [],
+      "geometry": {
+        "w": 420,
+        "h": 620,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 157.171875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 278,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "phone",
+      "shape": "standard",
+      "width": 390,
+      "height": 844,
+      "issues": [],
+      "geometry": {
+        "w": 390,
+        "h": 844,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 157.171875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 248,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "phone",
+      "shape": "small",
+      "width": 320,
+      "height": 667,
+      "issues": [],
+      "geometry": {
+        "w": 320,
+        "h": 667,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 84,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "phone",
+      "shape": "large",
+      "width": 430,
+      "height": 932,
+      "issues": [],
+      "geometry": {
+        "w": 430,
+        "h": 932,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 157.171875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 288,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "tablet",
+      "shape": "landscape",
+      "width": 1180,
+      "height": 820,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 820,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "tablet",
+      "shape": "portrait",
+      "width": 820,
+      "height": 1180,
+      "issues": [],
+      "geometry": {
+        "w": 820,
+        "h": 1180,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "tablet",
+      "shape": "fold-lr",
+      "width": 1180,
+      "height": 820,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 820,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 426,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "tablet",
+      "shape": "fold-tb",
+      "width": 820,
+      "height": 1180,
+      "issues": [],
+      "geometry": {
+        "w": 820,
+        "h": 1180,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "watch",
+      "shape": "square",
+      "width": 198,
+      "height": 242,
+      "issues": [],
+      "geometry": {
+        "w": 198,
+        "h": 242,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 72,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n接着说 · 书房\n\n书房的第二版回来了。要听听吗？\n\n尚未收听\n接手机"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "watch",
+      "shape": "round",
+      "width": 198,
+      "height": 198,
+      "issues": [],
+      "geometry": {
+        "w": 198,
+        "h": 198,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 88,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n接着说 · 书房\n\n书房的第二版回来了。要听听吗？\n\n接手机"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "tab5",
+      "shape": "standard",
+      "width": 1280,
+      "height": 720,
+      "issues": [],
+      "geometry": {
+        "w": 1280,
+        "h": 720,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 64,
+            "h": 66,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 72,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 64,
+            "h": 66,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "书房布置\n·\nroom-204\n工作电脑 / Codex / 书房\nAnyvia · 有限代表\n书房的第二版\n回来了。\n要听听吗？\n\n书架保留了。书桌的位置，等你决定。\n\n打开第二版\n焦点会保留。新想法另起，不混入这件事。"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "round",
+      "shape": "round",
+      "width": 466,
+      "height": 466,
+      "issues": [],
+      "geometry": {
+        "w": 466,
+        "h": 466,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 78,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n接着说 · 书房\n\n书房的第二版回来了。要听听吗？\n\n尚未收听\n接手机"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "passport",
+      "shape": "standard",
+      "width": 240,
+      "height": 320,
+      "issues": [],
+      "geometry": {
+        "w": 240,
+        "h": 320,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "pp-up",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "pp-ok",
+            "w": 64.671875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "pp-down",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia\n演示 · D\n书房\n书房的第二版回来了。要听听吗？\n\n尚未收听\n\n收听当前内容\n1/5\n上 / 下选择，确定执行\n长按确定返回 · 页面聚焦时按键有效\n▲\n●\n▼"
+      }
+    },
+    {
+      "concept": "D",
+      "device": "linux",
+      "shape": "standard",
+      "width": 1280,
+      "height": 800,
+      "issues": [],
+      "geometry": {
+        "w": 1280,
+        "h": 800,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "enter-personal",
+            "w": 183,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "public",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "个人对话已收起\n\n有待本人处理的事项。\n公开待机不显示内容，也不播放私人简报。\n\n进入个人对话\n\n手动进入的本地演示，不进行真实身份识别。\n进入后仍需本人点击，才会朗读。\n\n声音已停止 · 没有录音"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "web",
+      "shape": "wide",
+      "width": 1440,
+      "height": 900,
+      "issues": [],
+      "geometry": {
+        "w": 1440,
+        "h": 900,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 194,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 195,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 195,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "web",
+      "shape": "compact",
+      "width": 1024,
+      "height": 768,
+      "issues": [],
+      "geometry": {
+        "w": 1024,
+        "h": 768,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 145.109375,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 146.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 146.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "desktop",
+      "shape": "full",
+      "width": 1180,
+      "height": 800,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 800,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 175.015625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 176.03125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 176.015625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "desktop",
+      "shape": "float",
+      "width": 420,
+      "height": 620,
+      "issues": [],
+      "geometry": {
+        "w": 420,
+        "h": 620,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 115,
+            "h": 44,
+            "visible": false,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 106.65625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 107.671875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 107.671875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 278,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "phone",
+      "shape": "standard",
+      "width": 390,
+      "height": 844,
+      "issues": [],
+      "geometry": {
+        "w": 390,
+        "h": 844,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 115,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 96.65625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 97.671875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 97.671875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 248,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "phone",
+      "shape": "small",
+      "width": 320,
+      "height": 667,
+      "issues": [],
+      "geometry": {
+        "w": 320,
+        "h": 667,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 108,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 82,
+            "h": 46,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "phone",
+      "shape": "large",
+      "width": 430,
+      "height": 932,
+      "issues": [],
+      "geometry": {
+        "w": 430,
+        "h": 932,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 115,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 110,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 111,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 111,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 288,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "tablet",
+      "shape": "landscape",
+      "width": 1180,
+      "height": 820,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 820,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 175.015625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 176.03125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 176.015625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "tablet",
+      "shape": "portrait",
+      "width": 820,
+      "height": 1180,
+      "issues": [],
+      "geometry": {
+        "w": 820,
+        "h": 1180,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 106.015625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 107.03125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 107.015625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 96,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "tablet",
+      "shape": "fold-lr",
+      "width": 1180,
+      "height": 820,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 820,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 152.328125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 153.34375,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 153.328125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 426,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "tablet",
+      "shape": "fold-tb",
+      "width": 820,
+      "height": 1180,
+      "issues": [],
+      "geometry": {
+        "w": 820,
+        "h": 1180,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 198,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 199,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 199,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "watch",
+      "shape": "square",
+      "width": 198,
+      "height": 242,
+      "issues": [],
+      "geometry": {
+        "w": 198,
+        "h": 242,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 72,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n当前对象 · 书房 v2\n\n保留原书架\n\n尚未收听\n接手机"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "watch",
+      "shape": "round",
+      "width": 198,
+      "height": 198,
+      "issues": [],
+      "geometry": {
+        "w": 198,
+        "h": 198,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 88,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n当前对象 · 书房 v2\n\n保留原书架\n\n接手机"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "tab5",
+      "shape": "standard",
+      "width": 1280,
+      "height": 720,
+      "issues": [],
+      "geometry": {
+        "w": 1280,
+        "h": 720,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "read-object",
+            "w": 176.765625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "download",
+            "w": 177.78125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "feedback",
+            "w": 177.765625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 64,
+            "h": 66,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 72,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 64,
+            "h": 66,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "把第二版打开。\n\n已打开 · room-204 / v2\n查看本身未发送任何内容。\n\n和第一版比一下\n反馈会绑定 room-204 · v2\n\n书房布置\n\n布置建议\nv2\nroom-204\n01\n保留原书架\n\n沿用现有收纳，不改动位置。\n\n02\n新增书桌\n\n靠窗还是靠墙，等你决定。\n\n来源：工作电脑 / Codex / 书房\nroom-204 · 原工作方回执（虚构）\n查看不发送内容，不会附带照片或历史。\n\n朗读\n下载\n反馈 v2"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "round",
+      "shape": "round",
+      "width": 466,
+      "height": 466,
+      "issues": [],
+      "geometry": {
+        "w": 466,
+        "h": 466,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 78,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n当前对象 · 书房 v2\n\n保留原书架\n\n尚未收听\n接手机"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "passport",
+      "shape": "standard",
+      "width": 240,
+      "height": 320,
+      "issues": [],
+      "geometry": {
+        "w": 240,
+        "h": 320,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "pp-up",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "pp-ok",
+            "w": 64.671875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "pp-down",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia\n演示 · E\n书房 · v2\n保留原书架\n\n尚未收听\n\n收听当前内容\n1/5\n上 / 下选择，确定执行\n长按确定返回 · 页面聚焦时按键有效\n▲\n●\n▼"
+      }
+    },
+    {
+      "concept": "E",
+      "device": "linux",
+      "shape": "standard",
+      "width": 1280,
+      "height": 800,
+      "issues": [],
+      "geometry": {
+        "w": 1280,
+        "h": 800,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "enter-personal",
+            "w": 183,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "public",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "个人对话已收起\n\n有待本人处理的事项。\n公开待机不显示内容，也不播放私人简报。\n\n进入个人对话\n\n手动进入的本地演示，不进行真实身份识别。\n进入后仍需本人点击，才会朗读。\n\n声音已停止 · 没有录音"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "web",
+      "shape": "wide",
+      "width": 1440,
+      "height": 900,
+      "issues": [],
+      "geometry": {
+        "w": 1440,
+        "h": 900,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 86,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "web",
+      "shape": "compact",
+      "width": 1024,
+      "height": 768,
+      "issues": [],
+      "geometry": {
+        "w": 1024,
+        "h": 768,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 86,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "desktop",
+      "shape": "full",
+      "width": 1180,
+      "height": 800,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 800,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 86,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "desktop",
+      "shape": "float",
+      "width": 420,
+      "height": 620,
+      "issues": [],
+      "geometry": {
+        "w": 420,
+        "h": 620,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 157.171875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": false,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 278,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "phone",
+      "shape": "standard",
+      "width": 390,
+      "height": 844,
+      "issues": [],
+      "geometry": {
+        "w": 390,
+        "h": 844,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 157.171875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 248,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "phone",
+      "shape": "small",
+      "width": 320,
+      "height": 667,
+      "issues": [],
+      "geometry": {
+        "w": 320,
+        "h": 667,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 96,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 63,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "phone",
+      "shape": "large",
+      "width": 430,
+      "height": 932,
+      "issues": [],
+      "geometry": {
+        "w": 430,
+        "h": 932,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 157.171875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 55,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 288,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "tablet",
+      "shape": "landscape",
+      "width": 1180,
+      "height": 820,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 820,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 86,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "tablet",
+      "shape": "portrait",
+      "width": 820,
+      "height": 1180,
+      "issues": [],
+      "geometry": {
+        "w": 820,
+        "h": 1180,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 86,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "tablet",
+      "shape": "fold-lr",
+      "width": 1180,
+      "height": 820,
+      "issues": [],
+      "geometry": {
+        "w": 1180,
+        "h": 820,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 70,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 426,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "tablet",
+      "shape": "fold-tb",
+      "width": 820,
+      "height": 1180,
+      "issues": [],
+      "geometry": {
+        "w": 820,
+        "h": 1180,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 86,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "watch",
+      "shape": "square",
+      "width": 198,
+      "height": 242,
+      "issues": [],
+      "geometry": {
+        "w": 198,
+        "h": 242,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 46,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 72,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n耳边简报 · 书房\n\n书房的第二版已经回来了。\n\n1/3 段 · 尚未收听\n接手机"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "watch",
+      "shape": "round",
+      "width": 198,
+      "height": 198,
+      "issues": [],
+      "geometry": {
+        "w": 198,
+        "h": 198,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 88,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n耳边简报 · 书房\n\n书房的第二版已经回来了。\n\n接手机"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "tab5",
+      "shape": "standard",
+      "width": 1280,
+      "height": 720,
+      "issues": [],
+      "geometry": {
+        "w": 1280,
+        "h": 720,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "replay",
+            "w": 94,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "play",
+            "w": 68,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 68,
+            "h": 54,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compose",
+            "w": 64,
+            "h": 66,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 72,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "photo",
+            "w": 64,
+            "h": 66,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "我的简报\n第 1 / 3 段 · 还剩 2 段\n等待你点听\n\n书房布置 · room-204\n\n书房的第二版\n已经回来了。\n\n书架保留了。\n书桌的位置，等你决定。\n\n工作电脑 / Codex / 书房\n下一步需要本人判断\n为什么\n先搁置\n下一件\n打开本段对象\n只在本人启动后朗读。\n接话会停止输出，并保留当前句的位置。"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "round",
+      "shape": "round",
+      "width": 466,
+      "height": 466,
+      "issues": [],
+      "geometry": {
+        "w": 466,
+        "h": 466,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "listen",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "compact-voice",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "stop",
+            "w": 56,
+            "h": 56,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "handoff-to-phone",
+            "w": 78,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia · 演示\n耳边简报 · 书房\n\n书房的第二版已经回来了。\n\n1/3 段 · 尚未收听\n接手机"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "passport",
+      "shape": "standard",
+      "width": 240,
+      "height": 320,
+      "issues": [],
+      "geometry": {
+        "w": 240,
+        "h": 320,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "pp-up",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "pp-ok",
+            "w": 64.671875,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          },
+          {
+            "action": "pp-down",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": true,
+        "privacy": "personal",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "Anyvia\n演示 · F\n书房 1/3 段\n书房的第二版已经回来了。\n\n尚未收听\n\n收听当前内容\n1/5\n上 / 下选择，确定执行\n长按确定返回 · 页面聚焦时按键有效\n▲\n●\n▼"
+      }
+    },
+    {
+      "concept": "F",
+      "device": "linux",
+      "shape": "standard",
+      "width": 1280,
+      "height": 800,
+      "issues": [],
+      "geometry": {
+        "w": 1280,
+        "h": 800,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "buttons": [
+          {
+            "action": "enter-personal",
+            "w": 183,
+            "h": 58,
+            "visible": true,
+            "safeCircle": true,
+            "fold": false
+          }
+        ],
+        "compact": false,
+        "privacy": "public",
+        "voice": "idle",
+        "audio": "idle",
+        "focus": "个人对话已收起\n\n有待本人处理的事项。\n公开待机不显示内容，也不播放私人简报。\n\n进入个人对话\n\n手动进入的本地演示，不进行真实身份识别。\n进入后仍需本人点击，才会朗读。\n\n声音已停止 · 没有录音"
+      }
+    }
+  ]
+}

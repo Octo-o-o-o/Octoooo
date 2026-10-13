@@ -1,0 +1,215 @@
+{
+  "generated": "2026-10-13T03:34:37.669Z",
+  "devices": [
+    {
+      "device": "phone",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "phone",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "concept": "E",
+          "device": "phone",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "concept": "F",
+          "device": "phone",
+          "w": 390,
+          "h": 844
+        }
+      ]
+    },
+    {
+      "device": "web",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "web",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "concept": "E",
+          "device": "web",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "concept": "F",
+          "device": "web",
+          "w": 1440,
+          "h": 900
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "desktop",
+          "w": 1180,
+          "h": 800
+        },
+        {
+          "concept": "E",
+          "device": "desktop",
+          "w": 1180,
+          "h": 800
+        },
+        {
+          "concept": "F",
+          "device": "desktop",
+          "w": 1180,
+          "h": 800
+        }
+      ]
+    },
+    {
+      "device": "tablet",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "tablet",
+          "w": 1180,
+          "h": 820
+        },
+        {
+          "concept": "E",
+          "device": "tablet",
+          "w": 1180,
+          "h": 820
+        },
+        {
+          "concept": "F",
+          "device": "tablet",
+          "w": 1180,
+          "h": 820
+        }
+      ]
+    },
+    {
+      "device": "watch",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "watch",
+          "w": 198,
+          "h": 242
+        },
+        {
+          "concept": "E",
+          "device": "watch",
+          "w": 198,
+          "h": 242
+        },
+        {
+          "concept": "F",
+          "device": "watch",
+          "w": 198,
+          "h": 242
+        }
+      ]
+    },
+    {
+      "device": "tab5",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "tab5",
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "concept": "E",
+          "device": "tab5",
+          "w": 1280,
+          "h": 720
+        },
+        {
+          "concept": "F",
+          "device": "tab5",
+          "w": 1280,
+          "h": 720
+        }
+      ]
+    },
+    {
+      "device": "round",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "round",
+          "w": 466,
+          "h": 466
+        },
+        {
+          "concept": "E",
+          "device": "round",
+          "w": 466,
+          "h": 466
+        },
+        {
+          "concept": "F",
+          "device": "round",
+          "w": 466,
+          "h": 466
+        }
+      ]
+    },
+    {
+      "device": "passport",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "passport",
+          "w": 240,
+          "h": 320
+        },
+        {
+          "concept": "E",
+          "device": "passport",
+          "w": 240,
+          "h": 320
+        },
+        {
+          "concept": "F",
+          "device": "passport",
+          "w": 240,
+          "h": 320
+        }
+      ]
+    },
+    {
+      "device": "linux",
+      "actual": [
+        {
+          "concept": "D",
+          "device": "linux",
+          "w": 1280,
+          "h": 800
+        },
+        {
+          "concept": "E",
+          "device": "linux",
+          "w": 1280,
+          "h": 800
+        },
+        {
+          "concept": "F",
+          "device": "linux",
+          "w": 1280,
+          "h": 800
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "assertions": 33,
+  "passed": true
+}
