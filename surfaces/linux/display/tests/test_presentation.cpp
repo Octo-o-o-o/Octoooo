@@ -9,6 +9,7 @@
 #include <QSslSocket>
 #include <QSslKey>
 #include <QProcess>
+#include <QNetworkInterface>
 #include <QDir>
 #include <functional>
 
