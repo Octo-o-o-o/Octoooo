@@ -1,0 +1,6 @@
+{
+  "sub-src-claude-home": "demo-quota-a",
+  "run-src-wait-1": "demo-task-wait",
+  "run-src-active-1": "demo-task-active",
+  "run-src-idle-1": "demo-task-idle"
+}

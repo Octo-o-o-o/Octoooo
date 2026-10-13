@@ -1,0 +1,109 @@
+.screen {
+  width: 466px;
+  height: 466px;
+  background-color: #000000;
+  justify-content: center;
+  align-items: center;
+}
+.safe {
+  width: 394px;
+  height: 394px;
+  justify-content: flex-start;
+  align-items: center;
+}
+.kicker {
+  width: 360px;
+  height: 24px;
+  font-size: 16px;
+  color: #3ee0c5;
+  text-align: center;
+}
+.count {
+  width: 360px;
+  height: 64px;
+  font-size: 54px;
+  color: #f3f6f3;
+  text-align: center;
+}
+.title {
+  width: 360px;
+  font-size: 22px;
+  color: #f3f6f3;
+  text-align: center;
+}
+.meta {
+  width: 360px;
+  font-size: 16px;
+  color: #8d938c;
+  text-align: center;
+}
+.warn {
+  width: 360px;
+  font-size: 16px;
+  color: #e6b84d;
+  text-align: center;
+}
+.nav {
+  width: 360px;
+  height: 148px;
+  justify-content: space-around;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.cell {
+  width: 168px;
+  height: 64px;
+  background-color: #141814;
+  border-radius: 18px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+}
+.cell-title {
+  width: 150px;
+  font-size: 18px;
+  color: #f3f6f3;
+  text-align: center;
+}
+.list {
+  width: 360px;
+  height: 300px;
+}
+.row {
+  width: 360px;
+  height: 86px;
+  background-color: #141814;
+  border-radius: 16px;
+  margin-bottom: 8px;
+  padding-left: 14px;
+  padding-right: 14px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.row-title {
+  width: 332px;
+  font-size: 18px;
+  color: #f3f6f3;
+  text-align: left;
+}
+.row-meta {
+  width: 332px;
+  font-size: 14px;
+  color: #8d938c;
+  text-align: left;
+}
+.back {
+  width: 360px;
+  height: 28px;
+  font-size: 16px;
+  color: #8d938c;
+  text-align: center;
+}
+.pct {
+  width: 360px;
+  height: 72px;
+  font-size: 48px;
+  color: #3ee0c5;
+  text-align: center;
+}

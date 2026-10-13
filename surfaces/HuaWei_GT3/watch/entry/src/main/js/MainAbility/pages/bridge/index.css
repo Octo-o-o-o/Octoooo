@@ -1,0 +1,8 @@
+.page { width:466px; height:466px; padding:48px 54px; flex-direction:column; background-color:#080b12; align-items:center; }
+.title { color:#ffffff; font-size:24px; height:38px; }
+.meta { color:#a7b6cf; font-size:17px; text-align:center; height:42px; }
+.rows { flex-direction:column; height:140px; width:350px; }
+.row { color:#ffffff; font-size:23px; height:44px; text-align:center; }
+.detail { color:#ffffff; font-size:20px; height:140px; width:340px; text-align:center; }
+.nav { flex-direction:row; height:52px; width:350px; justify-content:space-between; }
+input { width:108px; height:46px; font-size:18px; background-color:#263958; color:#c8dcff; }

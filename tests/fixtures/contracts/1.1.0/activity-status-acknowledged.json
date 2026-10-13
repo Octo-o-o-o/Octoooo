@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.1.0",
+  "id": "00000000-0000-4000-8000-000000000003",
+  "owner": "owner",
+  "correlation_id": "00000000-0000-4000-8000-000000000012",
+  "title": "不应存在的权威 acknowledged",
+  "body": "D2=A 删除 Activity.status acknowledged",
+  "source": { "id": "webhook", "kind": "source" },
+  "urgency": "normal",
+  "sensitivity": "high",
+  "presentation_request": "full",
+  "actions": [],
+  "status": "acknowledged",
+  "created_at": "2026-09-04T12:00:00Z",
+  "updated_at": "2026-09-04T12:00:00Z",
+  "read_at": null,
+  "dismissed_at": null,
+  "deliveries": []
+}
