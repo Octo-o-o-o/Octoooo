@@ -260,7 +260,7 @@ export class ExecutionTransactions {
       if ((receipt.phase === "native_accepted" || receipt.outcome === "completed") && original.operation === "append" && original.target.target_kind === "native" && (!receipt.native_turn_id || receipt.native_session_id !== original.target.native_session_id)) throw new HostError("TARGET_CHANGED");
       const storedReceipt = { ...receipt }; delete storedReceipt.result;
       unit.insert("receipts", revision(receipt.event_id, { effect_id: receipt.effect_id, event_id: receipt.event_id, phase: receipt.phase, outcome: receipt.outcome, receipt: storedReceipt }));
-      
+
       if (receipt.phase === "received" || receipt.phase === "handoff_intent") { if (current.state !== "terminal") unit.update("effects", current, { state: receipt.phase }); return projection(task); }
       if (current.state === "terminal" && receipt.phase !== "terminal") return projection(task);
       if (original.origin.kind === "personal_dispatch" && original.target.target_kind === "workspace") {

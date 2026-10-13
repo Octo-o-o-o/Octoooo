@@ -45,7 +45,7 @@ export class SqliteExecutionDatabase implements ExecutionDatabase {
       const guard = this.db.prepare("SELECT high_water,quarantined FROM collaboration_tenant_guard WHERE tenant_id=?").get(scope.tenant) as { high_water: number; quarantined: number } | undefined;
       if (!guard) throw new HostError("TENANT_MISMATCH");
       if (Number(guard.quarantined) !== 0 && !plan.readOnly && scope.recoveryAuthorization !== true) throw new HostError("RESTORE_QUARANTINED");
-      
+
       if (scope.session) { const row = this.db.prepare("SELECT data FROM collaboration_auth_sessions WHERE tenant_id=? AND id=?").get(scope.tenant, scope.session.id) as { data: string } | undefined; const session = row ? JSON.parse(row.data) : null; const deviceRow = this.db.prepare("SELECT data FROM collaboration_devices WHERE tenant_id=? AND id=?").get(scope.tenant, scope.device) as { data: string } | undefined; const device = deviceRow ? JSON.parse(deviceRow.data) : null; if (!session || session.state !== "active" || session.user_id !== scope.actor || session.device_id !== scope.device || String(session.refresh_generation) !== scope.session.generation || Number(session.expires_at) <= observed || !device || device.revoked_at !== null || session.device_generation !== device.credential_generation) throw new HostError("AUTH_REVOKED"); }
       const time = observed;
       this.db.prepare("UPDATE collaboration_tenant_guard SET high_water=MAX(high_water,?) WHERE tenant_id=?").run(time, scope.tenant);

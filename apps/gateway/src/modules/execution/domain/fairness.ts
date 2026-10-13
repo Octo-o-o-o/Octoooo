@@ -18,7 +18,7 @@ export function fairSelection(candidates: FairCandidate[], credits: FairCredit[]
       const sc = credit(`space:${tenant}:${space}`); if (sc.deficit < 1) sc.deficit = Math.min(3600, sc.deficit + 30 * sc.weight);
       const members = [...new Set(waiting.filter(row => row.tenant === tenant && row.space === space).map(row => row.actor))].sort((a, b) => credit(`actor:${tenant}:${space}:${a}`).lastSelected - credit(`actor:${tenant}:${space}:${b}`).lastSelected || a.localeCompare(b));
       for (const actor of members) {
-        const ac = credit(`actor:${tenant}:${space}:${actor}`); 
+        const ac = credit(`actor:${tenant}:${space}:${actor}`);
         const tasks = waiting.filter(row => row.tenant === tenant && row.space === space && row.actor === actor).sort((a, b) => Math.min(1, b.priority + Math.floor((now - b.createdAt) / 60000)) - Math.min(1, a.priority + Math.floor((now - a.createdAt) / 60000)) || a.createdAt - b.createdAt || a.id.localeCompare(b.id));
         const minimumCost = Math.min(...tasks.map(row => row.slotSeconds)); if (ac.deficit < minimumCost) ac.deficit = Math.min(3600, ac.deficit + 30 * ac.weight); if (sc.deficit < minimumCost) sc.deficit = Math.min(3600, sc.deficit + 30 * sc.weight); if (tc.deficit < minimumCost) tc.deficit = Math.min(3600, tc.deficit + 30 * tc.weight);
         const task = tasks.find(row => row.slotSeconds >= 1 && row.slotSeconds <= Math.min(tc.deficit, sc.deficit, ac.deficit) && (!tc.reservedFor || row.id === tc.reservedFor));
