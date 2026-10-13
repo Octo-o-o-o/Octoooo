@@ -1,0 +1,81 @@
+{
+  "scope": "2026-10-13 new local rerun; prototype only",
+  "renderedViews": 27,
+  "interactionAssertions": 74,
+  "layouts": 51,
+  "status": "PASS",
+  "realMicrophoneOrDevices": "NOT_RUN",
+  "commands": [
+    {
+      "name": "browser-qa",
+      "exit": 0,
+      "seconds": 5.7089903354644775,
+      "log": "demo-browser-qa.log",
+      "bytes": 2740,
+      "sha256": "85b6352b23ca0c8845132544ff52e5bc6da9aba6691fc7f9d531b4a781a9facb"
+    },
+    {
+      "name": "interactions",
+      "exit": 0,
+      "seconds": 22.234846591949463,
+      "log": "demo-interactions.log",
+      "bytes": 1228,
+      "sha256": "c3ea5289d39e2d97f6b32597a0fa7159306431828a1f70b27062dff62728242d"
+    },
+    {
+      "name": "devices",
+      "exit": 0,
+      "seconds": 21.411484956741333,
+      "log": "demo-devices.log",
+      "bytes": 1306,
+      "sha256": "3714d9944dd24b09c015d56c3e4c274fd0c02f2f8a2e8d77e8c6820bc20ad47c"
+    },
+    {
+      "name": "edge-cases",
+      "exit": 0,
+      "seconds": 9.004797458648682,
+      "log": "demo-edge-cases.log",
+      "bytes": 609,
+      "sha256": "426c3c36b5896677a93d01aa8b9cd36ecc1d79d5ba18495259733ce386b2ccbd"
+    }
+  ],
+  "results": {
+    "matrix": {
+      "status": "PASS",
+      "rows": 27,
+      "failures": [],
+      "errors": [],
+      "layouts": 0,
+      "sha256": "9c261c1135b45af41fb1883c4ada1d5845a7108a201aff36654e427ab2693d50"
+    },
+    "interactions": {
+      "status": "PASS",
+      "rows": 30,
+      "failures": [],
+      "errors": [],
+      "overflows": [],
+      "layouts": 0,
+      "sha256": "0faa2248cf766bc3f97c10ae371837b3aa946d918704efa182cccf097ffb7fd4"
+    },
+    "devices": {
+      "status": "PASS",
+      "rows": 33,
+      "failures": [],
+      "errors": [],
+      "overflows": [],
+      "layouts": 51,
+      "sha256": "718fdef815773877970345678885c8c1ea8df793c95d2160960c15672c7b2f19"
+    },
+    "edge-cases": {
+      "status": "PASS",
+      "rows": 11,
+      "failures": [],
+      "errors": [],
+      "overflows": [],
+      "layouts": 0,
+      "sha256": "3913f6c113f1d5b7a4e3f2789f178462e8e9f198ceefe7062f48947ae7c6a1f8"
+    }
+  },
+  "matrixInterpretation": "matrix: 27 rendered views/no page errors; recorded offscreen accessible labels and battery pseudo-element are diagnostics. Actual 51-layout content overflow uses the unchanged original devices script predicate.",
+  "originalAggregation": "Initial local aggregator incorrectly treated the matrix diagnostic list as an asserted layout gate. Raw logs/JSON and its failure were retained locally. No interaction assertion, security boundary or original devices-layout predicate was changed."
+}

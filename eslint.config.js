@@ -29,6 +29,24 @@ export default tseslint.config(
       "docs/private/**",
     ],
   },
+  {
+    files: ["design-demos/2026-10-12-multidevice/**/*.mjs"],
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", App: "readonly", document: "readonly", location: "readonly", history: "readonly", Event: "readonly", getComputedStyle: "readonly", window: "readonly", URL: "readonly" },
+    },
+  },
+  {
+    files: ["docs/implementation/2026-10-13/windows-ipc2-webkit/fixtures/*.mjs"],
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", Buffer: "readonly", URL: "readonly", performance: "readonly", setTimeout: "readonly", clearTimeout: "readonly", setInterval: "readonly", clearInterval: "readonly", TextEncoder: "readonly" },
+    },
+  },
+  {
+    files: ["docs/implementation/2026-10-13/windows-ipc2-webkit/fixtures/webkit-blob-native-acceptance-v3.mjs"],
+    languageOptions: {
+      globals: { window: "readonly", document: "readonly", parent: "readonly", location: "readonly", Blob: "readonly", fetch: "readonly" },
+    },
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {

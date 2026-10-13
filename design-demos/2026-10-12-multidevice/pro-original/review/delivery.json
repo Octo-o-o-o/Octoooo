@@ -1,0 +1,29 @@
+{
+  "title": "Anyvia 三方案九端离线交付",
+  "html": "demo/index.html",
+  "html_sha256": "50dbe1bbd9ea1349c1b29e5f15d23153bfd9b38f5dc34fedc16dbd4dfac1f939",
+  "concepts": [
+    "A",
+    "B",
+    "C"
+  ],
+  "devices": [
+    "web",
+    "desktop",
+    "phone",
+    "tablet",
+    "watch",
+    "tab5",
+    "round",
+    "passport",
+    "linux"
+  ],
+  "self_contained": true,
+  "real_browser_tested": false,
+  "data_scope": "本页内存；切方案与设备保留，刷新重置",
+  "reports": [
+    "review/code-checks.json",
+    "review/html-structure-checks.json",
+    "review/package-checks.json"
+  ]
+}

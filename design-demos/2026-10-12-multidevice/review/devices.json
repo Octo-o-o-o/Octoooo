@@ -1,0 +1,445 @@
+{
+  "rows": [
+    {
+      "name": "A web navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "A desktop navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "A phone navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "A tablet navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "A tab5 navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "A linux navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "A watch navigation / voice / handoff",
+      "pass": true
+    },
+    {
+      "name": "A round navigation / voice / handoff",
+      "pass": true
+    },
+    {
+      "name": "A passport physical keys only",
+      "pass": true
+    },
+    {
+      "name": "A conflict both drafts retained",
+      "pass": true
+    },
+    {
+      "name": "A readonly / keyboard / large font",
+      "pass": true
+    },
+    {
+      "name": "B web navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "B desktop navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "B phone navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "B tablet navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "B tab5 navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "B linux navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "B watch navigation / voice / handoff",
+      "pass": true
+    },
+    {
+      "name": "B round navigation / voice / handoff",
+      "pass": true
+    },
+    {
+      "name": "B passport physical keys only",
+      "pass": true
+    },
+    {
+      "name": "B conflict both drafts retained",
+      "pass": true
+    },
+    {
+      "name": "B readonly / keyboard / large font",
+      "pass": true
+    },
+    {
+      "name": "C web navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "C desktop navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "C phone navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "C tablet navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "C tab5 navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "C linux navigation / text send",
+      "pass": true
+    },
+    {
+      "name": "C watch navigation / voice / handoff",
+      "pass": true
+    },
+    {
+      "name": "C round navigation / voice / handoff",
+      "pass": true
+    },
+    {
+      "name": "C passport physical keys only",
+      "pass": true
+    },
+    {
+      "name": "C conflict both drafts retained",
+      "pass": true
+    },
+    {
+      "name": "C readonly / keyboard / large font",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "c": "A",
+      "d": "web",
+      "v": "wide",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "web",
+      "v": "narrow",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "desktop",
+      "v": "full",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "desktop",
+      "v": "compact",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "phone",
+      "v": "320",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "phone",
+      "v": "390",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "phone",
+      "v": "430",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "tablet",
+      "v": "landscape",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "tablet",
+      "v": "portrait",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "tablet",
+      "v": "fold-side",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "tablet",
+      "v": "fold-stack",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "watch",
+      "v": "square",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "watch",
+      "v": "circle",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "tab5",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "round",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "passport",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "A",
+      "d": "linux",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "web",
+      "v": "wide",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "web",
+      "v": "narrow",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "desktop",
+      "v": "full",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "desktop",
+      "v": "compact",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "phone",
+      "v": "320",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "phone",
+      "v": "390",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "phone",
+      "v": "430",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "tablet",
+      "v": "landscape",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "tablet",
+      "v": "portrait",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "tablet",
+      "v": "fold-side",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "tablet",
+      "v": "fold-stack",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "watch",
+      "v": "square",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "watch",
+      "v": "circle",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "tab5",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "round",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "passport",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "B",
+      "d": "linux",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "web",
+      "v": "wide",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "web",
+      "v": "narrow",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "desktop",
+      "v": "full",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "desktop",
+      "v": "compact",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "phone",
+      "v": "320",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "phone",
+      "v": "390",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "phone",
+      "v": "430",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "tablet",
+      "v": "landscape",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "tablet",
+      "v": "portrait",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "tablet",
+      "v": "fold-side",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "tablet",
+      "v": "fold-stack",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "watch",
+      "v": "square",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "watch",
+      "v": "circle",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "tab5",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "round",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "passport",
+      "v": "standard",
+      "overflow": []
+    },
+    {
+      "c": "C",
+      "d": "linux",
+      "v": "standard",
+      "overflow": []
+    }
+  ],
+  "errors": []
+}
