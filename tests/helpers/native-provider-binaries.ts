@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 
 export const nativeOpenCodeSupported = (process.platform === "win32" && process.arch === "x64") || (process.platform === "darwin" && process.arch === "arm64");
 let ownedClaudeBinary: string | undefined;
+let ownedOpenCodeBinary: string | undefined;
 
 /** Official test installations only. Missing prerequisites must fail, not skip
  * native conformance or silently substitute the software protocol peer. */
@@ -32,5 +33,15 @@ export function openCodeTestBinary(): string {
       ? "artifacts/native-test-runtimes/opencode-darwin-arm64-1.18.35/package/bin/opencode"
       : null;
   if (!path) throw new Error("OpenCode native test platform has no verified installation");
-  return realpathSync(resolve(path));
+  const source = realpathSync(resolve(path));
+  if (process.platform !== "win32") return source;
+  // The production runtime requires a private executable installation. Preserve
+  // the official pinned bytes without modifying the shared unpacked package.
+  if (!ownedOpenCodeBinary) {
+    const root = resolve("artifacts/native-test-runtimes/opencode-private", randomUUID());
+    ensurePrivateDirectory(root);
+    ownedOpenCodeBinary = join(root, "opencode.exe");
+    writePrivateFileExclusive(ownedOpenCodeBinary, readFileSync(source));
+  }
+  return ownedOpenCodeBinary;
 }
