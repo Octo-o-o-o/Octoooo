@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L41 · Stick 竖条</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .side-keys {
+      position: absolute;
+      right: -7px;
+      top: 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .side-keys i {
+      width: 12px;
+      height: 22px;
+      background: #4a4e55;
+      border-radius: 2px 3px 3px 2px;
+      box-shadow: inset 0 0 0 1px #222;
+    }
+    .side-keys i:first-child { height: 16px; }
+    .stick-stat { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 8px; gap: 6px; }
+    .pg { letter-spacing: 3px; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L41</p>
+    <h1>Stick 竖条</h1>
+    <p class="why">M5 Stick：160×284 竖条，侧边 3 个物理键暗示。键切页，屏只状态。不是 Cardputer（L28 短屏+全键盘）。钥匙扣距离，一屏一事。</p>
+    <div class="kit-meta">
+      <span>135×240 类</span><span>3 键+麦</span><span>键切页</span><span>≠ Cardputer</span><span>P2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="stick" class="on">stick</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keys" class="on">keys</button>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel stick" data-variant-host data-variant="stick" data-variants="stick" style="margin-right:18px">
+      <div class="side-keys" title="3 物理键" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="screen" id="screen" data-role="M" data-input="keys" data-state="idle">
+        <div class="top"><span class="brand">STICK</span><span>键切页</span></div>
+        <div class="stick-stat">
+          <div class="block-st block-st-pairing">
+            <div class="h">PAIR</div>
+            <p class="tiny">184293</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="big">21:26</div>
+            <p class="tiny">空</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="h">RUN</div>
+            <p class="tiny">fresh 4s</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="huge">2</div>
+            <p class="tiny">未读</p>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="h">NEED</div>
+            <p class="tiny">去电脑</p>
+            <p class="tiny need-A">键≠批准</p>
+          </div>
+          <div class="block-st block-st-composing">
+            <p class="tiny">无键面打字</p>
+            <div class="ptt need-voice" style="width:48px;height:48px">PTT</div>
+          </div>
+          <div class="block-st block-st-stale">
+            <span class="chip">旧</span>
+            <p class="tiny">16m</p>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="h">——</div>
+          </div>
+          <p class="tiny pg need-phys">● ○ ○</p>
+          <p class="tiny">屏只状态</p>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>竖条 + 3 侧键：键切页，屏不放菜单/键盘。</li>
+        <li>≠ L28 Cardputer（同属口袋 MCU，但那是短屏+全键盘）。</li>
+        <li>M 主路径；语音 I 可选；A 不在这。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>
