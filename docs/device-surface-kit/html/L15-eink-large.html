@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L15 · 大墨水笔记</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L15</p>
+    <h1>大墨水笔记</h1>
+    <p class="why">10″+ 笔记墨水。可分栏（左列表右正文）或留笔区。刷新慢，少按钮，纸色黑字。Scribe / reMarkable / 10.3；含横 16:9 Move 只换持握，不换族。</p>
+    <div class="kit-meta">
+      <span>10″+</span><span>分栏或笔区</span><span>慢刷 · 少钮</span><span>Scribe / rM</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="split" class="on">split</button>
+        <button data-set="variant" data-value="pen">pen</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+        <button data-set="input" data-value="keyboard">keyboard</button>
+        <button data-set="input" data-value="voice">voice</button>
+        <button data-set="input" data-value="file">+file</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel eink large" data-variant-host data-variant="split" data-variants="split pen">
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="top"><span class="brand">OCTOOOO</span><span>10″+ · 慢刷</span></div>
+        <div class="app fill">
+          <div data-show-variant="split">
+            <nav class="nav-side" style="width:132px;border-right:1px solid #111">
+              <button class="on" style="color:#111;background:transparent;font-weight:700">收件箱 2</button>
+              <button style="color:#111">任务</button>
+              <button style="color:#111">笔记</button>
+              <button style="color:#111">历史</button>
+            </nav>
+          </div>
+          <main class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对大墨水</div>
+              <div class="huge">184 293</div>
+              <p class="tiny">到电脑确认。本机刷新慢，不要轮询闪白。</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="huge">21:26</div>
+              <p class="h">没有未读</p>
+              <p class="muted">网关 Mac mini · 3 hosts</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="huge">21:26</div>
+              <div class="card" style="margin-top:10px">
+                <div class="h">Claude · 进行中</div>
+                <p>改 docs/02 的目录结构。等下一帧。</p>
+                <p class="tiny">fresh 4s · 1 条 · 少按钮</p>
+              </div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="card" style="border-width:2px">
+                <div class="h">2 未读</div>
+                <p>额度窗口 81%</p>
+                <p>Codex 等你看 diff</p>
+                <p class="tiny">fresh 12s</p>
+              </div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="card" style="border-width:2px">
+                <div class="h">需要拍板</div>
+                <p>是否允许改 docs/02？</p>
+                <p class="tiny">fresh 3s · 弱端 = draft</p>
+                <div class="btns need-A" style="margin-top:8px">
+                  <button class="btn">去电脑</button>
+                  <button class="btn">稍后</button>
+                </div>
+                <p class="tiny need-A">屏上最多两钮。批准标 draft，真批去电脑。</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="h">手写 / 回一句</p>
+              <p class="muted">笔区在右侧 variant=pen。键盘只给开放 Android 大墨水。</p>
+              <p class="tiny need-I">回发只进 test-inbox · 少闪白</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="card"><span class="chip">旧</span>
+                <div class="h">Claude · 进行中</div>
+                <p class="tiny">上一帧 · 16 分钟前 · 禁动作</p>
+              </div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">
+                <div class="h">OFFLINE</div>
+                <p>保留上帧 · Claude · 进行中</p>
+                <p class="tiny">禁动作</p>
+              </div>
+            </div>
+          </main>
+          <aside data-show-variant="pen" hidden class="col" style="width:168px;border-left:1px solid #111;padding:8px">
+            <p class="h">笔区</p>
+            <div class="fill" style="border:1px dashed #111;min-height:160px;display:grid;place-items:center">
+              <span class="tiny">手写 I<br>慢刷少笔划</span>
+            </div>
+            <p class="tiny">不要一排工具钮</p>
+          </aside>
+        </div>
+        <div class="composer need-I">
+          <div class="ptt need-voice" style="width:36px;height:36px;margin:0;border-radius:0;border-width:2px;border-color:#111;background:transparent;color:#111">PTT</div>
+          <input class="need-keys" placeholder="开放墨水才写…" />
+          <button class="btn need-file">附件</button>
+          <button class="btn">回发</button>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>10″+ 才分栏；6/7″ 阅读器（L12）不要左列表。</li>
+        <li>split = 左列表右正文；pen = 正文 + 笔区。刷新慢，按钮尽量少。</li>
+        <li>A 仍「去电脑」/ draft。手写 I 只在开放设备或笔记壳。</li>
+        <li>代表：Scribe、reMarkable、10.3；Move 16:9 横是变体不是新族。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

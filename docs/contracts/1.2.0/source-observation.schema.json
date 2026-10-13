@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:source-observation:1.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.2.0"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
+    },
+    "instance_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
+    },
+    "host_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
+    },
+    "native_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
+    },
+    "source_observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "observation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
+    },
+    "status": {
+      "enum": [
+        "running",
+        "needs_attention",
+        "idle",
+        "completed",
+        "failed",
+        "unknown"
+      ]
+    },
+    "capability": {
+      "const": "observe"
+    },
+    "availability": {
+      "enum": [
+        "healthy",
+        "unconfigured",
+        "authentication_failed",
+        "partial_failure",
+        "unreachable",
+        "stale"
+      ]
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "enum": [
+            "not_loaded",
+            "not_configured",
+            "auth_failed",
+            "partial",
+            "unreachable",
+            "unsupported_event",
+            "expired",
+            "source_failure"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "schema_version",
+    "source_id",
+    "instance_id",
+    "host_id",
+    "native_id",
+    "source_observed_at",
+    "received_at",
+    "observation_id",
+    "status",
+    "capability",
+    "availability",
+    "reason",
+    "title"
+  ]
+}

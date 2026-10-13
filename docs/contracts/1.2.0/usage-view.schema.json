@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:usage-view:1.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "account": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "window": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "metric": {
+      "const": "used_percent"
+    },
+    "observer": {
+      "enum": [
+        "provider-api",
+        "codexbar-cli",
+        "fixture"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resets_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "window_minutes": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "conflict": {
+      "type": "boolean"
+    },
+    "observers": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "provider-api",
+          "codexbar-cli",
+          "fixture"
+        ]
+      }
+    },
+    "stale": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "provider",
+    "account",
+    "window",
+    "metric",
+    "observer",
+    "observed_at",
+    "received_at",
+    "value",
+    "resets_at",
+    "window_minutes",
+    "conflict",
+    "observers",
+    "stale"
+  ]
+}

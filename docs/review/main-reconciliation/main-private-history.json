@@ -1,0 +1,1713 @@
+{
+  "scope": "existing main private workflow and research history; retained locally; not new execution authorization",
+  "documents": [
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/COMPLETE-IMPL-PROMPT.md",
+      "sha256": "ec688fc8d25a1e7f6a98563d150efd128a52f62c9d75d6fe017bcdd978de1c40",
+      "bytes": 5382,
+      "novel_paragraphs": 17,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/COMPLETE-REPAIR-1-PROMPT.md",
+      "sha256": "d81ff01e6796a800792a8ff0f8bd7e19fa896b8cf558ac74371d4965711878c1",
+      "bytes": 4193,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/DEFERRED-P2.md",
+      "sha256": "84ceb779775466ce63290dd3f37d4dc3bbb62f522f62574e4e1b55ad66bfe443",
+      "bytes": 4481,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/DELIVERY.md",
+      "sha256": "5bbe2fbd87a18a2165be67d0925e598008a968500d452d270d5f7e4ce0daf83e",
+      "bytes": 21375,
+      "novel_paragraphs": 81,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/FINAL-P2-BATCH-CORRECTION.md",
+      "sha256": "6baad44aa7f6b54230861fabea4f32ea80bb43fc8a1d7510ae0e9a1717263712",
+      "bytes": 3374,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/FINAL-P2-IMPL-PROMPT.md",
+      "sha256": "4a948121ff7b86fad08dd4a119fa95fb22f9ecdc1275fd98af06b5510a250f1a",
+      "bytes": 6545,
+      "novel_paragraphs": 14,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/FINAL-P2-SWEEP-PROMPT.md",
+      "sha256": "3b94c7b93cdaf32082513e840a6ceedcbd84bb9093de3036d811342b94032ba3",
+      "bytes": 5404,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/HANDOFF.md",
+      "sha256": "0e8432608d420f736917066d6614ecdd5bc1ef8cb81c142e62bc6f4b3121d297",
+      "bytes": 18747,
+      "novel_paragraphs": 60,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/HOST-COMPLETE-GATES.md",
+      "sha256": "cf775a01483f2bd8c5e2270aa4269e3d0d1ab7d05c0a5c493f60b316128a92ca",
+      "bytes": 1273,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/HOST-COMPLETE-REPAIR-GATES.md",
+      "sha256": "c493340ddf942bfb09a8ffcf685e757fa28a523375ab4dc8721086d91657ed4a",
+      "bytes": 1761,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/HOST-FINAL-P2-GATES.md",
+      "sha256": "82d98926aa9e0b83d1f00b69880cc78984470112471e090ab3f0640933bbc2bf",
+      "bytes": 4109,
+      "novel_paragraphs": 15,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/HOST-FINALIZATION-GATES.md",
+      "sha256": "e51baf1189b5cb4618cc9506efde31212548f8047a7deec3babf70d7e5557421",
+      "bytes": 3458,
+      "novel_paragraphs": 11,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/HOST-NORMALIZATION-GATES.md",
+      "sha256": "295454307e84969065a6bb434257f84131c974c1df171cafd6013bb46020e968",
+      "bytes": 1330,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/HOST-NORMALIZATION-REPAIR-GATES.md",
+      "sha256": "52697d21bc61f234bfa53ff1418022046058559d0ed6e2540d1e3094a55ef588",
+      "bytes": 1348,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/HOST-V22-REPAIR-GATES.md",
+      "sha256": "08d7d33b42998b6a6cf25b3d54898887c1a7f2162e54a6bee63d02a617e75e14",
+      "bytes": 1282,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/LUNA-IMPL-PROMPT.md",
+      "sha256": "27378b3b1bc43663eb589eb5d4532f4a2b72c2af5d5f9b1f2aba9317bf3b9150",
+      "bytes": 8991,
+      "novel_paragraphs": 28,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/NORMALIZATION-IMPL-PROMPT.md",
+      "sha256": "e8e04da8acafe1305bd359492441a82663c2c6796a9b70b299d69b0fc76ede80",
+      "bytes": 5319,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/NORMALIZATION-REPAIR-1-PROMPT.md",
+      "sha256": "8daf45030e1e8ee81c7973d227f085ad3a1810693aa568c405e8f99c8c194bb5",
+      "bytes": 4272,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/REPAIR-V22-1-PROMPT.md",
+      "sha256": "4a53f6cba9096f1b67aaa78856ef55556a6eef19ace1124d4f0cfbc790eafdb6",
+      "bytes": 4691,
+      "novel_paragraphs": 16,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/REVIEW-1-PROMPT.md",
+      "sha256": "4d8fdb1e2511a97f83e19ad7141d077f14446b5187fd0db609984fe71cbda835",
+      "bytes": 5733,
+      "novel_paragraphs": 14,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/REVIEW-COMPLETE-1-PROMPT.md",
+      "sha256": "f04ae099a6ee5e601c46b907998ef260be6f7092565320170cc0a644da66cbc7",
+      "bytes": 4373,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/REVIEW-COMPLETE-2-PROMPT.md",
+      "sha256": "273a540c9db9f1da8a555627de34dd14b5a45888b16a35b153b0164e89420ac8",
+      "bytes": 3836,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/REVIEW-NORMALIZATION-1-PROMPT.md",
+      "sha256": "2c56ee8dd02d54200c5fdf5c6f46b2635ed4dc7375719e22bc32bcbba0fe0547",
+      "bytes": 3741,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/REVIEW-NORMALIZATION-2-PROMPT.md",
+      "sha256": "fabe169f7b9e564f07a15d86be5ea79efc88af49259a7b4cd73ed180cc19e4c3",
+      "bytes": 3317,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/REVIEW-V22-1-PROMPT.md",
+      "sha256": "e52e4eb3dfee11766e06eefef510836ae5a8e9c7515a4ffac453d39ea086d7e0",
+      "bytes": 6325,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/REVIEW-V22-2-PROMPT.md",
+      "sha256": "5cbdff3d65e4a2f10f01de8d923b841d0f59b56467426cd847ab4a5d63ec1dfd",
+      "bytes": 4390,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/final-p2-sweep.md",
+      "sha256": "87c8c1b36155672e00222cb629b28d3a2f99c3fa7d574c428d1e68f66ec5ee52",
+      "bytes": 6468,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/luna-complete-implementation-last.md",
+      "sha256": "887785b5e9308019aebd7829ffd08d1b6027019d139d6377819a63933e567872",
+      "bytes": 995,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/luna-complete-repair-1-last.md",
+      "sha256": "9674fec1ed9663b9047f5c485f7d23546b69716725050d87c41973f5883ecfc5",
+      "bytes": 1023,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/luna-final-p2-correction-last.md",
+      "sha256": "33906df8b100d645cb1a75d703aead8ac21fcb8f87d8a82244df4f05a6362866",
+      "bytes": 1331,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/luna-final-p2-last.md",
+      "sha256": "76157a6ceacbbbb62bf8871424b72b85eb85ad846c277fea783dfd36717d9bfc",
+      "bytes": 1302,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/luna-implementation-last.md",
+      "sha256": "0f951dc853e595e35e70eef1562e3bbd202870110458d881433ea5eeaeb6bc6d",
+      "bytes": 1492,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/luna-normalization-last.md",
+      "sha256": "5b63c4345dee7880812cd7666f7a952009aa563bb033c31a055a42b17bc0a69c",
+      "bytes": 883,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/luna-normalization-repair-1-last.md",
+      "sha256": "7e1e672f46344522cc2db5f2766fd924472e5bcd305de0cc1dc0bcc1b6fa6fad",
+      "bytes": 947,
+      "novel_paragraphs": 2,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/luna-repair-v22-1-last.md",
+      "sha256": "6bce1c11b9c436af2dd0111016fbdd47215a9e16855ffd13dc82f0af9d53cb56",
+      "bytes": 667,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/review-1.md",
+      "sha256": "e942a7590b292bf56f609ec1c9a265955e1acb391a283cc14bbd481116937d46",
+      "bytes": 6775,
+      "novel_paragraphs": 44,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/review-complete-1.md",
+      "sha256": "d138a9273a475a000ba6aeeb3cc81c65b8f9204be12dda65cafd491b57f6dc20",
+      "bytes": 14926,
+      "novel_paragraphs": 76,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/review-complete-2.md",
+      "sha256": "b42b82c62747148847cc909eee6b21c7464cb053a94acde71c946fb0908b03bd",
+      "bytes": 15792,
+      "novel_paragraphs": 57,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/review-normalization-1.md",
+      "sha256": "c5323dc046d732c3b907a0fc612190f1e2fc7ca471922fe45f48df02dfa794c0",
+      "bytes": 17916,
+      "novel_paragraphs": 53,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/review-normalization-2.md",
+      "sha256": "289004d9faea95bf1f60b20786f89e7ff2121ed0a5ce55d40794d8371a1f2ceb",
+      "bytes": 12871,
+      "novel_paragraphs": 42,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/review-v22-1.md",
+      "sha256": "e4dfc36d53fa6ba746da44e4c5099bdf91cc9134fbde824e0f0656509787db02",
+      "bytes": 9806,
+      "novel_paragraphs": 34,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-connection-t0/review-v22-2.md",
+      "sha256": "c1966fcdc813d9cd17dd66bb99c0643e4dd8e716dde0c03082ac583bf1661cbe",
+      "bytes": 9340,
+      "novel_paragraphs": 21,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/ACCEPTANCE.md",
+      "sha256": "5711158d978e1822aae6da25692b4ab1935c7bc8187ccae2d80212981af8680e",
+      "bytes": 9905,
+      "novel_paragraphs": 21,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/DEFERRED-P2.md",
+      "sha256": "5adbedb197f15301395a6d4ab15e8be2211fb74c2f257c846d534d013109d130",
+      "bytes": 1004,
+      "novel_paragraphs": 2,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/DELIVERY.md",
+      "sha256": "abf4aa2cfd732958f14a72a060bb9ce94d1b26d7c6a614dd1819713707294616",
+      "bytes": 4316,
+      "novel_paragraphs": 19,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/IMPL-PROMPT.md",
+      "sha256": "ad3b3516da31f4e9f1e208d74ba5e1301f98bffe4a2b0feaa82d42c78603cfa7",
+      "bytes": 3626,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/P2-SWEEP-PROMPT.md",
+      "sha256": "94aed76008aac4d020ebaea77469b7178bd21f563f79c6cea9370a15cfff6990",
+      "bytes": 1949,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/REPAIR-PROMPT-1.md",
+      "sha256": "4b81273d705ecc30d08981e27a4e4848e69d814245f4abcc1463795dc75a7fd4",
+      "bytes": 2562,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/RESEARCH.md",
+      "sha256": "dcd6112427851773fcae117b090f8bcf25d81b99e0032983ea22dfaaaa9fe64a",
+      "bytes": 3898,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/REVIEW-PROMPT-1.md",
+      "sha256": "5f0a58b98b69906598874dfea44c4c39f3f8edf14b0743eac156b99ac08bbce3",
+      "bytes": 4572,
+      "novel_paragraphs": 11,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/REVIEW-PROMPT-2.md",
+      "sha256": "618e166a611ecd1644c1803182d7e9e72119308fa2a35349e69dec82ed79c11e",
+      "bytes": 5379,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/baseline/README.md",
+      "sha256": "7f75c16b00e55a56873faedabcb05b1ff156ee4934fc5845204afce38563c8df",
+      "bytes": 6618,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/baseline/docs/01-background.md",
+      "sha256": "ab3de12a523d2ab6739ecf723c74aad114222c83bd662d41b44458035e778480",
+      "bytes": 6482,
+      "novel_paragraphs": 1,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/baseline/docs/02-inventory.md",
+      "sha256": "e36019e735acd63fd13c32e3bd09e6dfa456736ec117d9ec5299002524587fde",
+      "bytes": 8361,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/baseline/docs/03-assessment.md",
+      "sha256": "0c75511dfcddf1c7d31f68e36af56ae3fbd42c865787fff557ad4f55ff03ee9a",
+      "bytes": 15528,
+      "novel_paragraphs": 1,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/baseline/docs/05-open-questions-and-next.md",
+      "sha256": "483ebca9a3df51ce46b411a803329bc226abe308501e8be5989eb496ea7598d5",
+      "bytes": 19162,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/baseline/docs/06-glossary.md",
+      "sha256": "08891ccd8a64ea9566fd0596a25e138fd4a26ef0f3aa0c98611858ae7455b7ae",
+      "bytes": 3467,
+      "novel_paragraphs": 1,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/baseline/docs/08-runbook.md",
+      "sha256": "dbd75a4b0e6e0a5554f84bdbf1ef0af6922aa0fcd36f298e6ab91f122835c21d",
+      "bytes": 24259,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/implementation-final.md",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "novel_paragraphs": 0,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/review-1.md",
+      "sha256": "d64db7339a80b449cc64a3bc04d2d5adb61296d71050243032372cd3cb54b2c6",
+      "bytes": 7117,
+      "novel_paragraphs": 17,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/review-2.md",
+      "sha256": "bfcc30d9a45c9a8d517f1c868fdf2f0c78c7061bfaab5008bded71f6eebd81d9",
+      "bytes": 5232,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/sources/claude-hooks.md",
+      "sha256": "eda66d26982ca7af5574852ba74ad60833baf429f0d25355a38cbadcbee5cc2c",
+      "bytes": 316865,
+      "novel_paragraphs": 914,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/sources/claude-legal-and-compliance.md",
+      "sha256": "4a4cc1762fb1d992a66347dcf94c60a27d328391d8074c13e8ae9d5c4182413b",
+      "bytes": 6149,
+      "novel_paragraphs": 32,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/sources/claude-remote-control.md",
+      "sha256": "69beb8269868317c6a4a9411b1641db277ec62d2fdbf612fa23af42166bda745",
+      "bytes": 59651,
+      "novel_paragraphs": 163,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/sources/claude-sdk-overview.md",
+      "sha256": "cb761e1199180106ce3dfc97ff1bb937bce28fa4194c721839983ba7a8ef79ed",
+      "bytes": 9292,
+      "novel_paragraphs": 31,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/sources/claude-sdk-sessions.md",
+      "sha256": "f0bc3b89f2dacc9c9d45bcd3d35333744eca350e0dd5e190b1eea4772cc3c088",
+      "bytes": 23890,
+      "novel_paragraphs": 85,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-agent-terminal-plan/sources/codex-app-server.md",
+      "sha256": "ed260792a8d17ed2ff91caceccc80bb9d256dbc1289cd6bf088c44db538bc91f",
+      "bytes": 98322,
+      "novel_paragraphs": 420,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/DELIVERY.md",
+      "sha256": "415ea26615cb6c2c9c78c8e8c363151c9d815937b2a02898c6fd18cbf02f91f8",
+      "bytes": 13099,
+      "novel_paragraphs": 39,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/HANDOFF.md",
+      "sha256": "9c0310a571cd4636a5b520d6a9d74cfda3587ff2a30fff1181ee7d12a095e759",
+      "bytes": 4312,
+      "novel_paragraphs": 14,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/TEST-NOW.md",
+      "sha256": "a946b5aafd5d1cce11dfc67c49a4d1a16b70ea41af7faa44e06bcc7c5095e328",
+      "bytes": 10830,
+      "novel_paragraphs": 59,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/deferred-p2-ledger.md",
+      "sha256": "13e994eb6311aed89b7803d0614394169634ae32a8e34555c852f4c80d5a5feb",
+      "bytes": 436,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/implementation-final.md",
+      "sha256": "c856e2b39dd4366e47b340aa9121cdb542d7e92df2c8a465b0b851038c8a798e",
+      "bytes": 2952,
+      "novel_paragraphs": 14,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/implementation-prompt.md",
+      "sha256": "30048d8f232de9effb5f6d4ad7211447cb6e061cb51696e2fdabdaf9074c8689",
+      "bytes": 2338,
+      "novel_paragraphs": 5,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/repair-1-final.md",
+      "sha256": "7a1b20b13dbc69d166566948cf4937697ee8b1a2ca5c82cd85e4e92a406b7286",
+      "bytes": 2033,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/repair-prompt-1.md",
+      "sha256": "4c2be036fa18f3b702df15407842a2bdd5ad9bb27b7b82269d1cf65daeb91766",
+      "bytes": 2497,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/review-1.md",
+      "sha256": "e6efc1b793b3c828daff8a38397a2d70ce13d05297e4641c526c32121024b879",
+      "bytes": 14554,
+      "novel_paragraphs": 50,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/review-2.md",
+      "sha256": "0a4a4394aa61f1a497bec4bde2940748e1873b97d3cea6fbfe627a9e91861680",
+      "bytes": 5891,
+      "novel_paragraphs": 18,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/review-prompt-1.md",
+      "sha256": "5ab920b9538676bb50cbd0d01cd5f124c3c1fca856541629648cca6e12a11243",
+      "bytes": 3226,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/review-prompt-2.md",
+      "sha256": "cd4d36ee59c2945dbc0558c324179e35374b240962e2fbc197832cc45cc63b33",
+      "bytes": 2567,
+      "novel_paragraphs": 5,
+      "private": true
+    },
+    {
+      "path": "docs/private/2026-08-31-readiness/template-check/summary.md",
+      "sha256": "03ffd80f2404fb8f88514900852ce8adffe62ecc90437aa12484f5a27a54ce31",
+      "bytes": 2531,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/boundary-runbook.local.md",
+      "sha256": "6952862b01d5d79742717f2e31c56cdf416f809c698097de078c932a770b5e10",
+      "bytes": 1646,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s0/bootstrap-unmet.md",
+      "sha256": "eb60b0f0346bbddcf4e0b0242913d20394e6f6362649d688a93555f4ed07b82a",
+      "bytes": 1090,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s0/codex-review-1-prompt.md",
+      "sha256": "916958812cb4e21ce8cea239ba4e565570cb94eab211673ec6663fd0ecf3efe9",
+      "bytes": 3762,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s0/review-1.md",
+      "sha256": "032c61ea353f2a04cbf8914fcc2e5c50144baaa67eb4d37385a0694e3b2bf9d0",
+      "bytes": 3989,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s0/s0-handoff.md",
+      "sha256": "ee4341c63c67eeb1112ddee33098ba3e1fef35e53b224edcbd45a17e2618985d",
+      "bytes": 4092,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s1/bootstrap-unmet.md",
+      "sha256": "ad9c4bdf39963b6952b310c24b12651273e9f4d5705ea25a46c089fd42440a32",
+      "bytes": 1155,
+      "novel_paragraphs": 2,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s1/codex-review-1-prompt.md",
+      "sha256": "9b50f1be1453508e936c445985d23e9770c1acd093f6e486f20c7ad907907d3e",
+      "bytes": 2975,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s1/review-1.md",
+      "sha256": "8f54b9abbb6ba9df48e95d8ece519f43a3ab95da3f87feb92e550d35b90455db",
+      "bytes": 6807,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s1/s1-handoff.md",
+      "sha256": "9d1a5bb1fdc6a43fb17ea0539ea029e18396f71d589771767ab6095dec3184d4",
+      "bytes": 4426,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2-c2/bootstrap-unmet.md",
+      "sha256": "697c1f8c953b8ba1aae69a97ecca0b40ddcbd7d91c06a4e5510f614aa55d780a",
+      "bytes": 738,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2-c2/codex-review-1-prompt.md",
+      "sha256": "1255e86e05d1198a6c66cec7e21ace7da74a895a94a4834f34d210a44e59caf3",
+      "bytes": 3838,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2-c2/review-1.md",
+      "sha256": "922e2423aeb16922a44cf1bd182e2bb6281c4797f6b463f298520fae891c1e6a",
+      "bytes": 5228,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2-c2/s2-c2-handoff.md",
+      "sha256": "7ffcb7723b65502551f80ace21af7b21f402007dad8aecec6cbe87e38993ce92",
+      "bytes": 3715,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/bootstrap-unmet.md",
+      "sha256": "80928229d229945cf63f43c406001341beca7410fb03ad57a584998af4f5e3a4",
+      "bytes": 1169,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/codex-review-1-prompt.md",
+      "sha256": "655485e36f45d87181ab7e444d745ce1331d292c87c8361d4e24a72d928e8e85",
+      "bytes": 3211,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/codex-review-2-prompt.md",
+      "sha256": "54d85fe39fa3f95b701f79dfcd889a3e89ade2a29162c72ca9eaec2ddf20ee1d",
+      "bytes": 2778,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/codex-review-2-replacement-prompt.md",
+      "sha256": "a469702a27e3209e2d068995f1cbdc169bba9b40aa1f302b8d16df482d926ab8",
+      "bytes": 2334,
+      "novel_paragraphs": 5,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/codex-review-3-prompt.md",
+      "sha256": "11e8f9a9175b46eda94d3f077d9c31748c7bd1a5d739f1b19cdd76b1c75cab5c",
+      "bytes": 2905,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/focused-gate-red.md",
+      "sha256": "adcd88fd1f6727fac54dabf9a73d7c934769cea5dcd5a7a413e17d7b6f903e1e",
+      "bytes": 794,
+      "novel_paragraphs": 2,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/review-1.md",
+      "sha256": "004bd7c9af007a5f99b8a201d996ea3867ca226deb78691d2eb297bd690a84d5",
+      "bytes": 8356,
+      "novel_paragraphs": 28,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/review-2-replacement.md",
+      "sha256": "1cd85573f538f596f0d14d8daba50a69f4cadaf8b8a8665d372463d5391a8ac9",
+      "bytes": 3499,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/review-2.md",
+      "sha256": "659651c469173afe0568f69e22687c543c2da33f90f0e2d6a8221105ae8dc22c",
+      "bytes": 6617,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/review-3.md",
+      "sha256": "117e77384fe42aef9ea5ac24db36f5bb70bf100e0cdee81e7b06ce31125cd01f",
+      "bytes": 7244,
+      "novel_paragraphs": 19,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/s2-handoff.md",
+      "sha256": "d95163c073aea28f7396b640406fa79c7afe250b53e712441cf428ebd89d90e6",
+      "bytes": 4206,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/s2-repair-1-handoff.md",
+      "sha256": "312f96ea62f38090afb73bbccbf886ec253516122f72d334bb8eadf59b4c6dd2",
+      "bytes": 1847,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/s2-repair-2-handoff.md",
+      "sha256": "81bd28c57fbdf84496a082a42a791ce06cc064fd605259cb697ead9043bdb0db",
+      "bytes": 2769,
+      "novel_paragraphs": 5,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s2/s2-repair-3-handoff.md",
+      "sha256": "e017f76fcf5eb2ec8569d21396c82b7af4f66882b5f1f8f30269bf884518dacf",
+      "bytes": 2837,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s3/bootstrap-unmet.md",
+      "sha256": "faa81d89adfdabf7641089580d63a12db4424e9112da2428d574c19d2d20004f",
+      "bytes": 754,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s3/codex-review-1-prompt.md",
+      "sha256": "10f9abcc3bd0812cc9f0c56669a5dc7eb9c57b299035ec834eacc13af8e66ef7",
+      "bytes": 4123,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s3/codex-review-1-replacement-prompt.md",
+      "sha256": "23d59158aeeb092ebc234acc790184836f029c0bbc920abe4934ce321cafaae0",
+      "bytes": 3631,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s3/review-1-replacement.md",
+      "sha256": "a157d5f0b1dda97e78155c3b6eac6904cd970c67f090684b9bfdf77d8b22e2d0",
+      "bytes": 5641,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s3/review-1.md",
+      "sha256": "fb8a5768eebe478508f58b4ed771efd8b69dfb0c1d586d1ff23282c52cc7f3b4",
+      "bytes": 6230,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s3/s3-handoff.md",
+      "sha256": "8ee7eb343ec0533a64d5880a8af967ffc85f542db79c1d58b3fe1df1f36f812d",
+      "bytes": 4707,
+      "novel_paragraphs": 11,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s4/bootstrap-unmet.md",
+      "sha256": "3f226f87fefa277cebb6bafd8a68f7c43c4106efe0acd3d0e2dc78f15bdf77ab",
+      "bytes": 726,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s4/codex-review-1-prompt.md",
+      "sha256": "827c4ae1051700a586cc19e1821aa56eefecb06cbe0fd8bee01b98ecea3594d0",
+      "bytes": 3301,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s4/review-1.md",
+      "sha256": "98c62c85d5fc682adea2b5bb55a94fac9a807d0028f6850c04bc0a0bab3f20aa",
+      "bytes": 4985,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s4/s4-handoff.md",
+      "sha256": "3291a229a02a95543ac6dbbff53180be2079e255c191a1511eb4a2b15e06befd",
+      "bytes": 3863,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/bootstrap-unmet.md",
+      "sha256": "32fc5fee147dd4759d823acfa94ae14eecff9220bb17a2f57be6a369d3187698",
+      "bytes": 1362,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/codex-review-1-prompt.md",
+      "sha256": "84832ae1a4e44e090d9b11a23984cdb18e80489bbca146eb9e62fb0ad4264648",
+      "bytes": 3838,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/codex-review-2-prompt.md",
+      "sha256": "84a77d789a51ed96b292350986c7b40507e185408d755fc360b0088ab5e1d154",
+      "bytes": 3540,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/codex-review-2-replacement-prompt.md",
+      "sha256": "c7cef45d51b80452d95d29590b31a50f822f491dab2a61fbbf1258da6e5ffc39",
+      "bytes": 3352,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/codex-review-3-prompt.md",
+      "sha256": "8ca1f754ce97452d53a0585c11df4114c6bee3c938c43d920b600919bbe96824",
+      "bytes": 3027,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/review-1.md",
+      "sha256": "f523289897949ba119d6660fd12dc8cc105dd75f29e3e77aef59ab5e2fb37229",
+      "bytes": 7423,
+      "novel_paragraphs": 20,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/review-2-replacement.md",
+      "sha256": "9290668d265655bfbe77e36610371f4803ec57c1c7346b161972641b22c148f1",
+      "bytes": 6233,
+      "novel_paragraphs": 14,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/review-2.md",
+      "sha256": "e45a4c7a262b657a9d12381aee86c6f40bbb178d26adbf25041ff910f8c56321",
+      "bytes": 6195,
+      "novel_paragraphs": 20,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/review-3.md",
+      "sha256": "3e981afe56707eb56812c7df92816ebf5457d2de21a86dc706bf74beb98d49a4",
+      "bytes": 6564,
+      "novel_paragraphs": 11,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/s5-c2-handoff.md",
+      "sha256": "71bc2758878bd7634bb5d571b5ad4339c36f3dcc5b44b23d4de17ba080d3e040",
+      "bytes": 4859,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/s5-c2-repair-1-handoff.md",
+      "sha256": "bdb295e8d5b769d3a28391409c979af998fce73c4668bcb2cb01521b406bff97",
+      "bytes": 3577,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5-c2/s5-c2-repair-2-handoff.md",
+      "sha256": "24919e0aec02481e33a69dbbd5dd40bc4939ee9f136c1483514d4950c717c128",
+      "bytes": 3172,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/bootstrap-unmet.md",
+      "sha256": "dd9cd9c155635bb275cfa5f74d6ca8526331024a33a758b2650e3401bedf0df2",
+      "bytes": 704,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/codex-review-1-prompt.md",
+      "sha256": "ebc396843a64a58e6e17d563d3aa930868881f4d2f466fe333607cbd28e4f7c9",
+      "bytes": 3386,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/codex-review-2-prompt.md",
+      "sha256": "ab27b7674319f406a1b7527788f5500fdd3b109b1dd2255907c17f8128d4ad02",
+      "bytes": 3937,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/focused-repair-1-red.md",
+      "sha256": "c06448f60640309b04a5a841a1a2aa46b0618fc0f31d9ebf8b2306235512c987",
+      "bytes": 1041,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/focused-repair-2-red.md",
+      "sha256": "a0e5e10fdb3151ad478f5d04508d5021ae77bc1dad07a1017a29ca50bc09bf15",
+      "bytes": 972,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/review-1.md",
+      "sha256": "1befddcb93bd11888d522fd179ea611d638392c99ed612a214e4b6f9e35fcf05",
+      "bytes": 8241,
+      "novel_paragraphs": 18,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/review-2.md",
+      "sha256": "0121024d5e1df3eb52facb7749a30263eae196b7fb8c09ea6a6ffade7f46b08e",
+      "bytes": 7148,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/s5-handoff.md",
+      "sha256": "428dc6951aca48d83b8660d7c8a6f5892913ec1591c96a21e7fc0de7b9c1a152",
+      "bytes": 4879,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/s5-repair-1-handoff.md",
+      "sha256": "a90e04b8ed4bc2763f5fc15911b09894ddfdcf9e46d74e375eb4339a8a4e85c9",
+      "bytes": 2352,
+      "novel_paragraphs": 5,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/s5-repair-2-handoff.md",
+      "sha256": "4a712bccd4125dab1e7804c7d55759591b0b9fe24dfd6da505b88ea0cc37efb5",
+      "bytes": 2148,
+      "novel_paragraphs": 5,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/s5-repair-3-browser-followup.md",
+      "sha256": "bd3d828ea02cdb4999e8e9f857299d5c8d5b2074dc8c0199c3ed248fb4adc7ac",
+      "bytes": 3012,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s5/s5-repair-3-handoff.md",
+      "sha256": "c140c05f444cf68b6fb4c814d6829202285b39a9baf9136b7dcb7f7bcc5e0a81",
+      "bytes": 3173,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s6/bootstrap-unmet.md",
+      "sha256": "066d58756ddba6d48a9f9f12bd38e35aea2debe68cb397c827229a9462140b9e",
+      "bytes": 733,
+      "novel_paragraphs": 2,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s6/codex-review-1-prompt.md",
+      "sha256": "55bb3136806e84ee7da728374fba708504753617ab932d10d48e7937c4d75195",
+      "bytes": 3774,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s6/codex-review-2-prompt.md",
+      "sha256": "b0629182c952d7cfe1fb5d62fbaa634ae78222a09e54ec943faccf87bc32acd5",
+      "bytes": 4189,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s6/review-1.md",
+      "sha256": "39555e27318b919e053602fb5b07118563cbb7c147efad67cc191ceb496ef183",
+      "bytes": 6766,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s6/review-2.md",
+      "sha256": "371e90be6fc1efdfa0e46713c4bf7a1c27b09a848242440fcce5c67a51181e43",
+      "bytes": 2884,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s6/s6-handoff.md",
+      "sha256": "d768421455c8c07b331b7ef195abcc17706381fa23bcb87d14bdd6141cecdfe9",
+      "bytes": 3816,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-1.1.0-s6/s6-repair-1-handoff.md",
+      "sha256": "c0385a4cc98c06c2f8613328d577f783ab1087b21b5e98039a43a6f52e3987c1",
+      "bytes": 3400,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3-c2/carry-c1-red.md",
+      "sha256": "b411313d444d002ee52c32ca55f97af97f954c900b4dfe6f11cba9ec10f05733",
+      "bytes": 2842,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3-c2/codex-review-2-prompt.md",
+      "sha256": "e7e19fe098f30f5b6aed6fca7198b4f072f4860581e7a1912f4181b52bedb262",
+      "bytes": 5293,
+      "novel_paragraphs": 20,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3-c2/review-2.md",
+      "sha256": "c7a37ddad358cc91a78442de264162b891eb5dbada74b2d519f5b39b8b2e6bac",
+      "bytes": 8526,
+      "novel_paragraphs": 17,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3-c2/s3-c2-handoff.md",
+      "sha256": "bf94aff143e1e03660a86da1a4f0dcb6068b667001470b227e141366638e0df8",
+      "bytes": 6412,
+      "novel_paragraphs": 23,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/bootstrap-unmet.md",
+      "sha256": "bba7538cc3eb923b522dcbbe88cf76f02929f1233f51526e27cf18eda59b1fd7",
+      "bytes": 2642,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/codex-review-1-prompt.md",
+      "sha256": "2644278cf5863f93551d785bcab6e3032167f89c4e18a2f8bf8f6bf981c9a686",
+      "bytes": 3544,
+      "novel_paragraphs": 15,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/codex-review-1-replacement-prompt.md",
+      "sha256": "70c1a36738f0a312ba73d1bd96630f5dd28cd84bf1506cfadd3c01545aa42ce4",
+      "bytes": 1027,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/codex-review-2-prompt.md",
+      "sha256": "8f66e135cd9c9df4f20dba0417b3fb6190a1e80763c8e996a8e505e412c61cf0",
+      "bytes": 5154,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/codex-review-3-prompt.md",
+      "sha256": "46d1f735bbcba822feabedcbde0536fa71a016720320ed53763004c4dbc15ee7",
+      "bytes": 3165,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/codex-review-3-replacement-prompt.md",
+      "sha256": "a2448f4790e936f7edb42d6a24cfa949720da5d41ab12ddea03aafad602f1d68",
+      "bytes": 3459,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/codex-review-4-prompt.md",
+      "sha256": "3bd2b09f7fe443c60a61a5b71bbe1e60793b88cfafbeda36e619d28f30b652d9",
+      "bytes": 3306,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/review-1-replacement.md",
+      "sha256": "4cbd0ce95dda352ab48213c23aa4a6606c1e157bab401220a1a80451caee7704",
+      "bytes": 15870,
+      "novel_paragraphs": 50,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/review-1.md",
+      "sha256": "28e7a7ec1f98f77fbe0978a73fa6533996651c9c821408215a37d04e12eb4e67",
+      "bytes": 13509,
+      "novel_paragraphs": 48,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/review-2.md",
+      "sha256": "0f2ce4f3b3cce43514836a387cfa7e687e0a62c60fce52df3dda8c01ec064cc3",
+      "bytes": 10036,
+      "novel_paragraphs": 23,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/review-3-replacement.md",
+      "sha256": "a18cdb7c0fe774e24a122e00f1eec0cc6cf10f457f31839413fa1b058efd12fc",
+      "bytes": 8234,
+      "novel_paragraphs": 19,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/review-3.md",
+      "sha256": "2c7d947c6dff1492c377f2b53b2d5c7b3130b3b83f8c16bbb7dc44a131a32c6b",
+      "bytes": 8163,
+      "novel_paragraphs": 18,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/review-4.md",
+      "sha256": "a6ef2d991bad5ca6e731ca4c5dccc908ff2ed6689e027c5f0e6ec5e3789e7f3e",
+      "bytes": 11792,
+      "novel_paragraphs": 28,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/s3-handoff.md",
+      "sha256": "2d4925edcfceb22647b2a8bb121fede59f054398d26944ddbefbcee33d7add16",
+      "bytes": 6978,
+      "novel_paragraphs": 32,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/s3-repair-1-handoff.md",
+      "sha256": "eb2cb79292d9df855492ce38945b1e1b23ce36b7b0da6a35dc6976a2244cfcbb",
+      "bytes": 5917,
+      "novel_paragraphs": 20,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/s3-repair-2-handoff.md",
+      "sha256": "5bf60010c11ae413ea885f0797394353087a49065884e15ba3764473f75846ca",
+      "bytes": 4781,
+      "novel_paragraphs": 16,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/contract-upgrade-plan-s3/s3-strategy-reset-handoff.md",
+      "sha256": "d2128ad3054e09367bd96ee2a13337bd04e1a0a97d69e610535d4543278ddfd0",
+      "bytes": 6752,
+      "novel_paragraphs": 18,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/main-consolidation-readback-20260905/2026-09-05-main-consolidation-readback-Astra.md",
+      "sha256": "5d87b11f2306e88c563fcd375db637f2b310b8ef721477ee1888073d93efb077",
+      "bytes": 3037,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/main-consolidation-readback-20260905/Deferred-P2.md",
+      "sha256": "ce9272b802878b4ee42307e7381bcdb5bbc61a3549df1138d50a1c2c29c50fa9",
+      "bytes": 867,
+      "novel_paragraphs": 0,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/main-consolidation-readback-20260905/review-1.md",
+      "sha256": "da131daf04022026cbf5f73cf02fedf71174e50598f0dd70a7971289cfda568f",
+      "bytes": 6887,
+      "novel_paragraphs": 0,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s1/impl-S1-prompt.md",
+      "sha256": "aee507fae85fc3258a5c00052ae1da491af0c77af5fd27ec5f5c65102a201283",
+      "bytes": 5073,
+      "novel_paragraphs": 19,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s1/impl-S1-report.md",
+      "sha256": "2c6bda25f21f19ddc716d6e8686bd47cad30a56ab26aa781264dfd238ae5a56d",
+      "bytes": 13982,
+      "novel_paragraphs": 74,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s1/review-1-prompt.md",
+      "sha256": "86a9058819ea5d70d1984f34861c549a5950150df34f9f7616bb016544a0b5f2",
+      "bytes": 6988,
+      "novel_paragraphs": 22,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s1/review-1.md",
+      "sha256": "9b515e326fc4c8d82c29e2b56ddb61724e15c0346c8a9fedeeaae5e71e660a56",
+      "bytes": 7905,
+      "novel_paragraphs": 30,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s1/supervisor-correction-S1.md",
+      "sha256": "f780aaaac9f516199dead872d4287bc2c9a7ed7415133a56cd8fe2cf68827cb8",
+      "bytes": 3076,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c2/review-1-prompt.md",
+      "sha256": "538144cd41bad82d8493c9b6cf7fe6e14149f24b6571f937e2bd8389adeba059",
+      "bytes": 5784,
+      "novel_paragraphs": 15,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c2/review-1.md",
+      "sha256": "86f97c96e6520e13ecb71283397d7ee47aa8473f26ff48cc21ed3d6103dedcf5",
+      "bytes": 8010,
+      "novel_paragraphs": 39,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c3/review-1-prompt.md",
+      "sha256": "4f40c7019f2c8fe953a46d85dde37d6a54c02a6d13f203ea41663cd47c865c61",
+      "bytes": 5902,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c3/review-1.md",
+      "sha256": "0b78e2f3a9143cfe46c6bf43f5e8afa80bd3bb3b561589f74707cd7bdba7d232",
+      "bytes": 7983,
+      "novel_paragraphs": 49,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c4/STOP-FOR-OWNER.md",
+      "sha256": "b80966545e7422323ef25bdb7884d863f7f45475b783134b38c517ef2e06efc7",
+      "bytes": 5000,
+      "novel_paragraphs": 26,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c4/review-1-prompt.md",
+      "sha256": "49b960b341b967ceb64e48311b57fb64c20cc1a6cdd3fa5c1823307f24c2ddcc",
+      "bytes": 6446,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c4/review-1.md",
+      "sha256": "8a6cebc84d21a28d134b965c062b8614d7cc8b496c056a4edf2c76f17605d75d",
+      "bytes": 9835,
+      "novel_paragraphs": 45,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c5/review-1-prompt.md",
+      "sha256": "36c712ca315b63ad28d15350b9c757b598696bff04ad5d1ef2eaa7807b7f62ca",
+      "bytes": 7088,
+      "novel_paragraphs": 8,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c5/review-1.md",
+      "sha256": "1a10298a3fec4de353109a93cc9fa71b74f90d0d6d0f2ee195fc92b845cb346b",
+      "bytes": 10340,
+      "novel_paragraphs": 52,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c6/STOP-FOR-OWNER.md",
+      "sha256": "39bbe0b34df3706ec25d1c39aa7b391397aa928395bbed409a21f0fd1e96c57f",
+      "bytes": 3992,
+      "novel_paragraphs": 22,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c6/review-1-prompt.md",
+      "sha256": "f81ed63b4e21b0da213605ada9216c19eadda727afd2a725a23bcf9ed3369cd8",
+      "bytes": 7043,
+      "novel_paragraphs": 11,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c6/review-1.md",
+      "sha256": "730b753858aa5eb365fad032af656d2de20eceaefe2818fc45729e7c29e11e28",
+      "bytes": 9844,
+      "novel_paragraphs": 46,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c7/OWNER-RULING-S2.md",
+      "sha256": "4a8a447c353cb58853a52b5115a49037a32443041e6caf6198a569d87c6cc985",
+      "bytes": 2367,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c7/STOP-FOR-OWNER-2.md",
+      "sha256": "65baaea66881c30092100ef14493b7bd04090abb8f85af773d584afd59ff97fd",
+      "bytes": 4506,
+      "novel_paragraphs": 20,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c7/review-1-prompt.md",
+      "sha256": "ac45c711f030405933dff14719de8930bda73354a94383e3566eb9834e0aafca",
+      "bytes": 7072,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c7/review-1.md",
+      "sha256": "58621eb1481df94c7110c87429bde1c7b0828fb60a51aa8019ae3a41bfd00cf7",
+      "bytes": 8982,
+      "novel_paragraphs": 46,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c7/review-2-prompt.md",
+      "sha256": "64411d70a3a68bfeb9af13e89aac0758e8cea212f53926c6f719037733d451ff",
+      "bytes": 6649,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c7/review-2.md",
+      "sha256": "c2f6fee04901312addb1aa1de0fb0b1ed353b929e7ef3eb047d6f8b29aa5d71c",
+      "bytes": 9051,
+      "novel_paragraphs": 49,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c7/review-3-prompt.md",
+      "sha256": "c7b37cc2aa55b53424c9b6b1ed7e97182f0da7fa7fd8c32bf205cbf35b8cdb9f",
+      "bytes": 6334,
+      "novel_paragraphs": 15,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2-c7/review-3.md",
+      "sha256": "609de113927c3109e190b54f4430f9cb8ad1a43aad4741dec188f59f8aeceece",
+      "bytes": 4383,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2/impl-S2-prompt.md",
+      "sha256": "c97f12a4e7bf04a16c254965c5a4c0584acbc76979f0a332b1cacdbbeb5158e7",
+      "bytes": 5300,
+      "novel_paragraphs": 16,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2/impl-S2-report.md",
+      "sha256": "5bdb23c869452e4e952a068394d20e16f51ff57f84750f3f25b0a341c62f87cf",
+      "bytes": 20995,
+      "novel_paragraphs": 80,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2/review-1-prompt.md",
+      "sha256": "b2222490d5dd98bdd1ebc6a12686e7c165c82a98d7b6f30ff0a94193eea6f5a6",
+      "bytes": 6344,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s2/review-1.md",
+      "sha256": "44cd0a41d24ef596c62ab8a04bfbd39edbe56558f7cef250a2bd2e538666b8a9",
+      "bytes": 8774,
+      "novel_paragraphs": 37,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s3/mac-mini-deployment-checklist.md",
+      "sha256": "4d802812cfe5a325c8af80cc0cee39dd9d354e412f335e7313c0c5396e7e2425",
+      "bytes": 3538,
+      "novel_paragraphs": 15,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s3/review-1-prompt.md",
+      "sha256": "0a2bac97332f49d8e564605f91c57fc6eac0c143bbf02f801f1701c934893dff",
+      "bytes": 6108,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover-s3/review-1.md",
+      "sha256": "b6d449519cfa68047d50dea40b7c62aa600dbb128e4da1ebb30650265385a608",
+      "bytes": 3605,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover/impl-S0-prompt.md",
+      "sha256": "b16dd2d43238a724cf5815281187e664c77487c6290d19ea94ec5187d4ebf650",
+      "bytes": 3728,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover/impl-S0-report.md",
+      "sha256": "262f6d3a0eef8be46900257ede5a1cb43358a71c75ce9a1deb833568bf4aa91c",
+      "bytes": 11683,
+      "novel_paragraphs": 67,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover/review-1-prompt.md",
+      "sha256": "87f3b7b97f6c163329daf58dcb959b1e5d39cc22941555b9dcfc25a7aaa9845c",
+      "bytes": 4853,
+      "novel_paragraphs": 11,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover/review-1-retry-prompt.md",
+      "sha256": "578b8391d83a78297930d18176c4dbb5211e53d06453944ebc69cc645a0c1f55",
+      "bytes": 6186,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover/review-1-retry.md",
+      "sha256": "6689cca2a794b1602b1d500b9df01cddd21e7827a61b27d5df47aadaa7f792ab",
+      "bytes": 6732,
+      "novel_paragraphs": 37,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-cutover/review-1.md",
+      "sha256": "2a3c1535886881a755309491365254a074cfb0f6036f060f2948bfa2576a4247",
+      "bytes": 6703,
+      "novel_paragraphs": 40,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-migration-blocker/DELIVERY-REPORT.md",
+      "sha256": "616344cae04f9552d4fa27479d0e64b710a22d45e0ca91ac404f724d6237a2a9",
+      "bytes": 5551,
+      "novel_paragraphs": 24,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-migration-blocker/acceptance.md",
+      "sha256": "ce36d672d27f089008b6db622363211b631ab5710fba5778a699ffdd53dc3793",
+      "bytes": 14870,
+      "novel_paragraphs": 79,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-migration-blocker/diagnosis.md",
+      "sha256": "ac0340ad41692962cd09821de60e2d1c41cf7d421172d3cf2edc64cc4a87484f",
+      "bytes": 3588,
+      "novel_paragraphs": 18,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/real-data-1.1-migration-blocker/real-data-1.1-cutover-IMPL-PROMPT.md",
+      "sha256": "d048d032908487a3628f5e9a6e5c3fcecf9ba08d496f680f08e1cb77f2bc30ba",
+      "bytes": 16194,
+      "novel_paragraphs": 45,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c2/bootstrap-unmet.md",
+      "sha256": "90d9761f9acfd0e62e6619de8f6a0b3c072d5836abfb1577b4222249c8110fb9",
+      "bytes": 2455,
+      "novel_paragraphs": 2,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c2/codex-review-1-prompt.md",
+      "sha256": "c8e217371de8ab5d80510704b6bac528c9ce1c7331c27396024803b97387ec3b",
+      "bytes": 5227,
+      "novel_paragraphs": 15,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c2/review-1.md",
+      "sha256": "946f558db5a278541627bc4db696c50bd187a824a08d8e692d489e995ebba657",
+      "bytes": 9612,
+      "novel_paragraphs": 25,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c2/s2-handoff.md",
+      "sha256": "1a2c9d81f511891fbeeed3ec78b456b5f6b9a8b9e1ff2f6e63dbe40b6832416f",
+      "bytes": 7032,
+      "novel_paragraphs": 35,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c3/codex-review-2-prompt.md",
+      "sha256": "31778319f1e765f308c15bb316369d654a4ff0ba3f62c07a2206daea45c82b65",
+      "bytes": 3700,
+      "novel_paragraphs": 14,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c3/codex-review-3-prompt.md",
+      "sha256": "d0ee7b707cae7c8bbe165c3b24112000d84e1486b3a53e526669e180185d6b22",
+      "bytes": 3023,
+      "novel_paragraphs": 12,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c3/review-2.md",
+      "sha256": "3ff736c4da6d2406b4bf0989787fe50d834ee5759d7015c7a1f9513a3c32f630",
+      "bytes": 6760,
+      "novel_paragraphs": 35,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c3/review-3.md",
+      "sha256": "da5f6f941b637c51843f770c238d9b252a38b16f271c1ddff13b9d9fd33083eb",
+      "bytes": 9047,
+      "novel_paragraphs": 24,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c3/s2-handoff.md",
+      "sha256": "0b5e137e02646a7115d214501c95bc4c4258a5db383af8384b670732b6ec9603",
+      "bytes": 3730,
+      "novel_paragraphs": 15,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan-c3/s2-repair-2-handoff.md",
+      "sha256": "d5a7dc5c2bee7f6a57b723c999428218d4af07419f3b363a65952cdb466b2427",
+      "bytes": 2623,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan/bootstrap-unmet.md",
+      "sha256": "21fffadcf951b8fedc36f51e2a6a0160ecd8809adc28fab39297b11cfa740ae3",
+      "bytes": 953,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan/codex-review-prompt.md",
+      "sha256": "3cdf8945cfe24f09c4d6284fecd55e5efb4b8d51d62a5548c9e480bf11f7524e",
+      "bytes": 3941,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan/codex-review-replacement-prompt.md",
+      "sha256": "b259db578d64f4a9ee316182d5455e0b7691ee113be519607e25c81d777811c8",
+      "bytes": 3209,
+      "novel_paragraphs": 10,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan/review-replacement.md",
+      "sha256": "c56439b078c1f248ee5d6d1aeb5fe81d846f1ef115411b3b0d8150f8a90d00fe",
+      "bytes": 18109,
+      "novel_paragraphs": 39,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan/review.md",
+      "sha256": "cbf5b5bc600a23a1068400ec6f1ff8d807c996eafa98889af44108643760b7cf",
+      "bytes": 12967,
+      "novel_paragraphs": 35,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/routing-presentation-plan/s2-handoff.md",
+      "sha256": "ade7bfc23a64f372720a0a291ce6342b6f4089950707963ce9e5fd22fc969d48",
+      "bytes": 3692,
+      "novel_paragraphs": 7,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2-sync/bootstrap-unmet.md",
+      "sha256": "45ba45e8ea5ae3cee2115814f6c50c6f522a550009ac87456e6f84eaa966dd24",
+      "bytes": 1461,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2-sync/codex-review-1-prompt.md",
+      "sha256": "a04fbae7e6251bdb1952a2f901514e4e1e655d544555255356b0473a7b570c6d",
+      "bytes": 3662,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2-sync/codex-review-1-replacement-prompt.md",
+      "sha256": "3cbcb8f5d5a2a9c87a2297532c559f3dfa45f07f7c0b80946be8eaed19f91108",
+      "bytes": 797,
+      "novel_paragraphs": 4,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2-sync/review-1-replacement.md",
+      "sha256": "ed80c06286ef7b2d6643985455cea2710e68daa130e2389941e77b694f0d80bb",
+      "bytes": 2129,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2-sync/review-1.md",
+      "sha256": "0766bc374c53563f9f7090b509a4dd6a5dee3838581766e3b36a55ef2ffdb88b",
+      "bytes": 1467,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2-sync/s1-handoff.md",
+      "sha256": "27a681eb4af7e28a4d98481973ad5bf4263d84dd6791b96c1ca62cc89ab7603c",
+      "bytes": 4529,
+      "novel_paragraphs": 24,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2/bootstrap-unmet.md",
+      "sha256": "9da95f6ecb69d45ce57bddb900967acb68ca9c46828ecf1d7b3e72dec5138e64",
+      "bytes": 2109,
+      "novel_paragraphs": 3,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2/codex-review-1-prompt.md",
+      "sha256": "bc4f6b9a6d9257dba2ab2ceeb0e2686b905ac618f42de4f21ad39a6c238cae67",
+      "bytes": 4127,
+      "novel_paragraphs": 9,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2/codex-review-2-prompt.md",
+      "sha256": "dc1808842397c3a16865a22dc13b50be65832bdd63258e3195658bb5dab1bd70",
+      "bytes": 4390,
+      "novel_paragraphs": 13,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2/grok-implementation-prompt.md",
+      "sha256": "f709fbee547422e6fe5aa122d893dc1427b8471b98b45601ed967df8d2aa7d04",
+      "bytes": 1833,
+      "novel_paragraphs": 6,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2/grok-repair-1-prompt.md",
+      "sha256": "bc8c720073090450eb13d84d67b0983871686cc00f956648075560990b04b263",
+      "bytes": 2625,
+      "novel_paragraphs": 14,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2/review-1-replacement.md",
+      "sha256": "d53d37d4d6a927fb576c47e1ff8572ac9f59a69506db74bd036b972129af89e3",
+      "bytes": 16470,
+      "novel_paragraphs": 59,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2/review-1.md",
+      "sha256": "38dfd174484196bd2db6ae9c373978261393658ea0b1476a7023d37c5f88516d",
+      "bytes": 12993,
+      "novel_paragraphs": 32,
+      "private": true
+    },
+    {
+      "path": "docs/private/plan/w-fix-2/review-2.md",
+      "sha256": "826acf1ede1e105ccb9bb1501d5d452f8eb52b2a111bb121ff0a28b028e6770a",
+      "bytes": 12424,
+      "novel_paragraphs": 43,
+      "private": true
+    }
+  ]
+}

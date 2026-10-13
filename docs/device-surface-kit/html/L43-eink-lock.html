@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L43 · 锁屏墨水帧</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .lock-bar { height: 8px; border: 1px solid #111; margin: 4px 0 10px; background: repeating-linear-gradient(-45deg,#111 0 4px,transparent 4px 8px); }
+    .lock-bar i { display: block; height: 100%; background: #111; }
+    .lock-foot { border-top: 1px solid #111; padding: 8px 10px; font-size: 10px; }
+    .counts { display: flex; gap: 12px; font-size: 13px; margin: 8px 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L43</p>
+    <h1>锁屏墨水帧</h1>
+    <p class="why">Aindle 主路径：1072×1448 PNG 只画在屏保上（FBInk）。解锁=原厂读书。翻页键切三页：本机 / 进行中 / 中转。无按钮、无配对、无 composer、不审批。不是 L12/L13 活 Web。</p>
+    <div class="kit-meta">
+      <span>1072×1448 竖</span><span>纸色 1bit</span><span>键只切页</span><span>P0 Oasis 锁屏</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="oasis" class="on">oasis 竖</button>
+        <button data-set="variant" data-value="oasis-l">横握</button>
+        <button data-set="variant" data-value="r6">无键 6″</button>
+      </div>
+      <div class="grp"><span class="lbl">page</span>
+        <button data-set="face" data-value="local" class="on">本机</button>
+        <button data-set="face" data-value="now">进行中</button>
+        <button data-set="face" data-value="relay">中转</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M" class="on">M</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keys">keys</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel eink oasis" data-variant-host data-variant="oasis" data-variants="oasis oasis-l r6">
+      <div class="keys" data-show-variant="oasis" title="右侧翻页 · 只切页"><i></i><i></i></div>
+      <div class="keys" data-show-variant="oasis-l" hidden title="横握后键在底边"><i></i><i></i></div>
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="keys" data-state="monitor" data-face="local">
+        <div class="top"><span>9 月 7 日</span><span class="brand">AINDLE · <span data-page-name>本机</span></span><span>82%</span></div>
+        <main class="pad fill">
+          <div class="block-st block-st-idle">
+            <div class="huge">21:26</div>
+            <p class="h">没有未读</p>
+            <p class="tiny">锁屏帧 · 解锁是书</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <p class="tiny">5h</p>
+            <div class="lock-bar"><i style="width:81%"></i></div>
+            <p class="tiny">7d · 重置 04:00</p>
+            <div class="lock-bar"><i style="width:44%"></i></div>
+            <div class="counts"><span>等你 0</span><span>人手 1</span><span>后台 2</span></div>
+            <div class="card face face-local">
+              <div class="h">本机</div>
+              <p>MBP · Claude 进行中</p>
+              <p class="tiny">fresh 4s</p>
+            </div>
+            <div class="card face face-now" hidden>
+              <div class="h">进行中</div>
+              <p>Claude · 写 docs</p>
+              <p class="tiny">1 条 · fresh 4s</p>
+            </div>
+            <div class="card face face-relay" hidden>
+              <div class="h">中转</div>
+              <p>home · 3 hosts</p>
+              <p class="tiny">网关 Mac mini</p>
+            </div>
+          </div>
+          <div class="block-st block-st-unread">
+            <p class="tiny">5h</p>
+            <div class="lock-bar"><i style="width:81%"></i></div>
+            <div class="counts"><span>等你 2</span><span>人手 1</span><span>后台 0</span></div>
+            <div class="card" style="border-width:2px">
+              <div class="h">2 未读</div>
+              <p>额度窗口 81% · 一条失败</p>
+              <p class="tiny">键切页 · 不 ack</p>
+            </div>
+          </div>
+          <div class="block-st block-st-stale">
+            <span class="chip">旧</span>
+            <div class="h">限额 81%</div>
+            <p>Claude · 进行中</p>
+            <p class="tiny">失败则留上一帧 · 不画空白</p>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="huge">— —</div>
+            <p class="h">OFFLINE</p>
+            <p class="tiny">保留上帧 · 禁动作</p>
+          </div>
+        </main>
+        <div class="lock-foot">fresh 4s · hub mini · 只在屏保 FBInk · 10min / 忙 5min</div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>不是浏览器。L12/L13 是活 Web；本族是一张静态 PNG。</li>
+        <li>三页 local / now / relay，不是 pairing / approval / composing。</li>
+        <li>Oasis 1 默认右侧厚握 + 两颗长键；横握键转到长边。无键 PW 走 r6。</li>
+        <li>Kindle 不审批、不回复、不配对。U 盘与循环互斥（文案即可）。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    (function () {
+      var screen = document.getElementById("screen");
+      var names = { local: "本机", now: "进行中", relay: "中转" };
+      function syncFace() {
+        var f = screen.getAttribute("data-face") || "local";
+        document.querySelectorAll("[data-set=face]").forEach(function (b) {
+          b.classList.toggle("on", b.getAttribute("data-value") === f);
+        });
+        document.querySelectorAll(".face").forEach(function (el) {
+          var on = el.classList.contains("face-" + f);
+          if (el.hasAttribute("hidden") || el.classList.contains("face-local") || el.classList.contains("face-now") || el.classList.contains("face-relay")) {
+            el.hidden = !on;
+          }
+        });
+        var n = document.querySelector("[data-page-name]");
+        if (n) n.textContent = names[f] || f;
+      }
+      document.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-set=face]");
+        if (!btn) return;
+        screen.setAttribute("data-face", btn.getAttribute("data-value"));
+        syncFace();
+      });
+      syncFace();
+    })();
+  </script>
+</body>
+</html>

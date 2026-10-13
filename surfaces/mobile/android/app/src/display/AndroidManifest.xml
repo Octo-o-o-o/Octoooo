@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+ <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+ <application android:label="Anyvia 智慧屏" android:usesCleartextTraffic="true" android:networkSecurityConfig="@xml/display_network_security" tools:replace="android:label,android:usesCleartextTraffic,android:networkSecurityConfig">
+  <activity android:name="org.octoooo.r6.MainActivity" android:exported="true" android:launchMode="singleTask" android:resizeableActivity="true">
+   <intent-filter>
+    <action android:name="android.intent.action.MAIN"/>
+    <category android:name="android.intent.category.HOME"/>
+    <category android:name="android.intent.category.DEFAULT"/>
+   </intent-filter>
+  </activity>
+  <receiver android:name="org.octoooo.r6.DisplayBootReceiver" android:exported="true">
+   <intent-filter>
+    <action android:name="android.intent.action.BOOT_COMPLETED"/>
+   </intent-filter>
+  </receiver>
+ </application>
+</manifest>

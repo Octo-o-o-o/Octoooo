@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L39 · 无 UI 算力节点</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .node { text-align: center; padding: 8px 16px; }
+    .node .mark { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #e8eaed; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L39</p>
+    <h1>无 UI 算力节点</h1>
+    <p class="why">Mac mini 无 UI / 云服务器。<b>不是 Surface：算力节点</b>。M / A / I 三角色皆无。人机入口在 L34 或其它设备。不要给盒子画 Desk 皮肤。</p>
+    <div class="kit-meta">
+      <span>无屏</span><span>input=none</span><span>三角色皆无</span><span>C-MINI-A / C-CLOUD</span><span>P0</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="mini" class="on">mini</button>
+        <button data-set="variant" data-value="cloud">cloud</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none" class="on">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel headless mini" data-variant-host data-variant="mini" data-variants="mini cloud">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="idle">
+        <div class="node">
+          <div class="mark">不是 Surface：算力节点</div>
+          <p class="muted" style="margin:8px 0 0">
+            <span data-show-variant="mini">Mac mini 无 UI</span>
+            <span data-show-variant="cloud" hidden>云主机</span>
+            · 无像素 · 无人坐在这
+          </p>
+          <div class="block-st block-st-pairing"><p class="tiny">配对不在本盒出面 · 去 L34 <code>octo pair approve</code></p></div>
+          <div class="block-st block-st-idle"><p class="tiny">进程可在跑 · 仍无 Surface</p></div>
+          <div class="block-st block-st-monitor"><p class="tiny">可被其它面监控 · 本节点无窗</p></div>
+          <div class="block-st block-st-unread"><p class="tiny">未读不落本盒</p></div>
+          <div class="block-st block-st-approval"><p class="tiny">无 A · 批准通道在 L34 或其它设备</p></div>
+          <div class="block-st block-st-composing"><p class="tiny">无 I · 不要 SSH 进这里当输入面（输入面是 L34）</p></div>
+          <div class="block-st block-st-stale"><p class="tiny">节点旧/忙仍不是面</p></div>
+          <div class="block-st block-st-offline"><p class="tiny">机器不可达 · 仍无 UI 可画</p></div>
+          <p class="tiny" style="margin-top:8px">人机入口在 L34 或其它设备。切 MA/MAI 也无控件。</p>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>C-MINI-A / C-CLOUD 必须从「电脑族」拆出：无 UI 就不是 L01。</li>
+        <li>mini 外接有人 → L01；外接无人常亮 → L04/L05。本页只无头。</li>
+        <li>三角色皆无；顶栏 role 开关是 kit 结构，不产生本面控件。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>
