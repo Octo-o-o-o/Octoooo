@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L18 · Apple Watch</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .face { display: none !important; }
+    [data-face="app"] .face-app,
+    [data-face="longlook"] .face-longlook,
+    [data-face="stack"] .face-stack { display: flex !important; flex-direction: column; flex: 1; min-height: 0; }
+    .crown-nub {
+      position: absolute; right: -6px; top: 42%; width: 8px; height: 28px;
+      background: #6a6e74; border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L18</p>
+    <h1>Apple Watch</h1>
+    <p class="why">圆角方。同一文件：App 全屏列表、通知 Long Look、Smart Stack 卡片（face）。variant 默认 / u49 只缩放。一屏一事；文字按钮最多 2 个。input 表冠或语音。弱端批准标 draft。Apple Watch S9。</p>
+    <div class="kit-meta">
+      <span>圆角方</span><span>41/45 · Ultra 49</span><span>crown / voice</span><span>S9 · 一屏一事</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="sq" class="on">默认</button>
+        <button data-set="variant" data-value="u49">u49</button>
+      </div>
+      <div class="grp"><span class="lbl">face</span>
+        <button data-set="face" data-value="app">App</button>
+        <button data-set="face" data-value="longlook">Long Look</button>
+        <button data-set="face" data-value="stack">Stack</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="crown">crown</button>
+        <button data-set="input" data-value="voice">voice</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel watch-sq" data-variant-host data-variant="sq" data-variants="sq u49">
+      <div class="crown-nub need-crown" title="Digital Crown"></div>
+      <div class="screen" id="screen" data-role="M" data-input="crown" data-state="monitor" data-face="app">
+        <div class="face face-app">
+          <div class="top"><span class="brand">OCTO</span><span>App</span></div>
+          <div class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对表</div>
+              <p class="big">184 293</p>
+              <p class="tiny">到手机/电脑</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="huge">21:26</div>
+              <p class="tiny">无事项 · 转冠滚动</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="h">额度 81%</div>
+              <p class="tiny">fresh 4s · 一屏一事</p>
+              <p class="muted" style="margin-top:8px">下一条用表冠，不堆列表。</p>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="card hot"><b>2 未读</b></div>
+              <p class="tiny">点开≠已读</p>
+            </div>
+            <div class="block-st block-st-approval">
+              <p class="h">改 docs/02？</p>
+              <div class="btns need-A" style="margin-top:8px">
+                <button class="btn">去电脑</button>
+                <button class="btn ghost">稍后</button>
+              </div>
+              <p class="tiny need-A">最多 2 钮 · draft</p>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="tiny need-voice">听写一句</p>
+              <p class="tiny need-I">回 test-inbox</p>
+              <p class="muted">无键盘行</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <span class="chip">旧</span>
+              <p class="h">额度 81%</p>
+              <p class="tiny">上一帧 · 禁动作</p>
+            </div>
+            <div class="block-st block-st-offline">
+              <p class="h">OFFLINE</p>
+              <p class="tiny">保留上帧 · 额度 81%</p>
+            </div>
+          </div>
+        </div>
+        <div class="face face-longlook">
+          <div class="top"><span>ntfy</span><span>Long Look</span></div>
+          <div class="pad fill">
+            <div class="block-st block-st-pairing">
+              <p class="h">配对请求</p>
+              <p class="tiny">184 293</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <p class="muted">没有通知</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <p class="h">Claude 进行中</p>
+              <p class="tiny">fresh 4s · 一屏一事</p>
+            </div>
+            <div class="block-st block-st-unread">
+              <p class="h">2 未读</p>
+              <p>一条失败 · 额度 81%</p>
+              <p class="tiny">点≠已读</p>
+            </div>
+            <div class="block-st block-st-approval">
+              <p class="h">需要拍板</p>
+              <p class="tiny">改 docs/02？</p>
+              <div class="btns need-A" style="margin-top:8px">
+                <button class="btn">draft 准</button>
+                <button class="btn">稍后</button>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="tiny need-voice">听写回复</p>
+              <p class="muted">Long Look 无键盘</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <span class="chip">旧</span>
+              <p>Claude 进行中</p>
+            </div>
+            <div class="block-st block-st-offline">
+              <p class="h">OFFLINE</p>
+              <p class="tiny">保留上帧</p>
+            </div>
+          </div>
+        </div>
+        <div class="face face-stack">
+          <div class="top"><span>Stack</span><span>上滑</span></div>
+          <div class="pad fill">
+            <div class="card block-st block-st-pairing">
+              <b>配对</b>
+              <p class="tiny">184 293</p>
+            </div>
+            <div class="card block-st block-st-idle">
+              <b>21:26</b>
+              <p class="tiny">无事项</p>
+            </div>
+            <div class="card block-st block-st-monitor">
+              <b>进行中</b>
+              <p class="tiny">Claude · fresh 4s</p>
+            </div>
+            <div class="card hot block-st block-st-unread">
+              <b>2 未读</b>
+              <p class="tiny">点≠已读</p>
+            </div>
+            <div class="card attn block-st block-st-approval">
+              <b>待拍板</b>
+              <p class="tiny">docs/02 · <span class="need-A">draft</span></p>
+            </div>
+            <div class="card block-st block-st-composing">
+              <b>听写</b>
+              <p class="tiny need-voice">PTT 在表冠外</p>
+            </div>
+            <div class="card block-st block-st-stale">
+              <span class="chip">旧</span> 进行中
+            </div>
+            <div class="card block-st block-st-offline">
+              <b>OFFLINE</b>
+              <p class="tiny">保留上帧</p>
+            </div>
+          </div>
+        </div>
+        <div class="need-I" style="padding:6px 8px">
+          <div class="ptt need-voice" style="width:44px;height:44px;margin:4px auto">听写</div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>App / Long Look / Stack 是三套系统模板，不是同一张 Web 列表缩放。</li>
+        <li>默认与 u49 只改尺寸。一屏一事；文字钮最多 2；A 一律 draft。</li>
+        <li>input：表冠滚动，或语音听写。不要塞键盘行。</li>
+        <li>代表：Apple Watch S9（41/45）；Ultra 走 u49。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    (function () {
+      var screen = document.getElementById("screen");
+      document.querySelectorAll("[data-set=face]").forEach(function (btn) {
+        btn.classList.toggle("on", btn.getAttribute("data-value") === screen.getAttribute("data-face"));
+      });
+    })();
+  </script>
+</body>
+</html>

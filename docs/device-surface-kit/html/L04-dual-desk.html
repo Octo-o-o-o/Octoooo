@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L04 · 双屏主+副</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L04</p>
+    <h1>双屏主+副</h1>
+    <p class="why">两套视口是配置态，必须独立成族。左主屏可 MAI；右副屏只 M，不要 composer。已读记在会话，不能两屏各记一份。</p>
+    <div class="kit-meta">
+      <span>两套视口</span><span>左 laptop 小 · 右 monitor</span><span>键在主屏</span><span>C-DUAL / SIDE · P1</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keyboard">keyboard</button>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel laptop" style="--frame-w:560px;--frame-h:360px">
+      <div class="screen" id="screen" data-role="MAI" data-input="keyboard" data-state="unread">
+        <div class="top"><span class="brand">OCTOOOO</span><span><i class="dot"></i> 主 · MBP</span></div>
+        <div class="app fill">
+          <main class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对主电脑</div>
+              <p class="muted">码：<b>184 293</b> · 副屏会跟这条会话</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="big">21:26</div>
+              <p class="muted">没有未读。网关 Mac mini · 3 hosts</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="card">Claude · MBP · 进行中<br><span class="tiny">fresh 4s</span></div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="card hot"><b>2 未读</b><p class="muted">额度窗口 81% · 一条失败</p></div>
+              <div class="card">点开也不在本机单独记已读</div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="card attn"><b>需要拍板</b><p>是否允许改 docs/02？</p>
+                <div class="btns need-A">
+                  <button class="btn pri">批准</button>
+                  <button class="btn">拒绝</button>
+                  <button class="btn ghost">稍后</button>
+                </div>
+                <p class="tiny">主屏强设备：可真批。</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">回发只进 test-inbox · 副屏不要同步出输入框</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="card"><span class="chip">旧</span> 仍显示上一帧 · 16 分钟前</div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">OFFLINE · 保留上帧 · 禁动作</div>
+            </div>
+          </main>
+        </div>
+        <div class="composer need-I">
+          <input class="need-keys" placeholder="补一句到原会话…" />
+          <button class="btn pri">回发</button>
+        </div>
+      </div>
+      <div class="deck"></div>
+    </div>
+    <div class="bezel monitor" style="--frame-w:520px;--frame-h:320px">
+      <div class="screen" data-aux-screen data-role="M" data-input="none" data-state="unread">
+        <div class="top"><span class="brand">OCTOOOO</span><span><i class="dot"></i> 副 · 只 M</span></div>
+        <main class="pad fill">
+          <p class="tiny">无 composer · 已读不在本屏记账</p>
+          <div class="block-st block-st-pairing">
+            <div class="card">等主屏完成配对</div>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="big">21:26</div>
+            <p class="muted">副屏常亮 · 无事项</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="card">Claude · 进行中<br><span class="tiny">fresh 4s</span></div>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="card hot"><b>2 未读</b><p class="muted">与主屏同一会话计数</p></div>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="card attn"><b>待批 1</b><p class="muted">去主屏拍板。本屏不批、不 draft。</p></div>
+          </div>
+          <div class="block-st block-st-composing">
+            <div class="card">主屏正在输入</div>
+          </div>
+          <div class="block-st block-st-stale">
+            <div class="card"><span class="chip">旧</span> 16 分钟前</div>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="card">OFFLINE · 上帧</div>
+          </div>
+        </main>
+      </div>
+      <div class="stand"></div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>配置态：双显示器 / Sidecar / mini 外接无人常亮，都是「两套视口」。</li>
+        <li>左复用 L01 缩小工作面；右是横置 monitor 只 M，不是 L03 竖柱。禁止 composer 与批准。</li>
+        <li>Mac mini 单块无人常亮外接走 L01/L05，不是本族「两套视口」。</li>
+        <li>已读、未读角标属于会话，不能左屏已读、右屏仍当未读。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    var main = document.getElementById("screen");
+    var aux = document.querySelector("[data-aux-screen]");
+    function sync() {
+      aux.setAttribute("data-state", main.getAttribute("data-state"));
+    }
+    sync();
+    new MutationObserver(sync).observe(main, { attributes: true, attributeFilter: ["data-state"] });
+  </script>
+</body>
+</html>

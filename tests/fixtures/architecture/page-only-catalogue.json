@@ -1,0 +1,405 @@
+[
+  {
+    "id": "PAGE-01-four-pages-terminal",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 1
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 2
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 5,
+        "index": 3
+      }
+    ]
+  },
+  {
+    "id": "PAGE-reject-offset",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1,
+        "patch": {
+          "offset": 17
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-reject-watermark",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1,
+        "patch": {
+          "watermark": 107
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-reject-authorization",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1,
+        "patch": {
+          "authorization": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-reject-snapshot_id",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1,
+        "patch": {
+          "snapshot_id": "00000000-0000-4000-8000-000000000099"
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-reject-total",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1,
+        "patch": {
+          "total": 54
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-reject-schema_version",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1,
+        "patch": {
+          "schema_version": "9.0.0"
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-capacity-17",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 0,
+        "overCapacity": true
+      }
+    ]
+  },
+  {
+    "id": "PAGE-missing-first",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1
+      }
+    ]
+  },
+  {
+    "id": "PAGE-duplicate",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 0
+      }
+    ]
+  },
+  {
+    "id": "PAGE-no-terminal-cursor",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 1
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 2
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 3,
+        "patch": {
+          "cursor": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-empty",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 0,
+        "index": 0,
+        "patch": {
+          "total": 0,
+          "items": [],
+          "complete": true,
+          "next_page": null,
+          "cursor": "f150acd6-b5db-4cf3-ba1d-d5cccc50528c"
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-expiry",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1,
+        "patch": {
+          "expires_at": "2026-09-12T18:12:36.884Z"
+        }
+      }
+    ]
+  },
+  {
+    "id": "PAGE-revoke-late",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "invalidate",
+        "accepted": false,
+        "count": 0
+      },
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": false,
+        "count": 0,
+        "index": 1
+      }
+    ]
+  },
+  {
+    "id": "PAGE-idle-lease",
+    "protocol": "1.2.0",
+    "mode": "page-only",
+    "capability": "page-metadata+lease+epoch",
+    "steps": [
+      {
+        "op": "page",
+        "now": "2026-09-12T18:12:36.884Z",
+        "epoch": 0,
+        "accepted": true,
+        "count": 16,
+        "index": 0
+      },
+      {
+        "op": "tick",
+        "now": "2026-09-12T18:12:37.884Z",
+        "accepted": false,
+        "count": 0
+      }
+    ]
+  }
+]

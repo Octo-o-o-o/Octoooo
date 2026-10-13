@@ -1,0 +1,41 @@
+{
+  "name": "@anyvia/contracts",
+  "version": "0.1.0-local.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "node",
+    "browser",
+    "docs/contracts",
+    "fixtures",
+    "c",
+    "examples",
+    "manifest.json",
+    "README.md",
+    "third-party"
+  ],
+  "exports": {
+    ".": {
+      "types": "./node/contracts.d.ts",
+      "node": "./node/contracts.js"
+    },
+    "./r6": {
+      "types": "./node/contracts-r6.d.ts",
+      "node": "./node/contracts-r6.js"
+    },
+    "./browser": {
+      "types": "./browser/index.d.ts",
+      "default": "./browser/index.js"
+    },
+    "./manifest.json": "./manifest.json",
+    "./schemas/*": "./docs/contracts/*",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}

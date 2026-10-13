@@ -1,0 +1,2653 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Passport · 多皮肤统一 demo</title>
+<style>
+  /* ================= demo 外壳（沿用方向 A） ================= */
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body {
+    background:#0d0f13; color:#8a929e;
+    font:13px/1.6 ui-sans-serif,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100vh; overflow:hidden; user-select:none;
+  }
+  .tag { position:fixed; top:14px; left:18px; font-size:12px; letter-spacing:.08em; color:#6b7280; }
+  .tag b { color:#c8d2de; font-weight:500; }
+  .tag .skinname { margin-left:10px; color:#52E5EA; letter-spacing:.06em; }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:18px; }
+
+  .bezel {
+    width:508px; height:668px; border-radius:44px; padding:14px;
+    background:linear-gradient(160deg,#1a1e26,#0b0d12 60%);
+    box-shadow:0 24px 60px #000a, inset 0 1px 0 #ffffff14, inset 0 -1px 0 #000;
+    display:grid; place-items:center;
+  }
+  .scalebox { width:480px; height:640px; border-radius:30px; overflow:hidden; position:relative;
+    box-shadow:inset 0 0 0 1px #ffffff08; }
+  .screen {
+    width:240px; height:320px; transform:scale(2); transform-origin:top left;
+    background:#070B12; color:#EAF7FF; position:relative; overflow:hidden;
+    font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
+  }
+
+  .keys { display:flex; gap:26px; }
+  .keys button {
+    width:64px; height:34px; border-radius:17px; border:1px solid #2a3038;
+    background:linear-gradient(180deg,#22262e,#14171d); color:#aeb8c4; font-size:12px;
+    cursor:pointer; box-shadow:0 3px 8px #0008, inset 0 1px 0 #ffffff10;
+  }
+  .keys button:active { transform:translateY(1px); background:#181c23; }
+  .keyhint { font-size:11px; color:#5c646f; letter-spacing:.03em; }
+
+  /* ================= 皮肤容器与切换过渡 ================= */
+  .skin { position:absolute; inset:0; opacity:0; pointer-events:none;
+    transition:opacity .15s ease; }
+  .skin.on { opacity:1; }
+
+  /* shell 层：settings/about，全屏覆盖当前皮肤 */
+  #shell-layer { position:absolute; inset:0; z-index:50; display:none; }
+  #shell-layer.on { display:block; }
+
+  /* 息屏遮罩 */
+  #blackout { position:absolute; inset:0; z-index:60; background:#000;
+    opacity:0; pointer-events:none; transition:opacity .8s ease; }
+  #blackout.on { opacity:1; }
+
+  /* ================= 皮肤 A · 夜海星轨（scoped） ================= */
+  #skin-a {
+    --ink:#EAF7FF; --dim:rgba(234,247,255,.45); --faint:rgba(234,247,255,.26);
+    --ease:cubic-bezier(0.22,1,0.36,1);
+    background:#070B12; color:#EAF7FF;
+  }
+  #skin-a .num { font-weight:200; font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+
+  #skin-a .page {
+    position:absolute; inset:0; opacity:0; visibility:hidden; transform:translateY(14px);
+    transition:opacity .34s var(--ease), transform .34s var(--ease), visibility 0s linear .34s;
+  }
+  #skin-a .page.on {
+    opacity:1; visibility:visible; transform:none;
+    transition:opacity .34s var(--ease), transform .34s var(--ease), visibility 0s;
+  }
+
+  #skin-a .hintbar {
+    position:absolute; left:0; right:0; bottom:6px; text-align:center;
+    font-size:9px; color:var(--faint); letter-spacing:.06em;
+  }
+
+  /* ---------- A BADGE ---------- */
+  #skin-a #a-p-badge { background:#070B12; }
+  #skin-a .badge-bg { position:absolute; inset:0; background:url("../../../firmware/ai-passport/assets/kurapika-night-sea.png") center/cover no-repeat; }
+  #skin-a .badge-veil { position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(7,11,18,.42) 0%, rgba(7,11,18,0) 30%, rgba(7,11,18,.06) 55%, rgba(7,11,18,.86) 100%); }
+  #skin-a .star { position:absolute; width:9px; height:9px; opacity:0; }
+  #skin-a .star::before,#skin-a .star::after { content:""; position:absolute; background:#EAF7FF; border-radius:1px;
+    box-shadow:0 0 5px #bfeaffcc; }
+  #skin-a .star::before { left:4px; top:0; width:1px; height:9px; }
+  #skin-a .star::after  { top:4px; left:0; height:1px; width:9px; }
+  #skin-a .star.s1 { top:118px; left:160px; animation:twk 7.2s ease-in-out infinite; }
+  #skin-a .star.s2 { top:88px; left:196px; animation:twk 8.4s ease-in-out 2.4s infinite; transform:scale(.7); }
+  #skin-a .star.s3 { top:128px; left:44px; animation:twk 6.6s ease-in-out 4.5s infinite; transform:scale(.55); }
+  @keyframes twk { 0%,100%{opacity:0} 50%{opacity:.75} }
+  #skin-a .badge-top { position:absolute; top:12px; left:14px; right:14px; display:flex; justify-content:space-between; align-items:flex-start; }
+  #skin-a .clock { font-size:32px; line-height:1; font-weight:200; }
+  #skin-a .date  { margin-top:5px; font-size:9px; color:var(--dim); letter-spacing:.12em; }
+  #skin-a .batt  { display:flex; align-items:center; gap:5px; padding-top:3px; font-size:10px; color:var(--dim); }
+  #skin-a .badge-bottom { position:absolute; left:14px; right:14px; bottom:22px; }
+  #skin-a .badge-name { font-size:16px; font-weight:400; letter-spacing:.02em; }
+  #skin-a .badge-sub  { margin-top:2px; font-size:10px; color:var(--dim); letter-spacing:.1em; }
+
+  /* ---------- A QUOTA ---------- */
+  #skin-a .q-svg { position:absolute; top:0; left:0; }
+  #skin-a .q-arc { fill:none; transition:stroke-width .3s var(--ease), opacity .3s var(--ease), filter .3s var(--ease); }
+  #skin-a .q-marker { position:absolute; width:7px; height:2px; border-radius:1px;
+    transition:left .3s var(--ease), top .3s var(--ease), background .3s var(--ease), opacity .3s var(--ease); }
+  #skin-a .q-center { position:absolute; left:0; right:0; top:104px; text-align:center; pointer-events:none; }
+  #skin-a .q-center .qn { font-size:12px; color:var(--dim); letter-spacing:.14em; }
+  #skin-a .q-center .qv { font-size:30px; font-weight:200; line-height:1.15; transition:opacity .24s var(--ease); }
+  #skin-a .q-list { position:absolute; left:22px; right:22px; bottom:22px; display:flex; flex-direction:column; gap:5px; }
+  #skin-a .q-row { display:flex; align-items:center; gap:7px; font-size:10px; color:var(--dim);
+    padding:2px 6px; border-radius:5px; transition:background .28s var(--ease), color .28s var(--ease); }
+  #skin-a .q-row .dot { width:4px; height:4px; border-radius:50%; flex:none; }
+  #skin-a .q-row .qp { margin-left:auto; font-variant-numeric:tabular-nums; }
+  #skin-a .q-row.sel { background:rgba(234,247,255,.07); color:var(--ink); }
+
+  /* ---------- A QUOTA_DETAIL ---------- */
+  #skin-a .qd-head { position:absolute; top:26px; left:0; right:0; text-align:center; font-size:12px;
+    color:var(--dim); letter-spacing:.1em; }
+  #skin-a .qd-num { position:absolute; top:84px; left:0; right:0; text-align:center; font-size:64px;
+    font-weight:200; line-height:1; }
+  #skin-a .qd-num .pct { font-size:22px; font-weight:300; color:var(--dim); margin-left:2px; }
+  #skin-a .qd-bar { position:absolute; top:172px; left:40px; right:40px; height:2px; border-radius:1px;
+    background:rgba(234,247,255,.12); overflow:hidden; }
+  #skin-a .qd-bar i { display:block; height:100%; width:0; background:var(--ink); border-radius:1px; opacity:.85; }
+  #skin-a .qd-reset { position:absolute; top:192px; left:0; right:0; text-align:center; font-size:10px; color:var(--dim);
+    letter-spacing:.08em; }
+
+  /* ---------- A ITEMS ---------- */
+  #skin-a .it-head { position:absolute; top:14px; left:16px; right:16px; display:flex; align-items:baseline; }
+  #skin-a .it-head h2 { font-size:16px; font-weight:400; letter-spacing:.04em; }
+  #skin-a .it-head span { margin-left:auto; font-size:10px; color:var(--dim); }
+  #skin-a .it-list { position:absolute; top:48px; left:10px; right:10px; bottom:22px; overflow:hidden;
+    display:flex; flex-direction:column; gap:4px; }
+  #skin-a .it-row { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:8px;
+    opacity:0; transform:translateX(10px); transition:background .26s var(--ease); }
+  #skin-a .it-row.in { opacity:1; transform:none; transition:opacity .4s var(--ease), transform .4s var(--ease), background .26s var(--ease); }
+  #skin-a .it-row.sel { background:rgba(234,247,255,.08); }
+  #skin-a .it-dot { width:4px; height:4px; border-radius:50%; flex:none; }
+  #skin-a .it-dot.read { background:transparent !important; box-shadow:inset 0 0 0 1px var(--faint); }
+  #skin-a .it-meta { min-width:0; }
+  #skin-a .it-title { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #skin-a .it-time { font-size:10px; color:var(--dim); margin-top:1px; }
+
+  /* ---------- A DETAIL ---------- */
+  #skin-a .dt-head { position:absolute; top:16px; left:16px; right:16px; }
+  #skin-a .dt-title { font-size:16px; font-weight:400; }
+  #skin-a .dt-time { font-size:10px; color:var(--dim); margin-top:3px; letter-spacing:.06em; }
+  #skin-a .dt-rule { height:1px; background:rgba(234,247,255,.1); margin-top:12px; }
+  #skin-a .dt-bodywrap { position:absolute; top:76px; left:16px; right:16px; bottom:26px; overflow:hidden; }
+  #skin-a .dt-body { font-size:12px; line-height:1.9; color:rgba(234,247,255,.82); transition:transform .28s var(--ease); }
+  #skin-a .dt-body p { margin-bottom:10px; }
+
+  /* ---------- A ACTIONS ---------- */
+  #skin-a .act-dim { position:absolute; inset:0; background:rgba(4,6,10,.55); opacity:0; transition:opacity .3s var(--ease); }
+  #skin-a .page.on .act-dim { opacity:1; }
+  #skin-a .act-sheet { position:absolute; left:8px; right:8px; bottom:8px; border-radius:12px;
+    background:#0d1320f2; border:1px solid rgba(234,247,255,.1); padding:8px;
+    transform:translateY(110%); transition:transform .36s var(--ease); }
+  #skin-a .page.on .act-sheet { transform:none; }
+  #skin-a .act-row { padding:9px 12px; border-radius:8px; font-size:13px; color:var(--dim);
+    transition:background .24s var(--ease), color .24s var(--ease); }
+  #skin-a .act-row.sel { background:rgba(234,247,255,.08); color:var(--ink); }
+
+  /* ---------- A CONFIRM ---------- */
+  #skin-a .cf-panel { position:absolute; left:20px; right:20px; top:96px; border:1px solid rgba(255,203,112,.55);
+    border-radius:12px; padding:18px 16px; text-align:center; background:rgba(255,203,112,.04); }
+  #skin-a .cf-q { font-size:13px; color:#FFCB70; letter-spacing:.1em; }
+  #skin-a .cf-act { font-size:16px; margin-top:10px; }
+  #skin-a .cf-item { font-size:10px; color:var(--dim); margin-top:6px; }
+  #skin-a .cf-done { position:absolute; inset:0; display:grid; place-items:center; font-size:18px; color:#FFCB70;
+    opacity:0; transition:opacity .3s var(--ease); letter-spacing:.06em; }
+  #skin-a .cf-done.on { opacity:1; }
+
+  /* ---------- A VOICE ---------- */
+  #skin-a .vc-title { position:absolute; top:24px; left:0; right:0; text-align:center; font-size:16px;
+    font-weight:400; letter-spacing:.08em; }
+  #skin-a .vc-stage { position:absolute; inset:56px 16px 30px; }
+  #skin-a .ripple { position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); }
+  #skin-a .ring { position:absolute; left:50%; top:50%; border-radius:50%; border:1px solid #52E5EA;
+    transform:translate(-50%,-50%); will-change:transform,opacity; }
+  #skin-a .vc-text { position:absolute; left:0; right:0; top:0; font-size:12px; line-height:1.9;
+    color:rgba(234,247,255,.85); }
+  #skin-a .vc-text.center { top:40%; text-align:center; }
+  #skin-a .spinner { position:absolute; left:50%; top:42%; width:44px; height:44px; margin:-22px 0 0 -22px; }
+  #skin-a .spinner svg { width:100%; height:100%; animation:spin 1.1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #skin-a .vc-q { position:absolute; top:0; left:0; right:0; text-align:center; font-size:12px; color:var(--dim); }
+  #skin-a .vc-opts { position:absolute; top:44px; left:34px; right:20px; display:flex; flex-direction:column; gap:12px; }
+  #skin-a .vc-opt { font-size:13px; color:var(--dim); padding-left:16px; position:relative;
+    transition:color .24s var(--ease); }
+  #skin-a .vc-opt::before { content:""; position:absolute; left:0; top:1px; color:#52E5EA; opacity:0;
+    transition:opacity .24s var(--ease); }
+  #skin-a .vc-opt.sel { color:var(--ink); }
+  #skin-a .vc-opt.sel::before { content:">"; opacity:1; }
+  #skin-a .vc-pages { position:absolute; bottom:24px; left:0; right:0; display:flex; gap:5px; justify-content:center; }
+  #skin-a .vc-pages i { width:3px; height:3px; border-radius:50%; background:rgba(234,247,255,.2); }
+  #skin-a .vc-pages i.on { background:#52E5EA; }
+</style>
+<style>
+  /* ================= 皮肤 B · 晨雾纸感（scoped） ================= */
+  #skin-b {
+    background:#F4F1EA; color:#1B1E24;
+    font-family:"SF Pro Rounded",ui-rounded,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  #skin-b .aurora { position:absolute; inset:0; pointer-events:none; }
+  #skin-b .aurora i {
+    position:absolute; border-radius:50%; filter:blur(28px); opacity:.5;
+    animation:drift 36s ease-in-out infinite alternate;
+  }
+  #skin-b .aurora i.a { width:150px; height:150px; left:-50px; top:-40px;
+    background:radial-gradient(circle,#3AA99F33,transparent 70%); }
+  #skin-b .aurora i.b { width:170px; height:170px; right:-60px; top:110px;
+    background:radial-gradient(circle,#8F83D82E,transparent 70%); animation-duration:44s; animation-delay:-12s; }
+  #skin-b .aurora i.c { width:130px; height:130px; left:20px; bottom:-50px;
+    background:radial-gradient(circle,#D9A44126,transparent 70%); animation-duration:52s; animation-delay:-26s; }
+  @keyframes drift {
+    from { transform:translate(0,0) scale(1); }
+    to   { transform:translate(26px,18px) scale(1.12); }
+  }
+
+  #skin-b .page {
+    position:absolute; inset:0; padding:14px 12px 10px;
+    display:none; flex-direction:column;
+  }
+  #skin-b .page.on { display:flex; }
+
+  #skin-b .pop { opacity:0; transform:translateY(14px); }
+  #skin-b .page.entered .pop {
+    opacity:1; transform:translateY(0);
+    transition:opacity .45s ease, transform .55s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  #skin-b .hint-line {
+    margin-top:auto; text-align:center;
+    font-size:9px; color:rgba(27,30,36,.45); letter-spacing:.04em;
+  }
+  #skin-b .page-title { font-size:17px; font-weight:700; letter-spacing:.02em; }
+  #skin-b .page-sub { font-size:10px; color:rgba(27,30,36,.45); margin-top:1px; }
+
+  /* ---------- B BADGE ---------- */
+  #skin-b #b-p-badge { padding-top:16px; }
+  #skin-b .badge-top { display:flex; align-items:flex-start; justify-content:space-between; }
+  #skin-b .clock { font-size:44px; font-weight:700; line-height:1; letter-spacing:-.01em; }
+  #skin-b .date-line { font-size:10px; color:rgba(27,30,36,.45); margin-top:4px; }
+  #skin-b .battery {
+    width:36px; height:15px; border-radius:8px; margin-top:6px;
+    background:#fff; box-shadow:0 1px 4px rgba(27,30,36,.10);
+    padding:2.5px; display:flex;
+  }
+  #skin-b .battery i { display:block; height:100%; border-radius:5px;
+    background:linear-gradient(90deg,#3AA99F,#57C2B4); transition:width .6s ease; }
+
+  #skin-b .badge-card {
+    margin-top:16px; background:#fff; border-radius:14px;
+    box-shadow:0 2px 10px rgba(27,30,36,.08);
+    padding:18px 14px 16px; display:flex; flex-direction:column; align-items:center;
+  }
+  #skin-b .avatar {
+    width:56px; height:56px; border-radius:50%;
+    background:linear-gradient(135deg,#3AA99F,#8F83D8);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:24px; font-weight:700;
+    box-shadow:0 4px 12px rgba(58,169,159,.35);
+  }
+  #skin-b .badge-name { margin-top:10px; font-size:16px; font-weight:700; }
+  #skin-b .badge-sub { margin-top:2px; font-size:10px; color:rgba(27,30,36,.45); }
+  #skin-b .talk-pill {
+    margin:14px auto 2px; padding:6px 14px; border-radius:999px;
+    background:#fff; box-shadow:0 2px 8px rgba(27,30,36,.08);
+    font-size:10px; font-weight:600; color:#3AA99F;
+    animation:breath 2.6s ease-in-out infinite;
+  }
+  @keyframes breath { 0%,100%{transform:scale(1)} 50%{transform:scale(1.045)} }
+
+  /* ---------- B QUOTA ---------- */
+  #skin-b .quota-list { margin-top:10px; display:flex; flex-direction:column; gap:7px; }
+  #skin-b .q-card {
+    position:relative; background:#fff; border-radius:12px;
+    box-shadow:0 2px 10px rgba(27,30,36,.06);
+    padding:8px 10px 9px;
+    transition:transform .35s cubic-bezier(0.34,1.56,0.64,1), box-shadow .3s ease;
+  }
+  #skin-b .q-card.sel { transform:scale(1.02); box-shadow:0 6px 16px rgba(27,30,36,.13); }
+  #skin-b .q-card.sel::before {
+    content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px;
+    border-radius:2px; background:var(--c);
+  }
+  #skin-b .q-row { display:flex; align-items:center; gap:6px; }
+  #skin-b .q-dot { width:8px; height:8px; border-radius:50%; background:var(--c); flex:none; }
+  #skin-b .q-name { font-size:12px; font-weight:600; }
+  #skin-b .q-pct { margin-left:auto; font-size:16px; font-weight:700; }
+  #skin-b .q-pct.none { color:rgba(27,30,36,.3); }
+  #skin-b .q-track { margin-top:6px; height:6px; border-radius:3px; background:#E8E4DB; overflow:hidden; }
+  #skin-b .q-fill { height:100%; width:0; border-radius:3px; background:var(--c);
+    transition:width .8s cubic-bezier(0.34,1.56,0.64,1); }
+
+  /* ---------- B QUOTA DETAIL ---------- */
+  #skin-b #b-p-qdetail { align-items:center; justify-content:center; }
+  #skin-b .qd-card {
+    width:216px; background:#fff; border-radius:14px;
+    box-shadow:0 4px 18px rgba(27,30,36,.10);
+    padding:18px 16px 14px; text-align:center;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  #skin-b .qd-card.fading { opacity:0; transform:translateY(6px); }
+  #skin-b .qd-name { font-size:15px; font-weight:700; }
+  #skin-b .qd-win { font-size:10px; color:rgba(27,30,36,.45); margin-top:1px; }
+  #skin-b .qd-pct { font-size:56px; font-weight:700; line-height:1.1; margin-top:6px; }
+  #skin-b .qd-pct.none { color:rgba(27,30,36,.3); }
+  #skin-b .qd-track { margin-top:8px; height:10px; border-radius:5px; background:#E8E4DB; overflow:hidden; }
+  #skin-b .qd-fill { height:100%; width:0; border-radius:5px;
+    transition:width .9s cubic-bezier(0.34,1.56,0.64,1); }
+  #skin-b .qd-reset {
+    display:inline-block; margin-top:12px; padding:4px 12px; border-radius:999px;
+    background:#F4F1EA; font-size:9px; color:rgba(27,30,36,.55);
+  }
+
+  /* ---------- B ITEMS ---------- */
+  #skin-b .item-list { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  #skin-b .it-card {
+    position:relative; background:#fff; border-radius:12px;
+    box-shadow:0 2px 10px rgba(27,30,36,.06);
+    padding:10px 12px; border:1.5px solid transparent;
+    transition:border-color .25s ease, transform .35s cubic-bezier(0.34,1.56,0.64,1), box-shadow .25s ease;
+  }
+  #skin-b .it-card.sel { border-color:var(--c); transform:scale(1.02); box-shadow:0 5px 14px rgba(27,30,36,.11); }
+  #skin-b .it-title { font-size:14px; font-weight:600; }
+  #skin-b .it-time { font-size:10px; color:rgba(27,30,36,.45); margin-top:2px; }
+  #skin-b .it-unread { position:absolute; top:12px; right:12px; width:7px; height:7px; border-radius:50%; background:var(--c); }
+
+  /* ---------- B DETAIL ---------- */
+  #skin-b .d-title { font-size:16px; font-weight:700; }
+  #skin-b .d-time {
+    display:inline-block; align-self:flex-start; margin-top:6px; padding:3px 10px;
+    border-radius:999px; background:#fff; box-shadow:0 1px 5px rgba(27,30,36,.08);
+    font-size:9px; color:rgba(27,30,36,.55);
+  }
+  #skin-b .d-body {
+    margin-top:10px; background:#fff; border-radius:14px;
+    box-shadow:0 2px 10px rgba(27,30,36,.08);
+    padding:12px; flex:1; min-height:0; overflow:hidden; position:relative;
+  }
+  #skin-b .d-scroll { height:100%; overflow-y:auto; font-size:11px; line-height:1.8; white-space:pre-wrap;
+    scrollbar-width:none; }
+  #skin-b .d-scroll::-webkit-scrollbar { display:none; }
+
+  /* ---------- B ACTIONS SHEET ---------- */
+  #skin-b #b-sheet-wrap {
+    position:absolute; inset:0; z-index:20; display:none;
+    background:rgba(27,30,36,.22); transition:opacity .25s ease; opacity:0;
+  }
+  #skin-b #b-sheet-wrap.on { display:block; }
+  #skin-b #b-sheet-wrap.show { opacity:1; }
+  #skin-b .sheet {
+    position:absolute; left:0; right:0; bottom:0;
+    background:#F4F1EA; border-radius:16px 16px 0 0;
+    padding:8px 12px 12px;
+    transform:translateY(100%);
+    transition:transform .4s cubic-bezier(0.34,1.3,0.64,1);
+  }
+  #skin-b #b-sheet-wrap.show .sheet { transform:translateY(0); }
+  #skin-b .sheet-handle { width:32px; height:4px; border-radius:2px; background:rgba(27,30,36,.18); margin:2px auto 10px; }
+  #skin-b .act-btn {
+    display:block; width:100%; text-align:center; margin-top:7px;
+    padding:9px 0; border-radius:11px; background:#fff;
+    box-shadow:0 2px 8px rgba(27,30,36,.07);
+    font-size:12px; font-weight:600;
+    transition:transform .3s cubic-bezier(0.34,1.56,0.64,1), background .2s, color .2s;
+  }
+  #skin-b .act-btn.sel { background:#1B1E24; color:#F4F1EA; transform:scale(1.03); }
+
+  /* ---------- B CONFIRM ---------- */
+  #skin-b #b-confirm-wrap {
+    position:absolute; inset:0; z-index:30; display:none;
+    background:rgba(27,30,36,.22); align-items:center; justify-content:center;
+    opacity:0; transition:opacity .22s ease;
+  }
+  #skin-b #b-confirm-wrap.on { display:flex; }
+  #skin-b #b-confirm-wrap.show { opacity:1; }
+  #skin-b .cf-card {
+    width:200px; background:#fff; border-radius:14px;
+    box-shadow:0 8px 24px rgba(27,30,36,.16);
+    padding:16px 14px 14px; text-align:center;
+    transform:scale(.92); transition:transform .35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #skin-b #b-confirm-wrap.show .cf-card { transform:scale(1); }
+  #skin-b .cf-action { font-size:14px; font-weight:700; }
+  #skin-b .cf-item { font-size:10px; color:rgba(27,30,36,.45); margin-top:4px; }
+  #skin-b .cf-btns { display:flex; gap:8px; margin-top:14px; }
+  #skin-b .cf-btn {
+    flex:1; padding:8px 0; border-radius:999px; font-size:11px; font-weight:600;
+    background:#F4F1EA; color:#1B1E24;
+    transition:transform .3s cubic-bezier(0.34,1.56,0.64,1), background .2s, color .2s;
+  }
+  #skin-b .cf-btn.sel { transform:scale(1.06); box-shadow:0 3px 10px rgba(27,30,36,.14); }
+  #skin-b .cf-btn.ok.sel { background:var(--c,#3AA99F); color:#fff; }
+  #skin-b .cf-done { margin-top:14px; font-size:13px; font-weight:700; color:var(--c,#3AA99F); display:none; }
+
+  /* ---------- B VOICE ---------- */
+  #skin-b #b-voice {
+    position:absolute; inset:0; z-index:40; display:none;
+    background:#F4F1EA; flex-direction:column; padding:16px 12px 10px;
+  }
+  #skin-b #b-voice.on { display:flex; }
+  #skin-b .v-title { text-align:center; font-size:15px; font-weight:700; }
+  #skin-b .v-sub { text-align:center; font-size:9px; color:rgba(27,30,36,.45); margin-top:auto; }
+  #skin-b .v-stage { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+  #skin-b .wave { display:flex; align-items:center; gap:7px; height:80px; }
+  #skin-b .wave i {
+    width:7px; border-radius:4px; height:12px;
+    background:linear-gradient(180deg,#57C2B4,#3AA99F);
+    transition:height .09s linear;
+  }
+  #skin-b .think-dots { display:flex; gap:8px; height:40px; align-items:center; }
+  #skin-b .think-dots i { width:8px; height:8px; border-radius:50%; background:#3AA99F;
+    animation:bounce 1s ease-in-out infinite; }
+  #skin-b .think-dots i:nth-child(2) { animation-delay:.15s; }
+  #skin-b .think-dots i:nth-child(3) { animation-delay:.3s; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-9px)} }
+
+  #skin-b .bubble {
+    position:relative; max-width:200px; background:#fff; border-radius:14px 14px 14px 4px;
+    box-shadow:0 2px 10px rgba(27,30,36,.08);
+    padding:10px 12px; font-size:12px; line-height:1.6; align-self:flex-start;
+  }
+  #skin-b .bubble::after {
+    content:""; position:absolute; left:-5px; bottom:8px;
+    width:10px; height:10px; background:#fff; border-radius:2px;
+    transform:rotate(45deg); box-shadow:-2px 2px 3px rgba(27,30,36,.04);
+  }
+
+  #skin-b .choice-q { font-size:13px; font-weight:600; text-align:center; margin-bottom:14px; }
+  #skin-b .choice-pill {
+    width:170px; text-align:center; padding:9px 0; margin-top:8px;
+    border-radius:999px; background:#fff; box-shadow:0 2px 8px rgba(27,30,36,.08);
+    font-size:12px; font-weight:600;
+    transition:transform .35s cubic-bezier(0.34,1.56,0.64,1), background .25s, color .25s;
+  }
+  #skin-b .choice-pill.sel { background:#3AA99F; color:#fff; transform:scale(1.06); }
+
+  #skin-b .reply-card {
+    width:216px; background:#fff; border-radius:14px;
+    box-shadow:0 2px 10px rgba(27,30,36,.08);
+    padding:14px; font-size:12px; line-height:1.75; min-height:120px;
+  }
+  #skin-b .reply-dots { display:flex; gap:5px; justify-content:center; margin-top:12px; }
+  #skin-b .reply-dots i { width:5px; height:5px; border-radius:50%; background:rgba(27,30,36,.18); transition:all .3s; }
+  #skin-b .reply-dots i.on { background:#3AA99F; transform:scale(1.3); }
+</style>
+<style>
+  /* ================= 皮肤 C · 点阵独白（scoped） ================= */
+  #skin-c {
+    --ink:#F2F2F2; --red:#E0332B; --gray:#6E6E6E; --dim:#2A2A2A;
+    background:#000; color:#F2F2F2;
+    font-family:"SF Mono", Menlo, Consolas, "Courier New", monospace;
+  }
+  #skin-c .crt{
+    position:absolute; inset:0; pointer-events:none; z-index:40;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  }
+  #skin-c .sweep{
+    position:absolute; left:0; right:0; top:-8px; height:3px; z-index:50;
+    background:var(--red);
+    box-shadow:0 0 6px rgba(224,51,43,.8);
+    animation:sweepMove .2s steps(14) forwards;
+    pointer-events:none;
+  }
+  @keyframes sweepMove{ from{ top:-6px; } to{ top:326px; } }
+
+  #skin-c .dot{
+    background-image:radial-gradient(circle, #F2F2F2 1px, transparent 1.3px);
+    background-size:3px 3px;
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+  }
+  #skin-c .dot-red{
+    background-image:radial-gradient(circle, #E0332B 1px, transparent 1.3px);
+    background-size:3px 3px;
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+  }
+
+  #skin-c .blink{ animation:blink 1s steps(1) infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+  #skin-c .blink3{ animation:blink .5s steps(1) 3; }
+
+  #skin-c .page{ position:absolute; inset:0; padding:8px 10px 6px; }
+  #skin-c .hdr{
+    display:flex; justify-content:space-between; align-items:center;
+    height:14px; font-size:10px; letter-spacing:1px;
+    border-bottom:1px solid var(--red);
+    padding-bottom:4px;
+  }
+  #skin-c .hdr .r{ color:var(--gray); }
+  #skin-c .foot{
+    position:absolute; left:0; right:0; bottom:5px;
+    text-align:center; font-size:8px; color:var(--gray); letter-spacing:1px;
+  }
+
+  /* ---------- C BADGE ---------- */
+  #skin-c .badge-line{ visibility:hidden; }
+  #skin-c .badge-line.on{ visibility:visible; }
+  #skin-c .badge-time{
+    margin-top:44px; text-align:center;
+    font-size:56px; font-weight:700; letter-spacing:2px; line-height:1;
+  }
+  #skin-c .badge-date{
+    text-align:center; font-size:10px; color:var(--gray);
+    letter-spacing:3px; margin-top:12px;
+  }
+  #skin-c .badge-rule{
+    width:60px; height:1px; background:var(--dim); margin:18px auto 0;
+  }
+  #skin-c .badge-name{
+    margin-top:34px; text-align:center;
+    font-size:16px; font-weight:700; letter-spacing:4px;
+  }
+  #skin-c .badge-sub{
+    text-align:center; font-size:9px; color:var(--gray);
+    letter-spacing:2px; margin-top:8px;
+  }
+  #skin-c .cursor{ color:var(--red); }
+  #skin-c .batt{ display:inline-flex; align-items:center; gap:2px; }
+  #skin-c .batt i{
+    width:4px; height:4px; border-radius:50%;
+    background:var(--dim); display:inline-block;
+  }
+  #skin-c .batt i.on{ background:var(--ink); }
+  #skin-c .batt span{ font-size:9px; color:var(--gray); margin-left:4px; }
+
+  /* ---------- C QUOTA ---------- */
+  #skin-c .qrow{
+    display:flex; align-items:center; gap:8px;
+    height:62px; padding:0 6px 0 2px; position:relative;
+    clip-path:inset(0 100% 0 0);
+  }
+  #skin-c .qrow.wipe{ animation:wipeIn .45s steps(8) forwards; }
+  @keyframes wipeIn{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
+  #skin-c .qrow.sel{ background:#0A0A0A; }
+  #skin-c .qmark{ width:10px; font-size:11px; color:var(--red); visibility:hidden; }
+  #skin-c .qrow.sel .qmark{ visibility:visible; }
+  #skin-c .qinfo{ flex:1; min-width:0; }
+  #skin-c .qname{ font-size:11px; letter-spacing:2px; }
+  #skin-c .qdots{ font-size:8px; letter-spacing:1px; margin-top:6px; color:var(--dim); }
+  #skin-c .qdots b{ color:var(--ink); font-weight:normal; }
+
+  /* ---------- C QUOTA DETAIL ---------- */
+  #skin-c .qd-title{ margin-top:16px; text-align:center; }
+  #skin-c .qd-provider{ font-size:13px; letter-spacing:3px; }
+  #skin-c .qd-window{ font-size:9px; color:var(--gray); letter-spacing:2px; margin-top:5px; }
+  #skin-c .qd-pct{
+    margin-top:14px; text-align:center;
+    font-size:64px; font-weight:700; line-height:1;
+  }
+  #skin-c .qd-pct small{ font-size:22px; }
+  #skin-c .qd-bar{ text-align:center; margin-top:16px; font-size:9px; letter-spacing:2px; color:var(--dim); }
+  #skin-c .qd-bar b{ color:var(--ink); font-weight:normal; }
+  #skin-c .qd-reset{ text-align:center; font-size:9px; color:var(--gray); letter-spacing:2px; margin-top:14px; }
+
+  /* ---------- C ITEMS ---------- */
+  #skin-c .irow{
+    padding:9px 6px 7px; font-size:11px; letter-spacing:1px;
+    border-bottom:1px solid #141414;
+  }
+  #skin-c .irow.sel{ background:var(--ink); color:#000; }
+  #skin-c .irow .t{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #skin-c .irow .star{ color:var(--red); }
+  #skin-c .irow .time{ font-size:8px; color:var(--gray); margin-top:4px; letter-spacing:1px; }
+  #skin-c .irow.sel .time{ color:#444; }
+
+  /* ---------- C DETAIL ---------- */
+  #skin-c .d-title{ font-size:16px; font-weight:700; letter-spacing:2px; margin-top:10px; }
+  #skin-c .d-time{ font-size:8px; color:var(--gray); letter-spacing:2px; margin-top:6px; }
+  #skin-c .d-bodywrap{ margin-top:10px; height:196px; overflow:hidden; position:relative; }
+  #skin-c .d-body{ font-size:11px; line-height:1.7; white-space:pre-wrap; }
+  #skin-c .d-fade{ position:absolute; left:0; right:0; bottom:0; height:8px;
+    background:linear-gradient(transparent, #000); }
+
+  /* ---------- C ACTIONS / CONFIRM ---------- */
+  #skin-c .panel{
+    margin-top:56px; border:1px solid var(--red); padding:12px 10px;
+  }
+  #skin-c .arow{ font-size:11px; letter-spacing:1px; padding:8px 4px; color:var(--ink); }
+  #skin-c .arow.sel{ color:var(--red); }
+  #skin-c .arow .tri{ display:inline-block; width:12px; visibility:hidden; }
+  #skin-c .arow.sel .tri{ visibility:visible; }
+  #skin-c .c-title{ text-align:center; font-size:22px; font-weight:700; letter-spacing:3px; margin-top:52px; }
+  #skin-c .c-act{ text-align:center; font-size:11px; letter-spacing:2px; margin-top:14px; }
+  #skin-c .c-hint{ text-align:center; font-size:9px; color:var(--gray); letter-spacing:1px; margin-top:26px; }
+  #skin-c .ack{ text-align:center; font-size:20px; letter-spacing:3px; margin-top:96px; color:var(--red); }
+
+  /* ---------- C VOICE ---------- */
+  #skin-c .v-title{ text-align:center; font-size:13px; letter-spacing:4px; margin-top:22px; }
+  #skin-c .v-sub{ text-align:center; font-size:9px; color:var(--gray); letter-spacing:2px; margin-top:8px; }
+  #skin-c .wave{
+    display:flex; align-items:center; justify-content:center; gap:4px;
+    height:60px; margin-top:26px;
+  }
+  #skin-c .wave i{ width:2px; background:var(--ink); display:block; }
+  #skin-c .wave i.hot{ background:var(--red); }
+  #skin-c .squares{ text-align:center; font-size:18px; letter-spacing:8px; margin-top:52px; color:var(--dim); }
+  #skin-c .squares b{ color:var(--red); font-weight:normal; }
+  #skin-c .v-body{ margin-top:18px; font-size:11px; line-height:1.7; padding:0 4px; min-height:120px; }
+  #skin-c .crow{ font-size:11px; letter-spacing:1px; padding:9px 4px; }
+  #skin-c .crow .cm{ display:inline-block; width:12px; color:var(--red); visibility:hidden; }
+  #skin-c .crow.sel .cm{ visibility:visible; }
+  #skin-c .crow .zh{ font-size:8px; color:var(--gray); margin-left:6px; letter-spacing:2px; }
+</style>
+<style>
+  /* ================= shell 设置/关于页 · 三套皮肤语言 ================= */
+  /* ---- A: 深色细线 + 来源色点缀 ---- */
+  #shell-layer.sa { background:#070B12; color:#EAF7FF;
+    font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif; }
+  #shell-layer.sa .sh-title { position:absolute; top:16px; left:16px; font-size:16px; font-weight:400; letter-spacing:.04em; }
+  #shell-layer.sa .sh-title::after { content:""; display:block; width:34px; height:1px; margin-top:8px;
+    background:rgba(234,247,255,.14); }
+  #shell-layer.sa .sh-list { position:absolute; top:62px; left:10px; right:10px;
+    display:flex; flex-direction:column; gap:4px; }
+  #shell-layer.sa .sh-row { display:flex; align-items:baseline; gap:8px; padding:9px 10px;
+    border-radius:8px; font-size:13px; transition:background .24s; }
+  #shell-layer.sa .sh-row .mk { width:10px; font-size:11px; color:#52E5EA; opacity:0; transition:opacity .24s; }
+  #shell-layer.sa .sh-row.sel { background:rgba(234,247,255,.08); }
+  #shell-layer.sa .sh-row.sel .mk { opacity:1; }
+  #shell-layer.sa .sh-val { margin-left:auto; font-size:11px; color:rgba(234,247,255,.45); }
+  #shell-layer.sa .sh-row.sel .sh-val { color:#52E5EA; }
+  #shell-layer.sa .sh-hint { position:absolute; left:0; right:0; bottom:6px; text-align:center;
+    font-size:9px; color:rgba(234,247,255,.26); letter-spacing:.06em; }
+  #shell-layer.sa .sh-kv { display:flex; align-items:baseline; font-size:11px; padding:8px 10px;
+    border-bottom:1px solid rgba(234,247,255,.07); }
+  #shell-layer.sa .sh-kv .k { color:rgba(234,247,255,.45); }
+  #shell-layer.sa .sh-kv .v { margin-left:auto; }
+  #shell-layer.sa .sh-kv .v.ok { color:#52E5EA; }
+
+  /* ---- B: 白卡片 + 胶囊 ---- */
+  #shell-layer.sb { background:#F4F1EA; color:#1B1E24;
+    font-family:"SF Pro Rounded",ui-rounded,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; }
+  #shell-layer.sb .sh-title { position:absolute; top:16px; left:14px; font-size:17px; font-weight:700; letter-spacing:.02em; }
+  #shell-layer.sb .sh-list { position:absolute; top:54px; left:12px; right:12px;
+    display:flex; flex-direction:column; gap:8px; }
+  #shell-layer.sb .sh-row { display:flex; align-items:center; background:#fff; border-radius:12px;
+    box-shadow:0 2px 10px rgba(27,30,36,.06); padding:10px 12px; font-size:13px; font-weight:600;
+    border:1.5px solid transparent;
+    transition:border-color .25s ease, transform .35s cubic-bezier(0.34,1.56,0.64,1), box-shadow .25s ease; }
+  #shell-layer.sb .sh-row .mk { display:none; }
+  #shell-layer.sb .sh-row.sel { border-color:#3AA99F; transform:scale(1.02);
+    box-shadow:0 5px 14px rgba(27,30,36,.11); }
+  #shell-layer.sb .sh-val { margin-left:auto; font-size:10px; font-weight:600; color:#3AA99F;
+    background:#F4F1EA; border-radius:999px; padding:3px 10px; }
+  #shell-layer.sb .sh-hint { position:absolute; left:0; right:0; bottom:8px; text-align:center;
+    font-size:9px; color:rgba(27,30,36,.45); letter-spacing:.04em; }
+  #shell-layer.sb .sh-kv { display:flex; align-items:center; background:#fff; border-radius:12px;
+    box-shadow:0 2px 10px rgba(27,30,36,.06); padding:8px 12px; font-size:11px; }
+  #shell-layer.sb .sh-kv .k { color:rgba(27,30,36,.45); font-size:10px; }
+  #shell-layer.sb .sh-kv .v { margin-left:auto; font-weight:600; font-size:10px; }
+  #shell-layer.sb .sh-kv .v.ok { color:#3AA99F; }
+
+  /* ---- C: 等宽 + 红标记 ---- */
+  #shell-layer.sc { background:#000; color:#F2F2F2; padding:8px 10px 6px;
+    font-family:"SF Mono", Menlo, Consolas, "Courier New", monospace; }
+  #shell-layer.sc .sh-title { display:flex; justify-content:space-between; align-items:center;
+    height:14px; font-size:10px; letter-spacing:1px;
+    border-bottom:1px solid #E0332B; padding-bottom:4px; }
+  #shell-layer.sc .sh-title::after { content:"CFG//SYS"; color:#6E6E6E; }
+  #shell-layer.sc .sh-list { margin-top:10px; display:flex; flex-direction:column; }
+  #shell-layer.sc .sh-row { display:flex; align-items:baseline; font-size:11px; letter-spacing:1px;
+    padding:9px 4px; }
+  #shell-layer.sc .sh-row .mk { width:12px; color:#E0332B; visibility:hidden; }
+  #shell-layer.sc .sh-row.sel { background:#0A0A0A; }
+  #shell-layer.sc .sh-row.sel .mk { visibility:visible; }
+  #shell-layer.sc .sh-val { margin-left:auto; font-size:10px; color:#6E6E6E; }
+  #shell-layer.sc .sh-row.sel .sh-val { color:#E0332B; }
+  #shell-layer.sc .sh-hint { position:absolute; left:0; right:0; bottom:5px; text-align:center;
+    font-size:8px; color:#6E6E6E; letter-spacing:1px; }
+  #shell-layer.sc .sh-kv { display:flex; font-size:10px; letter-spacing:1px; padding:8px 4px;
+    border-bottom:1px solid #141414; }
+  #shell-layer.sc .sh-kv .k { color:#6E6E6E; }
+  #shell-layer.sc .sh-kv .v { margin-left:auto; }
+  #shell-layer.sc .sh-kv .v.ok { color:#E0332B; }
+
+  /* ================= 开发者介绍页 · 三套皮肤语言 ================= */
+  /* ---- 共用骨架（定位/尺寸，皮肤只改观感） ---- */
+  #shell-layer .dev-name { position:absolute; top:14px; left:0; right:0; text-align:center; }
+  #shell-layer .dev-sub { position:absolute; top:36px; left:0; right:0; text-align:center; }
+  #shell-layer .dev-intro { position:absolute; top:54px; left:22px; right:22px; text-align:center; }
+  #shell-layer .qr-label { position:absolute; top:112px; left:0; right:0; text-align:center; }
+  #shell-layer .qr-box { position:absolute; top:130px; left:50%; margin-left:-60px;
+    width:120px; height:120px; border-radius:12px; background:#fff;
+    display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #shell-layer .qr-box img { width:106px; height:106px; image-rendering:pixelated; }
+  /* 皮肤化 QR 变体：图本身带卡片样式，铺满容器、平滑缩放 */
+  #shell-layer .qr-box.qr-photo img { width:120px; height:120px; image-rendering:auto; }
+  #shell-layer .qr-fallback { display:none; width:100%; height:100%; margin:8px;
+    border:1px dashed #b6bcc4; border-radius:8px;
+    align-items:center; justify-content:center; text-align:center;
+    font-size:9px; line-height:1.7; color:#8a929e; white-space:pre-wrap; }
+  #shell-layer .dev-links { position:absolute; top:252px; left:0; right:0; text-align:center; line-height:1.4; }
+  #shell-layer .dev-links div { margin-top:3px; }
+  #shell-layer .dev-hint { position:absolute; left:0; right:0; bottom:16px; text-align:center; line-height:1.4; }
+  #shell-layer.sa .dev-hint { font-size:9px; color:rgba(234,247,255,.26); letter-spacing:.06em; }
+  #shell-layer.sb .dev-hint { font-size:9px; color:rgba(27,30,36,.45); letter-spacing:.04em; }
+  #shell-layer.sc .dev-hint { font-size:8px; color:#6E6E6E; letter-spacing:1px; }
+
+  /* ---- A: 深色细线框 ---- */
+  #shell-layer.sa .dev-name { font-size:16px; font-weight:400; letter-spacing:.04em; }
+  #shell-layer.sa .dev-sub { font-size:10px; color:rgba(234,247,255,.45); letter-spacing:.12em; }
+  #shell-layer.sa .dev-intro { font-size:10px; line-height:1.8; color:rgba(234,247,255,.6); }
+  #shell-layer.sa .qr-label { font-size:10px; color:#52E5EA; letter-spacing:.14em; }
+  #shell-layer.sa .qr-box { border:1px solid rgba(234,247,255,.22);
+    box-shadow:0 0 0 4px rgba(82,229,234,.06); }
+  #shell-layer.sa .dev-links { font-size:9px; color:rgba(234,247,255,.4); letter-spacing:.06em; }
+  #shell-layer.sa .dev-links b { color:rgba(234,247,255,.62); font-weight:400; }
+
+  /* ---- B: 白卡片 ---- */
+  #shell-layer.sb .dev-name { font-size:17px; font-weight:700; letter-spacing:.02em; }
+  #shell-layer.sb .dev-sub { font-size:10px; color:rgba(27,30,36,.45); margin-top:2px; }
+  #shell-layer.sb .dev-intro { font-size:9.5px; line-height:1.75; color:rgba(27,30,36,.55); }
+  #shell-layer.sb .qr-label { font-size:10px; font-weight:600; color:#3AA99F; }
+  #shell-layer.sb .qr-label::before, #shell-layer.sb .qr-label::after {
+    content:""; display:inline-block; vertical-align:middle; width:18px; height:1px;
+    background:rgba(27,30,36,.14); margin:0 8px; }
+  #shell-layer.sb .qr-box { box-shadow:0 4px 16px rgba(27,30,36,.12); }
+  #shell-layer.sb .dev-links { font-size:9px; color:rgba(27,30,36,.45); }
+  #shell-layer.sb .dev-links b { color:#1B1E24; font-weight:600; }
+
+  /* ---- C: 等宽 + 红/灰 ---- */
+  #shell-layer.sc .dev-name { font-size:15px; font-weight:700; letter-spacing:4px; }
+  #shell-layer.sc .dev-sub { font-size:9px; color:#E0332B; letter-spacing:2px; }
+  #shell-layer.sc .dev-intro { font-size:9px; line-height:1.7; color:#6E6E6E; letter-spacing:1px; }
+  #shell-layer.sc .qr-label { font-size:10px; letter-spacing:3px; color:#F2F2F2; }
+  #shell-layer.sc .qr-label::before { content:"[ "; color:#E0332B; }
+  #shell-layer.sc .qr-label::after { content:" ]"; color:#E0332B; }
+  #shell-layer.sc .qr-box { border-radius:0; border:1px solid #2A2A2A; }
+  #shell-layer.sc .qr-fallback { font-size:8px; }
+
+  /* 带卡片样式的皮肤化 QR 变体：容器退成透明，让图自己呈现（须压过各皮肤的 .qr-box 装饰） */
+  #shell-layer.sa .qr-box.qr-photo,
+  #shell-layer.sb .qr-box.qr-photo,
+  #shell-layer.sc .qr-box.qr-photo { background:transparent; border:none; box-shadow:none; border-radius:0; }
+  #shell-layer.sc .dev-links { font-size:8px; color:#6E6E6E; letter-spacing:1px; }
+  #shell-layer.sc .dev-links b { color:#F2F2F2; font-weight:normal; }
+</style>
+</head>
+<body>
+<div class="tag"><b>AI Passport · 多皮肤统一 demo</b><span class="skinname" id="skinName"></span></div>
+<div class="stage">
+  <div class="bezel">
+    <div class="scalebox">
+      <div class="screen" id="screen">
+
+        <!-- ========== 皮肤 A · 夜海星轨 ========== -->
+        <div class="skin" id="skin-a">
+
+          <!-- BADGE -->
+          <section class="page" id="a-p-badge">
+            <div class="badge-bg"></div>
+            <div class="badge-veil"></div>
+            <div class="star s1"></div><div class="star s2"></div><div class="star s3"></div>
+            <div class="badge-top">
+              <div>
+                <div class="clock num" id="a-clock">--:--</div>
+                <div class="date" id="a-date">----.--.--</div>
+              </div>
+              <div class="batt num">
+                <svg width="16" height="9" viewBox="0 0 16 9">
+                  <rect x="0.5" y="0.5" width="12" height="8" rx="2" fill="none" stroke="rgba(234,247,255,.5)"/>
+                  <rect id="a-battFill" x="2" y="2" width="8" height="5" rx="1" fill="#EAF7FF" opacity=".85"/>
+                  <rect x="13.5" y="3" width="2" height="3" rx="1" fill="rgba(234,247,255,.5)"/>
+                </svg>
+                <span id="a-battPct">--%</span>
+              </div>
+            </div>
+            <div class="badge-bottom">
+              <div class="badge-name" id="a-userName"></div>
+              <div class="badge-sub" id="a-userTitle"></div>
+            </div>
+            <div class="hintbar">◐ 长按说话</div>
+          </section>
+
+          <!-- QUOTA -->
+          <section class="page" id="a-p-quota">
+            <svg class="q-svg" width="240" height="240" viewBox="0 0 240 240" id="a-qSvg"></svg>
+            <div class="q-marker" id="a-qMarker"></div>
+            <div class="q-center">
+              <div class="qn" id="a-qName"></div>
+              <div class="qv num" id="a-qVal"></div>
+            </div>
+            <div class="q-list" id="a-qList"></div>
+            <div class="hintbar">↑↓ 切换 · 确定 详情</div>
+          </section>
+
+          <!-- QUOTA_DETAIL -->
+          <section class="page" id="a-p-qd">
+            <div class="qd-head" id="a-qdHead"></div>
+            <div class="qd-num num" id="a-qdNum"></div>
+            <div class="qd-bar"><i id="a-qdBar"></i></div>
+            <div class="qd-reset" id="a-qdReset"></div>
+            <div class="hintbar">↑↓ 切换窗口 / 来源</div>
+          </section>
+
+          <!-- ITEMS -->
+          <section class="page" id="a-p-items">
+            <div class="it-head"><h2>事项</h2><span id="a-itUnread"></span></div>
+            <div class="it-list" id="a-itList"></div>
+            <div class="hintbar">↑↓ 选择 · 确定 查看</div>
+          </section>
+
+          <!-- DETAIL -->
+          <section class="page" id="a-p-detail">
+            <div class="dt-head">
+              <div class="dt-title" id="a-dtTitle"></div>
+              <div class="dt-time" id="a-dtTime"></div>
+              <div class="dt-rule"></div>
+            </div>
+            <div class="dt-bodywrap"><div class="dt-body" id="a-dtBody"></div></div>
+            <div class="hintbar">双击确定 · 操作</div>
+          </section>
+
+          <!-- ACTIONS -->
+          <section class="page" id="a-p-actions">
+            <div class="act-dim"></div>
+            <div class="act-sheet" id="a-actSheet"></div>
+          </section>
+
+          <!-- CONFIRM -->
+          <section class="page" id="a-p-confirm">
+            <div class="cf-panel" id="a-cfPanel">
+              <div class="cf-q">确认执行？</div>
+              <div class="cf-act" id="a-cfAct"></div>
+              <div class="cf-item" id="a-cfItem"></div>
+            </div>
+            <div class="cf-done" id="a-cfDone">已确认 ✓</div>
+            <div class="hintbar">确定 执行 · 上 取消</div>
+          </section>
+
+          <!-- VOICE -->
+          <section class="page" id="a-p-voice">
+            <div class="vc-title" id="a-vcTitle"></div>
+            <div class="vc-stage" id="a-vcStage"></div>
+            <div class="hintbar" id="a-vcHint"></div>
+          </section>
+
+        </div>
+
+        <!-- ========== 皮肤 B · 晨雾纸感 ========== -->
+        <div class="skin" id="skin-b">
+          <div class="aurora"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+
+          <!-- BADGE -->
+          <section class="page" id="b-p-badge">
+            <div class="badge-top">
+              <div class="pop" style="transition-delay:0ms">
+                <div class="clock" id="b-clock">09:41</div>
+                <div class="date-line" id="b-dateline">9月13日 周六</div>
+              </div>
+              <div class="battery pop" style="transition-delay:80ms"><i id="b-batt-fill"></i></div>
+            </div>
+            <div class="badge-card pop" style="transition-delay:160ms">
+              <div class="avatar">W</div>
+              <div class="badge-name" id="b-badge-name">WangYixiao</div>
+              <div class="badge-sub" id="b-badge-sub">Personal AI Passport</div>
+            </div>
+            <div class="talk-pill pop" style="transition-delay:240ms">长按说话</div>
+            <div class="hint-line pop" style="transition-delay:320ms">上/下 翻页 · 长按确定 语音</div>
+          </section>
+
+          <!-- QUOTA -->
+          <section class="page" id="b-p-quota">
+            <div class="pop" style="transition-delay:0ms">
+              <div class="page-title">用量</div>
+              <div class="page-sub">今日 · 9月13日</div>
+            </div>
+            <div class="quota-list" id="b-quota-list"></div>
+            <div class="hint-line">上/下 选择 · 确定 查看 · 长按上 返回</div>
+          </section>
+
+          <!-- QUOTA DETAIL -->
+          <section class="page" id="b-p-qdetail">
+            <div class="qd-card" id="b-qd-card">
+              <div class="qd-name" id="b-qd-name">Codex</div>
+              <div class="qd-win" id="b-qd-win">5小时窗口</div>
+              <div class="qd-pct" id="b-qd-pct">0%</div>
+              <div class="qd-track"><div class="qd-fill" id="b-qd-fill"></div></div>
+              <div class="qd-reset" id="b-qd-reset">20:00 重置</div>
+            </div>
+            <div class="hint-line" style="width:100%">上/下 切换窗口 · 确定 返回</div>
+          </section>
+
+          <!-- ITEMS -->
+          <section class="page" id="b-p-items">
+            <div class="pop" style="transition-delay:0ms"><div class="page-title">事项</div></div>
+            <div class="item-list" id="b-item-list"></div>
+            <div class="hint-line">上/下 选择 · 确定 查看 · 双击确定 操作</div>
+          </section>
+
+          <!-- DETAIL -->
+          <section class="page" id="b-p-detail">
+            <div class="d-title" id="b-d-title">事项</div>
+            <div class="d-time" id="b-d-time">09-12 11:00</div>
+            <div class="d-body"><div class="d-scroll" id="b-d-scroll"></div></div>
+            <div class="hint-line">上/下 滚动 · 双击确定 操作 · 长按上 返回</div>
+          </section>
+
+          <!-- ACTIONS SHEET -->
+          <div id="b-sheet-wrap">
+            <div class="sheet">
+              <div class="sheet-handle"></div>
+              <div id="b-act-list"></div>
+            </div>
+          </div>
+
+          <!-- CONFIRM -->
+          <div id="b-confirm-wrap">
+            <div class="cf-card" id="b-cf-card">
+              <div class="cf-action" id="b-cf-action">标为已读</div>
+              <div class="cf-item" id="b-cf-item">需要你确认的任务</div>
+              <div class="cf-btns" id="b-cf-btns">
+                <div class="cf-btn" id="b-cf-cancel">取消</div>
+                <div class="cf-btn ok" id="b-cf-ok">确认</div>
+              </div>
+              <div class="cf-done" id="b-cf-done">已完成 ✓</div>
+            </div>
+          </div>
+
+          <!-- VOICE -->
+          <div id="b-voice">
+            <div class="v-title" id="b-v-title">正在聆听</div>
+            <div class="v-stage" id="b-v-stage"></div>
+            <div class="v-sub" id="b-v-sub">我在听，请说。</div>
+          </div>
+        </div>
+
+        <!-- ========== 皮肤 C · 点阵独白（JS 渲染） ========== -->
+        <div class="skin" id="skin-c"></div>
+
+        <!-- shell 设置/关于层 -->
+        <div id="shell-layer"></div>
+
+        <!-- 息屏遮罩 -->
+        <div id="blackout"></div>
+
+      </div>
+    </div>
+  </div>
+  <div class="keys">
+    <button id="btnUp">上</button>
+    <button id="btnOk">确定</button>
+    <button id="btnDown">下</button>
+  </div>
+  <div class="keyhint">↑/↓ = 上/下 · Enter = 确定（按住 ≥600ms 为长按，松开结束说话）· 双击确定 = 双击 · Esc = 长按上（返回）· 顶层页面 ↑↓ 循环：badge → quota → items → settings</div>
+</div>
+<script>
+"use strict";
+/* ================= CONFIG（可编辑） ================= */
+const DEV_INTRO = "独立开发者 · Personal AI Passport 与 Octoooo 网关的作者。喜欢把 AI 装进看得见摸得着的设备里。";
+
+/* 三个皮肤引擎各自包在 IIFE 中，统一接口：
+   { id, name, mount(), unmount(), press(type), getPage(), goPage(name) }
+   press type: up / down / ok / okDouble / okLong / okLongRelease / upLong
+   press 返回 false 表示在顶层页面已到列表边缘（由 shell 做顶层循环切换）。 */
+const Skins = {};
+
+/* ================= 皮肤 A · 夜海星轨 ================= */
+Skins.a = (() => {
+  const root = document.getElementById("skin-a");
+  const $ = id => document.getElementById("a-" + id);
+
+  const MOCK = {
+    user: { name: "WangYixiao", title: "Personal AI Passport" },
+    battery: 82,
+    quota: [
+      { provider:"Codex",  color:"#52E5EA", windows:[{title:"5小时窗口",used:12,reset:"20:00 重置"},{title:"每周窗口",used:5,reset:"周一 04:00 重置"}] },
+      { provider:"Claude", color:"#B69AFF", windows:[{title:"5小时窗口",used:40,reset:"18:30 重置"},{title:"每周窗口",used:18,reset:"周一 04:00 重置"}] },
+      { provider:"Gemini", color:"#FFCB70", windows:[{title:"5小时窗口",used:68,reset:"16:00 重置"},{title:"每周窗口",used:31,reset:"周一 04:00 重置"}] },
+      { provider:"Kimi",   color:"#FF84B5", windows:[{title:"5小时窗口",used:null,reset:"--"},{title:"每周窗口",used:null,reset:"--"}] },
+    ],
+    items: [
+      { title:"需要你确认的任务", time:"09-12 11:00", unread:true,  color:"#52E5EA", body:"这是一条合成测试事项。\n\n请核对任务内容，然后选择标为已读、关闭或固定回复。\n\n支持上下滚动查看完整内容。" },
+      { title:"第二条事项",       time:"09-12 12:00", unread:true,  color:"#B69AFF", body:"第二条详情：同步完成，等待处理。" },
+      { title:"语音交互走查",     time:"09-12 09:30", unread:false, color:"#FFCB70", body:"已完成 · 交互预演。" },
+    ],
+    actions: ["标为已读","关闭事项","回复：已收到"],
+  };
+  const REPLY_PAGES = [
+    "需要你处理的是：确认设备语音交互的体验，",
+    "检查按住说话、松开，以及翻页是否顺畅。",
+    "下一步：体验真实按键。",
+  ];
+
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  function animate(dur, fn, done) {
+    const t0 = performance.now();
+    (function frame(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      fn(t);
+      if (t < 1) requestAnimationFrame(frame); else if (done) done();
+    })(t0);
+  }
+
+  /* 时钟 */
+  const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  function tickClock() {
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    $("clock").textContent = p(d.getHours()) + ":" + p(d.getMinutes());
+    $("date").textContent = `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${WD[d.getDay()]}`;
+  }
+  setInterval(tickClock, 1000); tickClock();
+
+  /* 页面机 */
+  let page = "badge", returnPage = "badge";
+  function showPage(name) {
+    root.querySelectorAll(".page").forEach(el => el.classList.remove("on"));
+    $("p-" + name).classList.add("on");
+    page = name;
+    if (name === "quota") quotaEnter();
+    if (name === "qd") qdEnter();
+    if (name === "items") itemsEnter();
+    if (name === "detail") detailEnter();
+  }
+
+  /* BADGE */
+  $("userName").textContent = MOCK.user.name;
+  $("userTitle").textContent = MOCK.user.title;
+  $("battPct").textContent = MOCK.battery + "%";
+  $("battFill").setAttribute("width", (12 * MOCK.battery / 100).toFixed(1));
+
+  /* QUOTA */
+  const CX = 120, CY = 130, RADII = [92, 76, 60, 44];
+  let qSel = 0, qEntered = false;
+  const arcs = [];
+  (function buildQuota() {
+    const svg = $("qSvg"), NS = "http://www.w3.org/2000/svg";
+    MOCK.quota.forEach((q, i) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", CX); c.setAttribute("cy", CY); c.setAttribute("r", RADII[i]);
+      c.setAttribute("class", "q-arc");
+      c.setAttribute("stroke", q.color);
+      c.setAttribute("stroke-width", 2.5);
+      c.setAttribute("stroke-linecap", "round");
+      c.setAttribute("transform", `rotate(-90 ${CX} ${CY})`);
+      const C = 2 * Math.PI * RADII[i];
+      c.setAttribute("stroke-dasharray", `0 ${C}`);
+      svg.appendChild(c); arcs.push(c);
+      const row = document.createElement("div");
+      row.className = "q-row"; row.dataset.i = i;
+      row.innerHTML = `<i class="dot" style="background:${q.color}"></i>${q.provider}<span class="qp">${pct(q.windows[0].used)}</span>`;
+      row.addEventListener("click", () => { qSel = i; quotaSelect(); });
+      $("qList").appendChild(row);
+    });
+  })();
+  function pct(v) { return v == null ? "--" : v + "%"; }
+  function quotaSelect() {
+    arcs.forEach((a, i) => {
+      const on = i === qSel;
+      a.setAttribute("stroke-width", on ? 4.5 : 2.5);
+      a.style.opacity = on ? 1 : 0.55;
+      a.style.filter = on ? `drop-shadow(0 0 4px ${MOCK.quota[i].color})` : "none";
+    });
+    root.querySelectorAll(".q-row").forEach(r => r.classList.toggle("sel", +r.dataset.i === qSel));
+    const m = $("qMarker"), r = RADII[qSel];
+    m.style.left = (CX - r - 11) + "px"; m.style.top = (CY - 1) + "px";
+    m.style.background = MOCK.quota[qSel].color; m.style.opacity = 1;
+    const q = MOCK.quota[qSel];
+    $("qName").textContent = q.provider;
+    const v = $("qVal"); v.style.opacity = 0;
+    setTimeout(() => { v.textContent = pct(q.windows[0].used); v.style.opacity = 1; }, 120);
+  }
+  function quotaEnter() {
+    quotaSelect();
+    if (qEntered) return; qEntered = true;
+    arcs.forEach((a, i) => {
+      const C = 2 * Math.PI * RADII[i], used = MOCK.quota[i].windows[0].used;
+      const target = used == null ? 0 : used / 100 * C;
+      setTimeout(() => animate(1300, t => {
+        const len = target * easeOut(t);
+        a.setAttribute("stroke-dasharray", `${len} ${C}`);
+        if (i === qSel && used != null) $("qVal").textContent = Math.round(used * easeOut(t)) + "%";
+      }), i * 220);
+    });
+  }
+
+  /* QUOTA_DETAIL */
+  const qdCombos = [];
+  MOCK.quota.forEach((q, qi) => q.windows.forEach((w, wi) => qdCombos.push({ qi, wi, q, w })));
+  let qdIdx = 0, qdAnim = 0;
+  function qdEnter() { qdIdx = qSel * 2; qdShow(); }
+  function qdShow() {
+    const { q, w } = qdCombos[qdIdx];
+    $("qdHead").textContent = `${q.provider} · ${w.title}`;
+    $("qdHead").style.color = q.color;
+    $("qdReset").textContent = w.reset;
+    const num = $("qdNum"), bar = $("qdBar"), token = ++qdAnim;
+    if (w.used == null) { num.innerHTML = "--"; bar.style.width = "0"; return; }
+    animate(900, t => {
+      if (token !== qdAnim) return;
+      const v = w.used * easeOut(t);
+      num.innerHTML = v.toFixed(1) + '<span class="pct">%</span>';
+      bar.style.width = v + "%";
+    });
+  }
+
+  /* ITEMS */
+  let itSel = 0;
+  function itemsEnter() {
+    const list = $("itList"); list.innerHTML = "";
+    const unread = MOCK.items.filter(i => i.unread).length;
+    $("itUnread").textContent = unread ? `${unread} 未读` : "全部已读";
+    itSel = Math.min(itSel, MOCK.items.length - 1);
+    MOCK.items.forEach((it, i) => {
+      const row = document.createElement("div");
+      row.className = "it-row" + (i === itSel ? " sel" : "");
+      row.innerHTML = `<i class="it-dot${it.unread ? "" : " read"}" style="background:${it.color}"></i>
+        <div class="it-meta"><div class="it-title">${it.title}</div><div class="it-time">${it.time}</div></div>`;
+      $("itList").appendChild(row);
+      setTimeout(() => row.classList.add("in"), 60 + i * 60);
+    });
+  }
+  function itemsSelect() {
+    root.querySelectorAll(".it-row").forEach((r, i) => r.classList.toggle("sel", i === itSel));
+  }
+
+  /* DETAIL */
+  let dtScroll = 0;
+  function detailEnter() {
+    const it = MOCK.items[itSel];
+    $("dtTitle").textContent = it.title;
+    $("dtTime").textContent = it.time;
+    $("dtBody").innerHTML = it.body.split("\n\n").map(p => `<p>${p}</p>`).join("");
+    dtScroll = 0; $("dtBody").style.transform = "none";
+  }
+  function detailScroll(d) {
+    const body = $("dtBody"), wrap = body.parentElement;
+    const max = Math.max(0, body.scrollHeight - wrap.clientHeight);
+    dtScroll = Math.max(0, Math.min(max, dtScroll + d * 26));
+    body.style.transform = `translateY(${-dtScroll}px)`;
+  }
+
+  /* ACTIONS / CONFIRM */
+  let actSel = 0;
+  function actionsEnter() {
+    const sheet = $("actSheet"); sheet.innerHTML = "";
+    MOCK.actions.forEach((a, i) => {
+      const row = document.createElement("div");
+      row.className = "act-row" + (i === actSel ? " sel" : "");
+      row.textContent = a;
+      sheet.appendChild(row);
+    });
+    showPage("actions");
+  }
+  function actionsSelect(d) {
+    actSel = (actSel + d + MOCK.actions.length) % MOCK.actions.length;
+    root.querySelectorAll(".act-row").forEach((r, i) => r.classList.toggle("sel", i === actSel));
+  }
+  let cfBusy = false;
+  function confirmEnter() {
+    cfBusy = false;
+    $("cfDone").classList.remove("on");
+    $("cfPanel").style.opacity = 1;
+    $("cfAct").textContent = MOCK.actions[actSel];
+    $("cfItem").textContent = MOCK.items[itSel].title;
+    showPage("confirm");
+  }
+  function confirmExec() {
+    if (cfBusy) return; cfBusy = true;
+    if (actSel === 0) MOCK.items[itSel].unread = false;
+    $("cfPanel").style.opacity = 0;
+    $("cfDone").classList.add("on");
+    setTimeout(() => { itSel = Math.min(itSel, MOCK.items.length - 1); showPage("items"); }, 1800);
+  }
+
+  /* VOICE */
+  let vPhase = null, vTimers = [], vRAF = 0, vChoice = 0, vPage = 0, vManual = false;
+  function vLater(fn, ms) { vTimers.push(setTimeout(fn, ms)); }
+  function vClear() { vTimers.forEach(clearTimeout); vTimers = []; cancelAnimationFrame(vRAF); }
+
+  function voiceEnter() {
+    returnPage = page;
+    vPhase = "listen"; vChoice = 0; vPage = 0; vManual = false;
+    showPage("voice");
+    vRender();
+  }
+  function voiceExit() { vClear(); vPhase = null; showPage(returnPage); }
+  function voiceRelease() { if (vPhase === "listen") { vPhase = "think"; vRender(); vLater(() => { vPhase = "transcript"; vRender(); }, 1600); } }
+
+  function vRender() {
+    const st = $("vcStage"), hint = $("vcHint");
+    vClear(); st.innerHTML = "";
+    if (vPhase === "listen") {
+      $("vcTitle").textContent = "正在聆听";
+      hint.textContent = "我在听，请说。";
+      const rip = document.createElement("div"); rip.className = "ripple"; st.appendChild(rip);
+      const rings = [];
+      for (let i = 0; i < 4; i++) {
+        const r = document.createElement("i"); r.className = "ring";
+        const sz = 36 + i * 18; r.style.width = r.style.height = sz + "px";
+        rip.appendChild(r); rings.push(r);
+      }
+      const t0 = performance.now();
+      (function frame(now) {
+        if (vPhase !== "listen") return;
+        const t = (now - t0) / 1000;
+        const vol = 0.5 + 0.32 * Math.sin(t * 2.6) + 0.18 * Math.sin(t * 7.3 + 1.7) * Math.sin(t * 3.1);
+        rings.forEach((r, i) => {
+          const s = 1 + vol * (0.1 + i * 0.09);
+          r.style.transform = `translate(-50%,-50%) scale(${s.toFixed(3)})`;
+          r.style.opacity = Math.max(0.12, 0.85 - i * 0.2 - (1 - vol) * 0.25).toFixed(2);
+        });
+        vRAF = requestAnimationFrame(frame);
+      })(t0);
+    } else if (vPhase === "think") {
+      $("vcTitle").textContent = "正在思考";
+      hint.textContent = "长按上 · 退出";
+      st.innerHTML = `<div class="spinner"><svg viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(234,247,255,.1)" stroke-width="1.5"/>
+        <path d="M22 4 a18 18 0 0 1 15.6 9" fill="none" stroke="#52E5EA" stroke-width="1.5" stroke-linecap="round"/>
+      </svg></div>`;
+    } else if (vPhase === "transcript") {
+      $("vcTitle").textContent = "你的话";
+      hint.textContent = "长按上 · 退出";
+      const el = document.createElement("div"); el.className = "vc-text center"; st.appendChild(el);
+      typeText(el, "帮我看看需要我处理的任务", 45);
+      vLater(() => { vPhase = "choice"; vRender(); }, 2800);
+    } else if (vPhase === "choice") {
+      $("vcTitle").textContent = "请你确认";
+      hint.textContent = "↑↓ 选择 · 确定 确认";
+      const opts = ["全部进行中", "需要我处理", "最近更新"];
+      st.innerHTML = `<div class="vc-q">你想查看哪个范围？</div><div class="vc-opts">` +
+        opts.map((o, i) => `<div class="vc-opt${i === vChoice ? " sel" : ""}">${o}</div>`).join("") + `</div>`;
+    } else if (vPhase === "reply") {
+      $("vcTitle").textContent = "进行中的任务";
+      hint.textContent = "↑↓ 翻页 · 长按上 退出";
+      const el = document.createElement("div"); el.className = "vc-text"; st.appendChild(el);
+      const dots = document.createElement("div"); dots.className = "vc-pages";
+      dots.innerHTML = REPLY_PAGES.map((_, i) => `<i class="${i === vPage ? "on" : ""}"></i>`).join("");
+      st.appendChild(dots);
+      typeText(el, REPLY_PAGES[vPage], 45);
+      if (!vManual && vPage < REPLY_PAGES.length - 1)
+        vLater(() => { if (vPhase === "reply") { vPage++; vRender(); } }, 8500);
+    }
+  }
+  function typeText(el, text, ms) {
+    let i = 0;
+    (function step() {
+      el.textContent = text.slice(0, ++i);
+      if (i < text.length) vLater(step, ms);
+    })();
+  }
+
+  /* 输入（由 shell 路由进来） */
+  function press(type) {
+    if (type === "okLongRelease") { voiceRelease(); return true; }
+    if (page === "voice") {
+      if (type === "upLong") { voiceExit(); return true; }
+      if (vPhase === "choice") {
+        if (type === "up")   { vChoice = (vChoice + 2) % 3; vRender(); }
+        if (type === "down") { vChoice = (vChoice + 1) % 3; vRender(); }
+        if (type === "ok")   { vPhase = "reply"; vPage = 0; vRender(); }
+      } else if (vPhase === "reply") {
+        if (type === "up"   && vPage > 0) { vManual = true; vPage--; vRender(); }
+        if (type === "down" && vPage < REPLY_PAGES.length - 1) { vManual = true; vPage++; vRender(); }
+      }
+      return true;
+    }
+    if (type === "okLong") { voiceEnter(); return true; }
+    switch (page) {
+      case "badge":
+        if (type === "up" || type === "down") return false;   // 顶层循环交给 shell
+        return true;
+      case "quota":
+        if (type === "up")   { if (qSel === 0) return false; qSel--; quotaSelect(); return true; }
+        if (type === "down") { if (qSel === MOCK.quota.length - 1) return false; qSel++; quotaSelect(); return true; }
+        if (type === "ok")   showPage("qd");
+        if (type === "upLong") showPage("badge");
+        return true;
+      case "qd":
+        if (type === "up")   { qdIdx = (qdIdx + qdCombos.length - 1) % qdCombos.length; qdShow(); }
+        if (type === "down") { qdIdx = (qdIdx + 1) % qdCombos.length; qdShow(); }
+        if (type === "upLong" || type === "ok") showPage("quota");
+        return true;
+      case "items":
+        if (type === "up")   { if (itSel === 0) return false; itSel--; itemsSelect(); return true; }
+        if (type === "down") { if (itSel === MOCK.items.length - 1) return false; itSel++; itemsSelect(); return true; }
+        if (type === "ok")   showPage("detail");
+        if (type === "upLong") showPage("badge");
+        return true;
+      case "detail":
+        if (type === "up")   detailScroll(-1);
+        if (type === "down") detailScroll(1);
+        if (type === "okDouble") actionsEnter();
+        if (type === "upLong") showPage("items");
+        return true;
+      case "actions":
+        if (type === "up")   actionsSelect(-1);
+        if (type === "down") actionsSelect(1);
+        if (type === "ok")   confirmEnter();
+        if (type === "upLong") showPage("detail");
+        return true;
+      case "confirm":
+        if (type === "ok") confirmExec();
+        if (type === "up" || type === "upLong") actionsEnter();
+        return true;
+    }
+    return true;
+  }
+
+  showPage("badge");
+
+  return {
+    id: "a", name: "夜海星轨",
+    mount() {},
+    unmount() { if (page === "voice") { vClear(); vPhase = null; showPage(returnPage); } },
+    press,
+    getPage: () => page,
+    goPage(name) {
+      if (page === "voice") { vClear(); vPhase = null; }
+      showPage(name);
+    },
+  };
+})();
+</script>
+<script>
+"use strict";
+/* ================= 皮肤 B · 晨雾纸感 ================= */
+Skins.b = (() => {
+  const root = document.getElementById("skin-b");
+  const $ = id => document.getElementById("b-" + id);
+
+  const MOCK = {
+    user: { name: "WangYixiao", title: "Personal AI Passport" },
+    battery: 82,
+    quota: [
+      { provider:"Codex",  color:"#3AA99F", windows:[{title:"5小时窗口",used:12,reset:"20:00 重置"},{title:"每周窗口",used:5,reset:"周一 04:00 重置"}] },
+      { provider:"Claude", color:"#8F83D8", windows:[{title:"5小时窗口",used:40,reset:"18:30 重置"},{title:"每周窗口",used:18,reset:"周一 04:00 重置"}] },
+      { provider:"Gemini", color:"#D9A441", windows:[{title:"5小时窗口",used:68,reset:"16:00 重置"},{title:"每周窗口",used:31,reset:"周一 04:00 重置"}] },
+      { provider:"Kimi",   color:"#E2708F", windows:[{title:"5小时窗口",used:null,reset:"--"},{title:"每周窗口",used:null,reset:"--"}] },
+    ],
+    items: [
+      { title:"需要你确认的任务", time:"09-12 11:00", unread:true, body:"这是一条合成测试事项。\n\n请核对任务内容，然后选择标为已读、关闭或固定回复。\n\n支持上下滚动查看完整内容。" },
+      { title:"第二条事项", time:"09-12 12:00", unread:true, body:"第二条详情：同步完成，等待处理。" },
+      { title:"语音交互走查", time:"09-12 09:30", unread:false, body:"已完成 · 交互预演。" },
+    ],
+    actions: ["标为已读","关闭事项","回复：已收到"],
+  };
+  const ITEM_COLORS = ["#3AA99F","#8F83D8","#D9A441"];
+  const REPLY_PAGES = [
+    "需要你处理的是：确认设备语音交互的体验，",
+    "检查按住说话、松开，以及翻页是否顺畅。",
+    "下一步：体验真实按键。",
+  ];
+
+  const S = {
+    page: "badge",
+    qSel: 0, qdIdx: 0, itSel: 0, actSel: 0, cfSel: 0,
+    voiceFrom: "badge",
+  };
+
+  /* 页面切换 */
+  const PAGES = ["badge","quota","qdetail","items","detail"];
+  function show(page) {
+    S.page = page;
+    for (const p of PAGES) $("p-" + p).classList.remove("on", "entered");
+    const el = $("p-" + page);
+    el.classList.add("on");
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("entered")));
+    if (page === "quota") enterQuota();
+    if (page === "qdetail") renderQDetail(false);
+    if (page === "items") enterItems();
+  }
+
+  /* BADGE */
+  function tickClock() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    $("clock").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    const wd = "日一二三四五六"[d.getDay()];
+    $("dateline").textContent = `${d.getMonth()+1}月${d.getDate()}日 周${wd}`;
+  }
+  $("batt-fill").style.width = MOCK.battery + "%";
+  $("badge-name").textContent = MOCK.user.name;
+  $("badge-sub").textContent = MOCK.user.title;
+  tickClock(); setInterval(tickClock, 15000);
+
+  /* QUOTA */
+  function buildQuota() {
+    const list = $("quota-list");
+    list.innerHTML = "";
+    MOCK.quota.forEach((q, i) => {
+      const w = q.windows[0];
+      const card = document.createElement("div");
+      card.className = "q-card pop";
+      card.style.transitionDelay = (80 + i * 80) + "ms";
+      card.style.setProperty("--c", q.color);
+      card.innerHTML = `
+        <div class="q-row">
+          <span class="q-dot"></span><span class="q-name">${q.provider}</span>
+          <span class="q-pct ${w.used === null ? "none" : ""}">${w.used === null ? "--" : w.used + "%"}</span>
+        </div>
+        <div class="q-track"><div class="q-fill" data-w="${w.used === null ? 0 : w.used}"></div></div>`;
+      list.appendChild(card);
+    });
+  }
+  function enterQuota() {
+    buildQuota();
+    selectQuota(S.qSel);
+    root.querySelectorAll("#b-quota-list .q-fill").forEach((f, i) => {
+      f.style.width = "0";
+      setTimeout(() => { f.style.width = f.dataset.w + "%"; }, 350 + i * 100);
+    });
+  }
+  function selectQuota(i) {
+    S.qSel = (i + MOCK.quota.length) % MOCK.quota.length;
+    root.querySelectorAll("#b-quota-list .q-card").forEach((c, j) =>
+      c.classList.toggle("sel", j === S.qSel));
+  }
+
+  /* QUOTA DETAIL */
+  const FLAT = [];
+  MOCK.quota.forEach((q, p) => q.windows.forEach((w, wi) => FLAT.push({ p, wi, q, w })));
+  function easeOutBack(t) { const c = 1.70158, c3 = c + 1; return 1 + c3 * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+  function renderQDetail(animateSwap = true) {
+    const { q, w } = FLAT[S.qdIdx];
+    const card = $("qd-card");
+    const fill = () => {
+      $("qd-name").textContent = q.provider;
+      $("qd-name").style.color = q.color;
+      $("qd-win").textContent = w.title;
+      $("qd-reset").textContent = w.reset;
+      $("qd-fill").style.background = q.color;
+      const pct = $("qd-pct");
+      pct.classList.toggle("none", w.used === null);
+      $("qd-fill").style.width = "0";
+      if (w.used === null) {
+        pct.textContent = "--";
+      } else {
+        const t0 = performance.now(), dur = 900;
+        const step = (now) => {
+          const t = Math.min(1, (now - t0) / dur);
+          pct.textContent = Math.round(w.used * easeOutBack(t)) + "%";
+          if (t < 1 && S.page === "qdetail") requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        setTimeout(() => { $("qd-fill").style.width = w.used + "%"; }, 120);
+      }
+      card.classList.remove("fading");
+    };
+    if (animateSwap) { card.classList.add("fading"); setTimeout(fill, 180); }
+    else fill();
+  }
+
+  /* ITEMS */
+  function buildItems() {
+    const list = $("item-list");
+    list.innerHTML = "";
+    MOCK.items.forEach((it, i) => {
+      const c = ITEM_COLORS[i % ITEM_COLORS.length];
+      const card = document.createElement("div");
+      card.className = "it-card pop";
+      card.style.transitionDelay = (80 + i * 90) + "ms";
+      card.style.setProperty("--c", c);
+      card.innerHTML = `
+        <div class="it-title">${it.title}</div>
+        <div class="it-time">${it.time}</div>
+        ${it.unread ? '<span class="it-unread"></span>' : ""}`;
+      list.appendChild(card);
+    });
+  }
+  function enterItems() { buildItems(); selectItem(S.itSel); }
+  function selectItem(i) {
+    S.itSel = (i + MOCK.items.length) % MOCK.items.length;
+    root.querySelectorAll("#b-item-list .it-card").forEach((c, j) =>
+      c.classList.toggle("sel", j === S.itSel));
+  }
+
+  /* DETAIL */
+  function openDetail() {
+    const it = MOCK.items[S.itSel];
+    $("d-title").textContent = it.title;
+    $("d-title").style.color = ITEM_COLORS[S.itSel % ITEM_COLORS.length];
+    $("d-time").textContent = it.time;
+    $("d-scroll").textContent = it.body;
+    $("d-scroll").scrollTop = 0;
+    show("detail");
+  }
+
+  /* ACTIONS */
+  function openSheet() {
+    const list = $("act-list");
+    list.innerHTML = "";
+    MOCK.actions.forEach((a, i) => {
+      const b = document.createElement("div");
+      b.className = "act-btn" + (i === S.actSel ? " sel" : "");
+      b.textContent = a;
+      list.appendChild(b);
+    });
+    const w = $("sheet-wrap");
+    w.classList.add("on");
+    requestAnimationFrame(() => w.classList.add("show"));
+  }
+  function closeSheet() {
+    const w = $("sheet-wrap");
+    w.classList.remove("show");
+    setTimeout(() => w.classList.remove("on"), 300);
+  }
+  function selectAct(i) {
+    S.actSel = (i + MOCK.actions.length) % MOCK.actions.length;
+    root.querySelectorAll("#b-act-list .act-btn").forEach((b, j) =>
+      b.classList.toggle("sel", j === S.actSel));
+  }
+
+  /* CONFIRM */
+  function openConfirm() {
+    closeSheet();
+    S.cfSel = 1;
+    const color = ITEM_COLORS[S.itSel % ITEM_COLORS.length];
+    $("cf-card").style.setProperty("--c", color);
+    $("cf-action").textContent = MOCK.actions[S.actSel];
+    $("cf-item").textContent = MOCK.items[S.itSel].title;
+    $("cf-btns").style.display = "flex";
+    $("cf-done").style.display = "none";
+    paintConfirm();
+    const w = $("confirm-wrap");
+    w.classList.add("on");
+    requestAnimationFrame(() => w.classList.add("show"));
+  }
+  function paintConfirm() {
+    $("cf-cancel").classList.toggle("sel", S.cfSel === 0);
+    $("cf-ok").classList.toggle("sel", S.cfSel === 1);
+  }
+  function closeConfirm() {
+    const w = $("confirm-wrap");
+    w.classList.remove("show");
+    setTimeout(() => w.classList.remove("on"), 260);
+  }
+  function execConfirm() {
+    if (S.cfSel === 0) { closeConfirm(); return; }
+    if (S.cfSel === 1) MOCK.items[S.itSel].unread = false;
+    $("cf-btns").style.display = "none";
+    $("cf-done").style.display = "block";
+    setTimeout(() => { closeConfirm(); show("items"); }, 1800);
+  }
+
+  /* VOICE */
+  const V = { phase: null, timers: [], raf: 0, sel: 0, page: 0, typing: 0, auto: 0 };
+  function vClear() {
+    V.timers.forEach(clearTimeout); V.timers = [];
+    cancelAnimationFrame(V.raf);
+    clearInterval(V.typing); clearTimeout(V.auto);
+  }
+  function vLater(fn, ms) { V.timers.push(setTimeout(fn, ms)); }
+
+  function openVoice() {
+    S.voiceFrom = S.page;
+    closeSheet(); closeConfirm();
+    $("voice").classList.add("on");
+    voicePhase("listen");
+  }
+  function closeVoice() {
+    vClear();
+    $("voice").classList.remove("on");
+    V.phase = null;
+    show(S.voiceFrom);
+  }
+
+  function voicePhase(phase) {
+    V.phase = phase;
+    vClear();
+    const stage = $("v-stage"), title = $("v-title"), sub = $("v-sub");
+    stage.innerHTML = "";
+
+    if (phase === "listen") {
+      title.textContent = "正在聆听";
+      sub.textContent = "我在听，请说。";
+      const wave = document.createElement("div");
+      wave.className = "wave";
+      for (let i = 0; i < 5; i++) wave.appendChild(document.createElement("i"));
+      stage.appendChild(wave);
+      const bars = wave.children;
+      const t0 = performance.now();
+      const animate = (now) => {
+        const t = (now - t0) / 1000;
+        for (let i = 0; i < 5; i++) {
+          const v = Math.sin(t * 5.2 + i * 1.3) * .5 + Math.sin(t * 9.1 + i * 2.2) * .3 + Math.sin(t * 2.3 + i) * .2;
+          const h = 12 + Math.max(0, v + .55) * 46;
+          bars[i].style.height = h.toFixed(1) + "px";
+        }
+        if (V.phase === "listen") V.raf = requestAnimationFrame(animate);
+      };
+      V.raf = requestAnimationFrame(animate);
+    }
+
+    if (phase === "think") {
+      title.textContent = "正在思考";
+      sub.textContent = "";
+      const d = document.createElement("div");
+      d.className = "think-dots";
+      d.innerHTML = "<i></i><i></i><i></i>";
+      stage.appendChild(d);
+      vLater(() => voicePhase("transcript"), 1600);
+    }
+
+    if (phase === "transcript") {
+      title.textContent = "正在聆听";
+      sub.textContent = "";
+      const b = document.createElement("div");
+      b.className = "bubble";
+      stage.appendChild(b);
+      const text = "帮我看看需要我处理的任务";
+      let i = 0;
+      V.typing = setInterval(() => {
+        b.textContent = text.slice(0, ++i);
+        if (i >= text.length) clearInterval(V.typing);
+      }, 45);
+      vLater(() => voicePhase("choice"), 2800);
+    }
+
+    if (phase === "choice") {
+      title.textContent = "你想查看哪个范围？";
+      sub.textContent = "上/下 选择 · 确定 查看";
+      V.sel = 0;
+      const opts = ["全部进行中", "需要我处理", "最近更新"];
+      const wrap = document.createElement("div");
+      wrap.style.display = "flex"; wrap.style.flexDirection = "column"; wrap.style.alignItems = "center";
+      opts.forEach((o, i) => {
+        const p = document.createElement("div");
+        p.className = "choice-pill" + (i === 0 ? " sel" : "");
+        p.textContent = o;
+        wrap.appendChild(p);
+      });
+      stage.appendChild(wrap);
+    }
+
+    if (phase === "reply") {
+      title.textContent = "进行中的任务";
+      sub.textContent = "上/下 翻页 · 长按上 退出";
+      V.page = 0;
+      renderReplyPage();
+      V.auto = setTimeout(autoFlip, 8500);
+    }
+  }
+
+  function choiceSelect(i) {
+    V.sel = (i + 3) % 3;
+    root.querySelectorAll("#b-v-stage .choice-pill").forEach((p, j) =>
+      p.classList.toggle("sel", j === V.sel));
+  }
+
+  function renderReplyPage() {
+    const stage = $("v-stage");
+    stage.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "reply-card";
+    stage.appendChild(card);
+    const dots = document.createElement("div");
+    dots.className = "reply-dots";
+    dots.innerHTML = REPLY_PAGES.map((_, i) => `<i class="${i === V.page ? "on" : ""}"></i>`).join("");
+    stage.appendChild(dots);
+    const text = REPLY_PAGES[V.page];
+    let i = 0;
+    clearInterval(V.typing);
+    V.typing = setInterval(() => {
+      card.textContent = text.slice(0, ++i);
+      if (i >= text.length) clearInterval(V.typing);
+    }, 45);
+  }
+  function autoFlip() {
+    if (V.phase !== "reply") return;
+    V.page = (V.page + 1) % REPLY_PAGES.length;
+    renderReplyPage();
+    V.auto = setTimeout(autoFlip, 8500);
+  }
+  function manualFlip(dir) {
+    clearTimeout(V.auto);
+    V.page = (V.page + dir + REPLY_PAGES.length) % REPLY_PAGES.length;
+    renderReplyPage();
+  }
+
+  /* 按键分发（shell 统一类型 → B 引擎内部 btn+kind） */
+  const TYPE_MAP = {
+    up: ["up", "short"], down: ["down", "short"],
+    ok: ["ok", "short"], okDouble: ["ok", "double"],
+    okLong: ["ok", "long"], okLongRelease: ["ok", "long-release"],
+    upLong: ["up", "long"],
+  };
+  function press(type) {
+    const m = TYPE_MAP[type];
+    if (!m) return true;
+    return inner(m[0], m[1]);
+  }
+  function inner(btn, kind) {
+    // 语音覆盖层优先
+    if ($("voice").classList.contains("on")) {
+      if (V.phase === "listen") {
+        if (btn === "ok" && kind === "long-release") voicePhase("think");
+        return true;
+      }
+      if (V.phase === "choice") {
+        if (btn === "up" && kind === "short") choiceSelect(V.sel - 1);
+        if (btn === "down" && kind === "short") choiceSelect(V.sel + 1);
+        if (btn === "ok" && kind === "short") voicePhase("reply");
+        if (btn === "up" && kind === "long") closeVoice();
+        return true;
+      }
+      if (V.phase === "reply") {
+        if (btn === "up" && kind === "short") manualFlip(-1);
+        if (btn === "down" && kind === "short") manualFlip(1);
+        if (btn === "up" && kind === "long") closeVoice();
+        return true;
+      }
+      if (btn === "up" && kind === "long") closeVoice();
+      return true;
+    }
+
+    if (btn === "ok" && kind === "long") { openVoice(); return true; }
+
+    if ($("confirm-wrap").classList.contains("on")) {
+      if ((btn === "up" || btn === "down") && kind === "short") { S.cfSel = 1 - S.cfSel; paintConfirm(); }
+      if (btn === "ok" && kind === "short") execConfirm();
+      if (btn === "up" && kind === "long") closeConfirm();
+      return true;
+    }
+
+    if ($("sheet-wrap").classList.contains("on")) {
+      if (btn === "up" && kind === "short") selectAct(S.actSel - 1);
+      if (btn === "down" && kind === "short") selectAct(S.actSel + 1);
+      if (btn === "ok" && kind === "short") openConfirm();
+      if (btn === "up" && kind === "long") closeSheet();
+      return true;
+    }
+
+    if (kind === "long-release") return true;
+
+    switch (S.page) {
+      case "badge":
+        if ((btn === "up" || btn === "down") && kind === "short") return false;  // 顶层循环交给 shell
+        return true;
+      case "quota":
+        if (btn === "up" && kind === "short") { if (S.qSel === 0) return false; selectQuota(S.qSel - 1); return true; }
+        if (btn === "down" && kind === "short") { if (S.qSel === MOCK.quota.length - 1) return false; selectQuota(S.qSel + 1); return true; }
+        if (btn === "ok" && kind === "short") { S.qdIdx = S.qSel * 2; show("qdetail"); }
+        if (btn === "up" && kind === "long") show("badge");
+        return true;
+      case "qdetail":
+        if (btn === "up" && kind === "short") { S.qdIdx = (S.qdIdx + FLAT.length - 1) % FLAT.length; renderQDetail(); }
+        if (btn === "down" && kind === "short") { S.qdIdx = (S.qdIdx + 1) % FLAT.length; renderQDetail(); }
+        if (btn === "ok" && kind === "short") show("quota");
+        if (btn === "up" && kind === "long") show("quota");
+        return true;
+      case "items":
+        if (btn === "up" && kind === "short") { if (S.itSel === 0) return false; selectItem(S.itSel - 1); return true; }
+        if (btn === "down" && kind === "short") { if (S.itSel === MOCK.items.length - 1) return false; selectItem(S.itSel + 1); return true; }
+        if (btn === "ok" && kind === "short") openDetail();
+        if (btn === "ok" && kind === "double") { openDetail(); openSheet(); }
+        if (btn === "up" && kind === "long") show("badge");
+        return true;
+      case "detail":
+        if (btn === "up" && kind === "short") $("d-scroll").scrollTop -= 34;
+        if (btn === "down" && kind === "short") $("d-scroll").scrollTop += 34;
+        if (btn === "ok" && kind === "double") openSheet();
+        if (btn === "ok" && kind === "short") show("items");
+        if (btn === "up" && kind === "long") show("items");
+        return true;
+    }
+    return true;
+  }
+
+  show("badge");
+
+  return {
+    id: "b", name: "晨雾纸感",
+    mount() {},
+    unmount() {
+      if ($("voice").classList.contains("on")) { vClear(); $("voice").classList.remove("on"); V.phase = null; }
+      closeSheet(); closeConfirm();
+    },
+    press,
+    getPage() {
+      if ($("voice").classList.contains("on")) return "voice";
+      if ($("confirm-wrap").classList.contains("on")) return "confirm";
+      if ($("sheet-wrap").classList.contains("on")) return "actions";
+      return S.page;
+    },
+    goPage(name) {
+      vClear(); $("voice").classList.remove("on"); V.phase = null;
+      closeSheet(); closeConfirm();
+      show(name);
+    },
+  };
+})();
+</script>
+<script>
+"use strict";
+/* ================= 皮肤 C · 点阵独白 ================= */
+Skins.c = (() => {
+  const root = document.getElementById("skin-c");
+
+  const MOCK = {
+    user: { name: "WANGYIXIAO", title: "PERSONAL AI PASSPORT" },
+    battery: 82,
+    quota: [
+      { provider:"CODEX",  windows:[{title:"5H WINDOW",used:12,reset:"RESET 20:00"},{title:"WEEKLY",used:5,reset:"RESET MON 04:00"}] },
+      { provider:"CLAUDE", windows:[{title:"5H WINDOW",used:40,reset:"RESET 18:30"},{title:"WEEKLY",used:18,reset:"RESET MON 04:00"}] },
+      { provider:"GEMINI", windows:[{title:"5H WINDOW",used:68,reset:"RESET 16:00"},{title:"WEEKLY",used:31,reset:"RESET MON 04:00"}] },
+      { provider:"KIMI",   windows:[{title:"5H WINDOW",used:null,reset:"--"},{title:"WEEKLY",used:null,reset:"--"}] },
+    ],
+    items: [
+      { title:"需要你确认的任务", time:"09-12 11:00", unread:true, body:"这是一条合成测试事项。\n\n请核对任务内容，然后选择标为已读、关闭或固定回复。\n\n支持上下滚动查看完整内容。" },
+      { title:"第二条事项", time:"09-12 12:00", unread:true, body:"第二条详情：同步完成，等待处理。" },
+      { title:"语音交互走查", time:"09-12 09:30", unread:false, body:"已完成 · 交互预演。" },
+    ],
+    actions: ["标为已读","关闭事项","回复：已收到"],
+  };
+  const ACTION_LABELS = ["01 MARK READ","02 CLOSE","03 REPLY:RECEIVED"];
+  const REPLY_PAGES = [
+    "需要你处理的是：确认设备语音交互的体验，",
+    "检查按住说话、松开，以及翻页是否顺畅。",
+    "下一步：体验真实按键。",
+  ];
+  const TRANSCRIPT_TEXT = "> 帮我看看需要我处理的任务";
+
+  const S = {
+    page: "badge",
+    prev: "badge",
+    quotaSel: 0,
+    detailFlat: 0,
+    itemSel: 0,
+    detailScroll: 0,
+    actionSel: 0,
+    confirmAct: 0,
+    voicePhase: null,
+    choiceSel: 0,
+    replyPage: 0,
+  };
+
+  let timers = [];
+  function later(fn, ms){ const t = setTimeout(fn, ms); timers.push(t); return t; }
+  function every(fn, ms){ const t = setInterval(fn, ms); timers.push(t); return t; }
+  function clearTimers(){ timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; }
+
+  function battDots(){
+    const n = Math.round(MOCK.battery * 5 / 100);
+    let h = '<span class="batt">';
+    for(let i = 0; i < 5; i++) h += `<i class="${i < n ? "on" : ""}"></i>`;
+    h += `<span>${MOCK.battery}%</span></span>`;
+    return h;
+  }
+  function ring(pct, size){
+    const s = size || 34, c = s / 2, r = c - 3;
+    const track = `<circle cx="${c}" cy="${c}" r="${r}" pathLength="100" fill="none" stroke="#2A2A2A" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.1 3.9" transform="rotate(-90 ${c} ${c})"/>`;
+    let arc = "";
+    if(pct != null){
+      const n = Math.max(1, Math.round(pct / 4));
+      const pairs = Array(Math.max(0, n - 1)).fill("0.1 3.9").join(" ");
+      const da = (pairs ? pairs + " " : "") + "0.1 999";
+      arc = `<circle cx="${c}" cy="${c}" r="${r}" pathLength="100" fill="none" stroke="#F2F2F2" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${da}" transform="rotate(-90 ${c} ${c})"/>`;
+    }
+    const label = pct == null ? "--" : pct + "%";
+    return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">${track}${arc}
+      <text x="${c}" y="${c + 3}" text-anchor="middle" font-size="8" fill="#F2F2F2" font-family="Menlo,monospace">${label}</text></svg>`;
+  }
+  function dotRow(used, total){
+    let h = "";
+    for(let i = 0; i < total; i++){
+      h += (used != null && i < Math.round((used / 100) * total)) ? "<b>●</b>" : "●";
+    }
+    return h;
+  }
+  function sweep(){
+    const d = document.createElement("div");
+    d.className = "sweep";
+    root.appendChild(d);
+    setTimeout(() => d.remove(), 240);
+  }
+
+  /* NAV */
+  function go(page){
+    clearTimers();
+    S.page = page;
+    sweep();
+    later(render, 120);
+  }
+
+  /* PAGES */
+  function render(){
+    const fn = {
+      badge: renderBadge, quota: renderQuota, quotaDetail: renderQuotaDetail,
+      items: renderItems, detail: renderDetail, actions: renderActions,
+      confirm: renderConfirm, voice: renderVoice,
+    }[S.page];
+    if (!fn) return;
+    root.innerHTML = "";
+    fn();
+    const crt = document.createElement("div");
+    crt.className = "crt";
+    root.appendChild(crt);
+  }
+
+  function renderBadge(){
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    const WD = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+    const el = document.createElement("div");
+    el.className = "page";
+    el.innerHTML = `
+      <div class="hdr badge-line"><span>OCTO//PASSPORT</span>${battDots()}</div>
+      <div class="badge-time badge-line dot">${p(d.getHours())}<span class="blink">:</span>${p(d.getMinutes())}</div>
+      <div class="badge-date badge-line">${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${WD[d.getDay()]}</div>
+      <div class="badge-rule badge-line"></div>
+      <div class="badge-name badge-line dot">${MOCK.user.name}</div>
+      <div class="badge-sub badge-line">${MOCK.user.title} <span class="cursor blink">▍</span></div>
+      <div class="foot badge-line">[HOLD OK] TALK · [▲▼] NEXT PAGE</div>`;
+    root.appendChild(el);
+    const lines = el.querySelectorAll(".badge-line");
+    lines.forEach((l, i) => later(() => l.classList.add("on"), 140 + i * 80));
+  }
+
+  function renderQuota(){
+    const el = document.createElement("div");
+    el.className = "page";
+    let rows = "";
+    MOCK.quota.forEach((q, i) => {
+      const w = q.windows[0];
+      rows += `
+        <div class="qrow ${i === S.quotaSel ? "sel" : ""}" style="animation-delay:${i * 90}ms">
+          <span class="qmark">&gt;</span>
+          ${ring(w.used)}
+          <div class="qinfo">
+            <div class="qname">${q.provider}</div>
+            <div class="qdots">${dotRow(w.used, 20)}</div>
+          </div>
+        </div>`;
+    });
+    el.innerHTML = `
+      <div class="hdr"><span>QUOTA//04 SRC</span><span class="r">${String(S.quotaSel + 1).padStart(2, "0")}/04</span></div>
+      <div style="margin-top:6px">${rows}</div>
+      <div class="foot">[OK] DETAIL · [HOLD ▲] BACK</div>`;
+    root.appendChild(el);
+    el.querySelectorAll(".qrow").forEach(r => r.classList.add("wipe"));
+  }
+
+  function flatWindows(){
+    const out = [];
+    MOCK.quota.forEach((q, pi) => q.windows.forEach((w, wi) => out.push({ q, w, pi, wi })));
+    return out;
+  }
+
+  function renderQuotaDetail(){
+    const flat = flatWindows();
+    const cur = flat[S.detailFlat];
+    const pct = cur.w.used;
+    const el = document.createElement("div");
+    el.className = "page";
+    el.innerHTML = `
+      <div class="hdr"><span>QUOTA//DETAIL</span><span class="r">${String(S.detailFlat + 1).padStart(2, "0")}/08</span></div>
+      <div class="qd-title">
+        <div class="qd-provider">${cur.q.provider}</div>
+        <div class="qd-window">${cur.w.title}</div>
+      </div>
+      <div class="qd-pct dot" id="c-qdPct">--</div>
+      <div class="qd-bar" id="c-qdBar">${dotRow(null, 24)}</div>
+      <div class="qd-reset">${cur.w.reset}</div>
+      <div class="foot">[▲▼] SWITCH · [OK] BACK</div>`;
+    root.appendChild(el);
+
+    const pctEl = el.querySelector("#c-qdPct");
+    const barEl = el.querySelector("#c-qdBar");
+    if(pct == null){
+      pctEl.textContent = "--";
+      return;
+    }
+    const ticks = Math.round(900 / 40);
+    let t = 0;
+    every(() => {
+      t++;
+      if(t >= ticks){
+        pctEl.innerHTML = `${pct}<small>%</small>`;
+        clearTimers();
+        let lit = 0;
+        const total = Math.round(pct / 100 * 24);
+        const iv = setInterval(() => {
+          lit++;
+          let h = "";
+          for(let i = 0; i < 24; i++) h += i < lit ? "<b>●</b>" : "●";
+          barEl.innerHTML = h;
+          if(lit >= total) clearInterval(iv);
+        }, 30);
+        timers.push(iv);
+      } else {
+        const v = Math.floor(Math.random() * 100);
+        pctEl.innerHTML = `${v}<small>%</small>`;
+      }
+    }, 40);
+  }
+
+  function renderItems(){
+    const el = document.createElement("div");
+    el.className = "page";
+    const unread = MOCK.items.filter(i => i.unread).length;
+    let rows = "";
+    MOCK.items.forEach((it, i) => {
+      rows += `
+        <div class="irow ${i === S.itemSel ? "sel" : ""}">
+          <div class="t">&gt; ${it.title}${it.unread ? ' <span class="star">*</span>' : ""}</div>
+          <div class="time">${it.time}</div>
+        </div>`;
+    });
+    el.innerHTML = `
+      <div class="hdr"><span>INBOX//${String(unread).padStart(2, "0")} NEW</span><span class="r">${String(S.itemSel + 1).padStart(2, "0")}/${String(MOCK.items.length).padStart(2, "0")}</span></div>
+      <div style="margin-top:6px">${rows}</div>
+      <div class="foot">[OK] READ · [HOLD ▲] BACK</div>`;
+    root.appendChild(el);
+  }
+
+  function renderDetail(){
+    const it = MOCK.items[S.itemSel];
+    const el = document.createElement("div");
+    el.className = "page";
+    el.innerHTML = `
+      <div class="hdr"><span>ITEM//DETAIL</span><span class="r">${it.unread ? "UNREAD" : "READ"}</span></div>
+      <div class="d-title">${it.title}</div>
+      <div class="d-time">${it.time}</div>
+      <div class="d-bodywrap"><div class="d-body" id="c-dBody">${it.body}</div><div class="d-fade"></div></div>
+      <div class="foot">[OK×2] ACTIONS · [HOLD ▲] BACK</div>`;
+    root.appendChild(el);
+    applyDetailScroll();
+  }
+  function applyDetailScroll(){
+    const b = root.querySelector("#c-dBody");
+    if(b) b.style.transform = `translateY(${-S.detailScroll}px)`;
+  }
+
+  function renderActions(){
+    const el = document.createElement("div");
+    el.className = "page";
+    let rows = "";
+    ACTION_LABELS.forEach((a, i) => {
+      rows += `<div class="arow ${i === S.actionSel ? "sel" : ""}"><span class="tri">▶</span>${a}</div>`;
+    });
+    el.innerHTML = `
+      <div class="hdr"><span>ITEM//ACTIONS</span><span class="r">0${S.actionSel + 1}</span></div>
+      <div class="panel">${rows}</div>
+      <div class="foot">[OK] CONFIRM · [HOLD ▲] BACK</div>`;
+    root.appendChild(el);
+  }
+
+  function renderConfirm(){
+    const el = document.createElement("div");
+    el.className = "page";
+    el.innerHTML = `
+      <div class="hdr"><span>ITEM//CONFIRM</span><span class="r"></span></div>
+      <div class="c-title dot-red">CONFIRM?</div>
+      <div class="c-act">${MOCK.actions[S.confirmAct]}</div>
+      <div class="c-hint">[OK] YES&nbsp;&nbsp;&nbsp;[UP] NO</div>`;
+    root.appendChild(el);
+  }
+
+  function renderAck(){
+    const el = document.createElement("div");
+    el.className = "page";
+    el.innerHTML = `<div class="ack blink3">ACK ✓</div>`;
+    root.appendChild(el);
+    const crt = document.createElement("div");
+    crt.className = "crt";
+    root.appendChild(crt);
+    later(() => { MOCK.items[S.itemSel].unread = false; go("items"); }, 1600);
+  }
+
+  /* VOICE */
+  function renderVoice(){
+    if(S.voicePhase === "listen") return vListen();
+    if(S.voicePhase === "think") return vThink();
+    if(S.voicePhase === "transcript") return vTranscript();
+    if(S.voicePhase === "choice") return vChoice();
+    if(S.voicePhase === "reply") return vReply();
+  }
+  function vShell(title, sub){
+    const el = document.createElement("div");
+    el.className = "page";
+    el.innerHTML = `<div class="hdr"><span>VOICE//LINK</span><span class="r">●REC</span></div>
+      <div class="v-title">${title}</div>${sub ? `<div class="v-sub">${sub}</div>` : ""}`;
+    root.appendChild(el);
+    return el;
+  }
+  function vListen(){
+    const el = vShell("LISTENING");
+    const wave = document.createElement("div");
+    wave.className = "wave";
+    for(let i = 0; i < 16; i++){
+      const b = document.createElement("i");
+      b.style.height = "6px";
+      wave.appendChild(b);
+    }
+    el.appendChild(wave);
+    const foot = document.createElement("div");
+    foot.className = "foot";
+    foot.innerHTML = 'SPEAK NOW<span class="blink">_</span>';
+    el.appendChild(foot);
+    const bars = wave.querySelectorAll("i");
+    const LEVELS = [6, 14, 22, 30];
+    every(() => {
+      bars.forEach((b, i) => {
+        const center = 1 - Math.abs(i - 7.5) / 9;
+        const lvl = Math.max(0, Math.min(3, Math.floor(Math.random() * 4 * center + Math.random() * 1.5)));
+        b.style.height = LEVELS[lvl] + "px";
+        b.className = lvl >= 3 ? "hot" : "";
+      });
+    }, 80);
+  }
+  function vThink(){
+    const el = vShell("THINKING");
+    const sq = document.createElement("div");
+    sq.className = "squares";
+    sq.innerHTML = "<span>▪</span><span>▪</span><span>▪</span>";
+    el.appendChild(sq);
+    const spans = sq.querySelectorAll("span");
+    spans.forEach((s, i) => later(() => s.outerHTML = "<b>▪</b>", 300 + i * 400));
+    later(() => { S.voicePhase = "transcript"; render(); }, 1600);
+  }
+  function vTranscript(){
+    const el = vShell("TRANSCRIPT");
+    const body = document.createElement("div");
+    body.className = "v-body";
+    el.appendChild(body);
+    let i = 0;
+    every(() => {
+      i++;
+      body.innerHTML = TRANSCRIPT_TEXT.slice(0, i) + '<span class="cursor blink">▍</span>';
+      if(i >= TRANSCRIPT_TEXT.length) body.innerHTML = TRANSCRIPT_TEXT + '<span class="cursor blink">▍</span>';
+    }, 45);
+    later(() => { S.voicePhase = "choice"; render(); }, 2800);
+  }
+  function vChoice(){
+    const el = vShell("SELECT RANGE?");
+    const opts = [["ALL ACTIVE", "全部"], ["NEEDS ME", "需要我"], ["RECENT", "最近"]];
+    const box = document.createElement("div");
+    box.style.marginTop = "22px";
+    box.innerHTML = opts.map((o, i) =>
+      `<div class="crow ${i === S.choiceSel ? "sel" : ""}"><span class="cm">&gt;</span>${o[0]}<span class="zh">${o[1]}</span></div>`
+    ).join("");
+    el.appendChild(box);
+    const foot = document.createElement("div");
+    foot.className = "foot";
+    foot.textContent = "[OK] CONFIRM · [HOLD ▲] EXIT";
+    el.appendChild(foot);
+  }
+  function vReply(){
+    const el = vShell("ACTIVE TASKS");
+    const body = document.createElement("div");
+    body.className = "v-body";
+    body.id = "c-vReplyBody";
+    el.appendChild(body);
+    const foot = document.createElement("div");
+    foot.className = "foot";
+    foot.id = "c-vReplyFoot";
+    foot.textContent = `P${S.replyPage + 1}/3 · [HOLD ▲] EXIT`;
+    el.appendChild(foot);
+    typeReplyPage(true);
+  }
+  function typeReplyPage(withAuto){
+    const body = root.querySelector("#c-vReplyBody");
+    const foot = root.querySelector("#c-vReplyFoot");
+    if(!body) return;
+    const text = REPLY_PAGES[S.replyPage];
+    foot.textContent = `P${S.replyPage + 1}/3 · [HOLD ▲] EXIT`;
+    let i = 0;
+    every(() => {
+      i++;
+      body.innerHTML = text.slice(0, i) + '<span class="cursor blink">▍</span>';
+      if(i >= text.length) body.innerHTML = text;
+    }, 45);
+    if(withAuto && S.replyPage < 2){
+      later(() => { S.replyPage++; clearTimers(); typeReplyPage(true); }, 8500);
+    }
+  }
+  function replyManual(delta){
+    const next = Math.max(0, Math.min(2, S.replyPage + delta));
+    if(next === S.replyPage) return;
+    clearTimers();
+    S.replyPage = next;
+    typeReplyPage(false);
+  }
+  function enterVoice(){
+    S.prev = S.page;
+    S.voicePhase = "listen";
+    S.replyPage = 0;
+    S.choiceSel = 0;
+    go("voice");
+  }
+  function exitVoice(){
+    S.voicePhase = null;
+    go(S.prev || "badge");
+  }
+
+  /* INPUT —— 返回 false 表示顶层页面已到边缘，交给 shell 循环 */
+  function onUp(){
+    switch(S.page){
+      case "badge": return false;
+      case "quota":
+        if(S.quotaSel === 0) return false;
+        S.quotaSel--; render(); return true;
+      case "quotaDetail": S.detailFlat = (S.detailFlat + 7) % 8; render(); return true;
+      case "items":
+        if(S.itemSel === 0) return false;
+        S.itemSel--; render(); return true;
+      case "detail": S.detailScroll = Math.max(0, S.detailScroll - 14); applyDetailScroll(); return true;
+      case "actions": S.actionSel = (S.actionSel + 2) % 3; render(); return true;
+      case "confirm": go("actions"); return true;
+      case "voice":
+        if(S.voicePhase === "choice"){ S.choiceSel = (S.choiceSel + 2) % 3; render(); }
+        else if(S.voicePhase === "reply"){ replyManual(-1); }
+        return true;
+    }
+    return true;
+  }
+  function onDown(){
+    switch(S.page){
+      case "badge": return false;
+      case "quota":
+        if(S.quotaSel === MOCK.quota.length - 1) return false;
+        S.quotaSel++; render(); return true;
+      case "quotaDetail": S.detailFlat = (S.detailFlat + 1) % 8; render(); return true;
+      case "items":
+        if(S.itemSel === MOCK.items.length - 1) return false;
+        S.itemSel++; render(); return true;
+      case "detail": S.detailScroll = Math.min(120, S.detailScroll + 14); applyDetailScroll(); return true;
+      case "actions": S.actionSel = (S.actionSel + 1) % 3; render(); return true;
+      case "voice":
+        if(S.voicePhase === "choice"){ S.choiceSel = (S.choiceSel + 1) % 3; render(); }
+        else if(S.voicePhase === "reply"){ replyManual(1); }
+        return true;
+    }
+    return true;
+  }
+  function onShortOk(dbl){
+    switch(S.page){
+      case "badge": go("quota"); break;
+      case "quota": S.detailFlat = S.quotaSel * 2; go("quotaDetail"); break;
+      case "quotaDetail": go("quota"); break;
+      case "items": S.detailScroll = 0; go("detail"); break;
+      case "detail":
+        if(dbl){ S.actionSel = 0; go("actions"); }
+        else { S.detailScroll = Math.min(120, S.detailScroll + 60); applyDetailScroll(); }
+        break;
+      case "actions": S.confirmAct = S.actionSel; go("confirm"); break;
+      case "confirm": clearTimers(); S.page = "ack"; root.innerHTML = ""; renderAck(); break;
+      case "voice":
+        if(S.voicePhase === "choice"){ S.voicePhase = "reply"; S.replyPage = 0; render(); }
+        break;
+    }
+  }
+  function onLongOk(){ if(S.page !== "voice") enterVoice(); }
+  function onLongOkRelease(){
+    if(S.page === "voice" && S.voicePhase === "listen"){
+      S.voicePhase = "think";
+      clearTimers();
+      render();
+    }
+  }
+  function onLongUp(){
+    switch(S.page){
+      case "quota": case "items": go("badge"); break;
+      case "quotaDetail": go("quota"); break;
+      case "detail": go("items"); break;
+      case "actions": go("detail"); break;
+      case "confirm": go("actions"); break;
+      case "voice": exitVoice(); break;
+    }
+  }
+
+  function press(type){
+    switch(type){
+      case "up": return onUp();
+      case "down": return onDown();
+      case "ok": onShortOk(false); return true;
+      case "okDouble": onShortOk(true); return true;
+      case "okLong": onLongOk(); return true;
+      case "okLongRelease": onLongOkRelease(); return true;
+      case "upLong": onLongUp(); return true;
+    }
+    return true;
+  }
+
+  return {
+    id: "c", name: "点阵独白",
+    mount() {
+      if (S.page === "voice" || S.page === "ack") { S.page = "badge"; S.voicePhase = null; }
+      render();
+      sweep();
+    },
+    unmount() {
+      clearTimers();
+      if (S.page === "voice") { S.voicePhase = null; S.page = "badge"; }
+    },
+    press,
+    getPage: () => S.page,
+    goPage(name) {
+      if (S.page === "voice") S.voicePhase = null;
+      go(name);
+    },
+  };
+})();
+</script>
+<script>
+"use strict";
+/* ================= Shell：输入层 / 皮肤切换 / 设置 / 休眠 / 音乐 ================= */
+(() => {
+  const TOP = ["badge", "quota", "items", "settings"];
+  const SKIN_ORDER = ["a", "b", "c"];
+  const SLEEP_OPTS = [30, 60, 90, 0];               // 0 = 常亮
+  const SLEEP_LABELS = { 30: "30秒", 60: "60秒", 90: "90秒", 0: "常亮" };
+  const STORE_KEY = "passport-demo-settings";
+
+  /* ---------- 持久化 ---------- */
+  function loadCfg() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+  }
+  const cfg = Object.assign({ skin: "a", sleep: 30, music: true }, loadCfg());
+  if (!SKIN_ORDER.includes(cfg.skin)) cfg.skin = "a";
+  if (!SLEEP_OPTS.includes(cfg.sleep)) cfg.sleep = 30;
+  function saveCfg() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ skin: cfg.skin, sleep: cfg.sleep, music: cfg.music })); } catch (e) {}
+  }
+
+  /* ---------- 状态 ---------- */
+  let active = Skins[cfg.skin];
+  let topIdx = 0;                 // TOP 中的当前顶层页
+  let shellPage = null;           // null | "settings" | "about"
+  let setSel = 0;
+
+  const screenEl = document.getElementById("screen");
+  const shellLayer = document.getElementById("shell-layer");
+  const blackout = document.getElementById("blackout");
+  const skinNameEl = document.getElementById("skinName");
+
+  /* ---------- 页面映射（换皮肤时停在等价页面） ---------- */
+  const PAGE_EQUIV = {
+    badge: "badge",
+    quota: "quota", qd: "quota", qdetail: "quota", quotaDetail: "quota",
+    items: "items", detail: "items", actions: "items", confirm: "items",
+  };
+  function normPage(p) { return PAGE_EQUIV[p] || "badge"; }
+  function syncTop() {
+    if (shellPage) return;
+    topIdx = TOP.indexOf(normPage(active.getPage()));
+  }
+
+  /* ---------- 皮肤切换（150ms 交叉淡入淡出） ---------- */
+  function setSkin(id) {
+    if (!Skins[id]) return;
+    if (id === active.id) { updateChrome(); if (shellPage) renderShell(); return; }
+    const target = normPage(active.getPage());
+    document.getElementById("skin-" + active.id).classList.remove("on");
+    active.unmount();
+    active = Skins[id];
+    cfg.skin = id; saveCfg();
+    document.getElementById("skin-" + id).classList.add("on");
+    active.mount();
+    if (!shellPage) active.goPage(target);
+    updateChrome();
+    if (shellPage) renderShell();
+  }
+  function updateChrome() {
+    skinNameEl.textContent = "当前皮肤：" + active.name;
+    shellLayer.className = (shellPage ? "on " : "") + "s" + active.id;
+  }
+
+  /* ---------- 设置 / 关于 ---------- */
+  const SET_ROWS = [
+    { key: "skin",  label: "皮肤",     val: () => active.name },
+    { key: "sleep", label: "休眠时间", val: () => SLEEP_LABELS[cfg.sleep] },
+    { key: "music", label: "唤醒音乐", val: () => cfg.music ? "开" : "关" },
+    { key: "about", label: "关于",     val: () => "›" },
+  ];
+  const ABOUT_ROWS = [
+    { key: "device", label: "设备信息" },
+    { key: "dev",    label: "开发者介绍" },
+  ];
+  const ABOUT_DEVICE = [
+    ["设备", "AI Passport", 0],
+    ["型号", "FoloToy 透明工牌", 0],
+    ["固件", "v1.1.0", 0],
+    ["用户", "WangYixiao", 0],
+    ["网关", "已安全连接", 1],
+    ["屏幕", "240×320 ST7789", 0],
+  ];
+  const QR_LIST = [
+    { key: "wechat", label: "微信",   src: "assets/wechat-qr.png", file: "wechat-qr.png" },
+    { key: "github", label: "GitHub", src: "assets/github-qr.png", file: "github-qr.png" },
+    { key: "site",   label: "官网",   src: "assets/site-qr.png",   file: "site-qr.png" },
+  ];
+  let aboutSel = 0, devQr = 0;
+  function renderShell() {
+    shellLayer.className = "on s" + active.id;
+    if (shellPage === "settings") {
+      shellLayer.innerHTML = `<div class="sh-title">设置</div><div class="sh-list">` +
+        SET_ROWS.map((r, i) =>
+          `<div class="sh-row${i === setSel ? " sel" : ""}"><span class="mk">›</span><span class="sh-label">${r.label}</span><span class="sh-val">${r.val()}</span></div>`
+        ).join("") +
+        `</div><div class="sh-hint">↑↓ 选择 · 确定 调整 · 长按上 返回</div>`;
+    } else if (shellPage === "about") {
+      shellLayer.innerHTML = `<div class="sh-title">关于</div><div class="sh-list">` +
+        ABOUT_ROWS.map((r, i) =>
+          `<div class="sh-row${i === aboutSel ? " sel" : ""}"><span class="mk">›</span><span class="sh-label">${r.label}</span><span class="sh-val">›</span></div>`
+        ).join("") +
+        `</div><div class="sh-hint">↑↓ 选择 · 确定 进入 · 长按上 返回</div>`;
+    } else if (shellPage === "aboutDevice") {
+      shellLayer.innerHTML = `<div class="sh-title">设备信息</div><div class="sh-list">` +
+        ABOUT_DEVICE.map(([k, v, ok]) =>
+          `<div class="sh-kv"><span class="k">${k}</span><span class="v${ok ? " ok" : ""}">${v}</span></div>`
+        ).join("") +
+        `</div><div class="sh-hint">任意键返回</div>`;
+    } else if (shellPage === "aboutDev") {
+      const qr = QR_LIST[devQr];
+      const isWechat = qr.key === "wechat";
+      // 微信：按当前皮肤加载变体，fallback 链 变体 → 通用白底版 → 占位框
+      const src = isWechat ? `assets/wechat-qr-${active.id}.png` : qr.src;
+      const chain = isWechat ? qr.src : "";
+      shellLayer.innerHTML =
+        `<div class="dev-name">WangYixiao</div>` +
+        `<div class="dev-sub">@octoooo</div>` +
+        `<div class="dev-intro">${DEV_INTRO}</div>` +
+        `<div class="qr-label">${qr.label}</div>` +
+        `<div class="qr-box${isWechat ? " qr-photo" : ""}">` +
+          `<img src="${src}" alt="${qr.label}" data-fb="${chain}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.style.display='none';this.parentElement.querySelector('.qr-fallback').style.display='flex'}">` +
+          `<div class="qr-fallback">将${qr.label}二维码放入\nassets/${qr.file}</div>` +
+        `</div>` +
+        `<div class="dev-links"><div><b>GitHub</b> · github.com/Octo-o-o-o</div><div><b>官网</b> · www.octoooo.com</div></div>` +
+        `<div class="dev-hint">确定 切换 · 长按上 返回</div>`;
+    }
+  }
+  function closeShell() {
+    shellPage = null;
+    shellLayer.className = "s" + active.id;
+    shellLayer.innerHTML = "";
+  }
+
+  /* ---------- 顶层循环 badge → quota → items → settings ---------- */
+  function cycle(dir) {
+    topIdx = (topIdx + dir + TOP.length) % TOP.length;
+    const t = TOP[topIdx];
+    if (t === "settings") {
+      shellPage = "settings"; setSel = 0; renderShell();
+    } else {
+      closeShell();
+      active.goPage(t);
+    }
+  }
+
+  function shellPress(type) {
+    if (shellPage === "aboutDevice") {    // 任意键返回关于条目页
+      shellPage = "about"; renderShell(); return;
+    }
+    if (shellPage === "aboutDev") {       // 确定=切换 QR，长按上=返回关于条目页
+      if (type === "ok") { devQr = (devQr + 1) % QR_LIST.length; renderShell(); }
+      else if (type === "upLong") { shellPage = "about"; renderShell(); }
+      return;
+    }
+    if (shellPage === "about") {          // 关于条目页：设备信息 / 开发者介绍
+      if (type === "up") { aboutSel = (aboutSel + ABOUT_ROWS.length - 1) % ABOUT_ROWS.length; renderShell(); }
+      else if (type === "down") { aboutSel = (aboutSel + 1) % ABOUT_ROWS.length; renderShell(); }
+      else if (type === "upLong") { shellPage = "settings"; renderShell(); }
+      else if (type === "ok") {
+        shellPage = ABOUT_ROWS[aboutSel].key === "dev" ? "aboutDev" : "aboutDevice";
+        renderShell();
+      }
+      return;
+    }
+    if (type === "up") {
+      if (setSel === 0) cycle(-1); else { setSel--; renderShell(); }
+    } else if (type === "down") {
+      if (setSel === SET_ROWS.length - 1) cycle(1); else { setSel++; renderShell(); }
+    } else if (type === "upLong") {
+      cycle(1);                            // 返回 badge（循环中的下一页）
+    } else if (type === "ok") {
+      const r = SET_ROWS[setSel];
+      if (r.key === "skin") {
+        const i = SKIN_ORDER.indexOf(cfg.skin);
+        setSkin(SKIN_ORDER[(i + 1) % SKIN_ORDER.length]);   // 立即生效，自带 150ms 过渡
+      } else if (r.key === "sleep") {
+        const i = SLEEP_OPTS.indexOf(cfg.sleep);
+        cfg.sleep = SLEEP_OPTS[(i + 1) % SLEEP_OPTS.length];
+        saveCfg(); armSleep(); renderShell();
+      } else if (r.key === "music") {
+        cfg.music = !cfg.music;
+        saveCfg(); renderShell();
+        if (cfg.music) chime();            // 打开时试听
+      } else if (r.key === "about") {
+        shellPage = "about"; aboutSel = 0; renderShell();
+      }
+    }
+  }
+
+  /* ---------- 休眠模拟 ---------- */
+  let idleState = 0;                      // 0 清醒 / 1 渐暗 / 2 息屏
+  let dimTimer = null, blackTimer = null;
+  function armSleep() {
+    clearTimeout(dimTimer); clearTimeout(blackTimer);
+    dimTimer = blackTimer = null;
+    if (!cfg.sleep) return;               // 常亮
+    dimTimer = setTimeout(dimScreen, cfg.sleep * 1000);
+    blackTimer = setTimeout(blackScreen, cfg.sleep * 3000);
+  }
+  function dimScreen() {
+    idleState = 1;
+    screenEl.style.transition = "filter 1.5s ease";
+    screenEl.style.filter = "brightness(0.3)";
+  }
+  function blackScreen() {
+    idleState = 2;
+    blackout.classList.add("on");
+  }
+  function wake() {
+    idleState = 0;
+    blackout.classList.remove("on");
+    screenEl.style.transition = "filter 1.8s ease";
+    screenEl.style.filter = "";
+    armSleep();
+    if (cfg.music) chime();
+  }
+
+  /* ---------- 唤醒音乐（WebAudio 琶音，≤1.5s） ---------- */
+  let AC = null, chimePending = false;
+  function ensureAC() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    return AC;
+  }
+  function playNotes(ac) {
+    const notes = [523.25, 659.25, 783.99, 1046.5];   // C5 E5 G5 C6
+    const t0 = ac.currentTime + 0.02;
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      const t = t0 + i * 0.11;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.06, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + 0.5);
+    });
+  }
+  function chime() {
+    const ac = ensureAC(); if (!ac) return;
+    if (ac.state !== "running") {
+      chimePending = true;
+      ac.resume().then(() => { if (chimePending) { chimePending = false; playNotes(ac); } }).catch(() => {});
+      return;
+    }
+    playNotes(ac);
+  }
+  function firstGesture() {
+    const ac = ensureAC();
+    if (ac && ac.state === "suspended")
+      ac.resume().then(() => { if (chimePending) { chimePending = false; playNotes(ac); } }).catch(() => {});
+  }
+
+  /* ---------- 输入路由 ---------- */
+  function dispatch(type) {
+    if (idleState) { wake(); return; }    // 休眠中任意键只作唤醒
+    armSleep();
+    if (shellPage) { shellPress(type); return; }
+    const r = active.press(type);
+    if (r === false && (type === "up" || type === "down")) {
+      cycle(type === "down" ? 1 : -1);
+      return;
+    }
+    syncTop();
+  }
+
+  /* 实体按钮：点击=短按，按住 ≥600ms=长按，双击确定=双击 */
+  const LONG_MS = 600, DBL_MS = 350;
+  let lastOkUp = 0, okDelayTimer = null;
+  function okShortClick() {
+    const now = performance.now();
+    if (now - lastOkUp < DBL_MS) {
+      lastOkUp = 0;
+      clearTimeout(okDelayTimer); okDelayTimer = null;
+      dispatch("okDouble");
+      return;
+    }
+    lastOkUp = now;
+    okDelayTimer = setTimeout(() => { okDelayTimer = null; lastOkUp = 0; dispatch("ok"); }, DBL_MS);
+  }
+  function bindButton(el, key) {          // key: up / ok / down
+    let t0 = 0, fired = false, timer = null;
+    el.addEventListener("pointerdown", e => {
+      e.preventDefault(); firstGesture();
+      t0 = performance.now(); fired = false;
+      if (key !== "down")
+        timer = setTimeout(() => { fired = true; dispatch(key === "ok" ? "okLong" : "upLong"); }, LONG_MS);
+    });
+    el.addEventListener("pointerup", () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (!t0) return;
+      t0 = 0;
+      if (fired) { if (key === "ok") dispatch("okLongRelease"); return; }
+      if (key === "ok") okShortClick(); else dispatch(key);
+    });
+    el.addEventListener("pointerleave", () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      t0 = 0;
+    });
+  }
+  bindButton(document.getElementById("btnUp"), "up");
+  bindButton(document.getElementById("btnOk"), "ok");
+  bindButton(document.getElementById("btnDown"), "down");
+
+  /* 键盘：↑/↓/Enter/Esc，防 keyrepeat */
+  let enterDown = false, enterLong = false, enterTimer = null;
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter" || e.key === "Escape")
+      e.preventDefault();
+    if (e.repeat) return;
+    firstGesture();
+    if (e.key === "ArrowUp") dispatch("up");
+    else if (e.key === "ArrowDown") dispatch("down");
+    else if (e.key === "Escape") dispatch("upLong");
+    else if (e.key === "Enter") {
+      if (enterDown) return;
+      enterDown = true; enterLong = false;
+      enterTimer = setTimeout(() => { enterLong = true; dispatch("okLong"); }, LONG_MS);
+    }
+  });
+  document.addEventListener("keyup", e => {
+    if (e.key !== "Enter" || !enterDown) return;
+    e.preventDefault();
+    enterDown = false; clearTimeout(enterTimer);
+    if (enterLong) dispatch("okLongRelease"); else okShortClick();
+  });
+
+  /* ---------- 启动 ---------- */
+  document.getElementById("skin-" + active.id).classList.add("on");
+  active.mount();
+  active.goPage("badge");
+  updateChrome();
+  armSleep();
+  // 开机 reveal：1.8s 亮度渐亮
+  screenEl.style.filter = "brightness(0.08)";
+  requestAnimationFrame(() => {
+    screenEl.style.transition = "filter 1.8s ease";
+    screenEl.style.filter = "";
+  });
+  if (cfg.music) chime();                 // AudioContext 未解锁时挂起到首次手势
+
+  /* 自检钩子 */
+  window.__demo = {
+    skins: Skins, cfg, dispatch, setSkin, cycle,
+    forceDim: dimScreen, forceBlack: blackScreen, wake,
+    state: () => ({ skin: active.id, page: shellPage || active.getPage(), topIdx, idleState }),
+  };
+})();
+</script>
+</body>
+</html>

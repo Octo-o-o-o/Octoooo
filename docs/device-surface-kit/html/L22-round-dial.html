@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L22 · 240 旋钮圆</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L22</p>
+    <h1>240 旋钮圆</h1>
+    <p class="why">M5 Dial / 1.28″ GC9A01，240×240 正圆。编码器是主路径：一值居中、旋选选项。少点按（最多按下确认）。不要套 L19 466 字号或安全圆皮肤。</p>
+    <div class="kit-meta">
+      <span>240×240 圆</span><span>线框 220</span><span>encoder 主输入</span><span>P1 M5 Dial</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="encoder">encoder</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel round-mcu round-240">
+      <div class="screen" id="screen" data-role="MA" data-input="encoder" data-state="approval" style="text-align:center">
+        <div class="block-st block-st-pairing" style="padding-top:44px">
+          <div class="h" style="font-size:20px">184 293</div>
+          <p class="tiny">贴卡或旋入</p>
+        </div>
+        <div class="block-st block-st-idle" style="padding-top:48px">
+          <div class="h" style="font-size:22px">21:26</div>
+          <p class="tiny">无事项</p>
+        </div>
+        <div class="block-st block-st-monitor" style="padding-top:48px">
+          <p class="tiny">Claude</p>
+          <div class="h" style="font-size:20px">进行中</div>
+          <p class="tiny">fresh 4s</p>
+        </div>
+        <div class="block-st block-st-unread" style="padding-top:48px">
+          <div class="h" style="font-size:22px">2</div>
+          <p class="tiny">未读</p>
+        </div>
+        <div class="block-st block-st-approval" style="padding-top:22px">
+          <p class="tiny">改 docs/02？</p>
+          <p class="muted" style="margin:4px 0 0">拒绝</p>
+          <div class="h need-A" style="font-size:18px">▸ 批准</div>
+          <p class="muted" style="margin:0">稍后</p>
+          <p class="tiny need-A">旋到项 · 按下确定</p>
+          <p class="tiny" style="display:block">弱端只记 draft</p>
+        </div>
+        <div class="block-st block-st-composing" style="padding-top:44px">
+          <p class="tiny need-I">旋选预置</p>
+          <div class="h" style="font-size:16px">「稍后看」</div>
+          <p class="tiny">长输入去电脑</p>
+        </div>
+        <div class="block-st block-st-stale" style="padding-top:48px">
+          <span class="chip">旧</span>
+          <p class="tiny">上帧 · 16 分前</p>
+        </div>
+        <div class="block-st block-st-offline" style="padding-top:48px">
+          <div class="h">—</div>
+          <p class="tiny">OFFLINE · 禁动作</p>
+        </div>
+        <p class="tiny need-enc" style="position:absolute;bottom:16px;left:0;right:0">旋选为主</p>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>同是圆，但是 240 编码器桌面钮，不是腕上 466 表。</li>
+        <li>一值 + 旋选；点按只做确认，不铺触摸列表。</li>
+        <li>裸 1.28 无编码器仍走本族几何，但主路径变弱。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

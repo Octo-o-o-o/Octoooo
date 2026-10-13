@@ -1,0 +1,99 @@
+#include "audio/SpeechOutput.h"
+#include <QTest>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTemporaryDir>
+#include <QFile>
+#include <QBuffer>
+
+namespace anyvia::display {
+class SpeechOutputTest : public QObject {
+    Q_OBJECT
+    QTcpServer server;
+    QStringList paths;
+    bool enabled = true;
+    bool holdRenew = false;
+    QByteArray png;
+    QString root() const { return QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()); }
+    void bind(GatewaySession& session) {
+        session.endpoint_ = root(); session.token_ = QStringLiteral("synthetic-token"); session.authenticated_ = true;
+    }
+private slots:
+    void initTestCase() {
+        qputenv("ANYVIA_SPEECH_SOURCE", "gateway");
+        QImage img(2, 2, QImage::Format_ARGB32); img.fill(Qt::red);
+        QBuffer buffer(&png); buffer.open(QIODevice::WriteOnly); img.save(&buffer, "PNG");
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        connect(&server, &QTcpServer::newConnection, this, [this] {
+            auto* socket = server.nextPendingConnection();
+            connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+            auto bytes = std::make_shared<QByteArray>();
+            connect(socket, &QTcpSocket::readyRead, this, [this, socket, bytes] {
+                *bytes += socket->readAll();
+                if (!bytes->contains("\r\n\r\n")) return;
+                const QString path = QString::fromLatin1(bytes->split(' ').value(1));
+                socket->disconnect(this); paths.append(path);
+                if (holdRenew && path.endsWith("/renew")) return;
+                QByteArray body = "{}";
+                if (path.endsWith("/bootstrap")) body = enabled ? "{\"generation\":1,\"avatar\":{\"desired_enabled\":true,\"effective_enabled\":true,\"id\":\"fixture\",\"version\":1}}" : "{\"avatar\":{\"desired_enabled\":false,\"effective_enabled\":false}}";
+                else if (path.endsWith("/speech-jobs")) body = "{\"jobs\":[{\"id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}";
+                else if (path.endsWith("/manifest")) body = "{\"version\":1,\"poster\":\"poster.png\",\"assets\":[{\"path\":\"poster.png\"}]}";
+                else if (path.contains("/assets/")) body = png;
+                else if (path.contains("/audio/")) body = QByteArray(48, '\0');
+                else if (path.endsWith("/start") || path.endsWith("/renew")) body = QJsonDocument(QJsonObject{{"may_play", true}, {"fence_id", "fixture-fence"}, {"expires_at", double(QDateTime::currentMSecsSinceEpoch()+1500)}}).toJson();
+                else if (path.contains("/speech-jobs/")) body = "{\"state\":\"ready\"}";
+                socket->write("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                socket->disconnectFromHost();
+            });
+        });
+    }
+    void init() { paths.clear(); enabled = true; holdRenew = false; }
+    void avatarIndependentAndRevoked() {
+        QTemporaryDir dir;
+        GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        MusicPlayer music(dir.path()); SpeechOutput speech(&session, &music, nullptr);
+        speech.refresh_avatar();
+        QTRY_VERIFY(!speech.avatar_frame().isNull());
+        enabled = false; speech.refresh_avatar();
+        QTRY_VERIFY(speech.avatar_frame().isNull());
+    }
+    void deadlineAndTerminalWhileRenewHangs() {
+        QTemporaryDir dir;
+        QFile ffmpeg(dir.filePath("ffmpeg")); QVERIFY(ffmpeg.open(QIODevice::WriteOnly));
+        ffmpeg.write("#!/bin/sh\ncat >/dev/null\nsleep 5\n"); ffmpeg.close();
+        ffmpeg.setPermissions(QFile::ReadOwner|QFile::WriteOwner|QFile::ExeOwner|QFile::ReadGroup|QFile::ExeGroup|QFile::ReadOther|QFile::ExeOther);
+        const auto oldPath = qgetenv("PATH"); qputenv("PATH", dir.path().toUtf8()+":"+oldPath);
+        GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        MusicPlayer music(dir.path()); SpeechOutput speech(&session, &music, nullptr);
+        holdRenew = true;
+        speech.poll_job(QStringLiteral("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), 0, speech.epoch_, 0);
+        QTRY_VERIFY(speech.active_started_);
+        QTRY_VERIFY(paths.contains("/v2/presentation/speech-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/renew"));
+        QTRY_VERIFY(speech.active_job_.isEmpty());
+        QTRY_VERIFY(paths.contains("/v2/presentation/speech-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/playback"));
+        qputenv("PATH", oldPath);
+    }
+    void hitlBaselineAndOldEpochCannotReplay() {
+        QTemporaryDir dir; GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        MusicPlayer music(dir.path()); SpeechOutput speech(&session, &music, nullptr);
+        speech.discover_jobs(); QTRY_VERIFY(speech.hitl_baselined_);
+        emit session.speech_assigned(QJsonObject{{"intent", "hitl"}, {"job_id", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, {"generation", 1}, {"client_generation", 0}});
+        QTest::qWait(150);
+        QVERIFY(!paths.contains("/v2/presentation/speech-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/start"));
+        speech.track_job("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+        speech.poll_job("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 0, speech.epoch_-1, 0);
+        QCOMPARE(speech.active_job_, QStringLiteral("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"));
+        speech.cancel();
+        emit session.speech_assigned(QJsonObject{{"intent", "hitl"}, {"job_id", "cccccccccccccccccccccccccccccccc"}, {"generation", 1}, {"client_generation", 0}});
+        QTRY_VERIFY(paths.contains("/v2/presentation/speech-jobs/cccccccccccccccccccccccccccccccc/start"));
+    }
+    void cancellationBeforeStartSettlesJob() {
+        QTemporaryDir dir; GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        MusicPlayer music(dir.path()); SpeechOutput speech(&session, &music, nullptr);
+        speech.track_job("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"); speech.cancel();
+        QTRY_VERIFY(paths.contains("/v2/presentation/speech-jobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/cancel"));
+    }
+};
+}
+QTEST_MAIN(anyvia::display::SpeechOutputTest)
+#include "test_presentation.moc"
