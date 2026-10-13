@@ -101,6 +101,9 @@ private slots:
             connect(socket, &QTcpSocket::readyRead, this, [this, socket, bytes] {
                 *bytes += socket->readAll();
                 if (!bytes->contains("\r\n\r\n")) return;
+                const int headerEnd = bytes->indexOf("\r\n\r\n");
+                const auto length = QRegularExpression(QStringLiteral("(?i)content-length: ([0-9]+)")).match(QString::fromLatin1(bytes->left(headerEnd)));
+                if (length.hasMatch() && bytes->size() < headerEnd + 4 + length.captured(1).toInt()) return;
                 const QString path = QString::fromLatin1(bytes->split(' ').value(1));
                 socket->disconnect(this); paths.append(path);
                 if (holdRenew && path.endsWith("/renew")) return;
