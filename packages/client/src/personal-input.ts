@@ -12,7 +12,7 @@ export interface PersonalInputPermission {
       billing: { kind: string; priceVersion: string; expiresAt: number; maxRequests: number; maxInputTokens: number; maxOutputTokens: number; maxCostMicros: number } } };
   caseScope: { caseId: string; caseRevision: number; controlGeneration: number; hardConstraintsRevision: number };
   expiresAt: number; maxSubmissions: number; perSubmission: { maxRequests: number; maxCostMicros: number; costUnit: string };
-  allowedParts?: Array<"text" | "transcript" | "image">;
+  allowedParts?: Array<"text" | "transcription" | "image">;
 }
 export interface PersonalInputSubmission {
   id: string; permissionId: string; requestId: string; draftId: string; draftRevision: number; text: string;
@@ -37,7 +37,7 @@ function bindReceipt(value: PersonalInputReceipt, original: PersonalInputSubmiss
 export class PersonalInputClient {
   constructor(private readonly device: DeviceClient) {}
   private request<T>(body: unknown, signal?: AbortSignal): Promise<T> {
-    return this.device.request<T>("/v3/device/personal/input", { method: "POST", body: JSON.stringify(body), ...(signal ? { signal } : {}) });
+    return this.device.request<T>("/v3/device/personal/input", { method: "POST", body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000) });
   }
   async catalog(signal?: AbortSignal): Promise<PersonalInputPermission[]> {
     const value = await this.request<{ version: 1; permissions: PersonalInputPermission[] }>({ action: "catalog" }, signal);

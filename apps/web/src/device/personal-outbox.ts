@@ -35,7 +35,7 @@ export class PersonalOutbox {
     return this.store.save({ id, expectedRevision: revision, spaceId: permission.spaceId, kind: "input", target: { kind: "none" },
       payload: { version: 1, text, permission, submission: null, receipt: null, state: "draft" } satisfies PersonalOutboxValue });
   }
-  async submit(row: PersonalOutboxDraft): Promise<PersonalOutboxDraft> {
+  async submit(row: PersonalOutboxDraft, signal?: AbortSignal): Promise<PersonalOutboxDraft> {
     if (row.branchOf || row.payload.state !== "draft") throw new Error("请先处理冲突；已发送请求只能核对原回执。");
     const p = row.payload, submission = this.input.prepare(p.permission, { id: row.id, revision: row.revision, text: p.text });
     // Strict durable commit BEFORE dispatch. A crash at any later point restores status-only reconciliation.
@@ -45,13 +45,14 @@ export class PersonalOutbox {
     const current = await this.read(row.id, row.spaceId);
     // Lock or disposal between persistence and this point prevents the network operation.
     if (!(await this.store.status()).unlocked) throw new Error("草稿已锁定；未开始派发，请解锁后核对。");
-    const receipt = await this.input.submit(submission, p.permission);
+    signal?.throwIfAborted();
+    const receipt = await this.input.submit(submission, p.permission, signal);
     return this.saveReceipt(current, receipt);
   }
-  async reconcile(row: PersonalOutboxDraft): Promise<PersonalOutboxDraft> {
+  async reconcile(row: PersonalOutboxDraft, signal?: AbortSignal): Promise<PersonalOutboxDraft> {
     if (!row.payload.submission) throw new Error("这份草稿尚无原请求。");
     if (!(await this.store.status()).unlocked) throw new Error("请先解锁原草稿。");
-    const receipt = await this.input.status(row.payload.submission, row.payload.permission.expected);
+    const receipt = await this.input.status(row.payload.submission, row.payload.permission.expected, signal);
     return this.saveReceipt(row, receipt);
   }
   private async saveReceipt(row: PersonalOutboxDraft, receipt: PersonalInputReceipt): Promise<PersonalOutboxDraft> {

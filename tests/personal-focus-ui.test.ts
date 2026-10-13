@@ -12,6 +12,13 @@ it("personal focus persists before dispatch and restores unknown original reques
     target: { hostId: "local", connectionId: id(), connectionRevision: 1, connectionEpoch: 1, provider: "claude" },
     caseScope: { caseId: id(), caseRevision: 1, controlGeneration: 1, hardConstraintsRevision: 1 }, expiresAt: Date.now() + 3600000,
     maxSubmissions: 2, perSubmission: { maxRequests: 1, maxCostMicros: 1000000, costUnit: "prompt-request" } };
+  const artifactId = id();
+  const artifacts = await Promise.all(["固定版本甲：风险待核对", "固定版本乙：已补充回退步骤"].map(async (content, index) => {
+    const bytes = new TextEncoder().encode(content);
+    return { content, ref: { grantId: id(), grantRevision: 1, artifactId, versionId: id(), spaceId: "unified", caseId: permission.caseScope.caseId,
+      title: "发布方案", fileName: `plan-${index}.txt`, mimeType: "text/plain", byteLength: bytes.length, expiresAt: Date.now() + 3600000,
+      sha256: [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join(""), sourceKind: "agent_output", sourceControl: "verified" } };
+  }));
   const bundle = await build({ stdin: { contents: `
     import React from 'react'; import {createRoot} from 'react-dom/client';
     import {PersonalFocus} from './src/device/personal-focus.tsx';
@@ -21,14 +28,19 @@ it("personal focus persists before dispatch and restores unknown original reques
     createRoot(document.getElementById('root')).render(<PersonalFocus client={client} binding="synthetic-node:synthetic-token" session={null} voiceAllowed={false} legacy={()=>{}}/>);
   `, resolveDir: `${process.cwd()}/apps/web`, loader: "tsx" }, bundle: true, write: false, outdir: "fixture", format: "esm", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' } });
   const script = bundle.outputFiles.find(f => f.path.endsWith(".js"))!.text, css = bundle.outputFiles.find(f => f.path.endsWith(".css"))!.text;
-  const calls: Record<string, unknown>[] = []; let original: Record<string, string> | undefined;
+  const calls: Record<string, unknown>[] = []; let original: Record<string, string> | undefined; let available = true, holdStatus = false;
   const server = createServer(async (req, res) => {
+    if (req.url?.startsWith("/v3/device/personal/artifacts")) {
+      const query = new URL(req.url, "http://fixture").searchParams, selected = artifacts.find(a => a.ref.grantId === query.get("grantId"));
+      if (query.get("content") === "1" && selected) { res.setHeader("Content-Type", "application/octet-stream"); res.end(selected.content); }
+      else { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(selected ? selected.ref : { version: 1, artifacts: artifacts.map(a => a.ref) })); } return;
+    }
     if (req.url === "/v3/device/personal/input") {
       let text = ""; for await (const chunk of req) text += String(chunk);
       const body = JSON.parse(text); calls.push(body); res.setHeader("Content-Type", "application/json");
-      if (body.action === "catalog") res.end(JSON.stringify({ version: 1, permissions: [permission] }));
-      else if (body.action === "submit") { original = body.input; res.statusCode = 503; res.end(JSON.stringify({ error: "synthetic lost receipt" })); }
-      else if (body.action === "status") res.end(JSON.stringify({ version: 1, requestId: original!.requestId, submissionId: original!.id, permissionId: permission.id, state: "acknowledged", dispatchId: original!.id, execution: "not_attested" }));
+      if (body.action === "catalog") res.end(JSON.stringify({ version: 1, permissions: available ? [permission] : [] }));
+      else if (body.action === "submit") { original = body.input; available = false; res.statusCode = 503; res.end(JSON.stringify({ error: "synthetic lost receipt" })); }
+      else if (body.action === "status") { if (holdStatus) return; res.end(JSON.stringify({ version: 1, requestId: original!.requestId, submissionId: original!.id, permissionId: permission.id, state: "acknowledged", dispatchId: original!.id, execution: "not_attested" })); }
       else { res.statusCode = 400; res.end("{}"); } return;
     }
     res.setHeader("Content-Type", req.url === "/app.js" ? "text/javascript" : req.url === "/app.css" ? "text/css" : "text/html");
@@ -51,7 +63,8 @@ it("personal focus persists before dispatch and restores unknown original reques
     expect(calls.filter(c => c.action === "submit")).toHaveLength(1);
     const requestId = original!.requestId;
     await page.reload();
-    await page.getByRole("button", { name: /核对发布方案/ }).click();
+    await page.getByRole("button", { name: "恢复本机草稿或原请求", exact: true }).click();
+    await page.getByRole("button", { name: /恢复节点/ }).click();
     await page.getByLabel("本机草稿口令").fill("synthetic-independent-passphrase");
     await page.getByRole("button", { name: "解锁", exact: true }).click();
     await page.getByText(/本机草稿与原请求（1）/).click();
@@ -60,14 +73,28 @@ it("personal focus persists before dispatch and restores unknown original reques
     await page.getByText(/已确认接收 · 尚无执行完成证明/).waitFor();
     expect(calls.filter(c => c.action === "submit")).toHaveLength(1);
     expect(calls.find(c => c.action === "status")?.requestId).toBe(requestId);
+    await page.getByRole("button", { name: "展开这件事的成果", exact: true }).click();
+    await page.getByRole("button", { name: "查看这个版本", exact: true }).first().click();
+    await page.getByText("固定版本甲：风险待核对", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "与已打开版本比较", exact: true }).click();
+    await page.getByText("固定版本乙：已补充回退步骤", { exact: true }).waitFor();
+    expect(await page.locator(".focus-artifact-versions article").count()).toBe(2);
     const dir = `test-results/ai-native-delivery/personal-focus-${engine}`; mkdirSync(dir, { recursive: true });
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: `${dir}/${width}.png`, fullPage: true });
     }
+    holdStatus = true;
+    await page.getByRole("button", { name: "核对原回执", exact: true }).click();
+    await expect.poll(() => calls.filter(c => c.action === "status").length).toBe(2);
     await page.getByRole("button", { name: "锁定", exact: true }).click();
     await page.getByRole("heading", { name: "解锁这台设备的草稿" }).waitFor();
     expect(await page.getByLabel("下一句话").count()).toBe(0);
+    await page.getByLabel("本机草稿口令").fill("synthetic-independent-passphrase");
+    await page.getByRole("button", { name: "解锁", exact: true }).click();
+    await page.getByText(/本机草稿与原请求（1）/).waitFor();
+    holdStatus = false;
+    expect(calls.filter(c => c.action === "submit")).toHaveLength(1);
   } finally { await browser.close(); await new Promise<void>((resolve, reject) => server.close(e => e ? reject(e) : resolve())); }
 }, 60000);
