@@ -4139,6 +4139,10 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t action_handler)
 
 #if CONFIG_OCTO_UI_STAGE_FULL
     octo_ui_show_empty();
+    if (bsp_display_lock(1000)) {
+        octo_assistant_ui_open();
+        bsp_display_unlock();
+    }
 #endif
 #if CONFIG_OCTO_UI_STAGE_MINIMAL
     ESP_LOGI(TAG, "Tab5 display ready (stage1-minimal)");

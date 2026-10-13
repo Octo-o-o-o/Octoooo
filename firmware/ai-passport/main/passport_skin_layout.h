@@ -103,14 +103,20 @@ static void skin_voice_layout(void)
 {
     bool b=cfg.skin==1,c=cfg.skin==2;
     bool choosing=voice_phase==V_CHOICE, active=voice_phase==V_LISTEN||voice_waiting();
-    lv_obj_set_style_text_align(voice_title,LV_TEXT_ALIGN_CENTER,0);
-    lv_obj_set_style_text_align(voice_note,LV_TEXT_ALIGN_CENTER,0);
+    lv_obj_set_style_bg_color(voice_root, lv_color_hex(0x202320), 0);
+    lv_obj_set_style_bg_opa(voice_root, LV_OPA_COVER, 0);
+    lv_obj_set_style_text_color(voice_title, lv_color_hex(0xF7F5F0), 0);
+    lv_obj_set_style_text_color(voice_note, lv_color_hex(0xD99576), 0);
+    lv_obj_set_style_text_color(voice_body, lv_color_hex(0xF7F5F0), 0);
+    lv_obj_set_style_text_color(voice_footer, lv_color_hex(0xD99576), 0);
+    lv_obj_set_style_text_align(voice_title,LV_TEXT_ALIGN_LEFT,0);
+    lv_obj_set_style_text_align(voice_note,LV_TEXT_ALIGN_LEFT,0);
     skin_box(voice_wave,24,active?92:73,192,active?76:30);
-    skin_visible(voice_wave,active);
+    skin_visible(voice_wave,false);
     /* 固定正文高度：真实回复/转写长度不可控，超出部分裁在正文区内，不压页脚与选项。 */
     skin_box(voice_body,18,active?190:84,204,active?80:choosing?70:186);
     lv_obj_set_style_pad_all(voice_body,0,0);
-    skin_card(voice_body,theme->bg,0,0);
+    skin_card(voice_body,0x202320,0,0);
     lv_obj_set_style_text_align(voice_body,active?LV_TEXT_ALIGN_CENTER:LV_TEXT_ALIGN_LEFT,0);
     for(int i=0;i<3;++i){
         skin_visible(voice_choices[i],choosing&&i<2);

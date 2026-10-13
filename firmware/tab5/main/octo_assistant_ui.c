@@ -15,6 +15,7 @@
 #include "octo_theme.h"
 
 LV_FONT_DECLARE(lv_font_octo_ui_22);
+LV_FONT_DECLARE(lv_font_octo_ui_32);
 
 static const char *TAG = "octo_assistant";
 
@@ -30,11 +31,12 @@ typedef enum {
     A_FAILED,
     A_SUBMITTING,
     A_PROJECT_DONE,
+    A_DRAFT,
 } assistant_phase_t;
 
 static const char *const PHASE_TEXT[] = {
     "待命", "正在录音", "正在上传", "已收到 · 正在识别", "已识别 · 正在处理",
-    "已完成", "需要你确认", "正在提交", "没有完成", "正在发送", "项目已接收",
+    "已完成", "需要你确认", "正在提交", "没有完成", "正在发送", "项目已接收", "核对文字 · 尚未发送",
 };
 
 static lv_obj_t *s_entry, *s_panel, *s_back, *s_title, *s_phase, *s_phase_dot, *s_phase_label;
@@ -61,10 +63,25 @@ static int s_target = -1;              /* -1 通用助手；0.. 项目；project
 static int s_picker_sel;
 static bool s_picker_open;
 static bool s_catalog_loaded;
+static bool s_target_chosen;
 static lv_obj_t *s_target_btn, *s_picker, *s_picker_list, *s_withdraw;
 static char s_project_session[40];
 static bool s_pending_live;
 static lv_timer_t *s_queue_timer;
+static lv_obj_t *s_draft, *s_draft_keyboard;
+static octo_agent_project_t s_record_project;
+static char s_record_session[40];
+static bool can_cancel_round(void);
+
+static const octo_theme_t *focus_theme(void)
+{
+    static octo_theme_t colors;
+    colors = *octo_theme();
+    colors.bg = 0x202320; colors.card = colors.card2 = 0x30342F; colors.line = 0x4D504B;
+    colors.ink = colors.text = 0xF7F5F0; colors.muted = 0xBBBDB5;
+    colors.accent = 0xD99576; colors.on_accent = 0x202320;
+    return &colors;
+}
 
 static void hidden(lv_obj_t *object, bool hide)
 {
@@ -161,7 +178,7 @@ static void style_primary(lv_obj_t *object, uint32_t fill, uint32_t ink)
 
 static void style_secondary(lv_obj_t *object)
 {
-    const octo_theme_t *theme = octo_theme();
+    const octo_theme_t *theme = focus_theme();
     pill(object);
     lv_obj_set_style_bg_opa(object, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_bg_color(object, lv_color_hex(theme->card2), LV_PART_MAIN);
@@ -174,7 +191,7 @@ static void style_secondary(lv_obj_t *object)
 
 static void style_ghost(lv_obj_t *object)
 {
-    const octo_theme_t *theme = octo_theme();
+    const octo_theme_t *theme = focus_theme();
     pill(object);
     lv_obj_set_style_bg_opa(object, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_bg_color(object, lv_color_hex(theme->card), LV_PART_MAIN);
@@ -186,7 +203,7 @@ static void style_ghost(lv_obj_t *object)
 
 static void style_card(lv_obj_t *object)
 {
-    const octo_theme_t *theme = octo_theme();
+    const octo_theme_t *theme = focus_theme();
     lv_obj_set_style_radius(object, theme->radius, LV_PART_MAIN);
     lv_obj_set_style_bg_color(object, lv_color_hex(theme->card), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(object, LV_OPA_COVER, LV_PART_MAIN);
@@ -210,6 +227,7 @@ static unsigned target_total(void)
 
 static const char *target_label(void)
 {
+    if (!s_target_chosen) return "选择接收方";
     if (s_target < 0) return "通用助手 ←→";
     if ((unsigned)s_target < s_project_count) return s_projects[s_target].name;
     const unsigned index = (unsigned)s_target - s_project_count;
@@ -230,6 +248,7 @@ static void picker_select(int index)
     if (index < 0) index = total - 1;
     if (index >= total) index = 0;
     s_target = index - 1;
+    s_target_chosen = true;
     if (s_target < 0 || (unsigned)s_target < s_project_count) {
         s_project_session[0] = '\0';
     } else {
@@ -270,6 +289,7 @@ static void show_picker(void)
 static void target_event(lv_event_t *event)
 {
     (void)event;
+    if (s_pending_live || s_phase_id == A_SUBMITTING || can_cancel_round()) return;
     show_picker();
 }
 
@@ -308,7 +328,7 @@ static void stop_queue_poll(void)
 static bool can_cancel_round(void)
 {
     return s_phase_id == A_RECORDING || s_phase_id == A_UPLOADING || s_phase_id == A_RECOGNIZING
-        || s_phase_id == A_PROCESSING || s_phase_id == A_CONFIRMING;
+        || s_phase_id == A_PROCESSING || s_phase_id == A_CONFIRMING || s_phase_id == A_DRAFT;
 }
 
 static bool awaiting_gateway(void)
@@ -352,14 +372,17 @@ static void apply_layout(void)
     const bool failed = s_phase_id == A_FAILED;
     const bool project_done = s_phase_id == A_PROJECT_DONE;
     const bool submitting = s_phase_id == A_SUBMITTING;
+    const bool draft = s_phase_id == A_DRAFT;
     const bool focus = invitation || unavailable || recording || upload || recognize || failed || executing || project_done || submitting;
     const bool note = (invitation && (s_round_cancelled || !s_status.received)) || executing;
     const bool context = processing || reply || confirm || submitting || project_done;
-    const bool mic = recording || invitation || reply || failed || project_done;
-    const bool cancel = recording || upload || recognize || processing;
+    const bool mic = recording || invitation || reply || failed || project_done || draft;
+    const bool cancel = recording || upload || recognize || processing || draft;
     const bool idle = invitation || reply || failed || project_done;
 
     hidden(s_focus, !focus);
+    hidden(s_draft, !draft);
+    hidden(s_draft_keyboard, !draft);
     hidden(s_note, !note);
     hidden(s_progress, !recording);
     hidden(s_elapsed, !recording);
@@ -381,7 +404,7 @@ static void apply_layout(void)
     else if (upload || recognize) lv_obj_set_y(s_focus, 276);
     else lv_obj_set_y(s_focus, 259);
 
-    if (recording) place_button(s_cancel, 828, 600, 144, 72);
+    if (recording || draft) place_button(s_cancel, 828, 600, 144, 72);
     else if (cancel) place_button(s_cancel, 552, 600, 176, 72);
 
     if (reply) update_scroll_cue();
@@ -390,7 +413,7 @@ static void apply_layout(void)
 /* 皮肤可能在设置页切换，每次打开和阶段变化都按当前主题重设颜色。 */
 static void restyle(void)
 {
-    const octo_theme_t *theme = octo_theme();
+    const octo_theme_t *theme = focus_theme();
     const bool failed = s_phase_id == A_FAILED;
     lv_obj_set_style_bg_color(s_panel, lv_color_hex(theme->bg), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(s_panel, LV_OPA_COVER, LV_PART_MAIN);
@@ -497,7 +520,8 @@ static void set_phase(assistant_phase_t phase, const char *detail)
     s_phase_id = phase;
     s_phase_tick = lv_tick_get();
     lv_label_set_text(s_phase_label, PHASE_TEXT[phase]);
-    if (phase == A_RECORDING) button_text(s_mic, "说完了，发送");
+    if (phase == A_RECORDING) button_text(s_mic, "结束说话，核对文字");
+    else if (phase == A_DRAFT) button_text(s_mic, "确认发送");
     else if (phase == A_FAILED && s_pending_live) button_text(s_mic, "重试提交");
     else if (phase == A_FAILED) button_text(s_mic, "再说一次");
     else if (phase == A_REPLY) button_text(s_mic, "继续提问");
@@ -509,13 +533,13 @@ static void set_phase(assistant_phase_t phase, const char *detail)
         lv_label_set_text(s_headline, "暂时无法使用语音");
         lv_label_set_text(s_support, blocked);
     } else if (phase == A_READY) {
-        lv_label_set_text(s_headline, "想了解哪项任务？");
-        lv_label_set_text(s_support, "查看任务进展与未读事项。");
+        lv_label_set_text(s_headline, "接着说。\n这次想推进什么？");
+        lv_label_set_text(s_support, s_target_chosen ? "当前接收方已选定，转写后先核对文字。" : "先选择接收方，再开始说话。");
         if (s_round_cancelled) lv_label_set_text(s_note, "已取消，本轮不会继续处理。");
         else lv_label_set_text(s_note, "正在确认语音服务状态，也可以直接尝试。");
     } else if (phase == A_RECORDING) {
         lv_label_set_text(s_headline, "正在听……");
-        lv_label_set_text(s_support, "说完后，点下方发送。");
+        lv_label_set_text(s_support, s_target >= 0 ? "结束后先核对文字，确认才派发。" : "仅查询已授权信息。");
     } else if (phase == A_UPLOADING) {
         lv_label_set_text(s_headline, "正在上传录音");
         lv_label_set_text(s_support, "请稍候，可以取消本轮。");
@@ -526,7 +550,7 @@ static void set_phase(assistant_phase_t phase, const char *detail)
         lv_label_set_text(s_processing, "正在等待网关回复。");
     } else if (phase == A_SUBMITTING) {
         lv_label_set_text(s_headline, "已识别 · 正在提交");
-        lv_label_set_text(s_support, "识别后自动提交，请稍候。");
+        lv_label_set_text(s_support, "已明确发送，正在等待原请求回执。");
     } else if (phase == A_PROJECT_DONE) {
         lv_label_set_text(s_headline, "问题已保存");
         lv_label_set_text(s_support, "已排队，等待原生轮次");
@@ -550,6 +574,7 @@ static void close_panel(bool restore_host)
     if (octo_audio_is_recording()) octo_audio_cancel();
     /* 提交已发出后返回只关页面，不再发送 assistant.cancel。 */
     if (can_cancel_round()) octo_network_assistant_cancel();
+    lv_textarea_set_text(s_draft, "");
     stop_queue_poll();
     s_picker_open = false;
     s_open = false;
@@ -606,6 +631,20 @@ static void withdraw_event(lv_event_t *event)
 static void mic_event(lv_event_t *event)
 {
     (void)event;
+    if (!s_target_chosen) { show_picker(); return; }
+    if (s_phase_id == A_DRAFT) {
+        const char *draft = lv_textarea_get_text(s_draft);
+        if (draft == NULL || draft[0] == '\0' || strlen(draft) >= OAC_TEXT_MAX) return;
+        if (!s_record_project.id[0] && !s_record_session[0]) return;
+        char request_id[OAC_ID_LEN]; uint8_t random16[16];
+        for (unsigned i = 0; i < sizeof(random16); ++i) random16[i] = (uint8_t)esp_random();
+        oac_uuid4(request_id, random16);
+        set_phase(A_SUBMITTING, NULL);
+        octo_network_agent_submit(s_record_project.id[0] ? s_record_project.id : NULL,
+            s_record_project.id[0] ? s_record_project.revision : NULL,
+            s_record_session[0] ? s_record_session : NULL, request_id, draft);
+        return;
+    }
     if (s_phase_id == A_FAILED && s_pending_live) {
         s_pending_live = false;
         octo_network_agent_retry();
@@ -623,6 +662,9 @@ static void mic_event(lv_event_t *event)
         return;
     }
     octo_speech_cancel();
+    memset(&s_record_project, 0, sizeof(s_record_project));
+    copy_text(s_record_session, sizeof(s_record_session), s_project_session);
+    if (s_target >= 0 && (unsigned)s_target < s_project_count) s_record_project = s_projects[s_target];
     if (octo_audio_start_assistant() != ESP_OK) {
         set_phase(A_FAILED, "麦克风暂时不可用，请稍后重试。");
         return;
@@ -644,6 +686,7 @@ static void cancel_event(lv_event_t *event)
     if (octo_audio_is_recording()) octo_audio_cancel();
     else octo_network_assistant_cancel();
     s_round_cancelled = true;
+    lv_textarea_set_text(s_draft, "");
     set_phase(A_READY, NULL);
 }
 
@@ -658,6 +701,9 @@ void octo_assistant_ui_catalog(const octo_agent_project_t *projects, unsigned pr
                                const octo_agent_session_t *sessions, unsigned session_count, const char *note)
 {
     if (!s_open || !bsp_display_lock(1000)) return;
+    if (can_cancel_round() || s_phase_id == A_SUBMITTING) { bsp_display_unlock(); return; }
+    // A catalog replacement invalidates the index selection; never choose a fallback receiver.
+    s_target_chosen = false;
     if (projects != NULL) {
         s_project_count = project_count > OCTO_AGENT_PROJECT_MAX ? OCTO_AGENT_PROJECT_MAX : project_count;
         memcpy(s_projects, projects, s_project_count * sizeof(octo_agent_project_t));
@@ -668,7 +714,8 @@ void octo_assistant_ui_catalog(const octo_agent_project_t *projects, unsigned pr
         memcpy(s_sessions, sessions, s_session_count * sizeof(octo_agent_session_t));
     }
     /* 目录刷新后校正选中目标；目标消失则回落到通用助手。 */
-    if (s_target >= (int)(s_project_count + s_session_count)) picker_select(0);
+    if (s_target >= (int)(s_project_count + s_session_count)) s_target = -1;
+    button_text(s_target_btn, target_label());
     if (note != NULL && note[0] != '\0' && s_phase_id == A_READY) lv_label_set_text(s_support, note);
     if (s_picker_open) { s_picker_open = false; show_picker(); }
     bsp_display_unlock();
@@ -740,35 +787,26 @@ void octo_assistant_ui_event(const oac_event_t *event, const oac_status_t *statu
             if (s_phase_id == A_READY) set_phase(A_READY, NULL);
             break;
         case OAC_EVENT_ACCEPTED:
-            set_phase(A_RECOGNIZING, NULL);
+            if (s_phase_id == A_UPLOADING || s_phase_id == A_RECORDING) set_phase(A_RECOGNIZING, NULL);
             break;
         case OAC_EVENT_RECOGNIZED:
             lv_label_set_text(s_transcript, event->text);
             set_phase(A_PROCESSING, NULL);
             break;
         case OAC_EVENT_TRANSCRIBED: {
-            /* 识别完成 → 自动提交项目请求；正文以网关转写为准。 */
+            /* A late or duplicate transcription must never restart or dispatch a round. */
+            if (s_round_cancelled || (s_phase_id != A_RECOGNIZING && s_phase_id != A_UPLOADING)) break;
             lv_label_set_text(s_transcript, event->text);
             if (event->text[0] == '\0') {
                 set_phase(A_FAILED, "没有听到有效内容，请再说一次。");
                 break;
             }
-            const octo_agent_project_t *project =
-                (unsigned)s_target < s_project_count ? &s_projects[s_target] : NULL;
-            const char *session_id = s_project_session[0] ? s_project_session : NULL;
-            if (project == NULL && session_id == NULL) {
+            if (!s_record_project.id[0] && !s_record_session[0]) {
                 set_phase(A_FAILED, "暂不可提问，尚无授权目标。");
                 break;
             }
-            /* 请求体在 UI 侧构造一次并保存：失败重试复用同一 request_id，不会双发。 */
-            char request_id[OAC_ID_LEN];
-            uint8_t random16[16];
-            for (unsigned i = 0; i < sizeof(random16); ++i) random16[i] = (uint8_t)esp_random();
-            oac_uuid4(request_id, random16);
-            octo_network_agent_submit(project != NULL ? project->id : NULL,
-                                      project != NULL ? project->revision : NULL, session_id,
-                                      request_id, event->text);
-            set_phase(A_SUBMITTING, NULL);
+            lv_textarea_set_text(s_draft, event->text);
+            set_phase(A_DRAFT, NULL);
             break;
         }
         case OAC_EVENT_REPLY:
@@ -884,7 +922,7 @@ bool octo_assistant_ui_key(const octo_key_event_t *event)
     }
     if (event->id == OCTO_KEY_ENTER || event->id == OCTO_KEY_SPACE) {
         if (s_phase_id == A_READY || s_phase_id == A_RECORDING || s_phase_id == A_REPLY ||
-            s_phase_id == A_FAILED || s_phase_id == A_PROJECT_DONE) {
+            s_phase_id == A_FAILED || s_phase_id == A_PROJECT_DONE || s_phase_id == A_DRAFT) {
             if (s_phase_id != A_READY || refusal() == NULL) mic_event(NULL);
         }
         return true;
@@ -912,13 +950,13 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     s_panel = box(screen, 0, 0, 1280, 720);
     lv_obj_set_style_bg_opa(s_panel, LV_OPA_COVER, LV_PART_MAIN);
 
-    s_back = button(s_panel, "返回", 40, 28, 132, 64, back_event, NULL);
-    s_title = text(s_panel, "语音助手");
-    lv_obj_set_pos(s_title, 400, 36);
-    lv_obj_set_width(s_title, 480);
-    lv_obj_set_style_text_align(s_title, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    s_back = button(s_panel, "更多功能", 1090, 28, 144, 64, back_event, NULL);
+    s_title = text(s_panel, "Anyvia");
+    lv_obj_set_pos(s_title, 48, 36);
+    lv_obj_set_width(s_title, 200);
+    lv_obj_set_style_text_font(s_title, &lv_font_octo_ui_32, LV_PART_MAIN);
 
-    s_phase = box(s_panel, 800, 36, 432, 48);
+    s_phase = box(s_panel, 730, 36, 320, 48);
     lv_obj_set_flex_flow(s_phase, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(s_phase, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(s_phase, 10, LV_PART_MAIN);
@@ -935,15 +973,16 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     lv_obj_set_style_pad_row(s_focus, 16, LV_PART_MAIN);
     s_headline = text(s_focus, "");
     lv_obj_set_width(s_headline, 960);
-    lv_obj_set_style_text_align(s_headline, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_set_style_text_align(s_headline, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN);
+    lv_obj_set_style_text_font(s_headline, &lv_font_octo_ui_32, LV_PART_MAIN);
     lv_label_set_long_mode(s_headline, LV_LABEL_LONG_WRAP);
     s_support = text(s_focus, "");
     lv_obj_set_width(s_support, 960);
-    lv_obj_set_style_text_align(s_support, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_set_style_text_align(s_support, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN);
     lv_label_set_long_mode(s_support, LV_LABEL_LONG_WRAP);
     s_note = text(s_focus, "");
     lv_obj_set_width(s_note, 960);
-    lv_obj_set_style_text_align(s_note, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_set_style_text_align(s_note, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN);
     lv_label_set_long_mode(s_note, LV_LABEL_LONG_WRAP);
 
     s_progress = lv_bar_create(s_panel);
@@ -1021,7 +1060,7 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     hidden(s_withdraw, true);
 
     /* 目标选择器：标题行右侧的下拉按钮 + 居中弹层（项目/会话来自网关目录）。 */
-    s_target_btn = button(s_panel, "通用助手 ←→", 190, 28, 220, 64, target_event, NULL);
+    s_target_btn = button(s_panel, "选择接收方", 176, 110, 600, 64, target_event, NULL);
     style_secondary(s_target_btn);
 
     s_picker = box(s_panel, 300, 96, 680, 560);
@@ -1032,6 +1071,18 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     lv_obj_set_scroll_dir(s_picker_list, LV_DIR_VER);
     lv_obj_add_flag(s_picker_list, LV_OBJ_FLAG_SCROLLABLE);
     hidden(s_picker, true);
+
+    s_draft = lv_textarea_create(s_panel);
+    lv_obj_set_pos(s_draft, 176, 140);
+    lv_obj_set_size(s_draft, 928, 230);
+    lv_obj_set_style_text_font(s_draft, &lv_font_octo_ui_22, LV_PART_MAIN);
+    lv_textarea_set_max_length(s_draft, OAC_TEXT_MAX - 1);
+    lv_textarea_set_placeholder_text(s_draft, "核对或编辑，再确认发送");
+    s_draft_keyboard = lv_keyboard_create(s_panel);
+    lv_obj_set_pos(s_draft_keyboard, 176, 388);
+    lv_obj_set_size(s_draft_keyboard, 928, 190);
+    lv_keyboard_set_textarea(s_draft_keyboard, s_draft);
+    hidden(s_draft, true); hidden(s_draft_keyboard, true);
 
     lv_timer_create(tick, 100, NULL);
     hidden(s_panel, true);
