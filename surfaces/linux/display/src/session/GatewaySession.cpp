@@ -957,6 +957,7 @@ void GatewaySession::refresh_personal_inputs() {
 
 bool GatewaySession::select_personal_input(const QString& id) {
     if (!authenticated_ || personal_busy_ || personal_pending() || personal_storage_error_ || project_request_unresolved()) return false;
+    if (voice_ui_==VoiceUi::Uploading || voice_ui_==VoiceUi::Recognizing || voice_ui_==VoiceUi::Processing || voice_ui_==VoiceUi::Draft) return false;
     for (const auto& v:personal_inputs_) {
         const auto p=v.toObject();
         if (p["id"].toString()!=id || !personal_input::permission(p)) continue;

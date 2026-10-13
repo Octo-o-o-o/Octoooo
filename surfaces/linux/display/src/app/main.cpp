@@ -3098,6 +3098,8 @@ private:
     void hit_voice(const QPoint& pt) {
         if (focus_experience_ && focus_select_target_ && personal_picker_ && session_->voice_ui()!=anyvia::display::VoiceUi::Draft) {
             if (personal_exit_.contains(pt)) { return_to_public(); return; }
+            const auto phase=session_->voice_ui();
+            if (recording_ || phase==anyvia::display::VoiceUi::Uploading || phase==anyvia::display::VoiceUi::Recognizing || phase==anyvia::display::VoiceUi::Processing) return;
             if (personal_refresh_.contains(pt)) {
                 if (session_->personal_pending()) session_->check_personal_receipt(); else session_->refresh_personal_inputs();
             } else if (personal_legacy_.contains(pt)) {
@@ -3259,6 +3261,8 @@ private:
 
     void start_talk() {
         speech_->cancel();
+        // A physical key must not record against the previous target while its picker is open.
+        if (focus_experience_ && focus_select_target_) return;
         if (!session_->is_authenticated()) return;
         if (session_->personal_pending()) { session_->check_personal_receipt(); return; }
         if (session_->personal_selected() && !session_->personal_can_input()) { session_->show_voice_error(QStringLiteral("个人许可已过期或正在核对，请重新读取。")); return; }

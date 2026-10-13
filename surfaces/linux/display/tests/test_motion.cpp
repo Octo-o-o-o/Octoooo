@@ -160,6 +160,18 @@ public:
         window.hit_voice(window.personal_hits_.first().center());
         check(window.session_->personal_selected() && !window.focus_select_target_,"explicit choice opens exact personal context");
         check(!window.recording_ && !window.session_->personal_pending(),"selection does not record or dispatch");
+        const auto selected_label=window.session_->personal_label();
+        window.focus_select_target_=true; window.personal_picker_page_=0;
+        window.draw_voice(&pp,QRect(0,0,1280,800));
+        window.last_call_ms_=0; window.trigger_voice();
+        check(!window.recording_,"physical voice key cannot use old selection while picker is open");
+        // Reproduce an already-active local capture independently of ALSA availability.
+        window.recording_=true;
+        window.hit_voice(window.personal_hits_.first().center());
+        check(window.session_->personal_label()==selected_label,"active capture must freeze exact personal recipient");
+        window.hit_voice(window.personal_legacy_.center());
+        check(window.personal_picker_ && window.session_->personal_selected(),"active capture cannot fall back to v2 target");
+        window.recording_=false; window.focus_select_target_=false;
         window.draw_focus(&pp,1280,800); pp.end(); personal.save("/tmp/anyvia-personal-focus.png");
         window.open_text_draft(); check(window.session_->voice_ui()==anyvia::display::VoiceUi::Draft,"personal keyboard opens editable review");
         window.edit_draft_key(QStringLiteral("不发布，仅修改第二版。"));
