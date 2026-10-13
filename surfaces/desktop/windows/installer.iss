@@ -18,6 +18,7 @@ OutputDir=..\..\..\artifacts\windows-installer
 Compression=lzma2/fast
 SolidCompression=no
 WizardStyle=modern
+SetupIconFile=Anyvia\Assets\anyvia.ico
 UninstallDisplayIcon={app}\Anyvia.exe
 CloseApplications=no
 RestartApplications=no

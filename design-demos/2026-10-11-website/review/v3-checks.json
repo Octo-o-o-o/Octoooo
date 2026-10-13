@@ -1,0 +1,161 @@
+{
+  "checks": [
+    {
+      "check": "width 1440 no overflow",
+      "passed": true
+    },
+    {
+      "check": "width 768 no overflow",
+      "passed": true
+    },
+    {
+      "check": "width 390 no overflow",
+      "passed": true
+    },
+    {
+      "check": "width 320 no overflow",
+      "passed": true
+    },
+    {
+      "check": "four recognizable agent cards",
+      "passed": true
+    },
+    {
+      "check": "all icons loaded",
+      "passed": true
+    },
+    {
+      "check": "journey 1",
+      "passed": true
+    },
+    {
+      "check": "journey 2",
+      "passed": true
+    },
+    {
+      "check": "journey 3",
+      "passed": true
+    },
+    {
+      "check": "journey 4",
+      "passed": true
+    },
+    {
+      "check": "journey 5",
+      "passed": true
+    },
+    {
+      "check": "decision agree",
+      "passed": true
+    },
+    {
+      "check": "decision reject",
+      "passed": true
+    },
+    {
+      "check": "decision modify",
+      "passed": true
+    },
+    {
+      "check": "device phone at 1440",
+      "passed": true
+    },
+    {
+      "check": "device tablet at 1440",
+      "passed": true
+    },
+    {
+      "check": "device desktop at 1440",
+      "passed": true
+    },
+    {
+      "check": "device watch at 1440",
+      "passed": true
+    },
+    {
+      "check": "device phone at 390",
+      "passed": true
+    },
+    {
+      "check": "device tablet at 390",
+      "passed": true
+    },
+    {
+      "check": "device desktop at 390",
+      "passed": true
+    },
+    {
+      "check": "device watch at 390",
+      "passed": true
+    },
+    {
+      "check": "device phone at 320",
+      "passed": true
+    },
+    {
+      "check": "device tablet at 320",
+      "passed": true
+    },
+    {
+      "check": "device desktop at 320",
+      "passed": true
+    },
+    {
+      "check": "device watch at 320",
+      "passed": true
+    },
+    {
+      "check": "journal handled",
+      "passed": true
+    },
+    {
+      "check": "journal waiting",
+      "passed": true
+    },
+    {
+      "check": "journal owner",
+      "passed": true
+    },
+    {
+      "check": "journal all",
+      "passed": true
+    },
+    {
+      "check": "journal discloses basis",
+      "passed": true
+    },
+    {
+      "check": "journal to decision",
+      "passed": true
+    },
+    {
+      "check": "review dialog",
+      "passed": true
+    },
+    {
+      "check": "escape closes dialog",
+      "passed": true
+    },
+    {
+      "check": "FAQ opens",
+      "passed": true
+    },
+    {
+      "check": "internal links",
+      "passed": true
+    },
+    {
+      "check": "no browser errors",
+      "passed": true
+    },
+    {
+      "check": "offline file opens with logo",
+      "passed": true
+    },
+    {
+      "check": "offline agent icons",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

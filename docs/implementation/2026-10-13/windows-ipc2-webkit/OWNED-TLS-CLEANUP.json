@@ -1,0 +1,20 @@
+{
+  "Checked": "2026-10-13T05:50:50.2261439+08:00",
+  "Scope": "Only two exact task-owned localhost fixture files; no recursive removal or security changes",
+  "Status": "PASS",
+  "Removed": [
+    {
+      "Name": "cert.pem",
+      "Bytes": 1151,
+      "Modified": "2026-10-12T18:06:37.2671709+08:00"
+    },
+    {
+      "Name": "key.pem",
+      "Bytes": 1704,
+      "Modified": "2026-10-12T18:06:37.2610934+08:00"
+    }
+  ],
+  "PublicCertificateSHA256": "3f51e39ff37868facc91009cfea36c71e9d21444e514c824a87a6886fb9ccffe",
+  "PrivateKey": "Removed; neither key bytes nor key digest exported",
+  "FutureReproduction": "Create a fresh unique localhost certificate/key directory"
+}

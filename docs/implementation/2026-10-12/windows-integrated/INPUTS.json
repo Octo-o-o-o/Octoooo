@@ -1,0 +1,47 @@
+{
+  "codeSHA": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+  "pairedCodeSHAs": {
+    "Anyvia": "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+    "Assistant": "3284d6ccaf95f9d6412adad9e7a4db6320154311"
+  },
+  "overallAcceptance": "FAIL",
+  "remoteWrites": "NOT_RUN",
+  "hashScope": "Committed UTF-8 LF file bytes, matching existing repository .gitattributes eol=lf. Source snapshot byte hashes also retained.",
+  "files": [
+    {
+      "file": "RESULT.md",
+      "bytes": 17802,
+      "sha256": "44aba49998c8e6aeb8ca1fde66a6c3dbdf9bbbd23e66b9130351ad25eed01ebd",
+      "sourceSnapshotBytes": 17803,
+      "sourceSnapshotSHA256": "b967b3711bf89f37f4620647ffd9962677fee99adacc35639d699c7d8dafd780"
+    },
+    {
+      "file": "COMMANDS.json",
+      "bytes": 177834,
+      "sha256": "dd74f8dd8305ba46afb22f17eb4cb5cc08b557ccbd05fc204c111085a0c67c6e",
+      "sourceSnapshotBytes": 181716,
+      "sourceSnapshotSHA256": "f8e1bd856981c23ee22db7b36736e5b5dcf465e6ccd0ed19168116b2d66b0b0f"
+    },
+    {
+      "file": "ARTIFACTS.json",
+      "bytes": 4573,
+      "sha256": "f4fa82a6352f9aa05f49eb0e339be5b32de47520e4c0cb427b235d6bfb332019",
+      "sourceSnapshotBytes": 4679,
+      "sourceSnapshotSHA256": "4b15fb1fe7ff44137496533c59d78f62adde7880e34c7b69e7117b8cce18e406"
+    },
+    {
+      "file": "REPORT-REVIEW.md",
+      "bytes": 9262,
+      "sha256": "30c6e8f15841bedbca448b0d8c6aeb400c5b54c857ebf74a6b4e33271b8d4b49",
+      "sourceSnapshotBytes": 9262,
+      "sourceSnapshotSHA256": "30c6e8f15841bedbca448b0d8c6aeb400c5b54c857ebf74a6b4e33271b8d4b49"
+    }
+  ],
+  "redactionScope": "Repository evidence copies replace personal Windows home prefix with %USERPROFILE%. Original local report and sourceSnapshot hashes are preserved outside the repositories. No product code, assertion or privacy rule changed.",
+  "redactedPrefixCounts": {
+    "RESULT.md": 1,
+    "COMMANDS.json": 0,
+    "ARTIFACTS.json": 0,
+    "REPORT-REVIEW.md": 0
+  }
+}

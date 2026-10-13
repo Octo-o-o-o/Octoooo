@@ -1,0 +1,48 @@
+{
+  "name": "Anyvia complete seven-region design",
+  "reference": {
+    "width": 1440,
+    "region_height": 1000,
+    "behavior": "content-driven height; never clip expanded details"
+  },
+  "colors": {
+    "paper": "#faf8f3",
+    "ink": "#182126",
+    "muted": "#657078",
+    "copper": "#a65134",
+    "copper_decorative": "#b85f3d",
+    "rule": "#d9d2c6",
+    "dark_story": "#202720"
+  },
+  "typography": {
+    "family": "Noto Sans CJK SC (local Anyvia subset)",
+    "heading_weight": 400,
+    "body_weight": 400,
+    "body_px": 16,
+    "desktop_h1_px": 74,
+    "desktop_h2_px": 68
+  },
+  "layout": {
+    "max_width_px": 1440,
+    "desktop_gutter_px": 64,
+    "mobile_gutter_px": 22,
+    "breakpoints_px": [
+      1199,
+      899,
+      680,
+      370
+    ],
+    "spacing_unit_px": 8
+  },
+  "motion": {
+    "scroll": "smooth unless reduced motion",
+    "autoplay": false
+  },
+  "content_rules": {
+    "main_agent_grid": "icon and name only",
+    "copy": "real editable HTML",
+    "privacy": "target-design qualification retained",
+    "demo": "no real execution, transmission, or authorization"
+  },
+  "verification": "Static and DOM-stub logic tested; native browser rendering not performed"
+}

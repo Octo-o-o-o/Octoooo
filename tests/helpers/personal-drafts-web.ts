@@ -9,7 +9,7 @@ import type { Page } from "playwright";
 import { expect } from "vitest";
 import { owner, r6Gateway } from "./r6-gateway.js";
 export const phrase="independent-browser-draft-synthetic-password", marker="PUBLIC-SYNTHETIC-COLD-OFFLINE-DRAFT-正文";
-export function profileDirectory(label:string){const root=resolve("artifacts/pd");mkdirSync(root,{recursive:true});return mkdtempSync(join(root,label.slice(0,2)+"-"));}
+export function profileDirectory(label:string){const root=process.env.ANYVIA_DRAFT_PROFILE_ROOT??resolve("artifacts/pd");if(!isAbsolute(root))throw new Error("Personal draft profile root must be absolute.");mkdirSync(root,{recursive:true});return mkdtempSync(join(root,label.slice(0,2)+"-"));}
 function artifactHash(root:string){const hash=createHash("sha256");const walk=(path:string)=>{for(const item of readdirSync(path,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const file=join(path,item.name);if(item.isDirectory())walk(file);else hash.update(relative(root,file)).update(readFileSync(file));}};walk(root);return hash.digest("hex");}
 export async function draftFixture(options:{storageProbe?:boolean}={}){
  const root=process.env.ANYVIA_DRAFT_CANDIDATE_DIST??resolve("apps/web/dist/owner");if(!isAbsolute(root))throw new Error("Personal draft bundle path must be absolute.");

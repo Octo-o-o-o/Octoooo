@@ -6,8 +6,11 @@ $env:PATH = "$tools/node/node-v22.23.2-win-x64;" + $env:PATH
 & pnpm build:packages
 if($LASTEXITCODE -ne 0){throw 'Workspace package build failed'}
 & "$PSScriptRoot/build-windows-native.ps1"
+& "$PSScriptRoot/runtime/install-windows-runtime.ps1" -Destination (Join-Path (Get-Location) 'artifacts/windows-project-runtime') | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Project runtime verification failed' }
 & "$tools/node/node-v22.23.2-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts
 if($LASTEXITCODE -ne 0){throw 'Windows gateway stage failed'}
+& "$PSScriptRoot/build-windows-brand.ps1"
 & "$tools/dotnet/dotnet.exe" publish surfaces/desktop/windows/Anyvia/Anyvia.csproj -c Release -o artifacts/windows-stage --self-contained true -p:RestoreLockedMode=true
 if($LASTEXITCODE -ne 0){throw '.NET publish failed'}
 $stage = (Resolve-Path artifacts/windows-stage).Path

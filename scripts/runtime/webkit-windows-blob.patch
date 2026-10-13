@@ -1,0 +1,652 @@
+diff --git a/Source/WebCore/platform/graphics/win/MediaPlayerPrivateMediaFoundation.cpp b/Source/WebCore/platform/graphics/win/MediaPlayerPrivateMediaFoundation.cpp
+index 02d962ac8..1e3a0789d 100644
+--- a/Source/WebCore/platform/graphics/win/MediaPlayerPrivateMediaFoundation.cpp
++++ b/Source/WebCore/platform/graphics/win/MediaPlayerPrivateMediaFoundation.cpp
+@@ -38,6 +38,10 @@
+ #include "LocalFrameView.h"
+ #include "MediaPlayer.h"
+ #include "NotImplemented.h"
++#include "PlatformMediaResourceLoader.h"
++#include "ResourceRequest.h"
++#include "ResourceResponse.h"
++#include "SharedBuffer.h"
+ #include <shlwapi.h>
+ #include <wtf/MainThread.h>
+ #include <wtf/NeverDestroyed.h>
+@@ -131,12 +135,14 @@ MediaPlayerPrivateMediaFoundation::MediaPlayerPrivateMediaFoundation(MediaPlayer
+     , m_volume(1.0)
+     , m_networkState(MediaPlayer::NetworkState::Empty)
+     , m_readyState(MediaPlayer::ReadyState::HaveNothing)
++    , m_blobLoadTimer(*this, &MediaPlayerPrivateMediaFoundation::blobLoadTimedOut)
+ {
+     createSession();
+ }
+ 
+ MediaPlayerPrivateMediaFoundation::~MediaPlayerPrivateMediaFoundation()
+ {
++    cancelLoad();
+     notifyDeleted();
+     endSession();
+ }
+@@ -220,6 +226,7 @@ MediaPlayer::SupportsType MediaPlayerPrivateMediaFoundation::supportsType(const
+ 
+ void MediaPlayerPrivateMediaFoundation::load(const String& url)
+ {
++    cancelLoad();
+     auto player = m_player.get();
+     if (!player)
+         return;
+@@ -229,22 +236,66 @@ void MediaPlayerPrivateMediaFoundation::load(const String& url)
+         m_cachedNaturalSize = FloatSize();
+     }
+ 
+-    startCreateMediaSource(url);
+-
+     m_networkState = MediaPlayer::NetworkState::Loading;
+     player->networkStateChanged();
+     m_readyState = MediaPlayer::ReadyState::HaveNothing;
+     player->readyStateChanged();
++    if (!m_mediaSession && !createSession()) {
++        onNetworkStateChanged(MediaPlayer::NetworkState::NetworkError);
++        return;
++    }
++    if (!startCreateMediaSource(url)) {
++        cancelLoad();
++        onNetworkStateChanged(MediaPlayer::NetworkState::NetworkError);
++    }
++}
++
++void MediaPlayerPrivateMediaFoundation::stopBlobRequest()
++{
++    if (auto resource = std::exchange(m_blobResource, nullptr)) {
++        resource->setClient(nullptr);
++        resource->shutdown();
++    }
++    m_blobLoader = nullptr;
+ }
+ 
+ void MediaPlayerPrivateMediaFoundation::cancelLoad()
+ {
+-    notImplemented();
++    ++m_loadGeneration;
++    m_blobLoadTimer.stop();
++    stopBlobRequest();
++    if (m_sourceResolver && m_sourceCancelCookie)
++        m_sourceResolver->CancelObjectCreation(m_sourceCancelCookie.get());
++    m_sourceCancelCookie = nullptr;
++    m_sourceResolver = nullptr;
++    // 每一代使用独立会话，旧事件即使已投递到主线程也不能复活新播放。
++    if (auto session = std::exchange(m_mediaSession, nullptr))
++        session->Shutdown();
++    if (auto source = std::exchange(m_mediaSource, nullptr))
++        source->Shutdown();
++    m_sourcePD = nullptr;
++    m_topology = nullptr;
++    m_videoDisplay = nullptr;
++    m_presenter = nullptr;
++    m_seekPromise = std::nullopt;
++    m_paused = true;
++    m_hasAudio = false;
++    m_hasVideo = false;
++    m_sessionEnded = false;
++    m_blobByteStream = nullptr;
++    m_blobMemoryStream = nullptr;
++    m_blobData.clear();
++    m_blobMimeType = { };
++    m_blobLoadActive = false;
+ }
+ 
+ void MediaPlayerPrivateMediaFoundation::play()
+ {
+     m_paused = !startSession();
++    if (m_paused) {
++        cancelLoad();
++        onNetworkStateChanged(MediaPlayer::NetworkState::DecodeError);
++    }
+ }
+ 
+ void MediaPlayerPrivateMediaFoundation::pause()
+@@ -427,38 +478,49 @@ DestinationColorSpace MediaPlayerPrivateMediaFoundation::colorSpace()
+ 
+ HRESULT beginGetEvent(WeakPtr<MediaPlayerPrivateMediaFoundation> weakThis, COMPtr<IMFMediaSession> mediaSession)
+ {
+-    auto callback = adoptCOM(new MediaPlayerPrivateMediaFoundation::AsyncCallback([weakThis, mediaSession](IMFAsyncResult* asyncResult) {
++    // 真正的 MF 失败走错误和资源释放；旧会话关闭产生的失败不影响新一代。
++    auto failSession = [weakThis, mediaSession](MediaPlayer::NetworkState state = MediaPlayer::NetworkState::DecodeError) {
++        callOnMainThread([weakThis, mediaSession, state] {
++            if (!weakThis || weakThis->m_mediaSession.get() != mediaSession.get())
++                return;
++            weakThis->cancelLoad();
++            weakThis->onNetworkStateChanged(state);
++        });
++    };
++    auto callback = adoptCOM(new MediaPlayerPrivateMediaFoundation::AsyncCallback([weakThis, mediaSession, failSession](IMFAsyncResult* asyncResult) {
+         COMPtr<IMFMediaEvent> event;
+ 
+         // Get the event from the event queue.
+         HRESULT hr = mediaSession->EndGetEvent(asyncResult, &event);
+-        if (FAILED(hr))
++        if (FAILED(hr)) {
++            failSession();
+             return;
++        }
+ 
+         // Get the event type.
+         MediaEventType mediaEventType;
+         hr = event->GetType(&mediaEventType);
+-        if (FAILED(hr))
++        if (FAILED(hr)) {
++            failSession();
+             return;
++        }
+ 
+         HRESULT status;
+         hr = event->GetStatus(&status);
+-        if (FAILED(hr))
++        if (FAILED(hr)) {
++            failSession();
+             return;
++        }
+ 
+-        if (status == MF_E_TOPO_CODEC_NOT_FOUND) {
+-            callOnMainThread([weakThis] {
+-                if (!weakThis)
+-                    return;
+-                weakThis->onNetworkStateChanged(MediaPlayer::NetworkState::FormatError);
+-            });
++        if (FAILED(status)) {
++            failSession(status == MF_E_TOPO_CODEC_NOT_FOUND ? MediaPlayer::NetworkState::FormatError : MediaPlayer::NetworkState::DecodeError);
+             return;
+         }
+ 
+         switch (mediaEventType) {
+         case MESessionTopologySet: {
+-            callOnMainThread([weakThis] {
+-                if (!weakThis)
++            callOnMainThread([weakThis, mediaSession] {
++                if (!weakThis || weakThis->m_mediaSession.get() != mediaSession.get())
+                     return;
+                 weakThis->onTopologySet();
+             });
+@@ -466,8 +528,8 @@ HRESULT beginGetEvent(WeakPtr<MediaPlayerPrivateMediaFoundation> weakThis, COMPt
+         }
+ 
+         case MESessionStarted: {
+-            callOnMainThread([weakThis] {
+-                if (!weakThis)
++            callOnMainThread([weakThis, mediaSession] {
++                if (!weakThis || weakThis->m_mediaSession.get() != mediaSession.get())
+                     return;
+                 weakThis->onSessionStarted();
+             });
+@@ -475,8 +537,8 @@ HRESULT beginGetEvent(WeakPtr<MediaPlayerPrivateMediaFoundation> weakThis, COMPt
+         }
+ 
+         case MEBufferingStarted: {
+-            callOnMainThread([weakThis] {
+-                if (!weakThis)
++            callOnMainThread([weakThis, mediaSession] {
++                if (!weakThis || weakThis->m_mediaSession.get() != mediaSession.get())
+                     return;
+                 weakThis->onBufferingStarted();
+             });
+@@ -484,8 +546,8 @@ HRESULT beginGetEvent(WeakPtr<MediaPlayerPrivateMediaFoundation> weakThis, COMPt
+         }
+ 
+         case MEBufferingStopped: {
+-            callOnMainThread([weakThis] {
+-                if (!weakThis)
++            callOnMainThread([weakThis, mediaSession] {
++                if (!weakThis || weakThis->m_mediaSession.get() != mediaSession.get())
+                     return;
+                 weakThis->onBufferingStopped();
+             });
+@@ -493,8 +555,8 @@ HRESULT beginGetEvent(WeakPtr<MediaPlayerPrivateMediaFoundation> weakThis, COMPt
+         }
+ 
+         case MESessionEnded: {
+-            callOnMainThread([weakThis] {
+-                if (!weakThis)
++            callOnMainThread([weakThis, mediaSession] {
++                if (!weakThis || weakThis->m_mediaSession.get() != mediaSession.get())
+                     return;
+                 weakThis->onSessionEnded();
+             });
+@@ -505,11 +567,7 @@ HRESULT beginGetEvent(WeakPtr<MediaPlayerPrivateMediaFoundation> weakThis, COMPt
+             break;
+ 
+         case MEError:
+-            callOnMainThread([weakThis] {
+-                if (!weakThis)
+-                    return;
+-                weakThis->onNetworkStateChanged(MediaPlayer::NetworkState::DecodeError);
+-            });
++            failSession();
+             return;
+         }
+ 
+@@ -517,8 +575,10 @@ HRESULT beginGetEvent(WeakPtr<MediaPlayerPrivateMediaFoundation> weakThis, COMPt
+             // For all other events, ask the media session for the
+             // next event in the queue.
+             hr = beginGetEvent(weakThis, mediaSession.get());
+-            if (FAILED(hr))
++            if (FAILED(hr)) {
++                failSession();
+                 return;
++            }
+         }
+     }));
+     return mediaSession->BeginGetEvent(callback.get(), nullptr);
+@@ -526,15 +586,21 @@ HRESULT beginGetEvent(WeakPtr<MediaPlayerPrivateMediaFoundation> weakThis, COMPt
+ 
+ bool MediaPlayerPrivateMediaFoundation::createSession()
+ {
+-    if (FAILED(MFStartup(MF_VERSION, MFSTARTUP_FULL)))
+-        return false;
++    if (!m_mediaFoundationStarted) {
++        if (FAILED(MFStartup(MF_VERSION, MFSTARTUP_FULL)))
++            return false;
++        m_mediaFoundationStarted = true;
++    }
+ 
+     if (FAILED(MFCreateMediaSession(nullptr, &m_mediaSession)))
+         return false;
+ 
+     // Get next event.
+     HRESULT hr = beginGetEvent(m_weakThis, m_mediaSession);
+-    ASSERT_UNUSED(hr, SUCCEEDED(hr));
++    if (FAILED(hr)) {
++        cancelLoad();
++        return false;
++    }
+ 
+     return true;
+ }
+@@ -549,7 +615,6 @@ bool MediaPlayerPrivateMediaFoundation::startSession()
+     varStart.vt = VT_EMPTY;
+ 
+     HRESULT hr = m_mediaSession->Start(nullptr, &varStart);
+-    ASSERT(SUCCEEDED(hr));
+ 
+     PropVariantClear(&varStart);
+ 
+@@ -563,14 +628,19 @@ bool MediaPlayerPrivateMediaFoundation::endSession()
+         m_mediaSession = nullptr;
+     }
+ 
+-    HRESULT hr = MFShutdown();
+-    ASSERT_UNUSED(hr, SUCCEEDED(hr));
++    if (std::exchange(m_mediaFoundationStarted, false)) {
++        HRESULT hr = MFShutdown();
++        ASSERT_UNUSED(hr, SUCCEEDED(hr));
++    }
+ 
+     return true;
+ }
+ 
+ bool MediaPlayerPrivateMediaFoundation::startCreateMediaSource(const String& url)
+ {
++    if (URL { url }.protocolIsBlob())
++        return startLoadBlobResource(url);
++
+     COMPtr<IMFSourceResolver> sourceResolver;
+     if (FAILED(MFCreateSourceResolver(&sourceResolver)))
+         return false;
+@@ -578,41 +648,200 @@ bool MediaPlayerPrivateMediaFoundation::startCreateMediaSource(const String& url
+     COMPtr<IUnknown> cancelCookie;
+     Vector<wchar_t> urlSource = url.wideCharacters();
+ 
+-    auto callback = adoptCOM(new AsyncCallback([this, weakThis = m_weakThis, sourceResolver](IMFAsyncResult* asyncResult) {
++    auto callback = adoptCOM(new AsyncCallback([weakThis = m_weakThis, generation = m_loadGeneration, sourceResolver](IMFAsyncResult* asyncResult) {
+         MF_OBJECT_TYPE objectType;
+         COMPtr<IUnknown> source;
+-
+         HRESULT hr = sourceResolver->EndCreateObjectFromURL(asyncResult, &objectType, &source);
+-        if (FAILED(hr)) {
+-            callOnMainThread([this, weakThis = weakThis, hr] {
+-                if (!weakThis)
+-                    return;
+-                onNetworkStateChanged(hr == MF_E_UNSUPPORTED_BYTESTREAM_TYPE ? MediaPlayer::NetworkState::FormatError : MediaPlayer::NetworkState::NetworkError);
+-            });
+-            return;
+-        }
+-
+         COMPtr<IMFMediaSource> mediaSource;
+-        hr = source->QueryInterface(IID_PPV_ARGS(&mediaSource));
+-        if (FAILED(hr))
+-            return;
+-
+-        hr = asyncResult->GetStatus();
+-        bool loadingProgress = SUCCEEDED(hr);
+-
+-        callOnMainThread([this, weakThis, mediaSource = WTF::move(mediaSource), loadingProgress]() mutable {
+-            if (!weakThis)
++        if (SUCCEEDED(hr))
++            hr = source->QueryInterface(IID_PPV_ARGS(&mediaSource));
++        if (SUCCEEDED(hr))
++            hr = asyncResult->GetStatus();
++        callOnMainThread([weakThis, generation, hr, mediaSource = WTF::move(mediaSource)]() mutable {
++            if (!weakThis || weakThis->m_loadGeneration != generation) {
++                if (mediaSource)
++                    mediaSource->Shutdown();
++                return;
++            }
++            weakThis->m_sourceCancelCookie = nullptr;
++            weakThis->m_sourceResolver = nullptr;
++            if (FAILED(hr)) {
++                if (mediaSource)
++                    mediaSource->Shutdown();
++                weakThis->onNetworkStateChanged(hr == MF_E_UNSUPPORTED_BYTESTREAM_TYPE ? MediaPlayer::NetworkState::FormatError : MediaPlayer::NetworkState::NetworkError);
+                 return;
+-            onCreatedMediaSource(WTF::move(mediaSource), loadingProgress);
++            }
++            weakThis->onCreatedMediaSource(WTF::move(mediaSource), true);
+         });
+     }));
+ 
+     if (FAILED(sourceResolver->BeginCreateObjectFromURL(urlSource.span().data(), MF_RESOLUTION_MEDIASOURCE, nullptr, &cancelCookie, callback.get(), nullptr)))
+         return false;
++    m_sourceResolver = sourceResolver;
++    m_sourceCancelCookie = cancelCookie;
+ 
+     return true;
+ }
+ 
++
++// Blob 只走页面自己的媒体资源加载器；保留 CSP、origin 和 Blob 分区检查。
++// 仅将通过该加载器的有界数据交给 MF，禁止解析成 HTTP URL 或落明文临时文件。
++static constexpr size_t maximumMediaFoundationBlobBytes = 64 * 1024 * 1024;
++
++class MediaPlayerPrivateMediaFoundation::BlobResourceClient final : public PlatformMediaResourceClient {
++public:
++    BlobResourceClient(WeakPtr<MediaPlayerPrivateMediaFoundation> owner, uint64_t generation)
++        : m_owner(WTF::move(owner)), m_generation(generation) { }
++
++    void responseReceived(PlatformMediaResource&, const ResourceResponse& response, CompletionHandler<void(ShouldContinuePolicyCheck)>&& completion) final
++    {
++        ASSERT(isMainThread());
++        auto* owner = currentOwner();
++        bool accepted = owner && response.url().protocolIsBlob() && response.expectedContentLength() <= static_cast<int64_t>(maximumMediaFoundationBlobBytes);
++        if (accepted)
++            owner->m_blobMimeType = response.mimeType();
++        completion(accepted ? ShouldContinuePolicyCheck::Yes : ShouldContinuePolicyCheck::No);
++        if (!accepted && (owner = currentOwner()))
++            owner->failBlobLoad(MediaPlayer::NetworkState::NetworkError);
++    }
++
++    void redirectReceived(PlatformMediaResource&, ResourceRequest&&, const ResourceResponse&, CompletionHandler<void(ResourceRequest&&)>&& completion) final
++    {
++        completion(ResourceRequest { });
++        fail();
++    }
++
++    bool shouldCacheResponse(PlatformMediaResource&, const ResourceResponse&) final { return false; }
++
++    void dataReceived(PlatformMediaResource&, const SharedBuffer& buffer) final
++    {
++        ASSERT(isMainThread());
++        if (auto* owner = currentOwner()) {
++            if (buffer.size() > maximumMediaFoundationBlobBytes - owner->m_blobData.size()) {
++                owner->failBlobLoad(MediaPlayer::NetworkState::NetworkError);
++                return;
++            }
++            owner->m_blobData.append(buffer.span());
++        }
++    }
++
++    void accessControlCheckFailed(PlatformMediaResource&, const ResourceError&) final { fail(); }
++    void loadFailed(PlatformMediaResource&, const ResourceError&) final { fail(); }
++
++    void loadFinished(PlatformMediaResource&, const NetworkLoadMetrics&) final
++    {
++        ASSERT(isMainThread());
++        if (auto* owner = currentOwner()) {
++            owner->stopBlobRequest();
++            if (!owner->startCreateBlobMediaSource())
++                owner->failBlobLoad(MediaPlayer::NetworkState::FormatError);
++        }
++    }
++
++private:
++    MediaPlayerPrivateMediaFoundation* currentOwner() const
++    {
++        ASSERT(isMainThread());
++        auto* owner = m_owner.get();
++        return owner && owner->m_loadGeneration == m_generation ? owner : nullptr;
++    }
++    void fail()
++    {
++        if (auto* owner = currentOwner())
++            owner->failBlobLoad(MediaPlayer::NetworkState::NetworkError);
++    }
++    WeakPtr<MediaPlayerPrivateMediaFoundation> m_owner;
++    uint64_t m_generation;
++};
++
++void MediaPlayerPrivateMediaFoundation::blobLoadTimedOut()
++{
++    failBlobLoad(MediaPlayer::NetworkState::NetworkError);
++}
++
++void MediaPlayerPrivateMediaFoundation::failBlobLoad(MediaPlayer::NetworkState state)
++{
++    cancelLoad();
++    onNetworkStateChanged(state);
++}
++
++bool MediaPlayerPrivateMediaFoundation::startLoadBlobResource(const String& url)
++{
++    ASSERT(isMainThread());
++    auto player = m_player.get();
++    if (!player)
++        return false;
++    m_blobLoadActive = true;
++    m_blobLoader = player->mediaResourceLoader();
++    m_blobResource = m_blobLoader->requestResource(ResourceRequest { URL { url } }, PlatformMediaResourceLoader::DisallowCaching);
++    if (!m_blobResource)
++        return false;
++    m_blobResource->setClient(adoptRef(*new BlobResourceClient(m_weakThis, m_loadGeneration)));
++    m_blobLoadTimer.startOneShot(30_s);
++    return true;
++}
++
++bool MediaPlayerPrivateMediaFoundation::startCreateBlobMediaSource()
++{
++    ASSERT(isMainThread());
++    if (m_blobData.isEmpty())
++        return false;
++    auto memoryStream = adoptCOM(SHCreateMemStream(m_blobData.span().data(), static_cast<UINT>(m_blobData.size())));
++    if (!memoryStream)
++        return false;
++    COMPtr<IMFByteStream> byteStream;
++    if (FAILED(MFCreateMFByteStreamOnStream(memoryStream.get(), &byteStream)))
++        return false;
++    auto mimeType = m_blobMimeType.wideCharacters();
++    if (!mimeType.isEmpty()) {
++        COMPtr<IMFAttributes> attributes;
++        if (FAILED(byteStream->QueryInterface(IID_PPV_ARGS(&attributes)))
++            || FAILED(attributes->SetString(MF_BYTESTREAM_CONTENT_TYPE, mimeType.span().data())))
++            return false;
++    }
++    COMPtr<IMFSourceResolver> resolver;
++    if (FAILED(MFCreateSourceResolver(&resolver)))
++        return false;
++    COMPtr<IUnknown> cancelCookie;
++    // 回调独立持有原 resolver 和流；取消并不保证 End 回调不会再到达。
++    auto callback = adoptCOM(new AsyncCallback([weakThis = m_weakThis, generation = m_loadGeneration, resolver, memoryStream, byteStream](IMFAsyncResult* asyncResult) {
++        MF_OBJECT_TYPE objectType;
++        COMPtr<IUnknown> source;
++        HRESULT hr = resolver->EndCreateObjectFromByteStream(asyncResult, &objectType, &source);
++        COMPtr<IMFMediaSource> mediaSource;
++        if (SUCCEEDED(hr))
++            hr = source->QueryInterface(IID_PPV_ARGS(&mediaSource));
++        if (SUCCEEDED(hr))
++            hr = asyncResult->GetStatus();
++        callOnMainThread([weakThis, generation, hr, memoryStream, byteStream, mediaSource = WTF::move(mediaSource)]() mutable {
++            if (!weakThis || weakThis->m_loadGeneration != generation) {
++                if (mediaSource)
++                    mediaSource->Shutdown();
++                return;
++            }
++            weakThis->m_sourceResolver = nullptr;
++            weakThis->m_sourceCancelCookie = nullptr;
++            if (FAILED(hr)) {
++                if (mediaSource)
++                    mediaSource->Shutdown();
++                weakThis->failBlobLoad(hr == MF_E_UNSUPPORTED_BYTESTREAM_TYPE ? MediaPlayer::NetworkState::FormatError : MediaPlayer::NetworkState::NetworkError);
++                return;
++            }
++            weakThis->m_blobMemoryStream = memoryStream;
++            weakThis->m_blobByteStream = byteStream;
++            weakThis->onCreatedMediaSource(WTF::move(mediaSource), true);
++        });
++    }));
++    if (FAILED(resolver->BeginCreateObjectFromByteStream(byteStream.get(), nullptr, MF_RESOLUTION_MEDIASOURCE, nullptr, &cancelCookie, callback.get(), nullptr)))
++        return false;
++    m_sourceResolver = resolver;
++    m_sourceCancelCookie = cancelCookie;
++    m_blobMemoryStream = memoryStream;
++    m_blobByteStream = byteStream;
++    m_blobData.clear();
++    return true;
++}
++
+ bool MediaPlayerPrivateMediaFoundation::createTopologyFromSource()
+ {
+     // Create a new topology.
+@@ -798,6 +1027,18 @@ bool MediaPlayerPrivateMediaFoundation::createSourceStreamNode(COMPtr<IMFStreamD
+ 
+ void MediaPlayerPrivateMediaFoundation::updateReadyState()
+ {
++    // 完整有界 Blob 已交给真正启动的 MF 管线，不依赖仅网络源才有的统计服务。
++    if (m_blobLoadActive && m_blobByteStream && m_sourcePD) {
++        auto previous = m_readyState;
++        m_readyState = MediaPlayer::ReadyState::HaveEnoughData;
++        if (m_paused)
++            pause();
++        if (previous != m_readyState) {
++            if (auto player = m_player.get())
++                player->readyStateChanged();
++        }
++        return;
++    }
+     COMPtr<IPropertyStore> prop;
+ 
+     // Get the property store from the media session.
+@@ -851,13 +1092,25 @@ void MediaPlayerPrivateMediaFoundation::onCreatedMediaSource(COMPtr<IMFMediaSour
+ {
+     m_loadingProgress = loadingProgress;
+     m_mediaSource = WTF::move(mediaSource);
+-
+-    if (!createTopologyFromSource())
++    if (!createTopologyFromSource()) {
++        if (m_blobLoadActive)
++            failBlobLoad(MediaPlayer::NetworkState::FormatError);
++        else
++            onNetworkStateChanged(MediaPlayer::NetworkState::FormatError);
+         return;
+-
+-    // Set the topology on the media session.
+-    HRESULT hr = m_mediaSession->SetTopology(0, m_topology.get());
+-    ASSERT_UNUSED(hr, SUCCEEDED(hr));
++    }
++    if (FAILED(m_mediaSession->SetTopology(0, m_topology.get()))) {
++        if (m_blobLoadActive)
++            failBlobLoad(MediaPlayer::NetworkState::DecodeError);
++        else
++            onNetworkStateChanged(MediaPlayer::NetworkState::DecodeError);
++        return;
++    }
++    if (m_blobLoadActive) {
++        m_readyState = MediaPlayer::ReadyState::HaveMetadata;
++        if (auto player = m_player.get())
++            player->readyStateChanged();
++    }
+ }
+ 
+ void MediaPlayerPrivateMediaFoundation::onNetworkStateChanged(MediaPlayer::NetworkState state)
+@@ -874,21 +1127,30 @@ void MediaPlayerPrivateMediaFoundation::onTopologySet()
+     // We call startSession() to start buffering video data.
+     // When we have received enough data, we pause if it is not
+     // playing, so that we don't actually start the playback.
+-    startSession();
++    if (!startSession()) {
++        cancelLoad();
++        onNetworkStateChanged(MediaPlayer::NetworkState::DecodeError);
++    }
+ }
+ 
+ void MediaPlayerPrivateMediaFoundation::onBufferingStarted()
+ {
++    if (m_blobLoadActive)
++        return;
+     updateReadyState();
+ }
+ 
+ void MediaPlayerPrivateMediaFoundation::onBufferingStopped()
+ {
++    if (m_blobLoadActive)
++        return;
+     updateReadyState();
+ }
+ 
+ void MediaPlayerPrivateMediaFoundation::onSessionStarted()
+ {
++    // 只有状态成功且身份仍匹配的 MESessionStarted 才解除启动截止时间。
++    m_blobLoadTimer.stop();
+     RefPtr<MediaPlayer> player = m_player.get();
+     if (!player)
+         return;
+diff --git a/Source/WebCore/platform/graphics/win/MediaPlayerPrivateMediaFoundation.h b/Source/WebCore/platform/graphics/win/MediaPlayerPrivateMediaFoundation.h
+index 95591dd4c..249aa28f5 100644
+--- a/Source/WebCore/platform/graphics/win/MediaPlayerPrivateMediaFoundation.h
++++ b/Source/WebCore/platform/graphics/win/MediaPlayerPrivateMediaFoundation.h
+@@ -45,11 +45,16 @@
+ #include <wtf/RefCounted.h>
+ #include <wtf/TZoneMalloc.h>
+ #include <wtf/ThreadingPrimitives.h>
++#include <wtf/Vector.h>
++#include "Timer.h"
+ #include <wtf/WeakPtr.h>
+ #include <wtf/win/Win32Handle.h>
+ 
+ namespace WebCore {
+ 
++class PlatformMediaResource;
++class PlatformMediaResourceLoader;
++
+ class MediaPlayerPrivateMediaFoundation final
+     : public MediaPlayerPrivateInterface
+     , public CanMakeWeakPtr<MediaPlayerPrivateMediaFoundation>
+@@ -146,6 +151,7 @@ private:
+     FloatSize m_cachedNaturalSize;
+     mutable Lock m_cachedNaturalSizeLock;
+ 
++    bool m_mediaFoundationStarted { false };
+     COMPtr<IMFMediaSession> m_mediaSession;
+     COMPtr<IMFMediaSource> m_mediaSource;
+     COMPtr<IMFTopology> m_topology;
+@@ -156,6 +162,23 @@ private:
+     bool startSession();
+     bool endSession();
+     bool startCreateMediaSource(const String& url);
++    bool startLoadBlobResource(const String&);
++    bool startCreateBlobMediaSource();
++    void failBlobLoad(MediaPlayer::NetworkState);
++    void stopBlobRequest();
++    void blobLoadTimedOut();
++    class BlobResourceClient;
++    uint64_t m_loadGeneration { 0 };
++    bool m_blobLoadActive { false };
++    RefPtr<PlatformMediaResourceLoader> m_blobLoader;
++    RefPtr<PlatformMediaResource> m_blobResource;
++    Vector<uint8_t> m_blobData;
++    String m_blobMimeType;
++    Timer m_blobLoadTimer;
++    COMPtr<IMFSourceResolver> m_sourceResolver;
++    COMPtr<IUnknown> m_sourceCancelCookie;
++    COMPtr<IStream> m_blobMemoryStream;
++    COMPtr<IMFByteStream> m_blobByteStream;
+     bool createTopologyFromSource();
+     bool addBranchToPartialTopology(int stream);
+     bool createOutputNode(COMPtr<IMFStreamDescriptor> sourceSD, COMPtr<IMFTopologyNode>&);

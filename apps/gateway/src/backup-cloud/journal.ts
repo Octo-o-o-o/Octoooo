@@ -1,7 +1,8 @@
 import Database from 'better-sqlite3';
 import {createCipheriv,createDecipheriv,randomBytes,timingSafeEqual} from 'node:crypto';
 import {join,dirname} from 'node:path';
-import {renameSync,lstatSync} from 'node:fs';
+import {renameSync} from 'node:fs';
+import {lstatSync} from '../windows-private-fs.js';
 import {ensurePrivateDirectory,ensurePrivateSqlite,existingSqliteSidecarIdentities,finalizePrivateSqlite,readPrivateFileSync,readPrivateFileSnapshotSync,writePrivateFileExclusive,assertWritablePersistentFileOrAbsent} from '../private-fs.js';
 import {BackupFailure} from './types.js';
 /** Independent control/secret store. Deliberately excluded from every business backup. */

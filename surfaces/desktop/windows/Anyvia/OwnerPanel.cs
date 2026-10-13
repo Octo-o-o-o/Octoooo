@@ -40,11 +40,14 @@ public sealed class OwnerPanel : Form
     public async Task CapturePanel(string path) { using var output=File.Create(path); await view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,output); }
     public OwnerPanel(GatewayHost host)
     {
+        DesktopStyle.Apply(this);
         this.host = host; Text = "Anyvia · 完整面板"; Width = 1200; Height = 820; MinimumSize = new(920,650);
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new(8) };
-        var sample = new Button { Text = "发送测试消息", AutoSize = true };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 64, Padding = new(12, 8, 12, 8), BackColor = DesktopStyle.Paper };
+        var sample = new BrandButton("发送测试消息");
         sample.Click += async (_,_) => { try { await host.Tool("cli", null, "send", "欢迎使用 Anyvia：这是一条本机测试消息。", "--title", "本机连接已就绪"); } catch(Exception ex) { MessageBox.Show(this, ex.Message); } };
         toolbar.Controls.Add(sample); Controls.Add(view); Controls.Add(toolbar);
+        float scale = DeviceDpi / 96f;
+        Scale(new SizeF(scale, scale));
         Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
         FormClosed += (_,_) => view.Dispose();
     }

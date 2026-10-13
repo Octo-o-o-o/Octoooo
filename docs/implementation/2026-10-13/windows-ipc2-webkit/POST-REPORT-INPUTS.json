@@ -1,0 +1,26 @@
+[
+  {
+    "source": "POST-REPORT-CHECKS-v34.md",
+    "path": "POST-REPORT-CHECKS.md",
+    "source_bytes": 2950,
+    "source_sha256": "b993bf228a3c5bd0219d36cba8dac5c1ec048bef1b257d2533242fa0dac72028",
+    "portable_bytes": 2950,
+    "portable_sha256": "b993bf228a3c5bd0219d36cba8dac5c1ec048bef1b257d2533242fa0dac72028"
+  },
+  {
+    "source": "evidence/final-build-digest-after-docs-v34.json",
+    "path": "FINAL-BUILD-DIGEST.json",
+    "source_bytes": 819,
+    "source_sha256": "c62dcb6a3a9c4a4947684742b62edfae801a667bdd5386fc9bdf46d93beed2ae",
+    "portable_bytes": 819,
+    "portable_sha256": "c62dcb6a3a9c4a4947684742b62edfae801a667bdd5386fc9bdf46d93beed2ae"
+  },
+  {
+    "source": "evidence/owned-tls-cleanup-final-v34.json",
+    "path": "OWNED-TLS-CLEANUP.json",
+    "source_bytes": 697,
+    "source_sha256": "71a75f29fc91fb72ebbba263eb38a8a11f0a158c2f512ff2ed72fedb46fde1ea",
+    "portable_bytes": 676,
+    "portable_sha256": "e8094d4d2ad6aa35282a57c94b5a6b33b80eff908b0d73787396b741da661358"
+  }
+]

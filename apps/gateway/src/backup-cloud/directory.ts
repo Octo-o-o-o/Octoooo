@@ -1,4 +1,5 @@
-import {constants,openSync,closeSync,readSync,writeSync,fsyncSync,readdirSync,lstatSync,statfsSync,linkSync,unlinkSync} from 'node:fs';
+import {constants,readSync,writeSync,fsyncSync,readdirSync,lstatSync,statfsSync,linkSync,unlinkSync} from 'node:fs';
+import {openSync,closeSync} from '../windows-private-fs.js';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {setImmediate as yieldIO} from 'node:timers/promises';

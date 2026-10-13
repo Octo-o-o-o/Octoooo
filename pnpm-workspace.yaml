@@ -8,3 +8,5 @@ allowBuilds:
   esbuild: true
   koffi@3.1.6: true
   protobufjs: false
+patchedDependencies:
+  tsx@4.23.12: patches/tsx@4.23.12.patch

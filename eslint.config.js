@@ -32,6 +32,13 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["design-demos/2026-10-11-website/**/*.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { __dirname: "readonly", console: "readonly", process: "readonly" },
+    },
+  },
+  {
     files: ["tests/w13-software-native-trial-child.cjs"],
     languageOptions: {
       sourceType: "commonjs",
@@ -57,7 +64,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["web/**/*.js", "apps/web/legacy/**/*.js", "docs/device-surface-kit/html/**/*.js"],
+    files: ["web/**/*.js", "apps/web/legacy/**/*.js", "docs/device-surface-kit/html/**/*.js", "anyvia-site/**/*.js", "design-demos/2026-10-11-website/**/*.js"],
     languageOptions: {
       globals: {
         AbortController: "readonly",
@@ -71,6 +78,7 @@ export default tseslint.config(
         crypto: "readonly",
         CustomEvent: "readonly",
         document: "readonly",
+        Event: "readonly",
         fetch: "readonly",
         history: "readonly",
         HTMLButtonElement: "readonly",
@@ -80,8 +88,12 @@ export default tseslint.config(
         HTMLSelectElement: "readonly",
         Image: "readonly",
         localStorage: "readonly",
+        matchMedia: "readonly",
+        MutationObserver: "readonly",
         location: "readonly",
         navigator: "readonly",
+        NodeFilter: "readonly",
+        ResizeObserver: "readonly",
         Response: "readonly",
         self: "readonly",
         sessionStorage: "readonly",
@@ -95,6 +107,17 @@ export default tseslint.config(
         URLSearchParams: "readonly",
         WebSocket: "readonly",
         window: "readonly",
+      },
+    },
+  },
+  {
+    files: ["design-demos/2026-10-11-website/*.mjs"],
+    languageOptions: {
+      // 浏览器回调由 Playwright 在页面内执行，其余脚本使用 Node。
+      globals: {
+        console: "readonly", process: "readonly", URL: "readonly",
+        document: "readonly", window: "readonly", innerWidth: "readonly",
+        getComputedStyle: "readonly", NodeFilter: "readonly",
       },
     },
   },

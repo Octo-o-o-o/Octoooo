@@ -1,0 +1,36 @@
+PASS four source record objects preserved exactly
+PASS initial controls preserve only first selected record
+PASS event 1: title, body, actor, reference and feedback
+PASS event 1: three exact evidence pairs
+PASS event 1: exclusive aria-pressed and decision visibility
+PASS event 2: title, body, actor, reference and feedback
+PASS event 2: three exact evidence pairs
+PASS event 2: exclusive aria-pressed and decision visibility
+PASS event 3: title, body, actor, reference and feedback
+PASS event 3: three exact evidence pairs
+PASS event 3: exclusive aria-pressed and decision visibility
+PASS event 4: title, body, actor, reference and feedback
+PASS event 4: three exact evidence pairs
+PASS event 4: exclusive aria-pressed and decision visibility
+PASS demo decision agree: exact non-executing feedback
+PASS demo decision reject: exact non-executing feedback
+PASS demo decision modify: exact non-executing feedback
+PASS nested decision target delegates to its button
+PASS clicking empty action area does nothing
+PASS leaving decision event clears controls and stale decision feedback
+PASS returning to decision event resets demo to pending
+PASS keyboard ArrowDown from event 1 selects and focuses 2
+PASS keyboard ArrowDown from event 4 selects and focuses 1
+PASS keyboard ArrowUp from event 1 selects and focuses 4
+PASS keyboard ArrowLeft from event 3 selects and focuses 2
+PASS keyboard ArrowRight from event 4 selects and focuses 1
+PASS keyboard Home from event 3 selects and focuses 1
+PASS keyboard End from event 1 selects and focuses 4
+PASS unhandled keyboard key is not intercepted
+PASS all connection-details links open full FAQ disclosure
+PASS review modal opens, closes and restores trigger focus repeatedly
+PASS inside-dialog click preserves modal; backdrop click closes
+PASS fallback dialog open/close attributes and focus restoration
+PASS no network, message transmission, or real authorization invoked
+
+34 focused interaction checks passed. Native browser behavior and rendering remain untested.

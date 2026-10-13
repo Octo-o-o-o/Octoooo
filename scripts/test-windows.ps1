@@ -35,7 +35,8 @@ try {
     $probeHome=Join-Path $testRoot 'Parent Crash Data';$probeFile=Join-Path $Evidence 'parent-probe.json'
     $parent=Start-Process -FilePath $app -ArgumentList @('--job-probe',('"'+$probeHome+'"'),('"'+$probeFile+'"')) -PassThru
     $started.Add($parent.Id)
-    for($i=0;$i -lt 100 -and !(Test-Path $probeFile);$i++){Start-Sleep -Milliseconds 200}
+    # 冷启动准备与退出后的五秒清理上限分别计时；必须拿到真实 owned child 再终止父进程。
+    for($i=0;$i -lt 450 -and !(Test-Path $probeFile) -and !$parent.HasExited;$i++){Start-Sleep -Milliseconds 200}
     if(!(Test-Path $probeFile)){throw 'Parent probe unavailable'}
     $probe=Get-Content -Raw $probeFile | ConvertFrom-Json
     if($probe.error -or $probe.parent -ne $parent.Id -or !$probe.child){throw 'Parent probe did not start owned child'}

@@ -1,0 +1,239 @@
+{
+  "candidate": {
+    "Anyvia": "2e7c78146d3314278d1b260f10c1f29f3f89f8e0",
+    "Assistant": "454430f083485f8ff274ac7e0bde3a63a9bd86ea"
+  },
+  "decision": "ACCEPT_SCOPED_FIXED_LOCAL_EVIDENCE_WITH_RECORDED_LIMITS",
+  "result": "No new P1/P2",
+  "new_P1": 0,
+  "new_P2": 0,
+  "inputs": 195,
+  "manifest_inputs": 185,
+  "authorized_emoji_tools": 2,
+  "addendum_inputs": 8,
+  "explicit_git_blobs": 23,
+  "mismatch": [],
+  "checks": {
+    "evidence_consistency": 1133,
+    "failed": 0,
+    "drift": 0,
+    "original_emoji_initial": "PASS"
+  },
+  "counts": {
+    "final_original_cross_files": 6,
+    "final_original_cross_pass": 11,
+    "final_original_webkit_strict_pass": 13,
+    "carried_anyvia_browsers_pass": 465,
+    "carried_anyvia_browsers_original_skip": 17,
+    "carried_native_pass": 9,
+    "carried_smoke_pass": 1,
+    "carried_windows_gate_pass": 2484,
+    "carried_windows_gate_raw_fail": 2,
+    "carried_windows_gate_original_skip": 23,
+    "carried_linux_gate_pass": 2422,
+    "carried_linux_gate_original_skip": 87,
+    "carried_linux_closure_pass": 2,
+    "carried_linux_closure_original_darwin_skip": 1,
+    "carried_install_results_pass": 14,
+    "carried_walkthrough_pass": 18,
+    "carried_installed_original_ipc_pass": 84
+  },
+  "status": {
+    "final_cross": "PASS",
+    "final_strict_blob": "PASS",
+    "windows_gate_full": "FAIL",
+    "windows_POSIX_capability": "BLOCKED",
+    "linux_gate": "PASS not gate:full",
+    "original_skips": "SKIP preserved",
+    "manual_confirmation": "NOT_RUN",
+    "clean_machine": "NOT_RUN",
+    "hosted_ci": "NOT_RUN",
+    "push": "NOT_RUN",
+    "main_merge": "NOT_RUN",
+    "overall_delivery": "INCOMPLETE"
+  },
+  "qualified_carry": {
+    "not_repeated": true,
+    "actual_old_source_pairs_recorded": true,
+    "same_anyvia_code": true,
+    "assistant_product_console_python_runtime_unchanged": true,
+    "assistant_installed_IPC": "68original+16sameassertion/deadline atomicmarker，qualified84，oldrawFAIL保留",
+    "assistant_primary_review": "另一既定独立reviewer"
+  },
+  "original_assertions_and_deadlines_preserved": true,
+  "historical_failures_preserved": true,
+  "protection_scope": "固定比对307已有dirty不变+402设计新增未入候选；未读live原树",
+  "post_report_scope": {
+    "foreign_anyvia_privacy": "FAILexit1/192组合163files保留；非Anyvia声明gate",
+    "portable_privacy44": "固定原谓词PASSonly",
+    "CLI_build_input": "892/c94049/tgz2ce421不变",
+    "owned_TLS": "固定终态2filesonly；reviewer未清理或查现场",
+    "signature": "NotSigned；PS5环境F保留"
+  },
+  "emoji_initial": {
+    "status": "PASS",
+    "exit_code": 0,
+    "original_script_commit": "454430f083485f8ff274ac7e0bde3a63a9bd86ea",
+    "tool": {
+      "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\emoji-tool\\check-emoji.sh",
+      "bytes": 76,
+      "sha256": "c79d1d0b0a6a39316393ead9d36a2d10fd8a737caf7d3dc2ff2b8703ab2472f3"
+    },
+    "node": {
+      "path": "${TEST_ROOT}\\tools\\node22-ipc2\\node.exe",
+      "bytes": 87026688,
+      "sha256": "fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1"
+    },
+    "command": [
+      "${PRIVATE_HOME}\\AppData\\Local\\Programs\\Git\\bin\\bash.exe",
+      "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\emoji-tool\\check-emoji.sh",
+      "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34.md",
+      "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-journal.json",
+      "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-check-final.json",
+      "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\freeze-before.json",
+      "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\emoji-tool\\freeze-before.json",
+      "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\post-report-addendum\\freeze-before.json",
+      "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\freeze-after.json",
+      "${TEST_ROOT}\\evidence\\capture-anyvia-final-local-v34-review.py",
+      "${TEST_ROOT}\\evidence\\check-anyvia-final-local-v34-final.py",
+      "${TEST_ROOT}\\evidence\\close-anyvia-final-local-v34-review.py"
+    ],
+    "targets": [
+      {
+        "path": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34.md",
+        "bytes": 23052,
+        "sha256": "cda1d616b6cc9e4b420f9bf854f287bea32358e8af4afcae817d130f578bc2f0"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-journal.json",
+        "bytes": 97976,
+        "sha256": "7dd779b9a8bfcf463d34d78225b89b9e2091912297c05e22db0db5665a9fece1"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-check-final.json",
+        "bytes": 213295,
+        "sha256": "80392b049844256421104d4840995e9a7cfb02e7d19c39388613124b246af681"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\freeze-before.json",
+        "bytes": 88692,
+        "sha256": "622dd90f5f2de3525b5f2a985cae6a7f8c48fee1d3419579c29ab6f6ee82f5ac"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\emoji-tool\\freeze-before.json",
+        "bytes": 924,
+        "sha256": "7beea2b77bec6c9aec48b22f2448c56f4ce2c40756e18f359189597304e0786c"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\post-report-addendum\\freeze-before.json",
+        "bytes": 3678,
+        "sha256": "6e5b7636cfc8dcac8b9e335302ea2e3bb793752294924b5dd11c40739c7b7ad5"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\freeze-after.json",
+        "bytes": 94741,
+        "sha256": "f1532e3d7d0e23f3b072783fc6ba95060a3841da1cadea49d332d122f739bd91"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\capture-anyvia-final-local-v34-review.py",
+        "bytes": 1598,
+        "sha256": "1c1247c3dbebcaba5f848e89eba632c9b10b961af6ff80ee67fae912c0db75b0"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\check-anyvia-final-local-v34-final.py",
+        "bytes": 18260,
+        "sha256": "a5004c7f1c1a91d8127f2124bc4862492dd2b4a0c23a1c4109ab93d359168d96"
+      },
+      {
+        "path": "${TEST_ROOT}\\evidence\\close-anyvia-final-local-v34-review.py",
+        "bytes": 23514,
+        "sha256": "27e610130b365be9fc630c6084fa9ef81d074a5161c2cb2ab4fc90203518c488"
+      }
+    ],
+    "log": {
+      "path": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-emoji-initial.log",
+      "bytes": 23,
+      "sha256": "e97ffbbcc1ec2da64acb2b45cd94178bfa0703a13878c9345ab3f93ff96d7da3"
+    },
+    "product_tests_executed": false
+  },
+  "emoji_final_record": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-emoji-final.json",
+  "actions": {
+    "source_modified": false,
+    "product_or_fixture_executed": false,
+    "service_started": false,
+    "installer_or_build_executed": false,
+    "admin_used": false,
+    "live_HEAD_or_status_queried": false,
+    "credentials_read": false,
+    "process_cleanup": false,
+    "commit_or_push": false
+  },
+  "artifacts": [
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34.md",
+      "bytes": 23052,
+      "sha256": "cda1d616b6cc9e4b420f9bf854f287bea32358e8af4afcae817d130f578bc2f0"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-journal.json",
+      "bytes": 97976,
+      "sha256": "7dd779b9a8bfcf463d34d78225b89b9e2091912297c05e22db0db5665a9fece1"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-check.json",
+      "bytes": 213589,
+      "sha256": "e7c65119c7f081b9cea5cf5196bf870e2f8edf4c372a863b90ca6f427d2f025e"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\review-anyvia-final-local-v34-check-final.json",
+      "bytes": 213295,
+      "sha256": "80392b049844256421104d4840995e9a7cfb02e7d19c39388613124b246af681"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\freeze-before.json",
+      "bytes": 88692,
+      "sha256": "622dd90f5f2de3525b5f2a985cae6a7f8c48fee1d3419579c29ab6f6ee82f5ac"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\freeze-after.json",
+      "bytes": 94741,
+      "sha256": "f1532e3d7d0e23f3b072783fc6ba95060a3841da1cadea49d332d122f739bd91"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\freeze-end.json",
+      "bytes": 94660,
+      "sha256": "2f6b5ee5810ad5a35cc824eb3a029eab897357db50f983efe4fc4eefdc2164f4"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\emoji-tool\\freeze-before.json",
+      "bytes": 924,
+      "sha256": "7beea2b77bec6c9aec48b22f2448c56f4ce2c40756e18f359189597304e0786c"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\anyvia-final-local-v34-independent-inputs\\post-report-addendum\\freeze-before.json",
+      "bytes": 3678,
+      "sha256": "6e5b7636cfc8dcac8b9e335302ea2e3bb793752294924b5dd11c40739c7b7ad5"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\capture-anyvia-final-local-v34-review.py",
+      "bytes": 1598,
+      "sha256": "1c1247c3dbebcaba5f848e89eba632c9b10b961af6ff80ee67fae912c0db75b0"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\check-anyvia-final-local-v34.py",
+      "bytes": 18211,
+      "sha256": "47848ebaee39e534a841f6e4dd4f1b425cba97b5ee0cb22ab8181e4dacbc6971"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\check-anyvia-final-local-v34-final.py",
+      "bytes": 18260,
+      "sha256": "a5004c7f1c1a91d8127f2124bc4862492dd2b4a0c23a1c4109ab93d359168d96"
+    },
+    {
+      "path": "${TEST_ROOT}\\evidence\\close-anyvia-final-local-v34-review.py",
+      "bytes": 23514,
+      "sha256": "27e610130b365be9fc630c6084fa9ef81d074a5161c2cb2ab4fc90203518c488"
+    }
+  ]
+}

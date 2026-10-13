@@ -1,0 +1,15 @@
+本附录记录最终主报告封存后的收口检查，不改写任何旧 PASS/FAIL、固定代码候选或原测试日志。
+
+Windows和Linux完整Assistant源门禁、原分发、新包实际隔离安装、qualified84和最终双仓11项、WebKit13项都已有主报告中的实际终态。代码候选仍为 Anyvia 2e7c78146d3314278d1b260f10c1f29f3f89f8e0 / Assistant 454430f083485f8ff274ac7e0bde3a63a9bd86ea。
+
+原Assistant全仓emoji/隐私门在添加便携证据后再次PASS，隐私扫描2512文本、115二进制、0命中。新便携证据44文件另按原隐私谓词检查PASS，没有新增例外、改规则或去掉失败记录。两个仓库只新增docs/implementation下证据，产品与原测试输入不变。
+
+另将Assistant专属公开树隐私工具指向整个Anyvia树，额外诊断得到FAIL exit1：192项文件/规则组合、163文件。这个工具不在Anyvia声明的gate链中，它会命中既有平台文档用户路径和用于检验内网端点的私网地址常量；不能为了该额外诊断删除、改写既有产品或测试合同。原始诊断完整日志和摘要保留在 logs/anyvia-foreign-assistant-privacy-diagnostic-final-v34.log / .json。本轮只保证新 authored 便携证据通过同一原隐私谓词，不宣称Anyvia全树通过该外来工具，也不把其FAIL改成PASS。
+
+最初用Windows PowerShell5读取Authenticode遇到继承的PowerShell7模块环境加载失败，制品签名未知；改用本机已有PowerShell7重新做只读查询后，实际制品为NotSigned，见final-artifacts-v34.json。没有改模块、执行策略、UAC或签名信任。该环境失败留在evidence/final-artifacts-v34-signature-query-environment-failure.json。
+
+两份localhost夹具证书/私钥先按精确目录、regular-file、原字节数、公开证书摘要检查。最初把先后生成文件的mtime错误要求相等，前置检查拒绝，未发生删除；随后使用实际两个精确mtime和同一公开摘要验证，再只删除本任务cert.pem/key.pem，二者均已确认不存在。evidence/owned-tls-cleanup-final-v34.json保存结果，公开证书保留，私钥正文及摘要均未导出。以后复现使用全新唯一证书目录。
+
+使用原build.mjs中的原listBuildFiles/contentRevision只读计算函数重新计算，892个声明构建文件的SHA256仍为c94049a0857da32d2369e01146f88ca9c9e98d635c2beb4836a098fe3861230c；和实际安装包的build-metadata一致。37,777,936字节tgz实际SHA256仍为2ce421681b3820664486f56a32d193b4d65c493862947c66bd61d8d9103bd06d。docs证据不属于原构建输入，未借证据提交冒充新产品重测。结果在evidence/final-build-digest-after-docs-v34.json。
+
+两仓远程main仍为f7196890767e3fe377f2c90d6053d22583e8281c和65d4320870864501cfb9931934edaf02d046e5c4，实际Git LFS fsck均PASS。创建本附录时推送、PR、托管CI及main合并仍NOT_RUN；实际后续结果独立记录。
