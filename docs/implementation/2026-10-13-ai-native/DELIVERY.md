@@ -1,5 +1,7 @@
 # AI Native 全量实施记录
 
+> 本页为历史阶段记录。当前能力、未完项和固定候选证据见 [最新实施记录](README.md)；完整 PLAN 尚未交付。
+
 2026-10-13；用户已授权完整实施、验收、推送、合并。基线 origin/main fca2ac36；分支 codex/ai-native-delivery。本记录不是完整交付声明。
 
 ## 已实施

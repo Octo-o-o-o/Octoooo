@@ -1,4 +1,50 @@
-# AI Native 重构：方案与第一批实施
+# AI Native 重构实施与验收记录
+
+> 2026-10-13 19:54 更新：候选 `ffa1359`。完整 PLAN 仍为 **INCOMPLETE**；本轮四设备新版本尚未安装，未合并发布。下面原始 P1 历史记录保留，不代表当前完整能力。
+
+冻结设计：reviewed ZIP SHA256 `1cdb4485ec656f7a34457e344663b60f27ffc36bb0f71e7436a71ba5f4c81fad`；[PLAN](../../plan/2026-10-13-ai-native/PLAN.md)。
+
+当前实现：
+
+- Web Owner→Device：Owner 当前事项入口传精确 node/space/case/revision，只接受完全匹配的 Device 许可，不替代授权。
+- Web Device：真实 v3 精确事项/连接/模型预算入口、本机加密 outbox、明确发送前持久化原请求、未知回执核对。许可过期或目录消失后仍可解锁原请求；隐藏锁定、请求取消与身份隔离。当前成果按 case/space 授权展开，读取前后复核授权、校验固定版本字节/hash，显式双版本比较。手机下一句入口在成果之前，不被长画布淹没。无自动派发，无虚构 Agent 完成状态。
+- Linux：墨色当前意图、大字分页结果、明确目标、录音和文字草稿核对、固定原请求恢复。新增只针对当前已完成请求和 revision 的 manual 授权音频请求，复用播放许可和租约；自动播放仍静音。录音、离开、换目标、公共待机取消。v2 与 v3 显式分开。新增 v3 个人事项精确许可、模型预算说明、转写草稿核对、原请求编号落盘与重启后仅查回执；HTTP 上传不可回卷，避免 Qt 在断线时自动重放 POST。v3 当前事项成果按独立 device grant 展开，读取前后复核、字节/hash 校验、双固定版本比较、来源详情与全文翻页；隐私退出清 reader 与窗口分页缓存。v3 成果音频/段位、持久加密草稿与跨端接续仍未完成。
+- Tab5 / Passport：识别后编辑与独立发送、冻结目标、原 ID 回执核对、真实结果分页、断连清理、迟到 HTTP 世代隔离。新增明确请求当前结果音频；Tab5 独立听/停按钮，Passport 短按确定听、长按下停止、按住确定继续说。共享 leased PCM 管线，不直接朗读文字。固件编译通过不等于麦克风/扬声器或实体键通过。
+- 圆屏：新的 `firmware/round-175c` USB companion 生产适配，圆心分页展示显式共享的 v3 摘要、触摸翻页/长按隐藏。OX2F 帧携带板端截止时间与隐私代次，丢弃过期渲染和隐藏前旧帧。当前只读摘要，**没有音频/独立 Agent 派发**，不能称完整 D/E/F。
+
+- Apple Watch：可选当前意图首页，一句输入在首屏；手表加密保存、明确接续、手机明确另存，未增加腕端派发/批准。42mm watchOS 模拟器输入可点击、界面截图通过；iOS 当前意图首页回归通过。
+
+本轮主要证据：
+
+| 候选 | 检查 | 结果 / 原始日志 SHA256 |
+|---|---|---|
+| `2afb4dd` | Linux Qt 构建、测试、窗口截图 | PASS；`/tmp/anyvia-focus-fixes-linux.log`，`4c0040ba02bd48e48172da577cc36d1b85f6a940d9f6551331362cdbbb863db3` |
+| `8b12276` | Tab5/Passport ESP-IDF 构建、Passport LVGL 夹具 | PASS；`/tmp/anyvia-focus-pending-01.log`，`f4f5582262ab11b98b519117e267bf99cd0644692a13cfb8f066129ce673cd10` |
+| `2fd63f4` | packages/Web 生产构建、typecheck/ESLint、客户端与真实隔离 Gateway 授权成果读/撤销、Chromium UI/加密草稿 | PASS；`/tmp/anyvia-personal-canvas-check-03.log`，`62045632f1ebed4977af9c04b12c730b8212fb55bb333634e17f72bf603a2b37` |
+| `b231ebc` | Linux Qt 构建/测试：新增 manual 精确引用、拒旧版、隐私取消；既有租约回归 | PASS；`/tmp/anyvia-linux-listen-02.log`，`a21d2818cea7c8bc4457b3c0240e14c9cb8e632c7b309412150f383b5307cff9`；新 manual UI 尚未完成真实 TTS 播放链路 |
+| `70ce847` | Chromium 真组件输入/原回执/版本比较、320/390/768 首屏下一句及1440布局 | PASS；`/tmp/anyvia-focus-layout-01.log`，`7d342f29e3df4bc4ce07c9412c00a6f85026fa2f033c69a0070ff90f68eac6c8` |
+| `91ec6fc` | Mac ESP-IDF 5.5.5 三固件、共享 C manual 播放和拒绝许可、圆屏截止/代次 C 测试 | PASS；`/tmp/anyvia-board-listen-02.log`，`1b7dd734f135425ee92b95d01cac5508e9b505eb4909a9a3c9d0bb4161a95cfe` |
+| `91ec6fc` | Windows bundled Python/Pillow 五项圆屏测试，真实 host 主循环渲染期间过期反例 | PASS；`firmware/round-175c/tests`；合成 USB/时钟，无真实板卡 |
+
+补充运行证据：
+
+| 候选 | 检查 | 结果 / 日志 SHA256 |
+|---|---|---|
+| `f3bb915` | 三板固件构建、共享 C manual 音频、圆屏租约 | PASS；`/tmp/anyvia-board-listen-03.log`，`ae42c129d89252a58d48c359fed7a714716de07a66387e5154eea93d1ec25132` |
+| `f3bb915` | Passport 真实 LVGL listen/stop/sleep | PASS；`/tmp/anyvia-passport-listen-ui-02.log`，`45de3553032146b78b2896dcdef65a0308c00c7760bb92b0638eeb6043dda84d` |
+| `ce59f79` | Web Owner 精确事项接续、Web/客户端门禁及 Chromium | PASS；`/tmp/anyvia-focus-context-02.log`，`768083e62af595a3864f99df3cdb62e435147a7c737f4da03028b5240eb8797c` |
+| `eb1bbf0` / `c249a3f` | iOS 当前首页 UI / watchOS 42mm 首屏可点击 | iOS 首次 PASS；Watch 首次容器类型断言失败，修正测试后 PASS：`/tmp/anyvia-watch-focus-02.log`，`deac9bb793e1d603ddf9bdc884625dfc306624af757cfdfd7d202f0cdd4fcede` |
+| `bcda976` | Linux 实际 HTTPS 断线只 POST 一次、重启仅查原 ID、隐私取消；Qt 构建/回归 | PASS；`/tmp/anyvia-linux-personal-05.log`，`f506b2a14d0ef7f9dfd378985073bfeebbbb339f884a2b42dd206cf9420fef2c`；保留此前失败日志 |
+| `ffa1359` | Linux TLS 成果/比较/损坏字节/读后撤权、Qt 窗口翻页及缓存清理、全 display 测试 | PASS；`/tmp/anyvia-linux-artifacts-03.log`，`e7a84c461a1e3db31b847af22bca448dce8116e413a4a93e4d7b163bfa050443` |
+| `f645021` | GM800 ARM64 / Qt5.15.3 原生构建 | 编译链接成功，二进制 SHA256 `8372cb2aba5999a74eae7969aebaa380e048fd4b26f6aab215820c6460711ba6`；尾部 `file` 不存在使总脚本退出127，不能记总门禁 PASS；未安装，且尚未包含 ffa1359 缓存修复 |
+
+以上 HTTPS/界面使用隔离合成夹具，不是远端真人 Agent、真实 ASR/TTS 或四台设备硬件闭环。
+
+独立评审：[旧全量 RED](reviews/full-plan-gap-accept.md)、[Web a1f90dc RED](reviews/personal-focus-review-a1f90dc.md)、[Web 2fd63f4 修复增量](reviews/personal-canvas-review-2fd63f4.md)、[Linux/圆屏 b231ebc RED](reviews/linux-round-review-b231ebc.md)。旧 RED 保留；[固件收听 91ec6fc RED](reviews/speech-round-review-91ec6fc.md) 的 Tab5 目标切换停播问题已由 [f3bb915 增量复核](reviews/tab5-stop-review-f3bb915.md) 验证修复。新增 [Linux v3 1d6cf3d RED](reviews/linux-personal-review-1d6cf3d.md) 与 [bcda976 修复增量](reviews/linux-personal-review-bcda976.md)；[Linux 成果 f645021 RED](reviews/linux-artifacts-review-f645021.md) 的窗口缓存问题由 [ffa1359 复核](reviews/linux-canvas-cache-review-ffa1359.md) 接受修复。各项均为限定范围接受，不是完整 PLAN GREEN。
+
+Firefox/WebKit 浏览器安装因下载超时未完成；只报告 Chromium 通过。原全量 Node 门禁遗留失败没有被这些局部 PASS 覆盖。跨端交接、v3 授权简报/段位、原生端完整体验、真实 Agent/ASR/TTS 样本及四硬件最终安装配对仍未完成。手机/平板/手表真机按用户指示延后；不算通过。设备目前没有安装上述新候选，GM800 仍可能显示此前部分版本。
+
+---
 
 2026-10-13。基线 HEAD `578de74`，未提交、未部署。用户要求“根据当前内容设计完整方案，review方案并开始实施”。
 
