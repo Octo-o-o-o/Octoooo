@@ -7,6 +7,7 @@ import OctoCore
 struct PersonalVoiceDraftPane: View {
  @ObservedObject var store: SurfaceStore
  let onEdit: () -> Void
+ var prominent = false
  @Environment(\.scenePhase) private var scenePhase
  @StateObject private var speech=SpeechCapture()
  @State private var capture: Task<Void,Never>?
@@ -37,7 +38,13 @@ struct PersonalVoiceDraftPane: View {
  var body: some View {
   VStack(alignment:.leading,spacing:6){
    Text(status).font(.caption)
-   Button("开始本机语音草稿",action:start).disabled(recording || store.personalInputBusy || store.personalInputHasRequest)
+   Button(action:start){
+    Label("开始本机语音草稿",systemImage:"mic.fill")
+     .font(prominent ? .title3 : .body)
+     .frame(maxWidth:prominent ? .infinity : nil,minHeight:prominent ? 64 : 44)
+   }.buttonStyle(.borderedProminent)
+    .accessibilityIdentifier("personal-voice-start")
+    .disabled(recording || store.personalInputBusy || store.personalInputHasRequest)
    if recording {Text(speech.liveTranscript).lineLimit(8);HStack{Button("结束并核对最终转写",action:finish).disabled(finishing);Button("取消本次语音",action:cancel)}}
    if !reviewed.isEmpty {
     Text(reviewed)

@@ -10,6 +10,23 @@ final class MobileLayoutUITests: XCTestCase {
 
  }
  override func setUp() { continueAfterFailure = false }
+ @MainActor func testFocusHomeKeepsVoiceExplicitAndOldPagesReachable() {
+  let app=XCUIApplication()
+  app.launchArguments=["--scenario","empty","--tab","standby","-anyvia.experience.focus","YES"]
+  app.launch()
+  XCTAssertTrue(app.otherElements["focus-home"].waitForExistence(timeout:10))
+  XCTAssertFalse(app.buttons["page-menu"].exists)
+  let microphone=app.buttons["personal-voice-start"]
+  XCTAssertTrue(microphone.waitForExistence(timeout:5))
+  XCTAssertTrue(microphone.isHittable)
+  XCTAssertGreaterThanOrEqual(microphone.frame.height,64)
+  XCTAssertFalse(app.staticTexts["正在本机识别；结束后先核对文字"].exists)
+  let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="focus-home-explicit-voice";shot.lifetime = .keepAlways;add(shot)
+  app.buttons["其他功能"].tap()
+  app.buttons["返回原首页"].tap()
+  XCTAssertTrue(app.buttons["page-menu"].waitForExistence(timeout:5))
+  app.terminate()
+ }
  @MainActor func testAllPagesAndConnectionStates() {
   let app=XCUIApplication()
   for state in ["unpaired","verifying","pairing","offline","revoked","empty","no-permission","attention","long-content"] {

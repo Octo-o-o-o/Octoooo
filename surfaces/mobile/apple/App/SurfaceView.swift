@@ -429,7 +429,7 @@ struct SurfaceView: View {
                 if personalEntry.kind=="voice"{Text("语音入口：点击下方“开始本机语音草稿”，录音在前台明确开始。").font(.caption)}
                 if personalEntry.kind=="camera"{Text("相机入口：点击“拍一张并核对”，拍完再补充文字或语音意图。").font(.caption)}
                 Text(store.personalInputStatus).font(.caption)
-                PersonalVoiceDraftPane(store:store,onEdit:{inputConsent=false})
+                PersonalVoiceDraftPane(store:store,onEdit:{inputConsent=false},prominent:focusExperience)
                 TextEditor(text:Binding(get:{store.personalInputText},set:{store.editPersonalInput($0);inputConsent=false}))
                     .frame(minHeight:90,maxHeight:140).accessibilityLabel("本机加密文字草稿")
                     .disabled(store.personalInputBusy || store.personalInputHasRequest)
