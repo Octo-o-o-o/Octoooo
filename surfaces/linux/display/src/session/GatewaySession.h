@@ -72,6 +72,11 @@ public:
     void refresh_projects();
     void submit_project(const QString& text, const QString& project_id, const QString& revision, const QString& session_id);
     void refresh_project_queue(const QString& session_id);
+    void check_project_receipt();
+    void retry_project_request();
+    void clear_project_result();
+    bool project_request_unresolved() const { return !pending_request_.isEmpty(); }
+    bool project_retry_allowed() const { return retry_allowed_ && !pending_request_body_.isEmpty(); }
     const QJsonArray& projects() const { return projects_; }
     const QJsonArray& project_sessions() const { return project_sessions_; }
     const QString& project_notice() const { return project_notice_; }
@@ -141,6 +146,8 @@ private:
     void finish_voice_timeout();
     void handle_audio_result(const QJsonObject& object);
     void handle_assistant_reply(const QJsonObject& object);
+    void post_project_request();
+    bool accept_project_receipt(const QJsonObject& object);
 
     SessionIdentity identity_;
     QString creds_file_;
@@ -201,6 +208,12 @@ private:
     QString project_notice_;
     QString project_queue_text_;
     QString active_project_session_;
+    QString active_project_request_;
+    QString pending_request_;
+    QString pending_request_session_;
+    QJsonObject pending_request_body_;
+    bool request_in_flight_ = false;
+    bool retry_allowed_ = false;
 };
 
 }  // namespace anyvia::display

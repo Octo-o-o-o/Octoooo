@@ -19,6 +19,27 @@ class SpeechOutputTest : public QObject {
         session.endpoint_ = root(); session.token_ = QStringLiteral("synthetic-token"); session.authenticated_ = true;
     }
 private slots:
+    void project_receipt_is_bound_to_original_request_and_session() {
+        QTemporaryDir dir;
+        GatewaySession session({}, dir.filePath("credentials")); bind(session);
+        session.pending_request_ = QStringLiteral("original-request");
+        session.pending_request_session_ = QStringLiteral("original-session");
+        session.pending_request_body_ = {{"request_id", "original-request"}, {"text", "private draft"}};
+        QVERIFY(!session.accept_project_receipt({{"id", "other-request"}, {"session_id", "original-session"}, {"state", "queued"}}));
+        QVERIFY(!session.accept_project_receipt({{"id", "original-request"}, {"session_id", "other-session"}, {"state", "queued"}}));
+        QVERIFY(!session.accept_project_receipt({{"id", "original-request"}, {"session_id", "original-session"}, {"state", "invented"}}));
+        QVERIFY(session.project_request_unresolved());
+        session.cancel_voice();
+        QVERIFY(session.project_request_unresolved());
+        session.clear_personal_view();
+        QVERIFY(session.pending_request_body_.isEmpty());
+        QVERIFY(session.project_request_unresolved());
+        QVERIFY(!session.project_retry_allowed());
+        QVERIFY(session.accept_project_receipt({{"id", "original-request"}, {"session_id", "original-session"}, {"state", "delivered"}}));
+        QVERIFY(!session.project_request_unresolved());
+        QVERIFY(session.reply_text().contains(QStringLiteral("尚不代表完成")));
+        QCOMPARE(session.active_project_request_, QStringLiteral("original-request"));
+    }
     void explicit_voice_draft_does_not_send_on_recognition() {
         QTemporaryDir dir;
         GatewaySession session({QStringLiteral("draft-test"), QStringLiteral("test"), {}, {}, {}, {}, {}}, dir.filePath("credentials"));

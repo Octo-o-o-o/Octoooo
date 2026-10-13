@@ -120,6 +120,24 @@ public:
         check(window.screen_off_ && window.public_standby_, "panel off must return to public");
         painter.end();
         image.save(QStringLiteral("/tmp/anyvia-public-standby.png"));
+        apply_font_scale(0);
+        QImage focus(1280, 800, QImage::Format_ARGB32_Premultiplied);
+        QPainter focus_painter(&focus);
+        window.focus_menu_ = false;
+        window.draw_focus(&focus_painter, 1280, 800);
+        check(window.focus_talk_btn_.height() >= 64 && window.focus_talk_btn_.bottom() < 800,
+              "focus main action stays within screen");
+        check(!window.focus_target_btn_.intersects(window.focus_talk_btn_), "target and talk actions must not overlap");
+        check(focus.pixelColor(1, 1) == QColor("#202320"), "focus follows reviewed ink palette");
+        focus_painter.end();
+        focus.save(QStringLiteral("/tmp/anyvia-focus-home.png"));
+        const QString sample = QStringLiteral("第一行🙂\n第二行。") .repeated(80);
+        const auto pages = paginate_text(sample, face(24), 500, 200);
+        check(pages.size() > 1, "long transcript must be paginated using text layout");
+        for (const auto& page : pages) {
+            check(page.isEmpty() || !page.front().isLowSurrogate(), "page cannot start inside a Unicode character");
+            check(page.isEmpty() || !page.back().isHighSurrogate(), "page cannot end inside a Unicode character");
+        }
         std::cout << "motion handlers, persistence, layouts, assets, skin switching and disconnect passed\n";
     }
 };
