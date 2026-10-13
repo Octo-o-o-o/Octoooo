@@ -1,0 +1,27 @@
+<div class="screen">
+  <list class="safe-list">
+    <list-item>
+      <div class="safe-col">
+        <text class="kicker" onclick="goSettings" style="font-size:{{fonts.kicker}}px;height:{{dims.kicker}}px">待处理</text>
+        <text class="count" style="font-size:{{fonts.count}}px;height:{{dims.count}}px">{{pendingCount}}</text>
+        <text class="title" style="font-size:{{fonts.title}}px">{{headline}}</text>
+        <text class="meta" style="font-size:{{fonts.meta}}px">{{project}}</text>
+        <text class="{{freshClass}}" style="font-size:{{fonts.meta}}px">{{freshLine}}</text>
+        <div class="nav" style="height:{{dims.nav}}px">
+          <div class="cell" onclick="goInbox" style="height:{{dims.cell}}px">
+            <text class="cell-title" style="font-size:{{fonts.cellTitle}}px">待处理</text>
+          </div>
+          <div class="cell" onclick="goTasks" style="height:{{dims.cell}}px">
+            <text class="cell-title" style="font-size:{{fonts.cellTitle}}px">任务</text>
+          </div>
+          <div class="cell" onclick="goQuota" style="height:{{dims.cell}}px">
+            <text class="cell-title" style="font-size:{{fonts.cellTitle}}px">用量</text>
+          </div>
+          <div class="cell" onclick="goHistory" style="height:{{dims.cell}}px">
+            <text class="cell-title" style="font-size:{{fonts.cellTitle}}px">历史</text>
+          </div>
+        </div>
+      </div>
+    </list-item>
+  </list>
+</div>
