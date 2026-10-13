@@ -25,7 +25,7 @@ it("personal focus persists before dispatch and restores unknown original reques
     import {DeviceClient} from '../../packages/client/src/client.ts';
     import './src/shared/shell.css';
     const client=new DeviceClient({baseUrl:location.origin});client.bind({id:'synthetic-device',token:'synthetic-token'});
-    createRoot(document.getElementById('root')).render(<PersonalFocus client={client} binding="synthetic-node:synthetic-token" session={null} voiceAllowed={false} legacy={()=>{}}/>);
+    createRoot(document.getElementById('root')).render(<PersonalFocus target={location.search ? {nodeId:"${permission.expected.nodeId}",spaceId:"${permission.spaceId}",caseId:"${permission.caseScope.caseId}",caseRevision:${permission.caseScope.caseRevision+1}}:undefined} client={client} binding="synthetic-node:synthetic-token" session={null} voiceAllowed={false} legacy={()=>{}}/>);
   `, resolveDir: `${process.cwd()}/apps/web`, loader: "tsx" }, bundle: true, write: false, outdir: "fixture", format: "esm", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' } });
   const script = bundle.outputFiles.find(f => f.path.endsWith(".js"))!.text, css = bundle.outputFiles.find(f => f.path.endsWith(".css"))!.text;
   const calls: Record<string, unknown>[] = []; let original: Record<string, string> | undefined; let available = true, holdStatus = false;
@@ -98,6 +98,11 @@ it("personal focus persists before dispatch and restores unknown original reques
     await page.getByRole("button", { name: "解锁", exact: true }).click();
     await page.getByText(/本机草稿与原请求（1）/).waitFor();
     holdStatus = false;
+    expect(calls.filter(c => c.action === "submit")).toHaveLength(1);
+    available = true;
+    await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?old-case-version`);
+    await page.getByText("所选事项的这个版本没有匹配许可。请回本人端核对原事项和许可，不会改选其他事项。", {exact:true}).waitFor();
+    expect(await page.getByRole("button", {name:/核对发布方案/}).count()).toBe(0);
     expect(calls.filter(c => c.action === "submit")).toHaveLength(1);
   } finally { await browser.close(); await new Promise<void>((resolve, reject) => server.close(e => e ? reject(e) : resolve())); }
 }, 60000);

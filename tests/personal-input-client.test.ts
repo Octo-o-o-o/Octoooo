@@ -1,3 +1,4 @@
+import { matchesFocusTarget } from "../apps/web/src/shared/focus-context.js";
 import { expect, it } from "vitest";
 import { DeviceClient } from "../packages/client/src/client.js";
 import { PersonalInputClient, type PersonalInputPermission } from "../packages/client/src/personal-input.js";
@@ -40,4 +41,10 @@ it("rejects expired grants and late responses from a previous device identity", 
   expect(()=>client.prepare({...grant,expiresAt:1},{id:id(),revision:1,text:"test"})).toThrow("过期");
   const pending=client.catalog(); device.bind({id:"new",token:"new"}); finish(Response.json({version:1,permissions:[grant]}));
   await expect(pending).rejects.toThrow("Obsolete device response");
+});
+
+it("navigation context never matches a different node, space, case or revision", () => {
+  const grant=permission(), target={nodeId:grant.expected.nodeId,spaceId:grant.spaceId,caseId:grant.caseScope.caseId,caseRevision:grant.caseScope.caseRevision};
+  expect(matchesFocusTarget(grant,target)).toBe(true);
+  for(const changed of [{nodeId:id()},{spaceId:"other"},{caseId:id()},{caseRevision:2}]) expect(matchesFocusTarget(grant,{...target,...changed})).toBe(false);
 });

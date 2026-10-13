@@ -1,3 +1,4 @@
+import { matchesFocusTarget, type FocusTarget } from "../shared/focus-context.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DeviceClient, PersonalInputClient, type PersonalInputPermission } from "@anyvia/client";
 import type { DeviceSession } from "@anyvia/client/session";
@@ -10,8 +11,8 @@ import "./focus.css";
 const message = (error: unknown) => error instanceof Error ? error.message : "操作未完成，请保留原请求。";
 const receiptLabels = { prepared: "已准备", pending: "等待受理", admitted: "已受理", acknowledged: "已确认接收", unknown: "结果未知", cancelled: "已取消", failed: "请求失败" };
 
-export function PersonalFocus({ client, binding, session, voiceAllowed, legacy }: {
-  client: DeviceClient; binding: string; session: DeviceSession | null; voiceAllowed: boolean; legacy(): void;
+export function PersonalFocus({ client, binding, session, voiceAllowed, legacy, target }: {
+  client: DeviceClient; binding: string; session: DeviceSession | null; voiceAllowed: boolean; legacy(): void; target?: FocusTarget | undefined;
 }) {
   const input = useMemo(() => new PersonalInputClient(client), [client]);
   const [permissions, setPermissions] = useState<PersonalInputPermission[]>([]), [selected, setSelected] = useState<string | null>(null);
@@ -19,17 +20,17 @@ export function PersonalFocus({ client, binding, session, voiceAllowed, legacy }
   const [localProfiles, setLocalProfiles] = useState<DraftCatalogEntry[]>([]), [recovery, setRecovery] = useState<DraftCatalogEntry | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    void input.catalog(controller.signal).then(value => { if (!controller.signal.aborted) setPermissions(value); })
+    void input.catalog(controller.signal).then(value => { if (!controller.signal.aborted) setPermissions(value.filter(p => matchesFocusTarget(p, target))); })
       .catch(e => { if (!controller.signal.aborted) setError(message(e)); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [input]);
+  }, [input, target]);
   const permission = permissions.find(p => p.id === selected);
   async function recover() { try { const digest = await deviceDraftBinding(binding); const profiles = await EncryptedDrafts.catalog("device"); setLocalProfiles(profiles.filter(p => p.scope.deviceBindingId === digest)); setError(profiles.some(p => p.scope.deviceBindingId === digest) ? "" : "此设备绑定没有已保存的本机草稿。"); } catch (e) { setError(message(e)); } }
   return <section className={`intent-focus personal-device-focus${permission || recovery ? " has-current" : ""}`}>
     <header className="focus-heading"><p className="focus-eyebrow">ANYVIA / 现在</p><h1>接着这一件事。</h1><p>选择已授权事项，然后说出下一句话。</p></header>
     {!permission && !recovery ? <section className="focus-destination" aria-label="选择个人事项">
       {loading ? <p role="status">正在读取你的个人输入许可…</p> : null}
-      {!loading && !permissions.length ? <p>尚无可用事项许可。请在本人端授权具体事项、Agent 和预算。</p> : null}
+      {!loading && !permissions.length ? <p>{target ? "所选事项的这个版本没有匹配许可。请回本人端核对原事项和许可，不会改选其他事项。" : "尚无可用事项许可。请在本人端授权具体事项、Agent 和预算。"}</p> : null}
       {permissions.map(p => <button className="btn focus-permission" key={p.id} onClick={() => setSelected(p.id)}><strong>{p.label}</strong><small>{p.target.provider} · {p.target.connectionId}</small></button>)}
       <button className="btn" onClick={() => void recover()}>恢复本机草稿或原请求</button>
       {localProfiles.map(profile => <button className="btn focus-permission" key={profile.profileId} onClick={() => setRecovery(profile)}>恢复节点 {profile.scope.nodeId} 的本机草稿</button>)}
