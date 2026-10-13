@@ -1,0 +1,140 @@
+import { WebSocket } from "ws";
+import { ClientError } from "../client-error.js";
+
+export interface NativeTurn { id: string; status: string; items: Array<{ type: string; text?: string }>; itemsView?: string }
+export interface NativeThread { id: string; cwd: string; status: { type: string; activeFlags?: string[] }; turns: NativeTurn[] }
+export interface AgentControl {
+  create(cwd: string): Promise<NativeThread>;
+  inspect(id: string): Promise<NativeThread>;
+  resume(id: string): Promise<NativeThread>;
+  lookupTurn(id: string, turn: string): Promise<NativeTurn | null>;
+  append(id: string, text: string): Promise<string>;
+  steer(id: string, turn: string, text: string): Promise<string>;
+  close(): void;
+}
+export class NativeRejected extends ClientError {
+  constructor() { super("原生接口明确拒绝请求；未确认送达", 409); }
+}
+
+/** A separately configured, exclusively managed runtime; never the read observer. */
+export class CodexControl implements AgentControl {
+  private readonly socket: WebSocket;
+  private readonly ready: Promise<void>;
+  private sequence = 0;
+  private closed = false;
+  private readonly pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
+  constructor(endpoint: string) {
+    const url = new URL(endpoint);
+    if (url.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
+      throw new ClientError("控制实例必须使用显式配置的本机 WebSocket 根地址");
+    }
+    this.socket = new WebSocket(url, { maxPayload: 4 * 1024 * 1024, handshakeTimeout: 5000 });
+    this.socket.on("message", (wire) => {
+      try {
+        const value = JSON.parse(wire.toString()) as { id?: number | string; method?: string; result?: unknown; error?: unknown };
+        // No approval or server-side tool request is silently approved.
+        if (value.method && value.id !== undefined) {
+          this.socket.send(JSON.stringify({ id: value.id, error: { code: -32601, message: "Use the native approval interface" } }));
+          return;
+        }
+        if (typeof value.id !== "number") return;
+        const waiter = this.pending.get(value.id);
+        if (!waiter) return;
+        this.pending.delete(value.id);
+        if (value.error !== undefined) waiter.reject(new NativeRejected());
+        else waiter.resolve(value.result);
+      } catch { this.close(); }
+    });
+    this.socket.on("error", () => this.close());
+    this.socket.on("close", () => this.close());
+    this.ready = new Promise<void>((resolve, reject) => {
+      this.socket.once("open", resolve);
+      this.socket.once("close", () => reject(new ClientError("控制实例离线", 503)));
+      this.socket.once("error", () => reject(new ClientError("控制实例离线", 503)));
+    }).then(async () => {
+      await this.rpc("initialize", { clientInfo: { name: "anyvia_control", version: "1.0.0" } });
+      this.socket.send(JSON.stringify({ method: "initialized", params: {} }));
+    });
+    void this.ready.catch(() => this.close());
+  }
+  private rpc(method: string, params: unknown): Promise<unknown> {
+    if (this.closed) return Promise.reject(new ClientError("控制连接已关闭", 503));
+    const id = ++this.sequence;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new ClientError("原生响应超时，送达结果需要核对", 503));
+      }, 10000);
+      this.pending.set(id, {
+        resolve: (value) => { clearTimeout(timer); resolve(value); },
+        reject: (error) => { clearTimeout(timer); reject(error); },
+      });
+      this.socket.send(JSON.stringify({ id, method, params }), (error) => {
+        if (error) this.close();
+      });
+    });
+  }
+  private parseTurn(value: unknown): NativeTurn | null {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const turn = value as { id?: unknown; status?: unknown; items?: unknown; itemsView?: unknown };
+    if (typeof turn.id !== "string" || typeof turn.status !== "string" || !Array.isArray(turn.items)) return null;
+    return {
+      id: turn.id,
+      status: turn.status,
+      items: turn.items.filter((item): item is NativeTurn["items"][number] => !!item && typeof item === "object" && typeof (item as { type?: unknown }).type === "string")
+        .map((item) => ({ type: item.type, ...(typeof item.text === "string" ? { text: item.text } : {}) })),
+      ...(typeof turn.itemsView === "string" ? { itemsView: turn.itemsView } : {}),
+    };
+  }
+  private async thread(method: string, params: unknown): Promise<NativeThread> {
+    await this.ready;
+    const result = await this.rpc(method, params) as { thread?: NativeThread };
+    const thread = result?.thread;
+    if (!thread || typeof thread.id !== "string" || typeof thread.cwd !== "string" || typeof thread.status?.type !== "string" || (thread.turns !== undefined && !Array.isArray(thread.turns))) {
+      throw new ClientError("原生会话响应无效，需要核对", 503);
+    }
+    return { ...thread, turns: (thread.turns ?? []).map((turn) => this.parseTurn(turn)).filter((turn): turn is NativeTurn => turn !== null) };
+  }
+  create(cwd: string): Promise<NativeThread> {
+    return this.thread("thread/start", { cwd, sandbox: "read-only", approvalPolicy: "never" });
+  }
+  inspect(id: string): Promise<NativeThread> { return this.thread("thread/read", { threadId: id, includeTurns: false }); }
+  resume(id: string): Promise<NativeThread> { return this.thread("thread/resume", { threadId: id }); }
+  async lookupTurn(id: string, turn: string): Promise<NativeTurn | null> {
+    await this.ready;
+    let cursor: string | undefined;
+    const seen = new Set<string>();
+    const deadline = Date.now() + 30000;
+    for (;;) {
+      const result = await this.rpc("thread/turns/list", { threadId: id, limit: 32, itemsView: "full", sortDirection: "desc", ...(cursor ? { cursor } : {}) }) as { data?: unknown; nextCursor?: unknown };
+      if (!Array.isArray(result?.data)) throw new ClientError("原生轮次列表无效，需要核对", 503);
+      const found = result.data.map((item) => this.parseTurn(item)).find((item) => item?.id === turn);
+      if (found) {
+        if (found.itemsView && found.itemsView !== "full") throw new ClientError("原生轮次正文尚未加载，稍后核对", 503);
+        return found;
+      }
+      if (result.nextCursor === null || result.nextCursor === undefined) return null;
+      if (typeof result.nextCursor !== "string" || !result.nextCursor || seen.has(result.nextCursor) || seen.size >= 100 || Date.now() >= deadline) throw new ClientError("原生轮次分页未完成，保持待核对", 503);
+      cursor = result.nextCursor; seen.add(cursor);
+    }
+  }
+
+  async append(id: string, text: string): Promise<string> {
+    await this.ready;
+    const result = await this.rpc("turn/start", { threadId: id, input: [{ type: "text", text, text_elements: [] }] }) as { turn?: { id?: string } };
+    if (typeof result?.turn?.id !== "string") throw new ClientError("原生接受回执无效", 503);
+    return result.turn.id;
+  }
+  async steer(id: string, turn: string, text: string): Promise<string> {
+    await this.ready;
+    const result = await this.rpc("turn/steer", { threadId: id, expectedTurnId: turn, input: [{ type: "text", text, text_elements: [] }] }) as { turnId?: string };
+    if (result?.turnId !== turn) throw new ClientError("原生补充回执与预期轮次不匹配", 503);
+    return turn;
+  }
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    for (const waiter of this.pending.values()) waiter.reject(new ClientError("控制连接中断，送达结果需要核对", 503));
+    this.pending.clear(); this.socket.terminate();
+  }
+}

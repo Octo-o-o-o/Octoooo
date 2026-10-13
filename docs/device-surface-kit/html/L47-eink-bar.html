@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L47 · 墨水长条</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L47</p>
+    <h1>墨水长条</h1>
+    <p class="why">5.79″ 792×272（≈2.9:1）电泳条。秒级全刷，不是 L23 TFT ticker，也不是 L16 徽章一行。一臂或桌沿：限额条 + 一句 + 新鲜度。Hisense A9 等 1:2 墨水手机不走本族，走 L14。</p>
+    <div class="kit-meta">
+      <span>792×272 ≈2.9:1</span><span>秒级闪白</span><span>只 M</span><span>P2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel eink-bar">
+      <div class="screen eink-skin" id="screen" data-role="M" data-input="none" data-state="monitor">
+        <div class="pad" style="display:flex;align-items:center;gap:16px;height:100%">
+          <div class="block-st block-st-pairing"><span class="h">184 293</span> <span class="tiny">到电脑</span></div>
+          <div class="block-st block-st-idle"><span class="huge" style="font-size:28px">21:26</span> <span class="tiny">无事项</span></div>
+          <div class="block-st block-st-monitor" style="flex:1">
+            <div class="h">限额 81% · Claude 进行中</div>
+            <p class="tiny">fresh 4s · 全刷约 3.5s · 不要动画</p>
+          </div>
+          <div class="block-st block-st-unread" style="flex:1">
+            <div class="h">2 未读 · 额度 81%</div>
+            <p class="tiny">一条失败</p>
+          </div>
+          <div class="block-st block-st-approval" style="flex:1">
+            <div class="h">待拍板 · 去电脑</div>
+            <p class="tiny need-A">条上不放钮</p>
+          </div>
+          <div class="block-st block-st-stale"><span class="chip">旧</span> 上帧 · 81%</div>
+          <div class="block-st block-st-offline"><span class="h">OFFLINE</span> 上帧</div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>L23 是 60Hz TFT 条，可 ticker。本族闪白，只能静态一句。</li>
+        <li>L16 太矮（250×122），放不下限额条+任务。</li>
+        <li>原计划的「20:9 墨水手机」与 Palma 同画布，已并入 L14，不占用本号。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

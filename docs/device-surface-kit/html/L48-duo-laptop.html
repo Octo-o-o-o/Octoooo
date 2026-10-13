@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L48 · 上下双屏本</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L48</p>
+    <h1>上下双屏本</h1>
+    <p class="why">Zenbook Duo 一类：两块约 14″ 上下叠，中间铰链。不是 L04 左右外接，也不是 L40 手机书本铰链。上屏只 M 扫视；下屏近距 MAI。已读记在会话。</p>
+    <div class="kit-meta">
+      <span>两块 16:10 上下</span><span>铰链缝</span><span>键在下</span><span>P2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keyboard">keyboard</button>
+        <button data-set="input" data-value="voice-keyboard">voice+key</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel duo-lap">
+      <div class="screen" data-aux-screen data-role="M" data-input="none" data-state="unread">
+        <div class="top"><span class="brand">OCTOOOO</span><span>上屏 · 只 M</span></div>
+        <main class="pad fill">
+          <p class="tiny">无 composer · 无批准</p>
+          <div class="block-st block-st-pairing"><div class="card">等下屏配对</div></div>
+          <div class="block-st block-st-idle"><div class="big">21:26</div></div>
+          <div class="block-st block-st-monitor"><div class="card">进行中 · fresh 4s</div></div>
+          <div class="block-st block-st-unread"><div class="card hot">2 未读 · 同一会话</div></div>
+          <div class="block-st block-st-approval"><div class="card attn">待批 · 去下屏</div></div>
+          <div class="block-st block-st-composing"><div class="card">下屏正在输入</div></div>
+          <div class="block-st block-st-stale"><div class="card"><span class="chip">旧</span></div></div>
+          <div class="block-st block-st-offline"><div class="card">OFFLINE</div></div>
+        </main>
+      </div>
+      <div class="screen" id="screen" data-role="MAI" data-input="keyboard" data-state="unread">
+        <div class="top"><span class="brand">OCTOOOO</span><span>下屏 · 键鼠</span></div>
+        <main class="pad fill">
+          <div class="block-st block-st-pairing"><div class="h">配对</div><p>184 293</p></div>
+          <div class="block-st block-st-idle"><div class="big">21:26</div></div>
+          <div class="block-st block-st-monitor"><div class="card">Claude · 进行中</div></div>
+          <div class="block-st block-st-unread"><div class="card hot">2 未读 · 额度 81%</div></div>
+          <div class="block-st block-st-approval">
+            <div class="card attn"><b>需要拍板</b>
+              <div class="btns need-A" style="margin-top:8px">
+                <button class="btn pri">批准</button>
+                <button class="btn">拒绝</button>
+              </div>
+            </div>
+          </div>
+          <div class="block-st block-st-composing"><p class="tiny">回 test-inbox</p></div>
+          <div class="block-st block-st-stale"><span class="chip">旧</span></div>
+          <div class="block-st block-st-offline">OFFLINE</div>
+        </main>
+        <div class="composer need-I">
+          <input class="need-keys" placeholder="下屏打字…" />
+          <button class="btn pri">回发</button>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>上下两块等大，缝是水平的。L04 是左右外接；L40 是竖缝手机。</li>
+        <li>盖上电泳的 ThinkBook Plus 另注：上屏刷新走墨水规则，仍用本族分区。</li>
+        <li>学习机 10″ 双屏可复用本族缩小，不新开。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    var main = document.getElementById("screen");
+    var aux = document.querySelector("[data-aux-screen]");
+    function sync() { aux.setAttribute("data-state", main.getAttribute("data-state")); }
+    sync();
+    new MutationObserver(sync).observe(main, { attributes: true, attributeFilter: ["data-state"] });
+  </script>
+</body>
+</html>

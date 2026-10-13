@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:delta-page:1.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.2.0"
+    },
+    "authorization": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "from": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "through": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "activity"
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "operation": {
+                "const": "upsert"
+              },
+              "value": {
+                "$ref": "urn:octoooo:schema:activity:1.1.0"
+              }
+            },
+            "required": [
+              "sequence",
+              "kind",
+              "id",
+              "operation",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "source"
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "operation": {
+                "const": "upsert"
+              },
+              "value": {
+                "$ref": "urn:octoooo:schema:source-observation:1.2.0"
+              }
+            },
+            "required": [
+              "sequence",
+              "kind",
+              "id",
+              "operation",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "usage"
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "operation": {
+                "const": "upsert"
+              },
+              "value": {
+                "$ref": "urn:octoooo:schema:usage-view:1.2.0"
+              }
+            },
+            "required": [
+              "sequence",
+              "kind",
+              "id",
+              "operation",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "enum": [
+                  "activity",
+                  "source",
+                  "usage"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "operation": {
+                "const": "remove"
+              }
+            },
+            "required": [
+              "sequence",
+              "kind",
+              "id",
+              "operation"
+            ]
+          }
+        ]
+      }
+    },
+    "cursor": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "has_more": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "authorization",
+    "from",
+    "through",
+    "changes",
+    "cursor",
+    "has_more"
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-08-31T10:31:00Z",
+  "preparation_gate": "PASS",
+  "readiness_gate": "A0_BROWSER_MATRIX_GREEN_FINAL_SOFTWARE_GATE_PENDING",
+  "t0_connection_status": "NOT_VERIFIED",
+  "rows": [
+    {
+      "product": "codex",
+      "mode": "codex-cli-exec",
+      "version": "0.147.0",
+      "host_alias": "codex-cli-host-unknown",
+      "account_access": "not-checked",
+      "official_sources": [
+        "https://developers.openai.com/codex/cli/"
+      ],
+      "checked_at": "2026-08-31",
+      "candidate_capabilities": [
+        "observe",
+        "unavailable"
+      ],
+      "confirmed_capability": null,
+      "evidence_tier": "exists",
+      "status": "unverified",
+      "blocking_reasons": [
+        "只核查了本机 CLI 版本与帮助；未绑定或读取具名原会话"
+      ],
+      "next_verification": "经 owner 授权后绑定一个具名 exec 源会话，核对它不是 Desktop 或 TUI 的延续",
+      "continuity_evidence": {
+        "kind": "none",
+        "named_evidence": false,
+        "original_process_active": false,
+        "process_exited_before_resume": false,
+        "same_persistent_id": false,
+        "official_interface": false,
+        "evidence_ref": null
+      },
+      "inspect_evidence": {
+        "ref": "private-inspect:codex-inspect-final.local.json",
+        "status": "passed",
+        "commands": [
+          { "type": "version", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-schema-help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-schema", "status": "passed", "exit_code": 0, "reason": null }
+        ]
+      },
+      "inspect_not_run_reason": null
+    },
+    {
+      "product": "codex",
+      "mode": "codex-tui",
+      "version": "0.147.0",
+      "host_alias": "codex-tui-host-unknown",
+      "account_access": "not-checked",
+      "official_sources": [
+        "https://developers.openai.com/codex/cli/"
+      ],
+      "checked_at": "2026-08-31",
+      "candidate_capabilities": [
+        "observe",
+        "official-handoff",
+        "unavailable"
+      ],
+      "confirmed_capability": null,
+      "evidence_tier": "exists",
+      "status": "unverified",
+      "blocking_reasons": [
+        "CLI 存在不等于本项目能控制仍活跃的 TUI 原会话"
+      ],
+      "next_verification": "经 owner 授权后绑定一个具名 TUI 源会话，记录活跃进程与源会话身份并只做观察",
+      "continuity_evidence": {
+        "kind": "none",
+        "named_evidence": false,
+        "original_process_active": false,
+        "process_exited_before_resume": false,
+        "same_persistent_id": false,
+        "official_interface": false,
+        "evidence_ref": null
+      },
+      "inspect_evidence": {
+        "ref": "private-inspect:codex-inspect-final.local.json",
+        "status": "passed",
+        "commands": [
+          { "type": "version", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-schema-help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-schema", "status": "passed", "exit_code": 0, "reason": null }
+        ]
+      },
+      "inspect_not_run_reason": null
+    },
+    {
+      "product": "codex",
+      "mode": "codex-app-server",
+      "version": "0.147.0",
+      "host_alias": "codex-app-server-host-unknown",
+      "account_access": "not-checked",
+      "official_sources": [
+        "https://learn.chatgpt.com/docs/app-server"
+      ],
+      "checked_at": "2026-08-31",
+      "candidate_capabilities": [
+        "observe",
+        "resume-idle",
+        "live-control",
+        "unavailable"
+      ],
+      "confirmed_capability": null,
+      "evidence_tier": "upstream-declared-support",
+      "status": "unverified",
+      "blocking_reasons": [
+        "当前只生成本版本 schema；未启动 app-server、未绑定具名 thread，也未证明生产或原 TUI/Desktop 连续性"
+      ],
+      "next_verification": "经 owner 授权后在隔离的一次性源会话中核对 thread 身份、原进程状态和官方 RPC 连续性；不暴露裸 WS",
+      "continuity_evidence": {
+        "kind": "none",
+        "named_evidence": false,
+        "original_process_active": false,
+        "process_exited_before_resume": false,
+        "same_persistent_id": false,
+        "official_interface": false,
+        "evidence_ref": null
+      },
+      "inspect_evidence": {
+        "ref": "private-inspect:codex-inspect-final.local.json",
+        "status": "passed",
+        "commands": [
+          { "type": "version", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-schema-help", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "app-server-schema", "status": "passed", "exit_code": 0, "reason": null }
+        ]
+      },
+      "inspect_not_run_reason": null
+    },
+    {
+      "product": "codex",
+      "mode": "codex-desktop",
+      "version": null,
+      "host_alias": "codex-desktop-host-unknown",
+      "account_access": "not-checked",
+      "official_sources": [
+        "https://developers.openai.com/codex/"
+      ],
+      "checked_at": "2026-08-31",
+      "candidate_capabilities": [
+        "official-handoff",
+        "observe",
+        "unavailable"
+      ],
+      "confirmed_capability": null,
+      "evidence_tier": "upstream-declared-support",
+      "status": "unverified",
+      "blocking_reasons": [
+        "未核查 Desktop 安装版本、账号资格或它与 CLI/app-server 的共享会话边界"
+      ],
+      "next_verification": "经 owner 授权后绑定一个具名 Desktop 会话，先观察并核对官方跳转是否仍是同一会话",
+      "continuity_evidence": {
+        "kind": "none",
+        "named_evidence": false,
+        "original_process_active": false,
+        "process_exited_before_resume": false,
+        "same_persistent_id": false,
+        "official_interface": false,
+        "evidence_ref": null
+      },
+      "inspect_evidence": null,
+      "inspect_not_run_reason": "没有安全的本地 Desktop 版本/帮助命令；未启动 Desktop"
+    },
+    {
+      "product": "claude",
+      "mode": "claude-cli-hooks",
+      "version": "2.1.243",
+      "host_alias": "claude-cli-host-unknown",
+      "account_access": "not-checked",
+      "official_sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "checked_at": "2026-08-31",
+      "candidate_capabilities": [
+        "observe",
+        "unavailable"
+      ],
+      "confirmed_capability": null,
+      "evidence_tier": "exists",
+      "status": "unverified",
+      "blocking_reasons": [
+        "本机 CLI 版本/帮助与现有 SessionEnd 示例已核查；SessionEnd 不是每回合 Stop，也没有具名原会话证据"
+      ],
+      "next_verification": "经 owner 授权后在一个具名一次性 CLI 会话中验证 hook 触发边界，只保留最小脱敏事件",
+      "continuity_evidence": {
+        "kind": "none",
+        "named_evidence": false,
+        "original_process_active": false,
+        "process_exited_before_resume": false,
+        "same_persistent_id": false,
+        "official_interface": false,
+        "evidence_ref": null
+      },
+      "inspect_evidence": {
+        "ref": "private-inspect:claude-inspect.local.json",
+        "status": "passed",
+        "commands": [
+          { "type": "version", "status": "passed", "exit_code": 0, "reason": null },
+          { "type": "help", "status": "passed", "exit_code": 0, "reason": null }
+        ]
+      },
+      "inspect_not_run_reason": null
+    },
+    {
+      "product": "claude",
+      "mode": "claude-agent-sdk",
+      "version": null,
+      "host_alias": "claude-sdk-host-unknown",
+      "account_access": "not-checked",
+      "official_sources": [
+        "https://code.claude.com/docs/en/agent-sdk/sessions",
+        "https://code.claude.com/docs/en/agent-sdk/overview",
+        "https://code.claude.com/docs/en/legal-and-compliance"
+      ],
+      "checked_at": "2026-08-31",
+      "candidate_capabilities": [
+        "resume-idle",
+        "observe",
+        "unavailable"
+      ],
+      "confirmed_capability": null,
+      "evidence_tier": "upstream-declared-support",
+      "status": "unverified",
+      "blocking_reasons": [
+        "官方 SDK 的 resume/fork 资料不等于能控制当前 TUI；未核查 SDK 版本、许可路径或具名会话"
+      ],
+      "next_verification": "经 owner 授权后用一次性 SDK 会话验证退出后续同一持久 ID；单列 API/订阅与 CLI 账号边界",
+      "continuity_evidence": {
+        "kind": "none",
+        "named_evidence": false,
+        "original_process_active": false,
+        "process_exited_before_resume": false,
+        "same_persistent_id": false,
+        "official_interface": false,
+        "evidence_ref": null
+      },
+      "inspect_evidence": null,
+      "inspect_not_run_reason": "本地 CLI 帮助不代表 SDK 版本或 SDK 会话能力；未安装、导入或运行 SDK"
+    },
+    {
+      "product": "claude",
+      "mode": "claude-remote-control",
+      "version": null,
+      "host_alias": "claude-remote-control-host-unknown",
+      "account_access": "not-checked",
+      "official_sources": [
+        "https://code.claude.com/docs/en/remote-control",
+        "https://code.claude.com/docs/en/legal-and-compliance"
+      ],
+      "checked_at": "2026-08-31",
+      "candidate_capabilities": [
+        "official-handoff",
+        "observe",
+        "unavailable"
+      ],
+      "confirmed_capability": null,
+      "evidence_tier": "upstream-declared-support",
+      "status": "unverified",
+      "blocking_reasons": [
+        "Remote Control 资格、订阅、登录与非 Bedrock/Foundry 条件未核查；它是官方窗口，不是本项目第三方接管 API"
+      ],
+      "next_verification": "经 owner 授权后由官方 CLI 建立一次性 Remote Control 窗口，记录官方跳转和断开后的不可达状态",
+      "continuity_evidence": {
+        "kind": "none",
+        "named_evidence": false,
+        "original_process_active": false,
+        "process_exited_before_resume": false,
+        "same_persistent_id": false,
+        "official_interface": false,
+        "evidence_ref": null
+      },
+      "inspect_evidence": null,
+      "inspect_not_run_reason": "只读帮助没有核查 Remote Control 资格；未启动远程控制或网络服务"
+    }
+  ]
+}
