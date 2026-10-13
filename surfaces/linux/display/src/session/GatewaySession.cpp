@@ -785,6 +785,7 @@ void GatewaySession::send_voice_draft() {
 
 void GatewaySession::clear_personal_view() {
     ++personal_view_generation_;
+    if (personal_http_) { personal_http_->abort(); personal_http_.clear(); }
     ++voice_generation_;
     personal_inputs_ = {}; personal_permission_ = {}; personal_original_ = {}; personal_boundary_ = {};
     personal_notice_.clear(); personal_busy_ = false;
@@ -1006,7 +1007,7 @@ void GatewaySession::personal_request(const QJsonObject& body, bool catalog) {
     req.setSslConfiguration(project_ssl());
     personal_busy_=true;
     personal_notice_=catalog ? QStringLiteral("正在读取明确授予本机的事项许可…") : QStringLiteral("正在核对原请求；不代表 Agent 已完成。"); emit changed();
-    auto* reply=http_.post(req,QJsonDocument(body).toJson(QJsonDocument::Compact)); reply->setReadBufferSize(65537); trust_pinned(reply);
+    auto* reply=http_.post(req,QJsonDocument(body).toJson(QJsonDocument::Compact)); personal_http_=reply; reply->setReadBufferSize(65537); trust_pinned(reply);
     const auto generation=personal_view_generation_; const int epoch=epoch_;
     const auto original=personal_original_;
     auto bytes=std::make_shared<QByteArray>();

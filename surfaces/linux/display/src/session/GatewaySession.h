@@ -7,6 +7,7 @@
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QTimer>
 #include <QVector>
@@ -174,6 +175,7 @@ private:
     QString personal_notice_;
     bool personal_busy_ = false;
     bool personal_storage_error_ = false;
+    QPointer<QNetworkReply> personal_http_;
 
     SessionIdentity identity_;
     QString creds_file_;

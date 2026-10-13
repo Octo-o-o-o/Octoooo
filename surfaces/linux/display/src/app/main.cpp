@@ -3120,6 +3120,7 @@ private:
                 if(session_->select_personal_input(personal_ids_[i])) {
                     personal_details_=false;
                     focus_target_label_=session_->personal_label(); focus_select_target_=false;
+                    project_pick_=-1; project_session_id_.clear(); focus_project_id_.clear(); focus_project_revision_.clear();
                     captured_project_id_.clear(); captured_project_revision_.clear(); captured_session_id_.clear();
                 }
                 return;
