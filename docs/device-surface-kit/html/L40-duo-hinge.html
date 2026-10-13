@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L40 · 双屏铰链</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .hinge-gap {
+      width: 0;
+      position: relative;
+      flex: none;
+    }
+    .hinge-gap span {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+      font: 10px ui-monospace, Menlo, monospace;
+      color: #5c6570;
+      white-space: nowrap;
+    }
+    .pane-tag {
+      position: absolute;
+      top: 4px; left: 8px;
+      font: 9px/1 ui-monospace, Menlo, monospace;
+      color: #8b949e;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L40</p>
+    <h1>双屏铰链</h1>
+    <p class="why">Surface Duo：两块独立屏 + 中间缝。左 monitor，右 draft 输入。禁止一条满宽卡片跨缝。不是 Fold 柔性一块（L10）。</p>
+    <div class="kit-meta">
+      <span>两块 4:3</span><span>铰链缝</span><span>左 M / 右 draft</span><span>Duo</span><span>P2</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="book" class="on">book</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keyboard" class="on">keyboard</button>
+        <button data-set="input" data-value="voice-keyboard">voice+key</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel duo book" id="screen" data-variant-host data-variant="book" data-variants="book" data-role="MAI" data-input="keyboard" data-state="approval">
+      <div class="pane" style="position:relative">
+        <span class="pane-tag">左 · monitor</span>
+        <div class="screen">
+          <div class="top"><span class="brand">OCTOOOO</span><span>左屏</span></div>
+          <div class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">等配对</div>
+              <p class="muted">码在右屏。本屏只看。</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="big">21:26</div>
+              <p class="muted">没有未读</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="card">Claude · 进行中<br><span class="tiny">fresh 4s</span></div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="card hot"><b>2 未读</b><p class="muted">摘要停左屏</p></div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="card attn"><b>需要拍板</b><p>改 docs/02？</p><p class="tiny">动作在右屏 · 本卡不到缝对面</p></div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">右屏在写 · 左屏仍只读</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="card"><span class="chip">旧</span> 16 分钟前</div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">OFFLINE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hinge-gap" aria-hidden="true"><span>缝</span></div>
+      <div class="pane" style="position:relative">
+        <span class="pane-tag">右 · draft</span>
+        <div class="screen">
+          <div class="top"><span class="brand">DRAFT</span><span>右屏</span></div>
+          <div class="pad fill">
+            <div class="block-st block-st-pairing">
+              <p class="muted">码：<b>184 293</b></p>
+              <p class="tiny">真批仍建议 L34 / 电脑</p>
+            </div>
+            <div class="block-st block-st-idle">
+              <p class="muted">空输入位</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <p class="tiny">可 ack，无副作用</p>
+            </div>
+            <div class="block-st block-st-unread">
+              <p class="muted">打开左屏那条</p>
+            </div>
+            <div class="block-st block-st-approval">
+              <p class="muted">draft 选择，跨缝禁止一条满宽卡</p>
+              <div class="btns need-A" style="margin-top:8px">
+                <button class="btn pri">批准 draft</button>
+                <button class="btn">拒绝</button>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">只进 test-inbox</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <p class="tiny">禁动作</p>
+            </div>
+            <div class="block-st block-st-offline">
+              <p class="tiny">禁动作</p>
+            </div>
+          </div>
+          <div class="composer need-I">
+            <div class="ptt need-voice" style="width:36px;height:36px;margin:0">PTT</div>
+            <input class="need-keys" placeholder="右屏短输入…" />
+            <button class="btn pri">回发</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>两块独立玻璃 + 铰链缝，不是 Fold 一块柔性屏。</li>
+        <li>左只 monitor，右才 draft；满宽卡片会压住缝，禁止。</li>
+        <li>书本/帐篷都是两视口，不合成 L01 双栏。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

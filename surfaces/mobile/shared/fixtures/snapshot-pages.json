@@ -1,0 +1,1753 @@
+[
+  {
+    "schema_version": "1.2.0",
+    "snapshot_id": "66fbc3db-7c07-4470-98b9-183a8a4c1f03",
+    "authorization": "05da20835ef5b756a8b3cbb7bca7e6f3a2aa58414df67722f03e3c4ee852d6de",
+    "watermark": 106,
+    "offset": 0,
+    "total": 53,
+    "items": [
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000001",
+          "owner": "owner",
+          "correlation_id": "837714fe-9875-4656-83f8-0f4571661c7d",
+          "title": "原生合成事项 1",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.831Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000002",
+          "owner": "owner",
+          "correlation_id": "e5bd8a42-a418-4594-913c-753f9b8b51c6",
+          "title": "原生合成事项 2",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.833Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "owner": "owner",
+          "correlation_id": "f1ab5bb0-6932-4279-b06b-5ec6fdcf5f65",
+          "title": "原生合成事项 3",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.834Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000004",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000004",
+          "owner": "owner",
+          "correlation_id": "46cd049f-3119-4de2-a893-3ff2e5c5cd3c",
+          "title": "原生合成事项 4",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.835Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000005",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000005",
+          "owner": "owner",
+          "correlation_id": "2470c261-b5c5-418f-b314-16517d2602fc",
+          "title": "原生合成事项 5",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.836Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000006",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000006",
+          "owner": "owner",
+          "correlation_id": "a5a065b6-7757-4a84-bb4a-001e454b9636",
+          "title": "原生合成事项 6",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.837Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000007",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000007",
+          "owner": "owner",
+          "correlation_id": "a7f1ee06-7a18-4eb9-9767-38889f69c11e",
+          "title": "原生合成事项 7",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.839Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000008",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000008",
+          "owner": "owner",
+          "correlation_id": "37a4c574-1ea3-4664-96a9-625b8d020ce5",
+          "title": "原生合成事项 8",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.840Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000009",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000009",
+          "owner": "owner",
+          "correlation_id": "82a19b81-0335-4347-b738-bfa9847e5fe7",
+          "title": "原生合成事项 9",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.841Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000010",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000010",
+          "owner": "owner",
+          "correlation_id": "1f99c93c-95b4-4e57-8040-fce6919c8f47",
+          "title": "原生合成事项 10",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.841Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000011",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000011",
+          "owner": "owner",
+          "correlation_id": "dd21a97e-803d-42c1-bd1e-d72516f980ff",
+          "title": "原生合成事项 11",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.842Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000012",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000012",
+          "owner": "owner",
+          "correlation_id": "2ebceca4-8b44-4b10-a7cb-fcaaeb56f136",
+          "title": "原生合成事项 12",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.843Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000013",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000013",
+          "owner": "owner",
+          "correlation_id": "3f6a8f7c-c76b-4626-a07e-1c394ba9e767",
+          "title": "原生合成事项 13",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.844Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000014",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000014",
+          "owner": "owner",
+          "correlation_id": "59e32dbc-9f7b-4c47-b74f-a3c81160df13",
+          "title": "原生合成事项 14",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.845Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000015",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000015",
+          "owner": "owner",
+          "correlation_id": "867d0f2d-7faa-473c-81cc-6e0775483797",
+          "title": "原生合成事项 15",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.845Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000016",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000016",
+          "owner": "owner",
+          "correlation_id": "6f2c520a-ed5c-4f81-9cd3-69f5867d2102",
+          "title": "原生合成事项 16",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.846Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000017",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000017",
+          "owner": "owner",
+          "correlation_id": "ad2102f5-73ac-40d3-b076-87fce9318b6c",
+          "title": "原生合成事项 17",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.847Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000018",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000018",
+          "owner": "owner",
+          "correlation_id": "6dedb802-24ba-4214-99ed-cce241581d7d",
+          "title": "原生合成事项 18",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.848Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000019",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000019",
+          "owner": "owner",
+          "correlation_id": "780d85f7-8dd4-4c7e-bf02-36bee86958c9",
+          "title": "原生合成事项 19",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.849Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000020",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000020",
+          "owner": "owner",
+          "correlation_id": "250cb91d-9a2d-45d1-a0e0-0bf142635f91",
+          "title": "原生合成事项 20",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.849Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000021",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000021",
+          "owner": "owner",
+          "correlation_id": "6092b4fb-4ca6-48a9-8dcd-17cc5659596b",
+          "title": "原生合成事项 21",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.849Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000022",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000022",
+          "owner": "owner",
+          "correlation_id": "5bfc5829-1898-4b71-a2f6-7794ea9ac236",
+          "title": "原生合成事项 22",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.850Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000023",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000023",
+          "owner": "owner",
+          "correlation_id": "d5656409-592f-4583-9cd7-7e3f581eeb3f",
+          "title": "原生合成事项 23",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.850Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000024",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000024",
+          "owner": "owner",
+          "correlation_id": "204ee6fb-1f12-466f-bc9e-2509e496dd90",
+          "title": "原生合成事项 24",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.851Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000025",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000025",
+          "owner": "owner",
+          "correlation_id": "61c44e50-208f-4420-b1c3-0bfbb7ace3e2",
+          "title": "原生合成事项 25",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.851Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000026",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000026",
+          "owner": "owner",
+          "correlation_id": "029a4d5b-5031-45d4-b9d3-351b6078b699",
+          "title": "原生合成事项 26",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.852Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000027",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000027",
+          "owner": "owner",
+          "correlation_id": "5b0a4905-e1ca-4647-9387-dc84a3047109",
+          "title": "原生合成事项 27",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.852Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000028",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000028",
+          "owner": "owner",
+          "correlation_id": "c95effb6-9f50-4105-848a-cd08fd24df01",
+          "title": "原生合成事项 28",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.853Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000029",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000029",
+          "owner": "owner",
+          "correlation_id": "df15d8a2-a230-4b16-8bd2-7b7242b200d1",
+          "title": "原生合成事项 29",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.853Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000030",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000030",
+          "owner": "owner",
+          "correlation_id": "740fda0d-1dbc-426a-941f-c578b4f2339f",
+          "title": "原生合成事项 30",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.853Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      }
+    ],
+    "complete": false,
+    "next_page": "03f63eab-21f1-43b8-b6a7-add6d8430d4d",
+    "cursor": null,
+    "expires_at": "2026-09-12T18:12:37.884Z"
+  },
+  {
+    "schema_version": "1.2.0",
+    "snapshot_id": "66fbc3db-7c07-4470-98b9-183a8a4c1f03",
+    "authorization": "05da20835ef5b756a8b3cbb7bca7e6f3a2aa58414df67722f03e3c4ee852d6de",
+    "watermark": 106,
+    "offset": 30,
+    "total": 53,
+    "items": [
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000031",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000031",
+          "owner": "owner",
+          "correlation_id": "f7fc3e54-f45b-4565-a787-03b54fe75d3c",
+          "title": "原生合成事项 31",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.854Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000032",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000032",
+          "owner": "owner",
+          "correlation_id": "9f06aaab-12c4-4b04-b8c6-37b37941dcaa",
+          "title": "原生合成事项 32",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.855Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000033",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000033",
+          "owner": "owner",
+          "correlation_id": "1feac6ff-a1b0-47c1-97d6-0d7a3bfc53d7",
+          "title": "原生合成事项 33",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.855Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000034",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000034",
+          "owner": "owner",
+          "correlation_id": "275b2b8d-185a-405e-8d45-ce777a09d8db",
+          "title": "原生合成事项 34",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.856Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000035",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000035",
+          "owner": "owner",
+          "correlation_id": "6441c418-df4d-4e64-809c-d6fff67146bd",
+          "title": "原生合成事项 35",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.856Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000036",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000036",
+          "owner": "owner",
+          "correlation_id": "5e98ffbe-4c37-45bd-b02e-b505a49fb710",
+          "title": "原生合成事项 36",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.857Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000037",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000037",
+          "owner": "owner",
+          "correlation_id": "e5780a29-1b71-4256-be53-6cae56a5f8a3",
+          "title": "原生合成事项 37",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.857Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000038",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000038",
+          "owner": "owner",
+          "correlation_id": "cc068a45-b6fe-4ae6-a282-1ee329959b24",
+          "title": "原生合成事项 38",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.857Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000039",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000039",
+          "owner": "owner",
+          "correlation_id": "e6c3a1e0-63cf-4770-89e7-19cd0181a007",
+          "title": "原生合成事项 39",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.858Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000040",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000040",
+          "owner": "owner",
+          "correlation_id": "2f462f27-d8c9-4176-80c1-3fcbb6f8a2e5",
+          "title": "原生合成事项 40",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.858Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000041",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000041",
+          "owner": "owner",
+          "correlation_id": "9b06d3e9-b32d-4100-b5d9-f6573d929c7a",
+          "title": "原生合成事项 41",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.859Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000042",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000042",
+          "owner": "owner",
+          "correlation_id": "b437cae8-e365-4393-a7a0-fa262fed145b",
+          "title": "原生合成事项 42",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.859Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000043",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000043",
+          "owner": "owner",
+          "correlation_id": "bb04279d-d393-4a4d-9a07-99b8c0f9b029",
+          "title": "原生合成事项 43",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.860Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000044",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000044",
+          "owner": "owner",
+          "correlation_id": "296d1fc5-4bb8-4577-9daa-fcb528f496b6",
+          "title": "原生合成事项 44",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.860Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000045",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000045",
+          "owner": "owner",
+          "correlation_id": "9ffbc3e2-18dc-4414-9e1f-0a32fdf43cf8",
+          "title": "原生合成事项 45",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.861Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000046",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000046",
+          "owner": "owner",
+          "correlation_id": "e565279b-db6e-4a14-a08a-df0ab01c4b9a",
+          "title": "原生合成事项 46",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.861Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000047",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000047",
+          "owner": "owner",
+          "correlation_id": "8b370989-48fc-42e4-acbe-623d4adf9c4f",
+          "title": "原生合成事项 47",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.861Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000048",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000048",
+          "owner": "owner",
+          "correlation_id": "b312bc9d-7d9e-4729-a1f8-bff8574ff0f8",
+          "title": "原生合成事项 48",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.862Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000049",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000049",
+          "owner": "owner",
+          "correlation_id": "47a0a969-5e9e-46f6-abcb-c9e62ede0629",
+          "title": "原生合成事项 49",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.862Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000050",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000050",
+          "owner": "owner",
+          "correlation_id": "b43c9cf6-65af-4c2a-831b-59c3fb69cb1e",
+          "title": "原生合成事项 50",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.863Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "activity",
+        "id": "00000000-0000-4000-8000-000000000051",
+        "value": {
+          "schema_version": "1.1.0",
+          "id": "00000000-0000-4000-8000-000000000051",
+          "owner": "owner",
+          "correlation_id": "5b77785a-5230-4d1a-a36b-78a39b7c6802",
+          "title": "原生合成事项 51",
+          "body": "来自隔离核心的真实 HTTP/WS 数据；不是提供商数据。",
+          "source": {
+            "id": "native-fixture",
+            "kind": "source"
+          },
+          "urgency": "normal",
+          "sensitivity": "low",
+          "presentation_request": "full",
+          "actions": [],
+          "status": "unread",
+          "created_at": "2026-09-12T17:57:04.621Z",
+          "updated_at": "2026-09-12T17:57:04.621Z",
+          "read_at": null,
+          "dismissed_at": null,
+          "deliveries": [
+            {
+              "surface_id": "harmony-400cc19e-6191-400e-bb01-a97112c42105",
+              "status": "delivered",
+              "updated_at": "2026-09-12T17:57:37.864Z",
+              "acknowledged_at": null
+            }
+          ]
+        }
+      },
+      {
+        "kind": "source",
+        "id": "e16bfe9ecb43fa58b506d754b5ed56d98a35616879c42199ee5a896e0a2d8481",
+        "value": {
+          "schema_version": "1.2.0",
+          "source_id": "codex",
+          "instance_id": "native-fixture",
+          "host_id": "synthetic-host",
+          "native_id": "fixture-thread",
+          "source_observed_at": "2026-09-12T17:57:04.621Z",
+          "observation_id": "native-observation",
+          "status": "running",
+          "capability": "observe",
+          "availability": "healthy",
+          "reason": null,
+          "title": "来源任务",
+          "received_at": "2026-09-12T17:57:04.628Z"
+        }
+      },
+      {
+        "kind": "usage",
+        "id": "2d056c6b9be70ef6cea7a33c1357c5012e28a8d00b1b1fcd5ed0f33c6c546376",
+        "value": {
+          "provider": "Codex",
+          "account": "123e4d1a8147858b3ed73e9b7a159c8e3790b11386eca276754e58a4ef13ad4c",
+          "window": "5 小时",
+          "metric": "used_percent",
+          "observer": "fixture",
+          "observed_at": "2026-09-12T17:57:04.621Z",
+          "received_at": "2026-09-12T17:57:04.621Z",
+          "value": 42,
+          "resets_at": null,
+          "window_minutes": 300,
+          "stale": false,
+          "conflict": false,
+          "observers": [
+            "fixture"
+          ]
+        }
+      }
+    ],
+    "complete": true,
+    "next_page": null,
+    "cursor": "f150acd6-b5db-4cf3-ba1d-d5cccc50528c",
+    "expires_at": "2026-09-12T18:12:37.884Z"
+  }
+]

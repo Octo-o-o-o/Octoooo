@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:quota:1.1.0",
+  "title": "Octoooo Quota Projection",
+  "description": "配额/用量投影：网关采样 CodexBar CLI 后按 provider+account 聚合的窗口快照。used_percent 原样透传（可超过 100，null 表示未知），采样失败保留历史行。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "sampler", "accounts"],
+  "properties": {
+    "schema_version": { "const": "1.1.0" },
+    "generated_at": { "$ref": "#/$defs/date_time" },
+    "sampler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configured",
+        "interval_ms",
+        "last_attempt_at",
+        "last_success_at",
+        "last_error"
+      ],
+      "properties": {
+        "configured": { "type": "boolean" },
+        "interval_ms": { "type": "integer", "minimum": 60000 },
+        "last_attempt_at": {
+          "oneOf": [{ "$ref": "#/$defs/date_time" }, { "type": "null" }]
+        },
+        "last_success_at": {
+          "oneOf": [{ "$ref": "#/$defs/date_time" }, { "type": "null" }]
+        },
+        "last_error": { "type": ["string", "null"] }
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/account" }
+    }
+  },
+  "$defs": {
+    "date_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "account", "label", "windows"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "account": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "windows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/window" }
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "title",
+        "window_minutes",
+        "used_percent",
+        "resets_at",
+        "reset_description",
+        "confidence",
+        "sampled_at",
+        "received_at",
+        "stale"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^(primary|secondary|tertiary|extra:.+)$"
+        },
+        "title": {
+          "type": ["string", "null"],
+          "maxLength": 512,
+          "description": "extra 窗口的展示名；primary/secondary/tertiary 恒为 null。"
+        },
+        "window_minutes": { "type": ["integer", "null"] },
+        "used_percent": {
+          "type": ["number", "null"],
+          "description": "原始百分比，不做钳制；null 表示来源未知。"
+        },
+        "resets_at": {
+          "oneOf": [{ "$ref": "#/$defs/date_time" }, { "type": "null" }]
+        },
+        "reset_description": { "type": ["string", "null"], "maxLength": 512 },
+        "confidence": { "type": ["string", "null"], "maxLength": 64 },
+        "sampled_at": { "$ref": "#/$defs/date_time" },
+        "received_at": { "$ref": "#/$defs/date_time" },
+        "stale": {
+          "type": "boolean",
+          "description": "now - sampled_at 超过 OCTO_QUOTA_STALE_MS 时为 true。"
+        }
+      }
+    }
+  }
+}

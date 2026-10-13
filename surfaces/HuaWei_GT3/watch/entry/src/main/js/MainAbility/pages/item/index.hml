@@ -1,0 +1,15 @@
+<div class="screen">
+  <div class="safe">
+    <text class="back" onclick="goBack">返回</text>
+    <text class="kicker">{{source}}</text>
+    <text class="title">{{title}}</text>
+    <text class="meta">{{project}}</text>
+    <text class="meta">{{stateLine}}</text>
+    <text class="warn">{{reason}}</text>
+    <list class="list">
+      <list-item for="{{item in options}}" class="row">
+        <text class="row-title">{{item}}</text>
+      </list-item>
+    </list>
+  </div>
+</div>
