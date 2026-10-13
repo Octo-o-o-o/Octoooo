@@ -472,6 +472,7 @@ static void idle_tick(void)
         idle_stage = next;
         ESP_LOGI("passport_ui", "idle=%u", idle_stage);
         if (idle_stage == 2) {
+            passport_speech_cancel();
             wake_sound_pending = false;
             octo_sound_stop();
             set_backlight(0);
@@ -1980,6 +1981,7 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
 void octo_ui_invalidate_projection(void)
 {
     if (!bsp_lvgl_lock(-1)) return;
+    passport_speech_cancel();
     authenticated = online = false;
     passport_speech_set_ui_muted(true);
     voice_target_chosen = false; voice_target = -1;

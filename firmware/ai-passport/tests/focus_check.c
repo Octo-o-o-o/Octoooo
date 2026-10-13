@@ -51,6 +51,12 @@ int main(void) {
  shot("focus-result-first");
  for(unsigned i=0;i<voice_page_count;++i) click_key(BSP_BTN_DOWN);
  assert(voice_page==voice_page_count-1); shot("focus-result-last");
+ before_cancel=speech_cancels;
+ cfg.sleep=0; music_idle_armed=false; wake_sound_pending=false;
+ lv_tick_inc(135001); idle_tick();
+ assert(idle_stage==2 && speech_cancels>before_cancel);
+ idle_stage=0; cfg.sleep=3; last_input_tick=lv_tick_get();
+ lv_timer_resume(lv_display_get_refr_timer(lv_display_get_default()));
  voice_status=voice_ready;
  hold_key(BSP_BTN_OK);
  assert(!voice_record_project.id[0] && !strcmp(voice_record_session,"original-session"));

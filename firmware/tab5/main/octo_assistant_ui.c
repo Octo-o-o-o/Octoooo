@@ -248,6 +248,7 @@ bool octo_assistant_ui_project_round(void)
 static void picker_select(int index)
 {
     if (octo_network_agent_pending()) return;
+    octo_speech_cancel();
     stop_queue_poll();
     lv_label_set_text(s_reply, "");
     set_phase(A_READY, NULL);
