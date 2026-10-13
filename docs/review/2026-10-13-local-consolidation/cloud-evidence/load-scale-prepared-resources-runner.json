@@ -1,0 +1,17 @@
+{
+  "argument_count": 19,
+  "duration_seconds": 164.519,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T03:41:10.019802+00:00",
+  "idle_seconds_at_exit": 164.519,
+  "interruption_signal": null,
+  "log_bytes": 701,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-scale-prepared-resources-runner.log",
+  "log_sha256": "e70c8eab817251c5eab6cd95ed8125e4a84e3156b35e6a4adc847eacea2bc9f4",
+  "reason": "exit",
+  "started_at": "2026-10-13T03:38:25.499362+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-scale-prepared-resources-runner.json"
+}

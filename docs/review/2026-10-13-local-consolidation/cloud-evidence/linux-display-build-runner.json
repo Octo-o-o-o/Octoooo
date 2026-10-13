@@ -1,0 +1,17 @@
+{
+  "argument_count": 7,
+  "duration_seconds": 279.817,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T14:13:00.693055+00:00",
+  "idle_seconds_at_exit": 279.817,
+  "interruption_signal": null,
+  "log_bytes": 515,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/linux-display-build-runner.log",
+  "log_sha256": "800f466241126c6399423e3b773361589cbcb2542f726c7ecaf73a12e36108b5",
+  "reason": "exit",
+  "started_at": "2026-10-12T14:08:20.874683+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/linux-display-build-runner.json"
+}

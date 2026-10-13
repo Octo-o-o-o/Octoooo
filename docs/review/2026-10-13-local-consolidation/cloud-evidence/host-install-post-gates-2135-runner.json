@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 7.014,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T21:36:04.627020+00:00",
+  "idle_seconds_at_exit": 7.014,
+  "interruption_signal": null,
+  "log_bytes": 620,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/host-install-post-gates-2135-runner.log",
+  "log_sha256": "1c3e28f23e05e4c0a4e10ed5c82ed5bf0e0f12a264a605cc1af62648ce96a25d",
+  "reason": "exit",
+  "started_at": "2026-10-12T21:35:57.612812+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/host-install-post-gates-2135-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 1.002,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T01:31:33.228780+00:00",
+  "idle_seconds_at_exit": 1.002,
+  "interruption_signal": null,
+  "log_bytes": 601,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/postgres-conformance-runner.log",
+  "log_sha256": "000a5064f3e62bb7ced6e4d6b4139b20613c9c43e9528bf190a90a835a8aac28",
+  "reason": "exit",
+  "started_at": "2026-10-12T01:31:32.226366+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/postgres-conformance-runner.json"
+}

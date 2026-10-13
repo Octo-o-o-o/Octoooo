@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 7.013,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T05:39:10.972920+00:00",
+  "idle_seconds_at_exit": 7.013,
+  "interruption_signal": null,
+  "log_bytes": 614,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/host-install-socket-fixed-runner.log",
+  "log_sha256": "c86b4ef441bd8817db7f78b7648a44dc47a2762d5d1df54612f9383067ce4298",
+  "reason": "exit",
+  "started_at": "2026-10-12T05:39:03.959306+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/host-install-socket-fixed-runner.json"
+}

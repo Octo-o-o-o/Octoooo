@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 48.272,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T21:42:40.205263+00:00",
+  "idle_seconds_at_exit": 48.272,
+  "interruption_signal": null,
+  "log_bytes": 462,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/installer-product-menu-current-runner.log",
+  "log_sha256": "70fe243d03380a6a9b981fa9d97f799b2ae6112231a005442eae7275d5190398",
+  "reason": "exit",
+  "started_at": "2026-10-12T21:41:51.933274+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/installer-product-menu-current-runner.json"
+}

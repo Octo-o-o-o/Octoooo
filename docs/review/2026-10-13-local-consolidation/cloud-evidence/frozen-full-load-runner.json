@@ -1,0 +1,17 @@
+{
+  "argument_count": 22,
+  "duration_seconds": 242.853,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T13:18:16.203155+00:00",
+  "idle_seconds_at_exit": 242.853,
+  "interruption_signal": null,
+  "log_bytes": 713,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/frozen-full-load-runner.log",
+  "log_sha256": "1b0b2602205414ad93f8dfc2d24e7902ff2a57a0a8188ad5580991605d9e34c1",
+  "reason": "exit",
+  "started_at": "2026-10-13T13:14:13.348414+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/frozen-full-load-runner.json"
+}

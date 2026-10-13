@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 594.105,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T23:09:27.406631+00:00",
+  "idle_seconds_at_exit": 594.105,
+  "interruption_signal": null,
+  "log_bytes": 447,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/gate-full-fee-ledger-runner.log",
+  "log_sha256": "555abc79c043b9006c07c142f629907852599fb71012c475248d0ed996533276",
+  "reason": "exit",
+  "started_at": "2026-10-12T22:59:33.298403+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/gate-full-fee-ledger-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 48.249,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T21:47:39.536920+00:00",
+  "idle_seconds_at_exit": 48.249,
+  "interruption_signal": null,
+  "log_bytes": 466,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/installer-current-space-navigation-runner.log",
+  "log_sha256": "e18830cebb33f1d97791b5f42511602836d4bd4888c9f042e2ebe081b7cc3426",
+  "reason": "exit",
+  "started_at": "2026-10-12T21:46:51.287707+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/installer-current-space-navigation-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 3.007,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T08:25:34.112045+00:00",
+  "idle_seconds_at_exit": 3.007,
+  "interruption_signal": null,
+  "log_bytes": 621,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-admission-capacity-pg-runner.log",
+  "log_sha256": "aa7424028b4a728d54ef9125a8e4870a620a996778899bd423e4af0ae8873ed5",
+  "reason": "exit",
+  "started_at": "2026-10-13T08:25:31.105018+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-admission-capacity-pg-runner.json"
+}

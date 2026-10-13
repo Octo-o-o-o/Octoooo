@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 2.007,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T05:19:25.533258+00:00",
+  "idle_seconds_at_exit": 2.007,
+  "interruption_signal": null,
+  "log_bytes": 609,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/enrollment-localhost-runner.log",
+  "log_sha256": "8e32c634092813e0cf85172f037946d2798608ddb4586591e800c80391162918",
+  "reason": "exit",
+  "started_at": "2026-10-12T05:19:23.526433+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/enrollment-localhost-runner.json"
+}

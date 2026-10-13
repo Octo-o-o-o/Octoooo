@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 3.013,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T21:07:03.763807+00:00",
+  "idle_seconds_at_exit": 3.013,
+  "interruption_signal": null,
+  "log_bytes": 620,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-graph-equivalence-vector-runner.log",
+  "log_sha256": "f4e7df5d0272c4e7ff87d215915ff59c23223f5f781a082bd82f3acfb7c390a1",
+  "reason": "exit",
+  "started_at": "2026-10-12T21:07:00.750326+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-graph-equivalence-vector-runner.json"
+}

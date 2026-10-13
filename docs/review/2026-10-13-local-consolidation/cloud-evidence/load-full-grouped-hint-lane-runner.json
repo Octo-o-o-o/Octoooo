@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 449.143,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T02:51:44.531663+00:00",
+  "idle_seconds_at_exit": 449.143,
+  "interruption_signal": null,
+  "log_bytes": 654,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-grouped-hint-lane-runner.log",
+  "log_sha256": "474dfdc9079eedfeb2e5efb6ae462e5cb9520250bbf2e729d1b64392c11367ad",
+  "reason": "exit",
+  "started_at": "2026-10-13T02:44:15.385730+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-grouped-hint-lane-runner.json"
+}

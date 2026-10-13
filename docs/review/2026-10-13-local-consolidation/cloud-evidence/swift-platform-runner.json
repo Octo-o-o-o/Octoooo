@@ -1,0 +1,17 @@
+{
+  "argument_count": 5,
+  "duration_seconds": 97.246,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T13:55:03.529886+00:00",
+  "idle_seconds_at_exit": 97.246,
+  "interruption_signal": null,
+  "log_bytes": 395,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/swift-platform-runner.log",
+  "log_sha256": "f8eea47cf824ddfebdeabc30307fd9ef8693e6f2818308a314086d968dd83281",
+  "reason": "exit",
+  "started_at": "2026-10-12T13:53:26.282523+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/swift-platform-runner.json"
+}

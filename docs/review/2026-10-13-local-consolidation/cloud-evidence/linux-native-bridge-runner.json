@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 2.007,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T06:08:28.321408+00:00",
+  "idle_seconds_at_exit": 2.007,
+  "interruption_signal": null,
+  "log_bytes": 852,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/linux-native-bridge-runner.log",
+  "log_sha256": "063824f65dc48fe35eb63467f40f45b87514db106569de45ddafb3aae2899ef6",
+  "reason": "exit",
+  "started_at": "2026-10-13T06:08:26.314128+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/linux-native-bridge-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 3.018,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T22:24:50.823463+00:00",
+  "idle_seconds_at_exit": 3.018,
+  "interruption_signal": null,
+  "log_bytes": 612,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-context-batch-vector-runner.log",
+  "log_sha256": "c2c34e810b8b8ec49387fccde756eb0158d95dc725ca35a72ab89c98d937d5cf",
+  "reason": "exit",
+  "started_at": "2026-10-12T22:24:47.805689+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-context-batch-vector-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 18.051,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T13:35:08.949023+00:00",
+  "idle_seconds_at_exit": 18.051,
+  "interruption_signal": null,
+  "log_bytes": 455,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/frozen-required-delivery-runner.log",
+  "log_sha256": "585ee6115c991b247f3880fbb281213ce24f87e2520011d7b13214ffe7b3f6d8",
+  "reason": "exit",
+  "started_at": "2026-10-13T13:34:50.899092+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/frozen-required-delivery-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 1,
+  "duration_seconds": 1.002,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T00:21:49.781964+00:00",
+  "idle_seconds_at_exit": 1.002,
+  "interruption_signal": null,
+  "log_bytes": 377,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/baseline-runner.log",
+  "log_sha256": "6fdd35fb403b829c300e793261e81e009fd60d3c0e1bafcba1b7a46f9c655e8e",
+  "reason": "exit",
+  "started_at": "2026-10-12T00:21:48.779418+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/baseline-runner.json"
+}

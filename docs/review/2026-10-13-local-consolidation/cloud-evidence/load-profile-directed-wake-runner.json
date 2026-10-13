@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 445.451,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T19:41:39.340581+00:00",
+  "idle_seconds_at_exit": 445.451,
+  "interruption_signal": null,
+  "log_bytes": 679,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-profile-directed-wake-runner.log",
+  "log_sha256": "2e4a2c0248bffa487923d00419b8530e7b5d7c12e17b84961c65c2f801c607ce",
+  "reason": "exit",
+  "started_at": "2026-10-12T19:34:13.887060+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-profile-directed-wake-runner.json"
+}

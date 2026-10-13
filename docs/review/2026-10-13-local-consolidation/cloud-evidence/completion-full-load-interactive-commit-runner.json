@@ -1,0 +1,17 @@
+{
+  "argument_count": 20,
+  "duration_seconds": 251.569,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T10:51:47.973357+00:00",
+  "idle_seconds_at_exit": 251.569,
+  "interruption_signal": null,
+  "log_bytes": 732,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-interactive-commit-runner.log",
+  "log_sha256": "f192e1b67c2e85aa4b1e9a58cae95b969d2f63078c98810adbb52aae54701aed",
+  "reason": "exit",
+  "started_at": "2026-10-13T10:47:36.403334+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-interactive-commit-runner.json"
+}

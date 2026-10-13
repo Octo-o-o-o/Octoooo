@@ -1,0 +1,900 @@
+{
+  "0": {
+    "write:node+streams": {
+      "count": 2524,
+      "total_ms": 19314.857499749916,
+      "max_ms": 65.78712499999892,
+      "phases": {
+        "admission": 61366.20993200015,
+        "pool": 73.53622283334053,
+        "authority_context_reads": 1652.6306749999876,
+        "context_guard": 1474.4856599999257,
+        "reads": 36.84767199995042,
+        "apply": 72.17052600006014,
+        "encode": 77.94706900014285,
+        "write_commit": 341.51359399993737,
+        "commit": 741.6303887499935,
+        "total": 19314.857499749916,
+        "authority_clock": 12631.547755166626,
+        "group_size": 8793,
+        "write": 2209.5013149999413
+      }
+    },
+    "hint:nodes+streams+prepares": {
+      "count": 14737,
+      "total_ms": 201275.5760000002,
+      "max_ms": 260.2243330000056,
+      "phases": {
+        "admission": 0,
+        "pool": 1806.4133250003624,
+        "total": 201275.5760000002
+      }
+    },
+    "write:nodes": {
+      "count": 8368,
+      "total_ms": 398053.38538149797,
+      "max_ms": 1483.9235422499914,
+      "phases": {
+        "admission": 1377016.176345001,
+        "pool": 1570.3359409151897,
+        "authority_context_reads": 177459.28808800114,
+        "context_guard": 19335.560095999175,
+        "reads": 161.68765999986977,
+        "apply": 221.16178899985925,
+        "encode": 232.3494240006296,
+        "write_commit": 67215.05549099938,
+        "commit": 96678.36058058274,
+        "total": 398053.38538149797,
+        "authority_clock": 12199.540226999936,
+        "group_size": 4956,
+        "write": 22948.09824299985
+      }
+    },
+    "hint:actions+approvals+waiting_placement+waiting_dependency+reserved": {
+      "count": 7817,
+      "total_ms": 125752.18459399918,
+      "max_ms": 549.4311250000028,
+      "phases": {
+        "admission": 0,
+        "pool": 1179.9303689989065,
+        "total": 125752.18459399918
+      }
+    },
+    "write:sessionTask+sessionRoot+sessionControllers+futureStreams+sessionShares": {
+      "count": 2750,
+      "total_ms": 288356.9066289998,
+      "max_ms": 1797.0904999999912,
+      "phases": {
+        "admission": 187587.24140200036,
+        "pool": 487.933798000151,
+        "authority_context_reads": 105396.52379599989,
+        "context_guard": 36.035541999925044,
+        "reads": 176.1376999998174,
+        "apply": 592.7633330000317,
+        "encode": 217.78833699993993,
+        "write_commit": 43921.2430840001,
+        "commit": 137513.49716499995,
+        "total": 288356.9066289998
+      }
+    },
+    "hint:actions+cancelTasks+approvals+waiting+dependencies": {
+      "count": 2750,
+      "total_ms": 102127.2844840002,
+      "max_ms": 1592.5346659999923,
+      "phases": {
+        "admission": 0,
+        "pool": 47.9434380003222,
+        "total": 102127.2844840002
+      }
+    },
+    "write:task+nodes+instances+checkouts+profiles": {
+      "count": 2750,
+      "total_ms": 204259.34882050008,
+      "max_ms": 1630.854197499997,
+      "phases": {
+        "admission": 452027.4451660011,
+        "pool": 405.70850233350967,
+        "authority_context_reads": 18734.95962899985,
+        "context_guard": 43377.91420299996,
+        "reads": 775.0384870003109,
+        "apply": 669.3977959999902,
+        "encode": 428.4606709997024,
+        "write_commit": 18352.989170000154,
+        "commit": 69412.05264075016,
+        "total": 204259.34882050008,
+        "authority_clock": 12600.975642416584,
+        "group_size": 5599,
+        "write": 39497.37496699991
+      }
+    },
+    "write:task+sessionRoot+attempts+messages+actions": {
+      "count": 5503,
+      "total_ms": 364964.621260165,
+      "max_ms": 1597.7544175000003,
+      "phases": {
+        "admission": 725415.1614890002,
+        "pool": 537.970611333747,
+        "authority_context_reads": 37308.581193999875,
+        "context_guard": 62816.40683599983,
+        "reads": 579.0570059993333,
+        "apply": 1814.1623370007728,
+        "encode": 577.3983429991422,
+        "write_commit": 31304.522104999596,
+        "commit": 145187.09189216665,
+        "total": 364964.621260165,
+        "authority_clock": 24241.4108376663,
+        "group_size": 10437,
+        "write": 60570.123304000655
+      }
+    },
+    "read:node+stream+deliveries+effects+tasks": {
+      "count": 5611,
+      "total_ms": 197011.51788575086,
+      "max_ms": 570.8172084999969,
+      "phases": {
+        "admission": 795486.5681039986,
+        "pool": 428.7993298334916,
+        "authority_context_reads": 33612.57083499973,
+        "context_guard": 69934.52223600034,
+        "reads": 588.0953150000059,
+        "apply": 423.3932190004125,
+        "commit": 64630.79386933338,
+        "total": 197011.51788575086,
+        "authority_clock": 27383.967290583067,
+        "group_size": 11638
+      }
+    },
+    "write:node+stream+deliveries": {
+      "count": 5533,
+      "total_ms": 245853.88273441786,
+      "max_ms": 750.4843545000076,
+      "phases": {
+        "admission": 717891.116341002,
+        "pool": 685.874814083173,
+        "authority_context_reads": 29336.92720000034,
+        "context_guard": 49310.59089599988,
+        "reads": 100.88988100049028,
+        "apply": 43.218262999922445,
+        "encode": 122.93548199995712,
+        "write_commit": 22374.55598999958,
+        "commit": 70068.21151525086,
+        "total": 245853.88273441786,
+        "authority_clock": 26633.29660208295,
+        "group_size": 10877,
+        "write": 47167.29829400023
+      }
+    },
+    "write:effect+receipts+task+attemptEffects+messages": {
+      "count": 8252,
+      "total_ms": 524492.5024650021,
+      "max_ms": 1581.1371045000124,
+      "phases": {
+        "admission": 1139748.7053510007,
+        "pool": 766.3666481663183,
+        "authority_context_reads": 57860.14186899998,
+        "context_guard": 111437.8009889998,
+        "reads": 1170.9200740008455,
+        "apply": 1938.5343399996636,
+        "encode": 1527.4278319993464,
+        "write_commit": 54163.43283000014,
+        "commit": 146507.9460145009,
+        "total": 524492.5024650021,
+        "authority_clock": 39009.332415333585,
+        "group_size": 16346,
+        "write": 110095.75578799933
+      }
+    },
+    "write:task+attempts": {
+      "count": 2763,
+      "total_ms": 90265.67785291668,
+      "max_ms": 394.3159792499973,
+      "phases": {
+        "admission": 413205.80232,
+        "pool": 382.19063149997083,
+        "authority_context_reads": 18865.669505999882,
+        "context_guard": 24629.53726599978,
+        "reads": 83.32256600019173,
+        "apply": 32.96628000049532,
+        "commit": 34707.64017366663,
+        "total": 90265.67785291668,
+        "authority_clock": 11447.511594749962,
+        "group_size": 5145,
+        "encode": 0.2142500000190921,
+        "write": 111.18658200002392
+      }
+    },
+    "read:task+ownerVault+message+sessionRoot+sources": {
+      "count": 2750,
+      "total_ms": 119451.33670399981,
+      "max_ms": 1524.3627080000006,
+      "phases": {
+        "admission": 143834.3279329997,
+        "pool": 508.2509909994915,
+        "authority_context_reads": 76575.31798700019,
+        "context_guard": 33.634392999796546,
+        "reads": 159.77314000031765,
+        "apply": 35.161667999855126,
+        "commit": 42122.73294600003,
+        "total": 119451.33670399981
+      }
+    },
+    "write:node": {
+      "count": 100,
+      "total_ms": 507.112206000078,
+      "max_ms": 32.95861424999748,
+      "phases": {
+        "admission": 18184.0047490001,
+        "pool": 0.3815379999577999,
+        "authority_context_reads": 4.366959000006318,
+        "context_guard": 103.8189629999979,
+        "reads": 2.0806200000515673,
+        "apply": 3.405666000151541,
+        "encode": 2.78016899980139,
+        "write_commit": 1.125333000003593,
+        "commit": 157.50666799992905,
+        "total": 507.112206000078,
+        "authority_clock": 82.74979100003839,
+        "group_size": 393,
+        "write": 148.88891600014176
+      }
+    }
+  },
+  "1": {
+    "write:node+streams": {
+      "count": 2526,
+      "total_ms": 19595.014599749935,
+      "max_ms": 202.46712499999558,
+      "phases": {
+        "admission": 60040.604075999974,
+        "pool": 70.60035499996002,
+        "authority_context_reads": 1992.0100440000174,
+        "context_guard": 1427.489021000113,
+        "reads": 37.86214699987545,
+        "apply": 71.33195700002852,
+        "encode": 78.10732799993514,
+        "write_commit": 424.31617500002824,
+        "commit": 732.3478019999383,
+        "total": 19595.014599749935,
+        "authority_clock": 12562.541865750025,
+        "group_size": 8809,
+        "write": 2195.324619000101
+      }
+    },
+    "hint:nodes+streams+prepares": {
+      "count": 14668,
+      "total_ms": 203101.80544500094,
+      "max_ms": 484.1467499999999,
+      "phases": {
+        "admission": 0,
+        "pool": 1879.1680709993277,
+        "total": 203101.80544500094
+      }
+    },
+    "write:nodes": {
+      "count": 7961,
+      "total_ms": 370507.3431375001,
+      "max_ms": 1744.422584,
+      "phases": {
+        "admission": 1316380.317105,
+        "pool": 1376.159944584319,
+        "authority_context_reads": 159421.40509699984,
+        "context_guard": 19792.185998001125,
+        "reads": 152.35621499839817,
+        "apply": 205.65974700016295,
+        "encode": 222.3383450002343,
+        "write_commit": 62263.858217,
+        "commit": 89681.50325391635,
+        "total": 370507.3431375001,
+        "authority_clock": 12588.216834000023,
+        "group_size": 4834,
+        "write": 24774.466063000502
+      }
+    },
+    "hint:actions+approvals+waiting_placement+waiting_dependency+reserved": {
+      "count": 7755,
+      "total_ms": 124852.97270100043,
+      "max_ms": 552.5464999999967,
+      "phases": {
+        "admission": 0,
+        "pool": 1340.5087029998977,
+        "total": 124852.97270100043
+      }
+    },
+    "write:sessionTask+sessionRoot+sessionControllers+futureStreams+sessionShares": {
+      "count": 2750,
+      "total_ms": 284003.10159700026,
+      "max_ms": 1830.0003749999887,
+      "phases": {
+        "admission": 225534.1833119998,
+        "pool": 525.9103549998981,
+        "authority_context_reads": 104209.03608399996,
+        "context_guard": 36.904129999617,
+        "reads": 181.0672320005615,
+        "apply": 581.9765049995185,
+        "encode": 217.98028199990222,
+        "write_commit": 44163.80126200024,
+        "commit": 134069.40961599984,
+        "total": 284003.10159700026
+      }
+    },
+    "hint:actions+cancelTasks+approvals+waiting+dependencies": {
+      "count": 2860,
+      "total_ms": 89978.46128400005,
+      "max_ms": 582.4678750000021,
+      "phases": {
+        "admission": 0,
+        "pool": 56.965615999666625,
+        "total": 89978.46128400005
+      }
+    },
+    "write:task+nodes+instances+checkouts+profiles": {
+      "count": 2860,
+      "total_ms": 205706.1298613333,
+      "max_ms": 1583.6458886666562,
+      "phases": {
+        "admission": 517136.7350379991,
+        "pool": 255.39789716665243,
+        "authority_context_reads": 17985.763956000184,
+        "context_guard": 46365.545723999334,
+        "reads": 819.926961000805,
+        "apply": 663.5869079996774,
+        "encode": 436.1464099999939,
+        "write_commit": 16153.831866000131,
+        "commit": 68936.66452958324,
+        "total": 205706.1298613333,
+        "authority_clock": 14395.018470583334,
+        "group_size": 6156,
+        "write": 39689.91892400039
+      }
+    },
+    "write:task+sessionRoot+attempts+messages+actions": {
+      "count": 5723,
+      "total_ms": 376336.777252832,
+      "max_ms": 1587.033854499994,
+      "phases": {
+        "admission": 816983.8110279986,
+        "pool": 551.3284879999449,
+        "authority_context_reads": 38116.112633999954,
+        "context_guard": 68342.20720000041,
+        "reads": 614.2365149999823,
+        "apply": 1899.7898980003301,
+        "encode": 600.8308299994751,
+        "write_commit": 31237.636091999753,
+        "commit": 145005.35834550034,
+        "total": 376336.777252832,
+        "authority_clock": 28077.68995633322,
+        "group_size": 11233,
+        "write": 61870.80234099978
+      }
+    },
+    "read:node+stream+deliveries+effects+tasks": {
+      "count": 5745,
+      "total_ms": 203109.0759215005,
+      "max_ms": 322.00408400000015,
+      "phases": {
+        "admission": 756094.8076940016,
+        "pool": 481.839711999668,
+        "authority_context_reads": 35862.141524000304,
+        "context_guard": 69566.90449599994,
+        "reads": 619.4387560001705,
+        "apply": 417.0643059994545,
+        "commit": 67085.93823825014,
+        "total": 203109.0759215005,
+        "authority_clock": 29066.558845250118,
+        "group_size": 11876
+      }
+    },
+    "write:node+stream+deliveries": {
+      "count": 5734,
+      "total_ms": 268203.6521160003,
+      "max_ms": 1533.9026347499857,
+      "phases": {
+        "admission": 740456.3020129967,
+        "pool": 522.7015006672294,
+        "authority_context_reads": 29782.10911199981,
+        "context_guard": 57351.52507399947,
+        "reads": 107.25819400072214,
+        "apply": 47.37005300000601,
+        "encode": 123.78538899942214,
+        "write_commit": 22102.69625599983,
+        "commit": 75756.90857008289,
+        "total": 268203.6521160003,
+        "authority_clock": 27088.014276249603,
+        "group_size": 11676,
+        "write": 55312.276787000665
+      }
+    },
+    "write:effect+receipts+task+attemptEffects+messages": {
+      "count": 8580,
+      "total_ms": 539562.0314168296,
+      "max_ms": 1578.455656750004,
+      "phases": {
+        "admission": 1213411.0857570015,
+        "pool": 840.8171109169333,
+        "authority_context_reads": 56440.86748000005,
+        "context_guard": 114561.69882700041,
+        "reads": 1255.2125629998773,
+        "apply": 2004.2078569995792,
+        "encode": 1608.5048569989376,
+        "write_commit": 54983.84086599989,
+        "commit": 149533.77411475047,
+        "total": 539562.0314168296,
+        "authority_clock": 41492.028125166275,
+        "group_size": 17732,
+        "write": 116826.93778800074
+      }
+    },
+    "write:task+attempts": {
+      "count": 2872,
+      "total_ms": 96205.27091925031,
+      "max_ms": 1399.1030520000131,
+      "phases": {
+        "admission": 428479.3727999995,
+        "pool": 376.0508886665949,
+        "authority_context_reads": 16723.39151900023,
+        "context_guard": 29051.14078200041,
+        "reads": 89.59314700004325,
+        "apply": 35.3281969994423,
+        "commit": 35802.62231391677,
+        "total": 96205.27091925031,
+        "authority_clock": 14010.125690666477,
+        "group_size": 5689,
+        "encode": 0.39291600001160987,
+        "write": 111.14591600000858
+      }
+    },
+    "read:task+ownerVault+message+sessionRoot+sources": {
+      "count": 2750,
+      "total_ms": 112819.39234200021,
+      "max_ms": 685.6013749999984,
+      "phases": {
+        "admission": 179824.40871399996,
+        "pool": 532.3261809999385,
+        "authority_context_reads": 71518.20397900013,
+        "context_guard": 35.36797700011812,
+        "reads": 168.6567199996498,
+        "apply": 35.59834499936551,
+        "commit": 40512.140329001086,
+        "total": 112819.39234200021
+      }
+    }
+  },
+  "2": {
+    "write:node+streams": {
+      "count": 2525,
+      "total_ms": 19772.399898999964,
+      "max_ms": 252.56829200001084,
+      "phases": {
+        "admission": 60515.43158900012,
+        "pool": 59.67286200006016,
+        "authority_context_reads": 2213.1096259999576,
+        "context_guard": 1380.5443829998683,
+        "reads": 37.87506300007226,
+        "apply": 70.54571399991698,
+        "encode": 77.47270700003583,
+        "write_commit": 415.4462959999149,
+        "commit": 765.2166090000354,
+        "total": 19772.399898999964,
+        "authority_clock": 12677.707179000041,
+        "group_size": 8782,
+        "write": 2071.847050000012
+      }
+    },
+    "hint:nodes+streams+prepares": {
+      "count": 13123,
+      "total_ms": 191217.45007700042,
+      "max_ms": 583.5757910000102,
+      "phases": {
+        "admission": 0,
+        "pool": 1757.0938899998366,
+        "total": 191217.45007700042
+      }
+    },
+    "write:nodes": {
+      "count": 8049,
+      "total_ms": 399935.36441650183,
+      "max_ms": 1826.5160409999953,
+      "phases": {
+        "admission": 1730098.7523060027,
+        "pool": 1355.9175781670194,
+        "authority_context_reads": 162052.42516300053,
+        "context_guard": 25756.38509099958,
+        "reads": 166.06364999975358,
+        "apply": 213.339929000663,
+        "encode": 241.59610600020665,
+        "write_commit": 65174.72318099949,
+        "commit": 97025.2147386669,
+        "total": 399935.36441650183,
+        "authority_clock": 18215.032614666696,
+        "group_size": 6446,
+        "write": 29703.74871199976
+      }
+    },
+    "hint:actions+approvals+waiting_placement+waiting_dependency+reserved": {
+      "count": 7919,
+      "total_ms": 131968.49272600043,
+      "max_ms": 1464.6518329999963,
+      "phases": {
+        "admission": 0,
+        "pool": 1082.6467749995027,
+        "total": 131968.49272600043
+      }
+    },
+    "write:sessionTask+sessionRoot+sessionControllers+futureStreams+sessionShares": {
+      "count": 2750,
+      "total_ms": 287909.427010999,
+      "max_ms": 1906.5889159999933,
+      "phases": {
+        "admission": 223043.33587300073,
+        "pool": 554.829069999927,
+        "authority_context_reads": 102480.76601700005,
+        "context_guard": 37.952331999600574,
+        "reads": 173.54399300050864,
+        "apply": 590.9660979996333,
+        "encode": 221.85788600009982,
+        "write_commit": 45406.1842620004,
+        "commit": 138425.9345349996,
+        "total": 287909.427010999
+      }
+    },
+    "hint:actions+cancelTasks+approvals+waiting+dependencies": {
+      "count": 3190,
+      "total_ms": 102871.15116300015,
+      "max_ms": 1576.612541999988,
+      "phases": {
+        "admission": 0,
+        "pool": 53.60568600041006,
+        "total": 102871.15116300015
+      }
+    },
+    "write:task+nodes+instances+checkouts+profiles": {
+      "count": 3190,
+      "total_ms": 223668.41856750043,
+      "max_ms": 1572.3236560000041,
+      "phases": {
+        "admission": 785169.514497001,
+        "pool": 378.6956011668204,
+        "authority_context_reads": 13780.70080599995,
+        "context_guard": 56718.69163199995,
+        "reads": 892.1155630005815,
+        "apply": 717.4511159994581,
+        "encode": 485.6795579998943,
+        "write_commit": 12390.12821999986,
+        "commit": 68484.80113975014,
+        "total": 223668.41856750043,
+        "authority_clock": 15997.524640583288,
+        "group_size": 8077,
+        "write": 53819.300181000166
+      }
+    },
+    "write:task+sessionRoot+attempts+messages+actions": {
+      "count": 6388,
+      "total_ms": 401529.93011375086,
+      "max_ms": 1582.306093999996,
+      "phases": {
+        "admission": 1392029.0521139968,
+        "pool": 571.3631864168916,
+        "authority_context_reads": 29509.68855700022,
+        "context_guard": 92558.29346999933,
+        "reads": 667.554705000628,
+        "apply": 2089.7754149994435,
+        "encode": 670.0647940001654,
+        "write_commit": 23782.038559000088,
+        "commit": 131063.6271997496,
+        "total": 401529.93011375086,
+        "authority_clock": 33464.581214583035,
+        "group_size": 15794,
+        "write": 87085.00397300083
+      }
+    },
+    "read:node+stream+deliveries+effects+tasks": {
+      "count": 6434,
+      "total_ms": 217573.03404025064,
+      "max_ms": 457.66296874999534,
+      "phases": {
+        "admission": 1364190.9743560024,
+        "pool": 433.43892216644986,
+        "authority_context_reads": 23321.580698000187,
+        "context_guard": 91415.03984299963,
+        "reads": 663.6166430014928,
+        "apply": 460.33924799834494,
+        "commit": 67329.32392316737,
+        "total": 217573.03404025064,
+        "authority_clock": 33943.04608391687,
+        "group_size": 17061
+      }
+    },
+    "write:node+stream+deliveries": {
+      "count": 6407,
+      "total_ms": 274561.04480799974,
+      "max_ms": 1504.7892082500075,
+      "phases": {
+        "admission": 1312286.4167769928,
+        "pool": 637.6239095832008,
+        "authority_context_reads": 19463.45817099997,
+        "context_guard": 68532.42545099958,
+        "reads": 116.33091800045077,
+        "apply": 51.824842999412795,
+        "encode": 135.80092699994566,
+        "write_commit": 15303.85029400012,
+        "commit": 74566.82452816654,
+        "total": 274561.04480799974,
+        "authority_clock": 30911.878169250078,
+        "group_size": 16438,
+        "write": 64834.02135800044
+      }
+    },
+    "write:effect+receipts+task+attemptEffects+messages": {
+      "count": 9570,
+      "total_ms": 544771.0176439999,
+      "max_ms": 1547.5861147499963,
+      "phases": {
+        "admission": 2015518.761389003,
+        "pool": 930.6399655834645,
+        "authority_context_reads": 37126.263020000224,
+        "context_guard": 139599.08285599895,
+        "reads": 1361.6393140000291,
+        "apply": 2237.2691650000706,
+        "encode": 1794.7802760005288,
+        "write_commit": 38643.575228000096,
+        "commit": 133067.9732893339,
+        "total": 544771.0176439999,
+        "authority_clock": 46758.373385083454,
+        "group_size": 24528,
+        "write": 143239.60536899974
+      }
+    },
+    "write:task+attempts": {
+      "count": 3208,
+      "total_ms": 106149.48372499974,
+      "max_ms": 597.2751250000147,
+      "phases": {
+        "admission": 698818.8195219995,
+        "pool": 351.90151391656127,
+        "authority_context_reads": 13173.382864000057,
+        "context_guard": 36125.63361999941,
+        "reads": 95.63903200020286,
+        "apply": 42.81274700044014,
+        "commit": 38981.50821016639,
+        "total": 106149.48372499974,
+        "authority_clock": 16036.488410916601,
+        "group_size": 8085,
+        "encode": 2.909793999919202,
+        "write": 1335.867247999995
+      }
+    },
+    "read:task+ownerVault+message+sessionRoot+sources": {
+      "count": 2750,
+      "total_ms": 117896.48775500034,
+      "max_ms": 608.3472499999916,
+      "phases": {
+        "admission": 189279.44792899946,
+        "pool": 668.6594119995207,
+        "authority_context_reads": 73682.40263800039,
+        "context_guard": 35.71192999996856,
+        "reads": 161.77080100049352,
+        "apply": 33.66810999948939,
+        "commit": 43297.95397799983,
+        "total": 117896.48775500034
+      }
+    }
+  },
+  "3": {
+    "write:node+streams": {
+      "count": 2525,
+      "total_ms": 19492.627480250092,
+      "max_ms": 134.35858300002292,
+      "phases": {
+        "admission": 61561.02973599982,
+        "pool": 37.31000575007915,
+        "authority_context_reads": 1828.11192999999,
+        "context_guard": 1375.9300730000496,
+        "reads": 37.29624499995646,
+        "apply": 70.80314399998485,
+        "encode": 77.22039399996765,
+        "write_commit": 392.0624960000119,
+        "commit": 761.3842542499605,
+        "total": 19492.627480250092,
+        "authority_clock": 12809.874819250033,
+        "group_size": 8809,
+        "write": 2099.665234000073
+      }
+    },
+    "hint:nodes+streams+prepares": {
+      "count": 16010,
+      "total_ms": 219885.15397299975,
+      "max_ms": 568.7642089999863,
+      "phases": {
+        "admission": 0,
+        "pool": 1963.88638399886,
+        "total": 219885.15397299975
+      }
+    },
+    "write:nodes": {
+      "count": 7989,
+      "total_ms": 401282.7031517485,
+      "max_ms": 1758.327416,
+      "phases": {
+        "admission": 976829.0004039976,
+        "pool": 1164.103039500444,
+        "authority_context_reads": 209095.2653719994,
+        "context_guard": 12200.485114000072,
+        "reads": 152.8388280002232,
+        "apply": 218.3758649996323,
+        "encode": 235.5202800002237,
+        "write_commit": 66787.30262400067,
+        "commit": 88611.72945824999,
+        "total": 401282.7031517485,
+        "authority_clock": 9148.459764999996,
+        "group_size": 3031,
+        "write": 13637.843305000139
+      }
+    },
+    "hint:actions+approvals+waiting_placement+waiting_dependency+reserved": {
+      "count": 6627,
+      "total_ms": 103443.05212700047,
+      "max_ms": 427.2672500000044,
+      "phases": {
+        "admission": 0,
+        "pool": 942.1627700005083,
+        "total": 103443.05212700047
+      }
+    },
+    "write:sessionTask+sessionRoot+sessionControllers+futureStreams+sessionShares": {
+      "count": 2750,
+      "total_ms": 290598.4059390001,
+      "max_ms": 1922.282416999995,
+      "phases": {
+        "admission": 133141.40113300073,
+        "pool": 315.909798999739,
+        "authority_context_reads": 116408.02052300028,
+        "context_guard": 35.71042699980899,
+        "reads": 181.85946900011186,
+        "apply": 591.147484999994,
+        "encode": 224.90945199974522,
+        "write_commit": 41953.25903800007,
+        "commit": 130872.40022199991,
+        "total": 290598.4059390001
+      }
+    },
+    "hint:actions+cancelTasks+approvals+waiting+dependencies": {
+      "count": 2200,
+      "total_ms": 69593.58102600016,
+      "max_ms": 479.5084999999963,
+      "phases": {
+        "admission": 0,
+        "pool": 37.702320000382315,
+        "total": 69593.58102600016
+      }
+    },
+    "write:task+nodes+instances+checkouts+profiles": {
+      "count": 2200,
+      "total_ms": 171784.6125447504,
+      "max_ms": 1583.4166249999932,
+      "phases": {
+        "admission": 223192.23152399992,
+        "pool": 650.1715638333932,
+        "authority_context_reads": 25652.800915999913,
+        "context_guard": 23142.696419999942,
+        "reads": 639.3831990001199,
+        "apply": 536.8700340002179,
+        "encode": 347.55986900019343,
+        "write_commit": 21804.863409999933,
+        "commit": 70133.13189583337,
+        "total": 171784.6125447504,
+        "authority_clock": 8111.893401083349,
+        "group_size": 2775,
+        "write": 20759.488868999862
+      }
+    },
+    "write:task+sessionRoot+attempts+messages+actions": {
+      "count": 4405,
+      "total_ms": 319482.4161731662,
+      "max_ms": 1555.2153847499976,
+      "phases": {
+        "admission": 362756.19433699886,
+        "pool": 349.8871513336237,
+        "authority_context_reads": 54139.9653560003,
+        "context_guard": 33465.4626260001,
+        "reads": 482.80295599966485,
+        "apply": 1482.884381999742,
+        "encode": 477.0104570005715,
+        "write_commit": 42471.07523300021,
+        "commit": 143078.56020299922,
+        "total": 319482.4161731662,
+        "authority_clock": 15184.854056833285,
+        "group_size": 4872,
+        "write": 28285.036951999544
+      }
+    },
+    "read:node+stream+deliveries+effects+tasks": {
+      "count": 4403,
+      "total_ms": 162192.37616116673,
+      "max_ms": 1510.360218999991,
+      "phases": {
+        "admission": 309226.5656090009,
+        "pool": 264.2824794165617,
+        "authority_context_reads": 46515.599739,
+        "context_guard": 42258.9973939997,
+        "reads": 467.75738299933437,
+        "apply": 345.4571870011714,
+        "commit": 57021.886746833145,
+        "total": 162192.37616116673,
+        "authority_clock": 15305.451274916712,
+        "group_size": 5470
+      }
+    },
+    "write:node+stream+deliveries": {
+      "count": 4401,
+      "total_ms": 196350.62898941565,
+      "max_ms": 611.9541249999893,
+      "phases": {
+        "admission": 316187.07535799977,
+        "pool": 311.62682666621964,
+        "authority_context_reads": 44391.747403,
+        "context_guard": 23966.68695300034,
+        "reads": 86.9281169998576,
+        "apply": 35.707700000406476,
+        "encode": 102.55478900024173,
+        "write_commit": 31078.592057999813,
+        "commit": 58938.14307708341,
+        "total": 196350.62898941565,
+        "authority_clock": 14538.355810666466,
+        "group_size": 4963,
+        "write": 22886.296609999335
+      }
+    },
+    "write:effect+receipts+task+attemptEffects+messages": {
+      "count": 6600,
+      "total_ms": 449730.1834348334,
+      "max_ms": 1602.854405750004,
+      "phases": {
+        "admission": 478226.38893399993,
+        "pool": 509.5442855009352,
+        "authority_context_reads": 81121.20073899979,
+        "context_guard": 57542.06967999948,
+        "reads": 959.2740780003733,
+        "apply": 1593.6579759999368,
+        "encode": 1256.3693589990871,
+        "write_commit": 74271.86463200077,
+        "commit": 142283.8873551669,
+        "total": 449730.1834348334,
+        "authority_clock": 24775.862831166425,
+        "group_size": 7847,
+        "write": 65397.42449500034
+      }
+    },
+    "write:task+attempts": {
+      "count": 2208,
+      "total_ms": 79663.86971166644,
+      "max_ms": 596.4236669999955,
+      "phases": {
+        "admission": 204960.7433399994,
+        "pool": 300.74019400005216,
+        "authority_context_reads": 24683.979624999512,
+        "context_guard": 13118.493063000293,
+        "reads": 69.37436799970601,
+        "apply": 25.170531000381743,
+        "commit": 33437.43807158331,
+        "total": 79663.86971166644,
+        "authority_clock": 8021.769619083533,
+        "group_size": 2535
+      }
+    },
+    "read:task+ownerVault+message+sessionRoot+sources": {
+      "count": 2750,
+      "total_ms": 99960.84445400002,
+      "max_ms": 731.1543750000128,
+      "phases": {
+        "admission": 90499.91802099964,
+        "pool": 261.44248799973866,
+        "authority_context_reads": 62014.274114000094,
+        "context_guard": 35.03310700019938,
+        "reads": 176.83391299963114,
+        "apply": 37.26326599991444,
+        "commit": 37420.1085430001,
+        "total": 99960.84445400002
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 294.391,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T08:18:20.083570+00:00",
+  "idle_seconds_at_exit": 294.391,
+  "interruption_signal": null,
+  "log_bytes": 672,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-load-bounded-wire-runner.log",
+  "log_sha256": "7e810428a4f73f4f2975befee401385ce55e4622b2c1a47bbfcca9159f733153",
+  "reason": "exit",
+  "started_at": "2026-10-13T08:13:25.690316+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-load-bounded-wire-runner.json"
+}

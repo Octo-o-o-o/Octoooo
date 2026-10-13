@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 6.013,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T13:04:57.376238+00:00",
+  "idle_seconds_at_exit": 6.013,
+  "interruption_signal": null,
+  "log_bytes": 599,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/current-final-pg-ha-runner.log",
+  "log_sha256": "c179bc412e122fe485a62f0238ff8e3e0a5029c2d1ede867efcdf1545e6c9e10",
+  "reason": "exit",
+  "started_at": "2026-10-13T13:04:51.363088+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/current-final-pg-ha-runner.json"
+}

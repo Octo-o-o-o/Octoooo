@@ -1,0 +1,17 @@
+{
+  "argument_count": 8,
+  "duration_seconds": 3.016,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T09:18:37.601071+00:00",
+  "idle_seconds_at_exit": 3.016,
+  "interruption_signal": null,
+  "log_bytes": 481,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-live-tls-guards-runner.log",
+  "log_sha256": "e293011dcf0fd45cfe676a8c8f9c4aec24d06455c888f8e6fc6276a120d8a266",
+  "reason": "exit",
+  "started_at": "2026-10-13T09:18:34.584794+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-live-tls-guards-runner.json"
+}

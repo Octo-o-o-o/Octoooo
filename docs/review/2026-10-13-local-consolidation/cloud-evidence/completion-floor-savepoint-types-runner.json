@@ -1,0 +1,17 @@
+{
+  "argument_count": 4,
+  "duration_seconds": 3.018,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T12:19:52.627028+00:00",
+  "idle_seconds_at_exit": 3.018,
+  "interruption_signal": null,
+  "log_bytes": 380,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-floor-savepoint-types-runner.log",
+  "log_sha256": "aef088372d1ba8bb35f83b5a7f328a266e4bec872e7c6142781c8a2c5cc86521",
+  "reason": "exit",
+  "started_at": "2026-10-13T12:19:49.609223+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-floor-savepoint-types-runner.json"
+}

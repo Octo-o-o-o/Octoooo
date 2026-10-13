@@ -1,0 +1,1526 @@
+[
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/events-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "8c0e067b3458369ce33a234c3879e309e5fee1fa",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/candidates/saydo/archive/artifacts/w10-saydo-event-delivery-frozen/events-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "8c0e067b3458369ce33a234c3879e309e5fee1fa",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/candidates/saydo/archive/artifacts/w10-saydo-custody-frozen/custody-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "90b8a95075015080d036bd927d9e70762899d3e7",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/candidates/saydo/archive/artifacts/w10-saydo-business-transport-frozen/sessions-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "c1cb44d7d2fb2a6cbdeabdbb6fecb105f27ff2d6",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/anyvia-candidate-all-refs.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/assistant-before-local-cleanup.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "9142b4e82cea959fe658522c9a447a51034579ad",
+        "ref": "refs/heads/codex/anyvia-w10-20261011-continuation",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "23abaa284de231d6ac252bbbfd6b68a956ca13fa",
+        "ref": "refs/heads/main",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "9142b4e82cea959fe658522c9a447a51034579ad",
+        "ref": "refs/remotes/assistant/main",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "23abaa284de231d6ac252bbbfd6b68a956ca13fa",
+        "ref": "refs/remotes/origin/HEAD",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "fd16ca8d772d0d7653267bd0d62b4daa33534998",
+        "ref": "refs/remotes/origin/codex/anyvia-w10-20261011-continuation",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "23abaa284de231d6ac252bbbfd6b68a956ca13fa",
+        "ref": "refs/remotes/origin/main",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "e0bd7bfc50146650d4192d156fe1c527d53099f8",
+        "ref": "refs/remotes/source-public/main",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "004b226db0b9a6fb0347d60dc790c97293d11635",
+        "ref": "refs/tags/archive/pg-01a-c1-red-20260831",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "6404824a21c37670f274e8516681f061e53b542f",
+        "ref": "refs/tags/archive/pg02-pre-fortnight-20260927",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "5b9e158a1382de4c30f88fa4a043ea4e71e3ee58",
+        "ref": "refs/tags/archive/stash-main-tree-pre-checkout-20260909",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "93cfa8b46e1ed342dd7f3dfa0b3bf8858fbd7931",
+        "ref": "refs/tags/archive/week-audit-evidence-20260823",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "6d6bdff6eb7a2c0e28aeab8a393422ab58c00cab",
+        "ref": "refs/tags/archive/wip-consolidation-20260913",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "3f01d9c5a004e83fdb1685a539e5f331ae5c2ab3",
+        "ref": "refs/tags/archive/wip-daily01-20260925",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "826ae42da969ec3470efcd3a0c8d9cc62e76360d",
+        "ref": "refs/tags/archive/wip-handoff-20260912",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "bfb699fe3f420e16913b3b6d438425f14581fa25",
+        "ref": "refs/tags/archive/wip-pg02-20260906",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "d80ecc6c6988865419ce876efc190e929fdf3c34",
+        "ref": "refs/tags/archive/wip-research-20260922",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "d3287c76e5f28dcd438a2382efd087b332081f76",
+        "ref": "refs/tags/archive/wip-voice-runtime-20260923",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "4e2b454de79a96560644476c8f21cd3e1324e14b",
+        "ref": "refs/tags/v0.1.0-rc.1",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "a4ac461d7a66a7f642c8130ddc393d8e344d4568",
+        "ref": "refs/tags/v0.1.0-rc.10",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "4b5b49085a167ebffc6d232237e556aab6d58a30",
+        "ref": "refs/tags/v0.1.0-rc.11",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "7a9b6e8b9c1916ffc60ad40ff63f3e2470f95a81",
+        "ref": "refs/tags/v0.1.0-rc.12",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "3e851cd128714ef2cfe87817c968c1574d5b8d4b",
+        "ref": "refs/tags/v0.1.0-rc.13",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "9e0d79a86653331448d6ac1bee8c0c6246d63bea",
+        "ref": "refs/tags/v0.1.0-rc.2",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "a29f671f79cf5f73452cecd60b092072c72c2aab",
+        "ref": "refs/tags/v0.1.0-rc.3",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "8573de5ba69f8e388ba8ff4a79f6c37e54eb0b06",
+        "ref": "refs/tags/v0.1.0-rc.4",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "3f1e8fd552e06df5e8570ba0428ab570b0462fa5",
+        "ref": "refs/tags/v0.1.0-rc.5",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "a813b4680d603804264d348bdfc1d595d5cf98b2",
+        "ref": "refs/tags/v0.1.0-rc.6",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "7d6cee3d969d7287b653f495c45644665b66ad53",
+        "ref": "refs/tags/v0.1.0-rc.7",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "f16c4d97358fbb761880e24fdfe4ca2af949860a",
+        "ref": "refs/tags/v0.1.0-rc.8",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "fd8a446e907adc6281972271122c62a56a0962b0",
+        "ref": "refs/tags/v0.1.0-rc.9",
+        "object_present": false,
+        "in_main": false
+      },
+      {
+        "sha": "9142b4e82cea959fe658522c9a447a51034579ad",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-media-86ce0ea.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "86ce0ea39210c2c4a96697d80a2b7230b7f83f98",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/86ce0ea39210c2c4a96697d80a2b7230b7f83f98",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-a3c3dcba.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "a3c3dcba34d6d8af82cd87c3a2cbf0238d6a2547",
+        "ref": "refs/heads/task/native-android",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a3c3dcba34d6d8af82cd87c3a2cbf0238d6a2547",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a3c3dcba34d6d8af82cd87c3a2cbf0238d6a2547",
+        "ref": "refs/remotes/origin/HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a3c3dcba34d6d8af82cd87c3a2cbf0238d6a2547",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a3c3dcba34d6d8af82cd87c3a2cbf0238d6a2547",
+        "ref": "refs/remotes/origin/task/native-android",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a3c3dcba34d6d8af82cd87c3a2cbf0238d6a2547",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a3c3dcba34d6d8af82cd87c3a2cbf0238d6a2547",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a3c3dcba34d6d8af82cd87c3a2cbf0238d6a2547",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-media-a93c6af.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "a93c6af72258992962d260acbc73afec6d7b787e",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a93c6af72258992962d260acbc73afec6d7b787e",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-a0629cea.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "a0629ceafb9bfabb5255c73c8d31df667c176531",
+        "ref": "refs/heads/task/native-android",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a0629ceafb9bfabb5255c73c8d31df667c176531",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a0629ceafb9bfabb5255c73c8d31df667c176531",
+        "ref": "refs/remotes/origin/HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a0629ceafb9bfabb5255c73c8d31df667c176531",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a0629ceafb9bfabb5255c73c8d31df667c176531",
+        "ref": "refs/remotes/origin/task/native-android",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a0629ceafb9bfabb5255c73c8d31df667c176531",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a0629ceafb9bfabb5255c73c8d31df667c176531",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a0629ceafb9bfabb5255c73c8d31df667c176531",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-speech-dcde317.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "dcde3178f635374ce093c29f20d8ce3ae6abafae",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/dcde3178f635374ce093c29f20d8ce3ae6abafae",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-b8231ae0.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "b8231ae046c2394817fb8f14276c9c781f9f65cd",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/b8231ae046c2394817fb8f14276c9c781f9f65cd",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-speech-b2e37ba.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "b2e37ba907f49902643fe759af58dd0232b21d9c",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/b2e37ba907f49902643fe759af58dd0232b21d9c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-speech-21882fb.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "21882fb7ca0f223fb963b04b6aa5f8f096b0cb46",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/21882fb7ca0f223fb963b04b6aa5f8f096b0cb46",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-speech-d65d1b1.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "d65d1b13cc85587bfc22edbd5e4d98b0b94e6ea5",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/d65d1b13cc85587bfc22edbd5e4d98b0b94e6ea5",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-speech-0dec1ee.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "0dec1eeb005adeb6f09223f22dfa9acaeedc5a71",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/0dec1eeb005adeb6f09223f22dfa9acaeedc5a71",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-8a15c106.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "8a15c1063bf89111f992346834052e6364079722",
+        "ref": "refs/heads/task/native-apple",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/8a15c1063bf89111f992346834052e6364079722",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "8a15c1063bf89111f992346834052e6364079722",
+        "ref": "refs/remotes/origin/HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/8a15c1063bf89111f992346834052e6364079722",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "8a15c1063bf89111f992346834052e6364079722",
+        "ref": "refs/remotes/origin/task/native-apple",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/8a15c1063bf89111f992346834052e6364079722",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "8a15c1063bf89111f992346834052e6364079722",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/8a15c1063bf89111f992346834052e6364079722",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-b3721ad2.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "b3721ad238f15d3bfc48a5e3e124079090725ded",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/b3721ad238f15d3bfc48a5e3e124079090725ded",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-a8748867.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "a8748867b54628d3ba5cc3a30cd36d158153a34c",
+        "ref": "refs/heads/task/native-apple",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a8748867b54628d3ba5cc3a30cd36d158153a34c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a8748867b54628d3ba5cc3a30cd36d158153a34c",
+        "ref": "refs/remotes/origin/HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a8748867b54628d3ba5cc3a30cd36d158153a34c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a8748867b54628d3ba5cc3a30cd36d158153a34c",
+        "ref": "refs/remotes/origin/task/native-apple",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a8748867b54628d3ba5cc3a30cd36d158153a34c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a8748867b54628d3ba5cc3a30cd36d158153a34c",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a8748867b54628d3ba5cc3a30cd36d158153a34c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-a6a895be.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "a6a895bec4dc3d85423e8dd2305e44013d84994b",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a6a895bec4dc3d85423e8dd2305e44013d84994b",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-dfa834f2.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "dfa834f29dc111cbf8f84bdde623cd213ef46914",
+        "ref": "refs/heads/task/native-android",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/dfa834f29dc111cbf8f84bdde623cd213ef46914",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "dfa834f29dc111cbf8f84bdde623cd213ef46914",
+        "ref": "refs/remotes/origin/HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/dfa834f29dc111cbf8f84bdde623cd213ef46914",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "dfa834f29dc111cbf8f84bdde623cd213ef46914",
+        "ref": "refs/remotes/origin/task/native-android",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/dfa834f29dc111cbf8f84bdde623cd213ef46914",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "dfa834f29dc111cbf8f84bdde623cd213ef46914",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/dfa834f29dc111cbf8f84bdde623cd213ef46914",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-a80ca669.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "a80ca669361341d91a0ec7a30ce65e3482090c2c",
+        "ref": "refs/heads/task/native-apple",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a80ca669361341d91a0ec7a30ce65e3482090c2c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a80ca669361341d91a0ec7a30ce65e3482090c2c",
+        "ref": "refs/remotes/origin/HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a80ca669361341d91a0ec7a30ce65e3482090c2c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a80ca669361341d91a0ec7a30ce65e3482090c2c",
+        "ref": "refs/remotes/origin/task/native-apple",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a80ca669361341d91a0ec7a30ce65e3482090c2c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      },
+      {
+        "sha": "a80ca669361341d91a0ec7a30ce65e3482090c2c",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a80ca669361341d91a0ec7a30ce65e3482090c2c",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-media-4b18d0b.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "4b18d0bf1afc79d6afa3f8217f7492f9e9782a4f",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/4b18d0bf1afc79d6afa3f8217f7492f9e9782a4f",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-android-media-cd7b22b.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "cd7b22b257f1c53a9f9a37549d54a51af4eb87b5",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/cd7b22b257f1c53a9f9a37549d54a51af4eb87b5",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/android-candidate-6b873c55.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "6b873c55b8780a0a935e703203a3967aac15db94",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/6b873c55b8780a0a935e703203a3967aac15db94",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-media-13c0621.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "13c0621e4d844a92adda89d28980d16879bbaae7",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/13c0621e4d844a92adda89d28980d16879bbaae7",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-mac-continuation-tools-20261010/merge-cleanup-20261011/native-recovery/native-apple-speech-bc6bc86.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "bc6bc862f3e094a55873402b53ec77dd2f4d1839",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/bc6bc862f3e094a55873402b53ec77dd2f4d1839",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "commit"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Octoooo-recovery-20260927/before.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "f23524a03266faac4c967e841d93c32fac9e4788",
+        "ref": "refs/codex/turn-diffs/captures/1790472711780/8bf35607-b8ee-4e47-bcc2-86722f8a5c8d/base",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/f23524a03266faac4c967e841d93c32fac9e4788",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "176f87ed1ad7ec55ace1d4611f40df8ac420a711"
+      },
+      {
+        "sha": "dc50eadcfce8e7a3f4bbd1df4e9fbe571f6bfa7b",
+        "ref": "refs/codex/turn-diffs/checkpoints/0a7c6432d3ec210eb172c3aed0f4a839/aca23b70d7a3e8aaecb35e628d97022d/1790120442886/df05081d-b08b-46d5-a7a1-2466ee68d11e",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/dc50eadcfce8e7a3f4bbd1df4e9fbe571f6bfa7b",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "8cf3c5329089bd34360cee8a3931b87b953a6fb1"
+      },
+      {
+        "sha": "32617e0b514053cda9d5f09a120be5dd897ca1ef",
+        "ref": "refs/codex/turn-diffs/checkpoints/0c985c3ffb2303a52013e91d106f5703/5d0c868a21f47b612aee0c64b9ccc53d/1790086083794/5c245fbf-c564-4f8a-80f5-a25d63f4dc47",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/32617e0b514053cda9d5f09a120be5dd897ca1ef",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "7a26a1368b7a2e08eb62a27803789e9b2b6c8e83"
+      },
+      {
+        "sha": "0a41a55dd8e29364657533b3647420c199c38650",
+        "ref": "refs/codex/turn-diffs/checkpoints/1c253a67a566fcceb31e41c4e9abd015/ccf6bfffaf703afd6081adbe57ffa9c7/1789869796769/f66147fd-0d8f-4573-9aa3-a5d933ff11a8",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/0a41a55dd8e29364657533b3647420c199c38650",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "2315a28ff1506e31e3f85d7fe1044274b2a71a14"
+      },
+      {
+        "sha": "ea3801304357f8a2cee36a4ec25006995d33feea",
+        "ref": "refs/codex/turn-diffs/checkpoints/349253d50ddabf69f14fb2022175b93d/ca351e80e3cc354499e0a29d51a6512f/1790090298595/6046ede5-b012-4bac-b9c0-4aa346934e78",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/ea3801304357f8a2cee36a4ec25006995d33feea",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "63ecb55cbb1e6a78bf3eacfbb5cffc7d9f984017"
+      },
+      {
+        "sha": "ed33359afc44a93d40d59f48acf3eda5649bf595",
+        "ref": "refs/codex/turn-diffs/checkpoints/45e6964362b4e6055cc81f570de85f89/1a377dba24473dd87d13426e72d4e6bf/1790062863843/4a1f6936-6481-4529-9e7e-64faab22fa92",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/ed33359afc44a93d40d59f48acf3eda5649bf595",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "c293883ca233db1fcc4d10104769769c81e19315"
+      },
+      {
+        "sha": "4211444e6718e32ca02dab3edce6e49e78911710",
+        "ref": "refs/codex/turn-diffs/checkpoints/501b0a53fd546508507bf1793e823020/1c865d9bca1ba4980408e11ed8cce2b0/1790164859469/51a36c5f-8a82-4a26-9725-0b732af88dc0",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/4211444e6718e32ca02dab3edce6e49e78911710",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "708dd142903d2395417b44229dd8f0685ba2a5eb"
+      },
+      {
+        "sha": "a1f994d4ff11107ff311f6802b53817217932948",
+        "ref": "refs/codex/turn-diffs/checkpoints/6d82c35bb250c8fb2bb1748f46c44fb0/f7b26883c80907f2e1e922aa6307d8da/1790089484429/1fd2b60b-968a-4e35-953f-3df7bbc23869",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a1f994d4ff11107ff311f6802b53817217932948",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "11716044e6feb538c68f16b399cbccd8e1cc4fdb"
+      },
+      {
+        "sha": "c08dd791dea77caccdca48633485fd031d659f14",
+        "ref": "refs/codex/turn-diffs/checkpoints/830196a10181a32f29714973ff2cc266/dfe15f3fd9bf4c34c762980323db9aed/1790088791158/41497fcc-169b-4537-9633-330f2b4c883e",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/c08dd791dea77caccdca48633485fd031d659f14",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "1c3c8957ddefa1cfbed6a075272fc78c97ebfaf7"
+      },
+      {
+        "sha": "75dab987be71a38ba66dd0bf96c7b1ee40f2788a",
+        "ref": "refs/codex/turn-diffs/checkpoints/97a892f3aa38a6a775c3b61986f0bdd0/71cf322298b2fce537d76674b2b78a3f/1790187275684/a72f2ff0-d94c-42ce-8dc9-480668f6c0d2",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/75dab987be71a38ba66dd0bf96c7b1ee40f2788a",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "6b017b4d6fc243d2d260ffd9fa3b0382c04cfcc1"
+      },
+      {
+        "sha": "6cafee87b7d10f02a7fcb336b9e314e0bd1f7eed",
+        "ref": "refs/codex/turn-diffs/checkpoints/97dde3546cde7bc92d8343f493c01c29/66730faffb0ac73dfb6598d4489e4b80/1790091744317/4930e9f7-fa72-42ff-8317-7cc413ed6efe",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/6cafee87b7d10f02a7fcb336b9e314e0bd1f7eed",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "b588dafdfaf0b25a44de8629388e12019e8cc3cc"
+      },
+      {
+        "sha": "a58f0f9d79551e94fc9274a0975d12e98321816f",
+        "ref": "refs/codex/turn-diffs/checkpoints/af8082a51019c40af5f1248606a36e77/f9a917773baad24b912a522185732407/1789999773137/3a51e883-4fa3-4c2f-8419-cc3d8d891ec3",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/a58f0f9d79551e94fc9274a0975d12e98321816f",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "7e0d2443937a60765937957b4e423ab42d182433"
+      },
+      {
+        "sha": "99c47401034547a68308aabd5ebc0dbe7647baab",
+        "ref": "refs/codex/turn-diffs/checkpoints/d16a6422c1ef22966cd11d5247deaa3d/e68df8b2af2999b1be8a5c2f74b92aa4/1790086960946/3cb27b19-ba38-4055-9bc4-033515c6dd04",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/99c47401034547a68308aabd5ebc0dbe7647baab",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "7fbfdd12da9ceec350a23b21d8b1dc54a5afb437"
+      },
+      {
+        "sha": "ac985911cfa650ecc2be4b4d579eb1bf8f047d47",
+        "ref": "refs/codex/turn-diffs/checkpoints/d35a39f60734ecf05e39356bb7a201dc/860f4557514c2d68b890213d4a182db4/1790156727958/1c98e9e2-7546-440d-9167-9ee61c5fc245",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/ac985911cfa650ecc2be4b4d579eb1bf8f047d47",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "27a5a98433d03c16b9213daaa44742918869c97d"
+      },
+      {
+        "sha": "4ad654f36b2d1cf17db9f0ed13e41b9bf1894b5a",
+        "ref": "refs/codex/turn-diffs/checkpoints/e85a7d0f2e662637ec20ae1526062781/9cf7cfc0bde840ad5dbfc280e8083555/1790066674481/d5a2263c-9475-4d8b-858a-93cd4fb93352",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/4ad654f36b2d1cf17db9f0ed13e41b9bf1894b5a",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "3d2d673d31358bfe3b88a2a1732354a8f160ff32"
+      },
+      {
+        "sha": "cecb96ee718609660df0c0e1910abf8d5520ad54",
+        "ref": "refs/codex/turn-diffs/checkpoints/e897d073fecf048b7e6d60ab609d1ac0/b7c6f13763ba276824d29955ef9a6ce7/1790013637728/5d7fcc6b-15a3-4e89-b902-29c93cbecd0f",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/cecb96ee718609660df0c0e1910abf8d5520ad54",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "1dcb7c7cd9c5099983d481b6440c0f226cdef432"
+      },
+      {
+        "sha": "d171b692458fa26f3086689c0d4d005b738b2218",
+        "ref": "refs/codex/turn-diffs/checkpoints/ebf45d9337208b044d78d6251fb529fb/52225123800015070ca7b7dadf367da3/1790069459649/869b5a34-7414-4724-b789-78009199b058",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/d171b692458fa26f3086689c0d4d005b738b2218",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "0027a5044c44ca16e4e1b76694e5a484044360fc"
+      },
+      {
+        "sha": "627fcbb89e333b0309414ee9e232f7e60f79f266",
+        "ref": "refs/codex/turn-diffs/checkpoints/ef670d527b952dd4d07d1cea21fb3445/808f4d38e7389f4e4b7a4b2dffc3aa7d/1790187240083/a3301b22-db39-4d4a-bd2d-856ffbacca4f",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/627fcbb89e333b0309414ee9e232f7e60f79f266",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "0490905cd34668dc36a03c5107931d503ff7afd3"
+      },
+      {
+        "sha": "8d09013369bacaf0acce60d723f91777c0607097",
+        "ref": "refs/codex/turn-diffs/checkpoints/f65e32a1a4b10144b52e74579afb0285/eb8288b06905700503d3f48fd41a71a9/1790081872022/bcb82d7a-50e2-426c-bc88-93a90d3f82e8",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/8d09013369bacaf0acce60d723f91777c0607097",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "6142c4795100c00760cd4caa69212651010419e9"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/reconciliation-20261004/main-before.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "3448712efa04c01cec8409f9c9bb0d5dce2494a4",
+        "ref": "refs/codex/turn-diffs/captures/1791112082534/2532c293-43e3-4a7d-a9ff-19582d6ce003/base",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/3448712efa04c01cec8409f9c9bb0d5dce2494a4",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "82af7ab7ca0cfa48da464ace8c2b33799368f909"
+      },
+      {
+        "sha": "15bc18f58e1b418ed9c82d08ce5e703052af7972",
+        "ref": "refs/codex/turn-diffs/checkpoints/120e8358680713addff21dd3ece7e8d6/fc41548c1c292edcb2a3a5af606c7a05/1790741282711/28e2af06-9666-4221-a657-897b59d6cebd",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/15bc18f58e1b418ed9c82d08ce5e703052af7972",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "67854583dd7e060a77115e7dfa07ac6317ce4292"
+      },
+      {
+        "sha": "26846d206c1e7ec3d837fc34d0d8f0d90c132ec4",
+        "ref": "refs/codex/turn-diffs/checkpoints/229e371b4e2dc606de84dda35bcf8494/f2e4e93c64351ddf3638d280050acee8/1790860776554/4a0d0f5b-efe0-493b-8482-0bc47f19d2e5",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/26846d206c1e7ec3d837fc34d0d8f0d90c132ec4",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "6bd353d31bcaa52da98ce552c90ab77c926ea5b7"
+      },
+      {
+        "sha": "015c237f5fce6c94263f0b1834c14f464b6bee9f",
+        "ref": "refs/codex/turn-diffs/checkpoints/dc0cc1e98986c94d3721068b3ae08058/78f000b3ad512881f62f2a2375216961/1790677279715/961f1844-1a4a-4b8b-94fb-0d0b07120ee7",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/015c237f5fce6c94263f0b1834c14f464b6bee9f",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d"
+      },
+      {
+        "sha": "7fd0e23ad68b312445f0da19d22fc7f2c0d53185",
+        "ref": "refs/codex/turn-diffs/checkpoints/f3e85290c01456556e2a85f68212d205/0afc0a7b9523db2db2ef836eb625ee77/1790920482242/21d5de35-29cc-4dc2-accb-76eb445a8fb8",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/7fd0e23ad68b312445f0da19d22fc7f2c0d53185",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb"
+      },
+      {
+        "sha": "63da770383930e957e58ac8e0c1bed8f2bc325a1",
+        "ref": "refs/codex/turn-diffs/checkpoints/f623f81899b31149f3c2ebc33d8c7414/d92a53c0fa10962a2a3bc830c3b1d9ca/1790516619180/832d0e59-656e-45f2-8484-e94b8185c8da",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/63da770383930e957e58ac8e0c1bed8f2bc325a1",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "6f8675bea3ca637e16f49695ffbb437aba24cf7c"
+      },
+      {
+        "sha": "d29ac2036d0f9cd6611bc703dd2dab6358c450e4",
+        "ref": "refs/codex/turn-diffs/checkpoints/f9de26ca95349495d13c64b756cf0519/1003b6cb42364f2696c0f1002374081b/1790867940430/c893a559-a567-47f7-8ef9-aabfea5750ba",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/d29ac2036d0f9cd6611bc703dd2dab6358c450e4",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e"
+      },
+      {
+        "sha": "1aafadc0fd1f88b8262e5c35f18fa1c7815c40a9",
+        "ref": "refs/codex/turn-diffs/checkpoints/fa47ef991659a879a36d922f566488e3/54b21e92488672160187f19bcd0e4161/1790751471701/d0ba32ff-aee1-4c6a-a692-6bf3f72c928d",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/1aafadc0fd1f88b8262e5c35f18fa1c7815c40a9",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "f03d1692c0f504f3dc569a90e7eacbbcff2117b7"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/reconciliation-20261004/old-clone.bundle",
+    "status": "IMPORTED_RECOVERY_OBJECTS",
+    "heads": [
+      {
+        "sha": "70049a4e52b140e5f7f134332a68a12ef9e0f9ca",
+        "ref": "refs/codex/turn-diffs/captures/1790859006809/cd39fd33-462b-4b29-ae71-033316adbe9e/base",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/70049a4e52b140e5f7f134332a68a12ef9e0f9ca",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree"
+      },
+      {
+        "sha": "70049a4e52b140e5f7f134332a68a12ef9e0f9ca",
+        "ref": "refs/codex/turn-diffs/checkpoints/229e371b4e2dc606de84dda35bcf8494/f003aea6e42d04788f620b853a7e9392/1790856011374/d31c5948-4cdc-4cc3-973d-956a06452cd9",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/70049a4e52b140e5f7f134332a68a12ef9e0f9ca",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "1ccff2488ec76f75de3e9964ec4fa17401965a51"
+      },
+      {
+        "sha": "7d51c38597a558054ed91260e9ee229c044b3272",
+        "ref": "refs/codex/turn-diffs/checkpoints/8036be575b40c0396304fd39b14b80b3/627354275cae1bdea1f735773c982231/1790488175134/97563aa6-8223-4759-bf04-56423a7483bc",
+        "object_present": false,
+        "in_main": false,
+        "recovery_ref": "refs/archive/local-consolidation-20261013/7d51c38597a558054ed91260e9ee229c044b3272",
+        "related": false,
+        "patches_unique": [],
+        "patches_equivalent": [],
+        "type": "tree",
+        "preservation_commit": "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2"
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-ai-native-20261013/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-windows-transport-0adc394.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "0adc3947631e61a963c635e2ed1766aaf5a9697c",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-ai-native-20261013/docs/implementation/2026-10-09/evidence/w10-saydo/sessions-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "c1cb44d7d2fb2a6cbdeabdbb6fecb105f27ff2d6",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-ai-native-20261013/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-registry-9382dd8.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "9382dd80c88060a4dbe8450c8bd3af926aaa70e2",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-ai-native-20261013/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-foundation-df0a512.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "df0a5121d6c42639b8cc6e18b48daac6d981f305",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-ai-native-20261013/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-transport-801b160.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "801b1607ce23c66f0932f33db89d9fdfe35b7907",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-ai-native-20261013/docs/implementation/2026-10-09/evidence/w10-saydo/custody-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "90b8a95075015080d036bd927d9e70762899d3e7",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-ai-native-20261013/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-signing-key-3b47181.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "3b471815812830f89784ee6d222173f2258691fe",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-device-delivery-20261011/source/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-windows-transport-0adc394.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "0adc3947631e61a963c635e2ed1766aaf5a9697c",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-device-delivery-20261011/source/docs/implementation/2026-10-09/evidence/w10-saydo/sessions-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "c1cb44d7d2fb2a6cbdeabdbb6fecb105f27ff2d6",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-device-delivery-20261011/source/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-registry-9382dd8.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "9382dd80c88060a4dbe8450c8bd3af926aaa70e2",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-device-delivery-20261011/source/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-foundation-df0a512.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "df0a5121d6c42639b8cc6e18b48daac6d981f305",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-device-delivery-20261011/source/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-transport-801b160.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "801b1607ce23c66f0932f33db89d9fdfe35b7907",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-device-delivery-20261011/source/docs/implementation/2026-10-09/evidence/w10-saydo/custody-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "90b8a95075015080d036bd927d9e70762899d3e7",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-device-delivery-20261011/source/docs/implementation/2026-10-09/evidence/w10-saydo/saydo-signing-key-3b47181.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "3b471815812830f89784ee6d222173f2258691fe",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-android-dfa834f2.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/android-speech-0dec1ee.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/apple-media-86ce0ea.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/apple-speech-bc6bc86.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-android-b3721ad2.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/android-media-a93c6af.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-android-a0629cea.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/apple-speech-dcde317.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/android-media-cd7b22b.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/apple-speech-b2e37ba.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-apple-a6a895be.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-apple-a8748867.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-android-a3c3dcba.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/apple-speech-d65d1b1.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-apple-8a15c106.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/apple-media-13c0621.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/android-candidate-6b873c55.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-apple-a80ca669.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/candidate-android-b8231ae0.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/apple-media-4b18d0b.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/Anyvia-complete-upgrade-20261009/android-speech-21882fb.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/private/tmp/anyvia-saydo-bundles-20261011/events-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "8c0e067b3458369ce33a234c3879e309e5fee1fa",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/private/tmp/anyvia-saydo-bundles-20261011/source-full.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "8c0e067b3458369ce33a234c3879e309e5fee1fa",
+        "ref": "refs/heads/codex/anyvia-w10-20261010",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/private/tmp/anyvia-saydo-bundles-20261011/sessions-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "c1cb44d7d2fb2a6cbdeabdbb6fecb105f27ff2d6",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/private/tmp/anyvia-saydo-bundles-20261011/custody-reviewed-20261010.bundle",
+    "status": "FOREIGN_KEEP",
+    "heads": [
+      {
+        "sha": "90b8a95075015080d036bd927d9e70762899d3e7",
+        "ref": "HEAD",
+        "object_present": false,
+        "in_main": false
+      }
+    ]
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-desktop-fix-46e67e6.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-lan-tls-20261013.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-focus-results.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-ai-native-ui-fix.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-focus-fixes.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-focus-pending.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/focus-devices-20261013.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-ai-native-6ec3f96.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-ai-native-234339e.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-ai-native-492936c.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-focus-boundaries.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  },
+  {
+    "path": "/Users/wangyixiao/WorkSpace/anyvia-desktop-6945956.bundle",
+    "status": "ANCESTORS_ALREADY_MERGED"
+  }
+]

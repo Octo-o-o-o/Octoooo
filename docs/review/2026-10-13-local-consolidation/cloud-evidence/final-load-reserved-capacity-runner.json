@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 244.434,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T08:29:38.670046+00:00",
+  "idle_seconds_at_exit": 244.434,
+  "interruption_signal": null,
+  "log_bytes": 682,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-load-reserved-capacity-runner.log",
+  "log_sha256": "ce775be130a0efbc415728cb0920a5953a4cbadc588c415f3f360660d2f890ff",
+  "reason": "exit",
+  "started_at": "2026-10-13T08:25:34.234046+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-load-reserved-capacity-runner.json"
+}

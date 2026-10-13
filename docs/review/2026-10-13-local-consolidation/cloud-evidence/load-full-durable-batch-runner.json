@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 533.485,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T12:57:16.922627+00:00",
+  "idle_seconds_at_exit": 533.485,
+  "interruption_signal": null,
+  "log_bytes": 653,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-durable-batch-runner.log",
+  "log_sha256": "80ef4bea3d3a43e73bbe248a78346a8cbb826f736ca7fc861a21ddc6868a9923",
+  "reason": "exit",
+  "started_at": "2026-10-12T12:48:23.433808+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-durable-batch-runner.json"
+}

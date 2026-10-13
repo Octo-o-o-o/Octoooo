@@ -1,0 +1,17 @@
+{
+  "argument_count": 5,
+  "duration_seconds": 48.056,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T14:05:40.410143+00:00",
+  "idle_seconds_at_exit": 48.056,
+  "interruption_signal": null,
+  "log_bytes": 567,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/android-proxy-runner.log",
+  "log_sha256": "7d8b6d4f84d972e0dbca6aa160b7ea9a0e76afda4d131ddc651233c4413ac68c",
+  "reason": "exit",
+  "started_at": "2026-10-12T14:04:52.352966+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/android-proxy-runner.json"
+}

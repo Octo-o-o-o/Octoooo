@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 69.78,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": -15,
+  "finished_at": "2026-10-13T14:07:09.404742+00:00",
+  "idle_seconds_at_exit": 69.78,
+  "interruption_signal": 15,
+  "log_bytes": 0,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/denial-required-full-runner.log",
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "reason": "signal",
+  "started_at": "2026-10-13T14:05:59.624065+00:00",
+  "status": "signal",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/denial-required-full-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 369.107,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T18:38:19.019158+00:00",
+  "idle_seconds_at_exit": 369.107,
+  "interruption_signal": null,
+  "log_bytes": 654,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-heartbeat-ack-runner.log",
+  "log_sha256": "e0d5314387c7c079b138e819b7554de5079f758798239b7dd66d08cd7b9c43d8",
+  "reason": "exit",
+  "started_at": "2026-10-12T18:32:09.909754+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-heartbeat-ack-runner.json"
+}

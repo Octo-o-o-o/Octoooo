@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 404.804,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T08:39:42.964452+00:00",
+  "idle_seconds_at_exit": 404.804,
+  "interruption_signal": null,
+  "log_bytes": 684,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-load-single-wire-commit-runner.log",
+  "log_sha256": "f7f1836a7e7bf1789c416d3ad289a22dc48b0cab54fd38dfbeed984efb323731",
+  "reason": "exit",
+  "started_at": "2026-10-13T08:32:58.157774+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-load-single-wire-commit-runner.json"
+}

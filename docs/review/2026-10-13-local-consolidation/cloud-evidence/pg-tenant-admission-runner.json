@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 3.011,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T20:33:46.742126+00:00",
+  "idle_seconds_at_exit": 3.011,
+  "interruption_signal": null,
+  "log_bytes": 604,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-tenant-admission-runner.log",
+  "log_sha256": "ed4f25f5a444772ba87de434e516f975d9f1619ff00db43f8aab0ebee8b47b27",
+  "reason": "exit",
+  "started_at": "2026-10-12T20:33:43.731265+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-tenant-admission-runner.json"
+}

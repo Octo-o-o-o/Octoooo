@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 3.01,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T18:22:32.539639+00:00",
+  "idle_seconds_at_exit": 3.01,
+  "interruption_signal": null,
+  "log_bytes": 613,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-heartbeat-ack-scopes-runner.log",
+  "log_sha256": "261038856d732f2f198ac9097b1790b600f7403b1a39d2861ea74a3f780d5a3f",
+  "reason": "exit",
+  "started_at": "2026-10-12T18:22:29.529767+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-heartbeat-ack-scopes-runner.json"
+}

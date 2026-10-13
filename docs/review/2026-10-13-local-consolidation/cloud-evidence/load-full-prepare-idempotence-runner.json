@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 301.138,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T20:01:20.486477+00:00",
+  "idle_seconds_at_exit": 301.138,
+  "interruption_signal": null,
+  "log_bytes": 658,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-prepare-idempotence-runner.log",
+  "log_sha256": "ef46401f537056ceadb49d3b9e87551ff0dcfea3b1540dd3f7198620648caf72",
+  "reason": "exit",
+  "started_at": "2026-10-12T19:56:19.344897+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-prepare-idempotence-runner.json"
+}

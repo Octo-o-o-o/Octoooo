@@ -1,0 +1,17 @@
+{
+  "argument_count": 4,
+  "duration_seconds": 9.029,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T10:12:12.706329+00:00",
+  "idle_seconds_at_exit": 9.029,
+  "interruption_signal": null,
+  "log_bytes": 362,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/lint-scoped-product-runner.log",
+  "log_sha256": "510e8db177f9eba0df60c8543dd62595b992a099965cba749bb8575e58307902",
+  "reason": "exit",
+  "started_at": "2026-10-12T10:12:03.676664+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/lint-scoped-product-runner.json"
+}

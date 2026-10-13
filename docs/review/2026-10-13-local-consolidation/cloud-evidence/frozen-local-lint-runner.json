@@ -1,0 +1,17 @@
+{
+  "argument_count": 4,
+  "duration_seconds": 11.023,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T13:13:21.255069+00:00",
+  "idle_seconds_at_exit": 11.023,
+  "interruption_signal": null,
+  "log_bytes": 360,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/frozen-local-lint-runner.log",
+  "log_sha256": "5436fff27c15ab3eab04d245e470922aecd2bee48328c2b8f5a7b3d3cb405e3d",
+  "reason": "exit",
+  "started_at": "2026-10-13T13:13:10.232016+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/frozen-local-lint-runner.json"
+}

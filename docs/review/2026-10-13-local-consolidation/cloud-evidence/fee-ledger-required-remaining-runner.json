@@ -1,0 +1,17 @@
+{
+  "argument_count": 1,
+  "duration_seconds": 33.1,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T23:10:15.550011+00:00",
+  "idle_seconds_at_exit": 1.005,
+  "interruption_signal": null,
+  "log_bytes": 2079,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/fee-ledger-required-remaining-runner.log",
+  "log_sha256": "aa01d1fcca9b24e3d1264f9cc2d3c4967f0be78ecd3191dea0ac5b7f33a7b50b",
+  "reason": "exit",
+  "started_at": "2026-10-12T23:09:42.449945+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/fee-ledger-required-remaining-runner.json"
+}

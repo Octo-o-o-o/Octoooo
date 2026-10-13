@@ -1,0 +1,17 @@
+{
+  "argument_count": 5,
+  "duration_seconds": 278.63,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T13:58:04.914827+00:00",
+  "idle_seconds_at_exit": 278.63,
+  "interruption_signal": null,
+  "log_bytes": 570,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/android-platform-runner.log",
+  "log_sha256": "e679c34cecc027570b7c3d4f0d713c582a4c401fcff1064636b83cc478fde83a",
+  "reason": "exit",
+  "started_at": "2026-10-12T13:53:26.282708+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/android-platform-runner.json"
+}

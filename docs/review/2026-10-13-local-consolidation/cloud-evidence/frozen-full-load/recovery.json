@@ -1,0 +1,15 @@
+{
+  "format": "anyvia.local-postgres.resources/1",
+  "name": "anyvia-md-load-54920c7f48a9",
+  "label": "anyvia.task=anyvia-md-load-54920c7f48a9",
+  "container_id": "230742d6eefaf70780178b396307099e3b5fcd2001767eadf289cf1dde02d321",
+  "volume_ids": [
+    "anyvia-md-load-54920c7f48a9-pgdata"
+  ],
+  "creation_attempted": true,
+  "launch_attempted": true,
+  "volume_created": true,
+  "image": "postgres:17.11-alpine",
+  "state": "cleaned",
+  "residual_resources": []
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 242.967,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T10:22:15.351729+00:00",
+  "idle_seconds_at_exit": 242.967,
+  "interruption_signal": null,
+  "log_bytes": 690,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-durable-wal-runner.log",
+  "log_sha256": "5172e0823b8e0f4707e17c5ed13338742a10eb08e3805f114b56d5dd75e2c5c6",
+  "reason": "exit",
+  "started_at": "2026-10-13T10:18:12.382793+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-durable-wal-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 589.156,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T23:21:53.651277+00:00",
+  "idle_seconds_at_exit": 589.156,
+  "interruption_signal": null,
+  "log_bytes": 450,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/gate-full-frozen-charge-runner.log",
+  "log_sha256": "8b4ecdd06138e160b3164cad7c6a5ee9b6e0e330748c3a3f993c04e397d7d89e",
+  "reason": "exit",
+  "started_at": "2026-10-12T23:12:04.491272+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/gate-full-frozen-charge-runner.json"
+}

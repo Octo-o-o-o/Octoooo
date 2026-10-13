@@ -1,0 +1,17 @@
+{
+  "argument_count": 22,
+  "duration_seconds": 237.977,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T12:00:48.768929+00:00",
+  "idle_seconds_at_exit": 237.977,
+  "interruption_signal": null,
+  "log_bytes": 745,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-real-warmup-runner.log",
+  "log_sha256": "6ecbc983b2ec53d3f3741e136a9015179a3b7a52213a70ace52eb7d2121bed00",
+  "reason": "exit",
+  "started_at": "2026-10-13T11:56:50.788369+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-real-warmup-runner.json"
+}

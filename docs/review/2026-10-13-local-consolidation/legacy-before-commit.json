@@ -1,0 +1,686 @@
+{
+  "head": "578de7478fb8336ff016e688c6efff92e18f1372",
+  "changes": [
+    [
+      " M",
+      ".github/workflows/native-linux.yml"
+    ],
+    [
+      " M",
+      ".github/workflows/public-checks.yml"
+    ],
+    [
+      " M",
+      "apps/gateway/src/gateway/origin.ts"
+    ],
+    [
+      " M",
+      "apps/gateway/src/gateway/transport.ts"
+    ],
+    [
+      " M",
+      "apps/web/src/owner/main.tsx"
+    ],
+    [
+      " M",
+      "apps/web/src/shared/shell.tsx"
+    ],
+    [
+      " M",
+      "apps/web/src/shared/theme.css"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/plan/10-AI原生入口与首页修订.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/plan/11-外部问答个人空间与成果定稿.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/plan/12-手机平板与AppleWatch方案.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/plan/13-手机原生思路重设计.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/plan/14-移动端三场景与设备分层定稿.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/plan/15-触控输入与Duo分区设计.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/plan/待讨论缺口.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/plan/新会话实施补充PROMPT.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09-ai-native/review/自审结论.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09/review/方案到界面约定.md"
+    ],
+    [
+      " D",
+      "design-demos/2026-10-09/review/自审结论与方案对应.md"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/mcp-controlled/controlled-tools-review.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/mcp-identity/identity-reviewed-snapshot.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/w06-navigation/navigation-review.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/w06-workspace/w06-workspace-evidence-20261009T230406867365Z.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/w07-connections/stable-human-22-frozen.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/w07-connections/w07-codex-lifecycle-33-frozen.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/w09-w14-linux-audit/integration-6b18e78.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/w10-saydo/checkpoint-20261010T021613Z.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/w13-native-input/w13-native-device-input-65-review.zip"
+    ],
+    [
+      " D",
+      "docs/implementation/2026-10-09/evidence/w13-native-input/w13-native-speech-entry-13-review.zip"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/00-总方案与完成定义.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/01-架构数据安全与技术栈.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/02-外部Agent连接与协议研究.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/03-产品交互记忆代表与注意力.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/04-迁移设备备份运维与上线.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/06-新会话完整实施PROMPT.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/07-研究依据与过时方案裁决.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/08-交叉审议与最终收口.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/inputs/01-Saydo建议.txt"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/inputs/02-OctoAgent建议.txt"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/inputs/此前完整研究.zip"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/review-baseline/00-总方案与完成定义.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/review-baseline/01-架构数据安全与技术栈.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/review-baseline/02-外部Agent连接与协议研究.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/review-baseline/03-产品交互记忆代表与注意力.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/review-baseline/04-迁移设备备份运维与上线.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/review-baseline/05-完整实施步骤与测试验收.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/review-baseline/06-新会话完整实施PROMPT.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/review-baseline/07-研究依据与过时方案裁决.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/reviews/01-架构与协议-review.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/reviews/01-架构与协议-复核.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/reviews/02-产品与完整性-review.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/reviews/02-产品与完整性-复核.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/reviews/03-测试与交付-review.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/reviews/03-测试与交付-复核.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/reviews/04-安全与数据-review.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/baseline/reviews/04-安全与数据-复核.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/experience/10-AI原生入口与首页修订.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/experience/11-外部问答个人空间与成果定稿.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/experience/12-手机平板与AppleWatch方案.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/experience/13-手机原生思路重设计.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/experience/14-移动端三场景与设备分层定稿.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/experience/15-触控输入与Duo分区设计.md"
+    ],
+    [
+      " D",
+      "docs/plan/2026-10-09-complete-implementation/接入研究核对.md"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/001-01-01-事项来到眼前-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/002-01-01-事项来到眼前-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/003-01-01-事项来到眼前-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/004-01-01-事项来到眼前-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/005-01-01-事项来到眼前-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/006-01-01-事项来到眼前-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/007-01-01-事项来到眼前-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/008-01-01-事项来到眼前-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/009-02-实时投递-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/010-02-实时投递-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/011-02-实时投递-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/012-02-实时投递-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/013-02-实时投递-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/014-02-实时投递-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/015-02-实时投递-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/016-02-实时投递-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/017-03-看清来源与上下文-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/018-03-看清来源与上下文-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/019-03-看清来源与上下文-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/020-03-看清来源与上下文-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/021-03-看清来源与上下文-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/022-03-看清来源与上下文-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/023-03-看清来源与上下文-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/024-03-看清来源与上下文-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/025-04-回发边界-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/026-04-回发边界-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/027-04-回发边界-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/028-04-回发边界-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/029-04-回发边界-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/030-04-回发边界-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/031-04-回发边界-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/032-04-回发边界-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/033-05-只读一次-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/034-05-只读一次-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/035-05-只读一次-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/036-05-只读一次-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/037-05-只读一次-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/038-05-只读一次-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/039-05-只读一次-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/040-05-只读一次-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/041-06-结束一条事项-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/042-06-结束一条事项-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/043-06-结束一条事项-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/044-06-结束一条事项-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/045-06-结束一条事项-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/046-06-结束一条事项-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/047-06-结束一条事项-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/048-06-结束一条事项-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/049-07-02-完整找回与隐私-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/050-07-02-完整找回与隐私-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/051-07-02-完整找回与隐私-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/052-07-02-完整找回与隐私-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/053-07-02-完整找回与隐私-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/054-07-02-完整找回与隐私-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/055-07-02-完整找回与隐私-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/056-07-02-完整找回与隐私-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/057-08-本人可查阅-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/058-08-本人可查阅-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/059-08-本人可查阅-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/060-08-本人可查阅-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/061-08-本人可查阅-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/062-08-本人可查阅-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/063-08-本人可查阅-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/064-08-本人可查阅-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/065-09-锁定管理面-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/066-09-锁定管理面-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/067-09-锁定管理面-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/068-09-锁定管理面-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/069-09-锁定管理面-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/070-09-锁定管理面-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/071-09-锁定管理面-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/072-09-锁定管理面-end-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/073-10-勿扰仍可找回-start-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/074-10-勿扰仍可找回-start-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/075-10-勿扰仍可找回-start-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/076-10-勿扰仍可找回-start-plus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/077-10-勿扰仍可找回-end-minus220.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/078-10-勿扰仍可找回-end-minus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/079-10-勿扰仍可找回-end-plus80.png"
+    ],
+    [
+      " D",
+      "docs/recordings/core-full-frame-review/080-10-勿扰仍可找回-end-plus220.png"
+    ],
+    [
+      " M",
+      "surfaces/README.md"
+    ],
+    [
+      " M",
+      "surfaces/linux/display/tests/Dockerfile"
+    ],
+    [
+      " M",
+      "surfaces/mobile/android/app/src/androidTest/java/org/octoooo/r6/SurfaceUiTest.kt"
+    ],
+    [
+      " M",
+      "surfaces/mobile/android/app/src/companion/java/org/octoooo/r6/PersonalVoiceTileService.kt"
+    ],
+    [
+      " M",
+      "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/MainActivity.kt"
+    ],
+    [
+      " M",
+      "surfaces/mobile/harmonyos/entry/src/main/ets/model/SurfaceClient.ets"
+    ],
+    [
+      " M",
+      "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets"
+    ],
+    [
+      " M",
+      "surfaces/scripts/android-build-run.py"
+    ],
+    [
+      " M",
+      "surfaces/scripts/android-ui-run.py"
+    ],
+    [
+      " M",
+      "tools/avatar-decoder/Dockerfile"
+    ],
+    [
+      " M",
+      "tools/avatar-decoder/README.md"
+    ],
+    [
+      "??",
+      "docs/development/docker-retention.md"
+    ],
+    [
+      "??",
+      "scripts/docker/build.py"
+    ],
+    [
+      "??",
+      "scripts/docker/retention.py"
+    ],
+    [
+      "??",
+      "scripts/docker/test_retention.py"
+    ],
+    [
+      "??",
+      "surfaces/mobile/android/DEVELOPMENT.md"
+    ],
+    [
+      "??",
+      "surfaces/mobile/android/devices.json"
+    ],
+    [
+      "??",
+      "surfaces/scripts/android_environment.py"
+    ],
+    [
+      "??",
+      "tests/harmony-websocket-origin.test.ts"
+    ]
+  ],
+  "sha256": {
+    ".github/workflows/native-linux.yml": "6924c5e12c9fa0936d00dba3ef5f14857035bfbc08557dcfe8fbe29111e1287c",
+    ".github/workflows/public-checks.yml": "cbe6ec755f322d2260b3375af41a04a5224e08ec193cce36e6b3abe4af1b8928",
+    "apps/gateway/src/gateway/origin.ts": "6f830ecc36452276ba993b585b39017e35040fd8e18235ee75d3fd098e516b3f",
+    "apps/gateway/src/gateway/transport.ts": "e6e6aaf566a0818d07278b5c6188ee550b57c1ce228cf2414df451042f851625",
+    "apps/web/src/owner/main.tsx": "d06f6f9cca8df6735539c63d13246d7ffbc105a171319400de8fe26d00426262",
+    "apps/web/src/shared/shell.tsx": "0c01c29d94eb868acc14e8235e2a559a2bf964146808d724e67170f1be2a7d41",
+    "apps/web/src/shared/theme.css": "085ede61e256565935030100d24c9e3c904f62ccc6385548a47b74a19779d35a",
+    "surfaces/README.md": "412b8b195ff54502e952a9cf125349709c0bd7dd2a9bee9f5ca1876dd93dd9d8",
+    "surfaces/linux/display/tests/Dockerfile": "d5b897d8d30d10822a408cd2802a3f5df0f1b07cf7568ca331f5afdfa69859be",
+    "surfaces/mobile/android/app/src/androidTest/java/org/octoooo/r6/SurfaceUiTest.kt": "b026818d4a56a77c686cb0c9b78085e01e8422625423b0b13eead2ce5a87ee5e",
+    "surfaces/mobile/android/app/src/companion/java/org/octoooo/r6/PersonalVoiceTileService.kt": "ad722211c59484eda3d6a8acb4dc9cd2be8f4e7bc20d3ab075d56cba39a70597",
+    "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/MainActivity.kt": "9fccd430b529e194d1c491fd1062bd6d39382097a4952ed4eb79cfe4ea03d669",
+    "surfaces/mobile/harmonyos/entry/src/main/ets/model/SurfaceClient.ets": "1e9fd24ac994cb447a805cae60a8a9ed2ec463ba8db7bc2e7db4550ca9afd6ee",
+    "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets": "a7d0d5622e87596631eca3b5511c4c029ae2a050ce8e08c5e37c5b76fd9294d4",
+    "surfaces/scripts/android-build-run.py": "bf6c1459de400620d205c46593a42d9286d4ee1c8020b7c107f3132837bf77da",
+    "surfaces/scripts/android-ui-run.py": "8e5ca64c9392f590982e18a0e010c7d320b71d4a3ec5193b5640ef06439962f8",
+    "tools/avatar-decoder/Dockerfile": "c0fe8f41da87dab605b5392da485dd5aaf0b35ca0155fcc72de81d61d85db7f2",
+    "tools/avatar-decoder/README.md": "ee84966f944458c201bbd636a0b0231130599d6c86c057ce44a7f876952cf873",
+    "docs/development/docker-retention.md": "ea05d376b660367d6dc92d0f11a097d8c898c8cb58004dcbe234b028a2b6a062",
+    "scripts/docker/build.py": "21d8b934e55d1ccb61d4a8f216f10650fd4d1e102ce677d2e453cf5e39eb1228",
+    "scripts/docker/retention.py": "1cf7e1a4e994be71df527eade90ab6ca9cadb87d80b015b6ed1ac00f1cc88278",
+    "scripts/docker/test_retention.py": "5a1977b95c6f1d95672342c6c7962d8bd974293501eb69e5553041ed87c7ae7b",
+    "surfaces/mobile/android/DEVELOPMENT.md": "9bfcdc8416f52478a10d76497e5a978f1dfba52231162f738a85024301f83129",
+    "surfaces/mobile/android/devices.json": "a8e8f1a854c35e5ac9cea7b50dc8a22a26b232d2c68d8d1b85a0d592efdbbd18",
+    "surfaces/scripts/android_environment.py": "5309608664d2338f4021432594bf4fe225996fee257c1d35f5df0cc1113ba615",
+    "tests/harmony-websocket-origin.test.ts": "20a0441d9d3a49afa45306cf2dd1cd08a7cce578ad97e6a520a06a02d658c00e"
+  },
+  "possible_secrets_paths_only": []
+}

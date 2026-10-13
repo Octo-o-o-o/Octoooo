@@ -1,0 +1,17 @@
+{
+  "argument_count": 20,
+  "duration_seconds": 371.948,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T11:02:00.740107+00:00",
+  "idle_seconds_at_exit": 371.948,
+  "interruption_signal": null,
+  "log_bytes": 725,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-eight-gateways-runner.log",
+  "log_sha256": "b4388121a80f573ead4b23a79f8cd8429fec05a108773dcc4a6f5594b6fae8f8",
+  "reason": "exit",
+  "started_at": "2026-10-13T10:55:48.790414+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-eight-gateways-runner.json"
+}

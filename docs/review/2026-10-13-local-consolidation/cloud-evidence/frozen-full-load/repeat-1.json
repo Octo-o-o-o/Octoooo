@@ -1,0 +1,54 @@
+{
+  "repeat": 1,
+  "fault": false,
+  "measurement_seconds": 31.34871525000001,
+  "offered_tasks": 3000,
+  "accepted_tasks": 3000,
+  "durable_receipt_events": 60000,
+  "gateway_receipt_acks": 60000,
+  "timings": {
+    "placement_commit": {
+      "samples": 3000,
+      "p50_ms": 115,
+      "p95_ms": 274,
+      "p99_ms": 553,
+      "max_ms": 723
+    },
+    "l1": {
+      "samples": 3000,
+      "p50_ms": 25.088249921798706,
+      "p95_ms": 70.09891700744629,
+      "p99_ms": 135.32795798778534,
+      "max_ms": 354.9755001068115
+    },
+    "placement": {
+      "samples": 3000,
+      "p50_ms": 116.07787501811981,
+      "p95_ms": 276.0549999475479,
+      "p99_ms": 553.1669170856476,
+      "max_ms": 730.4150409698486
+    },
+    "receipt": {
+      "samples": 3000,
+      "p50_ms": 87.56845903396606,
+      "p95_ms": 198.5087080001831,
+      "p99_ms": 485.94370901584625,
+      "max_ms": 734.9607920646667
+    },
+    "reconnect": {
+      "samples": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "max_ms": null
+    },
+    "revocation": {
+      "samples": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "max_ms": null
+    }
+  },
+  "rss_bytes": 807927808
+}

@@ -1,0 +1,48 @@
+{
+  "mode": "full",
+  "started_at": "2026-10-13T14:01:35.498Z",
+  "hardware": {
+    "platform": "darwin",
+    "release": "27.2.0",
+    "arch": "arm64",
+    "logical_cpus": 18,
+    "memory_bytes": 51539607552
+  },
+  "database": "PostgreSQL 17.11 local Docker, application-role FORCE RLS; local fsync, synchronous replica NOT_RUN",
+  "provider_mode": "synthetic native evidence; shared fixture mTLS certificate plus explicit test identity header",
+  "durability": {
+    "fsync": "on",
+    "synchronous_commit": "on",
+    "full_page_writes": "on",
+    "max_wal_size": "4GB",
+    "checkpoint_completion_target": "0.9",
+    "shared_buffers": "512MB",
+    "commit_delay": "0",
+    "wal_compression": "off",
+    "wal_sync_method": "fdatasync"
+  },
+  "preparation": "VACUUM ANALYZE and checkpoint after the full seed; node/stream/clock maintenance and checkpoint after all connections; autovacuum remains enabled; no benchmark write skipped",
+  "scheduler_worker_identity": "load-worker-<seed>-<replica>; reproducible rendezvous placement",
+  "replicas": 4,
+  "gateway_pool_connections_total": 128,
+  "postgres_max_connections": 180,
+  "tenants": 100,
+  "connections": 10000,
+  "historical_task_rows": 1000000,
+  "offered_tps": 100,
+  "receipt_events_per_task": 20,
+  "target_events_per_second": 2000,
+  "steady_seconds": 30,
+  "warmup_seconds": 10,
+  "warmup_mode": "full offered traffic; all durable events retained and convergence required; warmup timings separate from steady windows",
+  "business_clock": "actual Date.now",
+  "generator": "separate fixed-rate HTTP load-client process and durable simulated-Host fsync process, plus separate Gateway replicas; placement uses same-kernel process.hrtime monotonic timestamps; full offered count retained",
+  "thresholds": {
+    "l1_p95": 300,
+    "l1_p99": 1000,
+    "placement_p95": 1000,
+    "receipt_surface_p95": 2000,
+    "reconnect_p95": 75000,
+    "revocation_p95": 2000
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 5,
+  "duration_seconds": 6.016,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T14:04:58.369531+00:00",
+  "idle_seconds_at_exit": 6.016,
+  "interruption_signal": null,
+  "log_bytes": 400,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/swift-private-store-runner.log",
+  "log_sha256": "2b4672dacd0b3da5f2f2ecab4d5478b988f014226e9a71afeb990bf4e16cc76d",
+  "reason": "exit",
+  "started_at": "2026-10-12T14:04:52.352950+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/swift-private-store-runner.json"
+}

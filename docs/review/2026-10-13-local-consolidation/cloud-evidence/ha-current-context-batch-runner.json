@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 6.022,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T22:33:40.089794+00:00",
+  "idle_seconds_at_exit": 6.022,
+  "interruption_signal": null,
+  "log_bytes": 609,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-current-context-batch-runner.log",
+  "log_sha256": "0113ccfbf83efd208533e1dd4f1c69668535b927698f0e95c0ccace88166e79a",
+  "reason": "exit",
+  "started_at": "2026-10-12T22:33:34.067843+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-current-context-batch-runner.json"
+}

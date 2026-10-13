@@ -1,0 +1,17 @@
+{
+  "argument_count": 13,
+  "duration_seconds": 22.047,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T13:58:32.532699+00:00",
+  "idle_seconds_at_exit": 22.047,
+  "interruption_signal": null,
+  "log_bytes": 632,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/denial-audit-conformance-runner.log",
+  "log_sha256": "1564ec45305801bf7f0510922825f091f3a844853a7bc9f373809eb3e8d9cd01",
+  "reason": "exit",
+  "started_at": "2026-10-13T13:58:10.485031+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/denial-audit-conformance-runner.json"
+}

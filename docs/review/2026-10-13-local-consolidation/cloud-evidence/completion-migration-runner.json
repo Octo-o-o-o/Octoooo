@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 4.006,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T09:18:58.357833+00:00",
+  "idle_seconds_at_exit": 4.006,
+  "interruption_signal": null,
+  "log_bytes": 608,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-migration-runner.log",
+  "log_sha256": "017889a7a4f313c0bc97e065931198a537256d337e7939288b7806f4f31794ee",
+  "reason": "exit",
+  "started_at": "2026-10-13T09:18:54.352046+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-migration-runner.json"
+}

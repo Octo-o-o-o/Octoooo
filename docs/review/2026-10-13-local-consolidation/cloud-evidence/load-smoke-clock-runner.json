@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 73.297,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T11:01:32.397682+00:00",
+  "idle_seconds_at_exit": 73.297,
+  "interruption_signal": null,
+  "log_bytes": 640,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-smoke-clock-runner.log",
+  "log_sha256": "aed404054c11783e0d1b8d86458b9e1beca382b09723eedadbd1ef64e7edfee0",
+  "reason": "exit",
+  "started_at": "2026-10-12T11:00:19.100399+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-smoke-clock-runner.json"
+}

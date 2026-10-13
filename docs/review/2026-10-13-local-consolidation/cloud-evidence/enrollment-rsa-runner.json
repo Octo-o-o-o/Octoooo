@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 32.182,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T05:16:48.269188+00:00",
+  "idle_seconds_at_exit": 32.182,
+  "interruption_signal": null,
+  "log_bytes": 597,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/enrollment-rsa-runner.log",
+  "log_sha256": "83d9097ce76f60974a5f379593a61ae19eadf9d2d7376d6d087ce87d419c6ea0",
+  "reason": "exit",
+  "started_at": "2026-10-12T05:16:16.086861+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/enrollment-rsa-runner.json"
+}

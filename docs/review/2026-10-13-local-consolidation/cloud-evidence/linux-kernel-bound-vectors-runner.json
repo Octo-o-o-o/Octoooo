@@ -1,0 +1,17 @@
+{
+  "argument_count": 14,
+  "duration_seconds": 2.011,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T05:48:26.740228+00:00",
+  "idle_seconds_at_exit": 2.011,
+  "interruption_signal": null,
+  "log_bytes": 701,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/linux-kernel-bound-vectors-runner.log",
+  "log_sha256": "08e0ef16074918497b6692a4d024aaa1da925c0fa280a3cdd61141e702b997ce",
+  "reason": "exit",
+  "started_at": "2026-10-13T05:48:24.729158+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/linux-kernel-bound-vectors-runner.json"
+}

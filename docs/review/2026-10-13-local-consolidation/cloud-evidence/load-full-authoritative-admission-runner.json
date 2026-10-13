@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 493.042,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T01:30:24.202152+00:00",
+  "idle_seconds_at_exit": 493.042,
+  "interruption_signal": null,
+  "log_bytes": 666,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-authoritative-admission-runner.log",
+  "log_sha256": "1251ce181079e50456152d8c463b574262e2e97304d5e6e16adba54694fa3c10",
+  "reason": "exit",
+  "started_at": "2026-10-13T01:22:11.156565+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-authoritative-admission-runner.json"
+}

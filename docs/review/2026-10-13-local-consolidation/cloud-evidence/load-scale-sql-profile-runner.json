@@ -1,0 +1,17 @@
+{
+  "argument_count": 19,
+  "duration_seconds": 234.529,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T01:56:02.280930+00:00",
+  "idle_seconds_at_exit": 234.529,
+  "interruption_signal": null,
+  "log_bytes": 687,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-scale-sql-profile-runner.log",
+  "log_sha256": "0aae8b9c8ae5492b06bbb6f09d9db9c2ad3fb04278b521fa7cc66df7c464db3e",
+  "reason": "exit",
+  "started_at": "2026-10-13T01:52:07.749574+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-scale-sql-profile-runner.json"
+}

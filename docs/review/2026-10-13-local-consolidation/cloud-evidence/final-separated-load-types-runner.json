@@ -1,0 +1,17 @@
+{
+  "argument_count": 4,
+  "duration_seconds": 2.004,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T08:44:03.852860+00:00",
+  "idle_seconds_at_exit": 2.004,
+  "interruption_signal": null,
+  "log_bytes": 374,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-separated-load-types-runner.log",
+  "log_sha256": "b5b05ce578e74fedc4acded34303dd2747e6636cf511f21d465b773e679c758b",
+  "reason": "exit",
+  "started_at": "2026-10-13T08:44:01.849056+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-separated-load-types-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 300.192,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T22:22:14.357701+00:00",
+  "idle_seconds_at_exit": 300.192,
+  "interruption_signal": null,
+  "log_bytes": 662,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-shared-read-authority-runner.log",
+  "log_sha256": "1666b76c340b82df9d40319fbb5678094f156128dc825310482c1020c990eb4d",
+  "reason": "exit",
+  "started_at": "2026-10-12T22:17:14.163969+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-shared-read-authority-runner.json"
+}

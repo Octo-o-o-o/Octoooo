@@ -1,0 +1,17 @@
+{
+  "argument_count": 10,
+  "duration_seconds": 5.011,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T08:13:25.485892+00:00",
+  "idle_seconds_at_exit": 5.011,
+  "interruption_signal": null,
+  "log_bytes": 540,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-hub-window-vectors-runner.log",
+  "log_sha256": "9918b3d78c6cdc693554a9a89903092d81a8097352f18e1fe7a032204e7e7b41",
+  "reason": "exit",
+  "started_at": "2026-10-13T08:13:20.474551+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-hub-window-vectors-runner.json"
+}

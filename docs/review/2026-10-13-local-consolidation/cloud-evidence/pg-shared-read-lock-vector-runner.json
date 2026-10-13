@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 3.008,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T22:16:50.778610+00:00",
+  "idle_seconds_at_exit": 3.008,
+  "interruption_signal": null,
+  "log_bytes": 618,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-shared-read-lock-vector-runner.log",
+  "log_sha256": "898372e38fc006590dbf4413b6b542c6fbdfdeb8ae657a3a72a8e0a44fb689da",
+  "reason": "exit",
+  "started_at": "2026-10-12T22:16:47.770094+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-shared-read-lock-vector-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 4,
+  "duration_seconds": 2.006,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T03:50:57.780430+00:00",
+  "idle_seconds_at_exit": 2.006,
+  "interruption_signal": null,
+  "log_bytes": 364,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/root-build-preaccept-runner.log",
+  "log_sha256": "b8629e292ed3082356b7964ec003208f1a1e6af757b9d5538a72e216d87f38f2",
+  "reason": "exit",
+  "started_at": "2026-10-12T03:50:55.774499+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/root-build-preaccept-runner.json"
+}

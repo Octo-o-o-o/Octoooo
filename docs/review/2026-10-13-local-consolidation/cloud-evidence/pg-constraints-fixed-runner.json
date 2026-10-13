@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 3.005,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T04:28:35.760393+00:00",
+  "idle_seconds_at_exit": 3.005,
+  "interruption_signal": null,
+  "log_bytes": 607,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-constraints-fixed-runner.log",
+  "log_sha256": "866ab14fc00f6503d289ee31ceb08c52b437d4be7a744b1e901e504bb059e8bc",
+  "reason": "exit",
+  "started_at": "2026-10-12T04:28:32.755523+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/pg-constraints-fixed-runner.json"
+}

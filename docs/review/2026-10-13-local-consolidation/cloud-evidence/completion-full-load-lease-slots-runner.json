@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 371.878,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T10:10:34.831837+00:00",
+  "idle_seconds_at_exit": 371.878,
+  "interruption_signal": null,
+  "log_bytes": 690,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-lease-slots-runner.log",
+  "log_sha256": "824b0910891473416ae50db46b498022f22c2c2550e43d064e811da630728e26",
+  "reason": "exit",
+  "started_at": "2026-10-13T10:04:22.951751+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-full-load-lease-slots-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 121.74,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T05:59:20.215346+00:00",
+  "idle_seconds_at_exit": 121.74,
+  "interruption_signal": null,
+  "log_bytes": 585,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-readiness-runner.log",
+  "log_sha256": "0feb5f7c9af5230b2bbe48fa70073c19251182d8ffc0a7bc5ff4b8f1d2246be2",
+  "reason": "exit",
+  "started_at": "2026-10-12T05:57:18.474616+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-readiness-runner.json"
+}

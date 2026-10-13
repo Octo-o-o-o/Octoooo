@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 228.474,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T02:20:46.837672+00:00",
+  "idle_seconds_at_exit": 228.474,
+  "interruption_signal": null,
+  "log_bytes": 682,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-scale-revision-locality-runner.log",
+  "log_sha256": "6117903247f4b410624a9b1eb85057669942e53e002a685be2b9ec898dac8196",
+  "reason": "exit",
+  "started_at": "2026-10-13T02:16:58.361873+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-scale-revision-locality-runner.json"
+}

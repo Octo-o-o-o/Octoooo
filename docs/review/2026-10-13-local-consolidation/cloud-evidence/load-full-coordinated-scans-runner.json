@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 268.105,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T20:55:47.390929+00:00",
+  "idle_seconds_at_exit": 268.105,
+  "interruption_signal": null,
+  "log_bytes": 654,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-coordinated-scans-runner.log",
+  "log_sha256": "41a09b4f60a52e0ff9aff3873c6945431df3e0d5d9360cde0677685c1e51bf14",
+  "reason": "exit",
+  "started_at": "2026-10-12T20:51:19.284269+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-coordinated-scans-runner.json"
+}

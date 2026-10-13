@@ -1,0 +1,17 @@
+{
+  "argument_count": 7,
+  "duration_seconds": 33.051,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T16:15:23.083151+00:00",
+  "idle_seconds_at_exit": 33.051,
+  "interruption_signal": null,
+  "log_bytes": 424,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/opencode-host-native-runner.log",
+  "log_sha256": "389730ebb36463c4e8d5328cdb256c58dede71c6a0e958c457ebb92a1c1b6f4b",
+  "reason": "exit",
+  "started_at": "2026-10-12T16:14:50.030973+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/opencode-host-native-runner.json"
+}

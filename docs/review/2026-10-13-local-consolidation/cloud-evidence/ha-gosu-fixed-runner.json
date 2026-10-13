@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 301.923,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T05:55:15.399070+00:00",
+  "idle_seconds_at_exit": 301.923,
+  "interruption_signal": null,
+  "log_bytes": 587,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-gosu-fixed-runner.log",
+  "log_sha256": "01c182530b67747e9613f9ba198b743fd78a18fced66b46f17394dea7930f6aa",
+  "reason": "exit",
+  "started_at": "2026-10-12T05:50:13.479097+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-gosu-fixed-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 2.012,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T12:38:39.361860+00:00",
+  "idle_seconds_at_exit": 2.012,
+  "interruption_signal": null,
+  "log_bytes": 384,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/current-boundary-types-runner.log",
+  "log_sha256": "85a1daea46f03224226e0d3b78d0ec706bc7696ef4969e25f906c86340093931",
+  "reason": "exit",
+  "started_at": "2026-10-13T12:38:37.349782+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/current-boundary-types-runner.json"
+}

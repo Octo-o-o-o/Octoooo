@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 3.011,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T05:49:08.934139+00:00",
+  "idle_seconds_at_exit": 3.011,
+  "interruption_signal": null,
+  "log_bytes": 603,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-standby-diagnostic-runner.log",
+  "log_sha256": "b52fa9887e9b9fd16a02958eeec5cd57a3ab7efb8ef27e17d863251f25c42a85",
+  "reason": "exit",
+  "started_at": "2026-10-12T05:49:05.922811+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-standby-diagnostic-runner.json"
+}

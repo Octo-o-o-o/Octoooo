@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 335.327,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T22:02:39.838689+00:00",
+  "idle_seconds_at_exit": 335.327,
+  "interruption_signal": null,
+  "log_bytes": 646,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-four-replicas-runner.log",
+  "log_sha256": "943b9f69206196919d661e37c184025d89523581b0476447c19548d3a5480e01",
+  "reason": "exit",
+  "started_at": "2026-10-12T21:57:04.509258+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-four-replicas-runner.json"
+}

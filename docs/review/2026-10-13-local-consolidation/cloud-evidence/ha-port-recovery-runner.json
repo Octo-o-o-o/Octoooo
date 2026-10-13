@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 6.026,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T06:06:29.578998+00:00",
+  "idle_seconds_at_exit": 6.026,
+  "interruption_signal": null,
+  "log_bytes": 593,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-port-recovery-runner.log",
+  "log_sha256": "7befa7ea2c43b4b20708898ec764869f332c588ea1bf5c1e9570c6d060eff291",
+  "reason": "exit",
+  "started_at": "2026-10-12T06:06:23.552703+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-port-recovery-runner.json"
+}

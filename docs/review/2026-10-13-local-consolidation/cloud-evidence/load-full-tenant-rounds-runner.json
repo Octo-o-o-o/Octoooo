@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 592.058,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T15:48:06.931393+00:00",
+  "idle_seconds_at_exit": 592.058,
+  "interruption_signal": null,
+  "log_bytes": 653,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-tenant-rounds-runner.log",
+  "log_sha256": "a3d07a06ba9bff30c2352da07dbfe0009b9e08705f387991669ca212d2c00c16",
+  "reason": "exit",
+  "started_at": "2026-10-12T15:38:14.872418+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-tenant-rounds-runner.json"
+}

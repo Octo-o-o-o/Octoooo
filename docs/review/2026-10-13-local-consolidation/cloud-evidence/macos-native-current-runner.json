@@ -1,0 +1,17 @@
+{
+  "argument_count": 1,
+  "duration_seconds": 24.064,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T22:35:20.312741+00:00",
+  "idle_seconds_at_exit": 5.006,
+  "interruption_signal": null,
+  "log_bytes": 2816,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/macos-native-current-runner.log",
+  "log_sha256": "7e3ef67976a6ea6b8723bb0ec23fb030001ee23bcfd362f80e298c5e1763c10f",
+  "reason": "exit",
+  "started_at": "2026-10-12T22:34:56.248415+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/macos-native-current-runner.json"
+}

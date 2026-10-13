@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 60.196,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T08:45:33.622642+00:00",
+  "idle_seconds_at_exit": 60.196,
+  "interruption_signal": null,
+  "log_bytes": 679,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-separated-load-smoke-runner.log",
+  "log_sha256": "fe41e7311eabaf1a0aed620ee45b0b74381ba3ca66f966bd63e053bc59d51478",
+  "reason": "exit",
+  "started_at": "2026-10-13T08:44:33.426382+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-separated-load-smoke-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 241.965,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T08:08:45.168098+00:00",
+  "idle_seconds_at_exit": 241.965,
+  "interruption_signal": null,
+  "log_bytes": 688,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-load-admission-checkpoint-runner.log",
+  "log_sha256": "6ee6a7da4033b911a174618f7f9220dd2cd5ab5280dee1fbf7d37ccfd0fe9426",
+  "reason": "exit",
+  "started_at": "2026-10-13T08:04:43.201352+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/final-load-admission-checkpoint-runner.json"
+}

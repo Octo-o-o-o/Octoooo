@@ -1,0 +1,17 @@
+{
+  "argument_count": 5,
+  "duration_seconds": 1.006,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T01:26:56.688605+00:00",
+  "idle_seconds_at_exit": 1.006,
+  "interruption_signal": null,
+  "log_bytes": 1186,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/postgres-image-runner.log",
+  "log_sha256": "5948d58dcf4a753c68ed4624387491fd9a57b05e31fb3986813c1fa2716b3b2a",
+  "reason": "exit",
+  "started_at": "2026-10-12T01:26:55.682045+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/postgres-image-runner.json"
+}

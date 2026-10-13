@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 1.006,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T12:54:13.684838+00:00",
+  "idle_seconds_at_exit": 1.006,
+  "interruption_signal": null,
+  "log_bytes": 456,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/current-final-api-index-runner.log",
+  "log_sha256": "f602c994c322209828f905096d783f2f64305d11d8d44ddcd0b2f6d04bf676bf",
+  "reason": "exit",
+  "started_at": "2026-10-13T12:54:12.678778+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/current-final-api-index-runner.json"
+}

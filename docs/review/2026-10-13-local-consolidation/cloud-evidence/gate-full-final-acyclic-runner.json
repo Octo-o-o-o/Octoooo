@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 723.37,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T07:37:05.662063+00:00",
+  "idle_seconds_at_exit": 723.37,
+  "interruption_signal": null,
+  "log_bytes": 450,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/gate-full-final-acyclic-runner.log",
+  "log_sha256": "33209a9ec7e32a71ba311df4a430c51faff889c789b8852100f1f602a240b87f",
+  "reason": "exit",
+  "started_at": "2026-10-13T07:25:02.288231+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/gate-full-final-acyclic-runner.json"
+}

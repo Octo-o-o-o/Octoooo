@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 1.003,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T13:35:15.277807+00:00",
+  "idle_seconds_at_exit": 1.003,
+  "interruption_signal": null,
+  "log_bytes": 458,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/frozen-required-api-index-runner.log",
+  "log_sha256": "ec3637fd7f0bde51c0598cbdef678ecffc27378bc1a9699da0d69669588cf4de",
+  "reason": "exit",
+  "started_at": "2026-10-13T13:35:14.274636+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/frozen-required-api-index-runner.json"
+}

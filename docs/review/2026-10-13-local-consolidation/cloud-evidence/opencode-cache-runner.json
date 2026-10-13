@@ -1,0 +1,17 @@
+{
+  "argument_count": 4,
+  "duration_seconds": 5.006,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T12:37:06.219316+00:00",
+  "idle_seconds_at_exit": 5.006,
+  "interruption_signal": null,
+  "log_bytes": 431,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/opencode-cache-runner.log",
+  "log_sha256": "5fb34c18f4c959fdb198163c541396d18ea8f951ca665915ee5959e4f65f3312",
+  "reason": "exit",
+  "started_at": "2026-10-12T12:37:01.213272+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/opencode-cache-runner.json"
+}

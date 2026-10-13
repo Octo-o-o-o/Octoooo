@@ -1,0 +1,17 @@
+{
+  "argument_count": 16,
+  "duration_seconds": 498.067,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-13T01:19:26.371058+00:00",
+  "idle_seconds_at_exit": 498.067,
+  "interruption_signal": null,
+  "log_bytes": 654,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-eligible-checkout-runner.log",
+  "log_sha256": "057d457001bb1608564ee6825325afa5408501e831781f76b7e1a869ff2af81e",
+  "reason": "exit",
+  "started_at": "2026-10-13T01:11:08.299635+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-full-eligible-checkout-runner.json"
+}

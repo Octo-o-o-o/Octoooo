@@ -1,0 +1,87 @@
+[
+  {
+    "path": ".github/workflows/native-linux.yml",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": ".github/workflows/public-checks.yml",
+    "identical_now": false,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "surfaces/README.md",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "surfaces/linux/display/tests/Dockerfile",
+    "identical_now": false,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "surfaces/mobile/android/app/src/androidTest/java/org/octoooo/r6/SurfaceUiTest.kt",
+    "identical_now": false,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/MainActivity.kt",
+    "identical_now": false,
+    "legacy_saved_identical": false
+  },
+  {
+    "path": "surfaces/scripts/android-build-run.py",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "surfaces/scripts/android-ui-run.py",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "tools/avatar-decoder/Dockerfile",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "tools/avatar-decoder/README.md",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "docs/development/docker-retention.md",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "scripts/docker/build.py",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "scripts/docker/retention.py",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "scripts/docker/test_retention.py",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "surfaces/mobile/android/DEVELOPMENT.md",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "surfaces/mobile/android/devices.json",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  },
+  {
+    "path": "surfaces/scripts/android_environment.py",
+    "identical_now": true,
+    "legacy_saved_identical": true
+  }
+]

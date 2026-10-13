@@ -1,0 +1,17 @@
+{
+  "argument_count": 18,
+  "duration_seconds": 59.321,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T18:57:24.782926+00:00",
+  "idle_seconds_at_exit": 59.321,
+  "interruption_signal": null,
+  "log_bytes": 673,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-smoke-two-replicas-runner.log",
+  "log_sha256": "5a33c2dd149a8d96d436c082ee4b3b8a6f4f16389bfc311f0e2083b46b916b69",
+  "reason": "exit",
+  "started_at": "2026-10-12T18:56:25.461122+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/load-smoke-two-replicas-runner.json"
+}

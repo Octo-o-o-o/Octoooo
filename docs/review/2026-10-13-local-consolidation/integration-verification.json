@@ -1,0 +1,51 @@
+{
+  "head": "c794c4a4557349239ab6cd5555b952dfdd26fe21",
+  "original_heads_in_main": {
+    "original_dirty_main": true,
+    "ai_native": true,
+    "device_delivery": true,
+    "cloud_candidate": true,
+    "old_stash": true
+  },
+  "results": [
+    {
+      "name": "api-index-generation-check",
+      "status": "PASS"
+    },
+    {
+      "name": "contracts-and-harmony-origin",
+      "status": "PASS",
+      "files": 2,
+      "tests": 67
+    },
+    {
+      "name": "offline-install",
+      "status": "TIMEOUT",
+      "seconds": 600
+    },
+    {
+      "name": "pnpm-script-preparation",
+      "status": "IDLE_TIMEOUT",
+      "seconds": 240
+    },
+    {
+      "name": "root-types",
+      "status": "FAIL",
+      "reason": "missing PG dependencies and stale generated declarations"
+    },
+    {
+      "name": "workspace-boundaries",
+      "status": "FAIL",
+      "reason": "client.ts -> personal-artifacts.ts -> client.ts dependency cycle"
+    },
+    {
+      "name": "integrated-full-required-gate",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "integrated-full-load",
+      "status": "NOT_RUN"
+    }
+  ],
+  "sensitive_content_scan": "PASS: tested key/token patterns absent in newly retained evidence"
+}

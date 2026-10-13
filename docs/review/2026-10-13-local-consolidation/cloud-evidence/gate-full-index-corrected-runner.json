@@ -1,0 +1,17 @@
+{
+  "argument_count": 6,
+  "duration_seconds": 587.22,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-12T21:32:32.465512+00:00",
+  "idle_seconds_at_exit": 587.22,
+  "interruption_signal": null,
+  "log_bytes": 452,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/gate-full-index-corrected-runner.log",
+  "log_sha256": "9cb1746482bfbe7c06be40ae0f955547f0e74043ad94a30c3b55b37d9afea13d",
+  "reason": "exit",
+  "started_at": "2026-10-12T21:22:45.242692+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/gate-full-index-corrected-runner.json"
+}

@@ -1,0 +1,17 @@
+{
+  "argument_count": 4,
+  "duration_seconds": 3.007,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T10:36:15.301956+00:00",
+  "idle_seconds_at_exit": 3.007,
+  "interruption_signal": null,
+  "log_bytes": 378,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-wire-deadline-types-runner.log",
+  "log_sha256": "195ff75b27551d449b871152a7d41e72761df8f0f599ea6a2f4c9f1e932796d2",
+  "reason": "exit",
+  "started_at": "2026-10-13T10:36:12.294976+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-wire-deadline-types-runner.json"
+}

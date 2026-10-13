@@ -1,0 +1,17 @@
+{
+  "argument_count": 5,
+  "duration_seconds": 5.029,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 0,
+  "finished_at": "2026-10-13T09:22:40.213631+00:00",
+  "idle_seconds_at_exit": 5.029,
+  "interruption_signal": null,
+  "log_bytes": 397,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-apple-runner.log",
+  "log_sha256": "702896dfae56dfe715c37bf562a231d216f2dccc1240dd402c860e3811486f46",
+  "reason": "exit",
+  "started_at": "2026-10-13T09:22:35.184642+00:00",
+  "status": "completed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/completion-apple-runner.json"
+}

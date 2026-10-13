@@ -1,0 +1,17 @@
+{
+  "argument_count": 12,
+  "duration_seconds": 121.79,
+  "error_type": null,
+  "executable": "python3",
+  "exit_code": 1,
+  "finished_at": "2026-10-12T06:04:30.031859+00:00",
+  "idle_seconds_at_exit": 121.79,
+  "interruption_signal": null,
+  "log_bytes": 593,
+  "log_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-restart-fixed-runner.log",
+  "log_sha256": "bf65c714ae24f75a2ec7d89a6bfbd87f86e815649eb59a27b1a27fa7d12a28c8",
+  "reason": "exit",
+  "started_at": "2026-10-12T06:02:28.240479+00:00",
+  "status": "failed",
+  "summary_path": "/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042/ha-restart-fixed-runner.json"
+}
