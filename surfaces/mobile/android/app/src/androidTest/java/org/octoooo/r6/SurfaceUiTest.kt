@@ -1,0 +1,145 @@
+package org.octoooo.r6
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.io.File
+import kotlinx.coroutines.*
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+@RunWith(AndroidJUnit4::class)
+class SurfaceUiTest {
+    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @Before fun stableOwnedDisplay(){
+        val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0)
+        compose.activityRule.scenario.onActivity{it.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)}
+        compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("settings").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+    }
+    private fun scenario(name:String){compose.onNodeWithTag("settings").performClick();compose.onNodeWithTag("mock-$name").performScrollTo().performClick()}
+    @Test fun mockAttentionExplicitReadAndReturn(){
+        scenario("attention")
+        compose.onNodeWithTag("usage-value").assertTextEquals("已用 42%")
+        compose.onNodeWithTag("attention-banner").performClick()
+        compose.onNodeWithTag("activity-00000000-0000-4000-8000-000000000001").performClick()
+        compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("mark-read").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+        compose.onNodeWithTag("mark-read").assertIsEnabled().performClick()
+        compose.onNodeWithTag("mark-read").assertIsNotEnabled()
+        compose.onNodeWithTag("tab-0").performClick();compose.onNodeWithTag("usage-value").assertTextEquals("已用 42%")
+        screenshot("usage-after-read.png")
+    }
+    @Test fun rotationPreservesSelectedItemWithoutRead(){
+        scenario("attention");compose.onNodeWithTag("attention-banner").performClick()
+        compose.onNodeWithTag("activity-00000000-0000-4000-8000-000000000001").performClick()
+        compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("mark-read").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+        compose.onNodeWithTag("mark-read").assertIsEnabled()
+        val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+        val initial=compose.activity.resources.configuration.orientation
+        try {
+            automation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90)
+            compose.waitUntil(10000){compose.activity.resources.configuration.orientation!=initial}
+            compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("mark-read").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+        compose.onNodeWithTag("mark-read").assertIsEnabled()
+            automation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0)
+            compose.waitUntil(10000){compose.activity.resources.configuration.orientation==initial}
+            compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("mark-read").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+        compose.onNodeWithTag("mark-read").assertIsEnabled();screenshot("rotation-selected.png")
+        } finally {
+            automation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_0)
+            compose.waitUntil(10000){compose.activity.resources.configuration.orientation==initial}
+            compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("mark-read").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+        }
+
+    }
+    @Test fun unknownStaleAndBoox(){
+        scenario("unknown");compose.onNodeWithTag("usage-value").assertTextEquals("未知")
+        scenario("stale");compose.onNodeWithText("旧采样 · 非实时").assertExists()
+        screenshot("stale.png")
+        compose.onNodeWithTag("settings").performClick();compose.onNodeWithTag("eink").performScrollTo().performClick()
+        compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
+        compose.onNodeWithText("页面时间 · 手动刷新").assertExists();screenshot("boox.png")
+    }
+    @Test fun consumptionNavigationAndRevocation(){
+        compose.onNodeWithTag("settings").performClick()
+        compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+        compose.onNodeWithTag("pair").performClick()
+        compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
+        compose.onNodeWithTag("tab-3").performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithText("USD 参考小计   $0.12").fetchSemanticsNodes().isNotEmpty()}
+        screenshot("consumption-native.png")
+        for(days in listOf(7,90,30))compose.onNodeWithTag("consumption-$days").performClick()
+        compose.onNodeWithTag("tab-0").performClick()
+        compose.onAllNodesWithText("USD 参考小计   $0.12").assertCountEquals(0)
+        compose.onNodeWithTag("tab-3").performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithText("USD 参考小计   $0.12").fetchSemanticsNodes().isNotEmpty()}
+        control("revoke","POST")
+        compose.waitUntil(20000){compose.onAllNodesWithText("USD 参考小计   $0.12").fetchSemanticsNodes().isEmpty()}
+    }
+    @Test fun syntheticCorePairingPaginationReadAndGrantRemoval(){
+        compose.onNodeWithTag("settings").performClick()
+        compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+        compose.onNodeWithTag("pair").performClick()
+        compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("刷新并返回").performScrollTo().performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithTag("usage-value").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("usage-value").assertTextEquals("已用 42%")
+        compose.onNodeWithTag("attention-banner").performClick()
+        compose.onNodeWithText("51 项授权事项").assertExists()
+        compose.onNodeWithTag("activity-00000000-0000-4000-8000-000000000001").performClick()
+        compose.waitUntil(10000){runCatching{compose.onAllNodesWithTag("mark-read").fetchSemanticsNodes().isNotEmpty()}.getOrDefault(false)}
+        compose.onNodeWithTag("mark-read").assertIsEnabled().performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithText("已读").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("dismiss").performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithText("已忽略").fetchSemanticsNodes().isNotEmpty()}
+        val evidence=control("evidence")
+        assertEquals(1,evidence.getInt("dismissed"))
+        assertEquals(1,evidence.getInt("read"));assertEquals("running",evidence.getString("source_status"))
+        control("revoke","POST")
+        compose.waitUntil(20000){compose.onAllNodesWithTag("mark-read").fetchSemanticsNodes().isEmpty()}
+        compose.onNodeWithText("原生合成事项 1").assertDoesNotExist()
+        compose.onNodeWithTag("tab-0").performClick();compose.onNodeWithTag("empty-usage").assertExists()
+        compose.onNodeWithTag("usage-value").assertDoesNotExist()
+        screenshot("revoked.png")
+    }
+    @Test fun clearPairingDoesNotWaitForPendingPushWork() = runBlocking {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val client=withContext(Dispatchers.Main){SurfaceClient(context).also{it.mock("attention")}}
+        val field=SurfaceClient::class.java.getDeclaredField("credentials").apply{isAccessible=true}
+        val old=DeviceCredentials("invalid-local-fixture", "old-device", "SYNTHETIC")
+        val newer=DeviceCredentials("invalid-local-fixture", "new-device", "SYNTHETIC_NEW")
+        field.set(client,old);CredentialVault(context).save(old)
+        val locked=CountDownLatch(1);val release=CountDownLatch(1)
+        val blocker=Thread{synchronized(PushRegistration){locked.countDown();release.await(10,TimeUnit.SECONDS)}}
+        blocker.start();assertTrue(locked.await(5,TimeUnit.SECONDS))
+        val clearing=CoroutineScope(Dispatchers.Main).async{client.disablePush(clearPairing=true)}
+        try {
+            withContext(Dispatchers.Main){yield();delay(100)
+                assertTrue(client.state.value.items.isEmpty());assertNull(field.get(client));assertNull(CredentialVault(context).load())
+                assertFalse(clearing.isCompleted)
+                field.set(client,newer);client.mock("attention")
+            }
+            release.countDown();clearing.await()
+            withContext(Dispatchers.Main){assertEquals(newer,field.get(client));assertFalse(client.state.value.items.isEmpty())}
+        } finally {release.countDown();blocker.join(5000);clearing.await();withContext(Dispatchers.Main){client.close()}}
+    }
+    private fun control(path:String,method:String="GET"):JSONObject{
+        val connection=URL("http://10.0.2.2:19342/$path").openConnection() as HttpURLConnection
+        connection.requestMethod=method;connection.connectTimeout=10000;connection.readTimeout=10000
+        try{assertEquals(200,connection.responseCode);return JSONObject(connection.inputStream.bufferedReader().use{it.readText()})}finally{connection.disconnect()}
+    }
+    private fun screenshot(name:String){
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val image=instrumentation.uiAutomation.takeScreenshot();assertNotNull(image)
+        val directory=File(instrumentation.targetContext.getExternalFilesDir(null),"r6-screens");directory.mkdirs()
+        File(directory,name).outputStream().use{image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)};image.recycle()
+    }
+}

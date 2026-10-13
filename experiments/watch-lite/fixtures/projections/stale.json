@@ -1,0 +1,57 @@
+{
+  "schema": "octoooo.watch-lite.projection.v1",
+  "demo": true,
+  "clockMode": "demo",
+  "evaluatedAt": "2026-09-05T12:00:00.000Z",
+  "availability": "online",
+  "input": {
+    "accepted": true,
+    "version": "aindle.snapshot.v2",
+    "error": null,
+    "usedPrevious": false
+  },
+  "freshness": {
+    "kind": "stale",
+    "sourceSampledAt": "2026-09-05T06:00:00.000Z",
+    "taskSourceSampledAt": "2026-09-05T06:00:00.000Z",
+    "generatedAt": "2026-09-05T12:00:00.000Z",
+    "hostSeenAt": "2026-09-05T11:59:50.000Z",
+    "lastValidAt": "2026-09-05T06:00:00.000Z",
+    "generatedAtIsNotSourceFresh": true,
+    "hostSeenIsNotSourceFresh": true
+  },
+  "quota": {
+    "opaqueId": "wl-sub-15a8cbde4def8e26",
+    "publicAlias": "demo-quota-a",
+    "pct": 62,
+    "direction": "used",
+    "windowLabel": "5h",
+    "windowMs": 18000000,
+    "resetsAt": "2026-09-05T14:00:00.000Z",
+    "confidence": "live",
+    "lastValidPct": 62,
+    "lastValidAt": "2026-09-05T06:00:00.000Z",
+    "lastValidConfidence": "live",
+    "lastValidDirection": "used",
+    "lastValidWindowLabel": "5h",
+    "lastValidWindowMs": 18000000,
+    "evidenceMissing": false
+  },
+  "tasks": [
+    {
+      "opaqueId": "wl-run-5050031a460651f9",
+      "publicAlias": "demo-task-wait",
+      "state": "wait",
+      "stateConfidence": "direct",
+      "waitReason": "needs_input",
+      "waitIsPermissionApproval": false,
+      "idleIsSuccess": false,
+      "lastActivityAt": "2026-09-05T05:55:00.000Z"
+    }
+  ],
+  "counts": {
+    "active": 0,
+    "waitingInput": 1,
+    "countsAre": "historical"
+  }
+}

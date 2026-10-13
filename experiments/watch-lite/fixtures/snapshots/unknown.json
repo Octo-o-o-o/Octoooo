@@ -1,0 +1,38 @@
+{
+  "schema": "aindle.snapshot.v2",
+  "generatedAt": "2026-09-05T12:00:00.000Z",
+  "hub": { "id": "hub-src-mini", "label": "Mac mini" },
+  "freshness": { "oldestHostMs": 0, "staleHosts": [] },
+  "hosts": [
+    {
+      "id": "host-src-mbp",
+      "label": "MacBook Pro",
+      "os": "darwin",
+      "seenAt": "2026-09-05T11:59:50.000Z",
+      "status": "ok"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "sub-src-claude-home",
+      "tool": "Claude",
+      "label": "Claude · Home",
+      "windows": [{ "key": "5h", "pct": 62 }],
+      "confidence": "live"
+    }
+  ],
+  "runs": [
+    {
+      "id": "run-src-wait-1",
+      "hostId": "host-src-mbp",
+      "tool": "Codex",
+      "title": "unknown free text",
+      "state": "wait",
+      "stateConfidence": "direct",
+      "waitReason": "needs_input",
+      "initiator": "human",
+      "initiatorConfidence": "direct"
+    }
+  ],
+  "monitorPeriod": "1h"
+}

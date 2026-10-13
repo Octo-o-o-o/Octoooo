@@ -1,0 +1,57 @@
+{
+  "schema": "octoooo.watch-lite.projection.v1",
+  "demo": true,
+  "clockMode": "demo",
+  "evaluatedAt": "2026-09-05T12:00:00.000Z",
+  "availability": "online",
+  "input": {
+    "accepted": true,
+    "version": "aindle.snapshot.v2",
+    "error": null,
+    "usedPrevious": false
+  },
+  "freshness": {
+    "kind": "unknown",
+    "sourceSampledAt": null,
+    "taskSourceSampledAt": null,
+    "generatedAt": "2026-09-05T12:00:00.000Z",
+    "hostSeenAt": "2026-09-05T11:59:50.000Z",
+    "lastValidAt": null,
+    "generatedAtIsNotSourceFresh": true,
+    "hostSeenIsNotSourceFresh": true
+  },
+  "quota": {
+    "opaqueId": "wl-sub-15a8cbde4def8e26",
+    "publicAlias": "demo-quota-a",
+    "pct": null,
+    "direction": null,
+    "windowLabel": null,
+    "windowMs": null,
+    "resetsAt": null,
+    "confidence": "unknown",
+    "lastValidPct": null,
+    "lastValidAt": null,
+    "lastValidConfidence": null,
+    "lastValidDirection": null,
+    "lastValidWindowLabel": null,
+    "lastValidWindowMs": null,
+    "evidenceMissing": true
+  },
+  "tasks": [
+    {
+      "opaqueId": "wl-run-5050031a460651f9",
+      "publicAlias": "demo-task-wait",
+      "state": "wait",
+      "stateConfidence": "direct",
+      "waitReason": "needs_input",
+      "waitIsPermissionApproval": false,
+      "idleIsSuccess": false,
+      "lastActivityAt": null
+    }
+  ],
+  "counts": {
+    "active": null,
+    "waitingInput": null,
+    "countsAre": "unknown"
+  }
+}

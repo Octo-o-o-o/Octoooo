@@ -1,0 +1,931 @@
+import { ConsumptionFact, ConsumptionDay, consumptionTokens, consumptionMoney } from '../model/Consumption';
+import { SurfaceClient, SurfaceState } from '../model/SurfaceClient';
+import { copyItem, SyncItem, usageLabel, usageStale } from '../model/SyncCache';
+import {
+  CardPack, LockTask, SaverRow, UsageCard, UsageRow,
+  activityClosed, cycleIdle, formatPairingCode, headerStatus, idleLabel,
+  familyObservedAt, joinMeta, LockBattery, lockBatteryText, lockBatteryTone, lockBatteryVisible, lockMetrics, LockMetrics, lockTasks,
+  sourceTaskGroups, SourceTaskGroup,
+  nowClock, nowDate, nowLockDate, nowWeekday, packCards, relativeTime,
+  portraitUsageWidth, saverRows, saverTitle, sourceRank, stacksPortraitUsage, taskStatusLabel, usageCards, usagePercent, usageValueText, weatherText
+} from '../model/DisplayBoard';
+import { GT3Bridge } from '../model/GT3Bridge';
+import { DisplayLibrary } from '../model/DisplayLibrary';
+import { common } from '@kit.AbilityKit';
+import { pushService } from '@kit.PushKit';
+import { notificationManager } from '@kit.NotificationKit';
+import { SurfaceLifecycle } from '../model/SurfaceLifecycle';
+import { batteryInfo, deviceInfo } from '@kit.BasicServicesKit';
+import { http } from '@kit.NetworkKit';
+import { AvatarStage, PresentationPlayback, consumeAssignedSpeech } from '../model/Presentation';
+import { SpeechSocketMessage } from '../model/SurfaceClient';
+import { window } from '@kit.ArkUI';
+import { preferences } from '@kit.ArkData';
+
+const PAGE_LOCK = 0;
+const PAGE_USAGE = 1;
+const PAGE_INBOX = 2;
+const PAGE_CONSUMPTION = 3;
+const PAGE_SETTINGS = 4;
+
+@Entry
+@Component
+struct Index {
+  @State state: SurfaceState = new SurfaceState();
+  @State @Watch('consumptionPageChanged') page: number = PAGE_LOCK;
+  @State consumptionDays: number = 30;
+  @State consumptionExpanded: string = '';
+  private consumptionPageChanged(): void {
+    this.client?.clearConsumption();
+    if (this.page === PAGE_CONSUMPTION) this.client?.refreshConsumption(this.consumptionDays);
+  }
+  @State selected: string = '';
+  @State address: string = '';
+  @State viewportWidth: number = 400;
+  @State viewportHeight: number = 0;
+  @State skin: string = 'mist';
+  @State idleSec: number = 60;
+  @State clock: string = nowClock();
+  @State dateLine: string = nowDate();
+  @State lockDate: string = nowLockDate();
+  @State weekday: string = nowWeekday();
+  @State weather: string = '';
+  @State lockMinimal: boolean = false;
+  @State showHistory: boolean = false;
+  @State cover: string = '';
+  @State musicTrack: string = '';
+  @State musicFolder: string = '';
+  @State musicStatus: string = '正在查找音乐';
+  @State speechStatus: string = '语音默认关闭';
+  @State avatarFile: string = '';
+  @State avatarOn: boolean = false;
+  @State avatarCanConfigure: boolean = false;
+  @State avatarNote: string = '形象默认关闭';
+  private speechPlayer: PresentationPlayback = new PresentationPlayback();
+  private avatar: AvatarStage = new AvatarStage();
+  private speechEpoch: number = 0;
+  private speechQueue: SpeechSocketMessage[] = [];
+  private speechDraining: boolean = false;
+  @State musicPlaying: boolean = false;
+  @State musicAvailable: boolean = false;
+  @State hideBattery: boolean = false;
+  @State fontStep: number = 0;
+  @State battery: LockBattery = new LockBattery();
+  private prefStore: preferences.Preferences | null = null;
+  @State avoidLeft: number = 0;
+  @State avoidTop: number = 0;
+  @State avoidRight: number = 0;
+  @State avoidBottom: number = 0;
+  private avoidWin: window.Window | null = null;
+  private pushIntent: number = 0;
+  private idleTick: number = 0;
+  private clockTimer: number = -1;
+  private idleTimer: number = -1;
+  private photoTimer: number = -1;
+  private library: DisplayLibrary = new DisplayLibrary();
+  private client: SurfaceClient | null = null;
+  private gt3: GT3Bridge | null = null;
+  @State gt3Status: string = '未启用 Wear Engine · 需官方 Lite SDK 与签名';
+  @State gt3Peer: string = '';
+  @State gt3Bundle: string = '';
+  @State gt3Fingerprint: string = '';
+  aboutToAppear(): void {
+    if (AppStorage.get<boolean>('r6Fixture') === true) {
+      this.address = 'http://127.0.0.1:19341';
+      this.page = PAGE_USAGE;
+    }
+    this.client = new SurfaceClient((state: SurfaceState): void => { this.state = state; if (!state.connected) { this.speechEpoch++; this.speechQueue = []; this.speechPlayer.stop(); this.avatar.clear(); this.avatarFile = ''; this.avatarCanConfigure = false; } }, deviceInfo.deviceType === 'tablet');
+    this.client.speechHandler = (message): void => { this.onSpeechMessage(message); };
+    this.speechPlayer.onClock = (positionMs: number, playing: boolean): void => {
+      const next = this.avatar.clock(positionMs, playing);
+      if (next !== this.avatarFile) this.avatarFile = next;
+    };
+    SurfaceLifecycle.foreground = (): void => { this.client?.restoreIfPaired(); this.idleTick = 0; this.reloadAvatar(); };
+    SurfaceLifecycle.background = (): void => { this.speechEpoch++; this.speechQueue = []; this.speechPlayer.stop(); this.avatar.clock(0, false); this.client?.stop(); this.gt3?.stop(); };
+    SurfaceLifecycle.notice = (): void => { this.client?.refresh(); };
+    if (AppStorage.get<boolean>('r6Fixture') !== true) this.client.restoreIfPaired();
+    try {
+      const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      this.library.attach(ctx, (): void => { this.syncLibrary(); });
+      this.attachAvoid(ctx);
+      this.attachPrefs(ctx);
+      this.refreshBattery();
+    } catch (_) {}
+    this.photoTimer = setInterval((): void => { this.library.nextPhoto(); }, 20000);
+    this.pullWeather();
+    this.clockTimer = setInterval((): void => {
+      const visible = this.page === PAGE_CONSUMPTION;
+      const now = new Date();
+      if (visible && now.getSeconds() === 0) this.client?.refreshConsumption(this.consumptionDays);
+      this.clock = nowClock(now);
+      this.dateLine = nowDate(now);
+      this.lockDate = nowLockDate(now);
+      this.weekday = nowWeekday(now);
+      this.refreshBattery();
+      if (this.state.connected && now.getSeconds() % 10 === 0) this.reloadAvatar();
+    }, 1000);
+    this.idleTimer = setInterval((): void => {
+      if (this.page === PAGE_LOCK || this.idleSec <= 0 || this.state.pairingCode.length > 0) {
+        this.idleTick = 0;
+        return;
+      }
+      this.idleTick += 1;
+      if (this.idleTick >= this.idleSec) this.page = PAGE_LOCK;
+    }, 1000);
+  }
+  aboutToDisappear(): void {
+    this.speechEpoch++;
+    this.speechPlayer.stop();
+    clearInterval(this.clockTimer);
+    clearInterval(this.idleTimer);
+    clearInterval(this.photoTimer);
+    this.client?.stop();
+    this.gt3?.stop();
+    this.detachAvoid();
+    SurfaceLifecycle.foreground = null;
+    SurfaceLifecycle.background = null;
+    SurfaceLifecycle.notice = null;
+  }
+  private touch(): void { this.idleTick = 0; }
+  private ink(): string {
+    if (this.skin === 'night') return '#EAF7FF';
+    if (this.skin === 'matrix') return '#F2F2F2';
+    return '#1B1E24';
+  }
+  private secondary(): string {
+    if (this.skin === 'night') return '#C5D5E0';
+    if (this.skin === 'matrix') return '#C8C8C8';
+    return '#3A3F48';
+  }
+  private meta(): string {
+    if (this.skin === 'night') return '#6A7F8C';
+    if (this.skin === 'matrix') return '#6E6E6E';
+    return '#6B7078';
+  }
+  private canvas(): string {
+    if (this.skin === 'night') return '#070B12';
+    if (this.skin === 'matrix') return '#000000';
+    return '#F4F1EA';
+  }
+  private card(): string {
+    if (this.skin === 'night') return '#0D1520';
+    if (this.skin === 'matrix') return '#0A0A0A';
+    return '#FFFCF7';
+  }
+  private line(): string {
+    if (this.skin === 'night') return '#1A2430';
+    if (this.skin === 'matrix') return '#2A2A2A';
+    return '#E4DFD3';
+  }
+  private accent(): string {
+    if (this.skin === 'night') return '#52E5EA';
+    if (this.skin === 'matrix') return '#E0332B';
+    return '#3AA99F';
+  }
+  private buttonFill(): string {
+    if (this.skin === 'night') return '#0A2A2E';
+    if (this.skin === 'matrix') return '#1A0A0A';
+    return '#D5EDE9';
+  }
+  private radius(): number { return this.skin === 'matrix' ? 4 : 20; }
+  private gt3Bridge(): GT3Bridge { if (this.gt3 === null) this.gt3 = new GT3Bridge((status: string): void => { this.gt3Status = status; }); return this.gt3; }
+  private async enablePush(): Promise<void> {
+    const intent = ++this.pushIntent;
+    const client = this.client;
+    if (client === null || !(await client.pushAvailable()) || intent !== this.pushIntent) return;
+    try {
+      const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      await notificationManager.requestEnableNotification(context);
+      if (intent !== this.pushIntent) return;
+      if (!(await notificationManager.isNotificationEnabled())) { client.pushStatus('系统通知权限未允许'); return; }
+      const token = await pushService.getToken();
+      if (intent !== this.pushIntent) return;
+      client.enablePushIntent();
+      await client.registerPush(token);
+    } catch (_) { if (intent === this.pushIntent) client.pushStatus('HarmonyOS 推送不可用，请核对签名与项目配置'); }
+  }
+  private async disablePush(clearPairing: boolean = false): Promise<void> {
+    this.pushIntent++;
+    const pending = this.client?.disablePush();
+    if (clearPairing) this.client?.disconnect();
+    try { await pushService.deleteToken(); } catch (_) {}
+    await pending;
+  }
+  private activities(): SyncItem[] { return this.state.items.filter((item: SyncItem): boolean => item.kind === 'activity'); }
+  private usage(): SyncItem[] { return this.state.items.filter((item: SyncItem): boolean => item.kind === 'usage'); }
+  private sources(): SyncItem[] { return this.state.items.filter((item: SyncItem): boolean => item.kind === 'source'); }
+  private detail(): SyncItem | undefined { return this.activities().find((item: SyncItem): boolean => item.id === this.selected); }
+  private scenario(name: string): void { this.client?.mock(name); this.selected = ''; this.page = PAGE_USAGE; this.touch(); }
+  private unread(): SyncItem[] { return this.activities().filter((item: SyncItem): boolean => !activityClosed(item)); }
+  private cards(): UsageCard[] { return usageCards(this.usage()); }
+  private lockCanvas(): LockMetrics {
+    return lockMetrics(this.viewportWidth, this.viewportHeight > 0 ? this.viewportHeight : 1, this.avoidLeft, this.avoidTop, this.avoidRight, this.avoidBottom);
+  }
+  private isLandscape(): boolean { return this.lockCanvas().landscape; }
+  private isPortrait(): boolean { return this.viewportHeight > this.viewportWidth && this.viewportWidth > 0; }
+  private isShortWide(): boolean { return this.lockCanvas().wide; }
+  private usageColumns(): number { return this.isShortWide() ? 3 : 2; }
+  private cardWidth(): string { return this.usageColumns() === 3 ? '32%' : '48%'; }
+  private rows(): CardPack[] { return packCards(this.cards(), this.usageColumns()); }
+  private lockClock(): number { return Math.round(this.lockCanvas().clock); }
+  private lockPad(): number { return Math.round(this.lockCanvas().insetX); }
+  private lockPadEnd(): number { return Math.round(this.lockCanvas().insetEnd); }
+  private lockPadTop(): number { return Math.round(this.lockCanvas().insetTop); }
+  private lockDockBottom(): number { return Math.round(this.lockCanvas().dockBottom); }
+  private lockDockHeight(): number { return Math.round(this.lockCanvas().dockHeight); }
+  private lockUsageBelow(): boolean {
+    return stacksPortraitUsage(this.lockCanvas(), this.lockTaskList().length, this.lockUsage().length);
+  }
+  private lockUsageWidth(): number {
+    if (this.isPortrait()) {
+      return Math.round(portraitUsageWidth(this.lockCanvas(), this.lockUsageBelow()));
+    }
+    return Math.round(this.lockCanvas().usageWidth);
+  }
+  private lockTimeWidth(): number { return Math.round(this.lockCanvas().timeWidth); }
+  private lockDockHit(): number { return this.fs(this.isLandscape() ? 44 : 36); }
+  private lockBatteryColor(): string {
+    const tone = lockBatteryTone(this.battery);
+    if (tone === 'charging') return '#3AA99F';
+    if (tone === 'low') return '#E6A45A';
+    return this.lockMeta();
+  }
+  private attachPrefs(ctx: common.UIAbilityContext): void {
+    preferences.getPreferences(ctx, 'octoooo').then((store: preferences.Preferences): void => {
+      this.prefStore = store;
+      try { this.hideBattery = store.getSync('hideBattery', false) as boolean; } catch (_) {}
+      try {
+        const stored = store.getSync('fontStep', 0) as number;
+        this.fontStep = stored >= -1 && stored <= 3 ? stored : 0;
+      } catch (_) {}
+    }).catch((): void => {});
+  }
+  private toggleHideBattery(): void {
+    this.hideBattery = !this.hideBattery;
+    try {
+      this.prefStore?.putSync('hideBattery', this.hideBattery);
+      this.prefStore?.flush();
+    } catch (_) {}
+  }
+  /* 字体大小档位：-1 紧凑 / 0 默认 / +1~+3 放大；文字与文本相关度量乘同一系数。 */
+  private fontScale(): number {
+    const table: number[] = [0.87, 1.0, 1.15, 1.3, 1.45];
+    const index = this.fontStep + 1;
+    return index >= 0 && index < table.length ? table[index] : 1.0;
+  }
+  private fs(base: number): number { return Math.round(base * this.fontScale()); }
+  private rowLimit(base: number): number {
+    if (this.fontStep === -1) return base + 1;
+    if (this.fontStep <= 0) return base;
+    return Math.max(1, base - this.fontStep);
+  }
+  private fontStepLabel(): string { return this.fontStep > 0 ? `+${this.fontStep}` : `${this.fontStep}`; }
+  private cycleFontStep(): void {
+    this.fontStep = this.fontStep >= 3 ? -1 : this.fontStep + 1;
+    try {
+      this.prefStore?.putSync('fontStep', this.fontStep);
+      this.prefStore?.flush();
+    } catch (_) {}
+  }
+  private refreshBattery(): void {
+    const next = new LockBattery();
+    try {
+      const soc = Number(batteryInfo.batterySOC);
+      const charge = batteryInfo.chargingStatus;
+      next.present = true;
+      next.known = Number.isFinite(soc) && soc >= 0 && soc <= 100;
+      next.percent = next.known ? Math.round(soc) : 0;
+      next.charging = charge === batteryInfo.BatteryChargeState.ENABLE || charge === batteryInfo.BatteryChargeState.FULL;
+    } catch (_) {
+      next.present = true;
+      next.known = false;
+    }
+    this.battery = next;
+  }
+  private taskPanelWidth(): number { return Math.round(this.lockCanvas().taskWidth); }
+  private lockTaskTone(status: string): string {
+    if (status === 'needs_attention') return '#E6A45A';
+    if (status === 'completed') return this.lockMeta();
+    return '#3AA99F';
+  }
+  private lockTaskLine(task: LockTask): string {
+    return joinMeta(task.detail, relativeTime(task.observedAt));
+  }
+  private lockMark(source: string): string {
+    const textValue = source.trim();
+    return textValue.length > 0 ? textValue.substring(0, 1).toUpperCase() : '·';
+  }
+  private attachAvoid(ctx: common.UIAbilityContext): void {
+    window.getLastWindow(ctx).then((win: window.Window): void => {
+      this.avoidWin = win;
+      this.refreshAvoid();
+      win.on('avoidAreaChange', (_info: window.AvoidAreaOptions): void => { this.refreshAvoid(); });
+    }).catch((): void => {});
+  }
+  private detachAvoid(): void {
+    try { this.avoidWin?.off('avoidAreaChange'); } catch (_) {}
+    this.avoidWin = null;
+  }
+  private refreshAvoid(): void {
+    const win = this.avoidWin;
+    if (win === null) return;
+    const cut = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
+    const sys = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
+    let left = Math.max(this.avoidEdge(cut.leftRect, true), this.avoidEdge(sys.leftRect, true));
+    let top = Math.max(this.avoidEdge(cut.topRect, false), this.avoidEdge(sys.topRect, false));
+    let right = Math.max(this.avoidEdge(cut.rightRect, true), this.avoidEdge(sys.rightRect, true));
+    let bottom = Math.max(this.avoidEdge(cut.bottomRect, false), this.avoidEdge(sys.bottomRect, false));
+    const screen = win.getWindowProperties().windowRect;
+    const mapped = this.mapPunch(cut.topRect, screen.width, screen.height);
+    left = Math.max(left, mapped[0]);
+    top = Math.max(top, mapped[1]);
+    right = Math.max(right, mapped[2]);
+    bottom = Math.max(bottom, mapped[3]);
+    const mappedLeft = this.mapPunch(cut.leftRect, screen.width, screen.height);
+    left = Math.max(left, mappedLeft[0]);
+    top = Math.max(top, mappedLeft[1]);
+    this.avoidLeft = left;
+    this.avoidTop = top;
+    this.avoidRight = right;
+    this.avoidBottom = bottom;
+  }
+  private mapPunch(rect: window.Rect, screenW: number, screenH: number): number[] {
+    const empty: number[] = [0, 0, 0, 0];
+    if (rect.width <= 0 || rect.height <= 0 || screenW <= 0 || screenH <= 0) return empty;
+    const left = this.pxToVp(rect.left);
+    const top = this.pxToVp(rect.top);
+    const width = this.pxToVp(rect.width);
+    const height = this.pxToVp(rect.height);
+    const vw = this.pxToVp(screenW);
+    const vh = this.pxToVp(screenH);
+    const cx = left + width / 2;
+    const cy = top + height / 2;
+    const out: number[] = [0, 0, 0, 0];
+    if (cy < vh * 0.20) out[1] = top + height;
+    if (cy > vh * 0.80) out[3] = vh - top;
+    if (cy >= vh * 0.22 && cy <= vh * 0.78 && cx < vw * 0.22) out[0] = left + width;
+    if (cy >= vh * 0.22 && cy <= vh * 0.78 && cx > vw * 0.78) out[2] = vw - left;
+    return out;
+  }
+  private avoidEdge(rect: window.Rect, horizontal: boolean): number {
+    if (rect.width <= 0 || rect.height <= 0) return 0;
+    return this.pxToVp(horizontal ? rect.width : rect.height);
+  }
+  private pxToVp(px: number): number {
+    if (px <= 0) return 0;
+    try { return this.getUIContext().px2vp(px); } catch (_) { return px / 3.2; }
+  }
+  private photographic(): boolean { return this.cover.length > 0; }
+  private lockInk(): string { return '#FFFFFF'; }
+  private lockMeta(): string { return this.photographic() ? '#D0D0D0' : '#9A9A9A'; }
+  private syncLibrary(): void {
+    this.cover = this.library.cover;
+    this.musicTrack = this.library.track;
+    this.musicFolder = this.library.folder;
+    this.musicStatus = this.library.status;
+    this.musicPlaying = this.library.playing;
+    this.musicAvailable = this.library.available;
+  }
+  private lockUsage(): SaverRow[] { return saverRows(this.cards(), this.rowLimit(this.lockCanvas().usageLimit)); }
+  private lockTaskList(): LockTask[] { return lockTasks(this.sources(), this.rowLimit(this.lockCanvas().taskLimit)); }
+  private lockBar(row: SaverRow): number {
+    const value = usagePercent(row.item);
+    if (!Number.isFinite(value) || value <= 0) return 0;
+    return Math.min(100, Math.max(2, Math.round(value)));
+  }
+  private rankedSources(): SyncItem[] {
+    return sourceTaskGroups(this.sources()).map((group: SourceTaskGroup): SyncItem => {
+      const item = copyItem(group.parent);
+      item.value.source_observed_at = familyObservedAt(group);
+      return item;
+    }).sort((a: SyncItem, b: SyncItem): number => {
+      const rank = sourceRank(a) - sourceRank(b);
+      return rank !== 0 ? rank : (b.value.source_observed_at ?? '').localeCompare(a.value.source_observed_at ?? '');
+    });
+  }
+  private leaveLock(): void { this.page = PAGE_USAGE; this.touch(); }
+  private cycleSkin(): void {
+    this.skin = this.skin === 'mist' ? 'night' : this.skin === 'night' ? 'matrix' : 'mist';
+  }
+  private pullWeather(): void {
+    const request = http.createHttp();
+    request.request('https://api.open-meteo.com/v1/forecast?latitude=31.23&longitude=121.47&current=temperature_2m,weather_code', { method: http.RequestMethod.GET, expectDataType: http.HttpDataType.STRING, connectTimeout: 8000, readTimeout: 8000 })
+      .then((response: http.HttpResponse): void => {
+        const body = `${response.result}`;
+        const temp = /"temperature_2m":(-?\d+(?:\.\d+)?)/.exec(body);
+        const code = /"weather_code":(\d+)/.exec(body);
+        if (temp && code) this.weather = weatherText(Number.parseInt(code[1], 10), Number.parseFloat(temp[1]));
+        request.destroy();
+      })
+      .catch((): void => { request.destroy(); });
+  }
+  @Builder LockPage() {
+    Stack() {
+      if (this.photographic()) {
+        Image(this.cover).objectFit(ImageFit.Cover).width('100%').height('100%')
+          .expandSafeArea([SafeAreaType.SYSTEM, SafeAreaType.CUTOUT], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM, SafeAreaEdge.START, SafeAreaEdge.END])
+        Column().width('100%').height('100%').linearGradient({
+          angle: 180,
+          colors: [['#4D000000', 0.0], ['#1A000000', 0.35], ['#99000000', 1.0]]
+        })
+      }
+      if (this.isLandscape() || this.viewportHeight === 0) {
+        this.LockLandscape()
+      } else {
+        this.LockPortrait()
+      }
+    }.width('100%').height('100%')
+  }
+  @Builder LockTime() {
+    Column({ space: 6 }) {
+      Row() {
+        Text(joinMeta(this.lockDate, this.weekday)).fontSize(this.fs(this.isPortrait() ? 14 : 16)).fontColor(this.lockMeta()).letterSpacing(1.4)
+        if (lockBatteryVisible(this.battery, this.hideBattery)) {
+          Text('  ·  ').fontSize(this.fs(this.isPortrait() ? 14 : 16)).fontColor(this.lockMeta())
+          Text(lockBatteryText(this.battery)).fontSize(this.fs(this.isPortrait() ? 14 : 16)).fontColor(this.lockBatteryColor()).letterSpacing(1.2)
+        }
+      }
+      Row() {
+        Text(this.clock.split(':')[0] ?? '--').fontSize(this.lockClock()).fontWeight(FontWeight.Lighter).fontColor(this.lockInk())
+        Text(':').fontSize(Math.round(this.lockClock() * 0.78)).fontWeight(FontWeight.Lighter).fontColor(this.lockMeta())
+          .margin({ left: 1, right: 1, bottom: 4 })
+        Text(this.clock.split(':')[1] ?? '--').fontSize(this.lockClock()).fontWeight(FontWeight.Lighter).fontColor(this.lockInk())
+      }.alignItems(VerticalAlign.Bottom)
+      if (this.weather.length > 0) { Text(this.weather).fontSize(this.fs(this.isPortrait() ? 16 : 18)).fontColor(this.lockMeta()).letterSpacing(1.2) }
+    }.alignItems(HorizontalAlign.Start)
+  }
+  @Builder LockUsageBlock() {
+    Column({ space: this.isPortrait() ? 7 : 9 }) {
+      Text('用量 · 7 天').fontSize(this.fs(12)).fontColor(this.lockMeta()).letterSpacing(1.6).width('100%')
+      if (this.lockUsage().length === 0) { Text(this.state.connected ? '暂无已授权用量' : this.state.status).fontSize(this.fs(14)).fontColor(this.lockMeta()).width('100%') }
+      ForEach(this.lockUsage(), (row: SaverRow) => {
+        Column({ space: 5 }) {
+          Row() {
+            Text(saverTitle(row, this.isPortrait() && !this.lockUsageBelow())).fontSize(this.fs(this.lockUsageBelow() ? 14 : (this.isPortrait() ? 13 : 15))).fontColor(this.lockInk()).layoutWeight(1).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+            Text(usageValueText(row.item)).fontSize(this.fs(this.isPortrait() ? 15 : 16)).fontColor(this.lockInk()).margin({ left: 8 })
+          }.width('100%')
+          if (Number.isFinite(usagePercent(row.item))) {
+            Stack({ alignContent: Alignment.Start }) {
+              Row().width('100%').height(2).backgroundColor('#33FFFFFF').borderRadius(99)
+              Row().width(`${this.lockBar(row)}%`).height(2).backgroundColor('#3AA99F').borderRadius(99)
+            }.width('100%').height(2)
+          }
+        }.width('100%')
+      }, (row: SaverRow): string => row.id)
+    }.width(this.lockUsageWidth()).flexGrow(0).flexShrink(0).alignItems(HorizontalAlign.Start)
+  }
+  @Builder LockTaskRows() {
+    Text('任务').fontSize(this.fs(12)).fontColor(this.lockMeta()).letterSpacing(1.8).width('100%').margin({ bottom: 10 })
+    if (this.lockTaskList().length === 0) { Text('暂无进行中事项').fontSize(this.fs(14)).fontColor(this.lockMeta()).width('100%') }
+    ForEach(this.lockTaskList(), (task: LockTask, index: number) => {
+      Column() {
+        if (index > 0) {
+          Row().width('100%').height(1).backgroundColor('#1FFFFFFF').margin({ top: 2, bottom: 2 })
+        }
+        Row({ space: 10 }) {
+          Text(this.lockMark(task.source)).fontSize(this.fs(10)).fontColor('#FFFFFF').width(this.fs(20)).height(this.fs(20))
+            .textAlign(TextAlign.Center).borderRadius(this.fs(10)).backgroundColor('#40FFFFFF')
+          Column({ space: 2 }) {
+            Text(task.name).fontSize(this.fs(this.isPortrait() ? 14 : 15)).fontColor(task.status === 'completed' ? this.lockMeta() : this.lockInk())
+              .width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+            if (this.lockTaskLine(task).length > 0) {
+              Text(this.lockTaskLine(task)).fontSize(this.fs(11)).fontColor(this.lockMeta()).width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+            }
+          }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+          Text(taskStatusLabel(task.status)).fontSize(this.fs(12)).fontColor(this.lockTaskTone(task.status))
+        }.width('100%').padding({ top: 7, bottom: 7 }).alignItems(VerticalAlign.Center)
+      }.width('100%')
+    }, (task: LockTask): string => task.id)
+  }
+  @Builder LockTaskBlock() {
+    if (this.isPortrait()) {
+      Column() {
+        this.LockTaskRows()
+      }.width('100%').padding(16)
+        .backgroundColor('#73000000').borderRadius(20).border({ width: 1, color: '#1AFFFFFF' }).alignItems(HorizontalAlign.Start)
+    } else {
+      Column() {
+        this.LockTaskRows()
+        Blank()
+      }.width(this.taskPanelWidth()).height('100%').padding(18)
+        .backgroundColor('#73000000').borderRadius(20).border({ width: 1, color: '#1AFFFFFF' }).alignItems(HorizontalAlign.Start)
+    }
+  }
+  @Builder LockPlayMark() {
+    if (this.musicPlaying) {
+      Row({ space: 3 }) {
+        Column().width(4).height(15).borderRadius(1).backgroundColor(this.lockInk())
+        Column().width(4).height(15).borderRadius(1).backgroundColor(this.lockInk())
+      }
+    } else {
+      Polygon({ width: 16, height: 16 }).points([[2, 1], [15, 8], [2, 15]]).fill(this.lockInk())
+    }
+  }
+  @Builder LockNextMark() {
+    Row({ space: 1 }) {
+      Polygon({ width: 13, height: 16 }).points([[1, 1], [12, 8], [1, 15]]).fill(this.lockInk())
+      Column().width(3).height(14).borderRadius(1).backgroundColor(this.lockInk())
+    }
+  }
+  @Builder LockDockButton(play: boolean) {
+    Row() {
+      if (play) { this.LockPlayMark() } else { this.LockNextMark() }
+    }.width(this.lockDockHit()).height(this.lockDockHit()).justifyContent(FlexAlign.Center)
+      .onClick((): void => { if (play) { this.library.toggle(); } else { this.library.nextTrack(); } })
+  }
+  @Builder LockDock() {
+    Column() {
+      Row().width('100%').height(1).backgroundColor('#2EFFFFFF')
+      Row({ space: this.isPortrait() ? 10 : 16 }) {
+        Column({ space: 3 }) {
+          Text(this.musicAvailable ? this.library.title() : this.musicStatus).fontSize(this.fs(this.isPortrait() ? 16 : 18)).fontColor(this.lockInk()).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text(this.musicAvailable ? joinMeta(this.musicFolder, this.musicStatus) : '等待导入').fontSize(this.fs(this.isPortrait() ? 12 : 13)).fontColor(this.lockMeta()).letterSpacing(1.2).maxLines(1)
+        }.layoutWeight(1).alignItems(HorizontalAlign.Start).onClick((): void => { if (this.musicAvailable) this.library.toggle(); })
+        if (this.unread().length > 0) {
+          Row({ space: 8 }) {
+            Column().width(6).height(6).borderRadius(3).backgroundColor('#3AA99F')
+            Text(`未读 ${this.unread().length}`).fontSize(this.fs(this.isPortrait() ? 13 : 15)).fontColor(this.lockInk())
+          }.padding({ left: this.isPortrait() ? 12 : 16, right: this.isPortrait() ? 12 : 16, top: 6, bottom: 6 }).backgroundColor('#24FFFFFF').borderRadius(999)
+            .border({ width: 1, color: '#29FFFFFF' })
+            .onClick((): void => { this.page = PAGE_INBOX; this.touch(); })
+        }
+        if (this.musicAvailable) {
+          this.LockDockButton(true)
+          this.LockDockButton(false)
+        }
+      }.width('100%').height(this.lockDockHeight()).padding({
+        left: this.lockPad(),
+        right: this.lockPadEnd()
+      }).alignItems(VerticalAlign.Center)
+      Row().width('100%').height(this.lockDockBottom())
+    }.width('100%').backgroundColor('#99000000')
+  }
+  @Builder LockLandscape() {
+    Column() {
+      Row() {
+        Column() {
+          this.LockTime()
+          if (!this.lockMinimal) {
+            Column() { this.LockUsageBlock() }.margin({ top: 14 })
+          }
+          Blank()
+        }.width(this.lockUsageWidth()).height('100%').alignItems(HorizontalAlign.Start)
+        Blank().layoutWeight(1)
+        if (!this.lockMinimal) {
+          this.LockTaskBlock()
+        }
+      }.width('100%').layoutWeight(1).alignItems(VerticalAlign.Top).padding({
+        left: this.lockPad(),
+        right: this.lockPadEnd(),
+        top: this.lockPadTop(),
+        bottom: 12
+      }).onClick((): void => { this.leaveLock(); })
+      this.LockDock()
+    }.width('100%').height('100%').alignItems(HorizontalAlign.Start)
+  }
+  @Builder LockPortrait() {
+    Column() {
+      Column() {
+        if (this.lockUsageBelow() && !this.lockMinimal) {
+          Column({ space: 20 }) {
+            this.LockTime()
+            this.LockUsageBlock()
+          }.alignItems(HorizontalAlign.Start)
+        } else {
+          Row({ space: 28 }) {
+            Column() {
+              this.LockTime()
+            }.alignItems(HorizontalAlign.Start)
+            if (!this.lockMinimal) {
+              this.LockUsageBlock()
+            }
+            Blank().layoutWeight(1)
+          }.width('100%').alignItems(VerticalAlign.Top)
+        }
+        if (!this.lockMinimal) {
+          Blank().layoutWeight(1)
+          Column() {
+            this.LockTaskBlock()
+          }.width('100%').margin({ top: 16, bottom: 12 }).alignItems(HorizontalAlign.Start)
+        } else {
+          Blank().layoutWeight(1)
+        }
+      }.width('100%').layoutWeight(1).padding({
+        left: this.lockPad(),
+        right: this.lockPadEnd(),
+        top: this.lockPadTop()
+      }).onClick((): void => { this.leaveLock(); })
+      this.LockDock()
+    }.width('100%').height('100%').alignItems(HorizontalAlign.Start)
+  }
+  @Builder UsagePage() {
+    Scroll() {
+      Column({ space: this.isShortWide() ? 12 : 20 }) {
+        Text('用量总览').fontSize(this.fs(this.isShortWide() ? 22 : 28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
+        Text(`${this.dateLine}  ${this.weekday}${this.weather.length > 0 ? `  ${this.weather}` : ''}`).fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
+        Text(this.state.status).fontSize(this.fs(13)).fontColor(this.meta()).width('100%').id('connection-status')
+        if (this.unread().length > 0) {
+          Button('有事项待查看').width('100%').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.page = PAGE_INBOX; this.touch(); }).id('attention-banner')
+        }
+        if (this.usage().length === 0) { Text('暂无已授权用量').fontColor(this.meta()).width('100%').id('empty-usage') }
+        if (this.usage().length > 0) { Text(usageLabel(this.usage()[0])).fontSize(this.fs(this.isShortWide() ? 14 : 16)).fontColor(this.ink()).width('100%').id('usage-value') }
+        ForEach(this.rows(), (row: CardPack) => {
+          Row({ space: 12 }) {
+            ForEach(row.cards, (card: UsageCard) => {
+              Column({ space: 8 }) {
+                Text(card.account.length > 0 ? `${card.name} · ${card.account}` : card.name).fontSize(this.fs(15)).fontColor(this.ink()).width('100%')
+                ForEach(card.rows, (item: UsageRow) => {
+                  Row() {
+                    Text(item.label).fontSize(this.fs(12)).fontColor(this.meta())
+                    Blank()
+                    Text(usageValueText(item.item)).fontSize(this.fs(this.isShortWide() ? 18 : 22)).fontColor(this.ink())
+                  }.width('100%')
+                }, (item: UsageRow): string => `${card.id}:${item.label}`)
+                if (card.rows.length > 0 && usageStale(card.rows[0].item)) {
+                  Text('旧采样 · 非实时').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+                }
+              }.width(this.cardWidth()).padding(this.isShortWide() ? 12 : 18).backgroundColor(this.card()).borderRadius(this.radius()).border({ width: 1, color: this.line() }).alignItems(HorizontalAlign.Start)
+            }, (card: UsageCard): string => card.id)
+          }.width('100%').alignItems(VerticalAlign.Top)
+        }, (row: CardPack): string => row.id)
+        Text('账号与窗口分别显示。锁屏只展示 7 天窗口。').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+      }.padding({
+        left: this.isShortWide() ? 16 : 24,
+        right: this.isShortWide() ? 16 : 24,
+        top: this.isShortWide() ? 8 : 24,
+        bottom: this.isShortWide() ? 20 : 24
+      }).width('100%').constraintSize({ maxWidth: this.isShortWide() ? 1280 : 980 }).alignItems(HorizontalAlign.Start)
+    }.align(Alignment.TopStart).layoutWeight(1).width('100%')
+  }
+  @Builder ActivityList() {
+    Scroll() {
+      Column({ space: 14 }) {
+        Text('事项').fontSize(this.fs(28)).fontColor(this.ink()).width('100%')
+        Text(`${this.activities().length} 项授权事项`).fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
+        if (this.activities().length === 0) { Text('暂时没有待查看事项').fontColor(this.meta()) }
+        ForEach(this.showHistory ? this.activities() : this.unread().concat(this.activities().filter((item: SyncItem): boolean => activityClosed(item)).slice(0, 8)), (item: SyncItem) => {
+          Column({ space: 8 }) {
+            Text(item.value.title ?? '有事项待查看').fontSize(this.fs(18)).fontColor(this.ink()).width('100%')
+            Text(item.value.read_at === null || item.value.read_at === undefined ? '待查看' : '已读').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+          }.padding(20).width('100%').backgroundColor(this.card()).borderRadius(this.radius()).onClick(() => { this.selected = item.id; this.touch(); }).id(`activity-${item.id}`)
+        }, (item: SyncItem): string => JSON.stringify(item))
+        Text('来源任务').fontSize(this.fs(20)).fontColor(this.ink()).width('100%').margin({ top: 8 })
+        ForEach(this.rankedSources(), (item: SyncItem) => {
+          Column({ space: 6 }) {
+            Text(item.value.title ?? '受限来源').fontSize(this.fs(16)).fontColor(this.ink()).width('100%')
+            Text(item.value.status === 'running' ? '运行中' : item.value.status === 'needs_attention' ? '需要查看' : item.value.status ?? '未知').fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
+            Text(relativeTime(item.value.source_observed_at ?? '')).fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+          }.width('100%').padding(16).backgroundColor(this.card()).borderRadius(this.radius())
+        }, (item: SyncItem): string => `source-${item.id}`)
+      }.padding(24).width('100%')
+    }.align(Alignment.TopStart).width('100%').height('100%')
+  }
+  @Builder Detail() {
+    Scroll() {
+      Column({ space: 24 }) {
+        if (this.selected === '') { Text('选择一个事项').fontSize(this.fs(22)).fontColor(this.ink()) }
+        else if (this.detail() === undefined) { Text('内容已移除').fontSize(this.fs(22)).fontColor(this.ink()) }
+        else {
+          Text(this.detail()?.value.title ?? '有事项待查看').fontSize(this.fs(28)).fontColor(this.ink()).width('100%')
+          Text(this.detail()?.value.body ?? '请在受信设备查看').fontSize(this.fs(18)).fontColor(this.ink()).width('100%')
+          Text('打开页面不会自动已读，也不会执行来源任务。').fontSize(this.fs(13)).fontColor(this.meta())
+          if (this.state.scopes.includes('activity:read')) {
+            Button(this.detail()?.value.read_at ? '已读' : '标为已读').enabled(!this.detail()?.value.read_at).onClick(() => { this.client?.markRead(this.selected); }).id('mark-read')
+            Button(this.detail()?.value.status === 'dismissed' ? '已忽略' : '忽略此提醒').enabled(this.detail()?.value.status !== 'dismissed').onClick(() => { this.client?.dismiss(this.selected); }).id('dismiss')
+          }
+        }
+      }.padding(24).width('100%').alignItems(HorizontalAlign.Start)
+    }.align(Alignment.TopStart).height('100%').width('100%')
+  }
+  @Builder InboxPage() {
+    if (this.viewportWidth > 700) {
+      Row() { Column() { this.ActivityList() }.width('40%'); Column() { this.Detail() }.width('60%') }.align(Alignment.TopStart).layoutWeight(1).width('100%')
+    } else if (this.selected !== '') {
+      Button('返回事项').onClick(() => { this.selected = ''; })
+      Column() { this.Detail() }.layoutWeight(1).width('100%')
+    } else { Column() { this.ActivityList() }.layoutWeight(1).width('100%') }
+  }
+  @Builder SettingsPage() {
+    Scroll() {
+      Column({ space: 16 }) {
+        Text('设备配对').fontSize(this.fs(28)).fontColor(this.ink())
+        Text('在主人端核对配对码并批准来源和用量范围。').fontSize(this.fs(14)).fontColor(this.meta())
+        TextInput({ placeholder: '局域网 HTTP 或 HTTPS 网关根地址', text: this.address }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.address = value; }).id('endpoint')
+        Button('请求配对').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.client?.connect(this.address); }).id('pair')
+        if (this.state.pairingCode !== '') { Text(formatPairingCode(this.state.pairingCode)).fontSize(this.fs(36)).fontColor(this.ink()).id('pairing-code') }
+        Text(this.state.status).fontSize(this.fs(14)).fontColor(this.meta())
+        Button('恢复本机配对').onClick(() => { this.client?.restore(); })
+        Button('清除本机配对').onClick(() => { this.disablePush(true); })
+        Text(this.state.pushStatus).fontColor(this.meta()).fontSize(this.fs(13))
+        Button('启用后台提醒').onClick(() => { this.enablePush(); }).id('enable-push')
+        Button('关闭后台提醒').onClick(() => { this.disablePush(); }).id('disable-push')
+        Text('锁屏与手表镜像仅提示有更新；打开后验证授权，不自动标为已读。').fontColor(this.meta()).fontSize(this.fs(12))
+        Button('刷新并返回').onClick(() => { this.client?.refresh(); this.page = PAGE_USAGE; this.touch(); })
+        Text('外观与待机').fontSize(this.fs(18)).fontColor(this.ink())
+        Button(this.skin === 'mist' ? '晨雾纸感' : this.skin === 'night' ? '夜海星轨' : '点阵独白').onClick(() => { this.cycleSkin(); })
+        Button(`闲置回待机  ${idleLabel(this.idleSec)}`).onClick(() => { this.idleSec = cycleIdle(this.idleSec); this.idleTick = 0; })
+        Button(`隐藏电量显示  ${this.hideBattery ? '开' : '关'}`).onClick((): void => { this.toggleHideBattery(); })
+        Button(`字体大小  ${this.fontStepLabel()}`).onClick((): void => { this.cycleFontStep(); }).id('font-step')
+        Text('0 为默认；-1 更紧凑能看到更多内容，+1~+3 逐级放大适合远距离观看。').fontSize(this.fs(12)).fontColor(this.meta())
+        Text(this.cover.length > 0 ? `待机照片 ${this.library.photos.length} 张` : '还没有待机照片').fontSize(this.fs(13)).fontColor(this.meta())
+        Text(this.musicAvailable ? `音乐 ${this.library.tracks.length} 首 · ${this.musicStatus}` : this.musicStatus).fontSize(this.fs(13)).fontColor(this.meta())
+        Button('重新扫描照片和音乐').onClick((): void => { this.library.scan(); })
+        Text('把 jpg/png 放到应用文件 octoooo/photos，把专辑文件夹放到 octoooo/music。').fontSize(this.fs(12)).fontColor(this.meta())
+        Text('语音与形象').fontSize(this.fs(18)).fontColor(this.ink())
+        Text('默认关闭。播放走系统 AVPlayer；没有嘴图时只显示静态，不是 Live2D。').fontSize(this.fs(13)).fontColor(this.meta())
+        if (this.avatarFile.length > 0) {
+          Image(this.avatarFile).width(96).height(96).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).id('harmony-avatar')
+        }
+        Button(this.avatarCanConfigure ? (this.avatarOn ? '形象开' : '形象关') : '形象由主人端设置').enabled(this.avatarCanConfigure).onClick((): void => { this.toggleAvatar(); }).id('harmony-avatar-toggle')
+        Text(this.avatarNote).fontSize(this.fs(13)).fontColor(this.meta())
+        Button('本轮语音由回复和 HITL 事件触发').onClick(() => { this.speechStatus = '不会从历史作业里补播'; })
+        Text(this.speechStatus).fontSize(this.fs(13)).fontColor(this.meta())
+        Text('GT3 只读桥接').fontSize(this.fs(18)).fontColor(this.ink())
+        Text('手表本机没有音频证据，TTS 不支持。手机出声不算 GT3 发声。').fontSize(this.fs(13)).fontColor(this.meta())
+        Text('独立受限身份；主人端批准时须绑定本手机或平板。').fontSize(this.fs(13)).fontColor(this.meta())
+        Text(this.gt3Status).fontColor(this.meta()).fontSize(this.fs(13))
+        Button('发现已连接 GT3').onClick(() => {
+          this.gt3Bridge().discover(this.getUIContext().getHostContext() as common.UIAbilityContext);
+        }).id('gt3-discover')
+        Button('推送当前页到 GT3').onClick(() => {
+          this.gt3Bridge().pushDisplay(this.getUIContext().getHostContext() as common.UIAbilityContext);
+        }).id('gt3-push')
+        Button('请求 GT3 独立配对').onClick(() => { this.gt3Bridge().pair(this.address); })
+        Button('恢复 GT3 配对').onClick(() => { this.gt3Bridge().restore(); })
+        TextInput({ placeholder: '准确 Wear Engine randomId', text: this.gt3Peer }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Peer = value; })
+        TextInput({ placeholder: 'GT3 应用包名', text: this.gt3Bundle }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Bundle = value; })
+        TextInput({ placeholder: 'GT3 签名 SHA-256', text: this.gt3Fingerprint }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Fingerprint = value; })
+        Button('启用已配置的 Wear Engine').onClick(() => {
+          this.gt3Bridge().start(this.getUIContext().getHostContext() as common.UIAbilityContext, this.gt3Peer, this.gt3Bundle, this.gt3Fingerprint).catch(() => { this.gt3Status = 'Wear Engine 不可用；请检查设备、服务开通和签名，不代表 GT3 已连接'; });
+        })
+        Button('清除 GT3 配对与桥接').onClick(() => { this.gt3?.clear(); })
+        Text('合成演示 · 无真实来源').fontSize(this.fs(18)).fontColor(this.ink())
+        Button('平静用量').onClick(() => this.scenario('calm')).id('mock-calm')
+        Button('任务运行').onClick(() => this.scenario('running')).id('mock-running')
+        Button('需要查看').onClick(() => this.scenario('attention')).id('mock-attention')
+        Button('过期采样').onClick(() => this.scenario('stale')).id('mock-stale')
+        Button('未知用量').onClick(() => this.scenario('unknown')).id('mock-unknown')
+      }.width('100%').padding(24)
+    }.align(Alignment.TopStart).layoutWeight(1).width('100%')
+  }
+  private onSpeechMessage(message: SpeechSocketMessage): void {
+    if (message.type !== 'presentation.speech' || this.client === null || this.speechQueue.length >= 64) return;
+    this.speechQueue.push(message);
+    this.drainSpeech();
+  }
+  private async drainSpeech(): Promise<void> {
+    if (this.speechDraining) return;
+    this.speechDraining = true;
+    try {
+      while (this.speechQueue.length > 0) {
+        const message = this.speechQueue.shift();
+        const client = this.client;
+        if (message === undefined || client === null) break;
+        const epoch = this.speechEpoch;
+        const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+        const turn = message.origin?.turn ?? '';
+        const kind = message.origin?.result_kind === 'action_result' ? 'action_result' : 'reply';
+        const jobId = message.intent === 'hitl' ? (message.job_id ?? '') : '';
+        if (turn === '' && jobId === '') continue;
+        try {
+          const text = await consumeAssignedSpeech(client, this.speechPlayer, context.cacheDir, (): number => this.speechEpoch, epoch, turn, kind, jobId, this.avatar);
+          if (epoch === this.speechEpoch) this.speechStatus = text;
+        } catch (_) { if (epoch === this.speechEpoch) this.speechStatus = '读不到语音设置'; }
+      }
+    } finally { this.speechDraining = false; }
+  }
+  private reloadAvatar(): void {
+    const client = this.client;
+    if (client === null) { this.avatar.clear(); this.avatarFile = ''; this.avatarCanConfigure = false; this.avatarOn = false; return; }
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    this.avatar.refresh(client, context.cacheDir).then((): void => {
+      this.avatarFile = this.avatar.file;
+      this.avatarOn = this.avatar.desired;
+      this.avatarCanConfigure = this.avatar.canConfigure;
+      this.avatarNote = this.avatar.note;
+    }).catch((): void => {
+      this.avatar.clear();
+      this.avatarFile = '';
+      this.avatarOn = false;
+      this.avatarCanConfigure = false;
+      this.avatarNote = '形象加载失败';
+    });
+  }
+  private toggleAvatar(): void {
+    const client = this.client;
+    if (client === null) return;
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    this.avatar.toggle(client, context.cacheDir).then((): void => {
+      this.avatarFile = this.avatar.file;
+      this.avatarOn = this.avatar.desired;
+      this.avatarCanConfigure = this.avatar.canConfigure;
+      this.avatarNote = this.avatar.note;
+    }).catch((): void => { this.avatarNote = '形象开关没有保存'; });
+  }
+  private loadSpeech(): void {
+    const epoch = ++this.speechEpoch;
+    this.speechPlayer.stop();
+    const client = this.client;
+    if (client === null) { this.speechStatus = '尚未连接'; return; }
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    consumeAssignedSpeech(client, this.speechPlayer, context.cacheDir, (): number => this.speechEpoch, epoch).then((text: string) => {
+      if (epoch === this.speechEpoch) this.speechStatus = text;
+    }).catch(() => {
+      if (epoch === this.speechEpoch) this.speechStatus = '读不到语音设置';
+    });
+  }
+  @Builder Chrome() {
+    Column() {
+      if (this.page !== PAGE_LOCK) {
+        Row() {
+          Text('ANYVIA').fontSize(this.fs(14)).fontColor(this.accent()).letterSpacing(3)
+          Text(headerStatus(this.state.connected, this.state.lastSync)).fontSize(this.fs(13)).fontColor(this.meta()).margin({ left: 12 })
+          if (this.avatarFile.length > 0) {
+            Image(this.avatarFile).width(48).height(48).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).margin({ left: 8 })
+          }
+          Blank()
+          Button(this.page === PAGE_SETTINGS ? '完成' : '连接设置').type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick(() => {
+            this.page = this.page === PAGE_SETTINGS ? PAGE_USAGE : PAGE_SETTINGS;
+            this.touch();
+          }).id('settings')
+        }.width('100%').padding({ left: this.isShortWide() ? 20 : 24, right: 12, top: this.isShortWide() ? 8 : 12, bottom: 6 })
+      }
+      Swiper() {
+        this.LockPage()
+        this.UsagePage()
+        this.InboxPage()
+        this.ConsumptionPage()
+        this.SettingsPage()
+      }
+        .index(this.page)
+        .autoPlay(false)
+        .indicator(false)
+        .loop(false)
+        .duration(280)
+        .disableSwipe(false)
+        .layoutWeight(1)
+        .onChange((index: number): void => { this.page = index; this.touch(); })
+      if (this.state.error !== '') { Text(this.state.error).fontColor('#D9A441').fontSize(this.fs(13)).padding(12) }
+      if (this.page !== PAGE_LOCK) {
+        Row() {
+          Button('用量').width('25%').backgroundColor(this.page === PAGE_USAGE ? this.buttonFill() : this.card()).fontColor(this.page === PAGE_USAGE ? this.accent() : this.secondary()).onClick(() => { this.page = PAGE_USAGE; this.touch(); }).id('tab-0')
+          Button('事项').width('25%').backgroundColor(this.page === PAGE_INBOX ? this.buttonFill() : this.card()).fontColor(this.page === PAGE_INBOX ? this.accent() : this.secondary()).onClick(() => { this.page = PAGE_INBOX; this.touch(); }).id('tab-1')
+          Button('消耗').width('25%').backgroundColor(this.page === PAGE_CONSUMPTION ? this.buttonFill() : this.card()).fontColor(this.page === PAGE_CONSUMPTION ? this.accent() : this.secondary()).onClick(() => { this.page = PAGE_CONSUMPTION; this.touch(); }).id('tab-2')
+          Button('设置').width('25%').backgroundColor(this.page === PAGE_SETTINGS ? this.buttonFill() : this.card()).fontColor(this.page === PAGE_SETTINGS ? this.accent() : this.secondary()).onClick(() => { this.page = PAGE_SETTINGS; this.touch(); }).id('tab-3')
+        }.width('100%').padding({ top: 6, bottom: this.isShortWide() ? 10 : 16 }).backgroundColor(this.card())
+      }
+    }.align(Alignment.TopStart).width('100%').height('100%').backgroundColor(this.page === PAGE_LOCK ? '#111111' : this.canvas()).expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM]).onAreaChange((_: Area, area: Area): void => { this.viewportWidth = Number(area.width); this.viewportHeight = Number(area.height); }).onClick((): void => { this.touch(); })
+  }
+  @Builder
+  ConsumptionPage() {
+    Scroll() {
+      Column({ space: 16 }) {
+        Text('AI 消耗').fontSize(this.fs(28)).fontColor(this.ink()).width('100%')
+        Row({ space: 8 }) {
+          ForEach([7, 30, 90], (days: number) => {
+            Button(`${days} 日`).backgroundColor(this.consumptionDays === days ? this.buttonFill() : this.card()).fontColor(this.accent()).onClick(() => { this.consumptionDays = days; this.client?.refreshConsumption(days); }).id(`consumption-${days}`)
+          })
+        }.width('100%')
+        Text(this.state.consumptionStatus).fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
+        ForEach(this.state.consumption, (fact: ConsumptionFact) => {
+          Column({ space: 12 }) {
+            Text(fact.tool === 'codex' ? 'Codex' : 'Claude Code').fontSize(this.fs(22)).fontColor(this.ink()).width('100%')
+            Text(`${fact.from} 至 ${fact.to}（结束日不含） · ${fact.time_zone}`).fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+            Text(`已观测 token  ${consumptionTokens(fact.summary.total_tokens)}`).fontSize(this.fs(22)).fontColor(this.ink()).width('100%')
+            Text(`输入（含缓存） ${consumptionTokens(fact.summary.input_tokens)}   输出 ${consumptionTokens(fact.summary.output_tokens)}`).fontSize(this.fs(14)).fontColor(this.secondary()).width('100%')
+            Text(`USD 参考小计  ${consumptionMoney(fact.summary.reference_cost_microusd)}`).fontSize(this.fs(22)).fontColor(this.ink()).width('100%')
+            if (fact.stale) { Text('采样已过期，请勿作为当前消耗').fontColor(this.accent()).width('100%') }
+            if (fact.failure !== null) { Text('来源读取失败，保留上次数据').fontColor(this.accent()).width('100%') }
+            Text('本机原生日志；历史完整性未知').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+            Text(fact.requested_range_coverage.cost === 'complete' ? '所选日期计价覆盖完整' : '所选日期计价覆盖未完整确认').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+            if (fact.source_coverage.cost === 'partial') { Text('来源中存在未计价或估算记录').fontSize(this.fs(12)).fontColor(this.meta()).width('100%') }
+            Text(`来源采样：${fact.observed_at === null ? '未知' : new Date(fact.observed_at).toLocaleString()}\n最近成功读取：${fact.last_success_at === null ? '未知' : new Date(fact.last_success_at).toLocaleString()}`).fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+            Text('仅汇总已观测与已计价记录；缺失日不代表零，金额不代表实际账单。').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+            Button(this.consumptionExpanded === fact.key ? '收起日记录' : '按日记录').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.consumptionExpanded = this.consumptionExpanded === fact.key ? '' : fact.key; })
+            if (this.consumptionExpanded === fact.key) {
+              ForEach(fact.days, (day: ConsumptionDay) => { Text(`${day.day}   ${consumptionTokens(day.total_tokens)} token   ${consumptionMoney(day.reference_cost_microusd)}`).fontSize(this.fs(13)).fontColor(this.secondary()).width('100%') })
+            }
+          }.padding(20).width('100%').backgroundColor(this.card()).borderRadius(this.radius()).alignItems(HorizontalAlign.Start)
+        }, (fact: ConsumptionFact): string => fact.key)
+        Button('刷新消耗').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.client?.refreshConsumption(this.consumptionDays); })
+      }.padding(24).width('100%').alignItems(HorizontalAlign.Start)
+    }.width('100%').height('100%').id('consumption-page')
+  }
+
+  build() {
+    Stack() {
+      this.Chrome()
+      if (this.page === PAGE_LOCK && this.avatarFile.length > 0) {
+        Image(this.avatarFile).width(72).height(72).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None)
+          .position({ x: 24, y: Math.max(280, this.viewportHeight - 180) }).id('harmony-lock-avatar')
+      }
+      if (this.state.pairingCode !== '') {
+        Column({ space: 16 }) {
+          Text('配对码').fontSize(this.fs(16)).fontColor('#C8C8C8')
+          Text(formatPairingCode(this.state.pairingCode)).fontSize(this.fs(44)).fontColor('#FFFFFF').id('pairing-overlay')
+          Text('在主人端批准后自动同步用量与事项').fontSize(this.fs(14)).fontColor('#C8C8C8')
+        }.padding(32).backgroundColor('#CC111111').borderRadius(24).constraintSize({ minWidth: 280 })
+      }
+    }.width('100%').height('100%').expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM, SafeAreaEdge.START, SafeAreaEdge.END])
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "browser": "144.0.7559.96",
+  "method": "Chromium set_content (file/http navigation restricted by environment policy)",
+  "tests": [
+    {
+      "test": "初始渲染与六个主导航",
+      "result": "PASS"
+    },
+    {
+      "test": "查看不自动已读；显式已读不改变原任务状态",
+      "result": "PASS"
+    },
+    {
+      "test": "任务搜索与空状态",
+      "result": "PASS"
+    },
+    {
+      "test": "关闭、历史筛选与恢复",
+      "result": "PASS"
+    },
+    {
+      "test": "勿扰仅抑制提醒、不阻断查询",
+      "result": "PASS"
+    },
+    {
+      "test": "配额、过期、未知与趋势周期切换",
+      "result": "PASS"
+    },
+    {
+      "test": "15 种设备的任务与用量布局、Q10 键盘",
+      "result": "PASS"
+    },
+    {
+      "test": "屏内点击、跨端已读与手表摘要边界",
+      "result": "PASS"
+    },
+    {
+      "test": "离线缓存不伪装实时，重连后状态收敛",
+      "result": "PASS"
+    },
+    {
+      "test": "模拟撤销、内容清理与重新配对",
+      "result": "PASS"
+    },
+    {
+      "test": "全局命令搜索与键盘关闭",
+      "result": "PASS"
+    },
+    {
+      "test": "深色模式六页渲染",
+      "result": "PASS"
+    },
+    {
+      "test": "7 章引导演示、弹层、键盘、自动播放开关",
+      "result": "PASS"
+    },
+    {
+      "test": "界面一键重置所有模拟状态",
+      "result": "PASS"
+    },
+    {
+      "test": "390px overview 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "390px tasks 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "390px usage 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "390px devices 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "390px routing 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "390px about 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "768px overview 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "768px tasks 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "768px usage 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "768px devices 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "768px routing 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "768px about 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1024px overview 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1024px tasks 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1024px usage 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1024px devices 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1024px routing 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1024px about 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1440px overview 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1440px tasks 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1440px usage 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1440px devices 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1440px routing 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "1440px about 水平溢出",
+      "result": "PASS"
+    },
+    {
+      "test": "浏览器脚本运行无异常",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "test": "无外部网络资源请求",
+      "result": "PASS",
+      "requests": []
+    }
+  ],
+  "pass": 40,
+  "fail": 0
+}
