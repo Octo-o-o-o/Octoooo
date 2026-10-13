@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方向 B · 纸墨 — Octoooo 设计 demo</title>
+<style>
+  /* ============ demo 预览台（非产品代码） ============ */
+  * { box-sizing:border-box; }
+  body.demo-shell { margin:0; background:#14120e; color:#9a917e;
+    font:14px/1.7 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .demo-bar { position:sticky; top:0; z-index:9; display:flex; flex-wrap:wrap; gap:14px 22px;
+    align-items:center; padding:12px 20px; background:#1c1913cc; backdrop-filter:blur(8px);
+    border-bottom:1px solid #332e24; }
+  .demo-bar h1 { margin:0; font-size:14px; color:#f4f1ea; letter-spacing:.02em;
+    font-family:Georgia,"Songti SC",serif; }
+  .demo-bar .intent { font-size:12px; color:#8a8171; max-width:52ch; }
+  .demo-ctl { display:flex; gap:6px; align-items:center; margin-left:auto; }
+  .demo-ctl span { font-size:11px; color:#6e6656; }
+  .demo-ctl button { font:12px ui-monospace,Menlo,monospace; color:#e4ddcd; background:#26221a;
+    border:1px solid #443d2f; border-radius:7px; padding:5px 10px; cursor:pointer; }
+  .demo-ctl button.on { background:#a6402d22; border-color:#a6402d; color:#d4694f; }
+  .demo-stage { display:flex; justify-content:center; padding:32px 16px 96px; }
+  .demo-note { max-width:1100px; margin:0 auto; padding:18px 20px 0; font-size:12px; color:#6e6656; }
+  .demo-note b { color:#9a917e; }
+
+  /* ============ 产品本体（frame 内） ============ */
+  .frame { width:1280px; max-width:100%; height:800px; overflow:auto; border-radius:16px;
+    border:1px solid #332e24; background:var(--bg); color:var(--text); container-type:inline-size;
+    transition:width .25s ease;
+    font:15px/1.75 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .frame {
+    --bg:#f4f1ea; --panel:#fffdf7; --line:#e4ddcd; --line2:#d5ccb7;
+    --text:#201d17; --muted:#6d675a; --faint:#9a917e;
+    --accent:#a6402d; --ok:#3e6b4f; --warn:#a67c2e; --bad:#a6402d;
+    --accent-soft:#a6402d12; --ok-soft:#3e6b4f14; --warn-soft:#a67c2e14; --bad-soft:#a6402d12;
+    --shadow:0 1px 2px #4a3b2122, 0 8px 28px #4a3b2112;
+    --serif:Georgia,"Times New Roman","Songti SC","STSong",serif;
+  }
+  .frame.eink {
+    --bg:#fff; --panel:#fff; --line:#000; --line2:#000; --text:#000; --muted:#000;
+    --faint:#444; --accent:#000; --ok:#000; --warn:#000; --bad:#000;
+    --accent-soft:transparent; --ok-soft:transparent; --warn-soft:transparent; --bad-soft:transparent;
+    --shadow:none;
+  }
+
+  .app { display:flex; min-height:100%; }
+  .side { width:236px; flex:none; padding:34px 20px; border-right:1px solid var(--line);
+    background:var(--bg); display:flex; flex-direction:column; }
+  .brand { padding:0 12px 26px; font-family:var(--serif); }
+  .brand b { font-size:19px; letter-spacing:.06em; font-weight:700; }
+  .brand small { display:block; color:var(--faint); font-size:11px; letter-spacing:.22em; margin-top:2px; }
+  .navi { display:flex; align-items:center; gap:11px; padding:9px 12px; border:0; background:none;
+    color:var(--muted); font:15px var(--serif); cursor:pointer; border-radius:4px; width:100%; text-align:left; }
+  .navi:hover { color:var(--text); background:#00000008; }
+  .frame.eink .navi:hover { background:none; text-decoration:underline; }
+  .navi.on { color:var(--accent); font-weight:700; }
+  .navi .bdg { margin-left:auto; font:italic 13px var(--serif); color:var(--accent); }
+  .side .foot { margin-top:auto; padding:16px 12px 0; border-top:1px solid var(--line);
+    font:italic 12.5px var(--serif); color:var(--faint); line-height:1.9; }
+  .conn { color:var(--ok); font-style:normal; }
+
+  .bottom { display:none; position:sticky; bottom:0; background:var(--panel); border-top:1px solid var(--line);
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px #4a3b2115; }
+  .bottom .navi { flex-direction:column; gap:2px; font-size:12px; }
+  .bottom .navi .bdg { position:absolute; margin:0; top:0; right:16px; }
+
+  main { flex:1; min-width:0; padding:36px 44px 110px; }
+  .view[hidden] { display:none; }
+  .vhead { display:flex; align-items:baseline; gap:14px; margin-bottom:24px; }
+  .vhead h2 { margin:0; font:700 26px var(--serif); letter-spacing:.01em; }
+  .vhead .sub { color:var(--faint); font:italic 13.5px var(--serif); }
+  .vhead .grow { flex:1; }
+  .chip { font:13px var(--serif); font-style:italic; color:var(--muted); border-bottom:1px solid var(--line2);
+    padding-bottom:2px; }
+  .chip b { color:var(--text); }
+  .seg { display:inline-flex; gap:2px; }
+  .seg button { border:1px solid var(--line2); background:var(--panel); color:var(--muted);
+    font:14px var(--serif); padding:7px 16px; cursor:pointer; }
+  .seg button:first-child { border-radius:99px 0 0 99px; }
+  .seg button:last-child { border-radius:0 99px 99px 0; }
+  .seg button.on { background:var(--text); border-color:var(--text); color:var(--bg); font-weight:700; }
+  .frame.eink .seg button.on { background:#000; color:#fff; }
+
+  /* 纸面卡片 */
+  .sheet { background:var(--panel); border-radius:6px; box-shadow:var(--shadow);
+    border:1px solid var(--line); overflow:hidden; }
+  .item { display:flex; gap:16px; padding:20px 26px; border-top:1px solid var(--line);
+    cursor:pointer; align-items:flex-start; }
+  .item:first-child { border-top:0; }
+  .item:hover { background:#00000005; }
+  .frame.eink .item:hover { background:none; }
+  .item.unread .dot { background:var(--accent); }
+  .dot { flex:none; width:9px; height:9px; border-radius:50%; background:var(--line2); margin-top:10px; }
+  .item .t { flex:1; min-width:0; }
+  .item .t b { display:block; font:700 17px var(--serif); color:var(--text); }
+  .item.unread .t b { color:var(--text); }
+  .item.read .t b { color:var(--muted); font-weight:400; }
+  .item .t p { margin:5px 0 0; color:var(--muted); font-size:14px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .item .meta { flex:none; text-align:right; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+  time { font:italic 12.5px var(--serif); color:var(--faint); white-space:nowrap; }
+  .badge { font:italic 12px var(--serif); color:var(--muted); white-space:nowrap; }
+  .badge::before { content:"· "; color:var(--line2); }
+  .badge.ok { color:var(--ok); } .badge.warn { color:var(--warn); } .badge.bad { color:var(--bad); }
+  .badge.acc { color:var(--accent); }
+
+  .card { background:var(--panel); border-radius:6px; box-shadow:var(--shadow);
+    border:1px solid var(--line); padding:34px 40px; }
+  .card h3 { margin:0 0 4px; font:700 23px var(--serif); }
+  .body { font:16px/1.9 var(--serif); color:var(--text); white-space:pre-wrap; margin:20px 0; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:18px 0;
+    font:12.5px ui-monospace,Menlo,monospace; color:var(--faint); }
+  .kv dd { margin:0; color:var(--muted); word-break:break-all; }
+  .why { border-left:3px solid var(--accent); padding:4px 0 4px 20px; margin-top:22px; }
+  .why h4 { margin:0 0 10px; font:italic 700 15px var(--serif); color:var(--accent); }
+  .why li { font-size:14px; color:var(--muted); margin:6px 0; }
+  .why li b { color:var(--text); }
+  .acts { display:flex; gap:10px; margin-top:26px; flex-wrap:wrap; }
+
+  .btn { border:1px solid var(--line2); background:var(--panel); color:var(--text);
+    font:15px var(--serif); border-radius:99px; padding:10px 22px; cursor:pointer; }
+  .btn:hover { border-color:var(--text); }
+  .btn.pri { background:var(--text); border-color:var(--text); color:var(--bg); font-weight:700; }
+  .frame.eink .btn.pri { background:#000; color:#fff; }
+  .btn.dng { color:var(--bad); }
+  .btn.ghost { background:none; border-color:transparent; color:var(--muted); }
+  .composer { display:flex; gap:10px; margin-top:26px; }
+  .composer input { flex:1; min-width:0; background:var(--bg); border:0; border-bottom:1.5px solid var(--line2);
+    color:var(--text); padding:11px 4px; font:15px var(--serif); border-radius:0; }
+  .composer input::placeholder { color:var(--faint); font-style:italic; }
+  .composer input:focus { outline:none; border-bottom-color:var(--accent); }
+
+  .day { margin:30px 0 12px; font:italic 700 14px var(--serif); color:var(--faint); }
+  .day::after { content:""; display:inline-block; width:60px; height:1px; background:var(--line2);
+    margin-left:12px; vertical-align:middle; }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .dev { background:var(--panel); border:1px solid var(--line); border-radius:6px;
+    box-shadow:var(--shadow); padding:24px 28px; }
+  .dev h4 { margin:0 0 6px; font:700 17px var(--serif); display:flex; gap:10px; align-items:center; }
+  .dev .tg { font:11.5px ui-monospace,Menlo,monospace; color:var(--accent); border:1px solid var(--line2);
+    border-radius:99px; padding:2px 10px; font-style:normal; }
+  .dev p { margin:8px 0 16px; font:12.5px ui-monospace,Menlo,monospace; color:var(--faint); line-height:1.8; }
+  .dev .acts { margin-top:0; }
+
+  .setrow { display:flex; align-items:center; gap:16px; padding:17px 26px;
+    border-top:1px solid var(--line); font-size:14.5px; }
+  .setrow:first-child { border-top:0; }
+  .setrow .grow { flex:1; }
+  .setrow small { display:block; color:var(--faint); font-size:12.5px; margin-top:2px; }
+  .setrow code { font:12.5px ui-monospace,Menlo,monospace; color:var(--muted); }
+  .switch { width:42px; height:24px; border-radius:99px; background:var(--line2); position:relative; flex:none; }
+  .switch::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px;
+    border-radius:50%; background:var(--panel); box-shadow:0 1px 3px #0004; }
+  .switch.on { background:var(--ok); } .switch.on::after { left:21px; }
+  .frame.eink .switch.on { background:#000; }
+
+  .pair { max-width:540px; margin:56px auto; text-align:center; }
+  .pair .lead { color:var(--muted); font:italic 15px var(--serif); }
+  .code { display:flex; justify-content:center; gap:12px; margin:30px 0 12px; }
+  .code b { width:58px; height:74px; display:grid; place-items:center;
+    font:700 38px ui-monospace,Menlo,monospace; color:var(--text);
+    background:var(--panel); border:1px solid var(--line); border-radius:6px; box-shadow:var(--shadow); }
+  .pair .exp { font:italic 13.5px var(--serif); color:var(--warn); }
+  .pair input { width:100%; margin-top:24px; background:none; border:0; border-bottom:1.5px solid var(--line2);
+    color:var(--text); padding:10px 4px; font:italic 16px var(--serif); text-align:center; }
+  .pair input:focus { outline:none; border-bottom-color:var(--accent); }
+  .steps { text-align:left; margin:32px auto 0; max-width:440px; }
+  .steps li { font:14.5px var(--serif); color:var(--muted); margin:12px 0; }
+  .steps code { display:block; margin-top:8px; padding:12px 14px; background:var(--panel);
+    border:1px solid var(--line); border-radius:6px; box-shadow:var(--shadow); color:var(--text);
+    font:12.5px ui-monospace,Menlo,monospace; position:relative; }
+  .steps .cp { position:absolute; right:8px; top:8px; font:11px inherit; color:var(--faint);
+    border:1px solid var(--line2); border-radius:99px; padding:2px 9px; }
+
+  .empty { text-align:center; padding:100px 20px; color:var(--faint); font-family:var(--serif); }
+  .empty .mark { font-size:44px; font-family:var(--serif); }
+  .empty b { display:block; color:var(--muted); font:italic 700 18px var(--serif); margin:12px 0 6px; }
+
+  @container (max-width:820px) {
+    .side { display:none; }
+    .bottom { display:flex; }
+    main { padding:24px 18px 40px; }
+    .grid2 { grid-template-columns:1fr; }
+    .card { padding:24px 22px; }
+  }
+</style>
+</head>
+<body class="demo-shell">
+  <div class="demo-bar">
+    <h1>方向 B · 纸墨 <span style="color:#6e6656;font-weight:400">/ PAPER</span></h1>
+    <p class="intent">文档感阅读优先：暖纸底、serif 标题、朱砂印章点缀、去边框化的纸片层次。 Bear/iA Writer 气质。
+    优点：长时间看不累、阅读型收件箱最舒服、打印/e-ink 天然契合；缺点：状态密度低、工具感弱、深色要做配套变量组。</p>
+    <div class="demo-ctl">
+      <span>形态</span>
+      <button data-w="390px">Pocket 390</button>
+      <button data-w="640px">手持 640</button>
+      <button data-w="820px">平板 820</button>
+      <button data-w="1280px" class="on">桌面 1280</button>
+      <button id="eink">e-ink</button>
+    </div>
+  </div>
+  <p class="demo-note">同一套数据，与方向 A 逐项对照：<b>浅色暖纸 + 衬线排版是本体</b>；e-ink 切换后纯白纯黑、阴影全撤、边框加深。</p>
+  <div class="demo-stage">
+  <div class="frame" id="frame">
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><b>Octoooo</b><small>WEB SURFACE</small></div>
+        <button class="navi on" data-v="inbox">收件箱<span class="bdg">四</span></button>
+        <button class="navi" data-v="history">历史</button>
+        <button class="navi" data-v="replies">回发记录</button>
+        <button class="navi" data-v="devices">设备</button>
+        <button class="navi" data-v="settings">设置</button>
+        <div class="foot">
+          <div class="conn">● 已连接</div>
+          设备 web-8f3a…c2<br>context <b>home</b> · 两台 Surface 在线
+        </div>
+      </aside>
+
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+      <main>
+        <section class="view" id="v-inbox">
+          <div class="vhead">
+            <h2>此刻该看的</h2><span class="sub">四件事</span><span class="grow"></span>
+            <span class="chip">context <b>home</b> → web + mac</span>
+          </div>
+          <div class="sheet">
+            <div class="item unread" data-goto="detail">
+              <span class="dot"></span>
+              <div class="t"><b>Codex · 会话等待批准</b><p>购物车结算流程重构已完成实现，请求批准运行端到端测试。</p></div>
+              <div class="meta"><time>2 分钟前</time><span class="badge acc">web 已送达</span></div>
+            </div>
+            <div class="item unread" data-goto="detail">
+              <span class="dot"></span>
+              <div class="t"><b>Claude Code · 会话已结束</b><p>「文档归档」会话结束，退出原因 prompt_input_exit，可在 Mac 查看完整会话。</p></div>
+              <div class="meta"><time>26 分钟前</time><span class="badge ok">mac 已通知</span></div>
+            </div>
+            <div class="item unread" data-goto="detail">
+              <span class="dot"></span>
+              <div class="t"><b>SayDo · 回叫等待验收</b><p>三份会议纪要归档任务已完成，等你验收。</p></div>
+              <div class="meta"><time>1 小时前</time><span class="badge ok">ntfy 已确认</span></div>
+            </div>
+            <div class="item unread" data-goto="detail">
+              <span class="dot"></span>
+              <div class="t"><b>网关 · 每日备份完成</b><p>备份已创建并通过 verify，保留 14 组。</p></div>
+              <div class="meta"><time>昨天 23:04</time><span class="badge bad">ntfy 推送失败</span></div>
+            </div>
+          </div>
+          <div class="composer">
+            <input placeholder="回发到无工具测试端，不挂事项也可以……" />
+            <button class="btn pri">回发</button>
+          </div>
+        </section>
+
+        <section class="view" id="v-history" hidden>
+          <div class="vhead"><h2>历史</h2><span class="sub">已读与已关闭</span></div>
+          <div class="day">今天</div>
+          <div class="sheet">
+            <div class="item read"><span class="dot"></span><div class="t"><b>GLM · 长文摘要完成</b><p>《织网笔记》摘要已生成，1200 字。</p></div><div class="meta"><time>09:12</time></div></div>
+          </div>
+          <div class="day">昨天</div>
+          <div class="sheet">
+            <div class="item read"><span class="dot"></span><div class="t"><b>DeepSeek · 周报草稿就绪</b><p>基于 14 条 Activity 生成，待你确认。</p></div><div class="meta"><time>周一 18:40</time></div></div>
+            <div class="item read"><span class="dot"></span><div class="t"><b>推广短信 · 已关闭</b><p>不再显示此来源的低优先级通知。</p></div><div class="meta"><time>周一 09:03</time></div></div>
+          </div>
+        </section>
+
+        <section class="view" id="v-detail" hidden>
+          <div class="vhead"><button class="btn ghost" data-goto="inbox">← 返回收件箱</button><span class="grow"></span><span class="badge acc">web 已送达</span></div>
+          <div class="card">
+            <h3>Codex · 会话等待批准</h3>
+            <time>2 分钟前 · Activity 8f3a2c…e7</time>
+            <p class="body">购物车结算流程重构已完成实现，请求批准运行端到端测试。
+涉及文件：checkout/apply.ts、pricing/rules.ts。
+若 30 分钟内未处理，将保持等待状态。</p>
+            <dl class="kv">
+              <dt>correlation_id</dt><dd>8f3a2c11-04bd-4e6a-9c2f-d41e88b0e7c2</dd>
+              <dt>来源</dt><dd>webhook / codex-app-server</dd>
+              <dt>送达</dt><dd>web-surface delivered · mac-notification acknowledged</dd>
+            </dl>
+            <div class="why">
+              <h4>为什么推给我</h4>
+              <ul style="margin:0;padding-left:18px">
+                <li><b>约束：</b>context = home，只投递到 Web 与 Mac 通知，不外推 ntfy</li>
+                <li><b>偏好：</b>web-surface 可靠度 high，排序分 100；mac-notification 90</li>
+                <li><b>事件：</b>routing.decided · 2026-09-01T08:14:02Z</li>
+              </ul>
+            </div>
+            <div class="acts">
+              <button class="btn pri">标为已读</button>
+              <button class="btn">关闭，不再显示</button>
+              <button class="btn ghost">复制 correlation_id</button>
+            </div>
+            <div class="composer">
+              <input value="先跑 pricing/rules 的单元测试" />
+              <button class="btn">回发</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="v-replies" hidden>
+          <div class="vhead"><h2>回发记录</h2><span class="sub">test-inbox · owner 视图</span></div>
+          <div class="sheet">
+            <div class="item"><span class="dot"></span><div class="t"><b>先跑 pricing/rules 的单元测试</b><p>来自 MacBook Pro · 关联「Codex · 会话等待批准」</p></div><div class="meta"><time>2 分钟前</time><span class="badge ok">已入 test-inbox</span></div></div>
+            <div class="item"><span class="dot"></span><div class="t"><b>收到，稍后验收</b><p>来自 iPad Pro · 独立回发</p></div><div class="meta"><time>1 小时前</time><span class="badge ok">已入 test-inbox</span></div></div>
+            <div class="item"><span class="dot"></span><div class="t"><b>Tab5 已收到</b><p>来自 客厅 Tab5 · 快捷回复</p></div><div class="meta"><time>昨天 22:31</time><span class="badge ok">已入 test-inbox</span></div></div>
+          </div>
+        </section>
+
+        <section class="view" id="v-devices" hidden>
+          <div class="vhead"><h2>设备</h2><span class="sub">owner 视图</span><span class="grow"></span><button class="btn">批准新配对</button></div>
+          <div class="grid2">
+            <div class="dev"><h4>MacBook Pro · 本机 <span class="tg">web-surface</span></h4><p>surface · activity:view/read · reply:create<br>批准于 2026-08-28</p>
+              <div class="acts"><button class="btn">轮换 token</button><button class="btn dng">撤销</button></div></div>
+            <div class="dev"><h4>Mac mini 通知 <span class="tg">mac-notification</span></h4><p>surface · activity:view<br>批准于 2026-08-29</p>
+              <div class="acts"><button class="btn">轮换 token</button><button class="btn dng">撤销</button></div></div>
+            <div class="dev" style="opacity:.55"><h4>旧 iPad <span class="tg">web-surface</span></h4><p>已撤销 · 2026-08-30</p></div>
+          </div>
+        </section>
+
+        <section class="view" id="v-settings" hidden>
+          <div class="vhead"><h2>设置</h2></div>
+          <div class="sheet">
+            <div class="setrow"><div class="grow">本机设备 ID<small>浏览器 localStorage 生成，重置需重新配对</small></div><code>web-8f3a2c11-04bd</code></div>
+            <div class="setrow"><div class="grow">安全上下文<small>Web Crypto 可用性</small></div><code>是</code></div>
+            <div class="setrow"><div class="grow">context<small>只影响之后新建的 Activity</small></div>
+              <span class="seg"><button class="on">home</button><button>away</button><button>dnd</button></span></div>
+            <div class="setrow"><div class="grow">墨水屏 / 低功耗模式<small>纯黑白、无动画、更大字号</small></div><span class="switch"></span></div>
+            <div class="setrow"><div class="grow">owner 管理面<small>粘贴 owner token 解锁设备管理与回发记录</small></div><button class="btn">解锁</button></div>
+            <div class="setrow"><div class="grow">重置本机身份<small>删除设备 ID 与 token，回到配对向导</small></div><button class="btn dng">重置</button></div>
+          </div>
+        </section>
+
+        <section class="view" id="v-pair" hidden>
+          <div class="pair">
+            <p class="lead">新设备配对 · 给这台设备起个名字</p>
+            <input value="客厅 iPad Pro" />
+            <div class="code"><b>4</b><b>8</b><b>3</b><b>9</b><b>2</b><b>0</b></div>
+            <div class="exp">配对码将于 09:41 后过期，等待 owner 批准</div>
+            <ol class="steps">
+              <li>在 Mac 上核对这台设备的名称后执行：<code>octo pair approve 483920 --target web-surface<span class="cp">复制</span></code></li>
+              <li>或让 owner 在已解锁的 Web 管理面点「批准」。</li>
+              <li>批准后本页自动进入收件箱。</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="view" id="v-empty" hidden>
+          <div class="empty">
+            <div class="mark">○</div>
+            <b>没有未读事项</b>
+            来自任何设备的消息会实时出现在这里。
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom">
+        <button class="navi on" data-v="inbox" style="position:relative">收件箱<span class="bdg">四</span></button>
+        <button class="navi" data-v="history">历史</button>
+        <button class="navi" data-v="replies">回发</button>
+        <button class="navi" data-v="settings">设置</button>
+      </nav>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<script>
+  const frame = document.getElementById('frame');
+  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+    frame.style.width = b.dataset.w;
+    document.querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === b));
+  });
+  document.getElementById('eink').onclick = e => {
+    frame.classList.toggle('eink');
+    e.target.classList.toggle('on');
+  };
+  function go(name) {
+    document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + name);
+    document.querySelectorAll('.navi[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === name));
+  }
+  document.querySelectorAll('[data-v]').forEach(n => n.onclick = () => go(n.dataset.v));
+  document.querySelectorAll('[data-goto]').forEach(el => el.onclick = () => go(el.dataset.goto));
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<div class="screen">
+  <div class="safe">
+    <text class="kicker" onclick="goSettings">待处理</text>
+    <text class="count">{{pendingCount}}</text>
+    <text class="title">{{headline}}</text>
+    <text class="meta">{{project}}</text>
+    <text class="{{freshClass}}">{{freshLine}}</text>
+    <div class="nav">
+      <div class="cell" onclick="goInbox">
+        <text class="cell-title">待处理</text>
+      </div>
+      <div class="cell" onclick="goTasks">
+        <text class="cell-title">任务</text>
+      </div>
+      <div class="cell" onclick="goQuota">
+        <text class="cell-title">用量</text>
+      </div>
+      <div class="cell" onclick="goHistory">
+        <text class="cell-title">历史</text>
+      </div>
+    </div>
+  </div>
+</div>

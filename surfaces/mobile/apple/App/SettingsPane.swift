@@ -1,0 +1,146 @@
+#if os(iOS)
+import AppIntents
+import PhotosUI
+import SwiftUI
+import UniformTypeIdentifiers
+import OctoCore
+
+struct SettingsPane: View {
+    @ObservedObject var store: SurfaceStore
+    @ObservedObject var media: DisplayMedia
+    @Binding var address: String
+    var onVoice: () -> Void
+    @State private var photoItems: [PhotosPickerItem] = []
+    @State private var importMusic = false
+    @State private var importAlbum = false
+    @State private var allowLockScreenActions = AssistantSettings.allowLockScreenActions
+
+    var body: some View {
+        Form {
+            Section("语音与形象") {
+                Text("默认关闭。Siri 和快捷指令继续用系统声音，应用不会再云合成一遍。形象没有嘴图时保持静止，不是 Live2D。")
+                    .font(.footnote)
+            }
+            Section("设备配对") {
+                Text("连接受控网关后，在主人端核对配对码并批准来源和用量范围。iPad 使用独立设备身份。").font(.footnote)
+                TextField("https://网关地址", text: $address)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .accessibilityIdentifier("gateway-address")
+                Button("请求配对") { store.connect(address) }.accessibilityIdentifier("pair-device")
+                if let code = store.pairingCode {
+                    Text(code).font(.largeTitle.monospaced()).accessibilityIdentifier("pairing-code")
+                }
+                Button("恢复本机配对") { store.restore() }
+                Button("清除本机配对", role: .destructive) { Task { await store.clearPairing() } }
+                ConnectionStatus(store: store)
+            }
+            Section("待机") {
+                Button("休眠时间 · \(DisplayAmbient.idleLabel(media.idleSec))") { media.cycleIdle() }
+                    .accessibilityIdentifier("settings-idle")
+                Toggle("待机照片", isOn: Binding(get: { media.photosOn && !media.photos.isEmpty }, set: { _ in media.togglePhotos() }))
+                    .disabled(media.photos.isEmpty)
+                    .accessibilityIdentifier("settings-photos")
+                Text(media.photos.isEmpty ? "还没有导入照片" : "已导入 \(media.photos.count) 张")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                PhotosPicker(selection: $photoItems, maxSelectionCount: DisplayAmbient.photoMax, matching: .images) {
+                    Label("从照片图库导入", systemImage: "photo.on.rectangle")
+                }
+                if !media.photos.isEmpty {
+                    Button("清空待机照片", role: .destructive, action: media.clearPhotos)
+                }
+                Toggle("唤醒提示音", isOn: Binding(get: { media.wakeChime }, set: { _ in media.toggleWake() }))
+                    .accessibilityIdentifier("settings-wake")
+                Toggle("隐藏电量显示", isOn: Binding(get: { media.hideBattery }, set: { _ in media.toggleBatteryHidden() }))
+                    .accessibilityIdentifier("settings-battery")
+            }
+            Section("背景音乐") {
+                if !media.available {
+                    Text("从文件导入，或用 Finder 把专辑放到本 App 的文件 octoooo/music。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("music-empty")
+                }
+                HStack {
+                    Button("<") { media.prevFolder() }.accessibilityIdentifier("music-prev")
+                    Text(media.filterAll ? "全部" : media.folder.ifEmpty("—"))
+                        .lineLimit(1)
+                        .accessibilityIdentifier("music-folder")
+                    Button(">") { media.nextFolder() }.accessibilityIdentifier("music-next")
+                    Text(DisplayAmbient.trackTitle(media.track).ifEmpty(media.status))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("music-track")
+                }
+                HStack {
+                    Button(media.shuffle ? "随机" : "顺序") { media.toggleShuffle() }.accessibilityIdentifier("music-order")
+                    Button(media.playing ? "暂停" : "播放") { media.toggle() }.accessibilityIdentifier("music-play")
+                    Spacer()
+                    Button("-") { media.volumeDown() }.accessibilityIdentifier("music-down")
+                    Text("\(media.volume)").accessibilityIdentifier("music-volume")
+                    Button("+") { media.volumeUp() }.accessibilityIdentifier("music-up")
+                }
+                Button("导入音频文件") { importMusic = true }
+                Button("导入专辑文件夹") { importAlbum = true }
+            }
+            Section("Siri 与快捷指令") {
+                Text("App 快捷指令不会出现在「所有快捷指令」的色块里。请点下面的链接，或在快捷指令搜索框输入 Anyvia。对 Siri 说「问阿尼娅」或「阿尼娅用量」。").font(.footnote)
+                SiriTipView(intent: BriefingIntent())
+                ShortcutsLink()
+                Toggle("允许锁屏执行已读和忽略", isOn: $allowLockScreenActions)
+                    .onChange(of: allowLockScreenActions) { _, value in AssistantSettings.setAllowLockScreenActions(value) }
+                    .accessibilityIdentifier("siri-lock-screen-actions")
+                Text("默认查询可在锁屏完成；已读和忽略需要解锁。HomePod 个人请求会转发到本机，开启上一项后才能口头确认。").font(.footnote)
+                Link("添加定时播报模板", destination: URL(string: "shortcuts://create-shortcut")!)
+                Link("添加到快捷指令：听写后提问", destination: URL(string: "shortcuts://create-shortcut")!)
+            }
+            Section("后台提醒") {
+                Text(store.pushStatus).font(.footnote).accessibilityIdentifier("push-status")
+                Button("启用系统提醒") { store.requestNotifications?() }.disabled(store.isMock || !store.connected).accessibilityIdentifier("enable-push")
+                Button("停用系统提醒") { Task { await store.disablePush(); store.stopNotifications?() } }.accessibilityIdentifier("disable-push")
+                Text("提醒仅显示有更新。打开后重新读取授权内容，不自动标为已读。手表沿用手机镜像。").font(.footnote)
+            }
+            Section("合成演示") {
+                Text("不读取真实来源，不触发系统通知。").font(.footnote)
+                ForEach([("calm", "平静用量"), ("running", "任务运行"), ("attention", "需要查看"), ("stale", "过期采样"), ("unknown", "未知用量")], id: \.0) { state in
+                    Button(state.1) { store.mock(state: state.0) }.accessibilityIdentifier("mock-\(state.0)")
+                }
+            }
+            if store.readonly {
+                Section { Text("此表使用独立设备身份。请在主人端绑定父设备并授予只读范围；翻页不改变读态。") }
+            }
+            Section("关于") {
+                Text("Anyvia iPad · companion / tablet / strong")
+                Text("用量、任务与语音共用同一套设备授权，不复制其他设备的 grant。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("设置")
+        .toolbar { ToolbarItem(placement: .primaryAction) { VoiceToolbarButton(action: onVoice) } }
+        .onChange(of: photoItems) { _, items in
+            Task {
+                for item in items {
+                    if let data = try? await item.loadTransferable(type: Data.self) {
+                        let name = item.itemIdentifier ?? "photo-\(UUID().uuidString.lowercased()).jpg"
+                        media.importPhoto(data, name: name.hasSuffix(".png") || name.hasSuffix(".jpg") ? name : name + ".jpg")
+                    }
+                }
+                photoItems = []
+            }
+        }
+        .fileImporter(isPresented: $importMusic, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result { urls.forEach(media.importTrack) }
+        }
+        .fileImporter(isPresented: $importAlbum, allowedContentTypes: [.folder], allowsMultipleSelection: false) { result in
+            if case .success(let urls) = result, let url = urls.first { media.importAlbum(url) }
+        }
+    }
+}
+
+private extension String {
+    func ifEmpty(_ fallback: String) -> String { isEmpty ? fallback : self }
+}
+#endif

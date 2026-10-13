@@ -1,0 +1,10 @@
+{
+  "strings": {
+    "app": "AI Monitor",
+    "pending": "Inbox",
+    "tasks": "Tasks",
+    "quota": "Quota",
+    "history": "History",
+    "readonly": "Read only. Continue on the computer."
+  }
+}

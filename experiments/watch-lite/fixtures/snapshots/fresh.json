@@ -1,0 +1,77 @@
+{
+  "schema": "aindle.snapshot.v2",
+  "generatedAt": "2026-09-05T12:00:00.000Z",
+  "hub": { "id": "hub-src-mini", "label": "Mac mini" },
+  "freshness": { "oldestHostMs": 120000, "staleHosts": [] },
+  "hosts": [
+    {
+      "id": "host-src-mbp",
+      "label": "MacBook Pro",
+      "os": "darwin",
+      "seenAt": "2026-09-05T11:59:50.000Z",
+      "status": "ok"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "sub-src-claude-home",
+      "tool": "Claude",
+      "label": "Claude · Home",
+      "plan": "Max",
+      "windows": [
+        { "key": "5h", "pct": 62, "resetsAt": "2026-09-05T14:00:00.000Z" },
+        { "key": "7d", "pct": 41, "resetsAt": "2026-09-08T12:00:00.000Z" }
+      ],
+      "confidence": "live"
+    },
+    {
+      "id": "sub-src-codex-personal",
+      "tool": "Codex",
+      "label": "个人 · MBP",
+      "windows": [{ "key": "5h", "pct": 81 }],
+      "confidence": "live"
+    }
+  ],
+  "runs": [
+    {
+      "id": "run-src-active-1",
+      "hostId": "host-src-mbp",
+      "subscriptionId": "sub-src-claude-home",
+      "tool": "Claude",
+      "title": "Aindle Stage 1",
+      "project": "Aindle",
+      "state": "active",
+      "lastActivityAt": "2026-09-05T11:57:00.000Z",
+      "detail": "Claude · Home · MBP · 16 min",
+      "initiator": "human",
+      "initiatorConfidence": "direct",
+      "stateConfidence": "derived"
+    },
+    {
+      "id": "run-src-wait-1",
+      "hostId": "host-src-mbp",
+      "tool": "Codex",
+      "title": "Windows agent 骨架",
+      "state": "wait",
+      "lastActivityAt": "2026-09-05T11:55:00.000Z",
+      "detail": "等待提问",
+      "initiator": "human",
+      "initiatorConfidence": "direct",
+      "stateConfidence": "direct",
+      "waitReason": "needs_input"
+    },
+    {
+      "id": "run-src-idle-1",
+      "hostId": "host-src-mbp",
+      "tool": "Claude",
+      "title": "idle session",
+      "state": "idle",
+      "lastActivityAt": "2026-09-05T10:00:00.000Z",
+      "detail": "idle is not success",
+      "initiator": "agent",
+      "initiatorConfidence": "derived",
+      "stateConfidence": "derived"
+    }
+  ],
+  "monitorPeriod": "1h"
+}
