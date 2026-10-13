@@ -1,0 +1,57 @@
+# 私有层：owner 真实环境信息与边界映射，永不入库/公开快照
+docs/private/
+*.local.md
+*.local.yaml
+*.local.json
+
+# 运行产物
+logs/
+*.log
+data/
+backups/
+dist/
+coverage/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+node_modules/
+.DS_Store
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright-browsers/
+.pnpm-store/
+artifacts/
+.playwright-mcp/
+__pycache__/
+*.pyc
+/build/
+/build-device/
+surfaces/linux/display/build/
+
+# ESP-IDF 本地生成物（依赖版本由 dependencies.lock 固定）
+firmware/**/build*/
+firmware/**/managed_components/
+firmware/**/sdkconfig
+firmware/**/sdkconfig.old
+
+# 本地凭据与环境覆盖（示例文件除外）
+.env
+.env.*
+!.env.example
+
+# Watch Lite 原生构建产物（控制面 derived-data，不入库）
+docs/plan/octoooo-watch-lite/derived-data/
+experiments/watch-lite/native/WatchLite.xcodeproj/xcuserdata/
+experiments/watch-lite/native/WatchLite.xcodeproj/project.xcworkspace/xcuserdata/
+
+# surfaces/：原 AI_Monitor r6 原生候选并入；制品与构建产物不入库
+surfaces/artifacts
+surfaces/**/.build/
+surfaces/**/build/
+surfaces/**/.gradle/
+surfaces/**/.hvigor/
+surfaces/**/oh_modules/
+surfaces/**/xcuserdata/
+surfaces/**/local.properties

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L24 · MCU 方屏</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L24</p>
+    <h1>MCU 方屏</h1>
+    <p class="why">1.54″ / 240×240 方 TFT，四角是可用像素（电量、连接、新鲜度、网关）。不是圆，不要套 Dial 遮罩或安全圆。</p>
+    <div class="kit-meta">
+      <span>240×240 方</span><span>四角状态点</span><span>触</span><span>P1 1.54 / SenseCAP</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="none">none</button>
+        <button data-set="input" data-value="voice">voice</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel square">
+      <div class="screen" id="screen" data-role="M" data-input="none" data-state="unread">
+        <span class="tiny" style="position:absolute;top:6px;left:8px">电 72</span>
+        <span style="position:absolute;top:8px;right:8px"><i class="dot"></i></span>
+        <span class="tiny" style="position:absolute;bottom:6px;left:8px">4s</span>
+        <span class="tiny" style="position:absolute;bottom:6px;right:8px">home</span>
+        <div class="fill" style="display:grid;place-content:center;text-align:center;padding:28px 12px 24px">
+          <div class="block-st block-st-pairing">
+            <div class="h">184 293</div>
+            <p class="tiny">扫或键入</p>
+          </div>
+          <div class="block-st block-st-idle">
+            <div class="h" style="font-size:22px">21:26</div>
+            <p class="tiny">无事项</p>
+          </div>
+          <div class="block-st block-st-monitor">
+            <div class="h">进行中</div>
+            <p class="tiny">Claude · MBP</p>
+          </div>
+          <div class="block-st block-st-unread">
+            <div class="h">2 未读</div>
+            <p class="tiny">额度 81%</p>
+          </div>
+          <div class="block-st block-st-approval">
+            <div class="h">拍板</div>
+            <p class="tiny">改 docs/02？</p>
+            <div class="btns need-A" style="margin-top:6px">
+              <button class="btn pri">准</button>
+              <button class="btn">拒</button>
+            </div>
+            <p class="tiny">方屏 draft</p>
+          </div>
+          <div class="block-st block-st-composing">
+            <div class="ptt need-voice" style="width:44px;height:44px;margin:0 auto">PTT</div>
+            <p class="tiny need-I">短听写</p>
+            <p class="tiny">长句去电脑</p>
+          </div>
+          <div class="block-st block-st-stale">
+            <span class="chip">旧</span>
+            <p class="tiny">上帧 16 分</p>
+          </div>
+          <div class="block-st block-st-offline">
+            <div class="h">—</div>
+            <p class="tiny">OFFLINE</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>240 方与 240 圆差在四角：可放电量/连接点，没有圆死区。</li>
+        <li>1.69 近方、SenseCAP 480 方只缩放，不改分区。</li>
+        <li>不要把四角裁成圆再套 L22/L19。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>

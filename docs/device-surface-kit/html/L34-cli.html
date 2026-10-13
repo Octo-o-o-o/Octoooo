@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L34 · CLI 字符通道</title>
+  <link rel="stylesheet" href="_kit.css" />
+  <style>
+    .cli-line { margin: 0 0 4px; white-space: pre-wrap; word-break: break-all; }
+    .cli-p { color: #79b8ff; }
+    .cli-ok { color: #3fb950; }
+    .cli-warn { color: #d29922; }
+    .cli-bad { color: #f85149; }
+    .cli-dim { color: #8b949e; }
+    .cli-prompt { gap: 8px; align-items: center; margin-top: 10px; border-top: 1px dashed #30363d; padding-top: 8px; }
+    [data-role="MAI"] .cli-prompt.need-I { display: flex; }
+    .cli-prompt input {
+      flex: 1; min-width: 0; border: 0; background: transparent;
+      color: #e8eaed; font: 12px/1.5 ui-monospace, Menlo, monospace; padding: 0;
+    }
+    .cli-prompt input:focus { outline: none; }
+  </style>
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L34</p>
+    <h1>CLI 字符通道</h1>
+    <p class="why">SSH / 本机终端，字符网格，不是响应式 Web。等宽命令就是面：<b>octo pair approve</b>、<b>octo send</b>、<b>octo inbox</b>。这是已有批准通道，不要做成 Desk 断点缩小版。</p>
+    <div class="kit-meta">
+      <span>80×24 起 · 列×行</span><span>无像素布局</span><span>input=keyboard</span><span>I + A</span><span>P0</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="term" class="on">term</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keyboard" class="on">keyboard</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel cli" data-variant-host data-variant="term" data-variants="term">
+      <div class="bar">ssh owner@mac-mini · 80×24 · 等宽 TUI · 禁止当网页排</div>
+      <div class="screen" id="screen" data-role="MAI" data-input="keyboard" data-state="approval">
+        <div class="cli-dim cli-line">octo 0.x · host=mac-mini · gateway up</div>
+        <div class="cli-line"> </div>
+        <div class="block-st block-st-pairing">
+          <div class="cli-line cli-p">$ octo pair approve 184293 --target web-surface</div>
+          <div class="cli-line cli-dim">waiting: Tab5 出码 · 核设备名后再回车</div>
+          <div class="cli-line cli-warn">M 只看回显；真批要 MA/MAI</div>
+        </div>
+        <div class="block-st block-st-idle">
+          <div class="cli-line cli-p">$ octo inbox</div>
+          <div class="cli-line">(empty) · 没有未读 · 不假装 0 额度</div>
+          <div class="cli-line cli-dim">fresh 3s · 3 hosts</div>
+        </div>
+        <div class="block-st block-st-monitor">
+          <div class="cli-line cli-p">$ octo inbox --watch</div>
+          <div class="cli-line">Claude · MBP · 进行中 <span class="cli-ok">fresh 4s</span></div>
+          <div class="cli-line cli-dim">无动作，或 octo inbox 再拉一帧</div>
+        </div>
+        <div class="block-st block-st-unread">
+          <div class="cli-line cli-p">$ octo inbox</div>
+          <div class="cli-line cli-warn">2 unread</div>
+          <div class="cli-line">  [1] 额度窗口 81% · 一条失败</div>
+          <div class="cli-line">  [2] Codex 等你看 diff</div>
+        </div>
+        <div class="block-st block-st-approval">
+          <div class="cli-line cli-p">$ octo inbox</div>
+          <div class="cli-line cli-warn">NEED APPROVAL · 是否允许改 docs/02？</div>
+          <div class="cli-line"> </div>
+          <div class="need-A">
+            <div class="cli-line cli-p">$ octo pair approve 184293 --target web-surface</div>
+            <div class="cli-line cli-ok"># 已有批准通道 · Enter 即批，不是 Desk 大钮</div>
+            <div class="cli-line cli-dim">拒绝：Ctrl-C / 不执行 · 稍后：离开 tty</div>
+          </div>
+          <div class="cli-line cli-dim">M：命令在，但不能批。</div>
+        </div>
+        <div class="block-st block-st-composing">
+          <div class="cli-line cli-dim">回发只进 test-inbox</div>
+          <div class="need-I">
+            <div class="cli-line cli-p">$ octo send -- "补一句到原会话…"</div>
+            <div class="cli-line cli-ok">drafting · 未发送</div>
+          </div>
+          <div class="cli-line cli-dim">M/MA 无 I：看不到 send 行。</div>
+        </div>
+        <div class="block-st block-st-stale">
+          <div class="cli-line">$ octo inbox</div>
+          <div class="cli-line cli-warn">STALE · 仍显示上一帧 · 16 分钟前</div>
+          <div class="cli-line cli-dim">禁 pair approve / send</div>
+        </div>
+        <div class="block-st block-st-offline">
+          <div class="cli-line cli-p">$ octo inbox</div>
+          <div class="cli-line cli-bad">OFFLINE · ssh 断 · 保留上帧 · 禁动作</div>
+        </div>
+        <div class="cli-prompt need-I">
+          <span class="cli-p">$</span>
+          <input class="need-keys" placeholder="octo inbox | octo send | octo pair approve …" />
+        </div>
+      </div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>已有 <code>octo pair approve</code> / <code>send</code> / <code>inbox</code>，是真批准与真输入，不是 Desk 的窄窗。</li>
+        <li>只键盘、字符网格；不要做响应式 Web、卡片或底栏。</li>
+        <li>Mac mini 无 UI（L39）的人机入口可以是本面。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+</body>
+</html>
