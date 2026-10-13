@@ -7,6 +7,23 @@
 #include <iostream>
 #include <stdexcept>
 
+namespace anyvia::display {
+// Test fixture injection only; the real window handlers and session methods run below.
+class SpeechOutputTest {
+public:
+    static void personalFixture(GatewaySession* s) {
+        s->token_="synthetic-focus-token"; s->authenticated_=true;
+        s->personal_inputs_={};
+        for(int i=0;i<4;++i) s->personal_inputs_.append(QJsonObject{
+          {"id",QString("10000000-0000-4000-8000-%1").arg(i+1,12,10,QChar('0'))},{"revision",1},{"label",QStringLiteral("书房布置 · %1").arg(i+1)},{"spaceId","synthetic-space"},
+          {"expected",QJsonObject{{"nodeId","synthetic-node"},{"authorityEpoch",1},{"vaultGeneration",1},{"restrictionSequence",0}}},
+          {"target",QJsonObject{{"hostId","synthetic-work-computer"},{"connectionId","10000000-0000-4000-8000-000000000020"},{"connectionRevision",1},{"connectionEpoch",1},{"provider","claude"}}},
+          {"caseScope",QJsonObject{{"caseId","10000000-0000-4000-8000-000000000030"},{"caseRevision",2},{"controlGeneration",1},{"hardConstraintsRevision",1}}},
+          {"expiresAt",static_cast<double>(QDateTime::currentMSecsSinceEpoch()+60000)},{"maxSubmissions",2},
+          {"perSubmission",QJsonObject{{"maxRequests",1},{"maxCostMicros",1000000},{"costUnit","prompt-request"}}}});
+    }
+};
+}
 namespace {
 class ShellWindowTest {
     static void check(bool ok, const char* message) {
@@ -131,6 +148,24 @@ public:
         check(focus.pixelColor(1, 1) == QColor("#202320"), "focus follows reviewed ink palette");
         focus_painter.end();
         focus.save(QStringLiteral("/tmp/anyvia-focus-home.png"));
+        anyvia::display::SpeechOutputTest::personalFixture(window.session_);
+        window.screen_off_=false; window.public_standby_=false; window.voice_open_=true;
+        window.focus_select_target_=true; window.personal_picker_=true;
+        QImage personal(1280,800,QImage::Format_ARGB32_Premultiplied); QPainter pp(&personal);
+        window.draw_voice(&pp,QRect(0,0,1280,800));
+        check(window.personal_hits_.size()==3,"personal catalog has three visible choices, no default");
+        check(!window.session_->personal_selected(),"painting must not choose a permission");
+        window.hit_voice(window.personal_next_.center()); window.draw_voice(&pp,QRect(0,0,1280,800));
+        check(window.personal_hits_.size()==1,"fourth permission remains reachable by explicit paging");
+        window.hit_voice(window.personal_hits_.first().center());
+        check(window.session_->personal_selected() && !window.focus_select_target_,"explicit choice opens exact personal context");
+        check(!window.recording_ && !window.session_->personal_pending(),"selection does not record or dispatch");
+        window.draw_focus(&pp,1280,800); pp.end(); personal.save("/tmp/anyvia-personal-focus.png");
+        window.open_text_draft(); check(window.session_->voice_ui()==anyvia::display::VoiceUi::Draft,"personal keyboard opens editable review");
+        window.edit_draft_key(QStringLiteral("不发布，仅修改第二版。"));
+        check(window.session_->transcript()==QStringLiteral("不发布，仅修改第二版。"),"personal draft keeps original negation");
+        check(!window.session_->personal_pending(),"typing is not dispatch");
+        window.return_to_public(); check(window.session_->transcript().isEmpty() && !window.session_->personal_selected(),"public return clears v3 draft and selection");
         const QString sample = QStringLiteral("第一行🙂\n第二行。") .repeated(80);
         const auto pages = paginate_text(sample, face(24), 500, 200);
         check(pages.size() > 1, "long transcript must be paginated using text layout");
