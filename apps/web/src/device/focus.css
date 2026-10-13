@@ -49,3 +49,5 @@
 .personal-device-focus .focus-workspace:has(.focus-canvas.is-open) { grid-template-columns: minmax(0,1fr); gap: 0; }
 .focus-canvas { margin-block: 24px; }
 .focus-artifact-versions article { padding: 24px; border-top: 2px solid var(--accent); background: color-mix(in srgb,var(--bg) 90%,var(--text) 10%); }
+
+@media(min-width:900px) { .personal-device-focus .focus-workspace:not(:has(.focus-canvas.is-open)) > .focus-response { order:-1; } }

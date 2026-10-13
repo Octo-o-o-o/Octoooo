@@ -91,16 +91,7 @@ function PersonalComposer({ client, input, permission: initialPermission, recove
         if (!valid()) return; setConfigured(true); setUnlocked(true); setBusy(false); await refresh(valid);
       }); }}><label>本机草稿口令<input type="password" autoComplete={configured ? "current-password" : "new-password"} value={phrase} onChange={e => setPhrase(e.target.value)} /></label>
         <button className="btn primary" disabled={!outbox || busy || !phrase}>{configured ? "解锁" : "同意本机加密保存并启用"}</button></form>
-    </section> : <div className="focus-workspace"><section className="focus-response"><h2>{frozen ? "原请求的状态" : "你想接着做什么？"}</h2>
-      {frozen ? <><p className="focus-response-text">{row.payload.text}</p><p role="status">{row.payload.receipt ? receiptLabels[row.payload.receipt.state] : "结果未知，请核对原回执"} · 尚无执行完成证明</p>
-        <button className="btn" disabled={busy} onClick={() => void act(async (valid, signal) => { if (!outbox) return; const updated = await outbox.reconcile(row, signal); if (valid()) { setRow(updated); setNote("已核对原请求，未重新派发。"); } })}>核对原回执</button></> : <p>说完后可以修改，确认发送才交给 Agent。</p>}
-      {permission ? <PersonalCanvas key={permission.caseScope.caseId} client={client} spaceId={permission.spaceId} caseId={permission.caseScope.caseId} /> : null}
-      <p className="focus-caption">收听待接入授权音频；当前保留文字。</p>
-      <details className="focus-history"><summary>本机草稿与原请求（{rows.length}）</summary>{rows.map(saved => <button className="btn focus-permission" key={saved.id} disabled={busy || recording} onClick={() => {
-        if (dirty && !window.confirm("当前修改尚未保存，是否放弃修改并打开这份草稿？")) return;
-        void act(async valid => { if (!outbox) return; const restored = await outbox.read(saved.id, saved.spaceId); if (valid()) { setPermission(restored.payload.permission); setRow(restored); setText(restored.payload.text); setNote(saved.branchOf ? "这是冲突副本，两份内容均已保留。" : "已恢复，未发送。"); } });
-      }}>{saved.branchOf ? "冲突副本" : "草稿 / 原请求"} · {new Date(saved.updatedAt).toLocaleString()}</button>)}</details>
-    </section><section className="focus-compose">
+    </section> : <div className="focus-workspace"><section className="focus-compose">
       {!frozen ? <><Microphone session={session} disabled={busy || frozen || !permission || !voiceAllowed || !!row?.branchOf} onActiveChange={setRecording} onText={value => setText(previous => previous ? `${previous}\n${value}` : value)} />
       <label>下一句话<textarea value={text} readOnly={frozen || busy || recording || !permission || !!row?.branchOf} onChange={e => setText(e.target.value)} /></label>
       <div className="action-row"><button className="btn" disabled={busy || recording || frozen || !permission || !!row?.branchOf} onClick={() => void act(async valid => { await save(valid); })}>保存草稿</button>
@@ -112,6 +103,15 @@ function PersonalComposer({ client, input, permission: initialPermission, recove
       <button className={frozen ? "btn primary focus-next" : "btn"} disabled={busy || recording} onClick={() => { if (!dirty || window.confirm("放弃当前未保存修改并写下一句？")) { setRow(null); setText(""); setPermission(initialPermission); setNote(initialPermission ? "新草稿；原请求仍保留在本机列表。" : "请返回选择当前有效许可；历史请求仍保留在本机。"); } }}>写下一句</button>
       {row?.branchOf ? <button className="btn" disabled={busy || recording} onClick={() => { setRow(null); setNote("冲突原件保留，当前内容另存为新草稿；发送前请确认没有重复意图。"); }}>以这份内容另存</button> : null}
       <button className="btn" onClick={() => void outbox?.store.lock().catch(e => setError(message(e)))}>锁定</button>
+    </section><section className="focus-response"><h2>{frozen ? "原请求的状态" : "你想接着做什么？"}</h2>
+      {frozen ? <><p className="focus-response-text">{row.payload.text}</p><p role="status">{row.payload.receipt ? receiptLabels[row.payload.receipt.state] : "结果未知，请核对原回执"} · 尚无执行完成证明</p>
+        <button className="btn" disabled={busy} onClick={() => void act(async (valid, signal) => { if (!outbox) return; const updated = await outbox.reconcile(row, signal); if (valid()) { setRow(updated); setNote("已核对原请求，未重新派发。"); } })}>核对原回执</button></> : <p>说完后可以修改，确认发送才交给 Agent。</p>}
+      {permission ? <PersonalCanvas key={permission.caseScope.caseId} client={client} spaceId={permission.spaceId} caseId={permission.caseScope.caseId} /> : null}
+      <p className="focus-caption">收听待接入授权音频；当前保留文字。</p>
+      <details className="focus-history"><summary>本机草稿与原请求（{rows.length}）</summary>{rows.map(saved => <button className="btn focus-permission" key={saved.id} disabled={busy || recording} onClick={() => {
+        if (dirty && !window.confirm("当前修改尚未保存，是否放弃修改并打开这份草稿？")) return;
+        void act(async valid => { if (!outbox) return; const restored = await outbox.read(saved.id, saved.spaceId); if (valid()) { setPermission(restored.payload.permission); setRow(restored); setText(restored.payload.text); setNote(saved.branchOf ? "这是冲突副本，两份内容均已保留。" : "已恢复，未发送。"); } });
+      }}>{saved.branchOf ? "冲突副本" : "草稿 / 原请求"} · {new Date(saved.updatedAt).toLocaleString()}</button>)}</details>
     </section></div>}
     <p role="status">{note}</p><p role="alert">{error}</p>
   </>;

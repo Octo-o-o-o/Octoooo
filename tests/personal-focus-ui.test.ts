@@ -83,6 +83,9 @@ it("personal focus persists before dispatch and restores unknown original reques
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.evaluate(() => scrollTo(0, 0));
+      const next = await page.getByRole("button", { name: "写下一句", exact: true }).boundingBox();
+      if (width < 900) expect(next!.y + next!.height).toBeLessThan(844);
       await page.screenshot({ path: `${dir}/${width}.png`, fullPage: true });
     }
     holdStatus = true;
