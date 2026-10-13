@@ -4,9 +4,9 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import tseslint from "typescript-eslint";
 
-const roots = ["protocol", "packages/client", "packages/connector-api", "apps/gateway", "apps/web"];
+const roots = ["protocol", "packages/client", "packages/connector-api", "apps/gateway", "apps/web", "apps/agent-host"];
 const allowed: Record<string, readonly string[]> = {
-  "@anyvia/contracts": [], "@anyvia/client": ["@anyvia/contracts"], "@anyvia/connector-api": ["@anyvia/contracts"],
+  "@anyvia/agent-host": ["@anyvia/contracts", "@anyvia/connector-api"], "@anyvia/contracts": [], "@anyvia/client": ["@anyvia/contracts"], "@anyvia/connector-api": ["@anyvia/contracts"],
   "@anyvia/gateway": ["@anyvia/contracts", "@anyvia/client", "@anyvia/connector-api"], "@anyvia/web": ["@anyvia/client", "@anyvia/contracts"],
 };
 export function importSpecifiers(source: string, filePath: string): string[] {

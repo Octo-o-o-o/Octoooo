@@ -1005,3 +1005,12 @@ I0事实冻结与dirty保全 → I1身份模型／不变量／兼容合同 → I
 按用户要求，另由两名fresh、非作者、只读subagent通读同一固定候选，并交叉核对关键反例；两路均确认可定稿，无阻断或必修发现。受审SHA256为`f2da84af5c670b8446710f72cf0685d02a88aca29bb3280ae6d749d5abef95b3`，完整范围及证据见[本次评审记录](../review/2026-10-12-multi-device-cloud-cross-review.md)。§1–15受审产品合同保持不变，不因没有发现而另造改动。
 
 配套[完整实施交接Prompt](2026-10-12-multi-device-agent-cloud-IMPL-PROMPT.md)已落盘，包含I0–I8、A01–A31、门禁、恢复与使用方式。当前授权止于文档交接；没有开始产品施工。
+
+
+### 2026-10-13 本地实施状态
+
+配套完整实施 Prompt 已由用户明确采纳。候选已实施大量本地能力；按用户随后授权，原有 iOS 改动、AI-native 历史、device-delivery 副本与多设备云候选正在完整提交并整合到本地 main。历史分项 PASS 不等于当前整合源码全量验收。
+
+新增拒绝审计后，最新完整负载 `denial-full-load` 为 FAIL：L1 p95 547.25ms / p99 1429.86ms、placement first_prepare p95 4861.09ms（COMMIT 4808ms）、授权 HTTP receipt p95 2976.52ms；根因尚未确定。`denial-required-full` 因用户要求停止验证以清理磁盘，被中断（exit 143），后续排队检查未启动。此前 placement p95 507.93ms 与 L1 p95 150.93ms / p99 327.32ms 的 PASS 只适用于新增审计之前的源码，不能覆盖最新失败。
+
+当前事实见[同一执行记录](../review/2026-10-12-multi-device-cloud-execution.md)；实际入口见[使用指南](../multi-device-cloud-usage.md)和[运维与恢复](../multi-device-cloud-operations.md)。原架构合同与验收阈值保持不变。真实三 OS/跨设备/provider/公网/IaaS IAM/独立通道、正式签名、同步备库负载、浏览器绘制、区域恢复、72 小时与月度观察仍未完整验收，局部 Linux 内核/broker 与本机 PG 恢复证据不能抵扣。仅本地提交与整合获得授权；未 push、部署或使用真实付费资源，未得到代码独立验收 GREEN。

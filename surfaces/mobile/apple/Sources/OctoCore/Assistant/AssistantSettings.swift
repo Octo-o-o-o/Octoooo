@@ -1,7 +1,14 @@
 import Foundation
 import Security
 
+protocol AssistantSettingsStorage {
+    func read() -> Data?
+    func write(_ data: Data)
+}
+
 public enum AssistantSettings {
+    // Package tests inject private memory storage and never mutate the user's Keychain.
+    nonisolated(unsafe) static var testStorage: AssistantSettingsStorage?
     public static let suiteName = "group.org.octoooo.r6"
     public static let lockScreenKey = "siri.allowLockScreenActions"
     public static let conversationKey = "siri.conversation"
@@ -44,6 +51,7 @@ public enum AssistantSettings {
     }
 
     private static func load() -> State {
+        if let storage = testStorage { return storage.read().flatMap { try? JSONDecoder().decode(State.self, from: $0) } ?? State() }
         var query = baseQuery()
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -56,7 +64,9 @@ public enum AssistantSettings {
 
     private static func save(_ state: State) {
         let data = (try? JSONEncoder().encode(state)) ?? Data()
-        SecItemDelete(baseQuery() as CFDictionary)
+        if let storage = testStorage { storage.write(data); return }
+        let update = SecItemUpdate(baseQuery() as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if update != errSecItemNotFound { return }
         var query = baseQuery()
         query[kSecValueData as String] = data
         query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly

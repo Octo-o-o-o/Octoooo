@@ -27,7 +27,7 @@ self.addEventListener('fetch', event => {
   } };
 }
 export default defineConfig(({ mode }) => {
-  if (mode !== "device" && mode !== "owner") throw new Error("Build mode must be device or owner");
+  if (mode !== "device" && mode !== "owner" && mode !== "execution") throw new Error("Build mode must be device or owner");
   return {
     root: resolve(import.meta.dirname, mode),
     base: "./",

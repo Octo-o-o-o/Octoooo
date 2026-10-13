@@ -82,9 +82,13 @@ final class AssistantClientTests: XCTestCase {
     }
 
     func testSettingsDoNotStoreToken() {
+        final class Storage: AssistantSettingsStorage { var data: Data?; func read() -> Data? { data }; func write(_ value: Data) { data = value } }
+        let storage = Storage(); AssistantSettings.testStorage = storage
+        defer { AssistantSettings.testStorage = nil }
         AssistantSettings.setAllowLockScreenActions(true)
         AssistantSettings.remember(conversationID: "00000000-0000-4000-8000-000000000001", titles: ["事项"])
         XCTAssertTrue(AssistantSettings.allowLockScreenActions)
+        XCTAssertFalse(String(data: storage.data ?? Data(), encoding: .utf8)?.contains("secret-token-value") ?? true)
         let standard = String(describing: UserDefaults.standard.dictionaryRepresentation())
         XCTAssertFalse(standard.contains("secret-token-value"))
         if let suite = UserDefaults(suiteName: AssistantSettings.suiteName) {

@@ -7,7 +7,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "pnpm build:device && pnpm build:owner",
+    "build": "pnpm build:device && pnpm build:owner && pnpm build:execution",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build:device": "node ../../scripts/build-react-web.mjs device",
     "build:owner": "node ../../scripts/build-react-web.mjs owner",
@@ -15,7 +15,8 @@
     "dev:device": "vite --mode device",
     "dev:owner": "vite --mode owner",
     "preview:device": "vite preview --mode device",
-    "preview:owner": "vite preview --mode owner"
+    "preview:owner": "vite preview --mode owner",
+    "build:execution": "node ../../scripts/build-react-web.mjs execution"
   },
   "dependencies": {
     "@anyvia/client": "workspace:*",

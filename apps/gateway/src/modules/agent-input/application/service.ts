@@ -355,6 +355,9 @@ export class AgentInputService {
   }
   tick(): void {
     if (this.stopped) return;
+    // Recovery freezes only an absent, expired claimant. Another live writer
+    // remains untouched, including when a second service scans the same DB.
+    if (!this.repository.inTransaction()) this.repository.recoverOrphanedDispatches?.();
     const sessions = this.repository.pendingSessions();
     for (const session of sessions) {
       if (this.busy.has(session.id)) continue;

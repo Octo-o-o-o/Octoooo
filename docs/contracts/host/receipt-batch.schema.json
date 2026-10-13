@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:host:receipt-batch:1",
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 16,
+  "items": { "$ref": "urn:octoooo:schema:host:receipt:1" },
+  "$comment": "Application checks require one original effect/binding and only received/handoff observations before the final receipt. Each native accepted or terminal transition retains a separate transaction."
+}

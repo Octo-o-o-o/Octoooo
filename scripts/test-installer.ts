@@ -86,6 +86,15 @@ try {
   await page.locator("#owner-token").waitFor({ state: "visible" });
   await page.locator("#owner-token").fill(owner);
   await page.getByRole("button", { name: "解锁", exact: true }).click();
+  try { await page.getByRole("heading", { name: "开始使用 Anyvia", exact: true }).waitFor(); assert.equal((await fetch(`${first.url}/v1/devices`, { headers: { authorization: "Bearer " + owner } })).status, 200); }
+  catch (error) {
+    await page.screenshot({ path: join(artifact.directory, "installation-ui-failure.png"), fullPage: true });
+    const diagnostic = await page.evaluate(() => ({ title: document.title, alerts: Array.from(document.querySelectorAll("[role=alert]")).map(node => node.textContent), headings: Array.from(document.querySelectorAll("h1,h2,h3")).map(node => node.textContent), buttons: Array.from(document.querySelectorAll("button")).map(node => node.textContent), scripts: Array.from(document.scripts).map(script => new URL(script.src, location.href).pathname) }));
+    writeFileSync(join(artifact.directory, "installation-ui-failure.json"), JSON.stringify({ ...diagnostic, errors: errors.map(message => message.replaceAll(owner, "[synthetic-owner-token]")) }, null, 2)); throw error;
+  }
+  await page.getByText("其他功能与当前空间", { exact: true }).click();
+  const advanced = page.locator("details.owner-other-pages"); if (!await advanced.evaluate(node => (node as HTMLDetailsElement).open)) await advanced.locator("summary").click();
+  await page.getByRole("button", { name: "配对与设备", exact: true }).click();
   await page.getByRole("heading", { name: "设备", exact: true }).waitFor();
   const deviceOnly = await browser.newPage();
   await deviceOnly.goto(`${first.url}/`);
@@ -98,7 +107,7 @@ try {
   assert.equal(activity.title, "Fresh install walkthrough");
   await deviceOnly.getByRole("heading", { name: "有敏感事项", exact: true }).waitFor();
   assert.equal(await deviceOnly.getByText("Fresh install walkthrough", { exact: true }).count(), 0);
-  await page.getByRole("button", { name: "全部事项", exact: true }).click();
+  await page.getByRole("button", { name: "设备历史", exact: true }).click();
   await page.getByRole("heading", { name: "Fresh install walkthrough", exact: true }).waitFor();
   await deviceOnly.getByRole("button", { name: "设置", exact: true }).click();
   assert.equal(await deviceOnly.locator("#owner-token").isVisible(), false);

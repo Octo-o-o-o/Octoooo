@@ -1,6 +1,7 @@
 import type { ControlProject, ControlMessage, Session } from "../domain/records.js";
 /** The existing tables and transition writes remain the rollback boundary. */
 export interface InputRepositoryPort {
+  recoverOrphanedDispatches?(now?: number): void;
     completedMessageIds(device: string): string[];
     inTransaction(): boolean;
     restrictDevice(device: string): void;
@@ -17,6 +18,7 @@ export interface InputRepositoryPort {
     hasDelivered(sessionId: string): boolean;
     pendingSessions(): Session[];
     bind(sessionId: string, nativeId: string): void;
+    commitCreatedSession?(messageId: string, sessionId: string, nativeId: string): void;
     pause(sessionId: string): void;
     result(id: string, result: string): void;
     reason(id: string, reason: string): void;

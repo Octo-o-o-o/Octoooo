@@ -1,0 +1,79 @@
+# 多设备执行候选：使用与验证
+
+本指南对应 2026-10-12 专项的未提交本地候选。实际状态与证据以 [执行记录](review/2026-10-12-multi-device-cloud-execution.md) 为准。真实跨设备、付费 Provider、云账号、Windows/Linux系统服务、正式平台签名、同步备库负载、浏览器绘制与真实长稳仍有未完成项，当前不能当作已验收云产品部署。操作日用 Agent、真实账号、生产或收费资源需要相应独立授权。
+
+## 独立本地安装
+
+源码根目录先执行 `pnpm install --frozen-lockfile` 与 `pnpm build`。新 Gateway 使用专用目录，不能指向旧个人数据库。运行 `pnpm exec tsx scripts/execution-admin.ts --help` 查看初始化入口；私有输入必须用绝对路径、权限 0600，指定新的 `home` 与独立 `authority_home`、tenant/actor/device、HTTPS localhost origin、Node/openssl 路径及已构建 `apps/web/dist/execution`。`init` 只创建新环境，不启动服务、不读取日用配置。
+
+初始化返回私有 Gateway 配置和一次性 Surface 登记文件的位置。用 `node apps/gateway/dist/index.js --execution-config /absolute/private/config.json` 启动独立 TLS 服务；配置中的 `web_root` 指向构建结果。浏览器打开配置 origin 下的 `/execution/?tenant=<tenant-id>`，在本人设备登记通行密钥并登录。OIDC 部署需明确 issuer/client/audience/JWKS 配置；已有登录凭据可读不等于允许消费 Provider。
+
+Node、平台原生依赖及制品须匹配 OS/CPU/ABI。查看 `node /absolute/host/dist/main.js --help` 与 [Host 说明](../apps/agent-host/README.md)。发行候选使用 `pnpm exec tsx scripts/build-agent-host.ts /absolute/new/output`，测试公钥签名只验证本地发行链。Windows/Linux 需要在对应 OS 构建和验证，不能复制 Mac 原生包宣称支持。
+
+## 配对、探针与批准
+
+Host 使用专用 private HOME、enrollment key、mTLS 客户端证书、可信 Gateway 签名公钥，和明确的实例控制域。使用 `pair` / `poll-pairing` 与 Surface 的配对页核对代码和指纹，取得节点 ID 和证书。Device、Host 与原有 Owner token 不混用。
+
+在“节点与 Agent”开始该节点的能力探针，再在专用 Host 环境执行 `anyvia-host probe /absolute/private/config.json`。它校验固定原生 executable 摘要，初始化控制协议并通过节点证书上传报告，不提交模型任务。报告只声明当前实际实现的 `owned-runtime`；不以初始化成功证明 provider 账号、隐式来源追踪、金额硬上限或系统强隔离。探针应在接收业务任务前运行，不能接管用户日用实例。
+
+检查报告中的 provider、账号控制主体、connector revision、checkout、文件摘要和支持操作，再明确批准。当前报告会给出 `manifest_digest`，Host `transport.hello.manifest_digest` 必须使用相同值。选定实例必须匹配报告中的 checkout；输入一个 `capability_verified` 字段不能替代 Host 报告。初始客户端字段改动、过期报告与旧 nonce 会拒绝。
+
+通过安装器注册唯一当前用户服务前，检查 private config、固定 Node digest 与兼容 schema。安装/升级操作保留 runtime、journal 和工作区。`drain` 停止新准入；`status` 核对未知集合；`uninstall` 保留数据。不要删 writer.lock 来假定旧进程已退出。
+
+## 提问、续问与队列
+
+在执行配置表单明确成员、节点池、provider、执行信任域与计费路线，再授予具体 `agent.invoke`、`node.use`、`workspace.write`、需要时的 `session.append` / `account.delegate`。默认工作区是隔离 checkout；当前普通配置不能强制原生内部金额上限，勾选硬金额要求会拒绝。
+
+新任务可指定节点/实例/checkout，或让确定性调度器选址。`waiting_prerequisite` 表示尚未准备工作区或 VM，没有完整 native attempt；`session_created` 表示 create 已有证据，append 仍须独立授权；`running` 表示匹配原生 turn 已接受。执行完成和费用确认分开。未知结果保留原 ID、会话、费用风险及工作区责任，不显示普通“重试”按钮。
+
+续问保留原节点、实例、checkout 和 session；本轮费用上限和六项资源声明在提交前明确填写，待发送内容冻结到原请求ID。节点睡眠时等待原节点恢复。明确本轮收件人，包含当前会话的必要控制成员；私有来源必须允许向这些成员及执行域披露。读取权和披露权分别检查，历史设备私有内容不会因新登录自动公开。
+
+任务树用 root ID 与 predecessor IDs 建立依赖。默认上限为 64 项、128 条边、深度 16、并行 fan-out 8；前驱 unknown 不推进后继，来源披露范围继续约束后继。Actor、space、tenant、root 与原 grant 都是限额约束，同一 charge identity 只计一次实际费用。
+
+## 审批、共享和产物
+
+审批页展示真实原生 request/revision、参数、选项和期限。只有对应本人当前强认证会话可决定；文字“我已同意”不会成为批准。永久选项不可提升一次许可。“决定已记录”与“原生已确认”分别展示。原生请求取消或变更后，旧卡片应停止生效。
+
+共享需选择历史、产物、追加与未来轮次。后续输入和结果仍受累积来源范围约束；撤销会使旧投影失效并重新建立快照。当前列表有界展示最近 1000 项，历史页继续按稳定 cursor 分页。快照必须在所有授权页完整后替换，分页期间撤权会拒绝后续页。
+
+“恢复与运维”提供来源许可、vault 锁定/解锁/轮换、本人及已授权组织/空间额度、托管资源和工作区操作。准备 checkout 与导出 patch 都保留原 PersonalDispatch 身份。patch 先暂存、按块校验、再提交为产物；没有可靠排他协议时不会自动回写原目录。
+
+## 托管、恢复与真实验收
+
+托管账户仅列出已配置且有当前创建许可的账号。用户明确 region/specification、期限、费用预留与独立 cleanup service；Create、HardStop、Delete 各保留独立 ID。readiness 需要 VM observation、配对指纹、当前 manifest 和隔离 checkout，不把云 API accepted 当作已就绪或已止费。
+
+退出、锁 vault 或执行额度耗尽，不取消受限清理义务。停止、卷处理、凭据清理和费用核对分别记录。迟到费用保持原 charge ID，一次入账；缺费用证据仍显示待核。真实 IAM、独立 TTL、资源故障与实际云清理验收以执行记录中的未完成项为准。
+
+恢复、迁移、切回和发行回滚见 [运维与恢复指南](multi-device-cloud-operations.md)。旧备份必须取得当前独立撤权/删除水位；新登录、根或 grant 不能复活旧内容或原生副作用。
+
+真实验证入口为 `scripts/test-multi-device-real.ts --help`。需要当次明确的真实账号、设备、目标及付费额度授权和私有测试会话，不能把示例或本地 fixture 当作授权。当前真实路径未运行，72 小时与月度可用性没有观察证据；脚本不会自动选账号、刷新真实会话或替用户决定原生审批。
+
+
+## 当前候选的实际支持范围
+
+下表区分代码入口与已取得的证据。本候选尚未完整验收，不能据此直接上生产。
+
+| 能力 | macOS | Linux | Windows |
+| --- | --- | --- | --- |
+| Host 出站控制、持久 journal、原链 create/append | 本地 TLS + 合成进程通过 | 实际Linux内核+合成Codex协议/Unix broker通过；系统服务及真实账号待验 | 源码入口；真实 Host 待验 |
+| 原生 Codex 控制 | 本地官方 CLI/合成协议证据；真实账号未验 | 实际隔离进程+协议fixture通过，真实CLI/账号待验 | 未运行 |
+| 原生 OpenCode 1.18.35 控制 | 本地官方 CLI + 本地合成模型通过；真实账号未验 | 未运行 | 未运行 |
+| ACP | 合同及合成端口；不支持 append 的端口明确拒绝 | 未运行 | 未运行 |
+| 当前用户 Host 安装、drain、升级与卸载 | 最终候选独立launchd服务四项已通过 | 专用 systemd 宿主未验 | 专用 Windows 宿主未验 |
+| 平台签名/公证 | 验证代码；正式签名未运行 | 验证代码；正式发行未运行 | 验证代码；正式 Authenticode 未运行 |
+| 任务 UID、CPU/RAM/GPU/磁盘/带宽强制隔离 | 尚无强隔离证明；owned-runtime 不满足硬保证 | 本地Linux容器已验UID、CPU/RAM/pids、有限任务盘、Landlock及namespace+Unix broker；真实VM/GPU/完整带宽/旧writer证明未验 | 尚无专用 Host 证明 |
+| native 费用硬上限 | 缺真实内部调用与费用强制证据时拒绝 | 同左 | 同左 |
+| Chromium Web 产品流程 | 本机 HTTPS 走查证据 | 浏览器适配源码 | 浏览器适配源码 |
+
+`probe` 与 `run` 共用同一 `writer.lock`，须先停止并核对本安装的 Host 服务，再做探测。探测只进行初始化及能力读取，不发模型任务。遗留锁不能只凭 PID 不存在自行删除；保全 journal 与旧 runtime 证据后按恢复指南核对。
+
+本地等价回归入口：
+
+```sh
+pnpm build:packages
+pnpm test:multi-device --output /absolute/new/evidence --seed 20261013 --timeout-seconds 600 --postgres
+```
+
+该入口只运行合成协议/领域与本机 PG 的明确向量。它不会将真实账号、三 OS 服务、公网、IaaS、完整 SLO 或 72 小时长稳记为通过。完整负载另用 `scripts/test-multi-device-load.ts --help`；真实测试的授权、范围、稳定原请求与中断恢复见 `scripts/test-multi-device-real.ts --help`。
+
+任务表单的“任务资源声明”可填写CPU、内存、GPU、进程、磁盘和网络声明；固定Linux runtime需能容纳其已批准配置。资源不兼容会在placement与原L3明确拒绝。金额预留、OS局部边界、完整硬资源与外部费用证据分别展示，不能把个人运行目录当完整强隔离。

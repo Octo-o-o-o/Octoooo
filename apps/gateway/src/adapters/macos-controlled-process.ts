@@ -1,7 +1,9 @@
+import { macControlledProfile } from "@anyvia/contracts/host-runtime-policy";
+export { macControlledProfile } from "@anyvia/contracts/host-runtime-policy";
 import {spawn,execFile,type ChildProcessWithoutNullStreams} from 'node:child_process';
 import {constants,copyFileSync,chmodSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,writeFileSync,openSync,closeSync} from 'node:fs';
 import {createHash,randomUUID} from 'node:crypto';
-import {dirname,join,resolve} from 'node:path';
+import {join,resolve} from 'node:path';
 import {createServer,type AddressInfo} from 'node:net';
 
 /** An OS boundary for a single pinned native process. Only a private home/tmp is
@@ -11,13 +13,8 @@ export class MacControlledCleanupError extends AggregateError {
  constructor(original:unknown,cleanup:unknown){super([original,cleanup],'Controlled process cleanup unconfirmed; retained');}
 }
 export interface MacControlledConfiguration {root:string;executable:string;sha256:string;relayPort:number|null;listenPort?:number;allowFork?:boolean}
-const quote=(value:string)=>{if(value.includes('\0')||/[\r\n]/.test(value))throw Error('Invalid sandbox path');return JSON.stringify(value);};
 function privateDirectory(path:string){const st=lstatSync(path);if(!st.isDirectory()||st.isSymbolicLink()||realpathSync(path)!==resolve(path)||st.uid!==process.getuid?.()||(st.mode&0o077))throw Error('Controlled root must be canonical and private');}
-export function macControlledProfile(root:string,relayPort:number|null,executables:readonly string[]=[join(root,'agent')],listenPort?:number,allowFork=false){
- if(relayPort!==null&&(!Number.isInteger(relayPort)||relayPort<1||relayPort>65535)||listenPort!==undefined&&(!Number.isInteger(listenPort)||listenPort<1||listenPort>65535))throw Error('Controlled relay port invalid');
- const ancestors:string[]=[];for(let path=dirname(root);;path=dirname(path)){ancestors.push(path);if(path==='/')break;}
- return `(version 1)\n(deny default)\n(allow process-exec ${executables.map(p=>`(literal ${quote(p)})`).join(' ')})\n${allowFork?'(allow process-fork)\n':''}(allow signal (target same-sandbox))\n(allow file-read* (literal "/") (subpath "/System") (subpath "/usr/lib") (subpath "/usr/share/icu") (subpath ${quote(root)}) (literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom") (literal "/etc") (literal "/private") (literal "/private/etc") (literal "/private/etc/grok") (literal "/etc/grok/requirements.toml") (literal "/private/etc/grok/requirements.toml"))\n(allow file-write* (subpath ${quote(join(root,'home'))}) (subpath ${quote(join(root,'tmp'))}) (literal "/dev/null"))\n(allow file-read-metadata ${ancestors.map(path=>`(literal ${quote(path)})`).join(' ')})\n(allow sysctl-read)\n${relayPort===null?'':`(allow network-outbound (remote ip "localhost:${relayPort}"))`}\n${listenPort===undefined?'':`(allow network-bind (local ip "localhost:${listenPort}"))\n(allow network-inbound (local ip "localhost:${listenPort}"))`}\n`;
-}
+
 function runProbe(profile:string,executable:string,args:string[],cwd:string){return new Promise<{code:number;stdout:string}>((done,reject)=>execFile('/usr/bin/sandbox-exec',['-f',profile,executable,...args],{cwd,env:{PATH:'/usr/bin:/bin'},timeout:3000,maxBuffer:4096},(error,stdout)=>{if(error&&typeof error.code!=='number')reject(Error('Controlled OS probe failed'));else done({code:typeof error?.code==='number'?error.code:0,stdout});}));}
 export class MacControlledProcess {
  readonly root:string;readonly workspace:string;readonly home:string;readonly temp:string;

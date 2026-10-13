@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
+import { executionRoutes } from "../protocol/src/execution-routes.js";
 import { httpRoutes } from "../apps/gateway/src/gateway/http-routes.js";
 
 interface Entry { id: string; transport: string; method?: string; entry: string; actor: string; useCase: string; authority: string; handler?: string; writes: string[]; sideEffects: string[] }
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+ "execution.tasks":"host/tasks", "execution.submit":"host/task", "execution.cancel":"host/task", "execution.hostReceipt":"host/task", "execution.hostReceipts":"host/task",
  "personal.saydoBusiness":"owner/personal-saydo-business",
  "personal.backupRead":"owner/personal-backup","personal.backupWrite":"owner/personal-backup",
  "personal.compileMandateResponse":"owner/personal-mandate-response-compile","personal.mandateResponse":"owner/personal-mandate-response","personal.submitMandateResponse":"owner/personal-dispatch",
@@ -118,7 +120,9 @@ function files(root: string): string[] { return readdirSync(root, { withFileType
 
 function contractLinks(root: string, path: string): Json {
   let consumers: string[], tests: string[], fixtures: string[] = [];
-  if (path.startsWith("source-delivery/")) {
+  if (path.startsWith("host/")) {
+    consumers = ["apps/gateway/src/adapters/host-transport/server.ts", "apps/agent-host/src/supervisor.ts", "packages/client/src/execution.ts", "protocol/src/host.ts"]; tests = ["tests/multi-device-execution.test.ts", "tests/multi-device-host.test.ts", "tests/multi-device-collaboration.test.ts"];
+  } else if (path.startsWith("source-delivery/")) {
     consumers = ["apps/gateway/src/gateway/source-delivery-http.ts"];
     tests = ["tests/source-delivery.test.ts"];
     fixtures = ["protocol/docs/contracts/source-delivery/fixtures.json", "protocol/docs/contracts/source-delivery/jcs-vectors.json"];
@@ -204,7 +208,7 @@ function contractLinks(root: string, path: string): Json {
 export function apiDocuments(root: string): Record<string, Json> {
   const inventory = JSON.parse(readFileSync(join(root, "docs/api-entrypoints.json"), "utf8")) as { entries: Entry[]; parameterRules: Record<string, string> };
   const http = inventory.entries.filter(entry => entry.transport === "HTTP"), ws = inventory.entries.filter(entry => entry.transport === "WS");
-  assert.deepEqual(http.map(entry => `${entry.method} ${entry.entry} ${entry.useCase}`).sort(), httpRoutes.map(route => `${route.method} ${route.url} ${route.useCase}`).sort(), "HTTP inventory/registration drift");
+  assert.deepEqual(http.map(entry => `${entry.method} ${entry.entry} ${entry.useCase}`).sort(), [...httpRoutes.map(route => `${route.method} ${route.url} ${route.useCase}`), ...executionRoutes.map(route => `${route[0]} ${route[1]} ${route[2]}`)].sort(), "HTTP inventory/registration drift");
   const paths: Record<string, Json> = {};
   for (const entry of http) {
     const path = entry.entry.replace(/:([A-Za-z0-9_]+)/g, "{$1}"), method = entry.method!.toLowerCase();
@@ -229,6 +233,7 @@ export function apiDocuments(root: string): Record<string, Json> {
       operation.responses = { "200": { description: "Authenticated original file stream; truncation or authentication failure is not a completed download.", content: { "application/octet-stream": { schema: { type: "string", format: "binary" } } } }, default: { description: "Owner, vault, scope, revision or storage check rejected." } };
     }
     if (entry.useCase === "personal.uploadAttachment") operation.requestBody = { required: true, content: { "application/octet-stream": { schema: { type: "string", format: "binary" } } } };
+    if (entry.useCase === "execution.hostReceipts") operation.requestBody = { required: true, content: { "application/json": { schema: reference("host/receipt-batch") } } };
     if(entry.useCase.startsWith("mcp.")){
       operation["x-protocol"]="OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection";
       if(entry.useCase==="mcp.token"||entry.useCase==="mcp.revoke")operation.requestBody={required:true,description:"Bounded form; exact grant-type fields and duplicate-parameter rejection are enforced by personal-mcp-oauth-http",content:{"application/x-www-form-urlencoded":{}}};

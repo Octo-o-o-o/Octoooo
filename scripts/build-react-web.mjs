@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const product = process.argv[2];
-if (!["device", "owner"].includes(product)) throw new Error("Web product must be device or owner");
+if (!["device", "owner", "execution"].includes(product)) throw new Error("Web product must be device or owner");
 const workspace = fileURLToPath(new URL("../apps/web/", import.meta.url));
 const require = createRequire(new URL("../apps/web/package.json", import.meta.url));
 const entry = join(dirname(require.resolve("vite/package.json")), "bin/vite.js");

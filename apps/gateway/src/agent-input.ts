@@ -19,7 +19,9 @@ export class AgentInput extends AgentInputService {
     const registry = new ConnectorRegistry();
     const registered = new Set<string>();
     const projects = new Map<string, ControlProject>();
-    super(new InputRepository(db), identity, {
+    const repository = new InputRepository(db);
+    repository.recoverOrphanedDispatches();
+    super(repository, identity, {
       register: (value) => {
         const endpoint = value && typeof value === "object" ? (value as Record<string, unknown>).endpoint : undefined;
         return external?.supports(endpoint) ? external.register(value) : registerCodexTarget(value);

@@ -1,5 +1,7 @@
 # Anyvia 文档入口
 
+多设备 Agent/云端候选已按用户授权提交并整合到本地 main，仍待继续实施，整体尚未完整验收：见[执行证据与未完成项](review/2026-10-12-multi-device-cloud-execution.md)、[候选使用指南](multi-device-cloud-usage.md)、[运维与恢复](multi-device-cloud-operations.md)。已完成本地提交和整合；未推送、部署或使用真实付费资源；历史方案审查不代表代码独立验收。
+
 当前关联项目：[Anyvia 与 Anyvia Assistant](project-relationship.md)；[Windows 双仓测试 prompt](windows-two-repositories-test-prompt.md)。
 
 > 2026-09-16 显示名由 Octoooo 改为 Anyvia。CLI、环境变量、协议头、bundle id 与目录名未改；历史文档中的 Octoooo 指同一项目。
@@ -12,7 +14,7 @@
 
 | 入口 | 用途 |
 |---|---|
-| [多设备 Agent 调度与云端完整架构定稿（10-11）](plan/2026-10-11-multi-device-agent-cloud-architecture.md) · [完整实施Prompt](plan/2026-10-12-multi-device-agent-cloud-IMPL-PROMPT.md) · [双subagent交叉评审](review/2026-10-12-multi-device-cloud-cross-review.md) | 一个完整目标：Agent Host、自动调度、多租户、远程审批、可靠投递、托管执行、灾备与验收；Pro双轮复核及两名fresh subagent交叉评审完成；完整I0–I8交接、A01–A31验收与恢复边界已落盘；未实施 |
+| [多设备 Agent 调度与云端完整架构定稿（10-11）](plan/2026-10-11-multi-device-agent-cloud-architecture.md) · [完整实施Prompt](plan/2026-10-12-multi-device-agent-cloud-IMPL-PROMPT.md) · [双subagent交叉评审](review/2026-10-12-multi-device-cloud-cross-review.md) | 一个完整目标：Agent Host、自动调度、多租户、远程审批、可靠投递、托管执行、灾备与验收；Pro双轮复核及两名fresh subagent交叉评审完成；完整I0–I8交接、A01–A31验收与恢复边界已落盘；候选已整合到本地 main，最新完整性能仍 FAIL，当前事实见[执行记录](review/2026-10-12-multi-device-cloud-execution.md) |
 | [模块化与开源工程底座最终方案（09-29）](plan/2026-09-29-modular-open-source-foundation.md) · [完整实施Prompt](plan/2026-09-29-modular-open-source-foundation-IMPL-PROMPT.md) · [交叉审查](review/2026-09-29-modular-foundation-cross-review.md) | 当前源码与旧P0–P8核查；5个workspace单元与AF00–AF08全程路线。三次Pro研究后，经1个subagent交叉审查并由宿主修订；新会话按Prompt连续实施，不逐阶段确认。授权范围内本地候选已实施；补充Linux arm64全量门禁和macOS x64/Rosetta交付、双架构DMG31项走查；实际阶段/证据/外部缺口统一见[AF执行记录](review/2026-09-29-modular-foundation-execution.md)，整体未完成 |
 | [B1 可靠纯通知合同](../protocol/docs/contracts/source-delivery/README.md) | 来源隔离、事务幂等、受理查询与 pending 恢复；默认关闭、已并入 main（2026-10-01）、未部署；提供方本地 required 检查已通过，消费方自身准入与真实启用未执行；最新证据见 artifacts/b1-provider/2026-10-01/required-quota |
 | [模块化底座 ADR](adr/0001-modular-foundation.md) · [未发布变更](../CHANGELOG.md) · [平台目录](platform-catalogue.json) | 实际技术裁决、兼容/回退、构建与真实设备/签名边界；许可和支持承诺未自动生效 |
@@ -49,3 +51,5 @@
 `00-inputs/` 是参考输入；`review/` 是带日期的历史证据与新审查；`device-surface-kit/` 和 `image2code/` 是合成设计材料。设计图不能证明原生实现、物理设备或真实来源完成。旧报告中的控制面绝对路径和 ignored artifact 只在当时本机有效，源码仓库不公开私有证据或凭据。历史架构剩余验收与整合准备：见 [连续实施记录追加段](review/2026-09-22-architecture-continuation-execution.md#剩余验收与整合准备2026-09-22-追加)，历史整合候选在 `artifacts/architecture-acceptance-integration/`；代码验收基线在 `artifacts/architecture-acceptance-review/`，包含当时后续文档与 Harmony 顺序补验的历史完整候选在 `artifacts/architecture-simulator-continuation/`。
 
 最近一次一周源码整合、双向追踪、修复与验证见[10月4日核对报告](review/2026-10-04-week-reconciliation.md)。历史方案/设备/发布状态保持其各自证据边界。
+
+多设备专项的当前操作入口见[多设备使用指南](multi-device-cloud-usage.md)与[运维/恢复指南](multi-device-cloud-operations.md)，结果以[唯一实施记录](review/2026-10-12-multi-device-cloud-execution.md)和仓外证据为准；全范围未完成。

@@ -10342,6 +10342,2280 @@
           }
         ]
       }
+    },
+    "/v1/execution/session": {
+      "get": {
+        "operationId": "execution.session",
+        "summary": "execution.session",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.session",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/login": {
+      "get": {
+        "operationId": "execution.login",
+        "summary": "execution.login",
+        "description": "Actor: oidc_pkce. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.login",
+        "x-actor": "oidc_pkce",
+        "x-authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/callback": {
+      "get": {
+        "operationId": "execution.callback",
+        "summary": "execution.callback",
+        "description": "Actor: oidc_pkce. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.callback",
+        "x-actor": "oidc_pkce",
+        "x-authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings",
+          "collaboration.auth_sessions"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/refresh": {
+      "post": {
+        "operationId": "execution.refresh",
+        "summary": "execution.refresh",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.refresh",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.auth_sessions"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/logout": {
+      "post": {
+        "operationId": "execution.logout",
+        "summary": "execution.logout",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.logout",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/adapters/host-transport/identity.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.auth_sessions"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/directory": {
+      "get": {
+        "operationId": "execution.directory",
+        "summary": "execution.directory",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.directory",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/tasks": {
+      "get": {
+        "operationId": "execution.tasks",
+        "summary": "execution.tasks",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.tasks",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/host/tasks.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "operationId": "execution.submit",
+        "summary": "execution.submit",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.submit",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.tasks",
+          "collaboration.agent_messages",
+          "collaboration.budgets",
+          "collaboration.streams",
+          "collaboration.events",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/host/task.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/execution/tasks/{id}/cancel": {
+      "post": {
+        "operationId": "execution.cancel",
+        "summary": "execution.cancel",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.cancel",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.tasks",
+          "collaboration.agent_actions",
+          "collaboration.attempts",
+          "collaboration.budgets",
+          "collaboration.checkouts",
+          "collaboration.nodes",
+          "collaboration.streams",
+          "collaboration.events",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/host/task.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/execution/approvals": {
+      "get": {
+        "operationId": "execution.approvals",
+        "summary": "execution.approvals",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.approvals",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/approvals/{id}/decide": {
+      "post": {
+        "operationId": "execution.decide",
+        "summary": "execution.decide",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.decide",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.approvals",
+          "collaboration.personal_dispatches",
+          "collaboration.streams",
+          "collaboration.events",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/tasks/{id}/share": {
+      "post": {
+        "operationId": "execution.share",
+        "summary": "execution.share",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.share",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.session_shares"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/shares/{id}/revoke": {
+      "post": {
+        "operationId": "execution.revokeShare",
+        "summary": "execution.revokeShare",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.revokeShare",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.session_shares",
+          "collaboration.streams"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/nodes/{id}/drain": {
+      "post": {
+        "operationId": "execution.drain",
+        "summary": "execution.drain",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.drain",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/nodes/{id}/resume": {
+      "post": {
+        "operationId": "execution.resumeNode",
+        "summary": "execution.resumeNode",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.resumeNode",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/nodes/{id}/revoke": {
+      "post": {
+        "operationId": "execution.revokeNode",
+        "summary": "execution.revokeNode",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.revokeNode",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/hello": {
+      "post": {
+        "operationId": "execution.hostHello",
+        "summary": "execution.hostHello",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostHello",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes",
+          "collaboration.streams"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/poll": {
+      "get": {
+        "operationId": "execution.hostPoll",
+        "summary": "execution.hostPoll",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostPoll",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/adapters/host-transport/delivery.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/ack": {
+      "post": {
+        "operationId": "execution.hostAck",
+        "summary": "execution.hostAck",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostAck",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.deliveries"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/receipt": {
+      "post": {
+        "operationId": "execution.hostReceipt",
+        "summary": "execution.hostReceipt",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostReceipt",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.receipts",
+          "collaboration.effects",
+          "collaboration.agent_messages",
+          "collaboration.personal_dispatches",
+          "collaboration.tasks",
+          "collaboration.attempts",
+          "collaboration.nodes",
+          "collaboration.checkouts",
+          "collaboration.budgets",
+          "collaboration.audit",
+          "collaboration.streams",
+          "collaboration.events"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/host/task.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/execution/tasks/{id}": {
+      "get": {
+        "operationId": "execution.taskDetail",
+        "summary": "execution.taskDetail",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.taskDetail",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/artifacts/{id}": {
+      "get": {
+        "operationId": "execution.artifact",
+        "summary": "execution.artifact",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.artifact",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/hosted/accounts": {
+      "get": {
+        "operationId": "execution.cloudAccounts",
+        "summary": "execution.cloudAccounts",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.cloudAccounts",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/hosted/allocations": {
+      "post": {
+        "operationId": "execution.allocate",
+        "summary": "execution.allocate",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.allocate",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.allocations",
+          "collaboration.cleanup_obligations",
+          "collaboration.personal_dispatches",
+          "collaboration.effects",
+          "collaboration.grants",
+          "collaboration.budgets",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "get": {
+        "operationId": "execution.allocations",
+        "summary": "execution.allocations",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.allocations",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized original PersonalDispatch lifecycle; reconcile reuses the original resource/effect identity"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/pairing/start": {
+      "post": {
+        "operationId": "execution.pairStart",
+        "summary": "execution.pairStart",
+        "description": "Actor: enrollment_key_proof. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.pairStart",
+        "x-actor": "enrollment_key_proof",
+        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/pairing/poll": {
+      "post": {
+        "operationId": "execution.pairPoll",
+        "summary": "execution.pairPoll",
+        "description": "Actor: enrollment_key_proof. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.pairPoll",
+        "x-actor": "enrollment_key_proof",
+        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings",
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/pairing/approve": {
+      "post": {
+        "operationId": "execution.pairApprove",
+        "summary": "execution.pairApprove",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.pairApprove",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings",
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/passkey/register/options": {
+      "post": {
+        "operationId": "execution.passkeyRegisterOptions",
+        "summary": "execution.passkeyRegisterOptions",
+        "description": "Actor: one_use_device_bootstrap. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.passkeyRegisterOptions",
+        "x-actor": "one_use_device_bootstrap",
+        "x-authority": "apps/gateway/src/adapters/host-transport/passkey.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/passkey/register/finish": {
+      "post": {
+        "operationId": "execution.passkeyRegisterFinish",
+        "summary": "execution.passkeyRegisterFinish",
+        "description": "Actor: webauthn_uv_bootstrap. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.passkeyRegisterFinish",
+        "x-actor": "webauthn_uv_bootstrap",
+        "x-authority": "apps/gateway/src/adapters/host-transport/passkey.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings",
+          "collaboration.devices",
+          "collaboration.identities"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/passkey/login/options": {
+      "post": {
+        "operationId": "execution.passkeyLoginOptions",
+        "summary": "execution.passkeyLoginOptions",
+        "description": "Actor: device_webauthn_challenge. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.passkeyLoginOptions",
+        "x-actor": "device_webauthn_challenge",
+        "x-authority": "apps/gateway/src/adapters/host-transport/passkey.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/passkey/login/finish": {
+      "post": {
+        "operationId": "execution.passkeyLoginFinish",
+        "summary": "execution.passkeyLoginFinish",
+        "description": "Actor: webauthn_uv. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.passkeyLoginFinish",
+        "x-actor": "webauthn_uv",
+        "x-authority": "apps/gateway/src/adapters/host-transport/passkey.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings",
+          "collaboration.auth_sessions",
+          "collaboration.identities"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/manage/profiles": {
+      "post": {
+        "operationId": "execution.profile",
+        "summary": "execution.profile",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.profile",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/management.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.profiles",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/manage/grants": {
+      "post": {
+        "operationId": "execution.grant",
+        "summary": "execution.grant",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.grant",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/management.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.grants",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/manage/invitations": {
+      "post": {
+        "operationId": "execution.invite",
+        "summary": "execution.invite",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.invite",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/management.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.invitations",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/manage/space-members": {
+      "post": {
+        "operationId": "execution.spaceMembers",
+        "summary": "execution.spaceMembers",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.spaceMembers",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/management.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.spaces",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/nodes/{id}/manifest": {
+      "post": {
+        "operationId": "execution.manifest",
+        "summary": "execution.manifest",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.manifest",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes",
+          "collaboration.instances",
+          "collaboration.checkouts"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/snapshots": {
+      "post": {
+        "operationId": "execution.snapshot",
+        "summary": "execution.snapshot",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.snapshot",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.snapshots"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/snapshots/{id}/pages/{page}": {
+      "get": {
+        "operationId": "execution.snapshotPage",
+        "summary": "execution.snapshotPage",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Public asset name; exact static allowlist applies."
+          }
+        ],
+        "x-use-case": "execution.snapshotPage",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/delta": {
+      "get": {
+        "operationId": "execution.delta",
+        "summary": "execution.delta",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.delta",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/prepared": {
+      "post": {
+        "operationId": "execution.hostPrepared",
+        "summary": "execution.hostPrepared",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostPrepared",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/adapters/host-transport/prepare-queue.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/approval": {
+      "post": {
+        "operationId": "execution.hostApproval",
+        "summary": "execution.hostApproval",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostApproval",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.approvals",
+          "collaboration.tasks",
+          "collaboration.events",
+          "collaboration.streams"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/rotate": {
+      "post": {
+        "operationId": "execution.hostRotate",
+        "summary": "execution.hostRotate",
+        "description": "Actor: host_certificate_enrollment_key. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostRotate",
+        "x-actor": "host_certificate_enrollment_key",
+        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/artifact-uploads": {
+      "post": {
+        "operationId": "execution.artifactBegin",
+        "summary": "execution.artifactBegin",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.artifactBegin",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.artifact_uploads",
+          "collaboration.tasks"
+        ],
+        "x-side-effects": [
+          "private object staging; no publication before domain commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/artifact-uploads/{id}/chunks/{index}": {
+      "post": {
+        "operationId": "execution.artifactChunk",
+        "summary": "execution.artifactChunk",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Public asset name; exact static allowlist applies."
+          }
+        ],
+        "x-use-case": "execution.artifactChunk",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.artifact_uploads"
+        ],
+        "x-side-effects": [
+          "private object staging; no publication before domain commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/artifact-uploads/{id}/commit": {
+      "post": {
+        "operationId": "execution.artifactCommit",
+        "summary": "execution.artifactCommit",
+        "description": "Actor: oidc_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.artifactCommit",
+        "x-actor": "oidc_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.artifact_uploads",
+          "collaboration.artifacts",
+          "collaboration.tasks"
+        ],
+        "x-side-effects": [
+          "private object staging; no publication before domain commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/artifact-uploads": {
+      "post": {
+        "operationId": "execution.hostArtifactBegin",
+        "summary": "execution.hostArtifactBegin",
+        "description": "Actor: host_certificate_effect. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostArtifactBegin",
+        "x-actor": "host_certificate_effect",
+        "x-authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.artifact_uploads",
+          "collaboration.tasks"
+        ],
+        "x-side-effects": [
+          "private object staging; publication only after authorization and domain commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/artifact-uploads/{id}/chunks/{index}": {
+      "post": {
+        "operationId": "execution.hostArtifactChunk",
+        "summary": "execution.hostArtifactChunk",
+        "description": "Actor: host_certificate_effect. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Public asset name; exact static allowlist applies."
+          }
+        ],
+        "x-use-case": "execution.hostArtifactChunk",
+        "x-actor": "host_certificate_effect",
+        "x-authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.artifact_uploads"
+        ],
+        "x-side-effects": [
+          "private object staging; publication only after authorization and domain commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/artifact-uploads/{id}/commit": {
+      "post": {
+        "operationId": "execution.hostArtifactCommit",
+        "summary": "execution.hostArtifactCommit",
+        "description": "Actor: host_certificate_effect. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.hostArtifactCommit",
+        "x-actor": "host_certificate_effect",
+        "x-authority": "apps/gateway/src/modules/execution/application/artifacts.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.artifact_uploads",
+          "collaboration.artifacts",
+          "collaboration.tasks"
+        ],
+        "x-side-effects": [
+          "private object staging; publication only after authorization and domain commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/sources": {
+      "get": {
+        "operationId": "execution.sources",
+        "summary": "execution.sources",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.sources",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/sources.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "post": {
+        "operationId": "execution.sourceCreate",
+        "summary": "execution.sourceCreate",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.sourceCreate",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/sources.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.sources",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/sources/{id}/consent": {
+      "post": {
+        "operationId": "execution.sourceConsent",
+        "summary": "execution.sourceConsent",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.sourceConsent",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/sources.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.sources",
+          "collaboration.streams",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/sources/{id}/delete": {
+      "post": {
+        "operationId": "execution.sourceDelete",
+        "summary": "execution.sourceDelete",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.sourceDelete",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/collaboration.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.sources",
+          "collaboration.deletions",
+          "collaboration.streams"
+        ],
+        "x-side-effects": [
+          "independent recovery deletion anchor"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/vault": {
+      "get": {
+        "operationId": "execution.vaultStatus",
+        "summary": "execution.vaultStatus",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.vaultStatus",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/vaults.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/vault/unlock": {
+      "post": {
+        "operationId": "execution.vaultUnlock",
+        "summary": "execution.vaultUnlock",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.vaultUnlock",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/vaults.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.vaults",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "private scoped key storage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/vault/lock": {
+      "post": {
+        "operationId": "execution.vaultLock",
+        "summary": "execution.vaultLock",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.vaultLock",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/vaults.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.vaults",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "private scoped key storage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/vault/rotate": {
+      "post": {
+        "operationId": "execution.vaultRotate",
+        "summary": "execution.vaultRotate",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.vaultRotate",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/vaults.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.vaults",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "private scoped key storage"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/manage/budgets": {
+      "post": {
+        "operationId": "execution.budget",
+        "summary": "execution.budget",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.budget",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/management.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.budgets",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      },
+      "get": {
+        "operationId": "execution.budgetStatus",
+        "summary": "execution.budgetStatus",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.budgetStatus",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/management.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/receipts": {
+      "post": {
+        "operationId": "execution.hostReceipts",
+        "summary": "execution.hostReceipts",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.hostReceipts",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.receipts",
+          "collaboration.effects",
+          "collaboration.agent_messages",
+          "collaboration.personal_dispatches",
+          "collaboration.tasks",
+          "collaboration.attempts",
+          "collaboration.nodes",
+          "collaboration.checkouts",
+          "collaboration.budgets",
+          "collaboration.audit",
+          "collaboration.streams",
+          "collaboration.events"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/host/task.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../contracts/host/receipt-batch.schema.json"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/execution/tasks/page": {
+      "get": {
+        "operationId": "execution.taskHistory",
+        "summary": "execution.taskHistory",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.taskHistory",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized projection; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/hosted/allocations/{id}/stop": {
+      "post": {
+        "operationId": "execution.allocationStop",
+        "summary": "execution.allocationStop",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.allocationStop",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "allocations"
+        ],
+        "x-side-effects": [
+          "authorized original PersonalDispatch lifecycle; reconcile reuses the original resource/effect identity"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/hosted/allocations/{id}/reconcile": {
+      "post": {
+        "operationId": "execution.allocationReconcile",
+        "summary": "execution.allocationReconcile",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.allocationReconcile",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "allocations",
+          "personal_dispatches",
+          "cleanup_obligations",
+          "audit"
+        ],
+        "x-side-effects": [
+          "authorized original PersonalDispatch lifecycle; reconcile reuses the original resource/effect identity"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/hosted/allocations/{id}/ready": {
+      "post": {
+        "operationId": "execution.allocationReady",
+        "summary": "execution.allocationReady",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.allocationReady",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/personal/application/hosted-lifecycle.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "allocations",
+          "tasks"
+        ],
+        "x-side-effects": [
+          "authorized original PersonalDispatch lifecycle; reconcile reuses the original resource/effect identity"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/approval-cleared": {
+      "post": {
+        "operationId": "execution.approvalCleared",
+        "summary": "execution.approvalCleared",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.approvalCleared",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.approvals",
+          "collaboration.tasks",
+          "collaboration.streams",
+          "collaboration.events",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/nodes/{id}/probe": {
+      "post": {
+        "operationId": "execution.beginProbe",
+        "summary": "execution.beginProbe",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.beginProbe",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/probe/challenge": {
+      "get": {
+        "operationId": "execution.probeChallenge",
+        "summary": "execution.probeChallenge",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.probeChallenge",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "none: authorized read-only response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/probe": {
+      "post": {
+        "operationId": "execution.probeReport",
+        "summary": "execution.probeReport",
+        "description": "Actor: host_certificate. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.probeReport",
+        "x-actor": "host_certificate",
+        "x-authority": "apps/gateway/src/modules/execution/application/host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/tasks/{id}/workspace": {
+      "post": {
+        "operationId": "execution.workspace",
+        "summary": "execution.workspace",
+        "description": "Actor: human_strong_session_csrf. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "handler-specific device/source/opaque ID and URL decoding"
+          }
+        ],
+        "x-use-case": "execution.workspace",
+        "x-actor": "human_strong_session_csrf",
+        "x-authority": "apps/gateway/src/modules/personal/application/workspace-prerequisites.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.personal_dispatches",
+          "collaboration.effects",
+          "collaboration.deliveries",
+          "collaboration.streams",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
     }
   },
   "components": {

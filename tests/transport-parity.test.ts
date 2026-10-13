@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { presentationRoute } from "../apps/gateway/src/speech/routes.js";
 import { httpRoutes } from "../apps/gateway/src/gateway/http-routes.js";
+import { EXECUTION_HTTP_OPERATIONS } from "../apps/gateway/src/adapters/host-transport/server.js";
 import { expect, it } from "vitest";
 import { owner, r6Gateway } from "./helpers/r6-gateway.js";
 
@@ -52,7 +53,7 @@ it("Fastify preserves read/write, raw rejection, CORS and WS pairing semantics",
 it("registers every inventoried HTTP entry exactly once, including embedded product assets", () => {
   const inventory = JSON.parse(readFileSync(new URL("../docs/api-entrypoints.json", import.meta.url), "utf8")) as { entries: Array<{ transport: string; method: string; entry: string; useCase: string }> };
   const expected = inventory.entries.filter(entry => entry.transport === "HTTP").map(entry => `${entry.method} ${entry.entry} ${entry.useCase}`).sort();
-  const actual = httpRoutes.map(route => `${route.method} ${route.url} ${route.useCase}`).sort();
+  const actual = [...httpRoutes.map(route => `${route.method} ${route.url} ${route.useCase}`), ...EXECUTION_HTTP_OPERATIONS.map(route => `${route.method} ${route.path} ${route.effect}`)].sort();
   expect(actual).toEqual(expected);
   expect(new Set(actual).size).toBe(actual.length);
 });

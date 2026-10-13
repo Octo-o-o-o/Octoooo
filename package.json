@@ -11,7 +11,7 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "build": "pnpm build:packages && pnpm --filter @anyvia/web build && pnpm --filter @anyvia/gateway build && node scripts/build-legacy-entrypoints.mjs",
+    "build": "pnpm build:packages && pnpm --filter @anyvia/web build && pnpm --filter @anyvia/gateway build && pnpm --filter @anyvia/agent-host build && node scripts/build-legacy-entrypoints.mjs",
     "backup": "node scripts/backup.mjs",
     "dev": "tsx src/index.ts",
     "e2e": "tsx scripts/e2e.ts",
@@ -56,7 +56,14 @@
     "test:tooling": "vitest run --project tooling --maxWorkers=2",
     "check:upgrade-traceability": "node scripts/check-upgrade-traceability.mjs",
     "check:model-prices": "tsx scripts/model-price-evidence.ts",
-    "refresh:model-prices": "tsx scripts/model-price-evidence.ts --refresh"
+    "refresh:model-prices": "tsx scripts/model-price-evidence.ts --refresh",
+    "test:multi-device:postgres": "tsx scripts/test-multi-device-postgres.ts",
+    "test:multi-device": "tsx scripts/test-multi-device-conformance.ts",
+    "test:multi-device:migration": "tsx scripts/test-multi-device-migration.ts",
+    "test:multi-device:resources": "tsx scripts/test-multi-device-resource-lifecycle.ts",
+    "test:multi-device:linux-worker": "tsx scripts/test-multi-device-linux-worker.ts",
+    "test:multi-device:linux-broker": "tsx scripts/test-multi-device-linux-broker.ts",
+    "test:multi-device:crash": "tsx scripts/test-multi-device-crash.ts"
   },
   "dependencies": {
     "@anyvia/client": "workspace:*",
@@ -72,24 +79,27 @@
     "yaml": "^2.9.0"
   },
   "devDependencies": {
+    "@agentclientprotocol/sdk": "1.7.0",
+    "@anthropic-ai/claude-agent-sdk": "0.3.295",
     "@eslint/js": "^10.0.1",
     "@modelcontextprotocol/client": "2.3.1",
     "@modelcontextprotocol/sdk": "1.32.1",
     "@openclaw/gateway-client": "2026.9.9",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.1",
+    "@types/pg": "8.23.1",
     "@types/ws": "^8.18.1",
     "@typescript/native": "npm:typescript@7.0.2",
     "esbuild": "0.28.2",
     "eslint": "^10.9.1",
     "fast-check": "^4.9.0",
+    "https-proxy-agent": "9.1.0",
+    "pg": "8.23.1",
     "playwright": "1.64.0",
     "tsx": "^4.23.12",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "^8.68.0",
-    "vitest": "^4.1.11",
-    "@agentclientprotocol/sdk": "1.7.0",
-    "@anthropic-ai/claude-agent-sdk": "0.3.295"
+    "vitest": "^4.1.11"
   },
   "packageManager": "pnpm@11.20.0"
 }
