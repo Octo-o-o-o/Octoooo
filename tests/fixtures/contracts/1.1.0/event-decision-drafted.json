@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.1.0",
+  "event_id": "00000000-0000-4000-8000-000000000034",
+  "correlation_id": "00000000-0000-4000-8000-000000000010",
+  "type": "decision.drafted",
+  "occurred_at": "2026-09-04T12:00:00Z",
+  "source": { "id": "tab5-desk", "kind": "surface" },
+  "subject": { "kind": "activity", "id": "00000000-0000-4000-8000-000000000001" },
+  "security": {
+    "source_trust": "untrusted",
+    "action_risk": "L1",
+    "side_effect_allowed": false
+  },
+  "payload": {
+    "kind": "inline",
+    "payload_version": "1.0.0",
+    "content_type": "application/json",
+    "data": {
+      "activity_id": "00000000-0000-4000-8000-000000000001",
+      "action_id": "confirm",
+      "request_id": "00000000-0000-4000-8000-000000000041",
+      "nonce": "n1",
+      "expires_at": "2026-09-04T13:00:00Z",
+      "group_id": "00000000-0000-4000-8000-000000000042",
+      "side_effect_allowed": false
+    }
+  }
+}

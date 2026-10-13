@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:presentation-references:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "references": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "opaque_ref": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "origin": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "assistant_reply"
+                  },
+                  "conversation": {
+                    "type": "string"
+                  },
+                  "turn": {
+                    "type": "string"
+                  },
+                  "result_kind": {
+                    "enum": [
+                      "reply",
+                      "action_result"
+                    ]
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "bound": {
+                    "type": "boolean"
+                  },
+                  "confirmation_id": {
+                    "type": "string"
+                  },
+                  "confirmation_phase": {
+                    "enum": [
+                      "pending",
+                      "settled"
+                    ]
+                  },
+                  "confirmation_expires_at": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "activity_ids": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "activities": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "type": "string"
+                        },
+                        "presentation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "updated_at",
+                        "presentation"
+                      ]
+                    }
+                  },
+                  "sources": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "observed_at": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "observed_at",
+                        "status"
+                      ]
+                    }
+                  },
+                  "usages": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "observed_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "observed_at"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "conversation",
+                  "turn",
+                  "result_kind",
+                  "revision",
+                  "bound"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "agent_result"
+                  },
+                  "message_id": {
+                    "type": "string"
+                  },
+                  "result_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "kind",
+                  "message_id",
+                  "result_revision"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "attention"
+                  },
+                  "source_identity_key": {
+                    "type": "string"
+                  },
+                  "episode_id": {
+                    "type": "string"
+                  },
+                  "activity_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "source_identity_key",
+                  "episode_id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "preview"
+                  },
+                  "phrase_id": {
+                    "const": "preview"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "phrase_id"
+                ]
+              }
+            ]
+          },
+          "expires_at": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "opaque_ref",
+          "origin",
+          "expires_at"
+        ]
+      }
+    }
+  },
+  "required": [
+    "references"
+  ]
+}

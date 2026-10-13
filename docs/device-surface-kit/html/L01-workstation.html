@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L01 · 近距键盘工作面</title>
+  <link rel="stylesheet" href="_kit.css" />
+</head>
+<body>
+  <header class="kit-head">
+    <p class="crumb"><a href="index.html">布局索引</a> · L01</p>
+    <h1>近距键盘工作面</h1>
+    <p class="why">坐姿 40–70cm、键盘一等。宽屏侧栏+主列+详情；窄窗（旧 13″ / 窗口化 1280）收掉侧栏。不要和掌机 1280 合并。</p>
+    <div class="kit-meta">
+      <span>16:9 / 16:10</span><span>逻辑宽 1280–2560</span><span>键+板+语音+摄+文件</span><span>P0 电脑族</span>
+    </div>
+    <div class="kit-controls">
+      <div class="grp"><span class="lbl">variant</span>
+        <button data-set="variant" data-value="wide" class="on">wide</button>
+        <button data-set="variant" data-value="narrow">narrow</button>
+      </div>
+      <div class="grp"><span class="lbl">role</span>
+        <button data-set="role" data-value="M">M</button>
+        <button data-set="role" data-value="MA">MA</button>
+        <button data-set="role" data-value="MAI">MAI</button>
+      </div>
+      <div class="grp"><span class="lbl">input</span>
+        <button data-set="input" data-value="keyboard">keyboard</button>
+        <button data-set="input" data-value="voice-keyboard">voice+key</button>
+        <button data-set="input" data-value="camera">+camera</button>
+        <button data-set="input" data-value="file">+file</button>
+      </div>
+      <div class="grp"><span class="lbl">state</span>
+        <button data-set="state" data-value="pairing">pairing</button>
+        <button data-set="state" data-value="idle">idle</button>
+        <button data-set="state" data-value="monitor">monitor</button>
+        <button data-set="state" data-value="unread">unread</button>
+        <button data-set="state" data-value="approval">approval</button>
+        <button data-set="state" data-value="composing">composing</button>
+        <button data-set="state" data-value="stale">stale</button>
+        <button data-set="state" data-value="offline">offline</button>
+      </div>
+      <span class="tiny" id="kit-now"></span>
+    </div>
+  </header>
+  <div class="kit-stage">
+    <div class="bezel laptop wide" data-variant-host data-variant="wide" data-variants="wide narrow" style="--frame-w:920px;--frame-h:560px">
+      <div class="screen" id="screen" data-role="MAI" data-input="voice-keyboard" data-state="approval">
+        <div class="top"><span class="brand">OCTOOOO</span><span><i class="dot"></i> home · MBP</span></div>
+        <div class="app fill">
+          <nav class="nav-side" id="l01-side">
+            <button class="on">收件箱 2</button>
+            <button>仪表盘</button>
+            <button>历史</button>
+            <button>设备</button>
+          </nav>
+          <main class="pad fill">
+            <div class="block-st block-st-pairing">
+              <div class="h">配对这台电脑</div>
+              <p class="muted">网关同机可直接批。码：<b>184 293</b></p>
+            </div>
+            <div class="block-st block-st-idle">
+              <div class="big">21:26</div>
+              <p class="muted">没有未读。网关 Mac mini · 3 hosts</p>
+            </div>
+            <div class="block-st block-st-monitor">
+              <div class="card">Claude · MBP · 进行中<br><span class="tiny">fresh 4s</span></div>
+            </div>
+            <div class="block-st block-st-unread">
+              <div class="card hot"><b>2 未读</b><p class="muted">额度窗口 81% · 一条失败</p></div>
+              <div class="card">Codex 等你看 diff</div>
+            </div>
+            <div class="block-st block-st-approval">
+              <div class="card attn"><b>需要拍板</b><p>是否允许改 docs/02？</p>
+                <div class="btns need-A">
+                  <button class="btn pri">批准</button>
+                  <button class="btn">拒绝</button>
+                  <button class="btn ghost">稍后</button>
+                </div>
+                <p class="tiny">强设备：可真批。访客 Desk 只能 draft。</p>
+              </div>
+            </div>
+            <div class="block-st block-st-composing">
+              <p class="muted">回发只进 test-inbox</p>
+            </div>
+            <div class="block-st block-st-stale">
+              <div class="card"><span class="chip">旧</span> 仍显示上一帧 · 16 分钟前</div>
+            </div>
+            <div class="block-st block-st-offline">
+              <div class="card">OFFLINE · 保留上帧 · 禁动作</div>
+            </div>
+          </main>
+        </div>
+        <div class="composer need-I">
+          <div class="ptt need-voice" style="width:40px;height:40px;margin:0">PTT</div>
+          <input class="need-keys" placeholder="补一句到原会话…" />
+          <button class="btn need-cam">摄</button>
+          <button class="btn need-file">文件</button>
+          <button class="btn pri">回发</button>
+        </div>
+      </div>
+      <div class="deck"></div>
+    </div>
+    <aside class="kit-note">
+      <b>为何独立</b>
+      <ul>
+        <li>近距 + 完整键盘是批准与长输入的主面。</li>
+        <li>narrow = 侧栏变底或汉堡，不是换族。</li>
+        <li>Mac mini 有人外接也走本族；单块无人常亮走 L05 远距或本族只 M，不要默认 L04。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="_kit.js"></script>
+  <script>
+    document.querySelector("[data-variant-host]").addEventListener("click", function () {}, true);
+    var host = document.querySelector("[data-variant-host]");
+    var obs = new MutationObserver(function () {
+      var v = host.getAttribute("data-variant");
+      host.style.setProperty("--frame-w", v === "narrow" ? "720px" : "920px");
+      var side = document.getElementById("l01-side");
+      if (side) side.style.display = v === "narrow" ? "none" : "flex";
+    });
+    obs.observe(host, { attributes: true });
+  </script>
+</body>
+</html>

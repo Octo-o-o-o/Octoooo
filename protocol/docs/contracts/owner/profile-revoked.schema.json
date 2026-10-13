@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-profile-revoked:1",
+  "type": "object",
+  "properties": {
+    "revoked": {
+      "const": true
+    }
+  },
+  "required": [
+    "revoked"
+  ],
+  "additionalProperties": true
+}

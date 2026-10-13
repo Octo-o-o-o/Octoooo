@@ -1,0 +1,510 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		001AA00000000000000000A0 /* WatchLiteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000060 /* WatchLiteApp.swift */; };
+		001AA00000000000000000A1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000061 /* ContentView.swift */; };
+		001AA00000000000000000A2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000063 /* Assets.xcassets */; };
+		001AA00000000000000000A3 /* WatchLiteProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000080 /* WatchLiteProjection.swift */; };
+		001AA00000000000000000A4 /* Freshness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000081 /* Freshness.swift */; };
+		001AA00000000000000000A5 /* DemoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000082 /* DemoStore.swift */; };
+		001AA00000000000000000A6 /* DemoLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000083 /* DemoLaunch.swift */; };
+		001AA00000000000000000A7 /* ISODate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000084 /* ISODate.swift */; };
+		001AA00000000000000000A8 /* fresh.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000090 /* fresh.json */; };
+		001AA00000000000000000A9 /* stale.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000091 /* stale.json */; };
+		001AA00000000000000000AA /* offline.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000092 /* offline.json */; };
+		001AA00000000000000000AB /* unknown.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000093 /* unknown.json */; };
+		001AA00000000000000000AC /* freshness-rules.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000094 /* freshness-rules.json */; };
+		001AA00000000000000000AD /* WatchLiteWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000005 /* WatchLiteWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		001AA00000000000000000B0 /* WatchLiteWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000070 /* WatchLiteWidget.swift */; };
+		001AA00000000000000000B1 /* WatchLiteWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000071 /* WatchLiteWidgetBundle.swift */; };
+		001AA00000000000000000B2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000073 /* Assets.xcassets */; };
+		001AA00000000000000000B3 /* WatchLiteProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000080 /* WatchLiteProjection.swift */; };
+		001AA00000000000000000B4 /* Freshness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000081 /* Freshness.swift */; };
+		001AA00000000000000000B5 /* DemoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000082 /* DemoStore.swift */; };
+		001AA00000000000000000B6 /* DemoLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000083 /* DemoLaunch.swift */; };
+		001AA00000000000000000B7 /* ISODate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000084 /* ISODate.swift */; };
+		001AA00000000000000000B8 /* fresh.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000090 /* fresh.json */; };
+		001AA00000000000000000B9 /* stale.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000091 /* stale.json */; };
+		001AA00000000000000000BA /* offline.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000092 /* offline.json */; };
+		001AA00000000000000000BB /* unknown.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000093 /* unknown.json */; };
+		001AA00000000000000000BC /* freshness-rules.json in Resources */ = {isa = PBXBuildFile; fileRef = 001AA0000000000000000094 /* freshness-rules.json */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		001AA0000000000000000030 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 001AA0000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 001AA0000000000000000003;
+			remoteInfo = WatchLiteWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		001AA0000000000000000013 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				001AA00000000000000000AD /* WatchLiteWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		001AA0000000000000000004 /* WatchLite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WatchLite.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		001AA0000000000000000005 /* WatchLiteWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WatchLiteWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		001AA0000000000000000060 /* WatchLiteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLiteApp.swift; sourceTree = "<group>"; };
+		001AA0000000000000000061 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		001AA0000000000000000062 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		001AA0000000000000000063 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		001AA0000000000000000070 /* WatchLiteWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLiteWidget.swift; sourceTree = "<group>"; };
+		001AA0000000000000000071 /* WatchLiteWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLiteWidgetBundle.swift; sourceTree = "<group>"; };
+		001AA0000000000000000072 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		001AA0000000000000000073 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		001AA0000000000000000080 /* WatchLiteProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLiteProjection.swift; sourceTree = "<group>"; };
+		001AA0000000000000000081 /* Freshness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freshness.swift; sourceTree = "<group>"; };
+		001AA0000000000000000082 /* DemoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoStore.swift; sourceTree = "<group>"; };
+		001AA0000000000000000083 /* DemoLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoLaunch.swift; sourceTree = "<group>"; };
+		001AA0000000000000000084 /* ISODate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISODate.swift; sourceTree = "<group>"; };
+		001AA0000000000000000090 /* fresh.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fresh.json; sourceTree = "<group>"; };
+		001AA0000000000000000091 /* stale.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = stale.json; sourceTree = "<group>"; };
+		001AA0000000000000000092 /* offline.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = offline.json; sourceTree = "<group>"; };
+		001AA0000000000000000093 /* unknown.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = unknown.json; sourceTree = "<group>"; };
+		001AA0000000000000000094 /* freshness-rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "freshness-rules.json"; path = "../fixtures/freshness-rules.json"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		001AA0000000000000000011 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		001AA0000000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		001AA0000000000000000050 = {
+			isa = PBXGroup;
+			children = (
+				001AA0000000000000000052 /* WatchLite */,
+				001AA0000000000000000053 /* WatchLiteWidget */,
+				001AA0000000000000000054 /* Shared */,
+				001AA0000000000000000055 /* Fixtures */,
+				001AA0000000000000000094 /* freshness-rules.json */,
+				001AA0000000000000000051 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		001AA0000000000000000051 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				001AA0000000000000000004 /* WatchLite.app */,
+				001AA0000000000000000005 /* WatchLiteWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		001AA0000000000000000052 /* WatchLite */ = {
+			isa = PBXGroup;
+			children = (
+				001AA0000000000000000060 /* WatchLiteApp.swift */,
+				001AA0000000000000000061 /* ContentView.swift */,
+				001AA0000000000000000063 /* Assets.xcassets */,
+				001AA0000000000000000062 /* Info.plist */,
+			);
+			path = WatchLite;
+			sourceTree = "<group>";
+		};
+		001AA0000000000000000053 /* WatchLiteWidget */ = {
+			isa = PBXGroup;
+			children = (
+				001AA0000000000000000071 /* WatchLiteWidgetBundle.swift */,
+				001AA0000000000000000070 /* WatchLiteWidget.swift */,
+				001AA0000000000000000073 /* Assets.xcassets */,
+				001AA0000000000000000072 /* Info.plist */,
+			);
+			path = WatchLiteWidget;
+			sourceTree = "<group>";
+		};
+		001AA0000000000000000054 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				001AA0000000000000000080 /* WatchLiteProjection.swift */,
+				001AA0000000000000000081 /* Freshness.swift */,
+				001AA0000000000000000082 /* DemoStore.swift */,
+				001AA0000000000000000083 /* DemoLaunch.swift */,
+				001AA0000000000000000084 /* ISODate.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		001AA0000000000000000055 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				001AA0000000000000000090 /* fresh.json */,
+				001AA0000000000000000091 /* stale.json */,
+				001AA0000000000000000092 /* offline.json */,
+				001AA0000000000000000093 /* unknown.json */,
+			);
+			name = Fixtures;
+			path = ../fixtures/projections;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		001AA0000000000000000002 /* WatchLite */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 001AA0000000000000000046 /* Build configuration list for PBXNativeTarget "WatchLite" */;
+			buildPhases = (
+				001AA0000000000000000010 /* Sources */,
+				001AA0000000000000000011 /* Frameworks */,
+				001AA0000000000000000012 /* Resources */,
+				001AA0000000000000000013 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				001AA0000000000000000031 /* PBXTargetDependency */,
+			);
+			name = WatchLite;
+			productName = WatchLite;
+			productReference = 001AA0000000000000000004 /* WatchLite.app */;
+			productType = "com.apple.product-type.application";
+		};
+		001AA0000000000000000003 /* WatchLiteWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 001AA0000000000000000047 /* Build configuration list for PBXNativeTarget "WatchLiteWidget" */;
+			buildPhases = (
+				001AA0000000000000000020 /* Sources */,
+				001AA0000000000000000021 /* Frameworks */,
+				001AA0000000000000000022 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WatchLiteWidget;
+			productName = WatchLiteWidget;
+			productReference = 001AA0000000000000000005 /* WatchLiteWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		001AA0000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					001AA0000000000000000002 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					001AA0000000000000000003 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 001AA0000000000000000040 /* Build configuration list for PBXProject "WatchLite" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 001AA0000000000000000050;
+			productRefGroup = 001AA0000000000000000051 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				001AA0000000000000000002 /* WatchLite */,
+				001AA0000000000000000003 /* WatchLiteWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		001AA0000000000000000012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				001AA00000000000000000A2 /* Assets.xcassets in Resources */,
+				001AA00000000000000000A8 /* fresh.json in Resources */,
+				001AA00000000000000000A9 /* stale.json in Resources */,
+				001AA00000000000000000AA /* offline.json in Resources */,
+				001AA00000000000000000AB /* unknown.json in Resources */,
+				001AA00000000000000000AC /* freshness-rules.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		001AA0000000000000000022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				001AA00000000000000000B2 /* Assets.xcassets in Resources */,
+				001AA00000000000000000B8 /* fresh.json in Resources */,
+				001AA00000000000000000B9 /* stale.json in Resources */,
+				001AA00000000000000000BA /* offline.json in Resources */,
+				001AA00000000000000000BB /* unknown.json in Resources */,
+				001AA00000000000000000BC /* freshness-rules.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		001AA0000000000000000010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				001AA00000000000000000A0 /* WatchLiteApp.swift in Sources */,
+				001AA00000000000000000A1 /* ContentView.swift in Sources */,
+				001AA00000000000000000A3 /* WatchLiteProjection.swift in Sources */,
+				001AA00000000000000000A4 /* Freshness.swift in Sources */,
+				001AA00000000000000000A5 /* DemoStore.swift in Sources */,
+				001AA00000000000000000A6 /* DemoLaunch.swift in Sources */,
+				001AA00000000000000000A7 /* ISODate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		001AA0000000000000000020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				001AA00000000000000000B1 /* WatchLiteWidgetBundle.swift in Sources */,
+				001AA00000000000000000B0 /* WatchLiteWidget.swift in Sources */,
+				001AA00000000000000000B3 /* WatchLiteProjection.swift in Sources */,
+				001AA00000000000000000B4 /* Freshness.swift in Sources */,
+				001AA00000000000000000B5 /* DemoStore.swift in Sources */,
+				001AA00000000000000000B6 /* DemoLaunch.swift in Sources */,
+				001AA00000000000000000B7 /* ISODate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		001AA0000000000000000031 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 001AA0000000000000000003 /* WatchLiteWidget */;
+			targetProxy = 001AA0000000000000000030 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		001AA0000000000000000041 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = watchos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		001AA0000000000000000042 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				COPY_PHASE_STRIP = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				GCC_OPTIMIZATION_LEVEL = s;
+				SDKROOT = watchos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		001AA0000000000000000043 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WatchLite/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Watch Lite";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.octoooo.watchlite.demo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		001AA0000000000000000044 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WatchLite/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Watch Lite";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.octoooo.watchlite.demo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		001AA0000000000000000045 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WatchLiteWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Watch Lite";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.octoooo.watchlite.demo.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		001AA0000000000000000048 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WatchLiteWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Watch Lite";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.octoooo.watchlite.demo.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		001AA0000000000000000040 /* Build configuration list for PBXProject "WatchLite" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				001AA0000000000000000041 /* Debug */,
+				001AA0000000000000000042 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		001AA0000000000000000046 /* Build configuration list for PBXNativeTarget "WatchLite" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				001AA0000000000000000043 /* Debug */,
+				001AA0000000000000000044 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		001AA0000000000000000047 /* Build configuration list for PBXNativeTarget "WatchLiteWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				001AA0000000000000000045 /* Debug */,
+				001AA0000000000000000048 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 001AA0000000000000000001 /* Project object */;
+}

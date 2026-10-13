@@ -1,0 +1,47 @@
+import type Database from "better-sqlite3";
+import { PresentationService } from "../modules/presentation/application/service.js";
+import type { PresentationContext } from "../modules/presentation/ports/context.js";
+import { createPresentationMedia, type PresentationMediaOptions } from "../adapters/media/presentation.js";
+import { SqlitePresentationRepository } from "../adapters/sqlite/presentation.js";
+import { SqliteAvatarRepository } from "../adapters/sqlite/avatar.js";
+import { ActivityService } from "../modules/activity/application/service.js";
+import { RoutingService } from "../modules/routing/application/service.js";
+import { SqliteRoutingRepository } from "../adapters/sqlite/routing.js";
+import { QueryAuthorization } from "../modules/authorization/application/service.js";
+import { SqliteAuthorizationRepository } from "../adapters/sqlite/authorization.js";
+import { SourceObservations } from "../modules/sources/application/service.js";
+import { SqliteSourceRepository } from "../adapters/sqlite/sources.js";
+import { UsageFacts } from "../modules/usage/application/service.js";
+import { SqliteUsageRepository } from "../adapters/sqlite/usage.js";
+import { ConsistentSync } from "../modules/sync/application/service.js";
+import { SqliteSyncRepository } from "../adapters/sqlite/sync.js";
+import { AgentInput } from "../agent-input.js";
+import { defaultSessionRoots, knownClaudeLikeKeys, resolveSessionTitles } from "../adapters/session-scan.js";
+import type { GatewayConfig } from "../config.js";
+import type { Store } from "../store.js";
+import type { EventJournal } from "../events.js";
+import type { ProviderRegistry } from "../providers.js";
+
+/** One process-local authority; HTTP/WS adapters share these exact services. */
+export function composeServices(config: GatewayConfig, store: Store, journal: EventJournal, providers: ProviderRegistry, restrictedDispatch?: ConstructorParameters<typeof AgentInput>[3]) {
+  const activities = new ActivityService(store, journal, providers);
+  const routing = new RoutingService(new SqliteRoutingRepository(store), journal, providers);
+  const authorization = new QueryAuthorization(new SqliteAuthorizationRepository(store), routing);
+  const scan = config.sessionScan;
+  const observations = new SourceObservations(new SqliteSourceRepository(store), authorization,
+    scan ? (pending) => resolveSessionTitles(pending, defaultSessionRoots(scan.home)) : undefined,
+    scan?.enabled ? () => knownClaudeLikeKeys(defaultSessionRoots(scan.home)) : undefined);
+  const agentInput = new AgentInput(store.database, (id) => {
+    const device = store.getDevice(id);
+    return device && device.revoked_at === null && authorization.active(id)
+      ? `${device.token_hash}:${authorization.fingerprint(id)}` : null;
+  }, undefined, restrictedDispatch, config.externalConnectors);
+  const usage = new UsageFacts(new SqliteUsageRepository(store));
+  usage.importLegacy(store.listQuotaWindows()); usage.compactToLatestSample(); usage.forgetSubscriptionTokens();
+  const sync = new ConsistentSync(new SqliteSyncRepository(store), authorization, observations, usage);
+  return { activities, routing, authorization, observations, agentInput, usage, sync };
+}
+
+export function composePresentation(db: Database.Database, deps: PresentationContext & PresentationMediaOptions): PresentationService {
+  return new PresentationService(new SqlitePresentationRepository(db), new SqliteAvatarRepository(db), createPresentationMedia(deps), deps);
+}

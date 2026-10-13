@@ -1,0 +1,42 @@
+--- a/firmware/tab5/managed_components/espressif__esp_hosted/host/mcu/eh_host_mcu_transport/src/eh_host_bus_sdio.c
++++ b/firmware/tab5/managed_components/espressif__esp_hosted/host/mcu/eh_host_mcu_transport/src/eh_host_bus_sdio.c
+@@ -340,6 +340,19 @@
+ #endif
+ }
+ 
++/* Deaggregated RX frames are CPU copies, never submitted to SDIO DMA.
++ * Size them to the frame and prefer external RAM through the port allocator.
++ * TX and the staging buffers retain their existing allocation requirements. */
++static inline void *sdio_rx_frame_alloc(size_t size)
++{
++	if (size > MAX_SDIO_BUFFER_SIZE) return NULL;
++#if EH_HOST_USE_MEMPOOL
++	return sdio_buffer_alloc(MEMSET_REQUIRED);
++#else
++	return eh_host_port_dma_alloc_aligned(size, HOSTED_MEM_ALIGNMENT_64);
++#endif
++}
++
+ static inline void sdio_buffer_free(void *buf)
+ {
+ #if EH_HOST_USE_MEMPOOL
+@@ -1284,7 +1297,7 @@
+ 			return ESP_FAIL;
+ 		}
+ 
+-		uint8_t *pkt_rxbuff = sdio_buffer_alloc(MEMSET_REQUIRED);
++		uint8_t *pkt_rxbuff = sdio_rx_frame_alloc(packet_size);
+ 		if (pkt_rxbuff) {
+ 			memcpy(pkt_rxbuff, buf, packet_size);
+ 			if (sdio_push_pkt_to_queue(pkt_rxbuff, len, offset))
+@@ -1378,7 +1391,9 @@
+ 			}
+ 			return ESP_FAIL;
+ 		}
+-		pkt_rxbuff = sdio_buffer_alloc(MEMSET_REQUIRED);
++		packet_size = (uint32_t)len + offset;
++		if (packet_size > buf_len) return ESP_FAIL;
++		pkt_rxbuff = sdio_rx_frame_alloc(packet_size);
+ 		if (!pkt_rxbuff) {
+ 			if (!mempool_oom_logged) {
+ 				ESP_LOGW(TAG, "mempool OOM start (RX)");

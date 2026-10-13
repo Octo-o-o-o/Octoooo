@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:http-cancel-receipt:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "state",
+    "playback"
+  ],
+  "properties": {
+    "state": {
+      "enum": [
+        "queued",
+        "submitting",
+        "ready",
+        "upstream_unknown",
+        "failed",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "playback": {
+      "enum": [
+        "not_started",
+        "start_committed",
+        "playing",
+        "done",
+        "cancelled",
+        "expired",
+        "playback_unknown"
+      ]
+    }
+  }
+}

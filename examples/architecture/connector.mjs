@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+const { builtinSources } = await import(new URL('../runtime/source-connectors.mjs', import.meta.url).href);
+const context={identity:{source_id:'claude-code',instance_id:'fixture',host_id:'fixture'},observedAt:new Date().toISOString(),eventId:'fixture-1'};
+const observe=builtinSources.handler('claude-hooks','observe');
+assert.equal(observe({session_id:'session',hook_event_name:'Stop',transcript_path:'/not-read'},context).status,'idle');
+assert.throws(()=>builtinSources.handler('claude-hooks','control'));
+assert.throws(()=>observe({session_id:'session',hook_event_name:'invalid'},context));
+assert.equal(observe({session_id:'another',hook_event_name:'PreToolUse'},context).status,'running');
+const usage=builtinSources.handler('aindle-usage','usage');
+const unknown=usage({provider:'fixture',account:'one',window:'week',metric:'used_percent',observed_at:context.observedAt,value:null,resets_at:null,window_minutes:10080});
+assert.equal(unknown.value,null);
+console.log(JSON.stringify({passed:true,synthetic:true,capabilities:builtinSources.describe()}));

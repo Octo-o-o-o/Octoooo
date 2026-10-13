@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anyvia 主标系统：响应式层级与到达动画</title>
+<style>
+:root{--paper:#F7F5F0;--ink:#202320;--copper:#B76546;--muted:#6B7066;--line:rgba(32,35,32,.17);--warm:#ECE9E1;--sans:Inter,"PingFang SC","Noto Sans SC",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:"SFMono-Regular",Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--paper:#171C18;--ink:#EDEEE6;--copper:#D99270;--muted:#A5AFA1;--line:rgba(232,239,224,.18);--warm:#252D26}}
+html[data-theme=dark]{--paper:#171C18;--ink:#EDEEE6;--copper:#D99270;--muted:#A5AFA1;--line:rgba(232,239,224,.18);--warm:#252D26}
+html[data-theme=light]{--paper:#F7F5F0;--ink:#202320;--copper:#B76546;--muted:#6B7066;--line:rgba(32,35,32,.17);--warm:#ECE9E1}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.7 var(--sans);padding:32px clamp(16px,4vw,48px) 48px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 28px}
+h2{font-size:15px;font-weight:600;margin:32px 0 6px}.cap{font-size:12px;color:var(--muted);margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+.tile{border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-width:0;flex:1 1 220px}
+.tile.dark{background:#202320;color:#EDEEE6;--ink:#EDEEE6;--copper:#D99270}
+.tile small{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--muted)}
+.mark{display:block;color:var(--ink)}
+.lockup{display:flex;align-items:center;gap:.28em;color:var(--ink)}
+.lockup .mark{height:1em;width:auto}
+.word{font-weight:700;letter-spacing:-.045em;line-height:1;font-size:1.05em}
+.lockup.h{font-size:40px}.lockup.s{font-size:22px}
+.sizes{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}.sizes div{text-align:center}
+/* 到达动画：短笔画从右下滑入并落定，300ms，easeOut；仅播放一次 */
+.arrive .short{transform-origin:center;transform:translate(14px,10px);opacity:0}
+.arrive.play .short{animation:arrive .3s cubic-bezier(.19,1,.22,1) forwards}
+@keyframes arrive{to{transform:translate(0,0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.arrive .short{transform:none;opacity:1;animation:none}}
+button{font:12px var(--sans);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:4px;cursor:pointer}
+.toggle{position:fixed;right:16px;top:16px}
+.spec{font-size:12.5px;color:var(--ink);max-width:760px}.spec li{margin:4px 0}
+</style></head><body>
+<button class="toggle" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">切换明暗</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="-12 -12 162.9 124"><path class="long" fill="currentColor" d="M3.27 94.71 A3.46 3.46 0 0 0 6.22 100.00 L40.27 100.00 A5.41 5.41 0 0 0 44.88 97.43 L88.15 27.15 A3.03 3.03 0 0 0 88.21 24.07 L77.55 5.16 A10.82 10.82 0 0 0 58.92 4.79 Z"/><path class="short" fill="var(--copper)" d="M77.46 52.01 A2.60 2.60 0 0 1 79.74 48.16 L106.75 48.16 A3.46 3.46 0 0 1 109.75 49.88 L136.59 96.10 A2.60 2.60 0 0 1 134.34 100.00 L106.65 100.00 A4.76 4.76 0 0 1 102.47 97.53 Z"/></symbol></svg>
+<h1>Anyvia 主标系统</h1><p class="sub">三级响应式层级、单色规则、到达动画。几何来自 docs/brand/anyvia-mark.svg，页面只引用不重画。</p>
+
+<h2>1 · 三级响应式</h2><p class="cap">按可用宽度选择：≥ 120px 用标 + 字标；40–120px 只用单标；纯文字环境只用字标。</p>
+<div class="row">
+<div class="tile"><span class="lockup h"><svg class="mark" viewBox="-12 -12 162.9 124"><use href="#mark"/></svg><span class="word">Anyvia</span></span><small>LEVEL 1 · 标 + 字标</small></div>
+<div class="tile"><svg class="mark" viewBox="-12 -12 162.9 124" style="width:96px"><use href="#mark"/></svg><small>LEVEL 2 · 单标</small></div>
+<div class="tile"><span class="word" style="font-size:40px">Anyvia</span><small>LEVEL 3 · 仅字标</small></div>
+</div>
+
+<h2>2 · 单色与反白</h2><p class="cap">长笔画随主题墨色，短笔画永远铜色；不加描边与投影。</p>
+<div class="row">
+<div class="tile"><span class="lockup s"><svg class="mark" viewBox="-12 -12 162.9 124"><use href="#mark"/></svg><span class="word">Anyvia</span></span><small>纸底</small></div>
+<div class="tile dark"><span class="lockup s"><svg class="mark" viewBox="-12 -12 162.9 124"><use href="#mark"/></svg><span class="word">Anyvia</span></span><small>墨底</small></div>
+<div class="tile"><div class="sizes"><div><svg class="mark" viewBox="-12 -12 162.9 124" style="width:64px"><use href="#mark"/></svg><small>64</small></div><div><svg class="mark" viewBox="-12 -12 162.9 124" style="width:32px"><use href="#mark"/></svg><small>32</small></div><div><svg class="mark" viewBox="-12 -12 162.9 124" style="width:16px"><use href="#mark"/></svg><small>16</small></div></div><small>最小 16px</small></div>
+</div>
+
+<h2>3 · 到达动画（超级符号）</h2><p class="cap">短笔画从右下滑入并搭上长笔画，300ms，只播一次；用于加载完成、事项到达、通知图标。尊重系统"减少动态"。</p>
+<div class="row">
+<div class="tile"><svg id="arrive" class="mark arrive play" viewBox="-12 -12 162.9 124" style="width:140px"><path class="long" fill="currentColor" d="M3.27 94.71 A3.46 3.46 0 0 0 6.22 100.00 L40.27 100.00 A5.41 5.41 0 0 0 44.88 97.43 L88.15 27.15 A3.03 3.03 0 0 0 88.21 24.07 L77.55 5.16 A10.82 10.82 0 0 0 58.92 4.79 Z"/><path class="short" fill="var(--copper)" d="M77.46 52.01 A2.60 2.60 0 0 1 79.74 48.16 L106.75 48.16 A3.46 3.46 0 0 1 109.75 49.88 L136.59 96.10 A2.60 2.60 0 0 1 134.34 100.00 L106.65 100.00 A4.76 4.76 0 0 1 102.47 97.53 Z"/></svg><button onclick="var e=document.getElementById('arrive');e.classList.remove('play');void e.getBoundingClientRect();e.classList.add('play')">再播一次</button></div>
+<div class="tile"><ul class="spec" style="margin:0;padding-left:18px">
+<li>位移：短笔画从 (+14, +10) 单位滑到原位，透明度 0 → 1。</li>
+<li>时长 300ms，缓动 cubic-bezier(.19,1,.22,1)，不回弹。</li>
+<li>长笔画静止，不缩放、不旋转。</li>
+<li>一次事件只播一次；列表中多条事项到达时只在最新一条播。</li>
+<li>prefers-reduced-motion 时直接呈现终态。</li>
+</ul></div>
+</div>
+</body></html>

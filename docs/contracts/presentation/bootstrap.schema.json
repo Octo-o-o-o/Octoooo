@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:presentation-bootstrap:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "const": "anyvia.presentation/1"
+    },
+    "stt": {
+      "const": "unchanged"
+    },
+    "preferences_writable": {
+      "type": "boolean"
+    },
+    "tts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configured": {
+          "type": "boolean"
+        },
+        "desired_enabled": {
+          "type": "boolean"
+        },
+        "effective_enabled": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "configured",
+        "desired_enabled",
+        "effective_enabled",
+        "reason"
+      ]
+    },
+    "avatar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configured": {
+          "type": "boolean"
+        },
+        "desired_enabled": {
+          "type": "boolean"
+        },
+        "effective_enabled": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "variant": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "configured",
+        "desired_enabled",
+        "effective_enabled",
+        "reason",
+        "id",
+        "version",
+        "variant"
+      ]
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doubao_sample_rate": {
+          "type": "string"
+        },
+        "real_service": {
+          "const": "pending_probe"
+        }
+      },
+      "required": [
+        "doubao_sample_rate",
+        "real_service"
+      ]
+    },
+    "cubism": {
+      "const": false
+    },
+    "ai_studio": {
+      "const": false
+    }
+  },
+  "required": [
+    "contract",
+    "stt",
+    "preferences_writable",
+    "tts",
+    "avatar",
+    "generation",
+    "provider",
+    "cubism",
+    "ai_studio"
+  ]
+}

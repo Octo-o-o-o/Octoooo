@@ -1,0 +1,106 @@
+{
+  "home": {
+    "protocol_version": 1,
+    "message_id": "msg_a3db63f2dee548c1",
+    "session_id": "m1-local",
+    "type": "home.summary",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "connection": {
+        "desktop": "online",
+        "phone": "not_in_path",
+        "source": "online",
+        "desktop_label": "已连接",
+        "phone_label": "本路未用手机",
+        "source_label": "已连接"
+      },
+      "freshness": {
+        "observed_at": "2026-09-09T11:59:52Z",
+        "generated_at": "2026-09-09T11:59:59Z",
+        "age_ms": 8000,
+        "age_label": "刚刚",
+        "stale": false,
+        "status": "fresh",
+        "sla_ms": 60000,
+        "cache_note": "采集时间，不是界面生成时间"
+      },
+      "pending_count": 0,
+      "task_count": 0,
+      "headline": {
+        "kind": "idle",
+        "title": "空闲",
+        "project_label": "",
+        "ref": ""
+      },
+      "quota_hint": null,
+      "note": "空列表",
+      "scenario": "empty_all",
+      "nav": [
+        "inbox",
+        "tasks",
+        "quota",
+        "history"
+      ],
+      "can_reply": false
+    }
+  },
+  "inbox": {
+    "protocol_version": 1,
+    "message_id": "msg_536da6affb9d4e2b",
+    "session_id": "m1-local",
+    "type": "inbox.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [],
+      "next_cursor": null,
+      "total": 0,
+      "empty": true,
+      "can_reply": false
+    }
+  },
+  "tasks": {
+    "protocol_version": 1,
+    "message_id": "msg_56a77e36613b4b3e",
+    "session_id": "m1-local",
+    "type": "tasks.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [],
+      "next_cursor": null,
+      "total": 0,
+      "empty": true
+    }
+  },
+  "quotas": {
+    "protocol_version": 1,
+    "message_id": "msg_cfd21bc3ba9f4db9",
+    "session_id": "m1-local",
+    "type": "quotas.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [],
+      "next_cursor": null,
+      "total": 0,
+      "empty": true,
+      "selected": null,
+      "summed": false,
+      "can_total": false
+    }
+  },
+  "history": {
+    "protocol_version": 1,
+    "message_id": "msg_ff4e75dd76c348df",
+    "session_id": "m1-local",
+    "type": "history.page",
+    "sent_at": "2026-09-09T12:00:00Z",
+    "payload": {
+      "items": [],
+      "next_cursor": null,
+      "total": 0,
+      "empty": true,
+      "readonly": true,
+      "can_act": false
+    }
+  },
+  "exported_at": "2026-09-09T12:00:00Z"
+}
