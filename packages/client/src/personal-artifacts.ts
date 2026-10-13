@@ -1,4 +1,4 @@
-import type { DeviceClient } from "./client.js";
+import type { DeviceTransport } from "./device-transport.js";
 
 export interface DeviceArtifactReference {
   grantId: string; grantRevision: number; spaceId: string; caseId: string | null; artifactId: string; versionId: string;
@@ -10,7 +10,7 @@ function identity(ref: DeviceArtifactReference): string {
     ref.title, ref.fileName, ref.mimeType, ref.byteLength, ref.expiresAt, ref.sourceKind, ref.sourceControl]);
 }
 export class PersonalArtifactClient {
-  constructor(private readonly device: DeviceClient) {}
+  constructor(private readonly device: DeviceTransport) {}
   async catalog(signal?: AbortSignal): Promise<DeviceArtifactReference[]> {
     const result = await this.device.request<{ version: 1; artifacts: DeviceArtifactReference[] }>("/v3/device/personal/artifacts", { ...(signal ? { signal } : {}) });
     if (!Array.isArray(result.artifacts) || new Set(result.artifacts.map(r => r.grantId)).size !== result.artifacts.length) throw new Error("成果授权目录不匹配。");

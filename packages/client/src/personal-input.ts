@@ -1,4 +1,4 @@
-import type { DeviceClient } from "./client.js";
+import type { DeviceTransport } from "./device-transport.js";
 import { validDeviceHttpContract } from "@anyvia/contracts/browser";
 import { createRequestId } from "./request-id.js";
 
@@ -35,7 +35,7 @@ function bindReceipt(value: PersonalInputReceipt, original: PersonalInputSubmiss
 }
 /** v3 has its own exact permission and boundary; no v2 scope or Owner credential substitution. */
 export class PersonalInputClient {
-  constructor(private readonly device: DeviceClient) {}
+  constructor(private readonly device: Pick<DeviceTransport, "request">) {}
   private request<T>(body: unknown, signal?: AbortSignal): Promise<T> {
     return this.device.request<T>("/v3/device/personal/input", { method: "POST", body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000) });
   }
