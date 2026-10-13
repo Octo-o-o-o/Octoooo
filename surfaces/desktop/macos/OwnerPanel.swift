@@ -7,7 +7,7 @@ struct PanelIdentity: Codable {
     var token: String?
     var preferences: [String: String]?
 }
-@MainActor final class OwnerPanel: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+@MainActor final class OwnerPanel: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate, NSWindowDelegate {
     static let preferenceKeys: Set<String> = ["octoooo.skin", "octoooo.eink", "octoooo.fontStep", "octoooo.deviceLabel", "octoooo.deskWidgets", "octoooo.pages"]
     let origin: URL
     let identityFile: URL
@@ -20,7 +20,12 @@ struct PanelIdentity: Codable {
     var persistenceFailure: String?
     weak var host: GatewayHost?
     private var ownerToken = ""
-    init(host: GatewayHost) throws {
+    private let focused: Bool
+    private var closed = false
+    private var openFullPanel: (() -> Void)?
+    var onClose: (() -> Void)?
+    init(host: GatewayHost, focused: Bool = false, openFullPanel: (() -> Void)? = nil) throws {
+        self.focused = focused; self.openFullPanel = openFullPanel
         guard let description = host.description, let origin = URL(string: description.url), origin.host == "127.0.0.1", host.available else {
             throw DesktopFailure(message: "本机网关尚未通过实例核验。")
         }
@@ -45,16 +50,22 @@ struct PanelIdentity: Codable {
         configuration.userContentController.add(self, name: "anyviaPreference")
         try updateBootstrap()
         webView.navigationDelegate = self; webView.uiDelegate = self
-        window.title = "Anyvia · 完整面板"
+        window.title = focused ? "Anyvia · 现在" : "Anyvia · 完整面板"
         window.isReleasedWhenClosed = false; window.minSize = NSSize(width: 900, height: 650)
         window.contentView = webView; window.center()
+        if focused {
+            window.minSize = NSSize(width: 400, height: 560)
+            window.setContentSize(NSSize(width: 520, height: 740)); window.center(); window.delegate = self
+        }
         let accessory = NSTitlebarAccessoryViewController()
-        let sample = NSButton(title: "发送测试消息", target: self, action: #selector(sendDemo))
+        let sample = NSButton(title: focused ? "打开完整面板" : "发送测试消息", target: self, action: focused ? #selector(openFull) : #selector(sendDemo))
         sample.bezelStyle = .rounded; sample.setAccessibilityIdentifier("send-demo")
         sample.frame = NSRect(x: 0, y: 0, width: 140, height: 30)
         accessory.view = sample; accessory.layoutAttribute = .right
         window.addTitlebarAccessoryViewController(accessory)
-        webView.load(URLRequest(url: origin.appendingPathComponent("owner")))
+        var entry = URLComponents(url: origin.appendingPathComponent("owner"), resolvingAgainstBaseURL: false)!
+        if focused { entry.queryItems = [URLQueryItem(name: "experience", value: "focus")] }
+        webView.load(URLRequest(url: entry.url!))
     }
     private func updateBootstrap() throws {
         webView.configuration.userContentController.removeAllUserScripts()
@@ -178,11 +189,16 @@ struct PanelIdentity: Codable {
         picker.beginSheetModal(for: window) { response in completionHandler(response == .OK ? picker.url : nil) }
     }
     func show() { window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
+    @objc private func openFull() { let action = openFullPanel; close(); action?() }
+    func windowDidResignKey(_ notification: Notification) { if focused { close() } }
+    func windowWillClose(_ notification: Notification) { if focused { close() } }
     func close() {
+        guard !closed else { return }; closed = true
         webView.stopLoading(); webView.configuration.userContentController.removeAllUserScripts()
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaIdentity")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaReset")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaPreference")
         window.close(); webView.loadHTMLString("", baseURL: nil)
+        onClose?()
     }
 }

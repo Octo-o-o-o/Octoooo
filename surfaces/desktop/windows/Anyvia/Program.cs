@@ -27,6 +27,8 @@ public sealed class DesktopContext : ApplicationContext
     private readonly NotifyIcon tray;
     private readonly GatewaySetupForm setup;
     private OwnerPanel? panel;
+    private OwnerPanel? intentPanel;
+    private IntentHotKey? intentHotKey;
     private readonly System.Windows.Forms.Timer timer=new(){Interval=1000};
     private bool exiting;
     private bool busy;
@@ -51,6 +53,15 @@ public sealed class DesktopContext : ApplicationContext
         login.CheckedChanged+=(_,_)=>{using var key=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"); if(login.Checked)key.SetValue("Anyvia",LoginCommand());else if(Equals(key.GetValue("Anyvia"),LoginCommand()))key.DeleteValue("Anyvia",false);};
         setup.FormClosing+=(_,e)=>{if(!exiting){e.Cancel=true;setup.Hide();}};
         var menu=new ContextMenuStrip();
+        menu.Items.Add("接续当前事项",null,async(_,_)=>await OpenIntent());
+        var shortcut = new ToolStripMenuItem("启用快捷入口 Ctrl+Alt+Space");
+        shortcut.Click += (_,_) => {
+            if (intentHotKey is not null) { intentHotKey.Dispose(); intentHotKey = null; shortcut.Checked = false; return; }
+            intentHotKey = new IntentHotKey(() => setup.BeginInvoke(async () => await OpenIntent()));
+            if (!intentHotKey.Registered) { intentHotKey.Dispose(); intentHotKey = null; MessageBox.Show(setup,"快捷键已被占用，仍可从托盘打开当前事项。","快捷入口"); }
+            shortcut.Checked = intentHotKey is not null;
+        };
+        menu.Items.Add(shortcut);
         menu.Items.Add("打开完整面板",null,async(_,_)=>await OpenPanel());
         menu.Items.Add("网关与设置",null,(_,_)=>{setup.Show();setup.Activate();});
         menu.Items.Add("启动 / 重试",null,async(_,_)=>await Run(host.Start));
@@ -59,7 +70,7 @@ public sealed class DesktopContext : ApplicationContext
         tray=new NotifyIcon{Icon=DesktopStyle.AppIcon,Text="Anyvia · 尚未初始化",ContextMenuStrip=menu,Visible=true};
         tray.MouseClick+=async(_,e)=>{if(e.Button==MouseButtons.Left){if(host.Ready)await OpenPanel();else {setup.Show();setup.Activate();}}};
         host.Changed+=Refresh;
-        host.Unavailable += () => { panel?.Close(); panel = null; };
+        host.Unavailable += () => { panel?.Close(); panel = null; intentPanel?.Close(); intentPanel = null; };
         timer.Tick+=(_,_)=>host.CheckChild();timer.Start();Refresh();
         setup.Shown+=async(_,_)=>{if(File.Exists(Path.Combine(host.Home,"gateway.env")))await Run(async()=>{await host.Initialize();if(host.Recovery is not null)return;setup.Port.Value=new Uri(host.Origin).Port;if(host.State.run)await host.Start();});};
         setup.Show();
@@ -68,5 +79,10 @@ public sealed class DesktopContext : ApplicationContext
     private void Refresh(){setup.RefreshState(host,busy);tray.Text=("Anyvia · "+host.Status)[..Math.Min(63,("Anyvia · "+host.Status).Length)];}
     private async Task Run(Func<Task> action){if(busy)return;busy=true;Refresh();try{await action();}catch(Exception ex){MessageBox.Show(setup,ex.Message,"Anyvia");}finally{busy=false;Refresh();}}
     private async Task OpenPanel()=>await Run(async()=>{if(!host.Ready || !await host.Probe())throw new InvalidOperationException("请先启动并验证本机网关");if(panel is null || panel.IsDisposed)panel=new OwnerPanel(host);panel.Show();panel.Activate();});
-    protected override void Dispose(bool disposing){if(disposing){timer.Dispose();tray.Dispose();setup.Dispose();host.Dispose();}base.Dispose(disposing);}
+    private async Task OpenIntent()=>await Run(async()=>{
+        if(!host.Ready || !await host.Probe())throw new InvalidOperationException("请先启动并验证本机网关");
+        if(intentPanel is null || intentPanel.IsDisposed)intentPanel=new OwnerPanel(host,true,()=>setup.BeginInvoke(async()=>await OpenPanel()));
+        intentPanel.Show();intentPanel.Activate();
+    });
+    protected override void Dispose(bool disposing){if(disposing){intentHotKey?.Dispose();intentPanel?.Dispose();timer.Dispose();tray.Dispose();setup.Dispose();host.Dispose();}base.Dispose(disposing);}
 }

@@ -443,7 +443,7 @@ internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attenti
                 Button(onClick={val guard=context.getSystemService(KeyguardManager::class.java);guard.createConfirmDeviceCredentialIntent("解锁本机草稿","只解锁本机加密材料，不授权发送任务")?.let{unlock.launch(it)}}){Text("验证本机解锁以访问草稿")}
                 OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest&&input.media==null&&!speechRunning,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
                 Text("语音只用系统本机识别，最终文字先留在这里核对；不上传录音、不自动发送。",style=MaterialTheme.typography.bodySmall)
-                TextButton(enabled=!input.busy&&!input.hasRequest&&!speechRunning,onClick={
+                Button(modifier=Modifier.fillMaxWidth().heightIn(min=if(initiallyExpanded)64.dp else 48.dp).testTag("personal-voice-start"),enabled=!input.busy&&!input.hasRequest&&!speechRunning,onClick={
                     speechDraft=input.id;speechOriginal=input.text;consent=false;speechText=""
                     if(!speech.available())speechStatus="此系统没有本机识别能力，未切换到远端"
                     else if(context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)speech.start()
