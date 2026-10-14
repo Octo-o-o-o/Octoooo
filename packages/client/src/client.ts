@@ -8,6 +8,7 @@ import type { Activity, ReplyRecord, EventEnvelope } from "@anyvia/contracts/typ
 import type { AgentCatalog, AgentQueue, AgentMessageView, SourceObservation, UsageView, ConsumptionResponse, QuotaProjection, AssistantReply, AssistantActionResult } from "@anyvia/contracts/resources";
 import { SyncCache } from "./cache.js";
 import type { DeltaPage, SnapshotPage } from "./sync-types.js";
+import type { DeviceTransport } from "./device-transport.js";
 export { SyncCache } from "./cache.js";
 export type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
 
@@ -16,7 +17,7 @@ export class ClientFailure extends Error {
 }
 export interface DeviceIdentity { id: string; token: string }
 export interface ClientOptions { baseUrl: string; fetch?: typeof fetch }
-export class DeviceClient {
+export class DeviceClient implements DeviceTransport {
   readonly cache = new SyncCache();
   private identity: DeviceIdentity | null = null;
   private generation = 0;

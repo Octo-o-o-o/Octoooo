@@ -57,3 +57,5 @@
 多设备专项的当前操作入口见[多设备使用指南](multi-device-cloud-usage.md)与[运维/恢复指南](multi-device-cloud-operations.md)，结果以[唯一实施记录](review/2026-10-12-multi-device-cloud-execution.md)和仓外证据为准；全范围未完成。
 
 2026-10-14 续作：公共完整门禁和适用本地平台检查已通过；基础及实际同步备库 full SLO 已通过；100 浏览器参与的两组完整 SLO 仍 FAIL，详见[当前实施记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-14-当前-main-本地续作公共门禁通过完整组合性能仍-fail)。
+
+2026-10-14 追加三轮与远程 main 整合：保留刷新修复，性能实验回退；合并候选完整公共门禁、包消费与本地发行候选通过，完整浏览器 SLO 仍 FAIL。Git整合、推送和未验条件见[唯一实施记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-14-追加三轮与授权-git-整合)。

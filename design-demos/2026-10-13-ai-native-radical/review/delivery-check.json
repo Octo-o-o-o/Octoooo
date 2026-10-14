@@ -1,0 +1,32 @@
+{
+  "browser": "155.0.8059.40",
+  "HTTP": [
+    {
+      "name": "README.md",
+      "status": 200
+    },
+    {
+      "name": "QA.md",
+      "status": 200
+    },
+    {
+      "name": "Anyvia-AI-Native-reviewed.zip",
+      "status": 200
+    },
+    {
+      "name": "preserved-A-B-C/compare.html",
+      "status": 200
+    },
+    {
+      "name": "pro-assets/radical-phone-comparison.png",
+      "status": 200
+    }
+  ],
+  "consoleErrors": [],
+  "fileConcepts": [
+    "D",
+    "E",
+    "F"
+  ],
+  "passed": true
+}

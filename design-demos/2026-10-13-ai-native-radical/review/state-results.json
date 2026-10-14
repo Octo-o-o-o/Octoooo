@@ -1,0 +1,4900 @@
+{
+  "generated": "2026-10-13T03:42:16.167Z",
+  "cases": 54,
+  "failed": 0,
+  "results": [
+    {
+      "name": "D-phone-small-object",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-object",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 82,
+            "h": 46,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "download",
+            "w": 83,
+            "h": 46,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "feedback",
+            "w": 83,
+            "h": 46,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-phone-small-waiting",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "waiting"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-phone-small-ambiguous",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "ambiguous"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-room",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-books",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-panel",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-phone-small-authorization",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 139,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 139,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-phone-small-draft",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "draft"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 147.65625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-phone-small-history",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "history"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 198.75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-tablet-fold-lr-object",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-object",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 152.328125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "download",
+            "w": 153.34375,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "feedback",
+            "w": 153.328125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 426,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-tablet-fold-lr-authorization",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 552,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 246,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 246,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-tablet-fold-lr-ambiguous",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "ambiguous"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 552,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-room",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-books",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-panel",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-tablet-fold-tb-object",
+      "config": {
+        "device": "tablet",
+        "size": "fold-tb",
+        "w": 820,
+        "h": 1180,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-object",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 228,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "download",
+            "w": 229,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "feedback",
+            "w": 229,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-tablet-fold-tb-authorization",
+      "config": {
+        "device": "tablet",
+        "size": "fold-tb",
+        "w": 820,
+        "h": 1180,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 654.5,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 297.25,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 297.25,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-linux-standard-personal",
+      "config": {
+        "device": "linux",
+        "size": "standard",
+        "w": 1280,
+        "h": 800,
+        "operation": "personal"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "standby",
+            "w": 68,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 167.8125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 89,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-phone-small-handsfree",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "operation": "handsfree"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "voice-project",
+            "w": 139,
+            "h": 60,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-project",
+            "w": 139,
+            "h": 60,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-submit",
+            "w": 138.5,
+            "h": 50,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 138.5,
+            "h": 50,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-phone-small-large-font",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "object",
+        "operation": "large-font"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-object",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "read-object",
+            "w": 82,
+            "h": 46,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "download",
+            "w": 83,
+            "h": 46,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "feedback",
+            "w": 83,
+            "h": 46,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-watch-square-compact-voice",
+      "config": {
+        "device": "watch",
+        "size": "square",
+        "w": 198,
+        "h": 242,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 80,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 80,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-watch-round-compact-voice",
+      "config": {
+        "device": "watch",
+        "size": "round",
+        "w": 198,
+        "h": 198,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 67,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 67,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-round-round-compact-voice",
+      "config": {
+        "device": "round",
+        "size": "round",
+        "w": 466,
+        "h": 466,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 147,
+            "h": 52,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 147,
+            "h": 52,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "D-passport-standard-passport-voice",
+      "config": {
+        "device": "passport",
+        "size": "standard",
+        "w": 240,
+        "h": 320,
+        "operation": "passport-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "pp-up",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "pp-ok",
+            "w": 64.671875,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "pp-down",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-phone-small-object",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 108,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 82,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "download",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "feedback",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-phone-small-waiting",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "waiting"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 60,
+            "h": 44,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 108,
+            "h": 44,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 82,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "download",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "feedback",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-phone-small-ambiguous",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "ambiguous"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-room",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-books",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-panel",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-phone-small-authorization",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 139,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 139,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-phone-small-draft",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "draft"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 84,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 120,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 75,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-phone-small-history",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "history"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 108,
+            "h": 44,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 82,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "download",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "feedback",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-tablet-fold-lr-object",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 152.328125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "download",
+            "w": 153.34375,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "feedback",
+            "w": 153.328125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 426,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-tablet-fold-lr-authorization",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 552,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 246,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 246,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-tablet-fold-lr-ambiguous",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "ambiguous"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 552,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-room",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-books",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-panel",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-tablet-fold-tb-object",
+      "config": {
+        "device": "tablet",
+        "size": "fold-tb",
+        "w": 820,
+        "h": 1180,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 198,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "download",
+            "w": 199,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "feedback",
+            "w": 199,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-tablet-fold-tb-authorization",
+      "config": {
+        "device": "tablet",
+        "size": "fold-tb",
+        "w": 820,
+        "h": 1180,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 654.5,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 297.25,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 297.25,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-linux-standard-personal",
+      "config": {
+        "device": "linux",
+        "size": "standard",
+        "w": 1280,
+        "h": 800,
+        "operation": "personal"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "standby",
+            "w": 68,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 122,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 176.765625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "download",
+            "w": 177.78125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "feedback",
+            "w": 177.765625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-phone-small-handsfree",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "operation": "handsfree"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "voice-project",
+            "w": 139,
+            "h": 60,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-project",
+            "w": 139,
+            "h": 60,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-submit",
+            "w": 138.5,
+            "h": 50,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 138.5,
+            "h": 50,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-phone-small-large-font",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "object",
+        "operation": "large-font"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 108,
+            "h": 44,
+            "visible": false,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "versions",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "read-object",
+            "w": 82,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "download",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "feedback",
+            "w": 83,
+            "h": 46,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "listen",
+            "w": 99,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-watch-square-compact-voice",
+      "config": {
+        "device": "watch",
+        "size": "square",
+        "w": 198,
+        "h": 242,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 80,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 80,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-watch-round-compact-voice",
+      "config": {
+        "device": "watch",
+        "size": "round",
+        "w": 198,
+        "h": 198,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 67,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 67,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-round-round-compact-voice",
+      "config": {
+        "device": "round",
+        "size": "round",
+        "w": 466,
+        "h": 466,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 147,
+            "h": 52,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 147,
+            "h": 52,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "E-passport-standard-passport-voice",
+      "config": {
+        "device": "passport",
+        "size": "standard",
+        "w": 240,
+        "h": 320,
+        "operation": "passport-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "pp-up",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "pp-ok",
+            "w": 64.671875,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "pp-down",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-phone-small-object",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 96,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "audio-info",
+            "w": 63,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-phone-small-waiting",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "waiting"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 96,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "audio-info",
+            "w": 63,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-phone-small-ambiguous",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "ambiguous"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-room",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-books",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-panel",
+            "w": 286,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-phone-small-authorization",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 139,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 139,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-phone-small-draft",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "draft"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 96,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "audio-info",
+            "w": 63,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-phone-small-history",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "history"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 96,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "audio-info",
+            "w": 63,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-tablet-fold-lr-object",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "replay",
+            "w": 70,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 426,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-tablet-fold-lr-authorization",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 552,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 246,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 246,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-tablet-fold-lr-ambiguous",
+      "config": {
+        "device": "tablet",
+        "size": "fold-lr",
+        "w": 1180,
+        "h": 820,
+        "scene": "ambiguous"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 552,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-room",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "clarify-books",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "close-panel",
+            "w": 500,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-tablet-fold-tb-object",
+      "config": {
+        "device": "tablet",
+        "size": "fold-tb",
+        "w": 820,
+        "h": 1180,
+        "scene": "object"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "replay",
+            "w": 86,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "play",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "stop",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 348,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-tablet-fold-tb-authorization",
+      "config": {
+        "device": "tablet",
+        "size": "fold-tb",
+        "w": 820,
+        "h": 1180,
+        "scene": "authorization"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 654.5,
+        "rows": [
+          {
+            "action": "close-panel",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "authorize",
+            "w": 297.25,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "deny-authorization",
+            "w": 297.25,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-linux-standard-personal",
+      "config": {
+        "device": "linux",
+        "size": "standard",
+        "w": 1280,
+        "h": 800,
+        "operation": "personal"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "standby",
+            "w": 68,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 189.125,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 62,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "intent",
+            "w": 102,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "audio-info",
+            "w": 70,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "replay",
+            "w": 86,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "play",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "stop",
+            "w": 64,
+            "h": 48,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 60,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 388,
+            "h": 58,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-phone-small-handsfree",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "operation": "handsfree"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "dialogWidth": 320,
+        "rows": [
+          {
+            "action": "voice-project",
+            "w": 139,
+            "h": 60,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-project",
+            "w": 139,
+            "h": 60,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-submit",
+            "w": 138.5,
+            "h": 50,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 138.5,
+            "h": 50,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-phone-small-large-font",
+      "config": {
+        "device": "phone",
+        "size": "small",
+        "w": 320,
+        "h": 667,
+        "scene": "object",
+        "operation": "large-font"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": false,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "menu",
+            "w": 44,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "route",
+            "w": 146.515625,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 56,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "intent",
+            "w": 96,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": false
+          },
+          {
+            "action": "audio-info",
+            "w": 63,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "replay",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "play",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "stop",
+            "w": 60,
+            "h": 47,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "examples",
+            "w": 50,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "compose",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "ptt",
+            "w": 194,
+            "h": 54,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "photo",
+            "w": 44,
+            "h": 50,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "handsfree",
+            "w": 53,
+            "h": 44,
+            "visible": true,
+            "fixed": false,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-watch-square-compact-voice",
+      "config": {
+        "device": "watch",
+        "size": "square",
+        "w": 198,
+        "h": 242,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 80,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 80,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-watch-round-compact-voice",
+      "config": {
+        "device": "watch",
+        "size": "round",
+        "w": 198,
+        "h": 198,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 67,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 67,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-round-round-compact-voice",
+      "config": {
+        "device": "round",
+        "size": "round",
+        "w": 466,
+        "h": 466,
+        "operation": "compact-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "voice-submit",
+            "w": 147,
+            "h": 52,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "voice-cancel",
+            "w": 147,
+            "h": 52,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "F-passport-standard-passport-voice",
+      "config": {
+        "device": "passport",
+        "size": "standard",
+        "w": 240,
+        "h": 320,
+        "operation": "passport-voice"
+      },
+      "issues": [],
+      "geometry": {
+        "compact": true,
+        "rootOverflow": false,
+        "bodyOverflow": false,
+        "rows": [
+          {
+            "action": "pp-up",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "pp-ok",
+            "w": 64.671875,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          },
+          {
+            "action": "pp-down",
+            "w": 64.65625,
+            "h": 44,
+            "visible": true,
+            "fixed": true,
+            "safeCircle": true,
+            "seam": false,
+            "hit": true
+          }
+        ]
+      }
+    }
+  ]
+}

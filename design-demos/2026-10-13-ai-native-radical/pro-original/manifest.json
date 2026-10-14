@@ -1,0 +1,177 @@
+{
+  "name": "Anyvia AI Native Radical",
+  "date": "2026-10-13",
+  "default": "D / phone",
+  "files": [
+    {
+      "path": "QA.md",
+      "bytes": 4601,
+      "sha256": "1e772002f73555508b260a08ec36357d22294fda724da90261dda1b114045f83"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4162,
+      "sha256": "074e96939e93fe582437597116a3d11f5119a78eed13677f22784df5b805257d"
+    },
+    {
+      "path": "assets/README.md",
+      "bytes": 473,
+      "sha256": "828a2f771fff0282404964f86f3ae0b48b9875f72a7fc7ae6538ab7ad5c2ca52"
+    },
+    {
+      "path": "assets/anyvia-mark.svg",
+      "bytes": 477,
+      "sha256": "2c113a61acc3ebdb27d57adbdc7b19e5794ecefc9cb904f1872248e3fd33307e"
+    },
+    {
+      "path": "assets/icons/arrow.svg",
+      "bytes": 201,
+      "sha256": "cbe5f6f5d8cdf0f802bdd116d64a82a5a1fa02adce7e1c4257fcfe6b40d7044d"
+    },
+    {
+      "path": "assets/icons/camera.svg",
+      "bytes": 265,
+      "sha256": "c9452be606081f2bdd2a1e993d9585964b2df7429a442c8dbd56a80881599900"
+    },
+    {
+      "path": "assets/icons/check.svg",
+      "bytes": 194,
+      "sha256": "d54643a70c36dbef6f81ec1e3e3f0db70c0da41a1934c2054706dec774bee9cc"
+    },
+    {
+      "path": "assets/icons/chevron.svg",
+      "bytes": 192,
+      "sha256": "5a07d7bef365327cf5b959300af8bb82aef3691a679e5cd44d062ac6ca8a29e7"
+    },
+    {
+      "path": "assets/icons/close.svg",
+      "bytes": 200,
+      "sha256": "7607984314be4c523c2b058eae12b103b37ab0575b8c93b9b15359e8c38d7173"
+    },
+    {
+      "path": "assets/icons/desktop.svg",
+      "bytes": 245,
+      "sha256": "063a768a1a0f270b7908d7be2e0794d0ae674096fce3be12e56abaedb6c33ccd"
+    },
+    {
+      "path": "assets/icons/down.svg",
+      "bytes": 192,
+      "sha256": "efa1c606edc50336997237b228bf9e794e7c89822957eb15f14f2491da7a7e9b"
+    },
+    {
+      "path": "assets/icons/download.svg",
+      "bytes": 214,
+      "sha256": "597cff909194d9c244265903527f4a170eb07cf5787c71bb9570d1245cc7250f"
+    },
+    {
+      "path": "assets/icons/edit.svg",
+      "bytes": 212,
+      "sha256": "decf2d9be31e96c5ce8b21ef1d3251096f7c14ab9f4fa0b50a6e7df6fbaa3ccd"
+    },
+    {
+      "path": "assets/icons/file.svg",
+      "bytes": 220,
+      "sha256": "cf49d1d95137197bea19040a8d95c663d69ac051a6219befe428803b215ed7d7"
+    },
+    {
+      "path": "assets/icons/history.svg",
+      "bytes": 218,
+      "sha256": "7aa13aadebe848925f4c7b2d65cddfabc8d98289173d6ae5d2199f03c0ed3168"
+    },
+    {
+      "path": "assets/icons/keyboard.svg",
+      "bytes": 347,
+      "sha256": "002faf8c685513d40dd6ac75b98b7b5883f9db55da2273c8b5477724c26c444f"
+    },
+    {
+      "path": "assets/icons/link.svg",
+      "bytes": 312,
+      "sha256": "8e499c09ea424a2cf71c4dd99b44b6cc940182d8797b15454324df4c368a1cbf"
+    },
+    {
+      "path": "assets/icons/mic.svg",
+      "bytes": 267,
+      "sha256": "187be4e9e020fb43ad1735cd9b0e93a8aebf602ec1833c546b2fc3a616fd2d86"
+    },
+    {
+      "path": "assets/icons/more.svg",
+      "bytes": 326,
+      "sha256": "9103a551b332ee103fc0a1a09529ed4999d73d44effc208117582c888b883546"
+    },
+    {
+      "path": "assets/icons/mute.svg",
+      "bytes": 220,
+      "sha256": "c4f51979da45923b855a8806e2b3d52d27eb09fffc55bdb9399b2be948e6f6a0"
+    },
+    {
+      "path": "assets/icons/next.svg",
+      "bytes": 202,
+      "sha256": "c22336013107364bf787662bcf93ac2997d2d22fd3df74e34b71a32c9c200068"
+    },
+    {
+      "path": "assets/icons/pause.svg",
+      "bytes": 212,
+      "sha256": "6ac8910f35d4fe4388a7b49924485ee9bb0a8a6cdc40b699f78e10b8abbe0b50"
+    },
+    {
+      "path": "assets/icons/phone.svg",
+      "bytes": 237,
+      "sha256": "fa32acfd0a150285e22fa2480a79501ba5ef25f3c1f86f909bc6fa6133f3a36b"
+    },
+    {
+      "path": "assets/icons/play.svg",
+      "bytes": 195,
+      "sha256": "2d9350a59728dc07156d8a293c084d6696f95f6feed8700c945c3574cd8fd6b9"
+    },
+    {
+      "path": "assets/icons/plus.svg",
+      "bytes": 196,
+      "sha256": "82735c31111ce8d5a03d1a6c3af6a486b76dc480c5c5dc6e522ae9c208f7b8ca"
+    },
+    {
+      "path": "assets/icons/replay.svg",
+      "bytes": 206,
+      "sha256": "08d81dec813a83c7269fbef7d2d3b4551a27b6a15d1891f5b2cd3d1b66dc0bc9"
+    },
+    {
+      "path": "assets/icons/send.svg",
+      "bytes": 207,
+      "sha256": "279dc9fb600e79156e29300615857262dd46a6a49ee95e54301ba607cf4e62c3"
+    },
+    {
+      "path": "assets/icons/shield.svg",
+      "bytes": 233,
+      "sha256": "4381c5dafa5f3db943898cdbf40a0e61cdd6f429bb705f0306a12ac0d000a62d"
+    },
+    {
+      "path": "assets/icons/speaker.svg",
+      "bytes": 242,
+      "sha256": "ed582208d681653dcecd65d91341363f8dff2e54e8507d9ea7595f0dadbf0c8e"
+    },
+    {
+      "path": "assets/icons/stop.svg",
+      "bytes": 251,
+      "sha256": "f7140350aa3ea6fe6a63e502b4b3b2b5bff047a8a973666686cc0902ca73b419"
+    },
+    {
+      "path": "assets/icons/sun.svg",
+      "bytes": 277,
+      "sha256": "7752565a1f31cf9884160d4cffd1849c7cf413c84b6d92dd8284741b8625d50c"
+    },
+    {
+      "path": "assets/icons/swap.svg",
+      "bytes": 220,
+      "sha256": "521ae214f8f15b57b9eb04489725a141ae138b853a7bebd986d0105441275174"
+    },
+    {
+      "path": "demo/index.html",
+      "bytes": 166619,
+      "sha256": "c08556ad4dc9b795e107eb2ffa1d7a17ceaf0ee23f71d9681253d1b3777c7557"
+    },
+    {
+      "path": "tokens.json",
+      "bytes": 1982,
+      "sha256": "18bddb0a03aa76b29dc5d0a1a72d27c0a1c14bce6177befa1e0dcf9b8fe8679f"
+    }
+  ]
+}

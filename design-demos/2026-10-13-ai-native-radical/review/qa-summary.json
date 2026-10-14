@@ -1,0 +1,27 @@
+{
+  "verified": "2026-10-13T03:50:36.329843+00:00",
+  "sourceSHA256": "369cfd7b2add087e27aee95d81195206dd89baf9475d956ae9eaaf7d33170ed4",
+  "concepts": [
+    "D",
+    "E",
+    "F"
+  ],
+  "devices": 9,
+  "layoutCases": 51,
+  "expandedStates": 54,
+  "functionalGroups": 21,
+  "functionalAssertions": 191,
+  "comparisonAssertions": 33,
+  "failures": 0,
+  "originalABCVerifiedUnchanged": true,
+  "proOriginalVerifiedUnchanged": true,
+  "audio": "Native local Chinese SpeechSynthesis; start/end, speaking, pause/cancel verified; physical output not asserted",
+  "simulation": [
+    "ASR",
+    "LLM",
+    "Agent",
+    "requests",
+    "authorization",
+    "device handoff"
+  ]
+}

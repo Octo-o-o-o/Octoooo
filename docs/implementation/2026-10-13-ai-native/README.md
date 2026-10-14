@@ -1,6 +1,6 @@
 # AI Native 重构实施与验收记录
 
-> 2026-10-13 19:54 更新：候选 `ffa1359`。完整 PLAN 仍为 **INCOMPLETE**；本轮四设备新版本尚未安装，未合并发布。下面原始 P1 历史记录保留，不代表当前完整能力。
+> 2026-10-13 21:16 更新：源码候选 `cf135f8`。四设备均已安装本轮候选，安装版本与验收限制见[真机记录](hardware-installed.md)。完整 PLAN 仍为 **INCOMPLETE**，未合并发布。下面原始 P1 历史记录保留，不代表当前完整能力。
 
 冻结设计：reviewed ZIP SHA256 `1cdb4485ec656f7a34457e344663b60f27ffc36bb0f71e7436a71ba5f4c81fad`；[PLAN](../../plan/2026-10-13-ai-native/PLAN.md)。
 

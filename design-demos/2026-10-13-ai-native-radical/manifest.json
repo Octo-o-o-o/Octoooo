@@ -1,0 +1,1269 @@
+{
+  "verified": "2026-10-13T03:50:36.329843+00:00",
+  "sourceSHA256": "369cfd7b2add087e27aee95d81195206dd89baf9475d956ae9eaaf7d33170ed4",
+  "concepts": [
+    "D",
+    "E",
+    "F"
+  ],
+  "devices": 9,
+  "layoutCases": 51,
+  "expandedStates": 54,
+  "functionalGroups": 21,
+  "functionalAssertions": 191,
+  "comparisonAssertions": 33,
+  "failures": 0,
+  "originalABCVerifiedUnchanged": true,
+  "proOriginalVerifiedUnchanged": true,
+  "audio": "Native local Chinese SpeechSynthesis; start/end, speaking, pause/cancel verified; physical output not asserted",
+  "simulation": [
+    "ASR",
+    "LLM",
+    "Agent",
+    "requests",
+    "authorization",
+    "device handoff"
+  ],
+  "files": [
+    {
+      "path": "QA.md",
+      "bytes": 1405,
+      "sha256": "ddae1a0c6c2fa0b359c28a1855a387dce6bbe100ecd5b302da08d4b4831bb000"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5618,
+      "sha256": "579ad518be9cd3ca1c245d1e37e14ea19b5f2a0154e91e66b05620011c5fa487"
+    },
+    {
+      "path": "assets/README.md",
+      "bytes": 473,
+      "sha256": "828a2f771fff0282404964f86f3ae0b48b9875f72a7fc7ae6538ab7ad5c2ca52"
+    },
+    {
+      "path": "assets/anyvia-mark.svg",
+      "bytes": 477,
+      "sha256": "2c113a61acc3ebdb27d57adbdc7b19e5794ecefc9cb904f1872248e3fd33307e"
+    },
+    {
+      "path": "assets/icons/arrow.svg",
+      "bytes": 201,
+      "sha256": "cbe5f6f5d8cdf0f802bdd116d64a82a5a1fa02adce7e1c4257fcfe6b40d7044d"
+    },
+    {
+      "path": "assets/icons/camera.svg",
+      "bytes": 265,
+      "sha256": "c9452be606081f2bdd2a1e993d9585964b2df7429a442c8dbd56a80881599900"
+    },
+    {
+      "path": "assets/icons/check.svg",
+      "bytes": 194,
+      "sha256": "d54643a70c36dbef6f81ec1e3e3f0db70c0da41a1934c2054706dec774bee9cc"
+    },
+    {
+      "path": "assets/icons/chevron.svg",
+      "bytes": 192,
+      "sha256": "5a07d7bef365327cf5b959300af8bb82aef3691a679e5cd44d062ac6ca8a29e7"
+    },
+    {
+      "path": "assets/icons/close.svg",
+      "bytes": 200,
+      "sha256": "7607984314be4c523c2b058eae12b103b37ab0575b8c93b9b15359e8c38d7173"
+    },
+    {
+      "path": "assets/icons/desktop.svg",
+      "bytes": 245,
+      "sha256": "063a768a1a0f270b7908d7be2e0794d0ae674096fce3be12e56abaedb6c33ccd"
+    },
+    {
+      "path": "assets/icons/down.svg",
+      "bytes": 192,
+      "sha256": "efa1c606edc50336997237b228bf9e794e7c89822957eb15f14f2491da7a7e9b"
+    },
+    {
+      "path": "assets/icons/download.svg",
+      "bytes": 214,
+      "sha256": "597cff909194d9c244265903527f4a170eb07cf5787c71bb9570d1245cc7250f"
+    },
+    {
+      "path": "assets/icons/edit.svg",
+      "bytes": 212,
+      "sha256": "decf2d9be31e96c5ce8b21ef1d3251096f7c14ab9f4fa0b50a6e7df6fbaa3ccd"
+    },
+    {
+      "path": "assets/icons/file.svg",
+      "bytes": 220,
+      "sha256": "cf49d1d95137197bea19040a8d95c663d69ac051a6219befe428803b215ed7d7"
+    },
+    {
+      "path": "assets/icons/history.svg",
+      "bytes": 218,
+      "sha256": "7aa13aadebe848925f4c7b2d65cddfabc8d98289173d6ae5d2199f03c0ed3168"
+    },
+    {
+      "path": "assets/icons/keyboard.svg",
+      "bytes": 347,
+      "sha256": "002faf8c685513d40dd6ac75b98b7b5883f9db55da2273c8b5477724c26c444f"
+    },
+    {
+      "path": "assets/icons/link.svg",
+      "bytes": 312,
+      "sha256": "8e499c09ea424a2cf71c4dd99b44b6cc940182d8797b15454324df4c368a1cbf"
+    },
+    {
+      "path": "assets/icons/mic.svg",
+      "bytes": 267,
+      "sha256": "187be4e9e020fb43ad1735cd9b0e93a8aebf602ec1833c546b2fc3a616fd2d86"
+    },
+    {
+      "path": "assets/icons/more.svg",
+      "bytes": 326,
+      "sha256": "9103a551b332ee103fc0a1a09529ed4999d73d44effc208117582c888b883546"
+    },
+    {
+      "path": "assets/icons/mute.svg",
+      "bytes": 220,
+      "sha256": "c4f51979da45923b855a8806e2b3d52d27eb09fffc55bdb9399b2be948e6f6a0"
+    },
+    {
+      "path": "assets/icons/next.svg",
+      "bytes": 202,
+      "sha256": "c22336013107364bf787662bcf93ac2997d2d22fd3df74e34b71a32c9c200068"
+    },
+    {
+      "path": "assets/icons/pause.svg",
+      "bytes": 212,
+      "sha256": "6ac8910f35d4fe4388a7b49924485ee9bb0a8a6cdc40b699f78e10b8abbe0b50"
+    },
+    {
+      "path": "assets/icons/phone.svg",
+      "bytes": 237,
+      "sha256": "fa32acfd0a150285e22fa2480a79501ba5ef25f3c1f86f909bc6fa6133f3a36b"
+    },
+    {
+      "path": "assets/icons/play.svg",
+      "bytes": 195,
+      "sha256": "2d9350a59728dc07156d8a293c084d6696f95f6feed8700c945c3574cd8fd6b9"
+    },
+    {
+      "path": "assets/icons/plus.svg",
+      "bytes": 196,
+      "sha256": "82735c31111ce8d5a03d1a6c3af6a486b76dc480c5c5dc6e522ae9c208f7b8ca"
+    },
+    {
+      "path": "assets/icons/replay.svg",
+      "bytes": 206,
+      "sha256": "08d81dec813a83c7269fbef7d2d3b4551a27b6a15d1891f5b2cd3d1b66dc0bc9"
+    },
+    {
+      "path": "assets/icons/send.svg",
+      "bytes": 207,
+      "sha256": "279dc9fb600e79156e29300615857262dd46a6a49ee95e54301ba607cf4e62c3"
+    },
+    {
+      "path": "assets/icons/shield.svg",
+      "bytes": 233,
+      "sha256": "4381c5dafa5f3db943898cdbf40a0e61cdd6f429bb705f0306a12ac0d000a62d"
+    },
+    {
+      "path": "assets/icons/speaker.svg",
+      "bytes": 242,
+      "sha256": "ed582208d681653dcecd65d91341363f8dff2e54e8507d9ea7595f0dadbf0c8e"
+    },
+    {
+      "path": "assets/icons/stop.svg",
+      "bytes": 251,
+      "sha256": "f7140350aa3ea6fe6a63e502b4b3b2b5bff047a8a973666686cc0902ca73b419"
+    },
+    {
+      "path": "assets/icons/sun.svg",
+      "bytes": 277,
+      "sha256": "7752565a1f31cf9884160d4cffd1849c7cf413c84b6d92dd8284741b8625d50c"
+    },
+    {
+      "path": "assets/icons/swap.svg",
+      "bytes": 220,
+      "sha256": "521ae214f8f15b57b9eb04489725a141ae138b853a7bebd986d0105441275174"
+    },
+    {
+      "path": "compare.html",
+      "bytes": 15314,
+      "sha256": "f8cda7f9a2b43e2fee0ae0a5586c3dc12c2b9fed1de60b738b3e49340566ce87"
+    },
+    {
+      "path": "demo/index.html",
+      "bytes": 170512,
+      "sha256": "369cfd7b2add087e27aee95d81195206dd89baf9475d956ae9eaaf7d33170ed4"
+    },
+    {
+      "path": "preserved-A-B-C/Anyvia-Three-Concepts-reviewed.zip",
+      "bytes": 5502507,
+      "sha256": "0afa4d9eb8cbff56050b683e54172a9b9a95239e305e652324fa8b401bf7d3dd"
+    },
+    {
+      "path": "preserved-A-B-C/README.md",
+      "bytes": 3908,
+      "sha256": "1b4c5372dfd48d4c9ead1562fa202439582ff0356abb1db546bff76216493370"
+    },
+    {
+      "path": "preserved-A-B-C/compare.html",
+      "bytes": 6249,
+      "sha256": "873ac65187a7e56499a00a9b121207f04e2f69371337499fbbf0b45663f27a60"
+    },
+    {
+      "path": "preserved-A-B-C/demo/index.html",
+      "bytes": 250028,
+      "sha256": "0bb46d3d077e6d6c104a48045864a8d14518d154b5d154b8d3469753a8401994"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-desktop-compact.png",
+      "bytes": 34237,
+      "sha256": "68b7ae69004c7c0df1fab4a0b8a9f90dd31770991abef97582323dfdfd6b815e"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-desktop.png",
+      "bytes": 65907,
+      "sha256": "13ed110669b7a432589529a9ef597508bdef388e0fa2d27bb44bd6b04d9b5497"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-immersive-320-667.png",
+      "bytes": 32281,
+      "sha256": "db3ddc006b0b052f7c7a8300af88e75c08e7b9f61f51a7a7501516066df744d9"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-immersive-390-450.png",
+      "bytes": 22128,
+      "sha256": "6c177531173cee84d380a32f3aad9b04085825fc66fa6ffbb43dad22a8adfc69"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-immersive-390-844.png",
+      "bytes": 36855,
+      "sha256": "95802e4bf9d75cce7a25df74313ea7c6041045a04ad6b472d099cde9c8280336"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-immersive-430-932.png",
+      "bytes": 37197,
+      "sha256": "9a4a3184ea3cf2b9615a1eb3d501f82c7edd989bd341adf4b635412faf5025ee"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-linux.png",
+      "bytes": 33689,
+      "sha256": "b88a641f6b4c1b33d5eb8c1e4f540dc5c329bc8320a5ec7c5b2df3096219e86b"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-overview.png",
+      "bytes": 173739,
+      "sha256": "0c9f461f204440886020aa0c712d38fedd32fa4318d2940d73fd1ac16d155c4f"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-passport.png",
+      "bytes": 9938,
+      "sha256": "3c5185300dc8221c5e3391b322e81e7f5630a0c60699a90ec7cf7b11cfa0989e"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-phone-390.png",
+      "bytes": 38998,
+      "sha256": "69d71b0965475de9e8fe7b42e17bb3b7fee2230389bd3ef8277662e92d71f266"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-phone-430.png",
+      "bytes": 39375,
+      "sha256": "c10838f5f6b417e9456a442c0e746812dc8e4537d226b9546d3796eb71ada08b"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-phone-artifact.png",
+      "bytes": 43762,
+      "sha256": "0b16a6b5ac54373ad73decf078e174e132a4588f6076028842226c0d0d7f5d3e"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-phone-large-dark.png",
+      "bytes": 36352,
+      "sha256": "3943c6c38ad8d9e015ef887fd1b7bf2c03461aca806a44c42e90916911e4824a"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-phone-permission.png",
+      "bytes": 53323,
+      "sha256": "efcd6866d9f6f0fd6ecd66afed7619830f58b4776989c9ea0b7e17913dfdc2b8"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-phone-route.png",
+      "bytes": 44400,
+      "sha256": "305fc9bda1bdacac167e14d192062314f4e3fd2dc164f299f8e40d7d45460e98"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-phone-voice.png",
+      "bytes": 25577,
+      "sha256": "b642a795033cec3aea0d50d6b8e51a8a46195234546404c56c2df8b48fe8119a"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-phone.png",
+      "bytes": 39008,
+      "sha256": "2c30b8b7f8c79ccf1e9201aa4029b71493ba38c2877fc0fd73b00bf961d2009e"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-round-receipt.png",
+      "bytes": 34441,
+      "sha256": "16d5252df91fff0442b125ce04855ab2437f272d394ba12ebb47a0e2e795ce79"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-round.png",
+      "bytes": 29401,
+      "sha256": "74054497a03f6e0acbfecfd09d65fbdc561aea0eecaf0a231c517dea9401b925"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-tab5.png",
+      "bytes": 55889,
+      "sha256": "ef364c54e9618005bc98ce23916d4e57c94d002a07578b999de78666ef04e0a8"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-tablet-fold-side.png",
+      "bytes": 51796,
+      "sha256": "2b2d11e1b4a90864455765364c5e9c78351fd5d85fbd0b60842e2bf617047d0f"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-tablet-fold-stack.png",
+      "bytes": 52229,
+      "sha256": "5c8d2b77e58d8619b392707574aa139531f6fef9d0dbcbb359e149b5c715d4db"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-tablet-portrait.png",
+      "bytes": 52380,
+      "sha256": "03e61ed476b7bc66bc856bccccd30d1f312e6a75cad773c0e1b4a991ee760cf7"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-tablet.png",
+      "bytes": 51689,
+      "sha256": "bfb4a031dcd679f5486cd32e4052d9b91d57642a54d2550006aea44527d5220d"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-watch-circle.png",
+      "bytes": 11004,
+      "sha256": "5cd7891bf6cc9db9e4460751edca2e7bb5226bea2e7d7edfea75f1b9c98fcc30"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-watch-receipt.png",
+      "bytes": 14738,
+      "sha256": "1b40f0d0303f655a6ab49994032d626d70a4f785f9abc4efb197b7f4f4447fe0"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-watch.png",
+      "bytes": 11317,
+      "sha256": "2bc8954b69181c46f250eb70fd7bc146d56a6044b91c54d259576e31b645da45"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-web-narrow.png",
+      "bytes": 64868,
+      "sha256": "87b17fea79cd507a5a058d345e6ccc21b4517cadee54dcbbef546c53df30ee7b"
+    },
+    {
+      "path": "preserved-A-B-C/review/A-web.png",
+      "bytes": 67326,
+      "sha256": "a3f2e9703738a313eb652a9ae39a3137d5dfd6ee6bb865d538fd2fe702e84d20"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-desktop-compact.png",
+      "bytes": 33807,
+      "sha256": "261ead7e7f8e957eec07ef88dc63513cabf22a8b2f9a03b12c30e2e9a9f51063"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-desktop.png",
+      "bytes": 70344,
+      "sha256": "c7a0eafe1540ce0ddbabdd58c1b21b07cb9a8cd4c8bc1c5e05d477fb8b0cfeea"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-immersive-320-667.png",
+      "bytes": 32389,
+      "sha256": "5ba80472fa6f85d02c59ea39899933f6b2672f45d33565e5969d65bce7075877"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-immersive-390-450.png",
+      "bytes": 23497,
+      "sha256": "a8c03c129138d180550fdaf7515b650b8d76fe6bee060c891016db0f461c91e5"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-immersive-390-844.png",
+      "bytes": 42953,
+      "sha256": "b9d11edbbc628b00a85d0fd8ab34cd6ebf7d583207419d54f08870a274234a3d"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-immersive-430-932.png",
+      "bytes": 48229,
+      "sha256": "f667ea9f66ba0470a771d8d1546ca21845057244ae2aabf768ed18bb73fc0066"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-linux.png",
+      "bytes": 35997,
+      "sha256": "81d5d49efb1f96fdb5ffc8321bead16eef8ba7c220db9e333dab8398b9f72f1d"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-overview.png",
+      "bytes": 184261,
+      "sha256": "e52aca173056472c6a9a0f891326f7973c4aba85899739311ebd80fa40b00756"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-passport.png",
+      "bytes": 10290,
+      "sha256": "e02a62106ef09e5ea8579a2a76c7e95ce13cc79947fc9213d5058e4d535ebed5"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-phone-390.png",
+      "bytes": 43045,
+      "sha256": "1891a6cb0cbe304772da30c80eee3f0742def9ac7301d1ed958d2a4052da39e3"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-phone-430.png",
+      "bytes": 50208,
+      "sha256": "f4cf09e0f6cb3fc8f37064939bf071f0b6a720a3d36ebf675f6d6e681496ea5e"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-phone-artifact.png",
+      "bytes": 43762,
+      "sha256": "0b16a6b5ac54373ad73decf078e174e132a4588f6076028842226c0d0d7f5d3e"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-phone-large-dark.png",
+      "bytes": 35750,
+      "sha256": "4c03039c2533284370b56bbd04a3e513e01875a2409db2417b1cb2501d288fb6"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-phone-permission.png",
+      "bytes": 53366,
+      "sha256": "014fc10d64d5ca758609b836ab561ef70e755b66cc468beb1a41387ebe102401"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-phone-route.png",
+      "bytes": 44400,
+      "sha256": "305fc9bda1bdacac167e14d192062314f4e3fd2dc164f299f8e40d7d45460e98"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-phone-voice.png",
+      "bytes": 25577,
+      "sha256": "b642a795033cec3aea0d50d6b8e51a8a46195234546404c56c2df8b48fe8119a"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-phone.png",
+      "bytes": 43046,
+      "sha256": "013e01ee007a03d8cb27847b13e316e29f4232cb971318655677e053fcddf4d2"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-round-receipt.png",
+      "bytes": 34100,
+      "sha256": "dfdc939d61a66eb0dc6f9e93b1c32c06ea099e1c3e9a7b14c1083516e4b7322b"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-round.png",
+      "bytes": 31082,
+      "sha256": "20764bcb25bba0594c73d0ff7e592517401f160fc339c38d45947a2bd9b8e574"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-tab5.png",
+      "bytes": 58143,
+      "sha256": "fe56bb568fbfc79f6a50aa8962882e8c83800baa9e8d62395e3b8e8bc5782dfc"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-tablet-fold-side.png",
+      "bytes": 56582,
+      "sha256": "66ae6ec1c8561e7e9058ae6155f810d519733b51802db9e77c138426a61c0b10"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-tablet-fold-stack.png",
+      "bytes": 57213,
+      "sha256": "0c17a0ac2ca4f0329653fc5033c38943754f663ad495d3e2c2b7b289cc38bf87"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-tablet-portrait.png",
+      "bytes": 57218,
+      "sha256": "0bc2f02737b009efcdf00ea44960d4a08f3c326633efacd522f60eb845aa188f"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-tablet.png",
+      "bytes": 56537,
+      "sha256": "e5369c6b58fc36355fa6405022987cf8fd55b52afd22934b4d4331920c1c43fd"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-watch-circle.png",
+      "bytes": 12489,
+      "sha256": "9eeef2a69ff7a6fb8a31323609565b882594aae837ff0132514e6ffbc79d5470"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-watch-receipt.png",
+      "bytes": 14434,
+      "sha256": "4085e7dee1525de5a2efdc40d577e64bacd41d618cf7997f31bcc23e314892b7"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-watch.png",
+      "bytes": 11391,
+      "sha256": "9f2bf8a7e6c9d83210f2842fb5a19327eeeeb30cb1dc080c37961a39a5f21a1c"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-web-narrow.png",
+      "bytes": 69065,
+      "sha256": "0524bfba8267b53bcf709e70342379911c294d09382d45eed62f98b8e4245332"
+    },
+    {
+      "path": "preserved-A-B-C/review/B-web.png",
+      "bytes": 71500,
+      "sha256": "15b113e6df346cdabe76f7d92a6b01ebd3a6b04946e0e0a965812f26a26991fc"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-desktop-compact.png",
+      "bytes": 31657,
+      "sha256": "6c81e5bc65211abd8610c0e26c0ac482182cbac6a4c9b00758242b52fd013c78"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-desktop.png",
+      "bytes": 69861,
+      "sha256": "387a3983d61dfaa9ebc6ba1b29d31f30f96ded74fb12f7b0c24464d2b37881f3"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-immersive-320-667.png",
+      "bytes": 30633,
+      "sha256": "3887c1b6a9ca99ffffd964db36035888073074a70981da4239c14014fd9e7a30"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-immersive-390-450.png",
+      "bytes": 22968,
+      "sha256": "0e2c6dcc8315ed1df6bab656f70c3ba0e0a91e3d75fb1a33aa09ac4259f7ca6d"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-immersive-390-844.png",
+      "bytes": 38475,
+      "sha256": "551e577a0f2a3e66bd5cb30c91e4a174e3b068408c282ff6e3a351c246a1d745"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-immersive-430-932.png",
+      "bytes": 43016,
+      "sha256": "8b0956bf2bef93766e151a8d1899463983b9a0622ffc49e85aade8ef425c0873"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-linux.png",
+      "bytes": 33931,
+      "sha256": "80025d0d4a49e95924fea9c2ea55859603f488335a0c9f24506a32cd01c85de5"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-overview.png",
+      "bytes": 183194,
+      "sha256": "d9f04a1437b8b12233178b8213f23603a5546ecba8892e163276f2b458d1df1b"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-passport.png",
+      "bytes": 9995,
+      "sha256": "cd8348b8d369480cba1c6b2b397516b75f5ceee84391a592bfb9a7d6cdee447c"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-phone-390.png",
+      "bytes": 40232,
+      "sha256": "bb27ba26449e36cb8e5381579b4dab48b07fce09de0a4d041c3b0dd7b947005c"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-phone-430.png",
+      "bytes": 45225,
+      "sha256": "2bb3b203fd556cc8794473169c1f494182855b329ac43dc0a7143d879c96bfbb"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-phone-artifact.png",
+      "bytes": 43762,
+      "sha256": "0b16a6b5ac54373ad73decf078e174e132a4588f6076028842226c0d0d7f5d3e"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-phone-large-dark.png",
+      "bytes": 35255,
+      "sha256": "108dcb40a47be76ed4ef4f935b1e558aa4bf09aa3a12def348931fc6c621b127"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-phone-permission.png",
+      "bytes": 53284,
+      "sha256": "78e12382efee00e45b4529bc76725f094000b723ba94bfa7ede29bd22db39c45"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-phone-route.png",
+      "bytes": 44848,
+      "sha256": "2d998248a826d9e32b66ef24a474df0c5ea985af50948094edddc5c2d1939f90"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-phone-voice.png",
+      "bytes": 25577,
+      "sha256": "b642a795033cec3aea0d50d6b8e51a8a46195234546404c56c2df8b48fe8119a"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-phone.png",
+      "bytes": 40235,
+      "sha256": "26b69f22cc91b5fa9c033ac3110d65b37a55f20085c62ed3a9feb7d2533a9279"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-round-receipt.png",
+      "bytes": 34441,
+      "sha256": "16d5252df91fff0442b125ce04855ab2437f272d394ba12ebb47a0e2e795ce79"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-round.png",
+      "bytes": 29154,
+      "sha256": "8e0f6ca4c89912503df3cad194fcbf0465fb99f9a5d1b001b5cdf9d053f20c46"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-tab5.png",
+      "bytes": 52196,
+      "sha256": "bdbc5303c55dceb575e89051d18725e7ec64db2c1f48cac8d9975b91b610293e"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-tablet-fold-side.png",
+      "bytes": 58827,
+      "sha256": "f6e0dbbfac8635f2b07fb5c909edaa0088a01d779afc9fedddd5a5c46149b3e6"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-tablet-fold-stack.png",
+      "bytes": 54780,
+      "sha256": "8c116c845bb7e9c36be0dacde1f9aa71bc408dcaf83e8a1a7870207a8ebd6a5b"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-tablet-portrait.png",
+      "bytes": 66649,
+      "sha256": "781f52a8bd32bf4a7a152c6ed8dc418387610efbb61d4c192208caf204da2f73"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-tablet.png",
+      "bytes": 58747,
+      "sha256": "85294da0ccc3bcf4f4af6028be0a8123da53c28c59da328236316b3f94428590"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-watch-circle.png",
+      "bytes": 12638,
+      "sha256": "802c6288ad68ac399a5e05f826cd0442396a49af95624066043d1bae156c7b0b"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-watch-receipt.png",
+      "bytes": 14738,
+      "sha256": "1b40f0d0303f655a6ab49994032d626d70a4f785f9abc4efb197b7f4f4447fe0"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-watch.png",
+      "bytes": 11595,
+      "sha256": "8ec9ae8be77cc5433f1af13c5b3981556e4d442131df86738e154c5f6696661d"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-web-narrow.png",
+      "bytes": 73397,
+      "sha256": "7599f581232cb4eab2018d4d1e76d1b934f49771fd1aaee06fa3f8ddf4db0d41"
+    },
+    {
+      "path": "preserved-A-B-C/review/C-web.png",
+      "bytes": 75828,
+      "sha256": "a42504196ff380b0eebb445fc055a7c03396bfc8d0aa82d1847a8328f3d58b42"
+    },
+    {
+      "path": "preserved-A-B-C/review/REPORT.md",
+      "bytes": 3053,
+      "sha256": "0b62b01f95cbe4560172c626b4c825f15ba7ac0093ebf167b6c2c2119821c60c"
+    },
+    {
+      "path": "pro-assets/radical-phone-comparison.png",
+      "bytes": 1427715,
+      "sha256": "1cf1e4bf8b6d949f0ab300987ccc53ad421b76e925b5d6b26c67ebce12ea4ec5"
+    },
+    {
+      "path": "review/REPORT.md",
+      "bytes": 3070,
+      "sha256": "ee38106b008b2484413c794cd9accb887aa115bf174de346c1aa0f1c80020fbb"
+    },
+    {
+      "path": "review/compare-results.json",
+      "bytes": 3817,
+      "sha256": "d899e351fa5ee9d7c6018212a387d5ce3523f1f0b5350c86689c102ce75a6ee5"
+    },
+    {
+      "path": "review/delivery-check.json",
+      "bytes": 505,
+      "sha256": "7173c0b4a9de611711ae2b7c42d3d9f096425d9e47c3a22c0976eab4635a0650"
+    },
+    {
+      "path": "review/flow-results.json",
+      "bytes": 14746,
+      "sha256": "91c3ea8554fd00a53dc322200b6f2a80a1a2d95f7c14e4d5447111f0b1da883b"
+    },
+    {
+      "path": "review/layout-results.json",
+      "bytes": 127242,
+      "sha256": "51766b1b6cffe441050accb8d3eef3daf00ada3b237bcff5d5357b52480c6642"
+    },
+    {
+      "path": "review/qa-summary.json",
+      "bytes": 697,
+      "sha256": "9f1dd06d2b0faf8873fd6a25cf2e9c9ccb27e2148bcdec18e2a16ce7bd4a3c9a"
+    },
+    {
+      "path": "review/screenshots/D-desktop-float.png",
+      "bytes": 31854,
+      "sha256": "2ce18be59ca06ed1754f3e43550389cc1a7eae507032d1f09f8c4620e85c8c9b"
+    },
+    {
+      "path": "review/screenshots/D-desktop-full.png",
+      "bytes": 47956,
+      "sha256": "a9cbdea4a367cb49b36eaea94301ad517db8924acafbeb3413cc1a5a2f3d4bdd"
+    },
+    {
+      "path": "review/screenshots/D-linux-standard.png",
+      "bytes": 32728,
+      "sha256": "b756156843a96fca1d6fa8c465c989839241933ee23995e03ddcecc219751d26"
+    },
+    {
+      "path": "review/screenshots/D-passport-standard.png",
+      "bytes": 14723,
+      "sha256": "8c26198ddffb9cd13722cd67df348b1a43918252a5aee1f127d83d4dafea42f9"
+    },
+    {
+      "path": "review/screenshots/D-phone-initial.png",
+      "bytes": 34057,
+      "sha256": "63c974744c06af8ef91ee4921850d7b7c3f450ad9c9a042e6353f40f5e689ef8"
+    },
+    {
+      "path": "review/screenshots/D-phone-large.png",
+      "bytes": 35536,
+      "sha256": "8f1e166f7bc16ce04b64b6392c051b3fb450bd18fc288eda543efec39076fac4"
+    },
+    {
+      "path": "review/screenshots/D-phone-small.png",
+      "bytes": 30905,
+      "sha256": "a364f66f01867edf7db1efea1c4f2ac746319c7c6891631d41672de40727c6eb"
+    },
+    {
+      "path": "review/screenshots/D-phone-standard.png",
+      "bytes": 34057,
+      "sha256": "63c974744c06af8ef91ee4921850d7b7c3f450ad9c9a042e6353f40f5e689ef8"
+    },
+    {
+      "path": "review/screenshots/D-round-round.png",
+      "bytes": 25398,
+      "sha256": "818c9afb088a751f63f23dacab31f867090c65ddad204cdc7cf12ef202070c25"
+    },
+    {
+      "path": "review/screenshots/D-tab5-standard.png",
+      "bytes": 46349,
+      "sha256": "7d4cc05b28acc85c26b4eb604d73dbe0a1553733645a2107964472a506f2c7ee"
+    },
+    {
+      "path": "review/screenshots/D-tablet-fold-lr.png",
+      "bytes": 40069,
+      "sha256": "ea286aba14aff379f8b90b4645e61fe599118f8453f056fd0711603ca3f36318"
+    },
+    {
+      "path": "review/screenshots/D-tablet-fold-tb.png",
+      "bytes": 38227,
+      "sha256": "d1a7fabeac27044c310ca27ead93c9148f2bf82596cd8218e73b5c3574db8658"
+    },
+    {
+      "path": "review/screenshots/D-tablet-landscape.png",
+      "bytes": 46995,
+      "sha256": "92f1d5fa0bec7b93db1f1ef23169c9f215f67f52c3053f134d85794f8c7dd414"
+    },
+    {
+      "path": "review/screenshots/D-tablet-portrait.png",
+      "bytes": 40688,
+      "sha256": "f6b6cdce79c01b6c430e40e87cc5ea1085939b455b0efd2e85043492ca8d25e8"
+    },
+    {
+      "path": "review/screenshots/D-watch-round.png",
+      "bytes": 10297,
+      "sha256": "820022a777e9b91634a3a2737d0c1bf86503afebf6caa068e6d9e7641985973a"
+    },
+    {
+      "path": "review/screenshots/D-watch-square.png",
+      "bytes": 7567,
+      "sha256": "73d13b34714b0afd7f3ab0c4db22195fe9a9db97fa51f85531e5a8e986961435"
+    },
+    {
+      "path": "review/screenshots/D-web-compact.png",
+      "bytes": 42931,
+      "sha256": "2356d3960cbafa2e8a8d2b8face2d4bf93d631c0d23260eecac7122500d6ea8e"
+    },
+    {
+      "path": "review/screenshots/D-web-wide.png",
+      "bytes": 49900,
+      "sha256": "f0cd94ce172d8dda6590afcee96cb14ed9127564fad5e9bb594de15ed5d7b61b"
+    },
+    {
+      "path": "review/screenshots/E-desktop-float.png",
+      "bytes": 32748,
+      "sha256": "8ab2500d991e7ebf709c80dd1e103b6da4800de7ca89d2b6407c315f1d947204"
+    },
+    {
+      "path": "review/screenshots/E-desktop-full.png",
+      "bytes": 51608,
+      "sha256": "0e3504bf7bf88b709292920b1663b8c686f3d4730d95cef38d798d42f0bb0cac"
+    },
+    {
+      "path": "review/screenshots/E-linux-standard.png",
+      "bytes": 32237,
+      "sha256": "f6e36c07950fbb0a86280bbda74513368417c01d78c315fd0cfe1b72921f9a0c"
+    },
+    {
+      "path": "review/screenshots/E-passport-standard.png",
+      "bytes": 11422,
+      "sha256": "f1ab7dc30ee16d40d6934ba97cbece4565ea23bbf310706549132883e8a99b01"
+    },
+    {
+      "path": "review/screenshots/E-phone-initial.png",
+      "bytes": 40394,
+      "sha256": "7ec4a14f12f1c117bfebc55170540a2599a36f3ed00033a4edb763277a34f3cd"
+    },
+    {
+      "path": "review/screenshots/E-phone-large.png",
+      "bytes": 43100,
+      "sha256": "af5ec0d48907b69ed2f8ab7e487db2e6f123d267343d6f172ef147466770377a"
+    },
+    {
+      "path": "review/screenshots/E-phone-small.png",
+      "bytes": 31243,
+      "sha256": "c0bddf05a059c540d14e06105d95491d8c1f6ecda798091abedccd1af653b405"
+    },
+    {
+      "path": "review/screenshots/E-phone-standard.png",
+      "bytes": 40394,
+      "sha256": "7ec4a14f12f1c117bfebc55170540a2599a36f3ed00033a4edb763277a34f3cd"
+    },
+    {
+      "path": "review/screenshots/E-round-round.png",
+      "bytes": 12940,
+      "sha256": "df31b92bac3c7beb276ad5caa20255995195c38460b719df702bbc2d2d8e337b"
+    },
+    {
+      "path": "review/screenshots/E-tab5-standard.png",
+      "bytes": 50132,
+      "sha256": "23d997992d8af767369e78f86e226f94a53de68770bfb58e606cf5896d4beed0"
+    },
+    {
+      "path": "review/screenshots/E-tablet-fold-lr.png",
+      "bytes": 50379,
+      "sha256": "9e64033d1fcf6049e1a12f334e078009968b64bcd5679181d6cc53e928df7818"
+    },
+    {
+      "path": "review/screenshots/E-tablet-fold-tb.png",
+      "bytes": 46353,
+      "sha256": "78436b2d12f620175036b6512bc68f47bda7b64b1fa8dd70d89071f5f3c42d88"
+    },
+    {
+      "path": "review/screenshots/E-tablet-landscape.png",
+      "bytes": 50584,
+      "sha256": "bd54b97aba313829a8b709df3a4ecd2c409e4a4f95a4d1a91de4d003ace2f5ab"
+    },
+    {
+      "path": "review/screenshots/E-tablet-portrait.png",
+      "bytes": 51120,
+      "sha256": "ae8b6d3b958e92b9f8d68b64da842438ee74dbe210fc447bb9f5838f1257c899"
+    },
+    {
+      "path": "review/screenshots/E-watch-round.png",
+      "bytes": 5954,
+      "sha256": "f1b7f7f28c96e3874bcf592ba84a85c20bfb3f91fac60e0b57034e1f998ffa6e"
+    },
+    {
+      "path": "review/screenshots/E-watch-square.png",
+      "bytes": 6467,
+      "sha256": "a6486c07555b7e7b5bb3913e96d63e85dfeeff051b179c9113e68cea62670eea"
+    },
+    {
+      "path": "review/screenshots/E-web-compact.png",
+      "bytes": 49220,
+      "sha256": "22171e497ce43b7d545b0dff9a332ba8cdab411a4db81bd4c4715dc203674d5a"
+    },
+    {
+      "path": "review/screenshots/E-web-wide.png",
+      "bytes": 53540,
+      "sha256": "0e47dbc9db55048f3d766c29cd12674f1463c3fe55b2ece5f9681a7161c8453e"
+    },
+    {
+      "path": "review/screenshots/F-desktop-float.png",
+      "bytes": 31191,
+      "sha256": "ff35ca859e954318dc8c15d04f1280c1ef556160f9f33558149961ae3f543448"
+    },
+    {
+      "path": "review/screenshots/F-desktop-full.png",
+      "bytes": 62586,
+      "sha256": "25ef6096d0164247fc2904bc97e0204ca6d59939e738b2d3cf3b803192568c11"
+    },
+    {
+      "path": "review/screenshots/F-linux-standard.png",
+      "bytes": 32237,
+      "sha256": "25d755af47bab25b0c0c9f9433f317cb0d0ca45295c2e8712545df8c554ae83f"
+    },
+    {
+      "path": "review/screenshots/F-passport-standard.png",
+      "bytes": 13502,
+      "sha256": "d6ac36eaebab5680c48d5b448ab0a2098b3e6bf6ab0dc71cde7cfd971c98746e"
+    },
+    {
+      "path": "review/screenshots/F-phone-initial.png",
+      "bytes": 38617,
+      "sha256": "2e0c6ae8402a98adb5f97c05d96f14969dd54b0576eb999c5c5161e4a368276b"
+    },
+    {
+      "path": "review/screenshots/F-phone-large.png",
+      "bytes": 41917,
+      "sha256": "372e0cc20fd4d08201664bd61f8b5673052bb80689a9ed371c8ed060f87d2c73"
+    },
+    {
+      "path": "review/screenshots/F-phone-small.png",
+      "bytes": 33072,
+      "sha256": "3f1528be8bbd6998ec8c7e7d9e508cf3fa999cc2d72db503d9e894347d482732"
+    },
+    {
+      "path": "review/screenshots/F-phone-standard.png",
+      "bytes": 38195,
+      "sha256": "f376f9af46423262cb49c440b4531276faf441871a88f01071ab7f243319ca51"
+    },
+    {
+      "path": "review/screenshots/F-round-round.png",
+      "bytes": 15929,
+      "sha256": "5ce4b6c311326b0e01ff6e2f9269d4d3b2b8587696d6fbe90541202b2c07e6ad"
+    },
+    {
+      "path": "review/screenshots/F-tab5-standard.png",
+      "bytes": 60037,
+      "sha256": "ca60a01dbb5b36be902027e6f5fea602cd7fd11bd82752cdeb42d63518744309"
+    },
+    {
+      "path": "review/screenshots/F-tablet-fold-lr.png",
+      "bytes": 55997,
+      "sha256": "a028fa1c230c93aa9f0931ac130777ae0a355b2f4c0557ed3f3d4c965d5104e5"
+    },
+    {
+      "path": "review/screenshots/F-tablet-fold-tb.png",
+      "bytes": 54195,
+      "sha256": "ed2beebd98e645e40ba4c75dc51f460eb355e275b831d56d90e5e855b53198e2"
+    },
+    {
+      "path": "review/screenshots/F-tablet-landscape.png",
+      "bytes": 61886,
+      "sha256": "5eae02f2d88be6d8d0b08a376df85c1881c8f7b43893e5d8616d5803aebdeaaa"
+    },
+    {
+      "path": "review/screenshots/F-tablet-portrait.png",
+      "bytes": 56914,
+      "sha256": "36d6662d93aaba087281f45cde76327375e60569be3b33633d1992a193b3df4e"
+    },
+    {
+      "path": "review/screenshots/F-watch-round.png",
+      "bytes": 6437,
+      "sha256": "8d0b3d2f38f1884644cce00c6ef07c236f2280cede297ee8abcc574947792f4d"
+    },
+    {
+      "path": "review/screenshots/F-watch-square.png",
+      "bytes": 7408,
+      "sha256": "3fa6a6db7938c5341349756648e44b34ffbc0fd638aae96e392488575d7d58d0"
+    },
+    {
+      "path": "review/screenshots/F-web-compact.png",
+      "bytes": 58823,
+      "sha256": "83de1c0e8f2bbe2e95a45986db4fb0c4a87366e24a7314ca5ca920cc3d5d6b20"
+    },
+    {
+      "path": "review/screenshots/F-web-wide.png",
+      "bytes": 66335,
+      "sha256": "6177abe5f2bf7b70d84988d35946f68e4d1768b431d7dba18cd17a382c339f99"
+    },
+    {
+      "path": "review/screenshots/STATE-D-linux-standard-personal.png",
+      "bytes": 46117,
+      "sha256": "d4c7381dc9d2304f63435338ea380fe85afc4899f5879f5cf9a03a5b7af7f2c5"
+    },
+    {
+      "path": "review/screenshots/STATE-D-passport-standard-passport-voice.png",
+      "bytes": 12559,
+      "sha256": "a6b95d41590a79ba930beeadf070841c65e65dce7c3dd1078bef4a64a0d8c6c7"
+    },
+    {
+      "path": "review/screenshots/STATE-D-phone-small-ambiguous.png",
+      "bytes": 28216,
+      "sha256": "fd184c42f41cf3eb1c4f854771a02bd6979cd13c76d96201575007205a382488"
+    },
+    {
+      "path": "review/screenshots/STATE-D-phone-small-authorization.png",
+      "bytes": 37392,
+      "sha256": "f5ba9cf2af0218561d7dec873a2271fd4b9810797104ba09cb49bbc0b56cc7ce"
+    },
+    {
+      "path": "review/screenshots/STATE-D-phone-small-draft.png",
+      "bytes": 28984,
+      "sha256": "29a0fca9c7126770291be29e420526a4433c055027cf3d5cc6ae1dabbb1be480"
+    },
+    {
+      "path": "review/screenshots/STATE-D-phone-small-handsfree.png",
+      "bytes": 30628,
+      "sha256": "9fe3bb78cb01a58e245bd266aace3d05ea27ef362efe1bd7112d7bc717aa3ee8"
+    },
+    {
+      "path": "review/screenshots/STATE-D-phone-small-history.png",
+      "bytes": 28684,
+      "sha256": "6c38c5638a1babd2bdcb1fc08d8492675291a0a555063ebb519017a935351251"
+    },
+    {
+      "path": "review/screenshots/STATE-D-phone-small-large-font.png",
+      "bytes": 28872,
+      "sha256": "3bd761f145dce8bd61866cabdf043c09d7c42e0a2118d663abc7072b3a374933"
+    },
+    {
+      "path": "review/screenshots/STATE-D-phone-small-object.png",
+      "bytes": 31090,
+      "sha256": "457bbe6a6effbad8362ec3d33a1f498c5abe95b40cc949538616eb83c503950f"
+    },
+    {
+      "path": "review/screenshots/STATE-D-phone-small-waiting.png",
+      "bytes": 31090,
+      "sha256": "bb92e3d545e1008c2918d1380b3593ecce788db1caa5000ebacab13c09cbb4e2"
+    },
+    {
+      "path": "review/screenshots/STATE-D-round-round-compact-voice.png",
+      "bytes": 22788,
+      "sha256": "d4b661d648ba6991ccfef55a30b760bd8c3dfcfbf0ab8c21e86e4f5679773c53"
+    },
+    {
+      "path": "review/screenshots/STATE-D-tablet-fold-lr-ambiguous.png",
+      "bytes": 39476,
+      "sha256": "4eefea2277a791f6d6b46cb9b92ab041baaaf5ae240607dadbd2e56a749c7c3a"
+    },
+    {
+      "path": "review/screenshots/STATE-D-tablet-fold-lr-authorization.png",
+      "bytes": 57747,
+      "sha256": "71c3489712565fdb99fc419aef384afc200b7b2f6ea415c3b59ca27dd3edaa6f"
+    },
+    {
+      "path": "review/screenshots/STATE-D-tablet-fold-lr-object.png",
+      "bytes": 56894,
+      "sha256": "1c3519888c1f3557f73a859be399f8a2ff7b2bbed715b0a133125308b8c966fe"
+    },
+    {
+      "path": "review/screenshots/STATE-D-tablet-fold-tb-authorization.png",
+      "bytes": 64630,
+      "sha256": "77503ad534d2cd03a9eca2158598fcfecae97b47e3248dc5e80f965fd0fad228"
+    },
+    {
+      "path": "review/screenshots/STATE-D-tablet-fold-tb-object.png",
+      "bytes": 47864,
+      "sha256": "645438a9dffe7c012e960c03625e5b30c24ae6d31d026c8966a0185d78da99ea"
+    },
+    {
+      "path": "review/screenshots/STATE-D-watch-round-compact-voice.png",
+      "bytes": 9018,
+      "sha256": "fd3810c710a0e06005c495d488d9bf6717c8749309b0fcfa00e0e2b722f32329"
+    },
+    {
+      "path": "review/screenshots/STATE-D-watch-square-compact-voice.png",
+      "bytes": 7064,
+      "sha256": "61e5dc702423cef0811b822a4d6c85aaee3aa2baf98e5daa4c07413d69de5c13"
+    },
+    {
+      "path": "review/screenshots/STATE-E-linux-standard-personal.png",
+      "bytes": 55415,
+      "sha256": "98a3e97813f3cee2cb4e05b696866eae065b06616ee2449344a37e3fe3a21631"
+    },
+    {
+      "path": "review/screenshots/STATE-E-passport-standard-passport-voice.png",
+      "bytes": 12009,
+      "sha256": "f76bc53a3b751a2ea658e350edd21056351c24f8704dc5d7bf4a631c9e7c3d2a"
+    },
+    {
+      "path": "review/screenshots/STATE-E-phone-small-ambiguous.png",
+      "bytes": 27945,
+      "sha256": "422023441455277c23d9481b73ca845d170a7410e0b4e058b62f526d3f09dd21"
+    },
+    {
+      "path": "review/screenshots/STATE-E-phone-small-authorization.png",
+      "bytes": 37795,
+      "sha256": "80a129aed4ea30cf23220a55a076ea9820de2ac7907a5f3835e8ed1e7feeb623"
+    },
+    {
+      "path": "review/screenshots/STATE-E-phone-small-draft.png",
+      "bytes": 26747,
+      "sha256": "054d694bfeb4359239203615fb094f8b67555d5195a6c6c75d7ff856e0d4596a"
+    },
+    {
+      "path": "review/screenshots/STATE-E-phone-small-handsfree.png",
+      "bytes": 30797,
+      "sha256": "46ae4d562fb3c3e9835788e6325f3ea76851c12571a6ae9b5719df95fe81d129"
+    },
+    {
+      "path": "review/screenshots/STATE-E-phone-small-history.png",
+      "bytes": 32418,
+      "sha256": "fd149e62d43d5b38c83b3333c5af1a54af3ef815021933f75f7baacb58584856"
+    },
+    {
+      "path": "review/screenshots/STATE-E-phone-small-large-font.png",
+      "bytes": 33035,
+      "sha256": "595add9eb7cb76941651bea6fba1adf917968335655ace0b4e375d726f22f1fb"
+    },
+    {
+      "path": "review/screenshots/STATE-E-phone-small-object.png",
+      "bytes": 31118,
+      "sha256": "25cbe1a8556c4e3bce2753fa10baee3889b5e464fe0d2e636bed9a595a04018a"
+    },
+    {
+      "path": "review/screenshots/STATE-E-phone-small-waiting.png",
+      "bytes": 32717,
+      "sha256": "aad679699c7d6e3fc16484fcb8b4fc510d8eaaf7f9efff66eb1a905c5cb44bd0"
+    },
+    {
+      "path": "review/screenshots/STATE-E-round-round-compact-voice.png",
+      "bytes": 14073,
+      "sha256": "0689270d56434a092c57b3668cb674e84e5fb0285ea9cef94870d9dfa1dc572a"
+    },
+    {
+      "path": "review/screenshots/STATE-E-tablet-fold-lr-ambiguous.png",
+      "bytes": 41059,
+      "sha256": "5edbb02df74685e5369fb6131b40ce3f824ebdbaf5072d6ae9447263bc72f2d9"
+    },
+    {
+      "path": "review/screenshots/STATE-E-tablet-fold-lr-authorization.png",
+      "bytes": 83133,
+      "sha256": "5c082c92293f32ca629b07e8f52d8c3659db14f8680545decdb92301a9fd6c23"
+    },
+    {
+      "path": "review/screenshots/STATE-E-tablet-fold-lr-object.png",
+      "bytes": 52868,
+      "sha256": "96370e8e80137a4cbeb36f19b4f7f1198136235f20df9034ccad010b1dc6a386"
+    },
+    {
+      "path": "review/screenshots/STATE-E-tablet-fold-tb-authorization.png",
+      "bytes": 59712,
+      "sha256": "947b3d582a16d041104a37949b563959bb08aa8a8b01d7920d7facd053988d1b"
+    },
+    {
+      "path": "review/screenshots/STATE-E-tablet-fold-tb-object.png",
+      "bytes": 48566,
+      "sha256": "4e93274180cf1eb2fb9eb9924860236e055e547b707886e026898e9b27d42348"
+    },
+    {
+      "path": "review/screenshots/STATE-E-watch-round-compact-voice.png",
+      "bytes": 5471,
+      "sha256": "605d58b7b3550045c85d651182af137bd6b911191661bbbe4349f23b58cdad8d"
+    },
+    {
+      "path": "review/screenshots/STATE-E-watch-square-compact-voice.png",
+      "bytes": 6799,
+      "sha256": "8a880921d2fc8a7e1e96eb4868bc31855f13ecfc67ea5d2cc665cb38a8092f84"
+    },
+    {
+      "path": "review/screenshots/STATE-F-linux-standard-personal.png",
+      "bytes": 66313,
+      "sha256": "038fb0679342737b5805d0a8c26bd304df4fc4ebafb042451a075ae077d0d442"
+    },
+    {
+      "path": "review/screenshots/STATE-F-passport-standard-passport-voice.png",
+      "bytes": 12003,
+      "sha256": "88b87378ad4c5e00f1a1fd15382c6d08278ba11bd99b609b3eb56ffa90ea943d"
+    },
+    {
+      "path": "review/screenshots/STATE-F-phone-small-ambiguous.png",
+      "bytes": 31942,
+      "sha256": "afaff94d740fc0d01903bbd0bca36315377f68d46b55a4ee541d611fd1152662"
+    },
+    {
+      "path": "review/screenshots/STATE-F-phone-small-authorization.png",
+      "bytes": 37795,
+      "sha256": "80a129aed4ea30cf23220a55a076ea9820de2ac7907a5f3835e8ed1e7feeb623"
+    },
+    {
+      "path": "review/screenshots/STATE-F-phone-small-draft.png",
+      "bytes": 33072,
+      "sha256": "3f1528be8bbd6998ec8c7e7d9e508cf3fa999cc2d72db503d9e894347d482732"
+    },
+    {
+      "path": "review/screenshots/STATE-F-phone-small-handsfree.png",
+      "bytes": 33590,
+      "sha256": "f32109eb69518d6bbcfb53f607fd656ef0b566a145caac3aa1d76e77c0a7719c"
+    },
+    {
+      "path": "review/screenshots/STATE-F-phone-small-history.png",
+      "bytes": 33072,
+      "sha256": "3f1528be8bbd6998ec8c7e7d9e508cf3fa999cc2d72db503d9e894347d482732"
+    },
+    {
+      "path": "review/screenshots/STATE-F-phone-small-large-font.png",
+      "bytes": 33035,
+      "sha256": "6c45ca47b15ae2f94185449128bd7380bfd745aaa8570269cfeb0618b562492c"
+    },
+    {
+      "path": "review/screenshots/STATE-F-phone-small-object.png",
+      "bytes": 33072,
+      "sha256": "3f1528be8bbd6998ec8c7e7d9e508cf3fa999cc2d72db503d9e894347d482732"
+    },
+    {
+      "path": "review/screenshots/STATE-F-phone-small-waiting.png",
+      "bytes": 33072,
+      "sha256": "3f1528be8bbd6998ec8c7e7d9e508cf3fa999cc2d72db503d9e894347d482732"
+    },
+    {
+      "path": "review/screenshots/STATE-F-round-round-compact-voice.png",
+      "bytes": 14073,
+      "sha256": "0689270d56434a092c57b3668cb674e84e5fb0285ea9cef94870d9dfa1dc572a"
+    },
+    {
+      "path": "review/screenshots/STATE-F-tablet-fold-lr-ambiguous.png",
+      "bytes": 54136,
+      "sha256": "aabdeedbd9b8bec273034853a3f91ea289236b1298f20fb38537a18567bb4c52"
+    },
+    {
+      "path": "review/screenshots/STATE-F-tablet-fold-lr-authorization.png",
+      "bytes": 68750,
+      "sha256": "79fba6d2c6bbd442428a822971d879a53416f2c4a78d919281b740e07db05842"
+    },
+    {
+      "path": "review/screenshots/STATE-F-tablet-fold-lr-object.png",
+      "bytes": 55997,
+      "sha256": "a028fa1c230c93aa9f0931ac130777ae0a355b2f4c0557ed3f3d4c965d5104e5"
+    },
+    {
+      "path": "review/screenshots/STATE-F-tablet-fold-tb-authorization.png",
+      "bytes": 75164,
+      "sha256": "db3b24e7ea2376472cb3ab7dea16404b83527caca3a67ab46bd9fc81f6b8af2b"
+    },
+    {
+      "path": "review/screenshots/STATE-F-tablet-fold-tb-object.png",
+      "bytes": 54195,
+      "sha256": "ed2beebd98e645e40ba4c75dc51f460eb355e275b831d56d90e5e855b53198e2"
+    },
+    {
+      "path": "review/screenshots/STATE-F-watch-round-compact-voice.png",
+      "bytes": 5471,
+      "sha256": "605d58b7b3550045c85d651182af137bd6b911191661bbbe4349f23b58cdad8d"
+    },
+    {
+      "path": "review/screenshots/STATE-F-watch-square-compact-voice.png",
+      "bytes": 6799,
+      "sha256": "8a880921d2fc8a7e1e96eb4868bc31855f13ecfc67ea5d2cc665cb38a8092f84"
+    },
+    {
+      "path": "review/screenshots/comparison-desktop.png",
+      "bytes": 207003,
+      "sha256": "50a20573a62f6cc726757f7d9f38087e2e760ff7589411bcd1db5c69035bb408"
+    },
+    {
+      "path": "review/screenshots/comparison-mobile.png",
+      "bytes": 204994,
+      "sha256": "09b72a99a67aa4174366578e37395dd62959cdd5cef8e5b18c9bae2b7db810e1"
+    },
+    {
+      "path": "review/screenshots/final-preview.png",
+      "bytes": 206894,
+      "sha256": "1f1cc3cbf70d7047daa8ce2d7e5233ee16a3de3e318440d4faec8814b3a5b585"
+    },
+    {
+      "path": "review/screenshots/round-voice-panel.png",
+      "bytes": 21074,
+      "sha256": "f8cfabf6de8186fdab64595a81590b56890ab7add218291536508883f999a868"
+    },
+    {
+      "path": "review/screenshots/watch-voice-panel.png",
+      "bytes": 8455,
+      "sha256": "5b8eb0f5877e7ef623211a6be1790fdb63c072d02e9d1ae21158c158dd3b8a25"
+    },
+    {
+      "path": "review/state-results.json",
+      "bytes": 114699,
+      "sha256": "5fea624ae94601818be6965b82191d14451019b2c3b4df56cc1f4d456bdee70b"
+    },
+    {
+      "path": "tokens.json",
+      "bytes": 1982,
+      "sha256": "18bddb0a03aa76b29dc5d0a1a72d27c0a1c14bce6177befa1e0dcf9b8fe8679f"
+    }
+  ]
+}

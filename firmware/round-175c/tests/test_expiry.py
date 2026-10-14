@@ -33,7 +33,9 @@ class ExpiryTests(unittest.TestCase):
         
         class FakePort:
             def __init__(self, *_args, **_kwargs): pass
-            def __enter__(self): return self
+            def __enter__(self):
+                assert self.dtr is False and self.rts is False, "USB/JTAG reset lines must be released before open"
+                return self
             def __exit__(self, *_): pass
             def read(self, _): return b'ANYVIA {"type":"ready","firmware":"anyvia-round-175c-v2","epoch":7,"uptime_ms":1000}\n'
             def write(self, raw):
@@ -56,6 +58,7 @@ class ExpiryTests(unittest.TestCase):
             argv = ['companion.py', '--identity', str(identity), '--port', 'mock-only',
                     '--font', 'C:/Windows/Fonts/msyh.ttc']
             with patch.object(sys, 'argv', argv), patch.dict(sys.modules, {'serial': types.SimpleNamespace(Serial=FakePort)}), \
+                 patch.object(m.ImageFont, 'truetype', return_value=object()), \
                  patch.object(m, 'Gateway', FakeGateway), patch.object(m.time, 'time', lambda: clock[0]), \
                  patch.object(m.time, 'monotonic', lambda: clock[0]), patch.object(m, 'render', render), \
                  patch.object(m, 'frame', frame):

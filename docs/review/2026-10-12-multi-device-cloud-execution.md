@@ -327,3 +327,16 @@ SQL profile 证伪 JIT（jit_functions=0），热点读取图规划约 6–11ms/
 远程核对时 `origin/main=edaacfea`，本地/远程独有99/7提交，打开PR为0。远程新增设计/硬件文档及USB桥修复、合同向量和公包类型边界工作须与本地原链/云能力并存。只整合实际远程 main 和打开PR，不将其他历史分支或已关闭PR自行复活。提交前保全完整 diff/必需文件哈希，推送前验证最终 Git 候选、required gate、供应链与自有资源终态；不发布制品、不部署、不重启日用实例或消费真实付费服务。
 
 推送范围历史凭据扫描有203项重复匹配，逐项归并后为7种已存在于远程main的相同合成拒绝向量或localStorage标识（5个文件）；精确行 SHA、脱敏上下文和指纹核对保留，未添加宽泛仓库豁免。新工作及合并候选另做暂存/最终范围扫描。实际提交、合并、推送与最终门禁回执在同轮证据记录，只有成功工具回执才算完成。
+
+
+#### 合并候选最终本地验证
+
+本地更新提交 `4e6bb389405e3d2403f988914d1d80ebfe7d60b8` 已保存，远程 `edaacfea` 的7项独有提交已整合进工作区；原99项独有历史保留，没有重写或丢弃分支内容。四个冲突按上述方式解决，合同响应向量为32项，远程共享 `DeviceTransport` 同时取代本地重复端口，运行时业务体保持；索引/Web client 从最终来源重新生成。远程新增硬件/设计材料保留，只清除一处多余EOF空行。
+
+合并候选实际结果：`merged-gate-full`、API-index、85本地+33实际PG向量 PASS；完整公共门禁仍为Node2543 PASS/59 SKIP、tooling311、smoke1、native9、Chromium171 PASS/4 SKIP、实际本地原链E2E通过。`merged-sync-browser-smoke` 为**SMOKE_PASS**，100 tasks/2000 durable ACK、全部100原生Paint、实际主备全表收敛；仅为两个租户的小规模真实闭环，**不抵扣完整SLO的FAIL**。额外UI窗口6项、原产品流程8项均通过。
+
+architecture-package14项、delivery、workspace-package9项、临时prefix安装器、macOS桌面32项及Host当前本地包通过。当前桌面位于 `artifacts/architecture-delivery-3DJmT6`、安装器 `architecture-delivery-PVJXxo`、delivery `architecture-delivery-SlceyB`、contracts `architecture-package-061o98`、包消费 `workspace-packages-a2IFem`，Host包在本轮证据的 `merged-host-release`。仍为test-key/ad-hoc候选，未正式签名、公证或发布。
+
+补查远程USB桥时先发现Pillow缺失，按组件原锁定版本Pillow12.3.0/pyserial3.5在私有venv安装官方wheel，核PyPI HTTPS元数据SHA后以require-hashes离线安装，未全局安装或升级版本。负例夹具的Windows字体路径在Mac不存在，补字体加载替身，保持真实frame转换、500ms时钟推进和过期帧禁止私有写入断言；最终4 PASS/1平台字体SKIP。该替身不冒充真实字体渲染或物理USB设备验收。包消费首次npm超时、桌面首次官方Node校验和请求ECONNRESET均保留失败；确认终态后用本任务缓存和原校验条件各复验一次通过，没有跳过SHA或放宽检查。
+
+本节验证是作者本地自检；63个公共SKIP与1个额外USB字体SKIP、完整浏览器SLO失败、真实设备/provider/IaaS/公网/72小时/签名/远端CI未验仍分别保留。按新授权完成Git整合和推送，不等于I0–I8/A01–A31完整产品验收。最终远程OID、与本地/跟踪main相等、无打开PR、自有资源零残留与制品/源哈希，以 `three-rounds-20261014T021856Z` 内最终回执为准。

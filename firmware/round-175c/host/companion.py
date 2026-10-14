@@ -144,10 +144,17 @@ def main():
     # Identity is read once per process; changing it requires a new process and a cleared screen.
     gateway = Gateway(json.loads(args.identity.read_text(encoding="utf-8-sig")), args.ca)
     font = ImageFont.truetype(str(args.font), 34)
-    with serial.Serial(args.port, 115200, timeout=.1, write_timeout=3, exclusive=True) as port:
+    # Set modem lines before opening. Opening with pyserial's asserted defaults
+    # can return the S3 USB/JTAG device to its ROM download mode on Windows.
+    connection = serial.Serial(port=None, baudrate=115200, timeout=.1, write_timeout=3, exclusive=True)
+    connection.dtr = False
+    connection.rts = False
+    connection.port = args.port
+    with connection as port:
         pages, index, sequence, next_poll, last_frame = [], 0, int(time.time()) & 0xffffffff, 0., 0.
         hidden, dirty, line, ready = False, True, bytearray(), False
         device_epoch, device_uptime = 0, 0
+        reported_ready, reported_acceptance = False, None
         while True:
             incoming = port.read(2048)
             for byte in incoming:
@@ -159,6 +166,13 @@ def main():
                         if kind == "ready" and event.get("firmware") == "anyvia-round-175c-v2" and isinstance(event.get("epoch"), int) and isinstance(event.get("uptime_ms"), int):
                             device_epoch, device_uptime = event["epoch"], event["uptime_ms"]
                             ready = device_epoch > 0 and device_uptime >= 0
+                            if ready and not reported_ready:
+                                print(json.dumps({"state": "connected", "firmware": event["firmware"]}), flush=True)
+                                reported_ready = True
+                        elif kind == "frame" and isinstance(event.get("accepted"), bool):
+                            if event["accepted"] != reported_acceptance:
+                                reported_acceptance = event["accepted"]
+                                print(json.dumps({"state": "frame", "accepted": reported_acceptance}), flush=True)
                         elif kind == "privacy": hidden = True; pages = []; dirty = False; ready = False
                         elif kind == "resume": hidden = False; next_poll = 0; dirty = True; ready = False
                         elif kind in ("next", "previous") and pages and not hidden:

@@ -1,0 +1,553 @@
+{
+  "generated": "2026-10-13T03:41:57.081Z",
+  "groups": [
+    {
+      "name": "D-object-version-feedback-download",
+      "passed": true,
+      "details": [
+        {
+          "file": "D-Anyvia-room-204-v2.md",
+          "phases": [
+            "saved",
+            "sent",
+            "accepted",
+            "completed"
+          ],
+          "request": "AV-0001"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "E-object-version-feedback-download",
+      "passed": true,
+      "details": [
+        {
+          "file": "E-Anyvia-room-204-v2.md",
+          "phases": [
+            "saved",
+            "sent",
+            "accepted",
+            "completed"
+          ],
+          "request": "AV-0001"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "F-object-version-feedback-download",
+      "passed": true,
+      "details": [
+        {
+          "file": "F-Anyvia-room-204-v2.md",
+          "phases": [
+            "saved",
+            "sent",
+            "accepted",
+            "completed"
+          ],
+          "request": "AV-0001"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "D-native-Chinese-TTS-interrupt",
+      "passed": true,
+      "details": [
+        {
+          "native": {
+            "speaks": [
+              {
+                "text": "书房的第二版已经回来了。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "书房的第二版已经回来了。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "书架保留了。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "书房的第二版已经回来了。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              }
+            ],
+            "events": [
+              {
+                "name": "start",
+                "error": null,
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "start",
+                "error": null,
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "end",
+                "error": null,
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "书架保留了。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "书房的第二版已经回来了。"
+              }
+            ],
+            "cancels": 7
+          },
+          "interruptedSentence": 1
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "E-native-Chinese-TTS-interrupt",
+      "passed": true,
+      "details": [
+        {
+          "native": {
+            "speaks": [
+              {
+                "text": "布置建议，第 2 版。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "布置建议，第 2 版。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "保留原书架。沿用现有收纳，不改动位置。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "布置建议，第 2 版。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              }
+            ],
+            "events": [
+              {
+                "name": "start",
+                "error": null,
+                "text": "布置建议，第 2 版。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "布置建议，第 2 版。"
+              },
+              {
+                "name": "start",
+                "error": null,
+                "text": "布置建议，第 2 版。"
+              },
+              {
+                "name": "end",
+                "error": null,
+                "text": "布置建议，第 2 版。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "保留原书架。沿用现有收纳，不改动位置。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "布置建议，第 2 版。"
+              }
+            ],
+            "cancels": 7
+          },
+          "interruptedSentence": 1
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "F-native-Chinese-TTS-interrupt",
+      "passed": true,
+      "details": [
+        {
+          "native": {
+            "speaks": [
+              {
+                "text": "书房的第二版已经回来了。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "书房的第二版已经回来了。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "书架保留了。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              },
+              {
+                "text": "书房的第二版已经回来了。",
+                "lang": "zh-CN",
+                "voice": "Microsoft Huihui - Chinese (Simplified, PRC)",
+                "local": true
+              }
+            ],
+            "events": [
+              {
+                "name": "start",
+                "error": null,
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "start",
+                "error": null,
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "end",
+                "error": null,
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "书架保留了。"
+              },
+              {
+                "name": "start",
+                "error": null,
+                "text": "书房的第二版已经回来了。"
+              },
+              {
+                "name": "error",
+                "error": "interrupted",
+                "text": "书房的第二版已经回来了。"
+              }
+            ],
+            "cancels": 7
+          },
+          "interruptedSentence": 1
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "PTT-cancel-draft-isolation-project-drag",
+      "passed": true,
+      "details": [
+        {
+          "target": {
+            "path": "随身电脑 / Claude / 书店",
+            "device": "随身电脑",
+            "agent": "Claude",
+            "workspace": "书店",
+            "level": 0,
+            "binding": "接回原会话 books-108"
+          },
+          "draft": {
+            "text": "独立长文，只保存在本地",
+            "photos": [
+              {
+                "id": "P-mv64xjv4-xy6",
+                "name": "D-phone-initial.png"
+              }
+            ],
+            "includePhotos": false
+          }
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "clarification-unknown-text-voice",
+      "passed": true,
+      "details": [
+        {
+          "request": "AV-0001",
+          "unknownPreserved": "我想给月球订咖啡"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "four-level-routing-explicit-constraint",
+      "passed": true,
+      "details": [
+        {
+          "level": 0,
+          "target": {
+            "path": "工作电脑 / Codex / 书房",
+            "device": "工作电脑",
+            "agent": "Codex",
+            "workspace": "书房",
+            "level": 0,
+            "binding": "接回原会话 room-204"
+          }
+        },
+        {
+          "level": 1,
+          "target": {
+            "path": "随身电脑 / 设备默认 Agent（模拟） / 工作方默认工作区（模拟）",
+            "device": "随身电脑",
+            "agent": "设备默认 Agent（模拟）",
+            "workspace": "工作方默认工作区（模拟）",
+            "level": 1,
+            "binding": "新工作会话 · 引用 room-204（不冒充原会话）"
+          }
+        },
+        {
+          "level": 2,
+          "target": {
+            "path": "随身电脑 / Codex / 工作方默认工作区（模拟）",
+            "device": "随身电脑",
+            "agent": "Codex",
+            "workspace": "工作方默认工作区（模拟）",
+            "level": 2,
+            "binding": "新工作会话 · 引用 room-204（不冒充原会话）"
+          }
+        },
+        {
+          "level": 3,
+          "target": {
+            "path": "随身电脑 / Codex / 书店",
+            "device": "随身电脑",
+            "agent": "Codex",
+            "workspace": "书店",
+            "level": 3,
+            "binding": "新工作会话 · 引用 room-204（不冒充原会话）"
+          }
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "offline-same-ID-explicit-retry",
+      "passed": true,
+      "details": [
+        {
+          "id": "AV-0001",
+          "sendCount": 1
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "unknown-result-reconcile-no-duplicate",
+      "passed": true,
+      "details": [
+        {
+          "id": "AV-0001",
+          "sendCount": 1,
+          "checkCount": 2
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "expired-session-and-readonly-history",
+      "passed": true,
+      "details": [],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "authorization-explicit-one-shot-revocable",
+      "passed": true,
+      "details": [
+        {
+          "authorization": {
+            "id": "P-room-001",
+            "status": "denied",
+            "photoName": "room-photo.jpg（虚构示例）",
+            "photoID": null,
+            "history": [
+              {
+                "time": "11:42",
+                "text": "本人明确确认：只读本次房间图 1 张，仅当前比较，单次。"
+              },
+              {
+                "time": "11:42",
+                "text": "本人撤回本次可用范围，保留原授权记录。"
+              },
+              {
+                "time": "11:42",
+                "text": "本人重新打开本次请求，尚未批准。"
+              },
+              {
+                "time": "11:42",
+                "text": "本人拒绝本次披露。"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "memory-settings-font-captions",
+      "passed": true,
+      "details": [
+        {
+          "font": {
+            "normal": 39.78,
+            "larger": 49.3272
+          },
+          "settings": {
+            "subtitles": true,
+            "font": "larger",
+            "reduce": true,
+            "captions": true
+          }
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "handoff-position-object-two-drafts",
+      "passed": true,
+      "details": [
+        {
+          "copies": [
+            {
+              "scope": "room",
+              "label": "来源 手机",
+              "draft": {
+                "text": "来源：保留书架，书桌靠窗"
+              },
+              "time": "11:42"
+            },
+            {
+              "scope": "room",
+              "label": "目标 桌面",
+              "draft": {
+                "text": "目标设备已有：先把书桌靠墙，等尺寸再决定。"
+              },
+              "time": "11:42"
+            }
+          ],
+          "position": 1,
+          "object": {
+            "open": true,
+            "item": "room",
+            "version": 2,
+            "compare": false
+          }
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "Passport-three-key-primary-flow",
+      "passed": true,
+      "details": [
+        {
+          "passport": {
+            "page": "home",
+            "selected": 1
+          }
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "watch-round-voice-safe-area",
+      "passed": true,
+      "details": [
+        {
+          "device": "watch"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "round-round-voice-safe-area",
+      "passed": true,
+      "details": [
+        {
+          "device": "round"
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "Linux-public-private-standby",
+      "passed": true,
+      "details": [],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "standalone-file-entry",
+      "passed": true,
+      "details": [],
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "keyboard-dialog-focus-and-held-release",
+      "passed": true,
+      "details": [],
+      "errors": [],
+      "external": []
+    }
+  ],
+  "assertions": 191,
+  "passed": 21,
+  "failed": 0
+}
