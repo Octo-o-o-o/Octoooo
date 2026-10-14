@@ -7279,6 +7279,20 @@
       ]
     },
     {
+      "id": "execution.workspaceView",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/view",
+      "actor": "oidc_session",
+      "useCase": "execution.workspaceView",
+      "authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "one authorized transaction for directory, native approvals and owner source metadata; no native write"
+      ]
+    },
+    {
       "id": "execution.tasks",
       "transport": "HTTP",
       "method": "GET",

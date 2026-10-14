@@ -4,6 +4,8 @@ Start with [the development guide](docs/architecture-development.md) and the aff
 
 Use the exact development runtime in `.node-version` (currently 22.23.2; the existing runtime floor remains 22.13, and local delivery records the native SQLite ABI/OS/CPU), pnpm 11.20.0, Python 3. A C11 compiler and browser engines are needed only for their explicit checks. Install project dependencies with `pnpm install --frozen-lockfile`. Prepare Chromium with `PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" pnpm exec playwright install chromium`. Do not copy personal `.env` files or start actual Agent services.
 
+On macOS arm64, prepare the official software fixtures with `python3 scripts/prepare-opencode-tests.py` and `python3 scripts/prepare-openclaw-tests.py` before `gate:full`. The OpenClaw fixture uses its separately pinned Node 26.8.2, frozen standalone dependency lock, official archive hashes and registry signatures; the project runtime remains Node 22.23.2. Its audited package lifecycle completes before the execution snapshot becomes read-only. These tests use private homes and synthetic local TLS model endpoints; they do not validate real provider accounts.
+
 Three runnable entry points:
 
 1. Client: `pnpm test:delivery` builds `@anyvia/client`, gateway-only and static Web, copies them outside the repository, then exercises pairing, task continuation, receipts, reconnect and revocation in Chromium. The browser never receives the fixture owner credential. The SDK authority is `packages/client/src`; `src/client` is a compatibility facade; it has no DOM, storage, owner credential or gateway imports.

@@ -648,7 +648,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -676,7 +676,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -705,7 +705,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -733,7 +733,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -761,7 +761,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -789,7 +789,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -817,7 +817,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -867,7 +867,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -895,7 +895,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -923,7 +923,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -952,7 +952,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -980,7 +980,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [
@@ -1009,7 +1009,7 @@
       "fixtureSources": [
         {
           "source": "tests/fixtures/architecture/http-responses.json",
-          "sha256": "8c39015197d4630b0394d09d3a073722c3c1ada4d69fa746581c1b95b34bc6b4"
+          "sha256": "3f86fb746e59681fc4ce73137e637eb18d468cbe77138a2d5a794639fe1c98d2"
         }
       ],
       "inlineFixtureTests": [

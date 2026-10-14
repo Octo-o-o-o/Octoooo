@@ -8,6 +8,71 @@ import { executionFixture, fixtureScope, fixtureTime, submission } from "./multi
 import { ExecutionSnapshotAssembler } from "../packages/client/src/execution.js";
 import type { NativeApproval, TaskProjection } from "@anyvia/contracts/host";
 import { projection } from "../apps/gateway/src/modules/execution/application/transactions.js";
+import { loadProjection } from "../apps/web/src/execution/projection.js";
+
+it("A13.A31 one authorized workspace view matches the original reads, removes private payloads and refuses a different member", async () => {
+  const f = await executionFixture(); try {
+    const sources = new ExecutionSources(f.database, new ScopedPayloadEncryption(f.keys));
+    await sources.create(fixtureScope(), { id: "workspace-private-source", space_id: "default", name: "Synthetic private source", text: "Synthetic private body", readers: ["alice"], recipients: ["alice"], trust_domains: ["local-a"] });
+    const original = { directory: await f.transactions.directory(fixtureScope()), approvals: await f.transactions.approvals(fixtureScope()), sources: await sources.list(fixtureScope()) };
+    const view = await f.transactions.workspaceView(fixtureScope()); expect(view).toEqual(original);
+    expect(JSON.stringify(view)).not.toContain("enrollment_key"); expect(JSON.stringify(view)).not.toContain("local_root_ref"); expect(JSON.stringify(view)).not.toContain("Synthetic private body"); expect(JSON.stringify(view)).not.toContain("request_digest");
+    expect((await f.transactions.workspaceView({ ...fixtureScope("tenant-a", "bob"), device: null })).sources).toEqual([]);
+    const collaboration = new CollaborationService(f.database, hostDigest, { append: async () => { throw new Error("not used"); }, read: async () => ({ complete: false, sequence: "0", records: [] }) });
+    const snapshot = await collaboration.snapshot(fixtureScope(), row => projection(row, "alice")), page = await collaboration.snapshotPage(fixtureScope(), snapshot.snapshot_id, 0);
+    const cursor = { stream: page.stream_id, generation: page.authorization_generation, cursor: page.base_seq };
+    await f.transactions.submitTask(fixtureScope(), submission("combined-view-delta"));
+    const next = await f.transactions.workspaceView(fixtureScope(), cursor);
+    expect(next.delta).toEqual(await collaboration.delta(fixtureScope(), cursor.stream, cursor.generation, cursor.cursor));
+    expect({ directory: next.directory, approvals: next.approvals, sources: next.sources }).toEqual(original);
+    const taskView = await f.transactions.workspaceView(fixtureScope(), cursor, true);
+    expect(taskView.directory).toEqual({ nodes: [], instances: [], checkouts: [], profiles: original.directory.profiles });
+    expect(taskView.sources).toEqual(original.sources); expect(taskView.approvals).toEqual(original.approvals); expect(taskView.delta).toEqual(next.delta);
+    await expect(f.transactions.workspaceView({ ...fixtureScope(), actor: "not-a-member", device: null }, cursor, true)).rejects.toMatchObject({ code: "AUTH_REVOKED" });
+    await expect(f.transactions.workspaceView({ ...fixtureScope("tenant-a", "bob"), device: null }, cursor)).rejects.toMatchObject({ code: "CURSOR_EXPIRED" });
+    await expect(f.transactions.workspaceView(fixtureScope(), { ...cursor, generation: "stale" })).rejects.toMatchObject({ code: "CURSOR_EXPIRED" });
+    await expect(f.transactions.workspaceView({ ...fixtureScope(), actor: "not-a-member", device: null })).rejects.toMatchObject({ code: "AUTH_REVOKED" });
+    expect((f.raw.prepare("SELECT count(*) AS n FROM collaboration_effects").get() as { n: number }).n).toBe(0);
+  } finally { await f.close(); }
+});
+
+it("A31 Surface drains full delta pages in one refresh and replaces accumulated pages when the principal changes", async () => {
+  const f = await executionFixture(); try {
+    const service = new CollaborationService(f.database, hostDigest, { append: async () => { throw new Error("not used"); }, read: async () => ({ complete: false, sequence: "0", records: [] }) });
+    let scope = fixtureScope(), switchAfterFirst = false, deltaCalls = 0;
+    const request = async <T,>(path: string): Promise<T> => {
+      if (path === "snapshots") return await service.snapshot(scope, row => projection(row, scope.actor)) as T;
+      if (path.startsWith("snapshots/")) { const parts = path.split("/"); return await service.snapshotPage(scope, parts[1]!, Number(parts[3])) as T; }
+      const parameters = new URL(path, "https://fixture.local/").searchParams;
+      const value = await service.delta(scope, parameters.get("stream")!, parameters.get("generation")!, parameters.get("cursor")!); deltaCalls++;
+      if (switchAfterFirst && deltaCalls === 1) scope = { ...fixtureScope("tenant-a", "bob"), device: null };
+      return value as T;
+    };
+    const empty = await loadProjection(request, null, false), ids = new Set<string>();
+    for (let index = 0; index < 151; index++) ids.add((await f.transactions.submitTask(fixtureScope(), submission(`delta-drain-${index}`))).id);
+    const complete = await loadProjection(request, empty, false);
+    expect(new Set(complete.items.map(task => task.id))).toEqual(ids); expect(complete.items.map(task => task.id)).toEqual([...ids].reverse()); expect(deltaCalls).toBe(2); expect(complete.cursor).toBe("151");
+    deltaCalls = 0; switchAfterFirst = true;
+    const reauthorized = await loadProjection(request, empty, false);
+    expect(reauthorized.items).toEqual([]); expect(reauthorized.stream).not.toBe(empty.stream);
+  } finally { await f.close(); }
+});
+
+it("A31 legacy task without a cost estimate remains unknown-cost in an authorized consistent snapshot without rewriting history", async () => {
+  const f = await executionFixture(); try {
+    const task = await f.transactions.submitTask(fixtureScope(), submission("legacy-estimate"));
+    const old = JSON.parse((f.raw.prepare("SELECT data FROM collaboration_tasks WHERE id=?").get(task.id) as { data: string }).data);
+    delete old.estimated_cost_micros;
+    const bytes = JSON.stringify(old); f.raw.prepare("UPDATE collaboration_tasks SET data=? WHERE id=?").run(bytes, task.id);
+    const service = new CollaborationService(f.database, hostDigest, { append: async () => { throw new Error("not used"); }, read: async () => ({ complete: false, sequence: "0", records: [] }) });
+    const snapshot = await service.snapshot(fixtureScope(), row => projection(row, "alice"));
+    const page = await service.snapshotPage(fixtureScope(), snapshot.snapshot_id, 0);
+    expect(page.items[0]!.estimated_cost_micros).toBeNull(); expect(hostDigest(page.items)).toBe(page.digest);
+    expect((f.raw.prepare("SELECT data FROM collaboration_tasks WHERE id=?").get(task.id) as { data: string }).data).toBe(bytes);
+    expect((f.raw.prepare("SELECT count(*) AS n FROM collaboration_effects").get() as { n: number }).n).toBe(0);
+    await expect(service.snapshotPage({ ...fixtureScope("tenant-a", "bob"), device: null }, snapshot.snapshot_id, 0)).rejects.toMatchObject({ code: "CURSOR_EXPIRED" });
+  } finally { await f.close(); }
+});
 
 it("A31 full shared-history snapshot exceeds 1000 rows without a silent hole; each page reauthorizes and the client installs all pages atomically", async () => {
   const f = await executionFixture(); try {

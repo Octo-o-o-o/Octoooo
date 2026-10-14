@@ -84,7 +84,10 @@ export function executionSchema(engine: "sqlite" | "postgres"): string {
     if (engine === "sqlite") for (const action of ["INSERT", "UPDATE"]) creates.push(`CREATE TRIGGER ${name}_bounds_${action.toLowerCase()} BEFORE ${action} ON ${table(name)} WHEN ${invalid} BEGIN SELECT RAISE(ABORT,'execution_bounds'); END;`);
     else creates.push(`CREATE FUNCTION collaboration.${name}_bounds() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$ BEGIN IF ${invalid} THEN RAISE EXCEPTION 'execution_bounds'; END IF; RETURN NEW; END $$; CREATE TRIGGER ${name}_bounds BEFORE INSERT OR UPDATE ON ${table(name)} FOR EACH ROW EXECUTE FUNCTION collaboration.${name}_bounds();`);
   }
-  if (engine === "postgres") creates.push(`CREATE FUNCTION collaboration.synchronous_ready() RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT NOT pg_is_in_recovery() AND current_setting('synchronous_commit') IN ('on','remote_apply') AND EXISTS(SELECT 1 FROM pg_stat_replication WHERE state='streaming' AND sync_state IN ('sync','quorum') AND flush_lsn IS NOT NULL) $$; REVOKE ALL ON FUNCTION collaboration.synchronous_ready() FROM PUBLIC;`);
+  // PG17's pg_stat_replication joins pg_stat_get_activity(NULL), reading every
+  // backend on each original admission. Keep its sender/activity intersection
+  // and all readiness conditions, but inspect only each WAL sender's PID.
+  if (engine === "postgres") creates.push(`CREATE FUNCTION collaboration.synchronous_ready() RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT NOT pg_is_in_recovery() AND current_setting('synchronous_commit') IN ('on','remote_apply') AND EXISTS(SELECT 1 FROM pg_stat_get_wal_senders() w JOIN LATERAL pg_stat_get_activity(w.pid) a ON a.pid=w.pid WHERE w.state='streaming' AND w.sync_state IN ('sync','quorum') AND w.flush_lsn IS NOT NULL) $$; REVOKE ALL ON FUNCTION collaboration.synchronous_ready() FROM PUBLIC;`);
   if (engine === "postgres") creates.push(`CREATE FUNCTION collaboration.advance_clock(p_tenant text,p_scope text,p_observed bigint,p_sync boolean) RETURNS bigint LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$ DECLARE authority text; effective bigint; BEGIN
     PERFORM set_config('anyvia.tenant',p_tenant,true);
     IF p_observed < 0 THEN RAISE EXCEPTION 'invalid_clock'; END IF;

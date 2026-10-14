@@ -9,11 +9,13 @@ import { authorizeInputEffect, inputEvidenceTransition } from "../../agent-input
 import { authorizePersonalEffect } from "../../personal/domain/remote-dispatch.js";
 import { shareAllows } from "../domain/sharing.js";
 import { auditedDecision } from "./audited-decision.js";
+import { sourceMetadata } from "./sources.js";
+import { deltaReads, deltaRows, type ProjectionCursor } from "./collaboration.js";
 
 const read = (name: string, table: ReadSet["table"], where?: ReadSet["where"], limit?: number): ReadSet => ({ name, table, ...(where ? { where } : {}), ...(limit ? { limit } : {}) });
 const baseReads = (scope: TxScope): ReadSet[] => [read("tenant", "tenants", { id: scope.tenant }), read("privateVault", "vaults", { id: `private:${scope.actor}` }), read("member", "memberships", { id: scope.actor }), ...(scope.device ? [read("device", "devices", { id: scope.device })] : [])];
 const revision = (id: string, fields: Record<string, unknown>): StoredEntity => ({ id, revision: "1", ...fields });
-export const projection = (task: StoredEntity, actor?: string): TaskProjection => ({ id: task.id, state: String(task.state), revision: task.revision, node_id: task.node_id as string | null, instance_id: task.instance_id as string | null, checkout_id: task.checkout_id as string | null, native_session_id: task.native_session_id as string | null, reason: String(task.reason), execution: String(task.execution), billing: String(task.billing), estimated_cost_micros: task.estimated_cost_micros as string | null, artifacts: (task.artifact_refs ?? []) as TaskProjection["artifacts"], approval_ids: (task.approval_ids ?? []) as string[], profile_id: (task.input as TaskSubmission).profile_id, space_id: String(task.space_id), can_share: task.context_trace_complete === true && (actor === undefined || task.actor_id === actor) });
+export const projection = (task: StoredEntity, actor?: string): TaskProjection => ({ id: task.id, state: String(task.state), revision: task.revision, node_id: task.node_id as string | null, instance_id: task.instance_id as string | null, checkout_id: task.checkout_id as string | null, native_session_id: task.native_session_id as string | null, reason: String(task.reason), execution: String(task.execution), billing: String(task.billing), estimated_cost_micros: (task.estimated_cost_micros ?? null) as string | null, artifacts: (task.artifact_refs ?? []) as TaskProjection["artifacts"], approval_ids: (task.approval_ids ?? []) as string[], profile_id: (task.input as TaskSubmission).profile_id, space_id: String(task.space_id), can_share: task.context_trace_complete === true && (actor === undefined || task.actor_id === actor) });
 const privatePayloadScope = (scope: TxScope, id: string) => ({ tenant: scope.tenant, owner: scope.actor, vault: `private:${scope.actor}`, object: id, revision: "1" });
 const sessionSources = (root: StoredEntity): TaskSubmission["source_refs"] => (root.session_source_refs ?? (root.input as TaskSubmission).source_refs) as TaskSubmission["source_refs"];
 
@@ -107,11 +109,15 @@ export class ExecutionTransactions {
     }, true);
   }
   async directory(scope: TxScope): Promise<{ nodes: StoredEntity[]; instances: StoredEntity[]; checkouts: StoredEntity[]; profiles: StoredEntity[] }> {
-    return this.run(scope, [read("nodes", "nodes"), read("instances", "instances"), read("checkouts", "checkouts"), read("profiles", "profiles"), read("grants", "grants", { actor_id: scope.actor })], unit => {
+    return this.run(scope, [read("nodes", "nodes"), read("instances", "instances"), read("checkouts", "checkouts"), read("profiles", "profiles"), read("grants", "grants", { actor_id: scope.actor })], unit => this.directoryRows(unit), true);
+  }
+  private directoryRows(unit: ExecutionUnit): { nodes: StoredEntity[]; instances: StoredEntity[]; checkouts: StoredEntity[]; profiles: StoredEntity[] } {
       member(unit); const allowed = new Set(unit.list<GrantEntity>("grants").filter(g => g.active && g.expires_at > unit.time && g.operations.includes("node.use")).flatMap(g => g.resources));
-      const nodes = unit.list("nodes").filter(row => row.owner_id === scope.actor || allowed.has("*") || allowed.has(row.id)); const ids = new Set(nodes.map(row => row.id));
-      return { nodes: nodes.map(row => { const safe = { ...row }; delete safe.enrollment_key; return safe; }), instances: unit.list("instances").filter(row => ids.has(String(row.node_id))), checkouts: unit.list("checkouts").filter(row => ids.has(String(row.node_id))).map(row => { const safe = { ...row }; delete safe.local_root_ref; return safe; }), profiles: unit.list("profiles").filter(row => (row.members as string[]).includes(scope.actor)) };
-    }, true);
+      const nodes = unit.list("nodes").filter(row => row.owner_id === unit.scope.actor || allowed.has("*") || allowed.has(row.id)); const ids = new Set(nodes.map(row => row.id));
+      return { nodes: nodes.map(row => { const safe = { ...row }; delete safe.enrollment_key; return safe; }), instances: unit.list("instances").filter(row => ids.has(String(row.node_id))), checkouts: unit.list("checkouts").filter(row => ids.has(String(row.node_id))).map(row => { const safe = { ...row }; delete safe.local_root_ref; return safe; }), profiles: unit.list("profiles").filter(row => (row.members as string[]).includes(unit.scope.actor)) };
+  }
+  async workspaceView(scope: TxScope, cursor?: ProjectionCursor, profilesOnly = false): Promise<{ directory: Awaited<ReturnType<ExecutionTransactions["directory"]>>; approvals: StoredEntity[]; sources: StoredEntity[]; delta?: ReturnType<typeof deltaRows> }> {
+    return this.run(scope, [...(profilesOnly ? [] : [read("nodes", "nodes"), read("instances", "instances"), read("checkouts", "checkouts"), read("grants", "grants", { actor_id: scope.actor })]), read("profiles", "profiles"), read("approvals", "approvals"), read("sources", "sources", { owner_id: scope.actor, state: "active" }, 1000), ...(cursor ? deltaReads(cursor) : [])], unit => { member(unit); return { directory: profilesOnly ? { nodes: [], instances: [], checkouts: [], profiles: unit.list("profiles").filter(row => (row.members as string[]).includes(unit.scope.actor)) } : this.directoryRows(unit), approvals: this.approvalRows(unit), sources: unit.list("sources").map(sourceMetadata), ...(cursor ? { delta: deltaRows(unit, cursor) } : {}) }; }, true);
   }
   async reservePlacement(scope: TxScope, taskId: string, workerId: string, fairness: Array<{ value: StoredEntity; expectedRevision: string | null }> = [], candidateNodeIds?: string[], prepareDraft = false): Promise<TaskProjection & { preparation?: ExecutionTicket }> {
     if (candidateNodeIds && (!candidateNodeIds.length || candidateNodeIds.length > 32 || new Set(candidateNodeIds).size !== candidateNodeIds.length)) throw new HostError("INVALID_REQUEST"); candidateNodeIds?.forEach(identifier);
@@ -343,7 +349,8 @@ export class ExecutionTransactions {
       this.audit(unit, "approval.native_cleared", input.id); this.streamEvent(unit, scope.actor, "approval.cancelled", { id: input.id });
     });
   }
-  async approvals(scope: TxScope): Promise<StoredEntity[]> { return this.run(scope, [read("approvals", "approvals")], unit => { member(unit); return unit.list("approvals").filter(row => row.actor_required === scope.actor).map(row => { const native = this.nativeApproval(unit, row); const projected = { ...row, native }; delete (projected as Record<string, unknown>).native_payload; return projected; }); }, true); }
+  async approvals(scope: TxScope): Promise<StoredEntity[]> { return this.run(scope, [read("approvals", "approvals")], unit => this.approvalRows(unit), true); }
+  private approvalRows(unit: ExecutionUnit): StoredEntity[] { member(unit); return unit.list("approvals").filter(row => row.actor_required === unit.scope.actor).map(row => { const native = this.nativeApproval(unit, row); const projected = { ...row, native }; delete (projected as Record<string, unknown>).native_payload; return projected; }); }
   async deliverApproval(scope: TxScope, id: string, prepare: { attempt_id: string; binding_digest: string; prepared_at: number }): Promise<void> {
     const selection = await this.run(scope, [read("approval", "approvals", { id }), read("grants", "grants", { actor_id: scope.actor })], unit => {
       member(unit, true); const approval = unit.one("approval"); if (approval.actor_required !== scope.actor || approval.state !== "decision_recorded") throw new HostError("APPROVAL_STALE");

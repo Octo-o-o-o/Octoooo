@@ -22,15 +22,25 @@ async function snapshot(request: Request): Promise<ProjectionState> {
 export async function loadProjection(request: Request, prior: ProjectionState | null, force: boolean): Promise<ProjectionState> {
   if (!prior || force) return snapshot(request);
   try {
-    const batch = await request<{ events: Array<{ position: string; kind: string; payload: unknown }>; next: string }>(`delta?stream=${encodeURIComponent(prior.stream)}&generation=${encodeURIComponent(prior.generation)}&cursor=${encodeURIComponent(prior.cursor)}`);
-    let position = BigInt(decimal(prior.cursor)); const items = new Map(prior.items.map(item => [item.id, item]));
+    let position = BigInt(decimal(prior.cursor)); const items = new Map(prior.items.map(item => [item.id, item])), inserted: string[] = [];
+    // A full page is a continuation, not a reason to wait another polling
+    // interval. Drain bounded consecutive pages with fresh server authorization
+    // on every request; install only the complete validated replacement.
+    for (let page = 0; page < 8; page++) {
+    const batch = await request<{ events: Array<{ position: string; kind: string; payload: unknown }>; next: string }>(`delta?stream=${encodeURIComponent(prior.stream)}&generation=${encodeURIComponent(prior.generation)}&cursor=${position}`);
+    if (!Array.isArray(batch.events) || batch.events.length > 100) throw new HostError("INVALID_REQUEST");
     for (const event of batch.events) {
       if (BigInt(decimal(event.position)) !== ++position) throw new HostError("CURSOR_EXPIRED");
       if (event.kind === "task.shared") return snapshot(request);
       const task = event.payload as TaskProjection;
-      if (task && typeof task.id === "string" && typeof task.profile_id === "string" && typeof task.state === "string") { decimal(task.revision); const old = items.get(task.id); if (!old || BigInt(task.revision) >= BigInt(old.revision)) items.set(task.id, task); }
+      if (task && typeof task.id === "string" && typeof task.profile_id === "string" && typeof task.state === "string") { decimal(task.revision); const old = items.get(task.id); if (!old) inserted.push(task.id); if (!old || BigInt(task.revision) >= BigInt(old.revision)) items.set(task.id, task); }
     }
     if (BigInt(decimal(batch.next)) !== position) throw new HostError("CURSOR_EXPIRED");
-    return { ...prior, cursor: batch.next, items: [...items.values()] };
+    if (batch.events.length < 100) break;
+    }
+    // Snapshots arrive newest first. Put newly observed tasks ahead of that
+    // history; updates retain their existing position and every item remains.
+    const added = new Set(inserted);
+    return { ...prior, cursor: position.toString(), items: [...inserted.reverse().map(id => items.get(id)!), ...[...items.values()].filter(item => !added.has(item.id))] };
   } catch (error) { if (error instanceof Error && error.message.includes("CURSOR_EXPIRED")) return snapshot(request); throw error; }
 }

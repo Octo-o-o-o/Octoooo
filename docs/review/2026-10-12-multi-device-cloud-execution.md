@@ -1,6 +1,6 @@
 # 多设备 Agent / 云端实施记录
 
-当前状态：本地实现及已测负载持续完成验证，完整规范验收仍为 PARTIAL；最新结果见文末，早期失败作为历史保留。授权止于本地未提交候选；未授权真实 provider、IaaS、远端 CI、发布或正式签名。
+当前状态（2026-10-14 追加三轮）：三轮继续完善已完成，保留手动刷新重复读取的修复；查询通用计划和浏览器堆上限实验因完整负载失败已回退。用户新授权在继续投入回报较低时提交、推送并整合远程 main/PR，现进入该 Git 整合与合并候选验证；实际终态见文末与本轮回执。浏览器组合 SLO 仍 FAIL，不能称完整本地交付或 I0–I8 / A01–A31 完成。当前工作区 `/Users/wangyixiao/WorkSpace/Octoooo`，续作起点 HEAD `2b55f24517420be7da450483e2635eab7d1536b7`。历史“未提交/未推送”只描述当时状态；部署、日用实例、真实付费资源的禁止范围继续有效。
 
 候选：`/Users/wangyixiao/.codex/worktrees/multi-device-agent-cloud-20261012/Octoooo`，基准 HEAD `f7196890767e3fe377f2c90d6053d22583e8281c`。
 仓外证据：`/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042`。
@@ -259,3 +259,71 @@ SQL profile 证伪 JIT（jit_functions=0），热点读取图规划约 6–11ms/
 清理移除 215 项约 81.56 GiB 逻辑数据，另删除两个已合入历史的 worktree；APFS 实际可用空间约 264 GiB，同期有其他清理，不能把全部空间增长归因于本次。主仓库日用 data/backups 与现有服务保留；唯一私人配置/恢复数据/历史源文件和外项目 bundle 的压缩去重副本保留于仓外私人目录并核对解压字节哈希。原始大体积 journal、测试 key、缓存和多数旧原始输出不再保留，不以摘要冒充完整原始证据。精确状态、当前证据、依赖与循环引用缺口见[本地整合记录](2026-10-13-local-consolidation/README.md)。
 
 [新会话一个完整续作 Prompt](../plan/2026-10-13-multi-device-cloud-CONTINUE.md)已保存。此次本地 commit/merge/清理授权执行到交接为止；续作仍不得未经另行授权 commit、push、部署或使用真实付费资源。完整性能验收阈值、原链耐久性与真实外部验收门槛不降低。
+
+### 2026-10-14 当前 main 本地续作：公共门禁通过，完整组合性能仍 FAIL
+
+本轮从整合 main `2b55f24517420be7da450483e2635eab7d1536b7` 施工，HEAD 未改变。唯一私有证据根是 `/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261013/continuation-20261013T151027Z`。本地实施和自检已有下列结果；**仍未完成全部已授权本地验收**，100 浏览器参与的两组完整负载保持 FAIL。旧候选、旧 PASS 和被回退的实验均不覆盖该失败。没有提交、推送、部署、修改日用实例、全局安装、读取私人恢复档案或使用真实付费资源，也没有代码独立验收 GREEN。
+
+#### 依赖、原链和产品修复
+
+按当前 pnpm 11.20.0 / Node 22.23.2 冻结锁文件恢复依赖，供应链检查保留；根锁 SHA256 为 `37ff75c81e9b371c722df59111d5a7a1dc4dcfdfe78103d43fd4f9aa7a9ae92f`。从整合源码重新生成合同、公包、Web client 与 API 索引，移除 personal-input / personal-artifacts 对 Client 的循环类型回引。升级追踪门只恢复 requirements.json 必需的 21 个规范输入，约 191 KiB，逐文件与可达 Git 历史及当前要求的 SHA 一致，未重建已清理的历史 worktree、clone 或大产物。
+
+定位到进入原链事务的 PostgreSQL NOTIFY 提交串行后，把有界、可丢失的提示移至原业务 COMMIT 和权威解锁之后。提示与无权威扫描租约仍等待本机 WAL fsync，但不等待同步副本；不拥有正文、许可、时钟水位、预算、placement 或执行权。原业务、时钟水位、拒绝审计与 durable receipt 的同步耐久要求保留。PG 回滚不发提示，提示失败不改变原结果或重发 effect。连接准入保留协调容量，关闭时先拒绝新准入，再排空已准入单元。
+
+后台批次最多 8 个原单元，各自保存点和原 scope/RLS/会话终检；下一读取可在前一真实 SQL 写入后同连接执行，前一约束先校验，下一 SQL 错误只回退下一保存点。所有结果仍等待最终 COMMIT；丢失 COMMIT 回执按各自原请求 ID 核对。只读批次最多 4 个，原 guard、读取与纯回调分别保留。同步就绪查询保留 WAL sender 与对应活动进程的相交检查，避免遍历全部无关后端；未移除同步提交、fsync、full_page_writes、autovacuum、恢复隔离或实时水位。
+
+跨机器 prepare 的新鲜性归一到服务器签发 draft 的 issued_at，不采用另一机器的墙钟，也未延长 5 秒准备窗口或 10 秒原票据。等待项绑定 tenant/node/epoch/attempt/摘要；已知过期或重复的匹配回复被明确丢弃，不能复活准备或 effect，未知、跨租户和 fenced 回复仍拒绝。heartbeat 用最多 4 个工作者有界排空，保留全部节点见证和等待者，真实授权及事务没有改成内存状态。
+
+`GET /v1/execution/view` 在一次原只读事务中合并目录、本人审批、来源元数据及可选增量，复用原授权和剔除正文/秘密规则。自动任务列表只请求 profiles，选择固定目标、节点/运维或详情时重新读取完整目录；旧完整目录入口兼容。满 100 条增量页有界连续读取 8 页，每页重新授权，权限/账号代际改变时重建快照。历史估算缺失保持 null/unknown，未伪造零费或重写历史。列表保留全部投影状态，以可滚动窗口限制 DOM，新增任务置前；移动布局、末项可达、全列表展开、固定节点切换和真实详情均有实际浏览器检查。
+
+其他修复包括上传/收集后选中新不可变产物版本、响应合同正负向量、cross-Hub 测试等真实 journal ACK、新安装先创建 0600 SQLite 并核 sidecar、从实际 Docker Unix context 恢复独立暂停 worker。没有放宽私有文件、授权或原生 I/O 边界。
+
+#### 当前公共、平台与发行检查
+
+`required-final-checks-results.json` 中 gate:full、API-index、architecture-package、delivery、workspace-packages 都实际退出 0；`topology-final-checks-results.json` 的当前 conformance/HA 也退出 0。full gate 为 Node **2543 PASS / 59 SKIP**、tooling 311 PASS、smoke 1 PASS、native 9 PASS、Chromium **171 PASS / 4 SKIP**，实际本地原链 E2E PASS。63 个 SKIP 保持未运行，不计 PASS。当前专项为 **85 个 Node 向量 + 33 个实际 PostgreSQL 向量**；额外的列表窗口浏览器检查 4 项通过。这些都是作者自检。
+
+本轮还实际完成 Apple 核心 44 项、Android 七个 CI 任务/186 个实际执行任务、独立 Linux Display 全部套件、本地 Linux UID/Landlock/seccomp/cgroup/tmpfs 8 项及原生 Unix broker/合成 TLS model、SQLite→PG→SQLite 3 项、10 个真实 Gateway/Host SIGKILL 窗口、自有资源正常/启动失败/外部引用拒删与恢复 3 项、产品 UI 8 项、虚拟 WebAuthn 密码学/配对/证书 3 项、macOS 专用 Host 服务 install/run/drain/upgrade/uninstall 4 项、通用临时 prefix 安装器、macOS DMG 挂载/无系统 Node 运行/移除保留资料 32 项。当前主备 HA 5 项证明同步副本失效拒绝授权、旧主停止后提升、原 ID 恢复及无同步副本拒写；不证明生产或区域恢复。Android 使用现有 Java17/SDK 和独立 Gradle HOME，原缓存只读；日用服务和未知 Docker 资源未修改。
+
+`packages-final-checks-results.json` 为当前 Host、安装器、桌面候选均退出 0。保留当前 Host 包 `host-release-final-local/anyvia-host-darwin-arm64.tgz`，当前安装器 `artifacts/architecture-delivery-iOnYap`，DMG `artifacts/architecture-delivery-ZsXR4Y/Anyvia-0.1.0-local-arm64.dmg`，当前 delivery/contracts/workspace 消费证据。它们是 test-key/ad-hoc 本地候选，正式签名、公证、发布未运行。
+
+原生依赖只补固定测试夹具 OpenCode 1.18.35 / OpenClaw 2026.9.9；OpenClaw 使用独立固定 Node 26.8.2，项目仍为 Node22。固定归档/二进制 SHA、独立冻结 npm lock、489 个签名与 139 个 attestation 已核验，其他依赖脚本未开启。npm audit 保留 **5 个漏洞（2 moderate / 3 high）**，见 `openclaw-fixture-audit.log`；未获升级授权，没有把签名核验当漏洞修复或称供应链零风险。
+
+#### 当前完整负载：两组通过，两组失败
+
+每组保持原 full 输入：100 tenants、10000 实际本机 TLS/WSS、百万原分布历史行、100 TPS / 2000 durable events/s、4×32 Gateway pools、PG17.11、512MB buffers、4GB WAL、0.9 checkpoint、原链耐久设置 ON；实际 10 秒/1000 tasks 预热、3×30 秒稳态、10 秒故障窗口及独立实际 500ms PG 暂停。receipt 从 Host 终局 FULL journal COMMIT 前开始，包含 fsync。所有四组均为 **11000 tasks / 220000 durable events / 220000 ACK**，测量 10000 tasks，100 次重连/撤权；每个窗口分别判定，unknown 不剔除，未换成内存 ACK。
+
+| 当前证据目录 | 本地 SLO | L1 p95/p99 ms | placement p95 ms | HTTP receipt p95 ms | browser Paint p95 ms | 重连/撤权 p95 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| `primary-full-final-local` | PASS | 53.77 / 142.37 | 236.11 | 168.53 | NOT_RUN | 97.15 / 560.06 |
+| `sync-only-full-final-local` | PASS | 122.01 / 277.03 | 441.97 | 476.89 | NOT_RUN | 120.95 / 1380.08 |
+| `paint-primary-full-final-local` | **FAIL** | 509.20 / 850.47 | 2189.57 | 2892.00 | 2858.23 | 474.19 / 826.80 |
+| `sync-paint-full-coalesced-heartbeat` | **FAIL** | 784.31 / 1486.66 | 7658.54 | 4332.03 | 4212.48 | 488.55 / 1139.12 |
+
+基础与同步备库两个 PASS 均覆盖三次稳态及故障窗口；工具总体仍 PARTIAL，因为真实外部验收未完成。原 standalone sync 的较早 FAIL 已有此更晚相同规模复验通过，**不覆盖浏览器组合失败**。同步两组均在全部四个 Gateway 停止、WAL 回放到位后比较全部原表、tenant_guard、clock_floor 的完整行数与 SHA，收敛 PASS。
+
+两组浏览器均使用当前编译产品、100 个独立合成 owner 上下文、准确 TLS SPKI 钉扎、真实 DOM 可见区域及原生 Chrome Paint；每组全部 11000（含预热）都取得 Paint，覆盖 PASS，但延迟 SLO 仍 FAIL。Chrome 夹具固定每 renderer 64 MiB JS old-space；不通过减少任务、账号、连接或抽样达标。
+
+诊断确认秒级延迟累积在原链准入/事务等待；Host journal fsync p95 约 2.44ms。失败窗口没有额外 checkpoint，查询 JIT 未启用；这些局部观察不证明唯一根因。`paint-primary-authority-diagnostic` 的 121 次阻塞链观察看到持有租户权威的 SQL 写后等待客户端下一命令，也看到实际写入/WAL/锁等待；该诊断额外有一个只读观察连接和阻塞查询，不能当无扰动基线。它在 7000 tasks 后因过期合成 effect 失败，139980 ACK，后续窗口未运行，原始失败不删除。
+
+随后尝试把单个最终 SQL 写/约束检查/COMMIT 合成一往返：85+35 向量和 lint/types PASS，但 `paint-primary-full-singleton-wire` 仍 FAIL，7000 tasks、137054 ACK、6790 Paint，第三稳态与故障未运行。**这一实验已精确回退**；当前 PG 适配器与 PG 测试的 SHA 分别恢复为 `9086a1d26bbd9b1e7e91a4d89a3e70c43b1d22ad12550a6bcf8ca92526eb4ac7` / `d57f01a2aeeaa5456963416b725b3931be38d2e2e57b36cd7d0b6fd3288bce12`，与此前当前候选一致，35 个实验向量不计当前 33 个向量。实验全 diff 和处置见 `singleton-wire-experiment-disposition.json`。诊断时宿主 swap 使用约 11.2 GiB 只作为当时环境事实；未以此断言根因、修改日用实例或申请资源扩额。
+
+#### 保留、清理与未完成项
+
+`acceptance-map.json` 保留 A01–A31 规范输入、完整预期、当前向量和实际入口，所有总体仍 PARTIAL；逐项子场景映射不冒充真实全矩阵完成。剩余本地明确 FAIL 是浏览器及同步+浏览器完整 SLO，根因未充分证实，不能降阈值或称完整本地交付。真实三 OS/跨设备、至少两种真实 provider/审批、公网 NAT/企业代理、IaaS/IAM/incarnation/native TTL/VM/GPU/完整带宽/止费移交、独立不可回退恢复 authority、正式签名/公证、远端 CI、区域灾难、真实 72 小时和月度窗口继续 NOT_RUN/BLOCKED。
+
+`cleanup-manifest.json` 对本任务已结束的旧合成 journal、重复包/产物和独立可重建 Gradle 缓存，逐文件 SHA 后清理 52 个对象，合计 **8080675064 字节逻辑量（约 7.53 GiB）**；APFS 实际可回收量未测量，不能等同逻辑量。最新两组 PASS、两组 FAIL 的原始 journal/Paint、必要诊断现场、全部摘要/失败/runner 回执、当前发行候选和专用卸载后 ledger 保留。当前源身份、制品哈希及资源最终核对见 `source-final.json` / `resource-final-after-cleanup.json`；只处理本任务确切自有资源，不全局 prune、不删除其他项目或未知数据。
+
+
+### 2026-10-14 追加三轮与授权 Git 整合
+
+用户要求继续三轮，若继续投入回报较低，提交并推送完整更新，保留本地与远程 main/PR 的全部工作。证据在前述唯一根的 `three-rounds-20261014T021856Z`；普通施工仍由当前会话执行，没有外派或新增监督账本。
+
+1. **第一轮：只读 prepared query 的通用计划。** 事务内仅复用 SQL 计划，未缓存权限/结果，也未变更原写入/水位/同步耐久。85 个本地向量、33 个实际 PG 向量及 lint/types 通过；同原规模同步备库+100独立浏览器在预热失败：1000 接纳任务，17997 durable events/ACK，852 Paint，过期 effect 与绘制覆盖缺口，未开始稳态/故障验收。实验已精确回退，原 PG 适配器 SHA 恢复不变。
+2. **第二轮：实际产品请求与详情核对。** 验证详情已随实时投影更新。复现手动刷新先读增量再建完整快照的重复读取，去除多余增量请求：一次操作仍有完整重新授权快照及新元数据。实际浏览器前置计数为 2 个 view 请求，修复后为 1，快照仍为 1；1000条任务完整性/移动窗口/固定目标切换/打开排队详情后原链完成等6项及原8项产品流程通过，build/lint/types通过。保留这一修复和回归，未声称它解决完整负载 SLO。
+3. **第三轮：客户端资源约束与完整负载。** 100独立浏览器、原任务/连接/事件/池/PG耐久与所有SLO阈值不变，仅尝试 renderer old-space 64→32 MiB，并采集无原文的 Heap 与宿主资源曲线。完整模式失败：4000 接纳任务，78383 durable events/ACK，3901 Paint；过期 effect 与缺覆盖，后续稳态/故障未运行。实际 JS 堆100页合计416.3/418.2 MiB、每页最大约5.0/4.7 MiB，未证明64 MiB上限是瓶颈。实验和观测代码均恢复原64 MiB夹具，诊断现场保留。
+
+当前直接源码施工能稳定保留的收益是第二轮产品修复；其余性能猜测没有形成通过证据。在现有共享宿主条件下继续同类试探的边际回报已低，依用户新授权进入提交/整合/推送，不降低门槛、不把最近不完整运行覆盖为早先完整 PASS。原始基础及同步备库完整负载的 PASS 保持其候选范围；浏览器性能仍未验收完成。
+
+远程核对时 `origin/main=edaacfea`，本地/远程独有99/7提交，打开PR为0。远程新增设计/硬件文档及USB桥修复、合同向量和公包类型边界工作须与本地原链/云能力并存。只整合实际远程 main 和打开PR，不将其他历史分支或已关闭PR自行复活。提交前保全完整 diff/必需文件哈希，推送前验证最终 Git 候选、required gate、供应链与自有资源终态；不发布制品、不部署、不重启日用实例或消费真实付费服务。
+
+推送范围历史凭据扫描有203项重复匹配，逐项归并后为7种已存在于远程main的相同合成拒绝向量或localStorage标识（5个文件）；精确行 SHA、脱敏上下文和指纹核对保留，未添加宽泛仓库豁免。新工作及合并候选另做暂存/最终范围扫描。实际提交、合并、推送与最终门禁回执在同轮证据记录，只有成功工具回执才算完成。

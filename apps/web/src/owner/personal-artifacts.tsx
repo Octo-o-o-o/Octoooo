@@ -41,7 +41,7 @@ function ArtifactScope({client,status,spaceId,onOpenCase,onOpenAttachments}:{cli
     finally{clearTimeout(timeout);if(ticket===generation.current){controller.current=null;setBusy(false);}}
   }
   async function list(signal:AbortSignal,current:()=>boolean,cursor?:string,filter=appliedFilter.current){const result=await client.request<Page>(base+"artifacts?"+new URLSearchParams({spaceId,...filter,...(cursor?{cursor}:{})}),{signal});if(current()){appliedFilter.current=filter;setPage(result);setDeleting(false);}}
-  async function open(id:string,signal:AbortSignal,current:()=>boolean,before?:number){
+  async function open(id:string,signal:AbortSignal,current:()=>boolean,before?:number,selectedVersionId?:string){
     const result=await client.request<Detail>(base+"artifacts?"+new URLSearchParams({spaceId,id,...(before?{before:String(before)}:{})}),{signal});
     if(!current())return;
     const same=detail?.artifact.id===id;
@@ -51,8 +51,10 @@ function ArtifactScope({client,status,spaceId,onOpenCase,onOpenAttachments}:{cli
       if(prior&&JSON.stringify(prior)!==JSON.stringify(version))throw new Error("同一版本的不可变记录发生冲突，请重新核对来源。");
       seen.set(version.id,version);
     }
+    if(selectedVersionId&&!seen.has(selectedVersionId))throw new Error("刚保存的成果版本尚未核对，请重新读取。");
     setDetail({...result,versions:[...seen.values()].sort((a,b)=>b.number-a.number)});setDeleting(false);setTitle(result.artifact.title);
-    if(!same)setSelected(result.versions[0]??null);
+    if(selectedVersionId)setSelected(seen.get(selectedVersionId)!);
+    else if(!same)setSelected(result.versions[0]??null);
     clearPreview();
   }
   async function upload(signal:AbortSignal,current:()=>boolean,newVersion:boolean){
@@ -65,7 +67,7 @@ function ArtifactScope({client,status,spaceId,onOpenCase,onOpenAttachments}:{cli
     if(!current())return;
     if(ready.id!==pending.id||ready.spaceId!==spaceId||ready.state!=="ready"||!ready.sha256||ready.byteLength!==file.size)throw new Error("文件上传尚未确认。");
     const result=await client.request<{artifact:PersonalArtifact;version:PersonalArtifactVersion}>(base+"artifacts",{method:"POST",signal,body:JSON.stringify({action:"import",expected,input:{artifactId:newVersion?target!.id:crypto.randomUUID(),versionId:crypto.randomUUID(),spaceId,title:title.trim(),expectedRevision:newVersion?target!.revision:0,parentVersionId:newVersion?target!.latestVersionId:null,attachmentId:ready.id,attachmentRevision:ready.revision,sha256:ready.sha256,source:{kind:"owner_import",control:"unverified",caseId:null,threadId:null,turnId:null,producer:"本人上传",sourceId:"owner-upload:"+ready.id}}})});
-    if(!current())return;setFile(null);if(input.current)input.current.value="";await list(signal,current);if(current())await open(result.artifact.id,signal,current);if(current())setMessage("成果已保存；未发送给工作方。");
+    if(!current())return;setFile(null);if(input.current)input.current.value="";await list(signal,current);if(current())await open(result.artifact.id,signal,current,undefined,result.version.id);if(current())setMessage("成果已保存；未发送给工作方。");
   }
   async function readVersion(download:boolean,signal:AbortSignal,current:()=>boolean){
     if(!selected)return;const bytes=await artifactBytes(client,selected,signal);
@@ -83,7 +85,7 @@ function ArtifactScope({client,status,spaceId,onOpenCase,onOpenAttachments}:{cli
     const parent=output.revisionOf;let target:PersonalArtifact|null=null;
     if(parent){const result=await client.request<Detail>(base+"artifacts?"+new URLSearchParams({spaceId,id:parent.artifactId}),{signal});if(!current())return;target=result.artifact;}
     const result=await client.request<{artifact:PersonalArtifact}>(base+"artifacts",{method:"POST",signal,body:JSON.stringify({action:"import-agent",expected,input:{spaceId,caseId:output.source.caseId,outputId:output.outputId,artifactId:parent?.artifactId??crypto.randomUUID(),versionId:crypto.randomUUID(),title:target?.title??output.fileName,expectedRevision:target?.revision??0,parentVersionId:parent?.versionId??null}})});
-    if(current()){await list(signal,current);await open(result.artifact.id,signal,current);setMessage("已从原工作方核验并加密保存文件；新版需单独验收。");}
+    if(current()){await list(signal,current);await open(result.artifact.id,signal,current,undefined,result.artifact.latestVersionId);setMessage("已从原工作方核验并加密保存文件；新版需单独验收。");}
   }
   return <><div className="personal-actions"><button className="btn" disabled={busy} onClick={()=>void run((signal,current)=>list(signal,current))}>读取成果</button><button className="btn" onClick={onOpenAttachments}>管理原始附件</button></div>
     <form onSubmit={event=>{event.preventDefault();void run(async(signal,current)=>{const result=await client.request<{outputs:AgentOutput[]}>(base+"artifacts?"+new URLSearchParams({action:"outputs",spaceId,caseId:sourceCase}),{signal});if(current()){setOutputs(result.outputs);setMessage(result.outputs.length?"选择文件后将把明文来源复制为本地加密成果，保留到主动删除。":"原工作方尚未返回可核验文件。");}});}}><fieldset disabled={busy}><legend>从工作方收取成果</legend><label>来源事项标识<input required value={sourceCase} maxLength={200} onChange={event=>{setSourceCase(event.target.value);setOutputs([]);}}/></label><button className="btn" type="submit">读取来源文件</button></fieldset></form>

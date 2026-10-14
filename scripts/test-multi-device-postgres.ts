@@ -71,6 +71,24 @@ async function main(): Promise<void> {
       await assert.rejects(() => relayTwo.respond("tenant-a", "node-a", "old-epoch", command, { attempt_id: draft.attempt_id!, binding_digest: hostDigest(draft.target), prepared_at: fixtureScope().observedAt }));
       const noticeBeforeReady = notifications.length;
       await relayTwo.respond("tenant-a", "node-a", "0", command, { attempt_id: draft.attempt_id!, binding_digest: hostDigest(draft.target), prepared_at: fixtureScope().observedAt }); await relayTwo.respond("tenant-a", "node-a", "0", command, { attempt_id: draft.attempt_id!, binding_digest: hostDigest(draft.target), prepared_at: fixtureScope().observedAt - 1 }); assert.equal((await relayOne.result("tenant-a", command))!.attempt_id, draft.attempt_id); assert.equal((await relayOne.result("tenant-a", command))!.prepared_at, fixtureScope().observedAt); assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.effects")).rows[0].n, "0"); const readyNoticeUntil = Date.now() + 1000; while (notifications.length <= noticeBeforeReady && Date.now() < readyNoticeUntil) await new Promise(resolve => setTimeout(resolve, 20)); assert(notifications.length > noticeBeforeReady, "committed prepare result must wake the waiting Hub"); results.push({ id: "A08.two-pg-relays-ready-does-not-create-an-effect", status: "PASS" });
+      const wakeRow = JSON.parse((await admin.query("SELECT data FROM collaboration.host_prepares WHERE tenant_id='tenant-a' AND id=$1", [command])).rows[0].data);
+      await new Promise(resolve => setTimeout(resolve, 50)); const noticeBeforeRollback = notifications.length;
+      await assert.rejects(() => database.transact(fixtureScope(), { reads: [], apply: () => ({ result: "must-not-return", writes: [{ table: "host_prepares", expectedRevision: "999", value: { ...wakeRow, revision: "1000" } }] }) }), { code: "IDEMPOTENCY_CONFLICT" });
+      await new Promise(resolve => setTimeout(resolve, 50)); assert.equal(notifications.length, noticeBeforeRollback);
+      assert.deepEqual(JSON.parse((await admin.query("SELECT data FROM collaboration.host_prepares WHERE tenant_id='tenant-a' AND id=$1", [command])).rows[0].data), wakeRow);
+      results.push({ id: "A08.A23.rolled-back-original-unit-publishes-no-wake-hint", status: "PASS" });
+      await admin.query("REVOKE EXECUTE ON FUNCTION pg_catalog.pg_notify(text,text) FROM PUBLIC");
+      const nextWakeRow = { ...wakeRow, revision: (BigInt(wakeRow.revision) + 1n).toString() };
+      try {
+        const result = await database.transact(fixtureScope(), { reads: [], apply: () => ({ result: "original-committed", writes: [{ table: "host_prepares", expectedRevision: wakeRow.revision, value: nextWakeRow }] }) });
+        assert.equal(result, "original-committed");
+        await new Promise(resolve => setTimeout(resolve, 50));
+        assert.deepEqual(JSON.parse((await admin.query("SELECT data FROM collaboration.host_prepares WHERE tenant_id='tenant-a' AND id=$1", [command])).rows[0].data), nextWakeRow);
+        assert.equal(notifications.length, noticeBeforeRollback);
+        assert((await relayTwo.pending("tenant-a", ["node-a"])).every(row => row.id !== command));
+        assert.equal((await relayOne.result("tenant-a", command))!.attempt_id, draft.attempt_id);
+      } finally { await admin.query("GRANT EXECUTE ON FUNCTION pg_catalog.pg_notify(text,text) TO PUBLIC"); }
+      results.push({ id: "A23.notification-failure-cannot-abort-committed-original-state-or-create-effect", status: "PASS" });
       let coordinatorTime = fixtureScope().observedAt;
       const scanOne = new SchedulerCoordinator(database, "scan-one", () => coordinatorTime), scanTwo = new SchedulerCoordinator(database, "scan-two", () => coordinatorTime);
       await scanOne.owns("tenant-a"); await scanTwo.owns("tenant-a"); coordinatorTime += 2001;
@@ -108,8 +126,8 @@ async function main(): Promise<void> {
         }
         const work = Promise.all(admissionTenants.map(tenant => admissionDb.transact({ ...fixtureScope(tenant), observedAt: Date.now() }, { reads: [], apply: () => ({ result: tenant, writes: [] }) })));
         const deadline = Date.now() + 3000;
-        while (admissionPool.totalCount < 3 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20));
-        assert.equal(admissionPool.totalCount, 3); assert.equal(admissionPool.waitingCount, 0);
+        while (admissionPool.totalCount < 2 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20));
+        assert.equal(admissionPool.totalCount, 2); assert.equal(admissionPool.waitingCount, 0);
         const hint = await admissionDb.transact({ ...fixtureScope(), actor: "scheduler", device: null, service: true }, { readOnly: true, metadataOnly: true, reads: [{ name: "nodes", table: "nodes", where: { id: "node-a" } }], apply: rows => ({ result: rows.get("nodes")!.length, writes: [] }) });
         assert.equal(hint, 1); assert.equal(admissionPool.waitingCount, 0);
         await blockers.query("SELECT pg_advisory_unlock_all()"); assert.deepEqual(await work, admissionTenants);
@@ -120,6 +138,14 @@ async function main(): Promise<void> {
         assert.equal(blockedLeases, 2); assert.equal(admissionPool.waitingCount, 0);
         const whileRenewing = await admissionDb.transact({ ...fixtureScope(), actor: "scheduler", device: null, service: true }, { readOnly: true, metadataOnly: true, reads: [{ name: "nodes", table: "nodes", where: { id: "node-a" } }], apply: rows => ({ result: rows.get("nodes")!.length, writes: [] }) }); assert.equal(whileRenewing, 1);
         await blockers.query("COMMIT"); assert.equal((await renewals).length, 6);
+        for (const tenant of admissionTenants) await blockers.query("SELECT pg_advisory_lock(hashtextextended($1,0))", ["anyvia.execution:" + tenant]);
+        const draining = Promise.all(admissionTenants.map(tenant => admissionDb.transact({ ...fixtureScope(tenant), observedAt: Date.now() }, { reads: [], apply: () => ({ result: tenant, writes: [] }) })));
+        let closed = false; const close = admissionDb.close().then(() => { closed = true; });
+        await assert.rejects(() => admissionDb.transact(fixtureScope(), { reads: [], apply: () => ({ result: "late", writes: [] }) }), { code: "AUTH_REVOKED" });
+        await new Promise(resolve => setTimeout(resolve, 30)); assert.equal(closed, false);
+        await blockers.query("SELECT pg_advisory_unlock_all()"); assert.deepEqual(await draining, admissionTenants); await close;
+        assert.equal(admissionPool.totalCount, 0);
+        results.push({ id: "A14.A23.close-drains-admitted-original-units-before-ending-pool", status: "PASS" });
       } finally { await blockers.query("ROLLBACK; SELECT pg_advisory_unlock_all()"); blockers.release(); await admissionDb.close(); }
       results.push({ id: "A14.cross-tenant-authority-wait-does-not-borrow-reconciliation-capacity", status: "PASS" });
       const auditValue = { id: "wire-rollback-audit", revision: "1", actor_id: "alice", operation: "wire-vector", object_id: "fixture", at: fixtureScope().observedAt, note: "quote' backslash\\ unicode中文" };
@@ -197,7 +223,7 @@ async function main(): Promise<void> {
         results.push({ id: "A10.A14.live-clock-authority-wait-reads-committed-revocation", status: "PASS" });
       } finally { await authorityHolder.query("SELECT pg_advisory_unlock_all()"); authorityHolder.release(); }
 
-      const batchMeasures: Array<{ group_size?: number }> = [], groupedClock = new PostgresExecutionDatabase(app, false, Date.now, (_, phases) => batchMeasures.push(phases));
+      const batchMeasures: Array<{ group_size?: number; pipeline_read?: number }> = [], groupedClock = new PostgresExecutionDatabase(app, false, Date.now, (_, phases) => batchMeasures.push(phases));
       const batchKeys = new ScopedKeyring(); batchKeys.unlock({ id: "batch-test-key", tenant: clockTenant, owner: "alice", vault: "private:alice", authorizationGeneration: "1", key: randomBytes(32) });
       const groupedOriginal = new ExecutionTransactions(groupedClock, new ScopedPayloadEncryption(batchKeys), f.signer);
       const batchInput = (id: string) => ({ ...submission(id), deadline: Date.now() + 60000 });
@@ -213,19 +239,31 @@ async function main(): Promise<void> {
         assert.deepEqual(mixed.map(item => item.status), ["fulfilled", "rejected", "fulfilled"]);
         assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.tasks WHERE tenant_id=$1 AND client_request_id='batch-bad'", [clockTenant])).rows[0].n, "0");
         await admin.query("DROP TRIGGER fail_batch_request ON collaboration.audit; DROP FUNCTION collaboration.fail_batch_request(); CREATE FUNCTION collaboration.pause_batch_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.data::jsonb->>'request_id'='batch-wait' THEN PERFORM pg_advisory_xact_lock(hashtextextended('test-batch-commit-proof',0)); END IF; RETURN NEW; END; $$; CREATE CONSTRAINT TRIGGER pause_batch_commit AFTER INSERT ON collaboration.audit DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION collaboration.pause_batch_commit();");
-        const barrier = await admin.connect(); let settled = false;
+        const barrier = await admin.connect(); let settled = false, waitingCommit: Promise<unknown> | undefined;
         try {
           await barrier.query("SELECT pg_advisory_lock(hashtextextended('test-batch-commit-proof',0))");
-          const waitingCommit = Promise.all([groupedOriginal.submitTask({ ...backgroundScope, requestId: "batch-wait" }, batchInput("batch-wait-a")), groupedOriginal.submitTask({ ...backgroundScope, requestId: "batch-wait" }, batchInput("batch-wait-b"))]).then(value => { settled = true; return value; });
+          waitingCommit = Promise.all([groupedOriginal.submitTask({ ...backgroundScope, requestId: "batch-wait" }, batchInput("batch-wait-a")), groupedOriginal.submitTask({ ...backgroundScope, requestId: "batch-wait" }, batchInput("batch-wait-b"))]).then(value => { settled = true; return value; });
+          void waitingCommit.catch(() => {}); // The bounded assertion/await below still fails on rejection.
           const deadline = Date.now() + 3000; let blocked = false;
-          while (Date.now() < deadline) { blocked = Boolean((await admin.query("SELECT 1 FROM pg_stat_activity WHERE usename='anyvia_app' AND wait_event='advisory' AND query LIKE 'COMMIT%'")).rowCount); if (blocked) break; await new Promise(resolve => setTimeout(resolve, 20)); }
+          while (Date.now() < deadline) { blocked = Boolean((await admin.query("SELECT 1 FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid WHERE a.usename='anyvia_app' AND l.locktype='advisory' AND NOT l.granted AND l.classid=((hashtextextended('test-batch-commit-proof',0)>>32)&4294967295)::oid AND l.objid=(hashtextextended('test-batch-commit-proof',0)&4294967295)::oid")).rowCount); if (blocked) break; await new Promise(resolve => setTimeout(resolve, 20)); }
           assert(blocked); assert.equal(settled, false);
           assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.tasks WHERE tenant_id=$1 AND client_request_id IN ('batch-wait-a','batch-wait-b')", [clockTenant])).rows[0].n, "0");
-          await barrier.query("SELECT pg_advisory_unlock(hashtextextended('test-batch-commit-proof',0))"); assert.equal((await waitingCommit).length, 2);
-        } finally { await barrier.query("SELECT pg_advisory_unlock_all()"); barrier.release(); }
+          await barrier.query("SELECT pg_advisory_unlock(hashtextextended('test-batch-commit-proof',0))"); assert.equal((await waitingCommit as unknown[]).length, 2);
+        } finally { await barrier.query("SELECT pg_advisory_unlock_all()"); if (waitingCommit) await Promise.allSettled([waitingCommit]); barrier.release(); }
         await admin.query("DROP TRIGGER pause_batch_commit ON collaboration.audit; DROP FUNCTION collaboration.pause_batch_commit();");
         assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.effects WHERE tenant_id=$1", [clockTenant])).rows[0].n, "0");
         results.push({ id: "A06.A14.grouped-original-idempotency-savepoint-isolation-and-no-result-before-commit", status: "PASS" });
+        const readMeasureStart = batchMeasures.length;
+        const readUnits = await Promise.allSettled([
+          groupedOriginal.listTasks(clockScope),
+          groupedOriginal.listTasks({ ...clockScope, actor: "not-a-member", device: null }),
+          groupedClock.transact(clockScope, { readOnly: true, reads: [], apply: () => ({ result: "forbidden", writes: [{ table: "audit", expectedRevision: null, value: { id: "read-only-must-not-write", revision: "1" } }] }) }),
+          groupedOriginal.listTasks(clockScope),
+        ]);
+        assert.deepEqual(readUnits.map(value => value.status), ["fulfilled", "rejected", "rejected", "fulfilled"]);
+        assert(batchMeasures.slice(readMeasureStart).some(phase => (phase.group_size ?? 0) > 1 && typeof phase.pipeline_read === "number"));
+        assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE tenant_id=$1 AND id='read-only-must-not-write'", [clockTenant])).rows[0].n, "0");
+        results.push({ id: "A14.A31.grouped-authorized-reads-preserve-member-check-and-no-business-writes", status: "PASS" });
         const atomicTask = await groupedOriginal.submitTask(clockScope, batchInput("atomic-draft-pg"));
         const atomicPlacement = await groupedOriginal.reservePlacement(clockScope, atomicTask.id, "atomic-worker", [], undefined, true);
         assert(atomicPlacement.preparation); const sameDraft = await groupedOriginal.taskPreparation(clockScope, atomicTask.id);
@@ -236,6 +274,65 @@ async function main(): Promise<void> {
         assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.effects WHERE tenant_id=$1", [clockTenant])).rows[0].n, "0");
         results.push({ id: "A08.pg-atomic-reservation-draft-does-not-bypass-later-revocation", status: "PASS" });
       } finally { batchKeys.close(); }
+      const pipelinePool = new Pool({ ...connection, user: "anyvia_app", max: 8 });
+      let injection = "", pipelined = 0;
+      pipelinePool.on("connect", client => {
+        const query = client.query.bind(client);
+        client.query = ((...args: Parameters<typeof query>) => {
+          const forwarded = [...args] as Parameters<typeof query>;
+          if (typeof forwarded[0] === "string" && injection === "next-read" && forwarded[0].includes("SAVEPOINT request_unit_1;")) { forwarded[0] = forwarded[0].replace("SAVEPOINT request_unit_1;", "SAVEPOINT request_unit_1; SELECT 1/0;"); injection = ""; }
+          const commit = typeof forwarded[0] === "string" && /^COMMIT; SELECT pg_advisory_unlock/u.test(forwarded[0]);
+          if (commit && injection === "before-commit") { forwarded[0] = "SELECT pg_advisory_xact_lock(hashtextextended('pipeline-final-commit-proof',0)); " + forwarded[0]; injection = ""; }
+          const lose = commit && injection === "lose-commit"; if (lose) injection = "";
+          const response = query(...forwarded);
+          return lose ? Promise.resolve(response).then(() => { throw new Error("pipeline response loss after durable COMMIT"); }) : response;
+        }) as typeof client.query;
+      });
+      const pipelineDb = new PostgresExecutionDatabase(pipelinePool, false, Date.now, (_, phases) => { if (typeof phases.pipelined_write_read === "number") pipelined++; });
+      const pipelineScope = { ...clockScope, service: true };
+      const auditPlan = (id: string, operation = "pipeline-fixture") => ({ reads: [], apply: () => ({ result: id, writes: [{ table: "audit" as const, expectedRevision: null, value: { id, revision: "1", actor_id: "alice", operation, object_id: "fixture", at: Date.now() } }] }) });
+      try {
+        const counters = await Promise.all(Array.from({ length: 8 }, () => pipelineDb.transact(pipelineScope, { reads: [{ name: "member", table: "memberships", ids: ["alice"] }], apply: rows => { const row = rows.get("member")![0]!, count = Number(row.pipeline_count ?? 0) + 1; return { result: count, writes: [{ table: "memberships", expectedRevision: row.revision, value: { ...row, revision: (BigInt(row.revision) + 1n).toString(), pipeline_count: count } }] }; } })));
+        assert.deepEqual(counters, [1,2,3,4,5,6,7,8]); assert(pipelined >= 7);
+        results.push({ id: "A14.pipelined-next-read-observes-real-preceding-SQL-write-same-connection", status: "PASS" });
+        injection = "next-read";
+        const readError = await Promise.allSettled(["pipe-read-a", "pipe-read-b", "pipe-read-c"].map(id => pipelineDb.transact(pipelineScope, auditPlan(id))));
+        assert.deepEqual(readError.map(value => value.status), ["fulfilled","rejected","fulfilled"]);
+        assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE id IN ('pipe-read-a','pipe-read-c')")).rows[0].n,"2");
+        assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE id='pipe-read-b'")).rows[0].n,"0");
+        results.push({ id: "A06.A14.pipelined-next-read-SQL-error-keeps-previous-unit-and-isolates-next-savepoint", status: "PASS" });
+        await admin.query("CREATE FUNCTION collaboration.fail_pipeline_constraint() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.operation='pipeline-bad-constraint' THEN RAISE EXCEPTION 'pipeline_constraint_fixture'; END IF; RETURN NULL; END $$; CREATE CONSTRAINT TRIGGER fail_pipeline_constraint AFTER INSERT ON collaboration.audit DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION collaboration.fail_pipeline_constraint();");
+        for (const bad of [1,2]) {
+          const outcomes = await Promise.allSettled([0,1,2].map(index => pipelineDb.transact(pipelineScope, auditPlan(`pipe-constraint-${bad}-${index}`, index === bad ? "pipeline-bad-constraint" : "pipeline-fixture"))));
+          assert.deepEqual(outcomes.map(value => value.status), [0,1,2].map(index => index === bad ? "rejected" : "fulfilled"));
+          assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE id LIKE $1", [`pipe-constraint-${bad}-%`])).rows[0].n,"2");
+        }
+        await admin.query("DROP TRIGGER fail_pipeline_constraint ON collaboration.audit; DROP FUNCTION collaboration.fail_pipeline_constraint()");
+        results.push({ id: "A06.A14.pipelined-middle-and-final-deferred-constraint-rejections-isolate-original-unit", status: "PASS" });
+        let badSessionApplied = false;
+        const guardedScope = { ...pipelineScope, session: { id: "fixture-session", generation: "1" } };
+        const guards = await Promise.allSettled([pipelineDb.transact(guardedScope,auditPlan("pipe-session-a")), pipelineDb.transact({ ...guardedScope, actor: "bob" }, { ...auditPlan("pipe-session-b"), apply: () => { badSessionApplied=true; return auditPlan("pipe-session-b").apply(); } }), pipelineDb.transact(guardedScope,auditPlan("pipe-session-c"))]);
+        assert.deepEqual(guards.map(value => value.status), ["fulfilled","rejected","fulfilled"]); assert.equal(badSessionApplied,false);
+        assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE id='pipe-session-b'")).rows[0].n,"0");
+        results.push({ id: "A14.pipelined-next-scope-rechecks-session-actor-before-callback", status: "PASS" });
+        const barrier = await admin.connect(); let settled = false;
+        try {
+          await barrier.query("SELECT pg_advisory_lock(hashtextextended('pipeline-final-commit-proof',0))"); injection = "before-commit";
+          const work = Promise.all(["pipe-commit-a","pipe-commit-b"].map(id => pipelineDb.transact(pipelineScope,auditPlan(id)))).then(value => { settled=true;return value; });
+          void work.catch(() => {}); // Observed again by the required await after releasing the owned barrier.
+          const until=Date.now()+3000; let blocked=false;
+          while (Date.now()<until) { blocked=Boolean((await admin.query("SELECT 1 FROM pg_stat_activity WHERE usename='anyvia_app' AND wait_event='advisory' AND query LIKE 'SELECT pg_advisory_xact_lock%'")).rowCount);if(blocked)break;await new Promise(resolve=>setTimeout(resolve,20)); }
+          assert(blocked);assert.equal(settled,false);assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE id IN ('pipe-commit-a','pipe-commit-b')")).rows[0].n,"0");
+          await barrier.query("SELECT pg_advisory_unlock_all()");assert.equal((await work).length,2);
+        } finally { await barrier.query("SELECT pg_advisory_unlock_all()");barrier.release(); }
+        results.push({ id: "A06.A14.pipelined-results-withheld-until-actual-final-COMMIT", status: "PASS" });
+        injection="lose-commit";
+        const ids=["pipe-loss-a","pipe-loss-b"],lost=await Promise.allSettled(ids.map(id=>pipelineDb.transact({...pipelineScope,requestId:id},auditPlan(id))));
+        lost.forEach((value,index)=>{assert.equal(value.status,"rejected");if(value.status==="rejected"){assert(value.reason instanceof CommitUnknown);assert.equal(value.reason.requestId,ids[index]);}});
+        assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE id IN ('pipe-loss-a','pipe-loss-b')")).rows[0].n,"2");
+        assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.effects WHERE tenant_id=$1",[clockTenant])).rows[0].n,"0");
+        results.push({ id: "A06.A14.pipelined-lost-COMMIT-response-reconciles-each-original-ID-no-effect-replay", status: "PASS" });
+      } finally { await pipelineDb.close(); }
       const sharedReaders = await Promise.all([app.connect(), app.connect()]);
       try {
         for (const reader of sharedReaders) await reader.query("SELECT pg_advisory_lock_shared(hashtextextended($1,0))", ["anyvia.execution:tenant-a"]);
@@ -260,4 +357,4 @@ async function main(): Promise<void> {
     process.stdout.write(JSON.stringify({ status: "PASS", tests: results.length, output, real_ha_failover: "NOT_RUN" }) + "\n");
   } finally { clearTimeout(timeout); await app?.end(); await admin?.end(); await resources.close(); }
 }
-void main().catch(error => { process.stderr.write(JSON.stringify({ status: "FAIL", error: error instanceof Error ? error.name : "unknown", database_code: typeof error?.code === "string" ? error.code : null, routine: typeof error?.routine === "string" ? error.routine : null }) + "\n"); process.exitCode = 1; });
+void main().catch(error => { process.stderr.write(JSON.stringify({ status: "FAIL", error: error instanceof Error ? error.name : "unknown", database_code: typeof error?.code === "string" ? error.code : null, routine: typeof error?.routine === "string" ? error.routine : null, assertion_location: error?.code === "ERR_ASSERTION" ? error.stack?.split("\n").find((line: string) => line.includes("test-multi-device-postgres.ts:")) : undefined }) + "\n"); process.exitCode = 1; });

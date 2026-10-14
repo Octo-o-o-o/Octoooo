@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { HOST_LIMITS, HostError, type ExecutionTicket } from "@anyvia/contracts/host";
-import { hostDigest } from "@anyvia/contracts/host-ticket";
 import type { ExecutionDatabase, TxScope, StoredEntity } from "../../modules/execution/ports/database.js";
+import { preparationResult } from "./prepare-result.js";
 
 /** Cross-hub rendezvous for side-effect-free preparation only. It cannot create
  * an execution effect, consume a grant, carry prompt text, or publish a ticket. */
@@ -23,13 +23,18 @@ export class HostPrepareQueue {
   result(tenant: string, id: string): Promise<{ attempt_id: string; binding_digest: string; prepared_at: number } | null> {
     return this.database.transact(this.scope(tenant), { readOnly: true, metadataOnly: true, reads: [{ name: "request", table: "host_prepares", where: { id } }], apply: (rows, time) => { const request = rows.get("request")![0]; if (!request || Number(request.expires_at) <= time) throw new HostError("NODE_UNAVAILABLE"); return { result: request.state === "ready" ? request.result as { attempt_id: string; binding_digest: string; prepared_at: number } : null, writes: [] }; } });
   }
-  respond(tenant: string, nodeId: string, epoch: string, id: string, result: { attempt_id: string; binding_digest: string; prepared_at: number }): Promise<void> {
+  respond(tenant: string, nodeId: string, epoch: string, id: string, result: { attempt_id: string; binding_digest: string; prepared_at: number }): Promise<boolean> {
     if (Object.keys(result).sort().join(",") !== "attempt_id,binding_digest,prepared_at") throw new HostError("INVALID_REQUEST");
     return this.database.transact(this.scope(tenant), { reads: [{ name: "request", table: "host_prepares", where: { id } }, { name: "node", table: "nodes", where: { id: nodeId } }], apply: (rows, time) => {
       const request = rows.get("request")![0], node = rows.get("node")![0], draft = request?.draft as ExecutionTicket | undefined;
-      if (!request || !node || !draft || request.node_id !== nodeId || request.epoch !== epoch || node.connection_epoch !== epoch || node.revoked_at !== null || Number(request.expires_at) <= time || result.attempt_id !== draft.attempt_id || result.binding_digest !== hostDigest(draft.target) || !Number.isSafeInteger(result.prepared_at) || result.prepared_at > time || result.prepared_at + 5000 <= time) throw new HostError("FENCE_STALE");
-      if (request.state === "ready") { const original = request.result as typeof result; if (original.attempt_id !== result.attempt_id || original.binding_digest !== result.binding_digest) throw new HostError("RECEIPT_CONFLICT"); return { result: undefined, writes: [] }; }
-      return { result: undefined, writes: [{ table: "host_prepares", expectedRevision: request.revision, value: { ...request, revision: (BigInt(request.revision) + 1n).toString(), state: "ready", result } }] };
+      if (!request || !node || !draft || request.node_id !== nodeId || request.epoch !== epoch || node.connection_epoch !== epoch || node.revoked_at !== null || draft.issued_at > time) throw new HostError("FENCE_STALE");
+      const observed = preparationResult(draft, result);
+      // A correctly correlated but late response cannot establish preparation.
+      // Ignore it without replacing the healthy Host connection/epoch. The
+      // scheduler still observes the original expiry and must prepare anew.
+      if (Number(request.expires_at) <= time || draft.issued_at + 5000 <= time) return { result: false, writes: [] };
+      if (request.state === "ready") { const original = request.result as typeof result; if (original.attempt_id !== result.attempt_id || original.binding_digest !== result.binding_digest) throw new HostError("RECEIPT_CONFLICT"); return { result: true, writes: [] }; }
+      return { result: true, writes: [{ table: "host_prepares", expectedRevision: request.revision, value: { ...request, revision: (BigInt(request.revision) + 1n).toString(), state: "ready", result: observed } }] };
     } });
   }
 }

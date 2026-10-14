@@ -11,6 +11,8 @@ import { postgresParameterLiteral } from "./reads.js";
 
 export const POSTGRES_RELEASE = "17.11";
 interface PendingUnit { scope: TxScope; plan: TransactionPlan<unknown>; queuedAt: number; resolve(value: unknown): void; reject(error: unknown): void }
+interface WakeHint { tenant: string; node: string | null; tasks?: StoredEntity[] }
+interface AheadRead { sql: string; savepoint?: string; opened(results: Array<{ rows: Array<Record<string, unknown>> }>): void; failed(error: unknown): void }
 class ReadGraphMismatch extends Error {}
 const preparedReadShapes = new WeakMap<PoolClient, Map<string, string>>();
 const preparedWriteShapes = new WeakMap<PoolClient, Set<string>>();
@@ -28,6 +30,51 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
   private leaseActive = 0;
   private readonly leaseWaiters: Array<() => void> = [];
   private notificationClient: PoolClient | undefined;
+  private readonly pendingWake = new Map<string, WakeHint>();
+  private wakeTimer: ReturnType<typeof setTimeout> | undefined;
+  private wakeDrain: Promise<void> | undefined;
+  private closing = false;
+  private closePromise: Promise<void> | undefined;
+  private queueWake(hints: WakeHint[]): void {
+    if (this.closing) return;
+    for (const hint of hints) {
+      const key = JSON.stringify([hint.tenant, hint.node]), previous = this.pendingWake.get(key);
+      if (!previous && this.pendingWake.size >= 4096) continue;
+      const tasks = new Map([...(previous?.tasks ?? []), ...(hint.tasks ?? [])].map(task => [task.id, task]));
+      this.pendingWake.set(key, { tenant: hint.tenant, node: hint.node, ...(tasks.size && tasks.size <= 32 ? { tasks: [...tasks.values()] } : {}) });
+    }
+    if (!this.wakeTimer && !this.wakeDrain && this.pendingWake.size) {
+      this.wakeTimer = setTimeout(() => {
+        this.wakeTimer = undefined;
+        this.wakeDrain = this.drainWake().finally(() => { this.wakeDrain = undefined; this.queueWake([]); });
+      }, 5);
+      this.wakeTimer.unref();
+    }
+  }
+  private async drainWake(): Promise<void> {
+    // Hints contain no content and own no business state. Publish only after the
+    // original COMMIT and authority unlock; notification loss is repaired by
+    // the existing periodic scans. Hint-only transactions flush local WAL but
+    // need not wait for the standby. Original units retain synchronous replica
+    // durability and authorization. NOTIFY's global commit lock must never
+    // serialize durable original-chain writes from otherwise unrelated tenants.
+    while (!this.closing && this.pendingWake.size) {
+      const batch = [...this.pendingWake.entries()].slice(0, 32);
+      for (const [key] of batch) this.pendingWake.delete(key);
+      let client: PoolClient | undefined, broken = false;
+      try {
+        client = await this.pool.connect();
+        await client.query("BEGIN; SET LOCAL statement_timeout='1000'; SET LOCAL lock_timeout='250'; SET LOCAL synchronous_commit='local'");
+        const payloads = batch.map(([, hint]) => { const bytes = JSON.stringify(hint); return Buffer.byteLength(bytes) <= 4000 ? bytes : JSON.stringify({ tenant: hint.tenant, node: hint.node }); });
+        await client.query("SELECT pg_notify('anyvia_execution_wakeup',payload) FROM unnest($1::text[]) AS payload", [payloads]);
+        await client.query("COMMIT");
+      } catch {
+        if (client) try { await client.query("ROLLBACK"); } catch { broken = true; }
+        // A failed hint cannot change an already committed result or create a
+        // retry of any effect. The scheduler/Hub reconcile from their database.
+      } finally { client?.release(broken); }
+    }
+  }
   async subscribeWake(receive: (tenant: string, node: string | null, tasks: StoredEntity[]) => void): Promise<void> {
     if (this.notificationClient) throw new HostError("INVALID_REQUEST"); const client = await this.pool.connect(); this.notificationClient = client;
     client.on("notification", message => { try { const value = JSON.parse(message.payload ?? "") as { tenant: string; node: string | null; tasks?: StoredEntity[] }; identifier(value.tenant); if (value.node !== null) identifier(value.node); const tasks = value.tasks ?? []; if (!Array.isArray(tasks) || tasks.length > 32) return; for (const task of tasks) { identifier(task.id); identifier(task.actor_id); if (task.device_id !== null) identifier(task.device_id); if (!["reserved", "session_created"].includes(String(task.state))) return; } receive(value.tenant, value.node, tasks); } catch { /* A hint never establishes authorization or a business fact. */ } });
@@ -43,8 +90,9 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
       try {
         // This lease is only a scan hint. It cannot touch original-chain tables,
         // clock floors, grants or budgets, and cannot establish execution rights.
+        // Keep local fsync; missing replica hints are rebuilt by later scans.
         const effective = `GREATEST(${observedAt}::bigint,(extract(epoch FROM clock_timestamp())*1000)::bigint)`;
-        const result = await client.query(`BEGIN; SET LOCAL statement_timeout='10000'; SELECT set_config('anyvia.tenant',${literal(tenant)},true),set_config('anyvia.actor','scheduler-coordinator',true); WITH clock AS MATERIALIZED (SELECT ${effective} AS at), allowed AS MATERIALIZED (SELECT clock.at FROM clock JOIN collaboration.tenant_guard g ON g.tenant_id=${literal(tenant)} AND g.quarantined=0), renewed AS (INSERT INTO collaboration.scheduler_workers(tenant_id,id,revision,created_at,expires_at,data) SELECT ${literal(tenant)},${literal(worker)},1,at,at+8000,jsonb_build_object('id',${literal(worker)},'revision','1','expires_at',at+8000)::text FROM allowed ON CONFLICT(tenant_id,id) DO UPDATE SET revision=collaboration.scheduler_workers.revision+1,expires_at=EXCLUDED.expires_at,data=jsonb_build_object('id',${literal(worker)},'revision',(collaboration.scheduler_workers.revision+1)::text,'expires_at',EXCLUDED.expires_at)::text RETURNING id,expires_at) SELECT id FROM renewed UNION ALL SELECT id FROM collaboration.scheduler_workers WHERE tenant_id=${literal(tenant)} AND id<>${literal(worker)} AND expires_at>(SELECT at FROM allowed) LIMIT 65; COMMIT`) as unknown as Array<{ rows: Array<{ id: string }> }>;
+        const result = await client.query(`BEGIN; SET LOCAL statement_timeout='10000'; SET LOCAL synchronous_commit='local'; SELECT set_config('anyvia.tenant',${literal(tenant)},true),set_config('anyvia.actor','scheduler-coordinator',true); WITH clock AS MATERIALIZED (SELECT ${effective} AS at), allowed AS MATERIALIZED (SELECT clock.at FROM clock JOIN collaboration.tenant_guard g ON g.tenant_id=${literal(tenant)} AND g.quarantined=0), renewed AS (INSERT INTO collaboration.scheduler_workers(tenant_id,id,revision,created_at,expires_at,data) SELECT ${literal(tenant)},${literal(worker)},1,at,at+8000,jsonb_build_object('id',${literal(worker)},'revision','1','expires_at',at+8000)::text FROM allowed ON CONFLICT(tenant_id,id) DO UPDATE SET revision=collaboration.scheduler_workers.revision+1,expires_at=EXCLUDED.expires_at,data=jsonb_build_object('id',${literal(worker)},'revision',(collaboration.scheduler_workers.revision+1)::text,'expires_at',EXCLUDED.expires_at)::text RETURNING id,expires_at) SELECT id FROM renewed UNION ALL SELECT id FROM collaboration.scheduler_workers WHERE tenant_id=${literal(tenant)} AND id<>${literal(worker)} AND expires_at>(SELECT at FROM allowed) LIMIT 65; COMMIT`) as unknown as Array<{ rows: Array<{ id: string }> }>;
         const peers = result.at(-2)!.rows.map(row => row.id); if (!peers.includes(worker)) throw new HostError("RESTORE_QUARANTINED"); if (peers.length > 64) throw new HostError("CAPACITY_EXHAUSTED"); return { time: observedAt, peers };
       } catch (error) { try { await client.query("ROLLBACK"); } catch { broken = true; } throw error; }
       finally { client.release(broken); }
@@ -52,7 +100,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
     },
     release: async (tenant: string, worker: string): Promise<void> => {
       identifier(tenant); identifier(worker); return this.withLeaseSlot(async () => { const client = await this.pool.connect(); let broken = false; const literal = (value: string) => `'${value.replaceAll("'", "''")}'`;
-      try { await client.query(`BEGIN; SET LOCAL statement_timeout='10000'; SELECT set_config('anyvia.tenant',${literal(tenant)},true); UPDATE collaboration.scheduler_workers SET revision=revision+1,expires_at=0,data=jsonb_build_object('id',id,'revision',(revision+1)::text,'expires_at',0)::text WHERE tenant_id=${literal(tenant)} AND id=${literal(worker)}; COMMIT`); }
+      try { await client.query(`BEGIN; SET LOCAL statement_timeout='10000'; SET LOCAL synchronous_commit='local'; SELECT set_config('anyvia.tenant',${literal(tenant)},true); UPDATE collaboration.scheduler_workers SET revision=revision+1,expires_at=0,data=jsonb_build_object('id',id,'revision',(revision+1)::text,'expires_at',0)::text WHERE tenant_id=${literal(tenant)} AND id=${literal(worker)}; COMMIT`); }
       catch (error) { try { await client.query("ROLLBACK"); } catch { broken = true; } throw error; } finally { client.release(broken); }
       });
     }
@@ -70,6 +118,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
     } finally { c.release(); }
   }
   async transact<T>(scope: TxScope, plan: TransactionPlan<T>): Promise<T> {
+    if (this.closing) throw new HostError("AUTH_REVOKED");
     identifier(scope.tenant); identifier(scope.actor); identifier(scope.requestId);
     if (plan.metadataOnly) {
       if (this.metadataWaiters.length >= 8192) throw new HostError("CAPACITY_EXHAUSTED");
@@ -97,7 +146,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
     admission.tail = new Promise<void>(resolve => { release = resolve; }); admission.pending++; this.waitingAuthoritative++;
     this.tenantAdmission.set(scope.tenant, admission);
     const queuedAt = performance.now(); await previous;
-    try { return await this.withAuthoritySlot(() => this.borrowedTransaction(scope, plan, performance.now() - queuedAt), () => !scope.service); }
+    try { return await this.withAuthoritySlot(() => this.borrowedTransaction(scope, plan, performance.now() - queuedAt), () => !scope.service && !plan.readOnly); }
     finally { admission.pending--; this.waitingAuthoritative--; release(); if (!admission.pending) this.tenantAdmission.delete(scope.tenant); }
   }
   private async withLeaseSlot<T>(run: () => Promise<T>): Promise<T> {
@@ -113,7 +162,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
     // metadata reconciliation and lease hints rather than filling it with
     // connections waiting for another replica's durable authority lock.
     const capacity = this.pool.options.max ?? 20, metadata = Math.max(1, Math.min(16, Math.floor(capacity / 4)));
-    const limit = Math.max(1, Math.min(64, capacity - metadata - 3));
+    const limit = Math.max(1, Math.min(64, capacity - metadata - 4));
     if (this.authoritativeActive >= limit) await new Promise<void>(resolve => this.authoritativeWaiters.push({ resume: resolve, queuedAt: performance.now(), interactive }));
     else this.authoritativeActive++;
     try { return await run(); }
@@ -143,47 +192,97 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
           // its response behind later background units in a shared commit.
           // Earlier requests still execute first; background groups retain
           // savepoint isolation and bounded aggregation.
-          const count = interactive === 0 ? 1 : interactive > 0 ? Math.min(4, interactive) : 4;
+          // Concurrent authorized reads retain separate guard/read/savepoint
+          // units but can share the durable floor/COMMIT. Keep each interactive
+          // mutation separate, and never move a reader past an earlier writer.
+          let readCount = 0;
+          while (readCount < Math.min(4, queue.length) && queue[readCount]!.plan.readOnly) readCount++;
+          const count = readCount > 0 ? readCount : interactive === 0 ? 1 : interactive > 0 ? Math.min(8, interactive) : 8;
           const units = queue.splice(0, count);
           if (units.length === 1) {
             const unit = units[0]!;
             try { unit.resolve(await this.borrowedTransaction(unit.scope, unit.plan, performance.now() - unit.queuedAt)); } catch (error) { unit.reject(error); }
           } else await this.groupedUnits(tenant, units);
           this.waitingAuthoritative -= units.length;
-        }, () => queue.some(unit => !unit.scope.service));
+        // Only original interactive mutations receive the burst priority.
+        // Polling reads must share normal FIFO capacity with the receipt and
+        // delivery work that produces the state they are trying to observe.
+        }, () => queue.some(unit => !unit.scope.service && !unit.plan.readOnly));
       }
     } finally { this.unitQueues.delete(tenant); this.drainingUnits.delete(tenant); }
   }
   private async groupedUnits(tenant: string, units: PendingUnit[]): Promise<void> {
     const readOnly = units.every(unit => unit.plan.readOnly), scopes = [...new Set(units.map(unit => unit.scope.vault ? `vault:${unit.scope.vault}` : `actor:${unit.scope.actor}`))];
-    const outcomes: PromiseSettledResult<unknown>[] = [], measurements: Array<Record<string, number>> = [];
-    let client: PoolClient | undefined, broken = false, locked = false, commitSent = false, openSavepoint = false, begun = false;
+    const outcomes: PromiseSettledResult<unknown>[] = [], measurements: Array<Record<string, number>> = [], committedHints: WakeHint[] = [];
+    let client: PoolClient | undefined, broken = false, locked = false, commitSent = false, activeSavepoint: string | undefined, begun = false;
     const began = performance.now();
     try {
       const acquired = await this.acquireAuthority(tenant, scopes, readOnly, true); client = acquired.client; locked = true;
       const clocks = acquired.rows as Array<{ clock_scope: string; observed_at: string; high_water: string }>;
       const prepared = [] as string[];
       for (const unit of units) prepared.push(await this.preparedReads(client, unit.scope, unit.plan));
-      for (const unit of units) {
+      let readPipeline: Array<Array<{ rows: Array<Record<string, unknown>> }>> | undefined;
+      let readPipelineMs = 0;
+      if (readOnly) {
+        // These units cannot write business state. Read each original scope on
+        // this same connection/snapshot in one wire call, including its guard,
+        // session and RLS context. Callbacks remain separate and synchronous;
+        // no original result escapes before the durable group COMMIT.
+        const started = performance.now();
+        try {
+          const opened = await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ; SAVEPOINT readonly_pipeline; " + units.map((unit, index) => this.openingSql(unit.scope, unit.plan, "", prepared[index]!, true)).join("; ")) as unknown as Array<{ rows: Array<Record<string, unknown>> }>;
+          let offset = 2; readPipeline = [];
+          for (const unit of units) { const count = 6 + (unit.scope.session ? 1 : 0); readPipeline.push(opened.slice(offset, offset + count)); offset += count; }
+          if (offset !== opened.length) throw new HostError("PROTOCOL_INCOMPATIBLE");
+          begun = true;
+        } catch (error) {
+          // An invalid SQL read must not take otherwise valid sibling units
+          // down with it. Roll back the read-only attempt and use their original
+          // per-unit savepoint path; the already durable clock floor stays.
+          try { await client.query("ROLLBACK"); } catch { broken = true; throw error; }
+          readPipeline = undefined;
+        }
+        readPipelineMs = (performance.now() - started) / units.length;
+      }
+      const ahead = new Map<number, { opened?: Array<{ rows: Array<Record<string, unknown>> }>; error?: unknown }>();
+      for (const [index, unit] of units.entries()) {
         const phases: Record<string, number> = { admission: began - unit.queuedAt, pool: acquired.poolMs / units.length, authority_clock: acquired.clockMs / units.length, group_size: units.length }; measurements.push(phases);
+        if (readPipeline) phases.pipeline_read = readPipelineMs;
         let mark = performance.now(); const elapsed = (name: string) => { const next = performance.now(); phases[name] = next - mark; mark = next; };
         try {
           const clockScope = unit.scope.vault ? `vault:${unit.scope.vault}` : `actor:${unit.scope.actor}`, clock = clocks.find(row => row.clock_scope === clockScope);
           if (!clock || !Number.isSafeInteger(Number(clock.high_water)) || BigInt(clock.observed_at) < BigInt(clock.high_water) && !unit.plan.readOnly) throw new HostError("AUTH_REVOKED");
-          const prefix = `${begun ? "" : "BEGIN ISOLATION LEVEL REPEATABLE READ;"}${openSavepoint ? "RELEASE SAVEPOINT request_unit; " : ""}SAVEPOINT request_unit;`;
+          const staged = ahead.get(index), savepoint = `request_unit_${index}`;
+          if (staged?.error) throw staged.error;
+          const prefix = readPipeline || staged?.opened ? "" : `${begun ? "" : "BEGIN ISOLATION LEVEL REPEATABLE READ;"}${activeSavepoint ? `RELEASE SAVEPOINT ${activeSavepoint}; ` : ""}SAVEPOINT ${savepoint};`;
           // The savepoint precedes the original guard/read/apply/write sequence.
           // Original results and every native handoff wait for the group COMMIT.
-          openSavepoint = true; begun = true;
-          const value = await this.executeUnit(client, unit.scope, unit.plan, Number(clock.high_water), prefix, readOnly, elapsed, prepared[measurements.length - 1]);
+          if (!readPipeline) activeSavepoint = savepoint; begun = true;
+          const hints: WakeHint[] = [];
+          const next = units[index + 1], nextSavepoint = `request_unit_${index + 1}`;
+          const advance: AheadRead | undefined = !readPipeline && next ? {
+            // The next original guard/read executes after this unit's real SQL
+            // writes, on the same connection/snapshot. It never reads a JS
+            // overlay or caches authority. Validate this unit's constraints
+            // before releasing its savepoint, then create the next savepoint.
+            sql: `SET CONSTRAINTS ALL IMMEDIATE; RELEASE SAVEPOINT ${savepoint}; SAVEPOINT ${nextSavepoint}; ${this.openingSql(next.scope, next.plan, "", prepared[index + 1]!, false)}`,
+            savepoint: nextSavepoint,
+            opened: results => { activeSavepoint = nextSavepoint; ahead.set(index + 1, { opened: results.slice(-(5 + (next.scope.session ? 1 : 0))) }); },
+            failed: error => { activeSavepoint = nextSavepoint; ahead.set(index + 1, { error }); }
+          } : !readPipeline ? { sql: "SET CONSTRAINTS ALL IMMEDIATE", opened: () => {}, failed: () => {} } : undefined;
+          const value = await this.executeUnit(client, unit.scope, unit.plan, Number(clock.high_water), prefix, readOnly, elapsed, prepared[index], undefined, readPipeline?.[index] ?? staged?.opened, hints, advance);
+          committedHints.push(...hints);
           outcomes.push({ status: "fulfilled", value });
         } catch (error) {
-          if (openSavepoint) { await client.query("ROLLBACK TO SAVEPOINT request_unit; RELEASE SAVEPOINT request_unit"); openSavepoint = false; }
+          if (readPipeline) await client.query("ROLLBACK TO SAVEPOINT readonly_pipeline");
+          if (activeSavepoint) { await client.query(`ROLLBACK TO SAVEPOINT ${activeSavepoint}; RELEASE SAVEPOINT ${activeSavepoint}`); activeSavepoint = undefined; }
           outcomes.push({ status: "rejected", reason: error });
         }
         phases.total = Object.entries(phases).filter(([name]) => !["admission", "group_size", "total"].includes(name)).reduce((sum, [, value]) => sum + value, 0);
       }
       commitSent = true; const committingAt = performance.now();
       await client.query(`COMMIT; SELECT ${readOnly ? "pg_advisory_unlock_shared" : "pg_advisory_unlock"}(hashtextextended('${`anyvia.execution:${tenant}`.replaceAll("'", "''")}',0))`); locked = false;
+      this.queueWake(committedHints);
       const commitMs = (performance.now() - committingAt) / units.length;
       for (const [index, unit] of units.entries()) {
         const outcome = outcomes[index]!; const phases = measurements[index]!; phases.commit = commitMs; phases.total! += commitMs;
@@ -216,6 +315,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
     return `${prefix} SET LOCAL statement_timeout='10000'; SET LOCAL lock_timeout='5000'; ${readOnly ? "SET LOCAL synchronous_commit=local;" : ""} SELECT set_config('anyvia.tenant',${literal(scope.tenant)},true),set_config('anyvia.actor',${literal(scope.actor)},true); ${guard}${session}; ${reads}`;
   }
   private async freshClockTransaction<T>(scope: TxScope, plan: TransactionPlan<T>, admissionMs: number): Promise<T> {
+    const hints: WakeHint[] = [];
     const started = performance.now(), phases: Record<string, number> = { admission: admissionMs }; let mark = started;
     const elapsed = (name: string) => { const at = performance.now(); phases[name] = at - mark; mark = at; };
     const client = await this.pool.connect(); elapsed("pool"); let locked = false, broken = false, commitSent = false, open = false;
@@ -245,8 +345,8 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
       if (!Number.isSafeInteger(observed) || !Number.isSafeInteger(time) || time < 0 || observed < time && !plan.readOnly) throw new HostError("AUTH_REVOKED");
       // Validate deferred constraints while still inside the business savepoint.
       // A deterministic rejection rolls back only that unit and commits its floor.
-      const result = await this.executeUnit(client, scope, plan, time, "", false, elapsed, reads, !plan.readOnly ? () => "SET CONSTRAINTS ALL IMMEDIATE" : undefined, opened);
-      commitSent = true; await client.query(`COMMIT; ${unlock}`); locked = false; elapsed("commit"); return result;
+      const result = await this.executeUnit(client, scope, plan, time, "", false, elapsed, reads, !plan.readOnly ? () => "SET CONSTRAINTS ALL IMMEDIATE" : undefined, opened, hints);
+      commitSent = true; await client.query(`COMMIT; ${unlock}`); locked = false; elapsed("commit"); this.queueWake(hints); return result;
     } catch (error) {
       if (open && !commitSent && !broken) {
         try { await client.query(`ROLLBACK TO SAVEPOINT original_unit; COMMIT; ${unlock}`); locked = false; }
@@ -260,6 +360,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
     }
   }
   private async borrowedTransaction<T>(scope: TxScope, plan: TransactionPlan<T>, admissionMs = 0): Promise<T> {
+    const hints: WakeHint[] = [];
     identifier(scope.tenant); identifier(scope.actor); identifier(scope.requestId);
     if (!Number.isSafeInteger(scope.observedAt) || scope.observedAt < 0 || plan.apply.constructor.name === "AsyncFunction") throw new HostError("INVALID_REQUEST");
     if (this.wallClock === Date.now && !plan.metadataOnly) return this.freshClockTransaction(scope, plan, admissionMs);
@@ -288,8 +389,8 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
       const time = Number(floor.high_water); if (!Number.isSafeInteger(time) || time < 0) throw new HostError("AUTH_REVOKED");
       let finished = false;
       const finish = () => { commitSent = true; return `COMMIT; SELECT ${plan.readOnly ? "pg_advisory_unlock_shared" : "pg_advisory_unlock"}(hashtextextended('${`anyvia.execution:${scope.tenant}`.replaceAll("'", "''")}',0))`; };
-      const result = await this.executeUnit(client, scope, plan, time, "BEGIN ISOLATION LEVEL REPEATABLE READ;", !!plan.readOnly, elapsed, undefined, !plan.readOnly ? () => { finished = true; return finish(); } : undefined);
-      if (!finished) { await client.query(finish()); elapsed("commit"); } authorityLock = false; return result;
+      const result = await this.executeUnit(client, scope, plan, time, "BEGIN ISOLATION LEVEL REPEATABLE READ;", !!plan.readOnly, elapsed, undefined, !plan.readOnly ? () => { finished = true; return finish(); } : undefined, undefined, hints);
+      if (!finished) { await client.query(finish()); elapsed("commit"); } authorityLock = false; this.queueWake(hints); return result;
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch { broken = true; }
       // The count guard is evaluated by PostgreSQL before the COMMIT command.
@@ -298,7 +399,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
       if (commitSent) { broken = true; throw new CommitUnknown(scope.requestId); } throw error;
     } finally { if (authorityLock && !broken) { try { await client.query(`SELECT ${plan.readOnly ? "pg_advisory_unlock_shared" : "pg_advisory_unlock"}(hashtextextended($1,0))`, [`anyvia.execution:${scope.tenant}`]); } catch { broken = true; } } client.release(broken); phases.total = performance.now() - began; if (this.measure) { const label = (plan.metadataOnly ? "hint:" : plan.readOnly ? "read:" : "write:") + plan.reads.filter(read => !["tenant", "privateVault", "member", "device"].includes(read.name)).map(read => read.name).slice(0, 5).join("+"); try { this.measure(label, phases); } catch { /* Measurements never decide or fail a business transaction. */ } } }
   }
-  private async executeUnit<T>(client: PoolClient, scope: TxScope, plan: TransactionPlan<T>, time: number, prefix: string, readOnlyGroup: boolean, elapsed: (name: string) => void, prepared?: string, finish?: () => string, alreadyOpened?: Array<{ rows: Array<Record<string, unknown>> }>): Promise<T> {
+  private async executeUnit<T>(client: PoolClient, scope: TxScope, plan: TransactionPlan<T>, time: number, prefix: string, readOnlyGroup: boolean, elapsed: (name: string) => void, prepared?: string, finish?: () => string, alreadyOpened?: Array<{ rows: Array<Record<string, unknown>> }>, hints: WakeHint[] = [], advance?: AheadRead): Promise<T> {
       if (scope.session) { identifier(scope.session.id); identifier(scope.device); }
       const readsSql = prepared ?? await this.preparedReads(client, scope, plan);
       const opened = alreadyOpened ?? await client.query(this.openingSql(scope, plan, prefix, readsSql, readOnlyGroup)) as unknown as Array<{ rows: Array<Record<string, unknown>> }>;
@@ -336,9 +437,9 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
         const wake = applied.writes.filter(write => write.table === "host_prepares" || write.table === "effects" && write.expectedRevision === null).map(write => write.table === "effects" ? (write.value.ticket as { target: { node_id?: string } })?.target.node_id : write.value.node_id).filter((node): node is string => typeof node === "string");
         const taskWake = applied.writes.some(write => write.table === "tasks" && ["waiting_placement", "waiting_dependency", "session_created", "reserved"].includes(String(write.value.state)));
         const taskHints = applied.writes.filter(write => write.table === "tasks" && ["reserved", "session_created"].includes(String(write.value.state))).slice(0, 32).map(write => ({ id: write.value.id, revision: write.value.revision, actor_id: write.value.actor_id, device_id: write.value.device_id, state: write.value.state }));
-        const signals = [...new Set<string | null>([...wake, ...(taskWake ? [null] : [])])].map(node => { const hint = { tenant: scope.tenant, node, ...(node === null && taskHints.length ? { tasks: taskHints } : {}) }; const bytes = JSON.stringify(hint); values.push(bytes.length <= 4000 ? bytes : JSON.stringify({ tenant: scope.tenant, node })); return `pg_notify('anyvia_execution_wakeup',$${values.length}::text)`; });
-        elapsed("encode"); const sql = `WITH ${statements.join(",")} SELECT ${statements.map((_, index) => `(SELECT count(*) FROM w${index}) AS w${index}`).join(",")}${signals.map((value, index) => `,${value} AS signal${index}`).join("")}`;
-        if (finish) {
+        const signals: WakeHint[] = [...new Set<string | null>([...wake, ...(taskWake ? [null] : [])])].map(node => ({ tenant: scope.tenant, node, ...(node === null && taskHints.length ? { tasks: taskHints } : {}) }));
+        elapsed("encode"); const sql = `WITH ${statements.join(",")} SELECT ${statements.map((_, index) => `(SELECT count(*) FROM w${index}) AS w${index}`).join(",")}`;
+        if (finish || advance) {
           // Each CTE is constrained to at most one row by the scoped primary key.
           // Reciprocal count raises division-by-zero on a stale revision before
           // COMMIT, preserving whole-transaction rollback while batching the wire.
@@ -349,13 +450,31 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
             if (!shapes.has(name)) { await client.query(`PREPARE ${name} AS ${guarded}`); shapes.add(name); }
             write = `EXECUTE ${name}(${values.map(postgresParameterLiteral).join(",")})`;
           }
-          await client.query(`${write}; ${finish()}`); elapsed("write_commit");
+          try {
+            const result = await client.query(`${write}; ${advance?.sql ?? finish!()}`) as unknown as Array<{ rows: Array<Record<string, unknown>> }>;
+            advance?.opened(result); elapsed(advance?.savepoint ? "pipelined_write_read" : "write_commit");
+          } catch (error) {
+            if (advance?.savepoint) {
+              // The next savepoint exists only if this write and its deferred
+              // constraints succeeded. A next-read SQL error must not erase
+              // this original unit; roll back the next read and reject that
+              // sibling, while retaining all results until the group COMMIT.
+              try { await client.query(`ROLLBACK TO SAVEPOINT ${advance.savepoint}`); advance.failed(error); hints.push(...signals); return applied.result; } catch { /* This unit failed before the next savepoint; its caller rolls it back. */ }
+            }
+            if (advance && (error as { code?: string }).code === "22012") throw new HostError("IDEMPOTENCY_CONFLICT");
+            throw error;
+          }
         } else {
           const shape = "anyvia_write_" + createHash("sha256").update(sql).digest("hex").slice(0, 32), shapes = preparedWriteShapes.get(client) ?? new Set<string>(); preparedWriteShapes.set(client, shapes);
           const cache = shapes.has(shape) || shapes.size < 64;
           const counts = (await client.query({ ...(cache ? { name: shape } : {}), text: sql, values })).rows[0]; if (cache) shapes.add(shape); elapsed("write");
           if (statements.some((_, index) => Number(counts[`w${index}`]) !== 1)) throw new HostError("IDEMPOTENCY_CONFLICT");
         }
+        hints.push(...signals);
+      }
+      else if (advance?.savepoint) {
+        try { const result = await client.query(advance.sql) as unknown as Array<{ rows: Array<Record<string, unknown>> }>; advance.opened(result); elapsed("pipelined_read"); }
+        catch (error) { try { await client.query(`ROLLBACK TO SAVEPOINT ${advance.savepoint}`); advance.failed(error); } catch { throw error; } }
       }
       return applied.result;
   }
@@ -383,7 +502,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
       rows.set(read.name, group.slice(0, limit).map(row => JSON.parse(row.data!) as StoredEntity));
 
       const expected = referencedIds(read, rows), actual = refs ?? null;
-      if (expected === null ? actual !== null : actual === null || JSON.stringify([...expected].sort()) !== JSON.stringify([...actual].sort())) { if (committedHint) throw new ReadGraphMismatch(); return this.readRowsUnbatched(client, scope, plan); }
+      if (expected === null ? actual !== null : actual === null || JSON.stringify([...expected].sort()) !== JSON.stringify([...actual].sort())) { if (committedHint) throw new ReadGraphMismatch(); await client.query("SELECT set_config('anyvia.tenant',$1,true),set_config('anyvia.actor',$2,true)", [scope.tenant, scope.actor]); return this.readRowsUnbatched(client, scope, plan); }
       pending.splice(pending.indexOf(read), 1);
       }
     }
@@ -436,5 +555,13 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
     return result.result;
   }
   stopWake(): void { if (this.notificationClient) { this.notificationClient.release(true); this.notificationClient = undefined; } }
-  async close(): Promise<void> { this.stopWake(); await this.pool.end(); }
+  close(): Promise<void> { return this.closePromise ??= this.drainAndClose(); }
+  private async drainAndClose(): Promise<void> {
+    this.closing = true; clearTimeout(this.wakeTimer); this.pendingWake.clear(); this.stopWake();
+    // Drain admitted units before ending the pool. A queued unit may not own a
+    // connection yet; pool.end alone cannot prove that its original COMMIT has
+    // finished. New callers fail closed while existing results settle normally.
+    while (this.waitingAuthoritative || this.metadataActive || this.leaseActive || this.drainingUnits.size) await new Promise(resolve => setTimeout(resolve, 10));
+    await this.wakeDrain; await this.pool.end();
+  }
 }

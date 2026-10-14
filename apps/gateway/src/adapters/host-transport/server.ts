@@ -21,6 +21,7 @@ import { projection } from "../../modules/execution/application/transactions.js"
 import type { ExecutionManagement } from "../../modules/execution/application/management.js";
 import type { WorkspacePrerequisites } from "../../modules/personal/application/workspace-prerequisites.js";
 import type { HostPrepareQueue } from "./prepare-queue.js";
+import { preparationResult } from "./prepare-result.js";
 import type { PasskeySessions } from "./passkey.js";
 import type { RegistrationResponseJSON, AuthenticationResponseJSON } from "@simplewebauthn/server";
 import type { EnrollmentService, EnrollmentProof } from "./enrollment.js";
@@ -49,7 +50,8 @@ export class ExecutionServer {
   private readonly sockets = new WebSocketServer({ noServer: true, maxPayload: HOST_LIMITS.frameBytes, perMessageDeflate: false });
   private readonly connections = new Map<string, { socket: WebSocket; identity: CertifiedNode; epoch: string; stream: string; cursor: string }>();
   private readonly pollConnections = new Map<string, { identity: CertifiedNode; epoch: string; stream: string; cursor: string; prepares: Array<{ kind: "prepare"; request_id: string; draft: unknown }>; wake: (() => void) | null }>();
-  private readonly preparing = new Map<string, { resolve(value: { attempt_id: string; binding_digest: string; prepared_at: number }): void; reject(error: Error): void; node: string; epoch: string; timer: NodeJS.Timeout }>();
+  private readonly preparing = new Map<string, { resolve(value: { attempt_id: string; binding_digest: string; prepared_at: number }): void; reject(error: Error): void; tenant: string; node: string; epoch: string; draft: ExecutionTicket; timer: NodeJS.Timeout }>();
+  private readonly retiredPrepares = new Map<string, { tenant: string; node: string; epoch: string; draft: ExecutionTicket; until: number }>();
   private polling = false;
   private readonly forwardedPrepares = new Map<string, number>();
   private readonly nodeWakeups = new Map<string, Set<string>>();
@@ -71,16 +73,45 @@ export class ExecutionServer {
   }
   wake(tenant: string, node: string | null): void { if (!node) return; for (const waiter of this.remotePrepareWaiters.get(`${tenant}:${node}`) ?? []) waiter(); const nodes = this.nodeWakeups.get(tenant) ?? new Set<string>(); nodes.add(node); this.nodeWakeups.set(tenant, nodes); void this.pump(); }
   private heartbeatTimer: NodeJS.Timeout | undefined;
+  private heartbeatDrain: Promise<void> | undefined;
   private readonly heartbeatQueue = new Map<string, Map<string, { epoch: string; stats?: HostStats; waiters: Array<{ resolve(): void; reject(error: Error): void }> }>>();
   private queuedHeartbeat(identity: CertifiedNode, epoch: string, stats?: unknown): Promise<void> {
     const parsed = stats === undefined ? undefined : decodeHostStats(stats);
-    return new Promise((resolve, reject) => { const group = this.heartbeatQueue.get(identity.tenant) ?? new Map<string, { epoch: string; stats?: HostStats; waiters: Array<{ resolve(): void; reject(error: Error): void }> }>(); this.heartbeatQueue.set(identity.tenant, group); const old = group.get(identity.node); if (old && old.epoch !== epoch) { old.waiters.forEach(waiter => waiter.reject(new HostError("FENCE_STALE"))); group.delete(identity.node); } const entry = group.get(identity.node) ?? { epoch, waiters: [] }; if (entry.waiters.length >= 16 || group.size >= 512 && !group.has(identity.node)) { reject(new HostError("CAPACITY_EXHAUSTED")); return; } if (parsed) entry.stats = parsed; entry.waiters.push({ resolve, reject }); group.set(identity.node, entry); if (!this.heartbeatTimer) this.heartbeatTimer = setTimeout(() => { this.heartbeatTimer = undefined; void this.flushHeartbeats(); }, 25); });
+    return new Promise((resolve, reject) => { const group = this.heartbeatQueue.get(identity.tenant) ?? new Map<string, { epoch: string; stats?: HostStats; waiters: Array<{ resolve(): void; reject(error: Error): void }> }>(); this.heartbeatQueue.set(identity.tenant, group); const old = group.get(identity.node); if (old && old.epoch !== epoch) { old.waiters.forEach(waiter => waiter.reject(new HostError("FENCE_STALE"))); group.delete(identity.node); } const entry = group.get(identity.node) ?? { epoch, waiters: [] }; if (entry.waiters.length >= 16 || group.size >= 512 && !group.has(identity.node)) { reject(new HostError("CAPACITY_EXHAUSTED")); return; } if (parsed) entry.stats = parsed; entry.waiters.push({ resolve, reject }); group.set(identity.node, entry); if (!this.heartbeatTimer) this.heartbeatTimer = setTimeout(() => { this.heartbeatTimer = undefined; void this.flushHeartbeats(); }, 100); });
   }
-  private async flushHeartbeats() {
-    const batches = [...this.heartbeatQueue]; this.heartbeatQueue.clear();
-    await Promise.allSettled(batches.map(async ([tenant, group]) => { try { const accepted = new Set(await this.deps.directory.heartbeatMany(this.scope(tenant, "hub-heartbeat-witness", null, true), [...group].map(([node, row]) => ({ node, epoch: row.epoch, ...(row.stats ? { stats: row.stats } : {}) })))); for (const [node, row] of group) row.waiters.forEach(waiter => accepted.has(node) ? waiter.resolve() : waiter.reject(new HostError("FENCE_STALE"))); } catch (error) { for (const row of group.values()) row.waiters.forEach(waiter => waiter.reject(error instanceof Error ? error : new HostError("AUTH_REVOKED"))); } }));
+  private flushHeartbeats(): Promise<void> {
+    return this.heartbeatDrain ??= (async () => {
+      // One fleet heartbeat burst must not enqueue a hundred tenant writers
+      // ahead of original task/receipt work. Keep every waiter and witness;
+      // bounded workers admit them using fresh scope/time and the same original
+      // transaction. A second flush joins this drain rather than multiplying it.
+      const worker = async () => {
+        for (;;) {
+          const next = this.heartbeatQueue.entries().next().value; if (!next) return;
+          const [tenant, group] = next; this.heartbeatQueue.delete(tenant);
+          try { const accepted = new Set(await this.deps.directory.heartbeatMany(this.scope(tenant, "hub-heartbeat-witness", null, true), [...group].map(([node, row]) => ({ node, epoch: row.epoch, ...(row.stats ? { stats: row.stats } : {}) })))); for (const [node, row] of group) row.waiters.forEach(waiter => accepted.has(node) ? waiter.resolve() : waiter.reject(new HostError("FENCE_STALE"))); }
+          catch (error) { for (const row of group.values()) row.waiters.forEach(waiter => waiter.reject(error instanceof Error ? error : new HostError("AUTH_REVOKED"))); }
+        }
+      };
+      await Promise.all(Array.from({ length: 4 }, worker));
+    })().finally(() => { this.heartbeatDrain = undefined; });
   }
   private timer: NodeJS.Timeout | undefined;
+  private retirePrepare(id: string, value: { tenant: string; node: string; epoch: string; draft: ExecutionTicket }): void {
+    if (this.retiredPrepares.size >= 8192) this.retiredPrepares.delete(this.retiredPrepares.keys().next().value!);
+    this.retiredPrepares.set(id, { tenant: value.tenant, node: value.node, epoch: value.epoch, draft: value.draft, until: performance.now() + 75000 });
+  }
+  private async recordPreparation(identity: CertifiedNode, epoch: string, id: string, result: { attempt_id: string; binding_digest: string; prepared_at: number }): Promise<boolean> {
+    const pending = this.preparing.get(id);
+    if (pending) {
+      if (pending.tenant !== identity.tenant || pending.node !== identity.node || pending.epoch !== epoch) throw new HostError("FENCE_STALE");
+      const ready = preparationResult(pending.draft, result); clearTimeout(pending.timer); this.preparing.delete(id); this.retirePrepare(id,pending); pending.resolve(ready); return true;
+    }
+    const retired = this.retiredPrepares.get(id);
+    if (retired && retired.until > performance.now() && retired.tenant === identity.tenant && retired.node === identity.node && retired.epoch === epoch) { preparationResult(retired.draft,result); return false; }
+    if (this.deps.prepareQueue) return this.deps.prepareQueue.respond(identity.tenant,identity.node,epoch,id,result);
+    throw new HostError("FENCE_STALE");
+  }
   private readonly hub = randomUUID();
   constructor(options: { key: string | Buffer; cert: string | Buffer; ca: string | Buffer }, private readonly deps: ExecutionServerDependencies) {
     this.server = createServer({ ...options, minVersion: "TLSv1.3", requestCert: true, rejectUnauthorized: false }, (request, response) => { void this.http(request, response); });
@@ -138,6 +169,7 @@ export class ExecutionServer {
       const consent = /^\/v1\/execution\/sources\/([^/]+)\/consent$/.exec(path), deletion = /^\/v1\/execution\/sources\/([^/]+)\/delete$/.exec(path);
       if ((consent || deletion) && request.method === "POST") { if (!this.deps.sources || session.strongAuthAt + 300000 <= scope.observedAt) throw new HostError("AUTH_REVOKED"); const value = await body(request) as { revision: string; readers: string[]; recipients: string[]; trust_domains: string[] }; this.json(response, 200, consent ? await this.deps.sources.consent(scope, consent[1]!, value.revision, value) : await this.deps.collaboration.deleteSource(scope, deletion![1]!)); return; }
       if (path === "/v1/execution/directory" && request.method === "GET") { this.json(response, 200, await this.deps.transactions.directory(scope)); return; }
+      if (path === "/v1/execution/view" && request.method === "GET") { const selection = url.searchParams.get("directory"); if (selection !== null && !["full","profiles"].includes(selection)) throw new HostError("INVALID_REQUEST"); const cursor = url.searchParams.has("stream") || url.searchParams.has("generation") || url.searchParams.has("cursor") ? { stream: url.searchParams.get("stream") ?? "", generation: url.searchParams.get("generation") ?? "", cursor: url.searchParams.get("cursor") ?? "0" } : undefined; this.json(response, 200, await this.deps.transactions.workspaceView(scope, cursor, selection === "profiles")); return; }
       const workspace = /^\/v1\/execution\/tasks\/([^/]+)\/workspace$/.exec(path);
       if (workspace && request.method === "POST") { if (!this.deps.workspaces || session.strongAuthAt > scope.observedAt || session.strongAuthAt + 300000 <= scope.observedAt) throw new HostError("AUTH_REVOKED"); const result = await this.deps.workspaces.request(scope, workspace[1]!, await body(request) as Parameters<WorkspacePrerequisites["request"]>[2]); this.deps.schedule?.(scope.tenant); this.json(response, 202, result); return; }
       if (path === "/v1/execution/hosted/accounts" && request.method === "GET") { this.json(response, 200, { accounts: this.deps.hosted ? await this.deps.hosted.lifecycle.accounts(scope, this.deps.hosted.accounts) : [] }); return; }
@@ -202,7 +234,7 @@ export class ExecutionServer {
     if (url.pathname.endsWith("/receipt") && request.method === "POST") { const receipt = await body(request) as Receipt; const actor = await this.deps.resolveEffectActor(identity.tenant, receipt.effect_id); this.json(response, 200, await this.deps.transactions.applyNativeEvidence(this.scope(identity.tenant, actor, null, true), receipt, identity.node)); return; }
     if (url.pathname.endsWith("/receipts") && request.method === "POST") { const receipts = await body(request) as Receipt[]; if (!Array.isArray(receipts) || !receipts.length || receipts.length > 16) throw new HostError("INVALID_REQUEST"); const actor = await this.deps.resolveEffectActor(identity.tenant, receipts[0]!.effect_id); this.json(response, 200, await this.deps.transactions.applyNativeEvidence(this.scope(identity.tenant, actor, null, true), receipts, identity.node)); return; }
     if (url.pathname.endsWith("/ack") && request.method === "POST") { const value = await body(request) as { stream: string; seq: string }; await this.deps.delivery.acknowledge(scope, identity.node, epoch, value.stream, value.seq); this.json(response, 200, { durable: true }); return; }
-    if (url.pathname.endsWith("/prepared") && request.method === "POST") { const value = await body(request) as { request_id: string; result: { attempt_id: string; binding_digest: string; prepared_at: number } }; const pending = this.preparing.get(value.request_id); if (!pending && this.deps.prepareQueue) { await this.deps.prepareQueue.respond(identity.tenant, identity.node, epoch, value.request_id, value.result); } else { if (!pending || pending.node !== identity.node || pending.epoch !== epoch) throw new HostError("FENCE_STALE"); clearTimeout(pending.timer); this.preparing.delete(value.request_id); pending.resolve(value.result); } this.json(response, 200, { recorded: true }); return; }
+    if (url.pathname.endsWith("/prepared") && request.method === "POST") { const value = await body(request) as { request_id: string; result: { attempt_id: string; binding_digest: string; prepared_at: number } }; const recorded = await this.recordPreparation(identity,epoch,value.request_id,value.result); this.json(response, 200, { recorded }); return; }
     if (url.pathname.endsWith("/approval") && request.method === "POST") { const value = await body(request) as { effect_id: string; task_id: string; approval: NativeApproval }; const actor = await this.deps.resolveEffectActor(identity.tenant, value.effect_id); await this.deps.transactions.recordNativeApproval(this.scope(identity.tenant, actor, null, true), value.task_id, value.approval, identity.node); this.json(response, 200, { recorded: true }); return; }
     await auditedDecision(this.deps.transactions.database, scope, [], "host.control", () => { throw new HostError("AUTH_REVOKED"); });
   }
@@ -216,7 +248,7 @@ export class ExecutionServer {
       if (value.connection_epoch !== active.epoch) throw new HostError("FENCE_STALE");
       if (value.kind === "heartbeat") await this.queuedHeartbeat(identity, active.epoch, value.stats);
       else if (value.kind === "ack") { await this.deps.delivery.acknowledge(this.scope(identity.tenant, identity.node, null, true), identity.node, active.epoch, active.stream, String(value.seq)); if (BigInt(String(value.seq)) > BigInt(active.cursor)) active.cursor = String(value.seq); const connection = this.connections.get(`${identity.tenant}:${identity.node}`); if (connection?.socket === socket) { connection.cursor = active.cursor; const sent = this.sentWindows.get(`${identity.tenant}:${identity.node}`); if (sent?.epoch === active.epoch && BigInt(active.cursor) >= BigInt(sent.sequence)) this.sentWindows.delete(`${identity.tenant}:${identity.node}`); } }
-      else if (value.kind === "prepare.result") { const pending = this.preparing.get(String(value.request_id)); if (!pending && this.deps.prepareQueue) { await this.deps.prepareQueue.respond(identity.tenant, identity.node, active.epoch, String(value.request_id), value.result as { attempt_id: string; binding_digest: string; prepared_at: number }); } else { if (!pending || pending.node !== identity.node || pending.epoch !== active.epoch) throw new HostError("FENCE_STALE"); clearTimeout(pending.timer); this.preparing.delete(String(value.request_id)); pending.resolve(value.result as { attempt_id: string; binding_digest: string; prepared_at: number }); } }
+      else if (value.kind === "prepare.result") await this.recordPreparation(identity,active.epoch,String(value.request_id),value.result as { attempt_id: string; binding_digest: string; prepared_at: number });
       else if (value.kind === "receipt") { const receipt = value.receipt as Receipt; const actor = await this.deps.resolveEffectActor(identity.tenant, receipt.effect_id); await this.deps.transactions.applyNativeEvidence(this.scope(identity.tenant, actor, null, true), receipt, identity.node); if (receipt.phase === "terminal") (this.deps.receiptWake ?? this.deps.schedule)?.(identity.tenant); socket.send(JSON.stringify({ kind: "receipt.ack", journal_seq: receipt.journal_seq })); }
       else if (value.kind === "receipt.batch") { const receipts = value.receipts as Receipt[]; if (!Array.isArray(receipts) || !receipts.length || receipts.length > 16) throw new HostError("INVALID_REQUEST"); const actor = await this.deps.resolveEffectActor(identity.tenant, receipts[0]!.effect_id); await this.deps.transactions.applyNativeEvidence(this.scope(identity.tenant, actor, null, true), receipts, identity.node); if (receipts.at(-1)!.phase === "terminal") (this.deps.receiptWake ?? this.deps.schedule)?.(identity.tenant); socket.send(JSON.stringify({ kind: "receipt.acks", journal_seqs: receipts.map(receipt => receipt.journal_seq) })); }
       else if (value.kind === "approval.cleared") { const actor = await this.deps.resolveEffectActor(identity.tenant, String(value.effect_id)); await this.deps.transactions.clearNativeApproval(this.scope(identity.tenant, actor, null, true), String(value.task_id), value.cleared as Parameters<ExecutionTransactions["clearNativeApproval"]>[2], identity.node, String(value.effect_id)); socket.send(JSON.stringify({ kind: "approval.ack", id: "clear:" + (value.cleared as { id: string; request_revision: string }).id + ":" + (value.cleared as { request_revision: string }).request_revision })); }
@@ -237,7 +269,7 @@ export class ExecutionServer {
       throw new HostError("NODE_UNAVAILABLE");
     }
     const connection = this.connections.get(`${tenant}:${node}`), poll = this.pollConnections.get(`${tenant}:${node}`); if (!connection && !poll || connection && connection.socket.bufferedAmount > HOST_LIMITS.bufferBytes || poll && poll.prepares.length >= HOST_LIMITS.inflight) return Promise.reject(new HostError("NODE_UNAVAILABLE")); const id = randomUUID(), epoch = connection?.epoch ?? poll!.epoch;
-    return new Promise((resolve, reject) => { const timer = setTimeout(() => { this.preparing.delete(id); reject(new HostError("NODE_UNAVAILABLE")); }, 5000); this.preparing.set(id, { resolve, reject, node, epoch, timer }); if (connection) for (const frame of hostFrames({ kind: "prepare", request_id: id, connection_epoch: epoch, draft }, randomUUID())) connection.socket.send(frame); else { poll!.prepares.push({ kind: "prepare", request_id: id, draft }); poll!.wake?.(); } });
+    return new Promise((resolve, reject) => { const timer = setTimeout(() => { this.preparing.delete(id); this.retirePrepare(id,{tenant,node,epoch,draft:draft as ExecutionTicket}); reject(new HostError("NODE_UNAVAILABLE")); }, 5000); this.preparing.set(id, { resolve, reject, tenant, node, epoch, draft: draft as ExecutionTicket, timer }); if (connection) for (const frame of hostFrames({ kind: "prepare", request_id: id, connection_epoch: epoch, draft }, randomUUID())) connection.socket.send(frame); else { poll!.prepares.push({ kind: "prepare", request_id: id, draft }); poll!.wake?.(); } });
   }
   hasLocalNode(tenant: string, node: string): boolean { return this.connections.get(`${tenant}:${node}`)?.socket.readyState === WebSocket.OPEN || this.pollConnections.has(`${tenant}:${node}`); }
   private async pump(): Promise<void> {
@@ -287,7 +319,7 @@ export class ExecutionServer {
   }
   closeNode(tenant: string, node: string): void { const id = `${tenant}:${node}`; this.sentWindows.delete(id); const old = this.connections.get(id); if (old) { this.connections.delete(id); old.socket.close(4403, "connection_replaced"); } const poll = this.pollConnections.get(id); if (poll) { poll.wake?.(); this.pollConnections.delete(id); } }
   private json(response: ServerResponse, status: number, value: unknown): void { if (response.destroyed || response.writableEnded) return; response.writeHead(status, { "content-type": "application/json; charset=utf-8" }); response.end(JSON.stringify(value)); }
-  async stop(): Promise<void> { clearInterval(this.timer); clearTimeout(this.heartbeatTimer); await this.flushHeartbeats(); for (const poll of this.pollConnections.values()) poll.wake?.(); this.pollConnections.clear(); for (const value of this.preparing.values()) { clearTimeout(value.timer); value.reject(new HostError("NODE_UNAVAILABLE")); } this.preparing.clear(); for (const c of this.connections.values()) c.socket.close(1001); this.connections.clear(); this.sentWindows.clear(); await new Promise<void>(resolve => this.server.close(() => resolve())); }
+  async stop(): Promise<void> { clearInterval(this.timer); clearTimeout(this.heartbeatTimer); await this.flushHeartbeats(); clearTimeout(this.heartbeatTimer); for (const poll of this.pollConnections.values()) poll.wake?.(); this.pollConnections.clear(); for (const value of this.preparing.values()) { clearTimeout(value.timer); value.reject(new HostError("NODE_UNAVAILABLE")); } this.preparing.clear(); this.retiredPrepares.clear(); for (const c of this.connections.values()) c.socket.close(1001); this.connections.clear(); this.sentWindows.clear(); await new Promise<void>(resolve => this.server.close(() => resolve())); }
 }
 function cookie(request: IncomingMessage, name: string): string { const fields = String(request.headers.cookie ?? "").split(";").map(v => v.trim()).filter(v => v.startsWith(`${name}=`)); if (fields.length !== 1) throw new HostError("AUTH_REVOKED"); return fields[0]!.slice(name.length + 1); }
 async function body(request: IncomingMessage): Promise<unknown> { if (!String(request.headers["content-type"] ?? "").startsWith("application/json")) throw new HostError("INVALID_REQUEST"); const chunks: Buffer[] = []; let size = 0; for await (const piece of request) { const chunk = Buffer.from(piece); size += chunk.length; if (size > HOST_LIMITS.messageBytes) throw new HostError("CAPACITY_EXHAUSTED"); chunks.push(chunk); } return parseHostBytes(Buffer.concat(chunks)); }

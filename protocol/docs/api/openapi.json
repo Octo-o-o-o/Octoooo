@@ -10508,6 +10508,32 @@
         "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
       }
     },
+    "/v1/execution/view": {
+      "get": {
+        "operationId": "execution.workspaceView",
+        "summary": "execution.workspaceView",
+        "description": "Actor: oidc_session. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.workspaceView",
+        "x-actor": "oidc_session",
+        "x-authority": "apps/gateway/src/modules/execution/application/transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "one authorized transaction for directory, native approvals and owner source metadata; no native write"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
     "/v1/execution/tasks": {
       "get": {
         "operationId": "execution.tasks",

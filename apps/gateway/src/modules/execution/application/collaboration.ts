@@ -6,6 +6,17 @@ import { ExecutionUnit, member, increment } from "../domain/transaction.js";
 import { shareAllows } from "../domain/sharing.js";
 import { enforceDisclosure } from "../domain/policy.js";
 
+export interface ProjectionCursor { stream: string; generation: string; cursor: string }
+export function deltaReads({ stream, cursor }: ProjectionCursor): ReadSet[] {
+  return [{ name: "stream", table: "streams", where: { id: stream } }, { name: "events", table: "events", where: { stream_id: stream }, after: { position: cursor }, limit: 100, truncate: true, order: "position" }];
+}
+export function deltaRows(unit: ExecutionUnit, { generation, cursor }: ProjectionCursor): { events: StoredEntity[]; next: string } {
+  member(unit); const stream = unit.one("stream"); if (stream.principal_id !== unit.scope.actor || stream.direction !== "surface" || stream.authorization_generation !== generation || BigInt(cursor) > BigInt(String(stream.position))) throw new HostError("CURSOR_EXPIRED");
+  const events = unit.list("events").filter(row => BigInt(String(row.position)) > BigInt(cursor) && row.expires_at as number > unit.time).sort((a, b) => BigInt(String(a.position)) < BigInt(String(b.position)) ? -1 : 1).slice(0, 100);
+  if (!events.length && BigInt(cursor) < BigInt(String(stream.position))) throw new HostError("CURSOR_EXPIRED");
+  let sequence = BigInt(cursor); for (const event of events) { if (BigInt(String(event.position)) !== sequence + 1n) throw new HostError("CURSOR_EXPIRED"); sequence++; } return { events, next: sequence.toString() };
+}
+
 export class CollaborationService {
   constructor(private readonly database: ExecutionDatabase, private readonly digest: TicketSigner["digest"], private readonly anchor: RecoveryAnchor) {}
   private run<T>(scope: TxScope, reads: ReadSet[], body: (unit: ExecutionUnit) => T, readOnly = false): Promise<T> {
@@ -44,12 +55,8 @@ export class CollaborationService {
     }, true);
   }
   delta(scope: TxScope, streamId: string, generation: string, cursor: string): Promise<{ events: StoredEntity[]; next: string }> {
-    return this.run(scope, [{ name: "stream", table: "streams", where: { id: streamId } }, { name: "events", table: "events", where: { stream_id: streamId }, after: { position: cursor }, limit: 100, truncate: true, order: "position" }], unit => {
-      member(unit); const stream = unit.one("stream"); if (stream.principal_id !== scope.actor || stream.direction !== "surface" || stream.authorization_generation !== generation || BigInt(cursor) > BigInt(String(stream.position))) throw new HostError("CURSOR_EXPIRED");
-      const events = unit.list("events").filter(row => BigInt(String(row.position)) > BigInt(cursor) && row.expires_at as number > unit.time).sort((a, b) => BigInt(String(a.position)) < BigInt(String(b.position)) ? -1 : 1).slice(0, 100);
-      if (!events.length && BigInt(cursor) < BigInt(String(stream.position))) throw new HostError("CURSOR_EXPIRED");
-      let sequence = BigInt(cursor); for (const event of events) { if (BigInt(String(event.position)) !== sequence + 1n) throw new HostError("CURSOR_EXPIRED"); sequence++; } return { events, next: sequence.toString() };
-    }, true);
+    const position = { stream: streamId, generation, cursor };
+    return this.run(scope, deltaReads(position), unit => deltaRows(unit, position), true);
   }
   async deleteSource(scope: TxScope, id: string): Promise<{ state: string; deletion_id: string }> {
     const newId = randomUUID();

@@ -26,6 +26,7 @@ export const executionRoutes = [
   ["POST", "/v1/execution/refresh", "execution.refresh", "oidc_session_csrf", ["auth_sessions"]],
   ["POST", "/v1/execution/logout", "execution.logout", "oidc_session_csrf", ["auth_sessions"]],
   ["GET", "/v1/execution/directory", "execution.directory", "oidc_session", []],
+  ["GET", "/v1/execution/view", "execution.workspaceView", "oidc_session", []],
   ["GET", "/v1/execution/tasks", "execution.tasks", "oidc_session", []],
   ["GET", "/v1/execution/tasks/page", "execution.taskHistory", "oidc_session", []],
   ["POST", "/v1/execution/tasks", "execution.submit", "oidc_session_csrf", ["tasks", "agent_messages", "budgets", "streams", "events", "audit"]],

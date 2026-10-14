@@ -325,5 +325,150 @@
       ],
       "owner_secret": "synthetic-forbidden-property"
     }
+  },
+  {
+    "contract": "personal-device-artifacts",
+    "valid": true,
+    "value": {
+      "version": 1,
+      "artifacts": [
+        {
+          "grantId": "00000000-0000-4000-8000-000000000001",
+          "grantRevision": 1,
+          "spaceId": "unified",
+          "caseId": null,
+          "artifactId": "00000000-0000-4000-8000-000000000001",
+          "versionId": "00000000-0000-4000-8000-000000000001",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "title": "Fixed public fixture",
+          "fileName": "fixture.txt",
+          "mimeType": "text/plain",
+          "byteLength": 1,
+          "expiresAt": 1,
+          "sourceKind": "owner_import",
+          "sourceControl": "unverified"
+        }
+      ]
+    }
+  },
+  {
+    "contract": "personal-device-artifacts",
+    "valid": true,
+    "value": {
+      "grantId": "00000000-0000-4000-8000-000000000001",
+      "grantRevision": 1,
+      "spaceId": "unified",
+      "caseId": null,
+      "artifactId": "00000000-0000-4000-8000-000000000001",
+      "versionId": "00000000-0000-4000-8000-000000000001",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Fixed public fixture",
+      "fileName": "fixture.txt",
+      "mimeType": "text/plain",
+      "byteLength": 1,
+      "expiresAt": 1,
+      "sourceKind": "owner_import",
+      "sourceControl": "unverified"
+    }
+  },
+  {
+    "contract": "personal-device-artifacts",
+    "valid": false,
+    "value": {
+      "grantId": "00000000-0000-4000-8000-000000000001",
+      "grantRevision": 1,
+      "spaceId": "unified",
+      "caseId": null,
+      "artifactId": "00000000-0000-4000-8000-000000000001",
+      "versionId": "00000000-0000-4000-8000-000000000001",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Fixed public fixture",
+      "fileName": "fixture.txt",
+      "mimeType": "text/plain",
+      "byteLength": 1,
+      "expiresAt": 1,
+      "sourceKind": "owner_import",
+      "sourceControl": "unverified",
+      "owner_secret": "synthetic-forbidden-property"
+    }
+  },
+  {
+    "contract": "personal-device-artifacts",
+    "valid": false,
+    "value": {
+      "grantId": "00000000-0000-4000-8000-000000000001",
+      "grantRevision": 1,
+      "spaceId": "unified",
+      "caseId": null,
+      "artifactId": "00000000-0000-4000-8000-000000000001",
+      "versionId": "00000000-0000-4000-8000-000000000001",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Fixed public fixture",
+      "fileName": "fixture.txt",
+      "mimeType": "text/plain",
+      "byteLength": 16777217,
+      "expiresAt": 1,
+      "sourceKind": "owner_import",
+      "sourceControl": "unverified"
+    }
+  },
+  {
+    "contract": "personal-device-input",
+    "valid": true,
+    "value": {
+      "version": 1,
+      "permissions": []
+    }
+  },
+  {
+    "contract": "personal-device-input",
+    "valid": true,
+    "value": {
+      "version": 1,
+      "requestId": "00000000-0000-4000-8000-000000000001",
+      "submissionId": "00000000-0000-4000-8000-000000000001",
+      "permissionId": "00000000-0000-4000-8000-000000000001",
+      "state": "unknown",
+      "dispatchId": "00000000-0000-4000-8000-000000000001",
+      "execution": "not_attested"
+    }
+  },
+  {
+    "contract": "personal-device-input",
+    "valid": true,
+    "value": {
+      "version": 1,
+      "permissionId": "00000000-0000-4000-8000-000000000001",
+      "draftId": "00000000-0000-4000-8000-000000000001",
+      "draftRevision": 1,
+      "options": [],
+      "nextAfter": null
+    }
+  },
+  {
+    "contract": "personal-device-input",
+    "valid": false,
+    "value": {
+      "version": 1,
+      "requestId": "00000000-0000-4000-8000-000000000001",
+      "submissionId": "00000000-0000-4000-8000-000000000001",
+      "permissionId": "00000000-0000-4000-8000-000000000001",
+      "state": "unknown",
+      "dispatchId": "00000000-0000-4000-8000-000000000001",
+      "execution": "completed"
+    }
+  },
+  {
+    "contract": "personal-device-input",
+    "valid": false,
+    "value": {
+      "version": 1,
+      "permissionId": "00000000-0000-4000-8000-000000000001",
+      "draftId": "00000000-0000-4000-8000-000000000001",
+      "draftRevision": 1,
+      "options": [],
+      "nextAfter": null,
+      "owner_secret": "synthetic-forbidden-property"
+    }
   }
 ]

@@ -1,18 +1,18 @@
 # 多设备执行候选：运维与恢复
 
-当前候选未提交、未发布。状态和失败证据见 [执行记录](review/2026-10-12-multi-device-cloud-execution.md)，用户流程见 [使用指南](multi-device-cloud-usage.md)。以下入口已存在；真实切权、生产 HA、云 IAM、正式签名与跨设备验收仍需对应授权和条件。不能把本地合成演练当作生产验证。
+当前 main 续作未提交、未发布（2026-10-14）。公共门禁通过；最新同步主备／浏览器组合 full SLO 仍 FAIL。状态和失败证据见 [执行记录](review/2026-10-12-multi-device-cloud-execution.md)，用户流程见 [使用指南](multi-device-cloud-usage.md)。以下入口已存在；真实切权、生产 HA、云 IAM、正式签名与跨设备验收仍需对应授权和条件。不能把本地合成演练当作生产验证。
 
 ## 运行边界与数据库
 
 Gateway 的独立启动入口是 `node apps/gateway/dist/index.js --execution-config /absolute/private/config.json`。SQLite 配置只支持单写部署；同一专用目录的 writer.lock 不能替代排除未知旧 writer 的证明。PostgreSQL 使用 17.11、应用角色 FORCE RLS、同借用连接和同业务事务；应用角色不能是 owner/superuser/BYPASSRLS。生产配置要求同步副本，失去同步条件时停止新授权。
 
-PG配置 `database.pool_max`（默认20，允许4–128）明确每副本池额度。最终完整本地负载通过的拓扑为四副本各32连接、总128连接，PG max_connections=180、shared_buffers=512MB、max_wal_size=4GB、checkpoint_completion_target=0.9；fsync/synchronous_commit/full_page_writes 均 on，导入后先做一次完整checkpoint。三次30秒稳态和故障峰值未放宽阈值。两副本的当前复验未全部达标，失败记录保留；不能将四副本结果归给两副本、默认20或同步备库生产部署。Gateway 副本连接池总数必须小于 DB 的可用连接额度，并为管理员、恢复和维护留余量。不能为多副本简单复制单副本的池上限。调度/Hub 只协调原链已提交事实；跨 Hub 的 host_prepares 仅传无副作用准备，不签执行票、不消费许可、不承载正文。通知丢失后依靠数据库事实收敛。
+PG配置 `database.pool_max`（默认20，允许4–128）明确每副本池额度。历史 primary-only 本地负载通过的拓扑为四副本各32连接、总128连接，PG max_connections=180、shared_buffers=512MB、max_wal_size=4GB、checkpoint_completion_target=0.9；fsync/synchronous_commit/full_page_writes 均 on，导入后先做一次完整checkpoint。三次30秒稳态和故障峰值未放宽阈值。两副本的当前复验未全部达标，失败记录保留；不能将四副本结果归给两副本、默认20或同步备库生产部署。Gateway 副本连接池总数必须小于 DB 的可用连接额度，并为管理员、恢复和维护留余量。不能为多副本简单复制单副本的池上限。调度/Hub 只协调原链已提交事实；跨 Hub 的 host_prepares 仅传无副作用准备，不签执行票、不消费许可、不承载正文。通知丢失后依靠数据库事实收敛。
 
 Host journal/inbox/outbox 使用 FULL 同步持久化。received 与 durable ACK 是运输事实；native accepted、执行完成、费用确认和清理完成各有独立证据。10 秒票据的终检位于实际 I/O 前，不能在终检后排队准备或透明重试。
 
-PG 当前实时事务先取得租户权威锁，再建立一致快照并采样数据库时钟。时钟水位位于业务保存点之外；业务或延迟约束拒绝时回滚业务保存点并提交水位，成功结果、ACK 和票据均等外层 COMMIT。COMMIT 回应丢失只返回原 request ID 的 COMMIT_UNKNOWN。读请求也串行取得权威锁，纯 metadata hint 另走无正文、无写权限的快照；已排队的授权读取不能借用撤权前快照。
+PG 当前实时事务先取得租户权威锁，再建立一致快照并采样数据库时钟。时钟水位位于业务保存点之外；业务或延迟约束拒绝时回滚业务保存点并提交水位，成功结果、ACK 和票据均等外层 COMMIT。COMMIT 回应丢失只返回原 request ID 的 COMMIT_UNKNOWN。当前只读批次在同一连接／一致快照取得各自的 guard、会话与 RLS 上下文；原写入仍串行由权威锁仲裁，已排队授权读取不能借用撤权前快照。纯 metadata hint 另走无正文、无写权限快照。关池先停止新准入，再排空已准入单元。
 
-最新冻结负载含 10 秒实际流量预热，预热的 1000 tasks/20000 events 全部接纳并持久 ACK；测量为三次 30 秒稳态及 10 秒故障窗口，10000 tasks/200000 events 全部完成持久 ACK。导入及连接建立后的 VACUUM(ANALYZE)/CHECKPOINT 属于明确预热条件，未关闭 autovacuum 或持久化。实际故障由独立进程定时暂停本任务 PG 500ms 后恢复，不能把 Docker CLI/父事件循环延迟当作目标故障时长。receipt 计时从模拟 Host 终局 journal 提交前开始，包含 FULL fsync，到合法 Surface HTTP 投影解码结束；浏览器 paint 和同步备库负载仍 NOT_RUN。placement 从原请求到合法空闲 Host 首个 prepare 信封，不以仅提交 reservation 替代。
+最新冻结负载含 10 秒实际流量预热，预热的 1000 tasks/20000 events 全部接纳并持久 ACK；测量为三次 30 秒稳态及 10 秒故障窗口，10000 tasks/200000 events 全部完成持久 ACK。导入及连接建立后的 VACUUM(ANALYZE)/CHECKPOINT 属于明确预热条件，未关闭 autovacuum 或持久化。实际故障由独立进程定时暂停本任务 PG 500ms 后恢复，不能把 Docker CLI/父事件循环延迟当作目标故障时长。receipt 计时从模拟 Host 终局 journal 提交前开始，包含 FULL fsync，到合法 Surface HTTP 投影解码结束；当前原生浏览器 Paint 和同步备库 full 负载均已实际运行，但最新组合仍 FAIL（不得沿用历史 PASS）。placement 从原请求到合法空闲 Host 首个 prepare 信封，不以仅提交 reservation 替代。
 
 ## 未知与排空
 
@@ -103,10 +103,22 @@ PG临时资源现在用独占命名volume与anyvia.task label。recovery.json原
 
 ## 最终本地负载与持续验证配置（2026-10-13）
 
-完整负载使用独立HTTP发压进程、同步fsync的合成Host进程及四个Gateway进程；100租户、10000真实TLS/WSS连接、100万历史任务、100任务/秒、2000持久事件/秒均保留。placement计时从请求发送到第一次prepare信封到达合法空闲Host，另外记录原reservePlacement COMMIT；跨进程使用同一内核单调时钟。Surface计时到实时授权HTTP投影解码，浏览器绘制另列未验。
+完整负载使用独立HTTP发压进程、同步fsync的合成Host进程及四个Gateway进程；100租户、10000真实TLS/WSS连接、100万历史任务、100任务/秒、2000持久事件/秒均保留。placement计时从请求发送到第一次prepare信封到达合法空闲Host，另外记录原reservePlacement COMMIT；跨进程使用同一内核单调时钟。Surface计时到实时授权HTTP投影解码；当前100租户实际浏览器绘制已测，覆盖完整但SLO仍FAIL，具体值见文末引用。
 
-PG在借连接前对租户和总并发准入，为元数据协调保留容量；当前每组最多四个原请求，各自savepoint和同步领域回调。结果必须等整组COMMIT。生产时钟路径把独立时钟水位的COMMIT与原业务BEGIN/读取放在同一次网络请求中，水位不会随业务拒绝回退。单请求写入使用数据库计数断言确保陈旧revision整体回滚后再COMMIT；网络未知仍按原request ID核对。WSS临时发送窗口只减少ACK前重复读取，1秒后未ACK的原信封仍会重传，窗口不成为持久ACK或执行许可。
+PG在借连接前对租户和总并发准入，为元数据协调保留容量；当前后台每组最多8个原请求、只读最多4个，各自savepoint和同步领域回调。结果必须等整组COMMIT。生产时钟路径把独立时钟水位的COMMIT与原业务BEGIN/读取放在同一次网络请求中，水位不会随业务拒绝回退。单请求写入使用数据库计数断言确保陈旧revision整体回滚后再COMMIT；网络未知仍按原request ID核对。WSS临时发送窗口只减少ACK前重复读取，1秒后未ACK的原信封仍会重传，窗口不成为持久ACK或执行许可。
 
 Host通过hello/welcome协商的统计包含实际RSS、CPU、journal大小、未决项、待确认回执和inflight。`test-multi-device-real.ts`把曲线fsync追加到独立文件，并保留runner锁、原请求ID及按scope冻结的恢复记录；缺三OS/第二provider/金额强制/新鲜曲线或当次授权时拒绝开始。72小时实际观察、人工断网/睡眠/轮换的签名证据与月度99.9%窗口各自验收。
 
 相关CI源码增加PG/HA/切换切回/强制退出/资源清理及macOS Host生命周期门；本地等价入口已有执行证据。远端CI尚未触发，不据本地结果假定托管runner的服务权限或结果。
+
+## 2026-10-14 续作入口与证据边界
+
+新使用界面每秒读取当前任务增量与 `/v1/execution/view`，后者在原只读事务内合并所需目录、本人原生审批和本人来源元数据，不改变权限过滤或秘密字段剔除。自动任务列表只取profiles；固定目标、详情、节点和运维重新读完整目录。所有投影状态保留，列表可滚动至末项或展开全部；显示窗口有实际1000行/移动布局/固定目标走查。满增量页有界继续读取，权限／账号变化重建快照；每页仍经当前授权。旧独立读取入口保留兼容。
+
+原链写入／拒绝时钟水位／拒绝审计／durable receipt 仍保留原同步复制与 fsync；提交后的可丢失通知及无权威扫描租约只等待本机 WAL fsync。它们不能签票、决定业务存在、消费预算或提供权限缓存。通知回滚／失败仅触发既有数据库事实收敛，不产生 effect 重发。原指令的 PostgreSQL 固定配置和 full 门槛未降低。
+
+完整负载工具新增 `--synchronous-replica --browser-paint`；浏览器使用当前编译产物、每租户独立合成账号上下文、准确 TLS SPKI 钉扎、原生 Paint 和每项可见区域检查。主备所有表在全部四 Gateway 停止后比较完整 SHA 与行数。原生绘制未知／缺覆盖、异常／expired、ACK 不齐或任一窗口超标都判 FAIL。每轮使用新的私有 `--output`，不得覆盖旧失败。恢复入口 `scripts/recover-multi-device-postgres.ts` 核对主、备、网络的实际自有 IDs 和标签；拒绝未知／外部引用资源，禁止全局 prune。
+
+当前基础完整负载与实际同步备库完整负载均在三次稳态和故障窗口通过；100浏览器以及同步备库+100浏览器完整负载仍FAIL，全部11000任务/Paint和220000 ACK都保留。当前85个本地向量／33个PG向量、平台和制品检查、精确清理清单与A01–A31未完成条件见同一执行记录。真实 Windows/Linux 服务、外部两 provider、IaaS/IAM／旧 IO writer 排除、独立不可回退恢复 authority、正式签名、远端 CI、区域恢复和真实72小时等保持未验收。当前组合 SLO 是本地 FAIL，不将它改写为外部 BLOCKED。
+
+原生夹具准备：`python3 scripts/prepare-opencode-tests.py`；`python3 scripts/prepare-openclaw-tests.py`。按项目锁定版本和独立供应链校验准备，仅供合成本机模型入口。OpenClaw 2026.9.9 用固定 Node26 夹具，项目仍为 Node22；固定树有 5 个审计漏洞（2 moderate/3 high），不擅自更新，不将夹具验证当安全漏洞已修复。

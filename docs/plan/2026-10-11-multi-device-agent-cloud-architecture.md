@@ -1014,3 +1014,7 @@ I0事实冻结与dirty保全 → I1身份模型／不变量／兼容合同 → I
 新增拒绝审计后，最新完整负载 `denial-full-load` 为 FAIL：L1 p95 547.25ms / p99 1429.86ms、placement first_prepare p95 4861.09ms（COMMIT 4808ms）、授权 HTTP receipt p95 2976.52ms；根因尚未确定。`denial-required-full` 因用户要求停止验证以清理磁盘，被中断（exit 143），后续排队检查未启动。此前 placement p95 507.93ms 与 L1 p95 150.93ms / p99 327.32ms 的 PASS 只适用于新增审计之前的源码，不能覆盖最新失败。
 
 当前事实见[同一执行记录](../review/2026-10-12-multi-device-cloud-execution.md)；实际入口见[使用指南](../multi-device-cloud-usage.md)和[运维与恢复](../multi-device-cloud-operations.md)。原架构合同与验收阈值保持不变。真实三 OS/跨设备/provider/公网/IaaS IAM/独立通道、正式签名、同步备库负载、浏览器绘制、区域恢复、72 小时与月度观察仍未完整验收，局部 Linux 内核/broker 与本机 PG 恢复证据不能抵扣。仅本地提交与整合获得授权；未 push、部署或使用真实付费资源，未得到代码独立验收 GREEN。
+
+### 2026-10-14 main 续作结果
+
+当前整合 main 的公共完整门禁与适用本地平台／安装／迁移／HA／崩溃／原生边界检查已通过；基础及实际同步备库完整负载已通过；100 浏览器参与的两组完整组合性能仍 FAIL，不能称完整本地交付。原输入、阈值和安全边界保持，旧 PASS 不覆盖最新失败。当前实际值、证据与真实外部条件见[同一执行记录](../review/2026-10-12-multi-device-cloud-execution.md#2026-10-14-当前-main-本地续作公共门禁通过完整组合性能仍-fail)。本轮只有可逆本地施工授权，没有 commit/push/部署／真实付费资源或独立 GREEN。

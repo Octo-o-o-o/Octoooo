@@ -6,10 +6,11 @@ import { ExecutionUnit, member, increment } from "../domain/transaction.js";
 
 export interface ExplicitSourceInput { id: string; space_id: string; name: string; text: string; readers: string[]; recipients: string[]; trust_domains: string[] }
 /** Explicitly supplied text has independent read and disclosure consent; the original local directory is never uploaded. */
+export function sourceMetadata(row: StoredEntity): StoredEntity { const safe = { ...row }; delete safe.payload; delete safe.request_digest; return safe; }
 export class ExecutionSources {
   constructor(private readonly db: ExecutionDatabase, private readonly encryption: PayloadEncryption) {}
   private run<T>(scope: TxScope, reads: ReadSet[], body: (unit: ExecutionUnit) => T, readOnly = false): Promise<T> { return this.db.transact(scope, { readOnly, reads: [{ name: "tenant", table: "tenants", where: { id: scope.tenant } }, { name: "member", table: "memberships", where: { id: scope.actor } }, { name: "vault", table: "vaults", where: { id: `private:${scope.actor}` } }, ...(scope.device ? [{ name: "device", table: "devices", where: { id: scope.device } } as ReadSet] : []), ...reads], apply: (rows, time) => { const unit = new ExecutionUnit(rows, scope, time); member(unit, !readOnly); return { result: body(unit), writes: unit.writes }; } }); }
-  list(scope: TxScope): Promise<StoredEntity[]> { return this.run(scope, [{ name: "sources", table: "sources", where: { owner_id: scope.actor, state: "active" }, limit: 1000 }], unit => unit.list("sources").map(row => { const safe = { ...row }; delete safe.payload; delete safe.request_digest; return safe; }), true); }
+  list(scope: TxScope): Promise<StoredEntity[]> { return this.run(scope, [{ name: "sources", table: "sources", where: { owner_id: scope.actor, state: "active" }, limit: 1000 }], unit => unit.list("sources").map(sourceMetadata), true); }
   create(scope: TxScope, input: ExplicitSourceInput): Promise<{ id: string; revision: string }> {
     identifier(input.id); identifier(input.space_id); if (!input.name || input.name.length > 120 || Buffer.byteLength(input.text) > 65536) throw new HostError("INVALID_REQUEST");
     for (const values of [input.readers, input.recipients, input.trust_domains]) { if (!Array.isArray(values) || !values.length || values.length > 64 || new Set(values).size !== values.length) throw new HostError("INVALID_REQUEST"); values.forEach(identifier); }
