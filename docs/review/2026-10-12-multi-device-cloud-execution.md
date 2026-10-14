@@ -1,6 +1,6 @@
 # 多设备 Agent / 云端实施记录
 
-当前状态（2026-10-14 追加三轮）：三轮继续完善已完成，保留手动刷新重复读取的修复；查询通用计划和浏览器堆上限实验因完整负载失败已回退。用户新授权在继续投入回报较低时提交、推送并整合远程 main/PR，现进入该 Git 整合与合并候选验证；实际终态见文末与本轮回执。浏览器组合 SLO 仍 FAIL，不能称完整本地交付或 I0–I8 / A01–A31 完成。当前工作区 `/Users/wangyixiao/WorkSpace/Octoooo`，续作起点 HEAD `2b55f24517420be7da450483e2635eab7d1536b7`。历史“未提交/未推送”只描述当时状态；部署、日用实例、真实付费资源的禁止范围继续有效。
+当前状态（2026-10-14 追加三轮）：三轮继续完善已完成，保留手动刷新重复读取的修复；查询通用计划和浏览器堆上限实验因完整负载失败已回退。按用户新授权完成提交、整合远程 main 及推送；实际终态见文末与本轮回执，远程无打开 PR。浏览器组合 SLO 仍 FAIL，远程 Actions 作业未执行步骤并有预算阻断，不能称完整本地交付或 I0–I8 / A01–A31 完成。当前工作区 `/Users/wangyixiao/WorkSpace/Octoooo`，续作起点 HEAD `2b55f24517420be7da450483e2635eab7d1536b7`。历史“未提交/未推送”只描述当时状态；部署、日用实例、真实付费资源的禁止范围继续有效。
 
 候选：`/Users/wangyixiao/.codex/worktrees/multi-device-agent-cloud-20261012/Octoooo`，基准 HEAD `f7196890767e3fe377f2c90d6053d22583e8281c`。
 仓外证据：`/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042`。
@@ -340,3 +340,15 @@ architecture-package14项、delivery、workspace-package9项、临时prefix安�
 补查远程USB桥时先发现Pillow缺失，按组件原锁定版本Pillow12.3.0/pyserial3.5在私有venv安装官方wheel，核PyPI HTTPS元数据SHA后以require-hashes离线安装，未全局安装或升级版本。负例夹具的Windows字体路径在Mac不存在，补字体加载替身，保持真实frame转换、500ms时钟推进和过期帧禁止私有写入断言；最终4 PASS/1平台字体SKIP。该替身不冒充真实字体渲染或物理USB设备验收。包消费首次npm超时、桌面首次官方Node校验和请求ECONNRESET均保留失败；确认终态后用本任务缓存和原校验条件各复验一次通过，没有跳过SHA或放宽检查。
 
 本节验证是作者本地自检；63个公共SKIP与1个额外USB字体SKIP、完整浏览器SLO失败、真实设备/provider/IaaS/公网/72小时/签名/远端CI未验仍分别保留。按新授权完成Git整合和推送，不等于I0–I8/A01–A31完整产品验收。最终远程OID、与本地/跟踪main相等、无打开PR、自有资源零残留与制品/源哈希，以 `three-rounds-20261014T021856Z` 内最终回执为准。
+
+#### Git 推送、远端门禁与资源收尾
+
+整合提交 `c24d39764511909d542d2f291153993c5777ec63` 已成功推送到远程 main，两个父提交分别为本地更新 `4e6bb389` 和远程 main `edaacfea`。2026-10-14 03:54 UTC 的 GitHub 已认证 git-ref API 读回与本地 HEAD、origin/main 完全一致，工作区干净，开放 PR 为0，因此没有额外 PR 可合并；未复活历史分支或关闭的 PR。Git HTTPS 读回曾超时，精确清理该调用两个 helper 的进程链后有界重试 API 成功，原失败回执保留。
+
+推送触发的 Linux display、Public contribution checks、Android surfaces、Windows desktop candidate、Apple core 五个 Actions 均为 failure；所含6个作业的步骤数均为0。已成功读取的 Android 及两个公共门禁作业注释明确为 Actions 预算阻止使用（原文：`The job was not started because an Actions budget is preventing further use.`）；另3个作业的注释读取网络失败，不能虚构其独立原因。远程 CI 记为未执行/受阻，不能折算成代码测试通过，也未调整账户预算、启用付费资源或绕过门禁。具体运行及注释分别保存在 `remote-ci-diagnosis.json`、`remote-ci-annotations.json`。
+
+`resource-final-post-integration.json` 核对本次连续工作的119份自有 PG 资源记录全部 cleaned；将实际 Docker 清单与记录中的完整容器/卷/网络 ID 比较，残留为0，活动自有进程为0。只读取其他对象清单，没有全局清理或修改日用实例。
+
+`post-integration-cleanup-manifest.json` 在逐文件 SHA、原 producer log、最新替代通过结果及 Git 双父恢复证据核对后，清理5份上一候选包目录、1份失败包消费夹具和2份临时 binary diff，共8个确切自有对象、1231685792字节逻辑量（约1.15 GiB）；实际APFS可回收量未测量。保留当前五类制品及Host包、16项制品哈希、所有失败/门禁摘要、两份早先完整浏览器FAIL和本轮两份失败现场；不重建已清理历史副本。整合源码357项哈希及未变更root lock SHA保存在 `source-post-integration.json`。
+
+本次收尾提交仅补充这一记录，产品源码与上述已验证整合提交一致。最终远程 main 身份及文档提交与产品提交的关系另以本轮 `final-main-verification.json` 为准；完整浏览器SLO、真实外部条件和远端CI的未完成状态继续保留。
