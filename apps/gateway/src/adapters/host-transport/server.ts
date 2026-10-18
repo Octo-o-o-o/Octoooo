@@ -281,20 +281,24 @@ export class ExecutionServer {
         for (let offset = 0; offset < connections.length; offset += 512) {
           const group = connections.slice(offset, offset + 512);
           const windows = await this.deps.delivery.windows(this.scope(tenant, "hub-lease-monitor", null, true), group.map(c => ({ node: c.identity.node, epoch: c.epoch, stream: c.stream, cursor: this.deliveryCursor(c) })), !!this.deps.prepareQueue);
-          for (const [index, connection] of group.entries()) {
-            const window = windows[index]!;
-            if (!window.active) { connection.socket.close(4403, "authorization_changed"); continue; }
-            if (connection.socket.bufferedAmount > HOST_LIMITS.bufferBytes) continue;
-            for (const prepare of window.prepares) {
-              if (this.forwardedPrepares.has(prepare.id)) continue;
-              this.forwardedPrepares.set(prepare.id, Number(prepare.expires_at));
-              for (const frame of hostFrames({ kind: "prepare", request_id: prepare.id, connection_epoch: connection.epoch, draft: prepare.draft }, randomUUID())) connection.socket.send(frame);
-            }
-            if (!window.pending) continue;
-            try {
-              const frames = await this.deps.delivery.poll(this.scope(tenant, connection.identity.node, null, true), connection.identity.node, connection.epoch, connection.stream, this.deliveryCursor(connection)); this.sent(connection, frames);
-              for (const frame of frames) for (const part of hostFrames(frame, randomUUID())) connection.socket.send(part);
-            } catch { connection.socket.close(4403, "authorization_changed"); }
+          // Match the existing four-unit read batch without adding pump lanes.
+          // One slow node must not serialize every ready node in this tenant.
+          for (let first = 0; first < group.length; first += 4) {
+            await Promise.allSettled(group.slice(first, first + 4).map(async (connection, index) => {
+              const window = windows[first + index]!;
+              if (!window.active) { connection.socket.close(4403, "authorization_changed"); return; }
+              if (connection.socket.bufferedAmount > HOST_LIMITS.bufferBytes) return;
+              for (const prepare of window.prepares) {
+                if (this.forwardedPrepares.has(prepare.id)) continue;
+                this.forwardedPrepares.set(prepare.id, Number(prepare.expires_at));
+                for (const frame of hostFrames({ kind: "prepare", request_id: prepare.id, connection_epoch: connection.epoch, draft: prepare.draft }, randomUUID())) connection.socket.send(frame);
+              }
+              if (!window.pending) return;
+              try {
+                const frames = await this.deps.delivery.poll(this.scope(tenant, connection.identity.node, null, true), connection.identity.node, connection.epoch, connection.stream, this.deliveryCursor(connection)); this.sent(connection, frames);
+                for (const frame of frames) for (const part of hostFrames(frame, randomUUID())) connection.socket.send(part);
+              } catch { connection.socket.close(4403, "authorization_changed"); }
+            }));
           }
         }
       }));

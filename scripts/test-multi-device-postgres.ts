@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { Pool } from "pg";
 import { executionSchema, executionTables } from "../apps/gateway/src/adapters/execution-schema.js";
 import { PostgresExecutionDatabase } from "../apps/gateway/src/adapters/postgres/execution.js";
-import { CommitUnknown } from "../apps/gateway/src/modules/execution/ports/database.js";
+import { CommitUnknown, type StoredEntity } from "../apps/gateway/src/modules/execution/ports/database.js";
 import { auditedDecision } from "../apps/gateway/src/modules/execution/application/audited-decision.js";
 import { HostError } from "@anyvia/contracts/host";
 import { seedExecution, executionFixture, fixtureScope, submission } from "../tests/multi-device-fixture.js";
@@ -42,6 +42,38 @@ async function main(): Promise<void> {
     app = new Pool({ ...connection, user: "anyvia_app" }); const database = new PostgresExecutionDatabase(app, false); await database.verifyRuntime(); await seedExecution(database); await seedExecution(database, "tenant-b"); results.push({ id: "A14.runtime-role-version", status: "PASS" });
     const f = await executionFixture(); const cloud = new ExecutionTransactions(database, new ScopedPayloadEncryption(f.keys), f.signer);
     try {
+      const resourceFields = ["cpu_millis", "memory_bytes", "gpu_slots", "processes", "disk_bytes", "bandwidth_bytes"];
+      const boundClient = await app.connect(); let rejectedBounds = 0, compatibleBounds = 0;
+      try {
+        for (const table of ["nodes", "grants", "budgets"] as const) {
+          const id = table === "nodes" ? "node-a" : table === "grants" ? "grant-a" : "budget-a";
+          const originalText: string = (await admin.query(`SELECT data FROM collaboration.${table} WHERE tenant_id='tenant-a' AND id=$1`, [id])).rows[0].data;
+          const original = JSON.parse(originalText);
+          const fields = table === "nodes" ? resourceFields.flatMap(field => [`used.${field}`, `approved_capacity.${field}`]) : ["max_calls", "calls_reserved", "calls_settled", "max_cost_micros", "cost_reserved_micros", "cost_settled_micros"];
+          const probe = async (path: string, value: string | null | undefined, valid: boolean) => {
+            const row = structuredClone(original), parts = path.split("."), key = parts.pop()!;
+            let parent = row; for (const part of parts) parent = parent[part];
+            if (value === undefined) delete parent[key]; else parent[key] = value;
+            await boundClient.query("BEGIN; SELECT set_config('anyvia.tenant','tenant-a',true)");
+            try {
+              const update = () => boundClient.query(`UPDATE collaboration.${table} SET data=$1 WHERE tenant_id='tenant-a' AND id=$2 RETURNING id`, [JSON.stringify(row), id]);
+              if (valid) { assert.equal((await update()).rowCount, 1); compatibleBounds++; }
+              else { await assert.rejects(update, error => ["P0001", "22P02", "22003", "23514"].includes(String((error as { code?: string }).code))); rejectedBounds++; }
+            } finally { await boundClient.query("ROLLBACK"); }
+          };
+          for (const field of fields) {
+            for (const invalid of ["-1", "01", "9223372036854775808", "1.5", "invalid"]) await probe(field, invalid, false);
+            // Preserve the original nullable/imported-row behavior as well as
+            // validating every numeric dimension; no stricter/looser shortcut.
+            await probe(field, null, true); await probe(field, undefined, true);
+            if (table !== "nodes" || field.startsWith("approved_capacity.")) await probe(field, "9223372036854775807", true);
+          }
+          if (table === "nodes") for (const field of resourceFields) await probe(`used.${field}`, (BigInt(original.approved_capacity[field]) + 1n).toString(), false);
+          assert.equal((await admin.query(`SELECT data FROM collaboration.${table} WHERE tenant_id='tenant-a' AND id=$1`, [id])).rows[0].data, originalText);
+        }
+      } finally { boundClient.release(); }
+      writeFileSync(join(output, "bounds-trigger-proof.json"), JSON.stringify({ role: "actual non-owner application role with FORCE RLS", rejected_cases: rejectedBounds, compatible_cases: compatibleBounds, original_rows_unchanged: true, scope: "all three bounds triggers; every numeric/resource dimension; negative/leading-zero/overflow/fraction/malformed, used-capacity, null/missing and int64 maximum" }, null, 2), { mode: 0o600 });
+      results.push({ id: "A05.actual-pg-all-resource-grant-budget-bounds-and-overcapacity-still-reject", status: "PASS" }, { id: "A14.actual-pg-bounds-null-missing-int64-and-original-row-rollback-compatible", status: "PASS" });
       const submitted = await cloud.submitTask(fixtureScope(), submission()); const again = await cloud.submitTask(fixtureScope(), submission()); assert.deepEqual(again, submitted);
       await assert.rejects(() => cloud.submitTask(fixtureScope(), { ...submission(), text: "different" })); await Promise.allSettled([cloud.reservePlacement(fixtureScope(), submitted.id, "scheduler-a"), cloud.reservePlacement(fixtureScope(), submitted.id, "scheduler-b")]);
       const count = await admin.query("SELECT count(*) AS n FROM collaboration.attempts WHERE tenant_id='tenant-a'"); assert.equal(count.rows[0].n, "1"); results.push({ id: "A05.A08.same-contract-original-identities", status: "PASS" });
@@ -117,6 +149,44 @@ async function main(): Promise<void> {
         const bare = await singlePool.connect(); try { assert.equal((await bare.query("SELECT * FROM collaboration.tasks")).rowCount, 0); } finally { bare.release(); }
       } finally { await singleDatabase.close(); }
       results.push({ id: "A14.prepared-generic-plan-single-connection-alternating-tenants-no-leak", status: "PASS" });
+      const leasePool = new Pool({ ...connection, user: "anyvia_app", max: 1 }), leaseDb = new PostgresExecutionDatabase(leasePool, false, Date.now);
+      try {
+        await admin.query("INSERT INTO collaboration.tenant_guard(tenant_id,authority_id,quarantined) VALUES('lease-plan-a','authority-a',0),('lease-plan-b','authority-b',0)");
+        let failColdLease = true;
+        leasePool.on("connect", client => {
+          const query = client.query.bind(client);
+          client.query = ((...args: Parameters<typeof query>) => {
+            if (failColdLease && typeof args[0] === "string" && args[0].includes("PREPARE anyvia_scheduler_lease(")) {
+              failColdLease = false;
+              return query(args[0].replace("EXECUTE anyvia_scheduler_lease(", "SELECT 1/0; EXECUTE anyvia_scheduler_lease("));
+            }
+            return query(...args);
+          }) as typeof client.query;
+        });
+        await assert.rejects(leaseDb.schedulerLease.touch("lease-plan-a", "failed-cold-worker", Date.now()), error => (error as { code?: string }).code === "22012");
+        assert.equal(leasePool.totalCount, 0);
+        assert.equal((await admin.query("SELECT 1 FROM collaboration.scheduler_workers WHERE id='failed-cold-worker'")).rowCount, 0);
+        assert.deepEqual((await leaseDb.schedulerLease.touch("lease-plan-a", "recovered-worker", Date.now())).peers, ["recovered-worker"]);
+        await leaseDb.schedulerLease.release("lease-plan-a", "recovered-worker");
+        results.push({ id: "A08.A23.cold-prepared-lease-SQL-failure-discards-ambiguous-plan-and-recovers", status: "PASS" });
+        for (let i = 0; i < 40; i++) {
+          const suffix = i % 2 ? "b" : "a", worker = "plan-worker-" + suffix;
+          assert.deepEqual((await leaseDb.schedulerLease.touch("lease-plan-" + suffix, worker, Date.now())).peers, [worker]);
+        }
+        const prepared = await leasePool.query("SELECT generic_plans::int AS generic FROM pg_prepared_statements WHERE name='anyvia_scheduler_lease'");
+        assert.equal(prepared.rowCount, 1); assert(prepared.rows[0].generic > 0);
+        const rows = await admin.query("SELECT tenant_id,id,revision FROM collaboration.scheduler_workers WHERE tenant_id LIKE 'lease-plan-%' AND id LIKE 'plan-worker-%' ORDER BY tenant_id");
+        assert.deepEqual(rows.rows, [{ tenant_id: "lease-plan-a", id: "plan-worker-a", revision: "20" }, { tenant_id: "lease-plan-b", id: "plan-worker-b", revision: "20" }]);
+        await admin.query("UPDATE collaboration.tenant_guard SET quarantined=1 WHERE tenant_id='lease-plan-a'");
+        await assert.rejects(leaseDb.schedulerLease.touch("lease-plan-a", "quarantined-worker", Date.now()), { code: "RESTORE_QUARANTINED" });
+        assert.equal((await admin.query("SELECT 1 FROM collaboration.scheduler_workers WHERE id='quarantined-worker'")).rowCount, 0);
+        await leaseDb.schedulerLease.release("lease-plan-b", "plan-worker-b");
+        assert.equal((await admin.query("SELECT expires_at FROM collaboration.scheduler_workers WHERE tenant_id='lease-plan-b' AND id='plan-worker-b'")).rows[0].expires_at, "0");
+        assert.equal((await leaseDb.schedulerLease.touch("lease-plan-b", "new-worker", Date.now())).peers.includes("plan-worker-b"), false);
+        const bareLease = await leasePool.connect(); try { assert.equal((await bareLease.query("SELECT * FROM collaboration.scheduler_workers")).rowCount, 0); } finally { bareLease.release(); }
+        assert.equal((await admin.query("SELECT * FROM collaboration.clock_floor WHERE tenant_id LIKE 'lease-plan-%'")).rowCount, 0);
+        results.push({ id: "A08.A14.prepared-lease-rechecks-tenant-quarantine-expiry-and-keeps-original-revisions", status: "PASS" });
+      } finally { await admin.query("UPDATE collaboration.tenant_guard SET quarantined=0 WHERE tenant_id='lease-plan-a'"); await leaseDb.close(); }
       const admissionPool = new Pool({ ...connection, user: "anyvia_app", max: 8 }), admissionDb = new PostgresExecutionDatabase(admissionPool, false, Date.now);
       const blockers = await admin.connect(), admissionTenants = Array.from({ length: 6 }, (_, i) => `admission-${i}`);
       try {
@@ -169,16 +239,17 @@ async function main(): Promise<void> {
         const release = (await holder.query("SELECT pg_advisory_unlock(hashtextextended($1,0)),floor(extract(epoch FROM clock_timestamp())*1000)::bigint AS released", [`anyvia.execution:${clockTenant}`])).rows[0];
         assert((await pendingClock) >= Number(release.released) - 1, "authority clock must be sampled after acquiring the lock");
       } finally { holder.release(); }
-      const beforeRejected = Date.now();
+      // PostgreSQL owns the trusted clock; take the lower bound on that same clock.
+      const beforeRejected = Number((await admin.query("SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint AS at")).rows[0].at);
       await assert.rejects(() => liveClock.transact(clockScope, { reads: [], apply: () => { throw new Error("injected business rollback"); } }));
       const durableFloor = await admin.query("SELECT high_water FROM collaboration.clock_floor WHERE tenant_id=$1 AND clock_scope='actor:alice'", [clockTenant]);
-      assert(Number(durableFloor.rows[0].high_water) >= beforeRejected - 1);
+      assert(Number(durableFloor.rows[0].high_water) >= beforeRejected);
       results.push({ id: "A29.database-clock-after-authority-lock-and-floor-survives-business-rollback", status: "PASS" });
       await admin.query("CREATE FUNCTION collaboration.reject_clock_fixture() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.operation='deferred-clock-reject' THEN RAISE EXCEPTION 'deferred_clock_fixture'; END IF; RETURN NULL; END $$; CREATE CONSTRAINT TRIGGER reject_clock_fixture AFTER INSERT ON collaboration.audit DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION collaboration.reject_clock_fixture();");
-      const beforeDeferred = Date.now();
+      const beforeDeferred = Number((await admin.query("SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint AS at")).rows[0].at);
       await assert.rejects(() => liveClock.transact(clockScope, { reads: [], apply: () => ({ result: "must-not-return", writes: [{ table: "audit", expectedRevision: null, value: { id: "deferred-floor-audit", revision: "1", actor_id: "alice", operation: "deferred-clock-reject", object_id: "fixture", at: Date.now() } }] }) }));
       assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE id='deferred-floor-audit'")).rows[0].n, "0");
-      assert(Number((await admin.query("SELECT high_water FROM collaboration.clock_floor WHERE tenant_id=$1 AND clock_scope='actor:alice'", [clockTenant])).rows[0].high_water) >= beforeDeferred - 1);
+      assert(Number((await admin.query("SELECT high_water FROM collaboration.clock_floor WHERE tenant_id=$1 AND clock_scope='actor:alice'", [clockTenant])).rows[0].high_water) >= beforeDeferred);
       await admin.query("DROP TRIGGER reject_clock_fixture ON collaboration.audit; DROP FUNCTION collaboration.reject_clock_fixture()");
       results.push({ id: "A29.deferred-constraint-rejection-keeps-clock-and-rolls-back-all-business-writes", status: "PASS" });
 
@@ -222,6 +293,179 @@ async function main(): Promise<void> {
         await admin.query("UPDATE collaboration.grants SET data=jsonb_set(data::jsonb,'{state}','\"active\"'::jsonb)::text WHERE tenant_id=$1 AND id='grant-a'", [clockTenant]);
         results.push({ id: "A10.A14.live-clock-authority-wait-reads-committed-revocation", status: "PASS" });
       } finally { await authorityHolder.query("SELECT pg_advisory_unlock_all()"); authorityHolder.release(); }
+
+      // Dependent graphs retain the in-snapshot interpreter fallback. Hold this
+      // real reader after PostgreSQL has returned its original
+      // guard/read, before its callback or COMMIT. A second replica must still
+      // read, while a writer must wait for that reader's authority to release.
+      const readerPool = new Pool({ ...connection, user: "anyvia_app", max: 1 });
+      let releaseReader!: () => void, readerOpened!: () => void, holdReader = true, countReadWires = false, readWires = 0, loseReadCommit = false;
+      let businessRead: { transaction_read_only: string; transaction_id: string | null } | undefined;
+      const readerGate = new Promise<void>(resolve => { releaseReader = resolve; });
+      const openedReader = new Promise<void>(resolve => { readerOpened = resolve; });
+      readerPool.on("connect", client => {
+        const query = client.query.bind(client);
+        client.query = ((...args: Parameters<typeof query>) => {
+          if (countReadWires) readWires++;
+          const lose = loseReadCommit && typeof args[0] === "string" && /COMMIT; SELECT pg_advisory_unlock_shared/u.test(args[0]);
+          if (lose) loseReadCommit = false;
+          const response = query(...args);
+          if (holdReader && typeof args[0] === "string" && args[0].includes("EXECUTE anyvia_read_") && args[0].includes("FROM collaboration.tenant_guard")) {
+            holdReader = false;
+            return Promise.resolve(response).then(async value => { businessRead = (await query("SELECT current_setting('transaction_read_only') AS transaction_read_only,pg_current_xact_id_if_assigned()::text AS transaction_id")).rows[0]; readerOpened(); await readerGate; return value; });
+          }
+          return lose ? Promise.resolve(response).then(() => { throw new Error("original read COMMIT response lost"); }) : response;
+        }) as typeof client.query;
+      });
+      const heldReader = new PostgresExecutionDatabase(readerPool, false, Date.now);
+      const readerScope = { ...clockScope, session: { id: "fixture-session", generation: "1" } };
+      const grantRead = { readOnly: true, reads: [{ name: "grant", table: "grants" as const, ids: ["grant-a"] }, { name: "dependentGrant", table: "grants" as const, idsFrom: { read: "grant", field: "id" } }], apply: (rows: ReadonlyMap<string, StoredEntity[]>) => ({ result: rows.get("grant")![0]!.state, writes: [] }) };
+      const firstRead = heldReader.transact(readerScope, grantRead); void firstRead.catch(() => {});
+      let writer: Promise<unknown> | undefined;
+      try {
+        await openedReader;
+        const modes = await admin.query("SELECT mode FROM pg_locks WHERE locktype='advisory' AND granted AND classid=((hashtextextended($1,0)>>32)&4294967295)::oid AND objid=(hashtextextended($1,0)&4294967295)::oid AND objsubid=1", [`anyvia.execution:${clockTenant}`]);
+        writeFileSync(join(output, "singleton-read-authority.json"), JSON.stringify({ observed_modes: modes.rows.map(row => row.mode), business_read: businessRead, first_reader_snapshot_held: true, expected_mode: "ShareLock", database: "actual PostgreSQL 17.11 application role" }, null, 2), { mode: 0o600 });
+        assert.deepEqual(modes.rows.map(row => row.mode), ["ShareLock"], "a singleton authorized reader must not take exclusive tenant authority");
+        assert.equal(businessRead?.transaction_read_only, "on");
+        assert.equal(businessRead.transaction_id, null, "authorized observations must not acquire a write XID or row-lock WAL after their durable clock floor");
+        results.push({ id: "A14.authorized-session-read-is-database-read-only-with-no-write-xid", status: "PASS" });
+        assert.equal(await liveClock.transact(readerScope, grantRead), "active", "a second replica's read must progress while the first reader retains its snapshot");
+        let writerApplied = false;
+        writer = liveClock.transact(readerScope, { ...grantRead, readOnly: false, apply: rows => { writerApplied = true; const grant = rows.get("grant")![0]!; return { result: "revoked", writes: [{ table: "grants", expectedRevision: grant.revision, value: { ...grant, revision: (BigInt(grant.revision) + 1n).toString(), state: "revoked" } }] }; } });
+        void writer.catch(() => {});
+        let blocked = false; const until = Date.now() + 3000;
+        while (Date.now() < until) {
+          blocked = Boolean((await admin.query("SELECT 1 FROM pg_locks WHERE locktype='advisory' AND NOT granted AND classid=((hashtextextended($1,0)>>32)&4294967295)::oid AND objid=(hashtextextended($1,0)&4294967295)::oid", [`anyvia.execution:${clockTenant}`])).rowCount);
+          if (blocked) break; await new Promise(resolve => setTimeout(resolve, 20));
+        }
+        assert(blocked); assert.equal(writerApplied, false);
+        releaseReader(); assert.equal(await firstRead, "active"); assert.equal(await writer, "revoked");
+        assert.equal(await liveClock.transact(readerScope, grantRead), "revoked");
+        const beforeReadDenial = Number((await admin.query("SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint AS at")).rows[0].at); let invalidSessionApplied = false;
+        await assert.rejects(() => liveClock.transact({ ...readerScope, actor: "bob" }, { ...grantRead, apply: rows => { invalidSessionApplied = true; return grantRead.apply(rows); } }), { code: "AUTH_REVOKED" });
+        assert.equal(invalidSessionApplied, false);
+        assert(Number((await admin.query("SELECT high_water FROM collaboration.clock_floor WHERE tenant_id=$1 AND clock_scope='actor:bob'", [clockTenant])).rows[0].high_water) >= beforeReadDenial);
+        results.push({ id: "A10.A14.A29.singleton-read-shared-authority-reader-progress-writer-exclusion-and-durable-denial-floor", status: "PASS" });
+        countReadWires = true;
+        try { assert.equal(await heldReader.transact(readerScope, grantRead), "revoked"); } finally { countReadWires = false; }
+        writeFileSync(join(output, "singleton-read-wire-count.json"), JSON.stringify({ business_query_round_trips: readWires, prepared_shape: "same connection; already exercised original read", scope: "actual PostgreSQL calls; original clock floor, session, RLS and snapshot remain" }, null, 2), { mode: 0o600 });
+        assert.equal(readWires, 2, "a dependent graph retains its ordered floor/read and final COMMIT round trips");
+        results.push({ id: "A14.dependent-read-two-wire-calls-preserve-floor-and-fresh-snapshot", status: "PASS" });
+        await admin.query(`CREATE FUNCTION collaboration.pause_original_read_floor() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.tenant_id='${clockTenant}' AND NEW.clock_scope='actor:alice' THEN PERFORM pg_advisory_xact_lock(hashtextextended('original-read-floor-commit-proof',0)); END IF; RETURN NULL; END $$; CREATE CONSTRAINT TRIGGER pause_original_read_floor AFTER INSERT OR UPDATE ON collaboration.clock_floor DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION collaboration.pause_original_read_floor();`);
+        for (const fixed of [false, true]) {
+        const checkedRead = fixed ? { ...grantRead, reads: grantRead.reads.slice(0, 1) } : grantRead;
+        const floorBarrier = await admin.connect(); let pendingFloorRead: Promise<unknown> | undefined, bodyCalls = 0, floorReadSettled = false;
+        try {
+          const oldFloor: string = (await admin.query("SELECT high_water FROM collaboration.clock_floor WHERE tenant_id=$1 AND clock_scope='actor:alice'", [clockTenant])).rows[0].high_water;
+          await floorBarrier.query("SELECT pg_advisory_lock(hashtextextended('original-read-floor-commit-proof',0))"); await new Promise(resolve => setTimeout(resolve, 5));
+          pendingFloorRead = heldReader.transact(readerScope, { ...checkedRead, apply: rows => { bodyCalls++; return checkedRead.apply(rows); } }).then(value => { floorReadSettled = true; return value; }); void pendingFloorRead.catch(() => {});
+          let blocked = false; const until = Date.now() + 3000;
+          while (Date.now() < until) { blocked = Boolean((await admin.query("SELECT 1 FROM pg_locks WHERE locktype='advisory' AND NOT granted AND classid=((hashtextextended('original-read-floor-commit-proof',0)>>32)&4294967295)::oid AND objid=(hashtextextended('original-read-floor-commit-proof',0)&4294967295)::oid")).rowCount); if (blocked) break; await new Promise(resolve => setTimeout(resolve, 20)); }
+          assert(blocked); assert.equal(bodyCalls, 0); assert.equal(floorReadSettled, false);
+          assert.equal((await admin.query("SELECT high_water FROM collaboration.clock_floor WHERE tenant_id=$1 AND clock_scope='actor:alice'", [clockTenant])).rows[0].high_water, oldFloor);
+          await floorBarrier.query("SELECT pg_advisory_unlock_all()"); assert.equal(await pendingFloorRead, "revoked"); assert.equal(bodyCalls, 1);
+          results.push({ id: fixed ? "A29.fixed-graph-read-floor-COMMIT-precedes-callback-and-response" : "A29.original-read-floor-actual-COMMIT-precedes-business-callback-and-response", status: "PASS" });
+        } finally { await floorBarrier.query("SELECT pg_advisory_unlock_all()"); if (pendingFloorRead) await Promise.allSettled([pendingFloorRead]); floorBarrier.release(); }
+        }
+        await admin.query("DROP TRIGGER pause_original_read_floor ON collaboration.clock_floor; DROP FUNCTION collaboration.pause_original_read_floor()");
+        for (const fixed of [false, true]) {
+        const checkedRead = fixed ? { ...grantRead, reads: grantRead.reads.slice(0, 1) } : grantRead;
+        loseReadCommit = true;
+        await assert.rejects(() => heldReader.transact({ ...readerScope, requestId: "original-read-commit-loss" }, checkedRead), error => error instanceof CommitUnknown && error.requestId === "original-read-commit-loss");
+        assert.equal(await heldReader.transact(readerScope, grantRead), "revoked");
+        assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.effects WHERE tenant_id=$1", [clockTenant])).rows[0].n, "0");
+        results.push({ id: fixed ? "A06.A14.fixed-graph-read-lost-COMMIT-response-keeps-request-ID-and-creates-no-effect" : "A06.A14.original-read-lost-final-COMMIT-response-keeps-request-ID-and-creates-no-effect", status: "PASS" });
+        }
+      } finally {
+        releaseReader(); await Promise.allSettled([firstRead, ...(writer ? [writer] : [])]); await heldReader.close();
+        await admin.query("UPDATE collaboration.grants SET data=jsonb_set(data::jsonb,'{state}','\"active\"'::jsonb)::text WHERE tenant_id=$1 AND id='grant-a'", [clockTenant]);
+      }
+
+      const fixedPool = new Pool({ ...connection, user: "anyvia_app", max: 1 }), fixedDb = new PostgresExecutionDatabase(fixedPool, false, Date.now);
+      let releaseFixed!: () => void, fixedArrived!: () => void, holdFixed = true, fixedCallback = false, fixedCommands = 0;
+      const fixedGate = new Promise<void>(resolve => { releaseFixed = resolve; }), fixedReady = new Promise<void>(resolve => { fixedArrived = resolve; });
+      fixedPool.on("connect", client => {
+        const query = client.query.bind(client);
+        client.query = ((...args: Parameters<typeof query>) => {
+          const response = query(...args);
+          if (typeof args[0] === "string" && args[0].startsWith("SELECT observed_at,high_water")) {
+            fixedCommands++;
+            if (holdFixed) { holdFixed = false; return Promise.resolve(response).then(async value => { fixedArrived(); await fixedGate; return value; }); }
+          }
+          return response;
+        }) as typeof client.query;
+      });
+      const fixedScope = { ...readerScope, requestId: "fixed-read-wire" };
+      const fixedNode = JSON.parse((await admin.query("SELECT data FROM collaboration.nodes WHERE tenant_id=$1 AND id='node-a'", [clockTenant])).rows[0].data);
+      let fixedRead: Promise<unknown> | undefined, fixedWriter: Promise<unknown> | undefined;
+      try {
+        // The restrictive SELECT policy executes inside the actual business
+        // snapshot, before COMMIT; it rejects a write XID or a writable read.
+        await admin.query("CREATE FUNCTION collaboration.probe_fixed_snapshot() RETURNS boolean LANGUAGE plpgsql AS $$ BEGIN IF current_setting('anyvia.actor',true)='alice' AND (current_setting('transaction_read_only')<>'on' OR pg_current_xact_id_if_assigned() IS NOT NULL) THEN RAISE EXCEPTION 'fixed_read_not_readonly'; END IF; RETURN true; END $$; CREATE POLICY probe_fixed_snapshot ON collaboration.nodes AS RESTRICTIVE FOR SELECT USING(collaboration.probe_fixed_snapshot())");
+        const fixedPlan = { readOnly: true, reads: [{ name: "node", table: "nodes" as const, ids: ["node-a"] }], apply: (rows: ReadonlyMap<string, StoredEntity[]>) => { fixedCallback = true; return { result: rows.get("node")![0]!.revision, writes: [] }; } };
+        fixedRead = fixedDb.transact(fixedScope, fixedPlan); void fixedRead.catch(() => {}); await fixedReady; assert.equal(fixedCallback, false);
+        let writerDone = false;
+        fixedWriter = liveClock.transact({ ...clockScope, actor: "wire-writer", device: null, service: true, requestId: "fixed-read-progress" }, { reads: [], apply: () => ({ result: true, writes: [{ table: "nodes", expectedRevision: fixedNode.revision, value: { ...fixedNode, revision: (BigInt(fixedNode.revision) + 1n).toString() } }] }) }).then(value => { writerDone = true; return value; }); void fixedWriter.catch(() => {});
+        const until = Date.now() + 1000; while (!writerDone && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 10));
+        assert.equal(writerDone, true, "a completed read must release server authority before the withheld client response");
+        releaseFixed(); assert.equal(await fixedRead, fixedNode.revision); await fixedWriter; assert.equal(fixedCommands, 1);
+        let invalidApplied = false; const beforeDenial = Number((await admin.query("SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint AS at")).rows[0].at);
+        await assert.rejects(() => fixedDb.transact({ ...fixedScope, actor: "bob" }, { ...fixedPlan, apply: rows => { invalidApplied = true; return fixedPlan.apply(rows); } }), { code: "AUTH_REVOKED" }); assert.equal(invalidApplied, false);
+        assert(Number((await admin.query("SELECT high_water FROM collaboration.clock_floor WHERE tenant_id=$1 AND clock_scope='actor:bob'", [clockTenant])).rows[0].high_water) >= beforeDenial);
+        await assert.rejects(() => fixedDb.transact(fixedScope, { readOnly: true, reads: [], apply: () => ({ result: "forbidden", writes: [{ table: "audit", expectedRevision: null, value: { id: "fixed-read-forbidden", revision: "1" } }] }) }), { code: "AUTH_REVOKED" });
+        assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.audit WHERE id='fixed-read-forbidden'")).rows[0].n, "0");
+        writeFileSync(join(output, "fixed-read-wire-proof.json"), JSON.stringify({ warm_business_wire_commands: 1, actual_pg_readonly_policy_with_no_write_xid: true, writer_progress_while_read_response_withheld: writerDone, original_snapshot_revision_preserved: true, invalid_session_callback_called: invalidApplied, denied_floor_durable: true, read_callback_cannot_write: true }, null, 2), { mode: 0o600 });
+        results.push({ id: "A14.fixed-read-single-wire-readonly-snapshot-releases-lock-before-client-gap", status: "PASS" }, { id: "A10.A14.A29.fixed-read-session-denial-durable-floor-and-no-business-write", status: "PASS" });
+      } finally { releaseFixed(); await Promise.allSettled([...(fixedRead ? [fixedRead] : []), ...(fixedWriter ? [fixedWriter] : [])]); await fixedDb.close(); await admin.query("DROP POLICY IF EXISTS probe_fixed_snapshot ON collaboration.nodes; DROP FUNCTION IF EXISTS collaboration.probe_fixed_snapshot()"); }
+
+      const fixedGroupPool = new Pool({ ...connection, user: "anyvia_app", max: 4, application_name: "fixed-group-regression" });
+      const fixedGroupMeasures: Array<{ group_size?: number }> = [], fixedGroupDb = new PostgresExecutionDatabase(fixedGroupPool, false, Date.now, (_, phases) => fixedGroupMeasures.push(phases));
+      let groupInjection = "hold", groupCallbackCount = 0, releaseGroup!: () => void, groupArrived!: () => void;
+      const groupGate = new Promise<void>(resolve => { releaseGroup = resolve; }), groupReady = new Promise<void>(resolve => { groupArrived = resolve; });
+      fixedGroupPool.on("connect", client => {
+        const query = client.query.bind(client);
+        client.query = ((...args: Parameters<typeof query>) => {
+          const forwarded = [...args] as Parameters<typeof query>, grouped = typeof forwarded[0] === "string" && forwarded[0].includes("SAVEPOINT readonly_pipeline;");
+          const mode = grouped ? groupInjection : "";
+          if (grouped) groupInjection = "";
+          if (mode === "sql" && typeof forwarded[0] === "string") forwarded[0] = forwarded[0].replace("SAVEPOINT readonly_pipeline;", "SAVEPOINT readonly_pipeline; SELECT 1/0;");
+          const response = query(...forwarded);
+          if (mode === "hold") return Promise.resolve(response).then(async value => { groupArrived(); await groupGate; return value; });
+          if (mode === "lost") return Promise.resolve(response).then(() => { throw new Error("fixed group original COMMIT response lost"); });
+          return response;
+        }) as typeof client.query;
+      });
+      const groupPlan = { readOnly: true, reads: [{ name: "node", table: "nodes" as const, ids: ["node-a"] }], apply: (rows: ReadonlyMap<string, StoredEntity[]>) => { groupCallbackCount++; return { result: rows.get("node")![0]!.revision, writes: [] }; } };
+      const originalGroup = (prefix: string) => Array.from({ length: 4 }, (_, index) => fixedGroupDb.transact({ ...readerScope, requestId: `${prefix}-${index}` }, groupPlan));
+      let groupReads: Promise<unknown>[] = [], groupWriter: Promise<unknown> | undefined;
+      try {
+        await admin.query("CREATE FUNCTION collaboration.probe_fixed_group_snapshot() RETURNS boolean LANGUAGE plpgsql AS $$ BEGIN IF current_setting('application_name')='fixed-group-regression' AND (current_setting('transaction_read_only')<>'on' OR pg_current_xact_id_if_assigned() IS NOT NULL) THEN RAISE EXCEPTION 'fixed_group_not_readonly'; END IF; RETURN true; END $$; CREATE POLICY probe_fixed_group_snapshot ON collaboration.nodes AS RESTRICTIVE FOR SELECT USING(collaboration.probe_fixed_group_snapshot())");
+        const row = JSON.parse((await admin.query("SELECT data FROM collaboration.nodes WHERE tenant_id=$1 AND id='node-a'", [clockTenant])).rows[0].data);
+        groupReads = originalGroup("fixed-group-snapshot"); groupReads.forEach(read => { void read.catch(() => {}); }); await groupReady;
+        assert.equal(groupCallbackCount, 0);
+        let groupWriterDone = false;
+        groupWriter = liveClock.transact({ ...clockScope, actor: "wire-writer", device: null, service: true, requestId: "fixed-group-progress" }, { reads: [], apply: () => ({ result: true, writes: [{ table: "nodes", expectedRevision: row.revision, value: { ...row, revision: (BigInt(row.revision) + 1n).toString() } }] }) }).then(value => { groupWriterDone = true; return value; }); void groupWriter.catch(() => {});
+        const until = Date.now() + 1000; while (!groupWriterDone && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 10));
+        assert.equal(groupWriterDone, true, "completed fixed read group must release authority before the withheld response"); assert.equal(groupCallbackCount, 0);
+        releaseGroup(); assert.deepEqual(await Promise.all(groupReads), Array(4).fill(row.revision)); await groupWriter;
+        assert.deepEqual(fixedGroupMeasures.slice(-4).map(phase => phase.group_size), [4,4,4,4]);
+        results.push({ id: "A14.fixed-read-group-original-snapshot-no-write-xid-and-cross-replica-progress", status: "PASS" });
+
+        groupInjection = "sql"; groupCallbackCount = 0;
+        const beforeFloor = Number((await admin.query("SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint AS at")).rows[0].at);
+        assert.deepEqual(await Promise.all(originalGroup("fixed-group-sql-fallback")), Array(4).fill((BigInt(row.revision) + 1n).toString())); assert.equal(groupCallbackCount, 4);
+        assert(Number((await admin.query("SELECT high_water FROM collaboration.clock_floor WHERE tenant_id=$1 AND clock_scope='actor:alice'", [clockTenant])).rows[0].high_water) >= beforeFloor);
+        results.push({ id: "A14.fixed-read-group-SQL-error-fallback-keeps-original-units-and-durable-floor", status: "PASS" });
+
+        groupInjection = "lost"; groupCallbackCount = 0;
+        const lostGroup = await Promise.allSettled(originalGroup("fixed-group-loss"));
+        lostGroup.forEach((value, index) => { assert.equal(value.status, "rejected"); if (value.status === "rejected") { assert(value.reason instanceof CommitUnknown); assert.equal(value.reason.requestId, `fixed-group-loss-${index}`); } });
+        assert.equal(groupCallbackCount, 0); assert.equal(fixedGroupPool.totalCount, 0);
+        assert.deepEqual(await Promise.all(originalGroup("fixed-group-recovery")), Array(4).fill((BigInt(row.revision) + 1n).toString())); assert.equal(groupCallbackCount, 4);
+        assert.equal((await admin.query("SELECT revision FROM collaboration.nodes WHERE tenant_id=$1 AND id='node-a'", [clockTenant])).rows[0].revision, (BigInt(row.revision) + 1n).toString());
+        results.push({ id: "A06.A14.fixed-read-group-lost-response-keeps-each-original-ID-and-discards-connection", status: "PASS" });
+      } finally { releaseGroup(); await Promise.allSettled([...groupReads, ...(groupWriter ? [groupWriter] : [])]); await fixedGroupDb.close(); await admin.query("DROP POLICY IF EXISTS probe_fixed_group_snapshot ON collaboration.nodes; DROP FUNCTION IF EXISTS collaboration.probe_fixed_group_snapshot()"); }
 
       const batchMeasures: Array<{ group_size?: number; pipeline_read?: number }> = [], groupedClock = new PostgresExecutionDatabase(app, false, Date.now, (_, phases) => batchMeasures.push(phases));
       const batchKeys = new ScopedKeyring(); batchKeys.unlock({ id: "batch-test-key", tenant: clockTenant, owner: "alice", vault: "private:alice", authorizationGeneration: "1", key: randomBytes(32) });
@@ -269,13 +513,15 @@ async function main(): Promise<void> {
         assert(atomicPlacement.preparation); const sameDraft = await groupedOriginal.taskPreparation(clockScope, atomicTask.id);
         assert.deepEqual(atomicPlacement.preparation.target, sameDraft.target); assert.equal(atomicPlacement.preparation.attempt_id, sameDraft.attempt_id); assert.equal(atomicPlacement.preparation.operation, sameDraft.operation);
         const liveGrant = (await admin.query("SELECT revision FROM collaboration.grants WHERE tenant_id=$1 AND id='grant-a'", [clockTenant])).rows[0];
+        await assert.rejects(() => groupedOriginal.authorizeAndRecordDelivery(clockScope, atomicTask.id, atomicPlacement.preparation!.operation, { attempt_id: atomicPlacement.preparation!.attempt_id!, binding_digest: hostDigest(atomicPlacement.preparation!.target), prepared_at: sameDraft.issued_at + 60000 }), { code: "TARGET_CHANGED" });
         await groupedOriginal.revokeAccess(clockScope, "grant-a", liveGrant.revision);
-        await assert.rejects(() => groupedOriginal.authorizeAndRecordDelivery(clockScope, atomicTask.id, atomicPlacement.preparation!.operation, { attempt_id: atomicPlacement.preparation!.attempt_id!, binding_digest: hostDigest(atomicPlacement.preparation!.target), prepared_at: Date.now() }), { code: "AUTH_REVOKED" });
+        await assert.rejects(() => groupedOriginal.authorizeAndRecordDelivery(clockScope, atomicTask.id, atomicPlacement.preparation!.operation, { attempt_id: atomicPlacement.preparation!.attempt_id!, binding_digest: hostDigest(atomicPlacement.preparation!.target), prepared_at: sameDraft.issued_at }), { code: "AUTH_REVOKED" });
         assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.effects WHERE tenant_id=$1", [clockTenant])).rows[0].n, "0");
         results.push({ id: "A08.pg-atomic-reservation-draft-does-not-bypass-later-revocation", status: "PASS" });
       } finally { batchKeys.close(); }
       const pipelinePool = new Pool({ ...connection, user: "anyvia_app", max: 8 });
       let injection = "", pipelined = 0;
+      let boundaryRead: { transaction_read_only: string; transaction_id: string | null } | undefined;
       pipelinePool.on("connect", client => {
         const query = client.query.bind(client);
         client.query = ((...args: Parameters<typeof query>) => {
@@ -285,6 +531,7 @@ async function main(): Promise<void> {
           if (commit && injection === "before-commit") { forwarded[0] = "SELECT pg_advisory_xact_lock(hashtextextended('pipeline-final-commit-proof',0)); " + forwarded[0]; injection = ""; }
           const lose = commit && injection === "lose-commit"; if (lose) injection = "";
           const response = query(...forwarded);
+          if (typeof forwarded[0] === "string" && forwarded[0].includes("'boundary-read'")) return Promise.resolve(response).then(async value => { boundaryRead = (await query("SELECT current_setting('transaction_read_only') AS transaction_read_only,pg_current_xact_id_if_assigned()::text AS transaction_id")).rows[0]; return value; });
           return lose ? Promise.resolve(response).then(() => { throw new Error("pipeline response loss after durable COMMIT"); }) : response;
         }) as typeof client.query;
       });
@@ -292,8 +539,22 @@ async function main(): Promise<void> {
       const pipelineScope = { ...clockScope, service: true };
       const auditPlan = (id: string, operation = "pipeline-fixture") => ({ reads: [], apply: () => ({ result: id, writes: [{ table: "audit" as const, expectedRevision: null, value: { id, revision: "1", actor_id: "alice", operation, object_id: "fixture", at: Date.now() } }] }) });
       try {
+        const boundary = await Promise.all([
+          pipelineDb.transact(pipelineScope, auditPlan("boundary-write-a")),
+          pipelineDb.transact(pipelineScope, { readOnly: true, reads: [{ name: "boundary-read", table: "audit", ids: ["boundary-write-a"] }], apply: rows => ({ result: rows.get("boundary-read")!.map(row => row.id), writes: [] }) }),
+          pipelineDb.transact(pipelineScope, auditPlan("boundary-write-b")),
+        ]);
+        writeFileSync(join(output, "mixed-read-write-boundary.json"), JSON.stringify({ observed_read: boundaryRead, outcomes: boundary, database: "actual PostgreSQL 17.11; same replica and original FIFO units" }, null, 2), { mode: 0o600 });
+        assert.deepEqual(boundary, ["boundary-write-a", ["boundary-write-a"], "boundary-write-b"]);
+        // A mixed background group intentionally shares the preceding writer's
+        // transaction. Its original read unit still cannot write, and observes
+        // the actual earlier SQL on this connection before the group COMMIT.
+        results.push({ id: "A14.mixed-background-read-observes-preceding-real-SQL-in-original-FIFO", status: "PASS" });
         const counters = await Promise.all(Array.from({ length: 8 }, () => pipelineDb.transact(pipelineScope, { reads: [{ name: "member", table: "memberships", ids: ["alice"] }], apply: rows => { const row = rows.get("member")![0]!, count = Number(row.pipeline_count ?? 0) + 1; return { result: count, writes: [{ table: "memberships", expectedRevision: row.revision, value: { ...row, revision: (BigInt(row.revision) + 1n).toString(), pipeline_count: count } }] }; } })));
-        assert.deepEqual(counters, [1,2,3,4,5,6,7,8]); assert(pipelined >= 7);
+        assert.deepEqual(counters, [1,2,3,4,5,6,7,8]);
+        // Verify the same counter across a second original group COMMIT.
+        const continuedCounters = await Promise.all(Array.from({ length: 8 }, () => pipelineDb.transact(pipelineScope, { reads: [{ name: "member", table: "memberships", ids: ["alice"] }], apply: rows => { const row = rows.get("member")![0]!, count = Number(row.pipeline_count ?? 0) + 1; return { result: count, writes: [{ table: "memberships", expectedRevision: row.revision, value: { ...row, revision: (BigInt(row.revision) + 1n).toString(), pipeline_count: count } }] }; } })));
+        assert.deepEqual(continuedCounters, [9,10,11,12,13,14,15,16]); assert(pipelined >= 7);
         results.push({ id: "A14.pipelined-next-read-observes-real-preceding-SQL-write-same-connection", status: "PASS" });
         injection = "next-read";
         const readError = await Promise.allSettled(["pipe-read-a", "pipe-read-b", "pipe-read-c"].map(id => pipelineDb.transact(pipelineScope, auditPlan(id))));
@@ -333,6 +594,7 @@ async function main(): Promise<void> {
         assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.effects WHERE tenant_id=$1",[clockTenant])).rows[0].n,"0");
         results.push({ id: "A06.A14.pipelined-lost-COMMIT-response-reconciles-each-original-ID-no-effect-replay", status: "PASS" });
       } finally { await pipelineDb.close(); }
+
       const sharedReaders = await Promise.all([app.connect(), app.connect()]);
       try {
         for (const reader of sharedReaders) await reader.query("SELECT pg_advisory_lock_shared(hashtextextended($1,0))", ["anyvia.execution:tenant-a"]);
@@ -352,9 +614,54 @@ async function main(): Promise<void> {
       const sync = new PostgresExecutionDatabase(app, true); await assert.rejects(() => sync.transact(fixtureScope(), { reads: [], apply: () => ({ result: 1, writes: [] }) })); results.push({ id: "A23.missing-sync-protection-refuses-writes", status: "PASS" });
       await admin.query("CREATE FUNCTION collaboration.fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected'; END; $$; CREATE TRIGGER fail_audit BEFORE INSERT ON collaboration.audit FOR EACH ROW EXECUTE FUNCTION collaboration.fail_audit();");
       await assert.rejects(() => cloud.submitTask(fixtureScope(), submission("rollback-test"))); assert.equal((await admin.query("SELECT count(*) AS n FROM collaboration.tasks WHERE client_request_id='rollback-test'")).rows[0].n, "0"); results.push({ id: "A06.transaction-rollback-origin-vault-audit-stream", status: "PASS" });
+      await admin.query("DROP TRIGGER fail_audit ON collaboration.audit; DROP FUNCTION collaboration.fail_audit(); INSERT INTO collaboration.tenant_guard(tenant_id,authority_id,quarantined) VALUES('trigger-identity','authority-a',0)");
+      await seedExecution(database, "trigger-identity");
+      const identityKeys = new ScopedKeyring(); identityKeys.unlock({ id: "trigger-key", tenant: "trigger-identity", owner: "alice", vault: "private:alice", authorizationGeneration: "1", key: randomBytes(32) });
+      const immutableTables = {
+        effects: ["ticket", "signed_ticket", "binding_digest", "agent_message_id", "personal_dispatch_id", "action_id", "operation", "suboperation_index"],
+        attempts: ["task_id", "node_id", "instance_id", "checkout_id", "ordinal", "fence", "resources", "cost_reservation", "budget_ids", "grant_budget_ids", "charge_identity"],
+        effect_authorizations: ["effect_id", "grant_id", "scope", "slot"], receipts: ["effect_id", "event_id", "receipt", "amount_micros", "source_digest", "outcome", "phase"],
+        audit: ["actor_id", "operation", "object_id", "at"], allocations: ["incarnation", "requests", "request_digest", "request", "service_principal"]
+      };
+      let immutableRejected = 0, immutableCompatible = 0;
+      try {
+        const scope = fixtureScope("trigger-identity"), original = new ExecutionTransactions(database, new ScopedPayloadEncryption(identityKeys), f.signer);
+        const task = await original.submitTask(scope, submission("trigger-original")); await original.reservePlacement(scope, task.id, "trigger-worker");
+        const draft = await original.taskPreparation(scope, task.id), admitted = await original.authorizeAndRecordDelivery(scope, task.id, "create", { attempt_id: draft.attempt_id!, binding_digest: hostDigest(draft.target), prepared_at: scope.observedAt });
+        const effect = JSON.parse((await admin.query("SELECT data FROM collaboration.effects WHERE tenant_id='trigger-identity' AND id=$1", [admitted.effect_id])).rows[0].data);
+        await original.applyNativeEvidence(scope, [{ protocol: "anyvia.host/1", tenant_id: scope.tenant, node_id: "node-a", effect_id: admitted.effect_id, event_id: "trigger-received", binding_digest: effect.binding_digest, journal_seq: "1", phase: "received", outcome: null, native_session_id: null, native_turn_id: null, native_request_id: null, cost: { state: "unknown", unit: "microusd", amount: null }, evidence_digest: hostDigest("synthetic-trigger"), evidence: { continuity: false, all_writers_excluded: false, permanently_blocked: false, native_verified: false } }], "node-a");
+        await database.transact(scope, { reads: [], apply: () => ({ result: undefined, writes: [{ table: "allocations", expectedRevision: null, value: { id: "synthetic-allocation", revision: "1", owner_id: "alice", service_principal: "synthetic-only", task_id: task.id, incarnation: "synthetic-incarnation", resource_id: null, state: "unknown", requests: [], request_digest: hostDigest("synthetic-request"), request: {} } }] }) });
+        const tables = Object.keys(immutableTables).map(table => "collaboration." + table).join(",");
+        await admin.query(`GRANT DELETE ON ${tables} TO anyvia_app`);
+        const client = await app.connect();
+        try {
+          for (const [table, fields] of Object.entries(immutableTables)) {
+            const stored: { id: string; data: string } | undefined = (await admin.query(`SELECT id,data FROM collaboration.${table} WHERE tenant_id='trigger-identity' ORDER BY id LIMIT 1`)).rows[0]; assert(stored);
+            const row = JSON.parse(stored.data);
+            const probe = async (value: Record<string, unknown> | null, valid: boolean) => {
+              await client.query("BEGIN; SELECT set_config('anyvia.tenant','trigger-identity',true)");
+              try {
+                const update = () => value === null ? client.query(`DELETE FROM collaboration.${table} WHERE tenant_id='trigger-identity' AND id=$1 RETURNING id`, [stored.id]) : client.query(`UPDATE collaboration.${table} SET data=$1,revision=$2 WHERE tenant_id='trigger-identity' AND id=$3 RETURNING id`, [JSON.stringify(value), value.revision, stored.id]);
+                if (valid) { assert.equal((await update()).rowCount, 1); immutableCompatible++; }
+                else { await assert.rejects(update, error => (error as { code?: string }).code === "P0001" && /immutable_execution_identity|execution_history_required/u.test(String((error as Error).message))); immutableRejected++; }
+              } finally { await client.query("ROLLBACK"); }
+            };
+            await probe(Object.fromEntries(Object.entries(row).reverse()), true); await probe({ ...row, revision: (BigInt(row.revision) + 1n).toString() }, true);
+            for (const field of fields) {
+              await probe({ ...row, [field]: { synthetic_changed: true } }, false);
+              const absent = { ...row }; if (Object.hasOwn(row, field)) delete absent[field]; else absent[field] = null;
+              await probe(absent, false);
+            }
+            await probe(null, false);
+            assert.equal((await admin.query(`SELECT data FROM collaboration.${table} WHERE tenant_id='trigger-identity' AND id=$1`, [stored.id])).rows[0].data, stored.data);
+          }
+        } finally { client.release(); await admin.query(`REVOKE DELETE ON ${tables} FROM anyvia_app`); }
+      } finally { identityKeys.close(); }
+      writeFileSync(join(output, "immutable-trigger-proof.json"), JSON.stringify({ tables: Object.keys(immutableTables), rejected_cases: immutableRejected, compatible_cases: immutableCompatible, original_rows_unchanged: true, scope: "actual application role/RLS, original signed effect and receipt; every immutable field, null versus absent, DELETE, semantic JSON equality and revision-only update; synthetic allocation creates no provider resource" }, null, 2), { mode: 0o600 });
+      results.push({ id: "A05.A12.actual-pg-all-immutable-fields-null-absent-and-delete-still-reject", status: "PASS" }, { id: "A14.actual-pg-immutable-semantic-json-and-revision-only-update-compatible", status: "PASS" });
     } finally { await f.close(); database.stopWake(); }
     writeFileSync(join(output, "results.json"), JSON.stringify({ schema: "anyvia.test-evidence/1", seed, database: "PostgreSQL 17.11", mode: "isolated-local", results, real_ha_failover: "NOT_RUN" }, null, 2));
     process.stdout.write(JSON.stringify({ status: "PASS", tests: results.length, output, real_ha_failover: "NOT_RUN" }) + "\n");
   } finally { clearTimeout(timeout); await app?.end(); await admin?.end(); await resources.close(); }
 }
-void main().catch(error => { process.stderr.write(JSON.stringify({ status: "FAIL", error: error instanceof Error ? error.name : "unknown", database_code: typeof error?.code === "string" ? error.code : null, routine: typeof error?.routine === "string" ? error.routine : null, assertion_location: error?.code === "ERR_ASSERTION" ? error.stack?.split("\n").find((line: string) => line.includes("test-multi-device-postgres.ts:")) : undefined }) + "\n"); process.exitCode = 1; });
+void main().catch(error => { process.stderr.write(JSON.stringify({ status: "FAIL", error: error instanceof Error ? error.name : "unknown", reason: error instanceof Error ? error.message.replace(/[A-Za-z0-9+/_=-]{32,}/g, "[redacted]").slice(0, 512) : "unknown", database_code: typeof error?.code === "string" ? error.code : null, routine: typeof error?.routine === "string" ? error.routine : null, assertion_location: error?.code === "ERR_ASSERTION" ? error.stack?.split("\n").find((line: string) => line.includes("test-multi-device-postgres.ts:")) : undefined }) + "\n"); process.exitCode = 1; });

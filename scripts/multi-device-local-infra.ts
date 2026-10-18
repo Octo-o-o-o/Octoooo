@@ -31,7 +31,7 @@ export async function localPostgres(output: string, maximumSeconds: number, pool
   try {
     await resources.prepare(); resources.launching();
     await replica?.prepareNetwork();
-    await exec("docker", ["run", "--detach", "--rm", "--name", name, "--label", label, "--env-file", env, ...(replica ? ["--network", replica.network] : []), ...resources.mountArgs(), "--publish", "127.0.0.1::5432", "postgres:17.11-alpine", "-c", "max_connections=180", "-c", "shared_buffers=512MB", "-c", "max_wal_size=4GB", "-c", "checkpoint_completion_target=0.9", "-c", "track_wal_io_timing=on", ...(sqlProfile ? ["-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track_planning=on"] : [])], { timeout: 30000 }); await resources.capture();
+    await exec("docker", ["run", "--detach", "--rm", "--name", name, "--label", label, "--env-file", env, ...(replica ? ["--network", replica.network] : []), ...resources.mountArgs(), "--publish", "127.0.0.1::5432", "postgres:17.11-alpine", "-c", "max_connections=180", "-c", "shared_buffers=512MB", "-c", "max_wal_size=4GB", "-c", "checkpoint_completion_target=0.9", "-c", "track_wal_io_timing=on", ...(sqlProfile ? ["-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track_planning=on", "-c", "pg_stat_statements.track=all", "-c", "track_io_timing=on"] : [])], { timeout: 30000 }); await resources.capture();
     const port = Number((await exec("docker", ["port", name, "5432/tcp"], { timeout: 5000 })).stdout.trim().split(":").at(-1));
     const connection = { host: "127.0.0.1", port, database: "anyvia_test", password, connectionTimeoutMillis: 5000, max: poolSize };
     admin = new Pool({ ...connection, user: "postgres" }); admin.on("error", () => {});

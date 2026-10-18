@@ -46,7 +46,12 @@ test.skipIf(process.platform !== "darwin" || process.arch !== "arm64")("official
   try {
     await (connector as unknown as { ready: Promise<OpenCodeHostHttp> }).ready;
     const task = await f.transactions.submitTask(fixtureScope(), submission("second-provider-" + randomUUID()));
-    await expect.poll(async () => ["completed", "failed"].includes((await f.transactions.taskDetail(fixtureScope(), task.id)).task.state), { timeout: 30000, interval: 100 }).toBe(true);
+    // Gateway completion is committed before the Host consumes its receipt ACK.
+    // Keep both requirements inside the original deadline instead of racing ACK delivery.
+    await expect.poll(async () => {
+      const state = (await f.transactions.taskDetail(fixtureScope(), task.id)).task.state;
+      return state === "failed" || (state === "completed" && f.journal.pendingReceipts().length === 0);
+    }, { timeout: 30000, interval: 100 }).toBe(true);
     const detail = await f.transactions.taskDetail(fixtureScope(), task.id);
     if (detail.task.state === "failed") { const http = await (connector as unknown as { ready: Promise<OpenCodeHostHttp> }).ready; const history = await http.read("v2.session.history", { sessionID: detail.task.native_session_id!, after: "0", limit: "100" }); const failures = (history.value as { data: Array<{ type: string; data: { error?: unknown } }> }).data.filter(event => event.type === "session.next.step.failed").map(event => event.data.error); const endpoint = http as unknown as { port: number; authorization: string }; const probe = await fetch("http://127.0.0.1:" + endpoint.port + "/config", { headers: { authorization: endpoint.authorization } }); const config = await probe.json() as { model?: string; provider?: { anthropic?: { options?: { baseURL?: string } } } }; throw new Error("Controlled native fixture failure: " + JSON.stringify({ calls, paths, failures, configStatus: probe.status, configuredModel: config.model, modelEndpoint: config.provider?.anthropic?.options?.baseURL })); }
     expect(detail.task.state).toBe("completed");

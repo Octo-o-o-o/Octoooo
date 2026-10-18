@@ -1,6 +1,6 @@
 # 多设备执行候选：运维与恢复
 
-当前 main 续作未提交、未发布（2026-10-14）。公共门禁通过；最新同步主备／浏览器组合 full SLO 仍 FAIL。状态和失败证据见 [执行记录](review/2026-10-12-multi-device-cloud-execution.md)，用户流程见 [使用指南](multi-device-cloud-usage.md)。以下入口已存在；真实切权、生产 HA、云 IAM、正式签名与跨设备验收仍需对应授权和条件。不能把本地合成演练当作生产验证。
+当前main候选未提交、未发布（2026-10-17）。最新四拓扑各11000 tasks／220000 ACK、五窗口齐，两浏览器各11000原生Paint，四组本地SLO均FAIL。保留固定只读组在原SQL完成COMMIT／共享解锁的局部持锁修复，原安全、准入、票据和耐久门槛保持；旧WAL长停顿与新ticket积压过期分别保留，尚无完整负载稳定收益。见[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-17-wal-停顿与固定只读组持锁复验)及[使用指南](multi-device-cloud-usage.md)。13项本地required不能抵扣SLO；旧PASS不覆盖新FAIL。Actions预算、真实切权／生产HA／云IAM／签名／跨设备继续独立记录。
 
 ## 运行边界与数据库
 
@@ -10,7 +10,7 @@ PG配置 `database.pool_max`（默认20，允许4–128）明确每副本池额�
 
 Host journal/inbox/outbox 使用 FULL 同步持久化。received 与 durable ACK 是运输事实；native accepted、执行完成、费用确认和清理完成各有独立证据。10 秒票据的终检位于实际 I/O 前，不能在终检后排队准备或透明重试。
 
-PG 当前实时事务先取得租户权威锁，再建立一致快照并采样数据库时钟。时钟水位位于业务保存点之外；业务或延迟约束拒绝时回滚业务保存点并提交水位，成功结果、ACK 和票据均等外层 COMMIT。COMMIT 回应丢失只返回原 request ID 的 COMMIT_UNKNOWN。当前只读批次在同一连接／一致快照取得各自的 guard、会话与 RLS 上下文；原写入仍串行由权威锁仲裁，已排队授权读取不能借用撤权前快照。纯 metadata hint 另走无正文、无写权限快照。关池先停止新准入，再排空已准入单元。
+PG 实时写事务先取得独占租户权威，再建立一致快照并采样数据库时钟。写入水位位于业务保存点之外；业务或延迟约束拒绝时回滚业务保存点并提交水位，成功结果、ACK 和票据均等最终 COMMIT。纯只读单例／批次取共享权威，先持久提交水位、释放 guard-row 写锁，再建立新 READ ONLY 快照；每次仍读原 session/device、guard 和 RLS，不缓存权限。单例按顺序同次发送水位 COMMIT 与新快照，结果仍等最终 COMMIT。原后台混合批次最多八个单元，可读同连接前序真实 SQL 写入，各自保存点／无写校验保持，所有结果等共享最终 COMMIT。COMMIT 回应丢失只返回原 request ID 的 COMMIT_UNKNOWN。已排队读取不能借用撤权前快照；纯 metadata hint 另走无正文、无写权限快照。关池先停止新准入，再排空已准入单元。
 
 最新冻结负载含 10 秒实际流量预热，预热的 1000 tasks/20000 events 全部接纳并持久 ACK；测量为三次 30 秒稳态及 10 秒故障窗口，10000 tasks/200000 events 全部完成持久 ACK。导入及连接建立后的 VACUUM(ANALYZE)/CHECKPOINT 属于明确预热条件，未关闭 autovacuum 或持久化。实际故障由独立进程定时暂停本任务 PG 500ms 后恢复，不能把 Docker CLI/父事件循环延迟当作目标故障时长。receipt 计时从模拟 Host 终局 journal 提交前开始，包含 FULL fsync，到合法 Surface HTTP 投影解码结束；当前原生浏览器 Paint 和同步备库 full 负载均已实际运行，但最新组合仍 FAIL（不得沿用历史 PASS）。placement 从原请求到合法空闲 Host 首个 prepare 信封，不以仅提交 reservation 替代。
 
@@ -119,6 +119,10 @@ Host通过hello/welcome协商的统计包含实际RSS、CPU、journal大小、�
 
 完整负载工具新增 `--synchronous-replica --browser-paint`；浏览器使用当前编译产物、每租户独立合成账号上下文、准确 TLS SPKI 钉扎、原生 Paint 和每项可见区域检查。主备所有表在全部四 Gateway 停止后比较完整 SHA 与行数。原生绘制未知／缺覆盖、异常／expired、ACK 不齐或任一窗口超标都判 FAIL。每轮使用新的私有 `--output`，不得覆盖旧失败。恢复入口 `scripts/recover-multi-device-postgres.ts` 核对主、备、网络的实际自有 IDs 和标签；拒绝未知／外部引用资源，禁止全局 prune。
 
-当前基础完整负载与实际同步备库完整负载均在三次稳态和故障窗口通过；100浏览器以及同步备库+100浏览器完整负载仍FAIL，全部11000任务/Paint和220000 ACK都保留。当前85个本地向量／33个PG向量、平台和制品检查、精确清理清单与A01–A31未完成条件见同一执行记录。真实 Windows/Linux 服务、外部两 provider、IaaS/IAM／旧 IO writer 排除、独立不可回退恢复 authority、正式签名、远端 CI、区域恢复和真实72小时等保持未验收。当前组合 SLO 是本地 FAIL，不将它改写为外部 BLOCKED。
+2026-10-15 历史复验：同步提交／准入四对控制及固定图只读修复保留，原 PG 角色、guard／RLS、持久时钟和写入语义保持。该轮 SLO／组合缺覆盖是历史结果，当前以文首 10-16 复验为准，原记录不覆写。前轮 schema parse-once 保留，本轮未升级已有日用实例函数。
+
+`--browser-paint` 在每个独立合成租户的实际页面完成 1000 项初始投影后才开始原 10 秒实际预热，继续要求每项任务的原生 Paint 和全部原 SLO。`--surface-http-diagnostic` 使用同一产品 projection loader 做不含 Chromium 的 HTTP 对照，只返回 `DIAGNOSTIC_COMPLETE`；`diagnostic_thresholds_met` 也不代表浏览器验收，且该选项与 `--browser-paint` 互斥。每轮独立 output、失败、未运行窗口和恢复标识不得覆盖。
 
 原生夹具准备：`python3 scripts/prepare-opencode-tests.py`；`python3 scripts/prepare-openclaw-tests.py`。按项目锁定版本和独立供应链校验准备，仅供合成本机模型入口。OpenClaw 2026.9.9 用固定 Node26 夹具，项目仍为 Node22；固定树有 5 个审计漏洞（2 moderate/3 high），不擅自更新，不将夹具验证当安全漏洞已修复。
+
+2026-10-16 历史轮次（E3）：三项局部性能试验经完整负载反证后撤回；保留等待分项诊断、同 PG 时钟测试参照及撤权观测收尾修正。当前四组均 11000 tasks／220000 ACK，两浏览器各 11000 原生 Paint，组合故障／重连／撤权／同步全表收敛已覆盖，但仅同步组本地 SLO 通过，普通主库故障及两浏览器仍 FAIL。完整公共 gate、94 Node／47 PG 等本地检查通过；Actions 预算及真实外部验收独立记录。详细逐窗口结果见[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-16-浏览器等待分解与完整负载复验)。本轮没有提交、推送、部署或修改日用服务。

@@ -75,6 +75,7 @@
     "ajv-formats": "^3.0.1",
     "better-sqlite3": "12.11.1",
     "dotenv": "^17.4.2",
+    "js-tiktoken": "1.0.21",
     "ws": "^8.21.3",
     "yaml": "^2.9.0"
   },
