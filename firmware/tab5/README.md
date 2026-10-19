@@ -262,10 +262,10 @@ BSP 原生面板坐标是 720×1280 竖屏；固件在 `octo_ui_start` 里显式
 - 回复页：单行输入框 + 语音按钮 + 发送按钮 + 屏幕键盘（英文/数字布局；中文短回复请用
   固定回发按钮）。自由文本走网关原生 `reply.submit`（≤4000 字，设备侧收紧到 240 字，
   仍强制写入 test-inbox）；发送结果由 `reply.accepted` 反馈。点「语音」就地录音：
-  键盘让位给同区域的录音面板（状态眉题 + 15 秒进度条与已录时长 + 「停止」），
-  再点「停止」或 15 秒自动封顶；录音/上传/识别期间输入框与语音/发送按钮全部禁用。
+  键盘让位给同区域的录音面板（状态眉题 + 180 秒进度条、实时音量条、已录时长和「停止」），
+  再点「停止」或 180 秒自动封顶；录音/上传/识别期间输入框与语音/发送按钮全部禁用。
   麦克风链路为 ES7210 双麦 ADC（`esp_codec_dev`，增益 24 dB），PCM 16 kHz / 16 bit /
-  单声道，录音落在 PSRAM 的 480 KB 静态缓冲区；上传走网关音频通道——
+  单声道，录音落在 PSRAM 的 5.76 MB 缓冲区；上传走网关音频通道——
   `audio.begin`（codec `pcm-s16le`、duration、`submit:false` 草稿模式）→
   `audio.chunk`（18 KB 原始 PCM 逐片 base64）→ `audio.end`。识别由网关侧 STT 配置决定：
   `audio.accepted` 后进入「识别中」，`audio.result` recognized 时识别文本作为草稿填入
@@ -274,10 +274,10 @@ BSP 原生面板坐标是 720×1280 竖屏；固件在 `octo_ui_start` 里显式
   换新 `audio_id`）+ 返回；旧网关对 `audio.begin` 回「未知 WS 消息类型」时按
   「网关不支持语音」失败处理。语音入口需要详情上下文，`s_detail_id` 为空时语音按钮禁用；
   草稿结果只接受当前 `audio_id`、只写回发起录音的那条事项，离开回复页即取消录音（不上传）。
-  `esp_codec_dev_read()`（1.5.x）成功返回状态码 0 而非字节数，录音按请求字节累计，录满 480 KB 自动停止；
+  `esp_codec_dev_read()`（1.5.x）成功返回状态码 0 而非字节数，录音按请求字节累计，录满 5.76 MB 自动停止；
 - 语音助手（2026-09-14，⚠️ 仅主机渲染与构建验证）：一级页面右下角「语音助手」打开全屏单焦点视图，
   不依赖选中事项，也不改用量/事项/设置宿主页。没有内容时不造「你说 / 回复」空容器；点「开始说话」
-  录音、「说完了，发送」结束（15 秒自动封顶），整段录完后按
+  录音、「说完了，发送」结束（180 秒自动封顶），整段录完后按
   2880 字节分块上传到同一 `audio.*` 通道并携带 `conversation_id`/`turn_id`；界面按阶段只显示当前需要的
   邀请、录音进度、原话上下文、可滚动回复或确认区。回复页主按钮为「继续提问」，只换本轮不累积聊天。
   修改事项的请求（如“把第一条标为已读”）进入独立确认区，默认焦点在取消，点「确认…」才发送
@@ -324,7 +324,7 @@ BSP 原生面板坐标是 720×1280 竖屏；固件在 `octo_ui_start` 里显式
 11. 顶栏时钟（⚠️ 待实机验证）：各页面右上角显示 HH:MM 与日期星期，每秒刷新；
     SNTP 未校时时显示 `--:--`；
 12. 回复页（⚠️ 待实机验证）：详情页点「回复 »」进回复页；点「语音」说一句话后点
-    「停止」（或等 15 秒自动停），面板走完「上传中 → 识别中」后识别文本作为可编辑
+    「停止」（或等 180 秒自动停），面板走完「上传中 → 识别中」后识别文本作为可编辑
     草稿出现在输入框；点「发送」后 `pnpm exec tsx src/cli.ts inbox` 只能在
     `test-inbox` 查到该文本；未点发送前 inbox 查不到；网关未配置 STT 时显示
     「识别服务未配置」并可返回键盘，失败时可点「重试」。
@@ -421,3 +421,20 @@ C6 镜像，仍以同一份 M5Stack 官方指南和 M5Burner 中的对应镜像�
 - pending 落 NVS（`agent_proj/rev/sess/rid/txt` 五个 key）：POST 发出前断电不丢 request_id，重启后开助手页如实提示「上次的项目提问可能未送达」并可原 ID 重试（网关幂等）；收到 202 即清除。排队态提供「撤回提问」按钮，`POST /v2/agent-input/actions`（cancel），消息 revision 随轮询缓存。
 - `octo shot assistant` 合成走查扩到 13 张（新增 targets / target-project / submitting / submit-failed / project-done / delivery-unknown）：注入演示目录驱动目标切换；TRANSCRIBED 触发真实提交，演示 project_id 被网关按 403「项目提问需要设备 TLS 入口」拒绝，顺带覆盖真实失败透传与重试态；done/queue_state 直接驱动 UI。快照在持锁状态下渲染（`lv_refr_now`），SUBMITTING 瞬态靠持锁快照挡住失败回调。
 - 截图传输：USB-JTAG 无流控，约每轮随机丢一行 base64 chunk；发送端已逐行 `fflush`+让渡并在走查期间全局静音日志，脚本端跨次跳过坏帧只补齐缺的图。13/13 已全量落盘 `artifacts/tab5-screenshots/`（gitignored）。
+
+
+### 2026年10月19日 全天待机
+
+待机页使用 `octo_ambient.c` 和共享 `ambient_sky.h`：按本地时间连续变化的清晰天空、深色地景及装饰性日月轨迹，无雾层。语音首页「待机」可直接进入，未操作的待命页也按闲置设置进入；录音、识别、草稿、回复及待核对提交不自动遮盖。轻点任意位置返回原页面。
+
+在「更多功能 → 设置 → 待机布局」选择时间、日期、天气组件，添加/隐藏、拖动、加减大小、开关日月。保存写入独立 NVS `ambient/layout`，取消保留原布局；保存失败留在编辑器。天气超过30分钟未刷新后隐藏。数字字体不含标点，因此时钟冒号用原生圆点绘制。
+
+专用主机测试在 `tests/ambient`，需要本工程 managed_components 的 LVGL 和原生 C/C++ 工具链：
+
+```sh
+cmake -S firmware/tab5/tests/ambient -B /tmp/anyvia-ambient-tests -G Ninja
+cmake --build /tmp/anyvia-ambient-tests
+/tmp/anyvia-ambient-tests/ambient-test /tmp/anyvia-ambient.ppm
+```
+
+它验证实际 LVGL 组件树及 NVS 测试边界，不替代手指触控或断电耐久验收。

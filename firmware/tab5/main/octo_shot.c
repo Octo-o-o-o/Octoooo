@@ -11,6 +11,7 @@
 #include "esp_wifi.h"
 #include "esp_hosted.h"
 #include "octo_audio.h"
+#include "octo_ui.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "hal/usb_serial_jtag_ll.h"
@@ -179,7 +180,13 @@ static esp_err_t capture(const char *name)
     const esp_err_t err = grab_rle(name, &rle, &used, &width, &height);
     bsp_display_unlock();
     if (err != ESP_OK) return err;
-    return ship_rle(name, rle, used, width, height);
+    /* A current framebuffer uses the same paced USB transport as other shots.
+     * Keep unrelated logs from overrunning the USB/JTAG FIFO during transfer. */
+    const esp_log_level_t previous=esp_log_level_get("*");
+    esp_log_level_set("*",ESP_LOG_NONE);
+    const esp_err_t result=ship_rle(name,rle,used,width,height);
+    esp_log_level_set("*",previous);
+    return result;
 }
 
 static void apply_event(oac_event_kind_t kind, const oac_status_t *status, const char *text,
@@ -390,6 +397,18 @@ static void handle_line(char *line)
 #endif
         fflush(stdout);
         return;
+    }
+    /* Local navigation only. These routes cannot inject content, authorize,
+     * record, send a reply, or mark a reminder read. */
+    if (strncmp(line,"octo view ",10)==0) {
+        if(octo_audio_is_recording())return;
+        if(!bsp_display_lock(1000))return;
+        if(!strcmp(line+10,"personal"))octo_ui_open_personal();
+        else if(!strcmp(line+10,"attention"))octo_ui_open_attention();
+        else if(!strcmp(line+10,"usage"))octo_ui_open_usage();
+        else if(!strcmp(line+10,"ambient"))octo_ui_open_ambient();
+        else if(!strcmp(line+10,"voice"))octo_ui_open_voice();
+        bsp_display_unlock();return;
     }
     if (strcmp(line, "octo shot") == 0 || strcmp(line, "octo shot current") == 0) {
         (void)capture("current");

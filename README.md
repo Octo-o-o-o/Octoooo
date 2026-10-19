@@ -162,6 +162,7 @@ Web owner 批准配对时可明确勾选「允许查看账号用量」，默认�
 | [docs/review/2026-09-05-main-consolidation-Astra.md](docs/review/2026-09-05-main-consolidation-Astra.md) | 2026-09-05 本地分支 / worktree 整合说明 | 整合边界（开发代码可整合 ≠ 生产就绪） |
 | [docs/contracts/](docs/contracts/README.md) | Provider inventory、Activity、事件信封三份 JSON Schema 与 validator profile | canonical · 机器契约 |
 | [firmware/tab5/](firmware/tab5/README.md) | ESP32-P4 两阶段固件、ESP32-C6 配套固件与实机步骤 | 实现与硬件验收手册 |
+| [全局前端录音规范](docs/brand/design-translation.md#跨端录音统一规范2026-10-19) | 默认最长 180 秒、真实音量动效、清晰反馈与跨端验收要求 | canonical · 跨端前端要求；适配状态另记 |
 | [surfaces/](surfaces/README.md) | Apple / Android / HarmonyOS / Wear / GT3 原生 Surface 工程与各平台模拟器门禁（2026-09-15 自 AI_Monitor r6 候选并入） | 实现；模拟器级证据，真机签名/推送/GT3 SDK 见 docs/profiles/r6-surfaces.md |
 | [experiments/ipad2-monitor/](experiments/ipad2-monitor/README.md) | iPad 2 / iOS 9 旧设备作弱显示终端的独立实验：ES5 页面 + 15 s 快照轮询、假数据；不接网关、不进 `pnpm gate` | 实验（spike，soak 结论待回填 docs/05） |
 | [docs/00-inputs/gpt-pcf-v1.1.md](docs/00-inputs/gpt-pcf-v1.1.md) | GPT "Personal Computing Fabric v1.1" 方案原文（参考输入，非定案） | 输入存档 |

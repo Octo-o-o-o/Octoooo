@@ -60,7 +60,8 @@ static const char *const LONG_REPLY =
  "还有 2 项在等你处理，可以说“需要我处理的任务”。\n查询范围：本设备已授权的来源任务观测，共 9 个任务。\n"
  "另有 58 条未读事项（事项不是任务，可以说“查看未读事项”）。";
 static int submitted, last_action;
-static void action(octo_ui_action_t a, const char *id, const char *text) { (void)text;assert(strlen(id)==36);last_action=a;++submitted; }
+static unsigned personal_reads;
+static void action(octo_ui_action_t a, const char *id, const char *text) { (void)text;if(a==OCTO_UI_ACTION_PERSONAL_REFRESH){assert(id==NULL);++personal_reads;return;}assert(id&&strlen(id)==36);last_action=a;++submitted; }
 static void press(bsp_btn_t button, bsp_btn_ev_t event) { on_key(button,event,NULL);tick(NULL);lv_obj_update_layout(lv_screen_active()); }
 static void deliver(oac_event_kind_t kind, const char *code, const char *text) {
  static oac_event_t ev;memset(&ev,0,sizeof(ev));ev.kind=kind;

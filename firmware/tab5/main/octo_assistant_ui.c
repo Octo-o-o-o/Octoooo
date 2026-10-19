@@ -1,6 +1,8 @@
 #include "octo_assistant_ui.h"
+#include "octo_ui.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "octo_keys.h"
@@ -40,8 +42,13 @@ static const char *const PHASE_TEXT[] = {
 };
 
 static lv_obj_t *s_entry, *s_panel, *s_back, *s_title, *s_phase, *s_phase_dot, *s_phase_label;
+static lv_obj_t *s_attention_button;
+static unsigned s_attention_count;
+void octo_assistant_ui_attention(unsigned count){s_attention_count=count;if(s_attention_button)lv_label_set_text_fmt(lv_obj_get_child(s_attention_button,0),"待处理提醒 · %u",count);}
 static lv_obj_t *s_focus, *s_headline, *s_support, *s_note;
 static lv_obj_t *s_progress, *s_elapsed, *s_record_cap;
+static lv_obj_t *s_meter[13];
+static int s_meter_level;
 static lv_obj_t *s_context, *s_context_label, *s_transcript_box, *s_transcript;
 static lv_obj_t *s_processing;
 static lv_obj_t *s_reply_area, *s_reply_box, *s_reply, *s_scroll_cue;
@@ -242,18 +249,18 @@ static const char *target_label(void)
 /* 录音走的是助手音频还是 agent-input 转写：选中项目/会话目标时为转写。 */
 bool octo_assistant_ui_project_round(void)
 {
-    return s_open && s_target >= 0;
+    /* Bind upload to the recipient captured when recording started. */
+    return s_record_project.id[0] != '\0' || s_record_session[0] != '\0';
 }
 
-static void picker_select(int index)
+static bool picker_select(int index)
 {
-    if (octo_network_agent_pending()) return;
+    if (octo_network_agent_pending()) { octo_network_agent_queue(); return false; }
     octo_speech_cancel();
     stop_queue_poll();
     lv_label_set_text(s_reply, "");
-    set_phase(A_READY, NULL);
     const int total = (int)target_total();
-    if (total <= 0) return;
+    if (total <= 0) return false;
     if (index < 0) index = total - 1;
     if (index >= total) index = 0;
     s_target = index - 1;
@@ -264,19 +271,26 @@ static void picker_select(int index)
         copy_text(s_project_session, sizeof(s_project_session), s_sessions[s_target - (int)s_project_count].id);
     }
     lv_label_set_text(lv_obj_get_child(s_target_btn, 0), target_label());
+    set_phase(A_READY, NULL);
+    ESP_LOGI(TAG,"recipient selected index=%d chosen=%d",s_target,s_target_chosen);
+    return true;
 }
 
 static void picker_row_event(lv_event_t *event)
 {
-    picker_select((int)(intptr_t)lv_event_get_user_data(event));
+    if (!picker_select((int)(intptr_t)lv_event_get_user_data(event))) return;
     s_picker_open = false;
     hidden(s_picker, true);
+    hidden(s_target_btn, false);
 }
 
 static void show_picker(void)
 {
     octo_speech_cancel();
     if (!s_picker_open) {
+        const octo_theme_t *theme = focus_theme();
+        lv_obj_set_style_bg_color(s_picker, lv_color_hex(theme->card), LV_PART_MAIN);
+        lv_obj_set_style_text_color(lv_obj_get_child(s_picker, 0), lv_color_hex(theme->text), LV_PART_MAIN);
         lv_obj_clean(s_picker_list);
         const int total = (int)target_total();
         for (int i = 0; i < total; ++i) {
@@ -397,6 +411,7 @@ static void apply_layout(void)
     hidden(s_progress, !recording);
     hidden(s_elapsed, !recording);
     hidden(s_record_cap, !recording);
+    for (unsigned i=0; i<13; ++i) hidden(s_meter[i], !recording);
     hidden(s_context, !context);
     hidden(s_processing, !processing);
     hidden(s_reply_area, !reply);
@@ -464,6 +479,7 @@ static void restyle(void)
     lv_obj_set_style_radius(s_progress, 3, LV_PART_MAIN);
     lv_obj_set_style_text_color(s_elapsed, lv_color_hex(theme->text), LV_PART_MAIN);
     lv_obj_set_style_text_color(s_record_cap, lv_color_hex(theme->muted), LV_PART_MAIN);
+    for (unsigned i=0; i<13; ++i) lv_obj_set_style_bg_color(s_meter[i], lv_color_hex(theme->accent), LV_PART_MAIN);
     style_ghost(s_back);
     style_primary(s_entry, theme->accent, theme->on_accent);
     style_primary(s_mic, s_phase_id == A_RECORDING ? theme->red : theme->accent, theme->on_accent);
@@ -622,6 +638,7 @@ void octo_assistant_ui_open(void)
     if (octo_network_agent_pending()) {
         s_pending_live = true;
         set_phase(A_FAILED, "上次的项目提问可能未送达，可以重试提交。");
+        octo_network_agent_queue();
     }
 }
 
@@ -726,8 +743,17 @@ void octo_assistant_ui_catalog(const octo_agent_project_t *projects, unsigned pr
 {
     if (!s_open || !bsp_display_lock(1000)) return;
     if (can_cancel_round() || s_phase_id == A_SUBMITTING) { bsp_display_unlock(); return; }
-    // A catalog replacement invalidates the index selection; never choose a fallback receiver.
-    s_target_chosen = false;
+    /* Refreshes can arrive after a touch selection. Preserve the exact identity
+     * and revision, rather than clearing a choice or carrying its old index. */
+    const bool chosen = s_target_chosen;
+    const bool general = chosen && s_target < 0;
+    octo_agent_project_t selected_project = {0};
+    char selected_session[40] = {0};
+    if (chosen && s_target >= 0) {
+        if ((unsigned)s_target < s_project_count) selected_project = s_projects[s_target];
+        else if ((unsigned)(s_target-(int)s_project_count) < s_session_count)
+            copy_text(selected_session,sizeof(selected_session),s_sessions[s_target-(int)s_project_count].id);
+    }
     if (projects != NULL) {
         s_project_count = project_count > OCTO_AGENT_PROJECT_MAX ? OCTO_AGENT_PROJECT_MAX : project_count;
         memcpy(s_projects, projects, s_project_count * sizeof(octo_agent_project_t));
@@ -737,8 +763,22 @@ void octo_assistant_ui_catalog(const octo_agent_project_t *projects, unsigned pr
         s_session_count = session_count > OCTO_AGENT_SESSION_MAX ? OCTO_AGENT_SESSION_MAX : session_count;
         memcpy(s_sessions, sessions, s_session_count * sizeof(octo_agent_session_t));
     }
-    /* 目录刷新后校正选中目标；目标消失则回落到通用助手。 */
-    if (s_target >= (int)(s_project_count + s_session_count)) s_target = -1;
+    s_target = -1; s_target_chosen = general;
+    if (selected_project.id[0]) {
+        for (unsigned i=0;i<s_project_count;++i) {
+            if (!strcmp(selected_project.id,s_projects[i].id) && !strcmp(selected_project.revision,s_projects[i].revision)) {
+                s_target=(int)i;s_target_chosen=true;break;
+            }
+        }
+    } else if (selected_session[0]) {
+        for (unsigned i=0;i<s_session_count;++i) if (!strcmp(selected_session,s_sessions[i].id)) {
+            s_target=(int)(s_project_count+i);s_target_chosen=true;break;
+        }
+    }
+    if (chosen && !s_target_chosen) {
+        s_project_session[0]=0;
+        if (s_phase_id==A_READY) lv_label_set_text(s_support,"原接收方或项目版本已变化，请重新选择。");
+    }
     button_text(s_target_btn, target_label());
     if (note != NULL && note[0] != '\0' && s_phase_id == A_READY) lv_label_set_text(s_support, note);
     if (s_picker_open) { s_picker_open = false; show_picker(); }
@@ -769,7 +809,8 @@ void octo_assistant_ui_project_failed(const char *detail)
 void octo_assistant_ui_invalidate(void)
 {
     if (!s_panel || !bsp_display_lock(1000)) return;
-    stop_queue_poll(); s_round_cancelled = true;
+    const bool interrupted = s_open && s_phase_id != A_READY;
+    stop_queue_poll(); s_round_cancelled = interrupted;
     s_target = -1; s_target_chosen = false; s_catalog_loaded = false;
     s_project_count = s_session_count = 0;
     memset(s_projects, 0, sizeof(s_projects)); memset(s_sessions, 0, sizeof(s_sessions));
@@ -778,7 +819,8 @@ void octo_assistant_ui_invalidate(void)
     lv_label_set_text(s_reply, ""); lv_label_set_text(s_transcript, ""); lv_textarea_set_text(s_draft, "");
     button_text(s_target_btn, "选择接收方");
     s_pending_live = octo_network_agent_pending();
-    set_phase(A_FAILED, "设备授权已中断。重新连接后核对原请求。");
+    set_phase(interrupted || s_pending_live ? A_FAILED : A_READY,
+              interrupted || s_pending_live ? "设备授权已中断。重新连接后核对原请求。" : NULL);
     bsp_display_unlock();
 }
 
@@ -813,9 +855,16 @@ static void tick(lv_timer_t *timer)
         if (elapsed > OCTO_AUDIO_MAX_DURATION_MS) elapsed = OCTO_AUDIO_MAX_DURATION_MS;
         lv_bar_set_value(s_progress, (int32_t)elapsed, LV_ANIM_OFF);
         lv_label_set_text_fmt(s_elapsed, "%lu.%lu 秒", (unsigned long)(elapsed / 1000), (unsigned long)(elapsed % 1000 / 100));
-        /* 录满 15 秒由音频任务自动停止，界面随之进入上传。 */
+        const int measured=octo_audio_level();
+        s_meter_level=(s_meter_level*2+measured*3)/5;
+        for (int i=0; i<13; ++i) {
+            const int envelope=7-abs(i-6), height=4+s_meter_level*envelope*68/700;
+            lv_obj_set_height(s_meter[i], height);
+            lv_obj_set_y(s_meter[i], 510-height/2);
+        }
+        /* 音频任务到达 180 秒上限后自动停止。 */
         if (elapsed > 300 && !octo_audio_is_recording()) set_phase(A_UPLOADING, NULL);
-    } else if (awaiting_gateway() && now - s_phase_tick > 45000) {
+    } else if (awaiting_gateway() && now - s_phase_tick > 90000) {
         if (s_phase_id != A_EXECUTING) octo_network_assistant_cancel();
         set_phase(A_FAILED, "等待网关结果超时，请重试。");
     } else if (s_phase_id == A_REPLY) {
@@ -895,6 +944,8 @@ void octo_assistant_ui_set_root(bool root_view)
     hidden(s_entry, !root_view || s_open);
     if (root_view && !s_open) lv_obj_move_foreground(s_entry);
 }
+
+bool octo_assistant_ui_can_idle(void) { return s_phase_id == A_READY && !s_picker_open && !octo_network_agent_pending(); }
 
 bool octo_assistant_ui_is_open(void)
 {
@@ -988,6 +1039,9 @@ bool octo_assistant_ui_key(const octo_key_event_t *event)
     return true;
 }
 
+static void ambient_event(lv_event_t *event){(void)event;octo_ui_open_ambient();}
+static void personal_event(lv_event_t *event){(void)event;close_panel(false);octo_ui_open_personal();}
+static void attention_event(lv_event_t *event){(void)event;close_panel(false);octo_ui_open_attention();}
 void octo_assistant_ui_create(lv_obj_t *screen)
 {
     /* 入口停在底栏三点导航上方，尺寸对齐 Demo 的 200×64。 */
@@ -996,13 +1050,17 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     s_panel = box(screen, 0, 0, 1280, 720);
     lv_obj_set_style_bg_opa(s_panel, LV_OPA_COVER, LV_PART_MAIN);
 
+    button(s_panel,"事项摘要",880,28,180,64,personal_event,NULL);
+    s_attention_button=button(s_panel,"待处理提醒",650,28,210,64,attention_event,NULL);
+    octo_assistant_ui_attention(s_attention_count);
+    button(s_panel, "待机", 410, 28, 100, 64, ambient_event, NULL);
     s_back = button(s_panel, "更多功能", 1090, 28, 144, 64, back_event, NULL);
     s_title = text(s_panel, "Anyvia");
     lv_obj_set_pos(s_title, 48, 36);
     lv_obj_set_width(s_title, 200);
     lv_obj_set_style_text_font(s_title, &lv_font_octo_ui_32, LV_PART_MAIN);
 
-    s_phase = box(s_panel, 730, 36, 320, 48);
+    s_phase = box(s_panel, 270, 36, 360, 48);
     lv_obj_set_flex_flow(s_phase, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(s_phase, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(s_phase, 10, LV_PART_MAIN);
@@ -1037,10 +1095,19 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     lv_bar_set_range(s_progress, 0, OCTO_AUDIO_MAX_DURATION_MS);
     s_elapsed = text(s_panel, "0.0 秒");
     lv_obj_set_pos(s_elapsed, 464, 425);
-    s_record_cap = text(s_panel, "最长 15 秒");
+    s_record_cap = text(s_panel, "最长 180 秒");
     lv_obj_set_pos(s_record_cap, 640, 425);
     lv_obj_set_width(s_record_cap, 176);
     lv_obj_set_style_text_align(s_record_cap, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
+    for (int i=0; i<13; ++i) {
+        s_meter[i]=lv_obj_create(s_panel);
+        lv_obj_remove_style_all(s_meter[i]);
+        lv_obj_set_size(s_meter[i], 8, 4);
+        lv_obj_set_pos(s_meter[i], 540+i*16, 508);
+        lv_obj_set_style_bg_opa(s_meter[i], LV_OPA_COVER, 0);
+        lv_obj_set_style_radius(s_meter[i], 4, 0);
+        lv_obj_remove_flag(s_meter[i], LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_SCROLLABLE);
+    }
 
     s_context = box(s_panel, 176, 141, 928, 121);
     lv_obj_set_flex_flow(s_context, LV_FLEX_FLOW_COLUMN);

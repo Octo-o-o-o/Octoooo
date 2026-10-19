@@ -1965,6 +1965,8 @@ describe("持久化路径安全", () => {
       env.OCTO_OWNER_TOKEN = ownerToken;
       env.OCTO_HOST = "127.0.0.1";
       env.OCTO_PORT = "18787";
+      env.OCTO_SESSION_SCAN = "false";
+      env.OCTO_QUOTA_OFFICIAL = "0";
       env.OCTO_DB_PATH = join(directory, "data", "octoooo.sqlite");
       env.OCTO_EVENT_LOG = join(directory, "logs", "events.jsonl");
       env.OCTO_DEVICES_PATH = inventoryPath;
@@ -2042,7 +2044,7 @@ describe("持久化路径安全", () => {
         await new Promise<void>((resolveWait, reject) => {
           const timer = setTimeout(() => {
             reject(new Error(`gateway 未启动: ${stdout}\n${stderr}`));
-          }, 10_000);
+          }, process.platform === "win32" ? 20_000 : 10_000);
           child.stdout?.on("data", (chunk: string) => {
             if (`${stdout}${chunk}`.includes("gateway.started")) {
               clearTimeout(timer);

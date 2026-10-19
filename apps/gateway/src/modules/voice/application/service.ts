@@ -114,7 +114,7 @@ handleAudioBegin(device: Device, message: Record<string, unknown>): void {
     }
     const sampleRate = requireInteger(message.sample_rate, "sample_rate", 8_000, 48_000);
     const channels = requireInteger(message.channels, "channels", 1, 2);
-    const durationMs = requireInteger(message.duration_ms, "duration_ms", 1, 30_000);
+    const durationMs = requireInteger(message.duration_ms, "duration_ms", 1, AUDIO_MAX_DURATION_MS);
     if (activityId !== undefined) {
       this.ports.requireActivity(device, activityId);
     }
@@ -220,7 +220,7 @@ handleAudioChunk(
     }
     const decoded = Buffer.from(data, "base64");
     if (session.totalBytes + decoded.length > AUDIO_MAX_TOTAL_BYTES) {
-      this.failAudio(socket, audioId, "音频总大小超过 1 MiB", "too_large");
+      this.failAudio(socket, audioId, "音频总大小超过 6 MiB", "too_large");
       return;
     }
     session.chunks.push(decoded);

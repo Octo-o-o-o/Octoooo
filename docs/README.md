@@ -1,5 +1,7 @@
 # Anyvia 文档入口
 
+[全局前端录音规范](brand/design-translation.md#跨端录音统一规范2026-10-19)：所有录音入口默认最长 180 秒，必须展示随真实麦克风音量变化且清晰可见的动效，并明确显示计时、停录、核对、发送与失败状态。已适配终端与真机验收分别记录。
+
 [记忆检索与演进方案（10-17）](plan/2026-10-17-memory-retrieval-and-evolution.md)及[交叉评审](review/2026-10-17-memory-retrieval-cross-review.md)：研究已定稿；先做限额需求探针，再决定词法接入，向量与 Reflection 暂缓。未实施、未做效果验收，不覆盖现有 SLO FAIL。
 
 [记忆检索本地筛查（10-18）](implementation/2026-10-18-memory-retrieval.md)、[历史样本](implementation/2026-10-18-memory-retrieval-history.md)、[来源对应](implementation/2026-10-18-memory-retrieval-correspondence.md)、[双预算/资源](implementation/2026-10-18-memory-retrieval-local-labels.md)及[oMLX实测](implementation/2026-10-18-memory-retrieval-omlx.md)：已核8个原始任务及版本，完成本地Qwen3.5-9B两遍标注与共享身份2000 token／16KiB公平编译。前轮[36组诊断](implementation/2026-10-18-memory-retrieval-label-repair.md)及最新[19组历史补证](implementation/2026-10-18-memory-retrieval-history-completion.md)：原8查询不变，扩展104池37可判/67unknown；原19仍未判，实际完整预算历史直接支持缺口0，真实语料资源也有FAIL，P1未启动；最终gate为2593通过/59跳过。SLO既有FAIL保留，私人材料本地加密。[最新独立审查](review/2026-10-18-memory-retrieval-history-completion-review.md)仅覆盖离线方法，不代表产品验收。

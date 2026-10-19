@@ -6,9 +6,9 @@
 
 #include "esp_err.h"
 
-/* 录音上限 15s：16 kHz × 16 bit × 单声道 = 32 KB/s，共 480 KB，存 PSRAM。 */
-#define OCTO_AUDIO_MAX_DURATION_MS 15000
-#define OCTO_AUDIO_CAPACITY (480 * 1024)
+/* 16 kHz × 16 bit × 单声道，最长 180 秒，PCM 存于 PSRAM。 */
+#define OCTO_AUDIO_MAX_DURATION_MS 180000
+#define OCTO_AUDIO_CAPACITY (32u * OCTO_AUDIO_MAX_DURATION_MS)
 
 typedef void (*octo_audio_done_cb_t)(const uint8_t *pcm, size_t len, uint32_t duration_ms,
                                      esp_err_t err, void *ctx);
@@ -25,6 +25,7 @@ void octo_audio_stop(void);
 void octo_audio_cancel(void);
 bool octo_audio_is_recording(void);
 bool octo_audio_is_assistant(void);
+int octo_audio_level(void);
 
 /* 缓冲区在下一次 octo_audio_start 之前保持有效，上传路径直接读取。 */
 const uint8_t *octo_audio_last_buffer(void);

@@ -80,7 +80,7 @@ export async function rotateHostRoot(root: string, envelopePath: string): Promis
   const trust = createPublicKey(readFileSync(join(root, "trust-root.pub"))), envelope = JSON.parse(readFileSync(envelopePath, "utf8")), nextRoot = verifyRootTransition(envelope, trust, installed.root_sequence ?? "0", installed.minimum_version);
   // Installing the transition never blesses packages signed by the previous root.
   const next = { ...installed, root_sequence: envelope.transition.sequence, trusted_root_digest: "sha256:" + createHash("sha256").update(nextRoot.export({ format: "der", type: "spki" })).digest("hex"), minimum_version: envelope.transition.minimum_secure_version };
-  atomic(join(root, "root-transition.json"), { envelope, previous_root: trust.export({ format: "pem", type: "spki" }), previous_installation: installed }); await advanceInstalledSecurity(next, String(nextRoot.export({ format: "pem", type: "spki" })), envelope); const temporary = join(root, "trust-root." + randomUUID() + ".tmp"); writeFileSync(temporary, nextRoot.export({ format: "pem", type: "spki" }), { mode: 0o600, flag: "wx" }); const fd = openSync(temporary, "r"); try { fsyncSync(fd); } finally { closeSync(fd); } renameSync(temporary, join(root, "trust-root.pub")); atomic(join(root, "installation.json"), next); return next;
+  atomic(join(root, "root-transition.json"), { envelope, previous_root: trust.export({ format: "pem", type: "spki" }), previous_installation: installed }); await advanceInstalledSecurity(next, String(nextRoot.export({ format: "pem", type: "spki" })), envelope); const temporary = join(root, "trust-root." + randomUUID() + ".tmp"); writeFileSync(temporary, nextRoot.export({ format: "pem", type: "spki" }), { mode: 0o600, flag: "wx" }); const fd = openSync(temporary, "r+"); try { fsyncSync(fd); } finally { closeSync(fd); } renameSync(temporary, join(root, "trust-root.pub")); atomic(join(root, "installation.json"), next); return next;
 }
 export async function recoverHostRoot(root: string): Promise<Installation> {
   if (!isAbsolute(root)) throw new HostError("AUTH_REVOKED");
@@ -91,7 +91,7 @@ export async function recoverHostRoot(root: string): Promise<Installation> {
   const actual = createPublicKey(readFileSync(join(root, "trust-root.pub"))), actualDigest = "sha256:" + createHash("sha256").update(actual.export({ format: "der", type: "spki" })).digest("hex");
   if (actualDigest !== next.trusted_root_digest && actualDigest !== current.trusted_root_digest) throw new HostError("RESTORE_QUARANTINED");
   await advanceInstalledSecurity(next, String(nextRoot.export({ format: "pem", type: "spki" })), pending.envelope);
-  const temporary = join(root, "trust-root." + randomUUID() + ".tmp"); writeFileSync(temporary, nextRoot.export({ format: "pem", type: "spki" }), { flag: "wx", mode: 0o600 }); const fd = openSync(temporary, "r"); try { fsyncSync(fd); } finally { closeSync(fd); } renameSync(temporary, join(root, "trust-root.pub")); atomic(join(root, "installation.json"), next); return readInstallation(root);
+  const temporary = join(root, "trust-root." + randomUUID() + ".tmp"); writeFileSync(temporary, nextRoot.export({ format: "pem", type: "spki" }), { flag: "wx", mode: 0o600 }); const fd = openSync(temporary, "r+"); try { fsyncSync(fd); } finally { closeSync(fd); } renameSync(temporary, join(root, "trust-root.pub")); atomic(join(root, "installation.json"), next); return readInstallation(root);
 }
 
 function anchorFor(installed: Installation): RemoteHostSecurity | null {

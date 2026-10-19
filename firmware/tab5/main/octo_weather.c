@@ -23,6 +23,7 @@ static const char *TAG = "octo_weather";
 
 static SemaphoreHandle_t s_lock;
 static bool s_ready;
+static TickType_t s_observed;
 static char s_text[OCTO_WEATHER_TEXT_MAX];
 
 static bool valid_coord(const char *text)
@@ -183,6 +184,7 @@ static void weather_task(void *argument)
             xSemaphoreTake(s_lock, portMAX_DELAY);
             strlcpy(s_text, text, sizeof(s_text));
             s_ready = true;
+            s_observed = xTaskGetTickCount();
             xSemaphoreGive(s_lock);
             ESP_LOGI(TAG, "Weather ready: %s", text);
             vTaskDelay(pdMS_TO_TICKS(OCTO_WEATHER_OK_MS));
@@ -217,7 +219,7 @@ bool octo_weather_copy(char *out, size_t out_size)
         return false;
     }
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    ready = s_ready && s_text[0] != '\0';
+    ready = s_ready && s_text[0] != '\0' && (TickType_t)(xTaskGetTickCount()-s_observed) < pdMS_TO_TICKS(1800000);
     if (ready) {
         strlcpy(out, s_text, out_size);
     }

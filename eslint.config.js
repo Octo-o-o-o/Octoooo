@@ -12,6 +12,7 @@ export default tseslint.config(
       "apps/web/legacy/client.js",
       "coverage/**",
       "artifacts/**",
+      "data/**",
       "firmware/**",
       "surfaces/**",
       "experiments/ipad2-monitor/public/**",

@@ -2,12 +2,16 @@
 
 每种板卡单独构建；复用网关契约、设备身份与配对授权，不复用其他芯片的二进制或屏幕坐标。
 
+当前四设备界面包含个人事项只读摘要、HITL 待处理提醒和已授权用量。GM800、Tab5、AI Passport 直接读取各自获准的 v3 摘要；微雪通过独立配对的 USB 伴随程序读取相同投影。摘要仅保留共享名称、状态和原版本，连接、许可或短期显示租约失效后清除旧内容。提醒的“已读”同步不代表批准工具执行。
+
+语音待命页显示待处理提醒数量，录音期间不自动切换页面。GM800、Tab5 有提醒入口；Passport 待命时长按上查看提醒、长按下查看摘要；微雪轻点左右切换语音、摘要、提醒和用量。各设备录音上限均为 180 秒，录音动效必须跟随实际麦克风电平。
+
 | 设备 | 固件入口 | 当前边界 |
 |---|---|---|
 | M5Stack Tab5 | [tab5](tab5/README.md) | ESP32-P4 + C6，横屏触摸、语音及 SD 媒体；真机抓屏见该目录「真机抓屏」；实机历史见该目录 |
 | FoloToy AI Passport | [ai-passport](ai-passport/README.md) | ESP32-C3，240×320、三个按键；2026-09-12 已刷入、配对及真实用量同步；修正版物理体验待验 |
 | Espressif ESP-Mosaico | 已归档 → [../artifacts/mosaico-firmware/](../artifacts/mosaico-firmware/ARCHIVE.md) | 设备已退货（2026-09-29）；源码保留于归档目录，IDF master v6.2.0 编译已过，真机未验证 |
-| Waveshare ESP32-S3-Touch-AMOLED-1.75C | 现有外部 Round Agent Monitor 仓库 | 以下为整合评估，本次未迁移或刷写微雪 |
+| Waveshare ESP32-S3-Touch-AMOLED-1.75C | [round-175c](round-175c/README.md) | USB 摘要与项目语音候选；录音、转写、确认发送和回复仍须逐项实机验收 |
 
 ## 微雪项目的整合结论（2026-09-12）
 

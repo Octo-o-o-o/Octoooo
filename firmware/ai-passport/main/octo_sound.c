@@ -39,7 +39,7 @@ static void sound_worker(void *ctx)
             int16_t input[512]; unsigned samples=0, max_level=0, min_level=100, settle=OCTO_SOUND_MIC_SETTLE_BLOCKS;
             int64_t mic_started=esp_timer_get_time();
             const bool streaming = atomic_load(&mic_streaming);
-            while (mic_error == ESP_OK && atomic_load(&mic_requested) && esp_timer_get_time()-mic_started<16000000) {
+            while (mic_error == ESP_OK && atomic_load(&mic_requested) && esp_timer_get_time()-mic_started<181000000LL) {
                 mic_error=bsp_audio_read(input,sizeof(input));
                 if(mic_error!=ESP_OK) break;
                 /* ES8311 打开后前约 80ms 有接近满幅的建立瞬态：不上传、不计入音量，避免静音判定和识别被它污染。 */

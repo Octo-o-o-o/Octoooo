@@ -112,7 +112,7 @@ static void skin_voice_layout(void)
     lv_obj_set_style_text_align(voice_title,LV_TEXT_ALIGN_LEFT,0);
     lv_obj_set_style_text_align(voice_note,LV_TEXT_ALIGN_LEFT,0);
     skin_box(voice_wave,24,active?92:73,192,active?76:30);
-    skin_visible(voice_wave,false);
+    skin_visible(voice_wave,active);
     /* 固定正文高度：真实回复/转写长度不可控，超出部分裁在正文区内，不压页脚与选项。 */
     skin_box(voice_body,18,active?190:84,204,active?80:choosing?70:186);
     lv_obj_set_style_pad_all(voice_body,0,0);

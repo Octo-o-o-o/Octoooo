@@ -22,6 +22,7 @@ void octo_glance_number(char *out, size_t size, uint64_t value, bool money) {
 #include "cJSON.h"
 #include "esp_http_client.h"
 #include "esp_crt_bundle.h"
+#include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/semphr.h"
@@ -67,18 +68,28 @@ static void poll_task(void *arg) {
  for(;;){
   char url[512],id[64],bearer[200];unsigned epoch;bool enabled;
   xSemaphoreTake(guard,portMAX_DELAY);epoch=generation;enabled=active;snprintf(url,sizeof(url),"%s",endpoint);snprintf(id,sizeof(id),"%s",device);snprintf(bearer,sizeof(bearer),"Bearer %s",credential);xSemaphoreGive(guard);
-  if(enabled){
-   octo_glance_t *snapshot=calloc(1,sizeof(*snapshot));char *body=snapshot?calloc(1,16385):NULL;bool ok=false;
+  if(enabled&&esp_get_free_heap_size()>=48*1024){
+   octo_glance_t *snapshot=NULL;char *body=NULL;bool ok=false;int used=0;
    esp_http_client_config_t config={.url=url,.timeout_ms=8000,.disable_auto_redirect=true,.crt_bundle_attach=esp_crt_bundle_attach};
-   esp_http_client_handle_t client=body?esp_http_client_init(&config):NULL;
+   esp_http_client_handle_t client=esp_http_client_init(&config);
    if(client){
     esp_http_client_set_header(client,"Authorization",bearer);esp_http_client_set_header(client,"X-Octo-Device-Id",id);
     esp_http_client_set_header(client,"Octoooo-Protocol-Version","1.1.0");esp_http_client_set_header(client,"Octoooo-Consumption-Version","1");
     if(esp_http_client_open(client,0)==ESP_OK){int64_t length=esp_http_client_fetch_headers(client);int status=esp_http_client_get_status_code(client);
-     if(status==200&&length<=16384){int used=0,n=0;while(used<16384&&(n=esp_http_client_read(client,body+used,16384-used))>0)used+=n;
-      ok=n>=0&&esp_http_client_is_complete_data_received(client)&&parse(body,snapshot);}}
+     if(status==200&&length<=16384){
+      const size_t capacity=length>=0?(size_t)length:16384;
+      /* Keep transport headroom on C3; allocate the bounded response after the TLS handshake. */
+      if(esp_get_free_heap_size()>=capacity+1+16384)body=calloc(1,capacity+1);
+      if(body){int n=0;while((size_t)used<capacity&&(n=esp_http_client_read(client,body+used,capacity-used))>0)used+=n;
+       ok=n>=0&&esp_http_client_is_complete_data_received(client);}
+     }}
     esp_http_client_close(client);esp_http_client_cleanup(client);
-   }free(body);memset(bearer,0,sizeof(bearer));
+   }
+   /* Parse only after releasing the HTTP/TLS client, so JSON and TLS do not peak together. */
+   if(ok&&esp_get_free_heap_size()>=sizeof(*snapshot)+(size_t)used*3+16384){
+    snapshot=calloc(1,sizeof(*snapshot));ok=snapshot&&parse(body,snapshot);
+   }else ok=false;
+   free(body);memset(bearer,0,sizeof(bearer));
    if(!ok&&snapshot)memset(snapshot,0,sizeof(*snapshot));
    xSemaphoreTake(guard,portMAX_DELAY);if(epoch==generation&&active)octo_ui_consumption_update(snapshot?snapshot:&empty_snapshot);xSemaphoreGive(guard);
    free(snapshot);

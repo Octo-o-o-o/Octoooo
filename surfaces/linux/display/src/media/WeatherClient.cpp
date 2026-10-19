@@ -54,6 +54,7 @@ void WeatherClient::refresh() {
                              return;
                          }
                          const auto next = QString::fromStdString(weather_text(weather, temp));
+                         age_.restart();
                          if (next != text_) {
                              text_ = next;
                              emit changed();

@@ -1,4 +1,5 @@
 #include "session/GatewaySession.h"
+#include <cmath>
 
 #include "audio/PcmMix.h"
 #include "platform/Endpoint.h"
@@ -115,6 +116,9 @@ GatewaySession::GatewaySession(SessionIdentity identity, QString creds_file, QOb
     consumption_timer_.setInterval(60000);
     connect(&consumption_timer_, &QTimer::timeout, this, &GatewaySession::pull_consumption);
     consumption_timer_.start();
+    summary_timer_.setInterval(5000);
+    connect(&summary_timer_,&QTimer::timeout,this,[this]{if(summary_visible_)refresh_summaries();});
+    summary_timer_.start();
     voice_timer_.setSingleShot(true);
     connect(&voice_timer_, &QTimer::timeout, this, &GatewaySession::finish_voice_timeout);
 }
@@ -460,6 +464,7 @@ void GatewaySession::handle_audio_result(const QJsonObject& object) {
     const auto status = json_text(object, "status");
     if (status == QLatin1String("recognized")) {
         transcript_ = json_text(object, "text");
+        qInfo()<<"voice transcription received"<<transcript_.toUtf8().size()<<"bytes project"<<project_voice_<<"personal"<<personal_voice_;
         voice_timer_.stop();
         if (project_voice_ || personal_voice_) {
             if (transcript_.trimmed().isEmpty()) {
@@ -536,6 +541,59 @@ void GatewaySession::handle_assistant_reply(const QJsonObject& object) {
     voice_headline_ = QStringLiteral("已完成");
     voice_support_.clear();
     emit changed();
+}
+
+void GatewaySession::show_summaries(bool visible) {
+    if(summary_visible_==visible)return;
+    summary_visible_=visible;
+    if(visible)refresh_summaries();
+    else {++summary_generation_;summary_pending_=false;summaries_={};summary_acc_={};summary_catalog_={};}
+}
+QJsonArray GatewaySession::summaries() const {
+    if(!authenticated_||!summary_age_.isValid()||summary_age_.elapsed()>=12000)return {};
+    for(const auto &entry:summaries_)if(entry.toObject()["expiresAt"].toDouble()<=QDateTime::currentMSecsSinceEpoch())return {};
+    return summaries_;
+}
+void GatewaySession::refresh_summaries(){
+    if(!authenticated_||summary_pending_)return;
+    summary_pending_=true;summary_acc_={};summary_catalog_={};summary_node_.clear();
+    summary_notice_=QStringLiteral("正在核对共享许可");
+    fetch_summary_part(-1,++summary_generation_);
+}
+void GatewaySession::fetch_summary_part(int index,int generation){
+    const auto parsed=parse_endpoint(endpoint_.toStdString());
+    if(!parsed||!authenticated_||generation!=summary_generation_)return;
+    QString path=QStringLiteral("/v3/device/personal/catalog");
+    if(index>=0)path=QStringLiteral("/v3/device/personal/summary?grantId=")+summary_catalog_[index].toObject()["grantId"].toString();
+    QNetworkRequest req(QUrl(QString("%1://%2:%3").arg(QString::fromStdString(parsed->scheme),QString::fromStdString(parsed->host)).arg(parsed->port)+path));
+    req.setRawHeader("Authorization",QByteArray("Bearer ")+token_.toUtf8());
+    req.setRawHeader("X-Octo-Device-Id",identity_.device_id.toUtf8());req.setRawHeader("Octoooo-Protocol-Version",kProtocol);
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::ManualRedirectPolicy);
+    auto *reply=http_.get(req);reply->setReadBufferSize(131073);const int epoch=epoch_;
+    connect(reply,&QNetworkReply::readyRead,reply,[reply]{if(reply->bytesAvailable()>131072)reply->abort();});
+    QTimer::singleShot(8000,reply,[reply]{if(!reply->isFinished())reply->abort();});
+    connect(reply,&QNetworkReply::finished,this,[this,reply,epoch,generation,index]{
+        reply->deleteLater();if(epoch!=epoch_||generation!=summary_generation_||!authenticated_){if(generation==summary_generation_)summary_pending_=false;return;}
+        const auto raw=reply->readAll();const auto o=QJsonDocument::fromJson(raw).object();
+        bool ok=reply->error()==QNetworkReply::NoError&&reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()==200&&raw.size()<=131072&&o["version"].toInt()==1;
+        const auto validId=[](const QString &id){return id.size()==36&&!QUuid(id).isNull()&&QUuid(id).toString(QUuid::WithoutBraces)==id;};
+        if(index<0){
+            summary_catalog_=o["grants"].toArray();ok=ok&&o["grants"].isArray()&&summary_catalog_.size()<=32;
+            QSet<QString> seen;
+            for(const auto &value:summary_catalog_){const auto g=value.toObject();const auto id=g["grantId"].toString();ok=ok&&validId(id)&&!seen.contains(id)&&g["expiresAt"].toDouble()>QDateTime::currentMSecsSinceEpoch();seen.insert(id);}
+        }else{
+            const auto g=summary_catalog_[index].toObject(),handoff=o["handoff"].toObject();
+            const auto node=o["nodeId"].toString();const auto cases=o["cases"].toArray();
+            ok=ok&&o["grantId"]==g["grantId"]&&validId(node)&&(summary_node_.isEmpty()||summary_node_==node)&&o["expiresAt"]==g["expiresAt"]&&o["expiresAt"].toDouble()>QDateTime::currentMSecsSinceEpoch()&&o["disclosure"].toString()=="owner_shared_summary"&&o["actions"].isArray()&&o["actions"].toArray().isEmpty()&&handoff["kind"].toString()=="trusted_device_required"&&handoff["credentialsIncluded"].isBool()&&!handoff["credentialsIncluded"].toBool()&&o["cases"].isArray()&&cases.size()<=32;
+            summary_node_=node;
+            const QStringList states{"open","active","waiting","paused","closed","abandoned"};
+            for(const auto &value:cases){auto item=value.toObject();const auto revision=item["revision"].toDouble();ok=ok&&validId(item["caseId"].toString())&&!item["label"].toString().isEmpty()&&item["label"].toString().size()<=512&&states.contains(item["state"].toString())&&revision>=1&&std::floor(revision)==revision;
+                item["expiresAt"]=o["expiresAt"];summary_acc_.append(item);}
+        }
+        if(!ok){summaries_={};summary_acc_={};summary_catalog_={};summary_pending_=false;summary_notice_=QStringLiteral("连接或共享许可不可用，旧内容已清除");emit changed();return;}
+        if(index+1<summary_catalog_.size()){fetch_summary_part(index+1,generation);return;}
+        summaries_=summary_acc_;summary_acc_={};summary_pending_=false;summary_age_.restart();summary_notice_=summaries_.isEmpty()?QStringLiteral("暂无已共享事项摘要"):QStringLiteral("仅含共享名称、状态和原版本 · 后续操作请回可信设备");emit changed();
+    });
 }
 
 void GatewaySession::pull_consumption() {
@@ -730,6 +788,7 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
     }
     personal_voice_ = personal_selected();
     project_voice_ = project && !personal_voice_;
+    qInfo()<<"voice upload bytes"<<mono_pcm.size()<<"project"<<project_voice_;
     pending_project_id_ = project_id;
     pending_project_revision_ = revision;
     pending_project_session_ = session_id;
@@ -773,7 +832,7 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
         {QStringLiteral("type"), QStringLiteral("audio.end")},
         {QStringLiteral("audio_id"), audio_id_},
     });
-    voice_timer_.start(45000);
+    voice_timer_.start(90000);
 }
 
 bool GatewaySession::edit_voice_draft(const QString& text) {
@@ -797,6 +856,7 @@ bool GatewaySession::begin_text_draft(const QString& project_id, const QString& 
 }
 
 void GatewaySession::send_voice_draft() {
+    qInfo()<<"voice draft confirm authenticated"<<authenticated_<<"project"<<project_voice_<<"personal"<<personal_selected()<<"text bytes"<<transcript_.toUtf8().size();
     if (personal_selected()) { submit_personal_draft(); return; }
     if (!authenticated_ || voice_ui_ != VoiceUi::Draft || !project_voice_ || transcript_.trimmed().isEmpty()) return;
     // Retain the target captured with this recording, not the current catalog selection.
@@ -808,6 +868,7 @@ void GatewaySession::send_voice_draft() {
 }
 
 void GatewaySession::clear_personal_view() {
+    show_summaries(false);
     ++personal_view_generation_;
     if (personal_http_) { personal_http_->abort(); personal_http_.clear(); }
     ++voice_generation_;
@@ -885,6 +946,7 @@ QString GatewaySession::voice_phase_label() const {
 void GatewaySession::show_voice_error(const QString& text) { fail_voice(text); }
 
 void GatewaySession::fail_voice(const QString& text) {
+    qWarning()<<"voice failed"<<text;
     emit speech_cancelled();
     voice_timer_.stop();
     voice_ui_ = VoiceUi::Failed;
@@ -1123,6 +1185,7 @@ void GatewaySession::submit_project(const QString& text, const QString& project_
     pending_request_ = body.value(QStringLiteral("request_id")).toString();
     pending_request_session_ = session_id;
     pending_request_body_ = body;
+    qInfo()<<"project request confirmed"<<pending_request_;
     post_project_request();
 }
 

@@ -1,6 +1,9 @@
 #include "octo_audio.h"
 
 #include <string.h>
+#include <stdatomic.h>
+#include <stdlib.h>
+#include <math.h>
 
 #include "bsp/esp-bsp.h"
 #include "octo_bgm.h"
@@ -20,6 +23,7 @@ static const char *TAG = "octo_audio";
 static esp_codec_dev_handle_t s_mic;
 static uint8_t *s_buffer;
 static volatile bool s_recording;
+static atomic_int s_level;
 static volatile bool s_stop_requested;
 static volatile bool s_cancel_requested;
 static bool s_assistant;
@@ -64,6 +68,11 @@ static void record_task(void *argument)
          * 成功即表示已按 I2S 阻塞读满 want 字节。 */
         const int ret = esp_codec_dev_read(s_mic, s_buffer + s_length, want);
         if (ret == ESP_CODEC_DEV_OK) {
+            const int16_t *samples = (const int16_t *)(s_buffer + s_length);
+            unsigned energy = 0;
+            for (int i = 0; i < want / 2; ++i) energy += (unsigned)abs((int)samples[i]);
+            unsigned level = energy / (unsigned)(want / 2) * 100u / 350u;
+            atomic_store(&s_level, level > 100 ? 100 : (int)level);
             s_length += (size_t)want;
         } else {
             err = ESP_FAIL;
@@ -74,6 +83,7 @@ static void record_task(void *argument)
 
     const bool cancelled = s_cancel_requested;
     s_recording = false;
+    atomic_store(&s_level, 0);
     octo_bgm_on_recording(false);
     const uint32_t duration_ms = (uint32_t)(s_length / OCTO_AUDIO_BYTES_PER_MS);
     ESP_LOGI(TAG, "Recording finished: %u bytes, %lu ms, full=%d, cancelled=%d, err=%s", (unsigned int)s_length,
@@ -120,6 +130,7 @@ static esp_err_t start_recording(const char *activity_id, bool assistant, bool d
         return ESP_FAIL;
     }
     s_length = 0;
+    atomic_store(&s_level, 0);
     s_stop_requested = false;
     s_cancel_requested = discard;
     s_assistant = assistant;
@@ -167,6 +178,11 @@ void octo_audio_cancel(void)
 bool octo_audio_is_recording(void)
 {
     return s_recording;
+}
+
+int octo_audio_level(void) {
+    int level=(int)(sqrtf((float)atomic_load(&s_level)/100.0f)*180.0f);
+    return level>100?100:level;
 }
 
 bool octo_audio_is_assistant(void)

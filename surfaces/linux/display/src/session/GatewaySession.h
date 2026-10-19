@@ -67,6 +67,11 @@ public:
     void request_pair();
     void clear_pair();
     void refresh_personal_inputs();
+    void show_summaries(bool visible);
+    void refresh_summaries();
+    QJsonArray summaries() const;
+    QString summary_notice() const { return summary_notice_; }
+
     bool select_personal_input(const QString& id);
     void leave_personal_input();
     void check_personal_receipt();
@@ -184,6 +189,14 @@ private:
     QWebSocket socket_;
     QNetworkAccessManager http_;
     QJsonObject consumption_;
+    QTimer summary_timer_;
+    QJsonArray summary_catalog_,summary_acc_,summaries_;
+    QString summary_node_,summary_notice_;
+    QElapsedTimer summary_age_;
+    int summary_generation_=0;
+    bool summary_visible_=false,summary_pending_=false;
+    void fetch_summary_part(int index,int generation);
+
     QTimer consumption_timer_;
     bool consumption_pending_ = false;
     void pull_consumption();

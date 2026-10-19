@@ -1,5 +1,6 @@
 #include "bounded_text.h"
 #include "../../shared/consumption_glance.h"
+#include "../../shared/personal_summary.h"
 #include "presentation_avatar_esp.h"
 #include "octo_network.h"
 #ifdef OCTO_NATIVE_WIFI
@@ -57,7 +58,7 @@
 /* 边录边传：每帧 1600 字节 PCM（50 ms）→ 2136 字符 base64，整帧约 2.2 KB，低于 WS 客户端
  * 4096 字节发送缓冲；小帧降低单次写入占用的 lwIP/Wi-Fi 发送缓冲，不在 C3 堆上分配。 */
 #define OCTO_VOICE_CHUNK_BYTES 1600
-#define OCTO_VOICE_MAX_DURATION_MS 15000
+#define OCTO_VOICE_MAX_DURATION_MS 180000
 #define OCTO_VOICE_SEND_TIMEOUT_MS 1000
 
 typedef struct {
@@ -88,6 +89,7 @@ typedef struct {
     char text[OCTO_UI_FREE_REPLY_MAX + 1];
     uint8_t voice_command;
     uint32_t voice_generation;
+    bool voice_project_round;
 } octo_action_message_t;
 
 static const char *TAG = "octo_network";
@@ -127,6 +129,7 @@ static bool s_agent_pending_valid;
 static bool s_agent_retry_allowed;
 static atomic_uint s_agent_epoch;
 static int s_agent_result_revision;
+static cJSON *agent_http_json(bool post, const char *path, const char *body, int *status_out);
 
 static bool starts_with(const char *value, const char *prefix)
 {
@@ -558,15 +561,36 @@ static esp_err_t send_json(cJSON *message)
 
 static void voice_request_status(void)
 {
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     char request_id[37];
     char frame[320];
     new_uuid_v4(request_id);
     xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
     const int length = oac_build_status(&s_voice, frame, sizeof(frame), request_id, OCTO_VOICE_MAX_DURATION_MS, true);
     xSemaphoreGive(s_voice_mutex);
-    if (length < 0 || send_text(frame, (size_t)length, pdMS_TO_TICKS(2000)) != ESP_OK) {
-        ESP_LOGW(TAG, "voice status request not sent");
+    if (length < 0) return;
+    /* The device ingress exposes status through read-only HTTP, not the legacy
+     * assistant.status WebSocket operation. Run on the action task after auth. */
+    int http_status = 0;
+    cJSON *message = agent_http_json(false, "/v1/assistant/status", NULL, &http_status);
+    xSemaphoreTakeRecursive(s_projection_mutex, portMAX_DELAY);
+    if (epoch == atomic_load(&s_agent_epoch) && s_authenticated) {
+        xSemaphoreTake(s_voice_mutex, portMAX_DELAY);
+        if (http_status == 200 && cJSON_IsObject(message) &&
+            cJSON_AddStringToObject(message, "type", "assistant.status") != NULL &&
+            cJSON_AddStringToObject(message, "request_id", request_id) != NULL &&
+            oac_handle_message(&s_voice, message, &s_voice_event)) {
+            ESP_LOGI(TAG, "voice status HTTP=%d stt=%u input=%u", http_status,
+                     s_voice.status.stt_configured, s_voice.status.voice_input);
+            voice_publish();
+        } else {
+            if (!strcmp(s_voice.status_request_id, request_id)) s_voice.status_pending = false;
+            ESP_LOGW(TAG, "voice status unavailable HTTP=%d", http_status);
+        }
+        xSemaphoreGive(s_voice_mutex);
     }
+    xSemaphoreGiveRecursive(s_projection_mutex);
+    cJSON_Delete(message);
 }
 
 static cJSON *new_message(const char *type)
@@ -581,6 +605,8 @@ static cJSON *new_message(const char *type)
 
 static void send_authentication(void)
 {
+    ESP_LOGI(TAG, "Authentication heap free=%u largest=%u", (unsigned)esp_get_free_heap_size(),
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
     cJSON *message;
     if (s_device_token[0] == '\0') {
         message = new_message("pair.request");
@@ -596,6 +622,11 @@ static void send_authentication(void)
             cJSON_AddStringToObject(message, "device_id", CONFIG_OCTO_DEVICE_ID);
             cJSON_AddStringToObject(message, "token", s_device_token);
         }
+    }
+    if (message != NULL) {
+        cJSON_AddStringToObject(message, "protocol_version", "1.1.0");
+        cJSON *capabilities = cJSON_AddArrayToObject(message, "capabilities");
+        if (capabilities != NULL) cJSON_AddItemToArray(capabilities, cJSON_CreateString("device_profile"));
     }
     if (send_json(message) != ESP_OK) {
         ESP_LOGW(TAG, "Could not send authentication message");
@@ -628,7 +659,7 @@ static void handle_server_error(const cJSON *message)
     }
     char display_error[192];
     strlcpy(display_error, error, sizeof(display_error));
-    octo_ui_set_status(display_error, false);
+    octo_ui_set_status(display_error, s_authenticated);
 }
 
 static void handle_message_locked(const char *payload)
@@ -675,7 +706,9 @@ static void handle_message_locked(const char *payload)
         octo_glance_bind(CONFIG_OCTO_GATEWAY_WS_URL, CONFIG_OCTO_DEVICE_ID, s_device_token);
         presentation_avatar_bind(s_device_token, octo_ui_presentation_poster);
         octo_ui_set_status("已安全连接", true);
-        voice_request_status();
+        ESP_LOGI(TAG, "Authenticated heap free=%u largest=%u", (unsigned)esp_get_free_heap_size(),
+                 (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+        octo_voice_request_status();
     } else if (strcmp(type, "sync") == 0) {
         const cJSON *activities = cJSON_GetObjectItemCaseSensitive(message, "activities");
         if (cJSON_IsArray(activities)) {
@@ -969,7 +1002,7 @@ static esp_err_t start_websocket(void)
 
     esp_websocket_client_config_t config = {
         .uri = CONFIG_OCTO_GATEWAY_WS_URL,
-        .buffer_size = 4096,
+        .buffer_size = 1024,
         .network_timeout_ms = 10000,
         .reconnect_timeout_ms = 2000,
         /* 默认 false：网关正常关闭（如重启）后客户端任务退出，永不重连 */
@@ -998,7 +1031,7 @@ static void fail_action(octo_ui_action_t action, const char *status)
         octo_ui_restore_action(action, status);
         return;
     }
-    octo_ui_set_status(status, false);
+    octo_ui_set_status(status, s_authenticated);
 }
 
 static esp_err_t voice_send(int length)
@@ -1029,7 +1062,7 @@ static void voice_stop_capture(bool notify_gateway, const char *code, const char
     if (length > 0) (void)voice_send(length);
 }
 
-static void voice_stream(uint32_t generation, bool new_conversation)
+static void voice_stream(uint32_t generation, bool new_conversation, bool project_round)
 {
     if (atomic_load(&s_voice_cancel_generation) >= generation) return;
     char conversation_id[37], turn_id[37], audio_id[37];
@@ -1051,7 +1084,8 @@ static void voice_stream(uint32_t generation, bool new_conversation)
         oac_new_conversation(&s_voice, conversation_id);
     }
     /* 项目/会话目标走 agent-input 转写（不产生助手轮次）；通用助手走原助手音频。 */
-    if (octo_voice_project_round()) {
+    ESP_LOGI(TAG, "voice route=%s", project_round ? "project" : "assistant");
+    if (project_round) {
         oac_begin_transcribe_turn(&s_voice, turn_id, audio_id);
     } else {
         oac_begin_voice_turn(&s_voice, turn_id, audio_id);
@@ -1345,7 +1379,7 @@ static void voice_command(const octo_action_message_t *action)
         /* 边录边传期间关闭 Wi-Fi 省电：modem sleep 让路由器把 TCP ACK 攒到下个信标（实测最长约 450ms），
          * 发送阻塞超过 8KB 采集缓冲（约 250ms）就溢出成“网络太慢”。传完立即恢复，照顾电池。 */
         (void)esp_wifi_set_ps(WIFI_PS_NONE);
-        voice_stream(action->voice_generation, action->voice_command == VOICE_COMMAND_START_NEW);
+        voice_stream(action->voice_generation, action->voice_command == VOICE_COMMAND_START_NEW, action->voice_project_round);
         (void)esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
         return;
     }
@@ -1385,6 +1419,9 @@ static bool voice_enqueue(voice_command_t command, uint32_t generation)
     if (s_action_queue == NULL) return false;
     octo_action_message_t message = { .action = OCTO_UI_ACTION_BACK, .voice_command = (uint8_t)command,
                                       .voice_generation = generation };
+    if (command == VOICE_COMMAND_START_NEW || command == VOICE_COMMAND_START_CONTINUE) {
+        message.voice_project_round = octo_voice_project_round();
+    }
     return xQueueSend(s_action_queue, &message, 0) == pdTRUE;
 }
 
@@ -1456,6 +1493,17 @@ void octo_voice_agent_queue(void)
     if (s_agent_request_id[0] != '\0') (void)voice_enqueue(VOICE_COMMAND_AGENT_QUEUE, 0);
 }
 
+static void personal_fetch(void)
+{
+    const unsigned epoch=atomic_load(&s_agent_epoch);
+    octo_summary_t *snapshot=calloc(1,sizeof(*snapshot));
+    if(!snapshot)return;
+    const unsigned offset=octo_ui_personal_offset();
+    octo_summary_fetch_page(agent_http_json,snapshot,offset);
+    if(epoch==atomic_load(&s_agent_epoch)&&s_authenticated)octo_ui_personal_update(snapshot);
+    free(snapshot);
+}
+
 static void action_task(void *argument)
 {
     (void)argument;
@@ -1464,6 +1512,7 @@ static void action_task(void *argument)
         if (xQueueReceive(s_action_queue, &action, portMAX_DELAY) != pdTRUE) {
             continue;
         }
+        if(action.action==OCTO_UI_ACTION_PERSONAL_REFRESH){personal_fetch();continue;}
         if (action.voice_command != VOICE_COMMAND_NONE) {
             voice_command(&action);
             continue;
@@ -1518,7 +1567,7 @@ static void action_task(void *argument)
             break;
         case OCTO_UI_ACTION_REPLY_2:
             if (!valid_activity_text(CONFIG_OCTO_REPLY_TEXT_2, 4000)) {
-                octo_ui_set_status("该预置回复未配置", false);
+                octo_ui_set_status("该预置回复未配置", s_authenticated);
                 continue;
             }
             message_type = "reply.submit";
@@ -1527,14 +1576,14 @@ static void action_task(void *argument)
         case OCTO_UI_ACTION_REPLY_TEXT:
             /* 自由文本与固定回发同权：仍由网关强制写入无工具测试端。 */
             if (!valid_activity_text(action.text, OCTO_UI_FREE_REPLY_MAX)) {
-                octo_ui_set_status("回发内容为空或超长，未发送", false);
+                octo_ui_set_status("回发内容为空或超长，未发送", s_authenticated);
                 continue;
             }
             message_type = "reply.submit";
             reply_text = action.text;
             break;
         default:
-            octo_ui_set_status("未知操作，未发送", false);
+            octo_ui_set_status("未知操作，未发送", s_authenticated);
             continue;
         }
 
@@ -1569,7 +1618,7 @@ void octo_network_submit_action(octo_ui_action_t action, const char *activity_id
     if (s_action_queue == NULL) {
         return;
     }
-    if (action == OCTO_UI_ACTION_BACK) {
+    if (action == OCTO_UI_ACTION_BACK || action == OCTO_UI_ACTION_PERSONAL_REFRESH) {
         octo_action_message_t message = { .action = action };
         message.activity_id[0] = '\0';
         message.text[0] = '\0';
@@ -1583,7 +1632,7 @@ void octo_network_submit_action(octo_ui_action_t action, const char *activity_id
     }
     if (action == OCTO_UI_ACTION_REPLY_TEXT &&
         (text == NULL || !valid_activity_text(text, OCTO_UI_FREE_REPLY_MAX))) {
-        octo_ui_set_status("回发内容为空或超长，未发送", false);
+        octo_ui_set_status("回发内容为空或超长，未发送", s_authenticated);
         return;
     }
     octo_action_message_t message = { .action = action };

@@ -10,3 +10,6 @@ add_executable(tab5-render render.c "${ROOT}/firmware/tab5/main/octo_theme.c" "$
 target_include_directories(tab5-render PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${ROOT}/firmware/tab5/main" "${ROOT}/firmware/shared/octo_assistant")
 target_compile_definitions(tab5-render PRIVATE CONFIG_OCTO_UI_STAGE_FULL=1 CONFIG_OCTO_UI_STAGE_MINIMAL=0 CONFIG_OCTO_TZ_OFFSET_MINUTES=480 CONFIG_OCTO_REPLY_TEXT_2="")
 target_link_libraries(tab5-render PRIVATE lvgl)
+
+target_sources(tab5-render PRIVATE "${ROOT}/firmware/tab5/main/octo_ambient.c" "${ROOT}/firmware/tab5/main/lv_font_octo_ui_25.c")
+target_include_directories(tab5-render PRIVATE "${ROOT}/firmware/tab5/tests/ambient" "${ROOT}/firmware/shared")

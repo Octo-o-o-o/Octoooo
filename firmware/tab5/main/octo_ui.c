@@ -1,10 +1,10 @@
 #include "../../shared/consumption_widget.h"
 #include "octo_ui.h"
+#include "../../shared/personal_summary.h"
 
 #include <ctype.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -16,6 +16,7 @@
 
 #if CONFIG_OCTO_UI_STAGE_FULL
 #include "octo_assistant_ui.h"
+#include "octo_ambient.h"
 #include "octo_audio.h"
 #include "octo_bgm.h"
 #include "octo_keys.h"
@@ -101,6 +102,11 @@ static lv_obj_t *s_nav_usage_dot;
 static lv_obj_t *s_nav_settings_button;
 static lv_obj_t *s_nav_settings_dot;
 static lv_obj_t *s_page_inbox;
+static lv_obj_t *s_personal_panel,*s_personal_text;
+static octo_summary_t s_personal;
+static uint32_t s_personal_fetched,s_personal_poll;
+static void render_personal(void);
+
 static lv_obj_t *s_hero;
 static lv_obj_t *s_hero_count;
 static lv_obj_t *s_hero_recent;
@@ -225,6 +231,7 @@ typedef enum {
     SET_ROW_WAKE,
     SET_ROW_PHOTOS,
     SET_ROW_FONT,
+    SET_ROW_AMBIENT,
     SET_ROW_ABOUT,
 } set_row_t;
 
@@ -281,6 +288,8 @@ static uint8_t s_saver_nowplaying_phase;
 static lv_image_dsc_t s_saver_dsc;
 static uint32_t s_saver_gen;
 static uint32_t s_idle_seconds;
+static lv_obj_t *s_input_volume_bars[13];
+static int s_input_volume_level;
 static bool s_saver_shown;
 static bool s_wake_chime_pending;
 static bool s_online;
@@ -1050,6 +1059,7 @@ static void update_badges(void)
 /* 网络层每次下发列表都先落入 UI 缓存，保证 tab 切换可以从本地拷贝重绘。 */
 static void ingest_list(const octo_ui_activity_summary_t *items, size_t count)
 {
+    octo_assistant_ui_attention((unsigned)count);
     const size_t incoming = count < OCTO_UI_LIST_CAPACITY ? count : OCTO_UI_LIST_CAPACITY;
     bool arrived = false;
     if (s_inbox_primed && items != NULL) {
@@ -1910,6 +1920,8 @@ static void hide_screensaver(void)
     }
 }
 
+static void ambient_leave(void) { s_idle_seconds = 0; lv_display_trigger_activity(NULL); hide_screensaver(); }
+
 static void show_screensaver(void)
 {
     if (s_saver == NULL || octo_page_hidden(OCTO_PAGE_SAVER)) {
@@ -1924,6 +1936,7 @@ static void show_screensaver(void)
     refresh_saver_frame();
     refresh_timepiece(true);
     refresh_saver_badge();
+    octo_ambient_show(s_saver, ambient_leave);
 }
 
 static void saver_click_event(lv_event_t *event)
@@ -1952,6 +1965,12 @@ static void usage_activity_event(lv_event_t *event)
 
 static void clock_timer(lv_timer_t *timer)
 {
+    if(s_personal_panel&&!lv_obj_has_flag(s_personal_panel,LV_OBJ_FLAG_HIDDEN)){
+        bool expired=lv_tick_get()-s_personal_fetched>=12000;
+        for(unsigned i=0;i<s_personal.count;i++)if(s_personal.cases[i].expires_at<=time(NULL)*1000.0)expired=true;
+        if(expired&&s_personal.count){memset(&s_personal,0,sizeof(s_personal));render_personal();}
+        if(lv_tick_get()-s_personal_poll>=5000){s_personal_poll=lv_tick_get();submit(OCTO_UI_ACTION_PERSONAL_REFRESH,NULL,NULL);}
+    }
     (void)timer;
     refresh_clock(false);
     if (s_view == OCTO_VIEW_USAGE) {
@@ -1964,9 +1983,12 @@ static void clock_timer(lv_timer_t *timer)
         refresh_saver_frame();
         refresh_timepiece(false);
         refresh_saver_badge();
+        octo_ambient_tick();
     } else if (octo_assistant_ui_is_open()) {
-        /* 等待识别或阅读回复时不进入闲置锁屏。 */
+        /* Only an untouched ready voice page may sleep; never cover drafts or replies. */
         s_idle_seconds = 0;
+        uint32_t idle = octo_theme_idle_sec();
+        if (idle && octo_assistant_ui_can_idle() && lv_display_get_inactive_time(NULL) >= idle*1000) show_screensaver();
     } else if (is_root_view(s_view)) {
         s_idle_seconds += 1;
         const uint32_t idle_sec = octo_theme_idle_sec();
@@ -2042,6 +2064,38 @@ static void create_header(lv_obj_t *screen)
 
 /* 事项页顶部 hero：有未读才出现的 accent 填充大卡（深字浅底），左为大号未读数，
  * 右为最近一条时刻；没有未读时让位给平静的环形空态。 */
+static void personal_close(lv_event_t *event){(void)event;set_hidden(s_personal_panel,true);memset(&s_personal,0,sizeof(s_personal));octo_assistant_ui_set_root(true);}
+static void render_personal(void){
+    if(!s_personal_text)return;
+    lv_obj_clean(s_personal_text);
+    lv_obj_set_style_bg_color(s_personal_text,COLOR_BG,0);
+    lv_obj_set_style_border_width(s_personal_text,0,0);
+    make_label(s_personal_text,"个人事项 · 本机明确共享的只读摘要",COLOR_ACCENT);
+    if(!s_personal.count)make_label(s_personal_text,s_personal.authorized?"暂无共享摘要，请在本人端共享事项":"正在核对许可；许可或连接不可用时清除旧内容",COLOR_INK);
+    for(unsigned i=0;i<s_personal.count;i++){
+        const octo_summary_case_t *item=&s_personal.cases[i];
+        lv_obj_t *label=make_label(s_personal_text,item->label,COLOR_INK);lv_obj_set_width(label,1050);lv_label_set_long_mode(label,LV_LABEL_LONG_WRAP);
+        label=make_label(s_personal_text,"",COLOR_MUTED);lv_label_set_text_fmt(label,"%s · 原版本 v%lu · 只读共享",octo_summary_state(item->state),(unsigned long)item->revision);
+    }
+    if(s_personal.truncated)make_label(s_personal_text,"其余事项请在可信设备查看",COLOR_MUTED);
+}
+void octo_ui_open_personal(void){
+    octo_assistant_ui_set_root(false);
+    if(!s_personal_panel){
+        s_personal_panel=lv_obj_create(lv_screen_active());lv_obj_set_size(s_personal_panel,1280,720);lv_obj_center(s_personal_panel);
+        lv_obj_set_style_bg_color(s_personal_panel,COLOR_BG,0);
+        make_button(s_personal_panel,"返回",false,160,personal_close,NULL);
+        s_personal_text=lv_obj_create(s_personal_panel);lv_obj_set_size(s_personal_text,1160,560);lv_obj_set_pos(s_personal_text,40,110);
+        lv_obj_set_flex_flow(s_personal_text,LV_FLEX_FLOW_COLUMN);lv_obj_set_style_pad_row(s_personal_text,20,0);
+    }
+    set_hidden(s_personal_panel,false);lv_obj_move_foreground(s_personal_panel);render_personal();
+    s_personal_poll=lv_tick_get();submit(OCTO_UI_ACTION_PERSONAL_REFRESH,NULL,NULL);
+}
+static void personal_open(lv_event_t *event){(void)event;octo_ui_open_personal();}
+void octo_ui_open_attention(void){if(s_personal_panel)set_hidden(s_personal_panel,true);memset(&s_personal,0,sizeof(s_personal));octo_assistant_ui_set_root(false);octo_ui_set_view(OCTO_VIEW_LIST);submit(OCTO_UI_ACTION_PAGE_FIRST,NULL,NULL);}
+void octo_ui_open_usage(void){if(s_personal_panel)set_hidden(s_personal_panel,true);memset(&s_personal,0,sizeof(s_personal));octo_assistant_ui_set_root(false);octo_ui_set_view(OCTO_VIEW_USAGE);}
+void octo_ui_open_ambient(void){if(!octo_audio_is_recording()&&(!octo_assistant_ui_is_open()||octo_assistant_ui_can_idle()))show_screensaver();}
+void octo_ui_open_voice(void){if(s_personal_panel)set_hidden(s_personal_panel,true);octo_assistant_ui_set_root(true);octo_assistant_ui_open();}
 static void create_inbox_page(lv_obj_t *screen)
 {
     s_page_inbox = make_container(screen, 1200, 552);
@@ -2106,6 +2160,7 @@ static void create_inbox_page(lv_obj_t *screen)
     lv_obj_t *pager = make_container(s_page_inbox, 1200, 60);
     lv_obj_align(pager, LV_ALIGN_BOTTOM_MID, 0, 0);
     make_flex_row(pager, 16);
+    make_button(pager,"个人事项摘要",false,260,personal_open,NULL);
     make_button(pager, "刷新第一页", false, 240, button_event, (void *)OCTO_UI_ACTION_PAGE_FIRST);
     make_button(pager, "下一页", false, 180, button_event, (void *)OCTO_UI_ACTION_PAGE_NEXT);
     make_button(pager, "历史 / 未读", false, 240, button_event, (void *)OCTO_UI_ACTION_HISTORY);
@@ -2483,6 +2538,17 @@ static void create_input_view(lv_obj_t *screen)
     s_voice_elapsed = make_label(progress_row, "", COLOR_MUTED);
 
     s_voice_detail = make_label(s_record_panel, "", COLOR_MUTED);
+    lv_obj_t *volume_row=make_container(s_record_panel, 224, 68);
+    for(int i=0;i<13;++i){
+        s_input_volume_bars[i]=lv_obj_create(volume_row);
+        lv_obj_remove_style_all(s_input_volume_bars[i]);
+        lv_obj_set_size(s_input_volume_bars[i],6,4);
+        lv_obj_set_pos(s_input_volume_bars[i],10+i*16,32);
+        lv_obj_set_style_bg_color(s_input_volume_bars[i],COLOR_ACCENT,0);
+        lv_obj_set_style_bg_opa(s_input_volume_bars[i],LV_OPA_COVER,0);
+        lv_obj_set_style_radius(s_input_volume_bars[i],3,0);
+        lv_obj_remove_flag(s_input_volume_bars[i],LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_SCROLLABLE);
+    }
     lv_obj_set_width(s_voice_detail, 760);
     lv_obj_set_style_text_align(s_voice_detail, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
     lv_label_set_long_mode(s_voice_detail, LV_LABEL_LONG_WRAP);
@@ -2507,7 +2573,7 @@ static void create_input_view(lv_obj_t *screen)
     lv_timer_pause(s_voice_timer);
 }
 
-/* 语音面板：点按起停（15 秒自动封顶），录音中键盘让位给面板；识别文本作为草稿
+/* 语音面板：点按起停（180 秒自动封顶），录音中键盘让位给面板；识别文本作为草稿
  * 填入输入框，与固定回发同权，仍只进网关的无工具测试端。 */
 static void voice_progress_timer(lv_timer_t *timer)
 {
@@ -2521,6 +2587,12 @@ static void voice_progress_timer(lv_timer_t *timer)
     lv_bar_set_value(s_voice_progress, (int32_t)shown, LV_ANIM_OFF);
     lv_label_set_text_fmt(s_voice_elapsed, "%lu.%lu 秒", (unsigned long)(shown / 1000),
                           (unsigned long)(shown % 1000 / 100));
+    s_input_volume_level=(s_input_volume_level*2+octo_audio_level()*3)/5;
+    for(int i=0;i<13;++i){
+        const int height=4+s_input_volume_level*(7-abs(i-6))*60/700;
+        lv_obj_set_height(s_input_volume_bars[i],height);
+        lv_obj_set_y(s_input_volume_bars[i],34-height/2);
+    }
 }
 
 /* 语音面板状态机：录音/上传/识别期间面板替换键盘、回复控件全部禁用；失败与
@@ -2724,6 +2796,8 @@ static void settings_activate(set_row_t row)
     if (row == SET_ROW_SKIN) {
         octo_theme_cycle_skin();
         apply_theme();
+    } else if (row == SET_ROW_AMBIENT) {
+        show_screensaver();octo_ambient_edit();
     } else if (row == SET_ROW_IDLE) {
         octo_theme_cycle_idle();
         s_idle_seconds = 0;
@@ -2843,6 +2917,7 @@ static void create_settings_page(lv_obj_t *screen)
     lv_obj_set_style_pad_left(title, 4, LV_PART_MAIN);
 
     make_settings_row(s_settings_list, "皮肤", &s_set_skin_val, SET_ROW_SKIN);
+    make_settings_row(s_settings_list, "待机布局", NULL, SET_ROW_AMBIENT);
     make_settings_row(s_settings_list, "闲置时间", &s_set_idle_val, SET_ROW_IDLE);
     make_settings_row(s_settings_list, "唤醒提示音", &s_set_wake_val, SET_ROW_WAKE);
     make_settings_row(s_settings_list, "闲置照片", &s_set_photo_val, SET_ROW_PHOTOS);
@@ -3688,7 +3763,7 @@ static int collect_settings_focus(lv_obj_t **out)
 {
     int n = 0;
     static const set_row_t order[] = { SET_ROW_SKIN, SET_ROW_IDLE, SET_ROW_WAKE, SET_ROW_PHOTOS,
-                                       SET_ROW_FONT };
+                                       SET_ROW_FONT, SET_ROW_AMBIENT };
     for (size_t i = 0; i < sizeof(order) / sizeof(order[0]); ++i) {
         if (s_set_item[order[i]] != NULL) {
             out[n++] = s_set_item[order[i]];
@@ -4158,6 +4233,7 @@ void octo_ui_set_status(const char *status, bool online)
     if (!s_ready || s_status == NULL || !bsp_display_lock(1000)) {
         return;
     }
+    if(!online){memset(&s_personal,0,sizeof(s_personal));render_personal();}
     set_status_locked(status, online);
     bsp_display_unlock();
 #else
@@ -4197,6 +4273,13 @@ void octo_ui_show_pairing(const char *code, const char *expires_at)
 #endif
 }
 
+void octo_ui_personal_update(const octo_summary_t *snapshot){
+    if(!s_ready||!bsp_display_lock(1000))return;
+    if(!s_personal_panel||lv_obj_has_flag(s_personal_panel,LV_OBJ_FLAG_HIDDEN)){bsp_display_unlock();return;}
+    s_personal=*snapshot;s_personal_fetched=lv_tick_get();render_personal();
+    ESP_LOGI(TAG,"personal summary authorized=%u count=%u revision=%lu",s_personal.authorized,s_personal.count,s_personal.count?(unsigned long)s_personal.cases[0].revision:0);
+    bsp_display_unlock();
+}
 void octo_ui_show_list(const octo_ui_activity_summary_t *items, size_t count)
 {
 #if CONFIG_OCTO_UI_STAGE_FULL

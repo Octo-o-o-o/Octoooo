@@ -1,12 +1,12 @@
-export const AUDIO_SESSION_TTL_MS = 120_000;
+export const AUDIO_SESSION_TTL_MS = 240_000;
 export const AUDIO_SWEEP_INTERVAL_MS = 30_000;
-export const AUDIO_MAX_TOTAL_BYTES = 1024 * 1024;
+export const AUDIO_MAX_TOTAL_BYTES = 6 * 1024 * 1024;
 export const AUDIO_MAX_CHUNK_DATA_CHARS = 32_768;
 export const AUDIO_MAX_TEXT_LENGTH = 4_000;
 // 流式上传两次分片之间的最长静默；缓冲上传同样适用
 export const AUDIO_IDLE_TIMEOUT_MS = 15_000;
 export const AUDIO_MIN_DURATION_MS = 300;
-export const AUDIO_MAX_DURATION_MS = 30_000;
+export const AUDIO_MAX_DURATION_MS = 180_000;
 export const AUDIO_DURATION_SLACK_MS = 500;
 export const AUDIO_MAX_CHUNK_BYTES = 24_000;
 export const AUDIO_MAX_CONCURRENT_STT = 2;

@@ -1,3 +1,4 @@
+import { AmbientStandby } from './AmbientStandby';
 import { ConsumptionFact, ConsumptionDay, consumptionTokens, consumptionMoney } from '../model/Consumption';
 import { SurfaceClient, SurfaceState, ProjectTarget, SessionTarget, QueueMessage, SubmitResult } from '../model/SurfaceClient';
 import { VoiceCapture } from '../model/VoiceCapture';
@@ -93,6 +94,7 @@ struct Index {
   @State idleSec: number = 60;
   @State clock: string = nowClock();
   @State dateLine: string = nowDate();
+  @State ambientEdit: boolean = false;
   @State lockDate: string = nowLockDate();
   @State weekday: string = nowWeekday();
   @State weather: string = '';
@@ -630,16 +632,8 @@ struct Index {
     }.align(Alignment.TopStart).width('100%').height('100%')
   }
   @Builder LockPage() {
-    if (this.viewportWidth < 600 || !this.presentationReady()) {
-      Scroll() {
-        Column({ space: 24 }) {
-          this.LockTime()
-          if (!this.presentationReady()) { this.ConnectionCard() }
-          else if (!this.lockMinimal) { this.LockUsageBlock(); this.LockTaskBlock() }
-        }.width('100%').padding(24).alignItems(HorizontalAlign.Start)
-      }.align(Alignment.TopStart).width('100%').height('100%')
-    } else if (this.isLandscape() || this.viewportHeight === 0) { this.LockLandscape() }
-    else { this.LockPortrait() }
+    AmbientStandby({ editOnOpen: this.ambientEdit, clock: this.clock, date: joinMeta(this.lockDate, this.weekday), weather: this.weather,
+      onExit: (): void => { if (this.ambientEdit) { this.ambientEdit = false; this.page = PAGE_SETTINGS; } else this.leaveLock(); } })
   }
   @Builder LockTime() {
     Column({ space: 6 }) {
@@ -935,6 +929,7 @@ struct Index {
         Button('关闭后台提醒').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.disablePush(); }).id('disable-push')
         Text('锁屏与手表镜像仅提示有更新；打开后验证授权，不自动标为已读。').fontColor(this.meta()).fontSize(this.fs(12))
         Button('刷新并返回').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.client?.refresh(); this.page = this.coercePage(PAGE_USAGE); this.touch(); })
+        Button('待机布局').onClick((): void => { this.ambientEdit = true; this.page = PAGE_LOCK; })
         Text('外观与待机').fontSize(this.fs(18)).fontColor(this.ink())
         Row({ space: 12 }) {
           Button('Light · 浅色').backgroundColor(this.buttonFill()).fontColor(this.accent()).backgroundColor(this.skin === 'light' ? this.accent() : this.buttonFill()).fontColor(this.skin === 'light' ? '#FFFEF9' : this.ink()).onClick(() => { this.setSkin('light'); }).id('skin-light')

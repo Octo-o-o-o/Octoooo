@@ -186,7 +186,7 @@ function runEnvInit(
       stdout: execFileSync(
         process.execPath,
         [
-          join(process.cwd(), "node_modules/tsx/dist/cli.mjs"),
+          "--import", "tsx", "--",
           join(process.cwd(), "scripts/env-init.ts"),
           ...args,
         ],

@@ -1,1 +1,1 @@
-idf_component_register(SRCS main.c mini_protocol.c mini_display.c mini_display_policy.c INCLUDE_DIRS . PRIV_REQUIRES driver esp_driver_spi esp_driver_usb_serial_jtag esp_timer esp_psram esp_lcd nvs_flash espressif__esp_lcd_co5300 espressif__esp_lvgl_adapter)
+idf_component_register(SRCS main.c mini_voice.c mini_protocol.c mini_display.c mini_display_policy.c INCLUDE_DIRS . PRIV_REQUIRES driver esp_driver_spi esp_driver_usb_serial_jtag esp_timer esp_psram esp_lcd nvs_flash mbedtls espressif__esp_codec_dev espressif__esp_lcd_co5300 espressif__esp_lvgl_adapter)

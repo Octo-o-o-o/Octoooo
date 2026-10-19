@@ -2,7 +2,7 @@ import type { ExecutionConnector, NativeEvidence } from "@anyvia/connector-api/e
 import type { ExecutionTicket, NativeApproval } from "@anyvia/contracts/host";
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID, X509Certificate } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, createReadStream, existsSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, createReadStream, existsSync, rmSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { TLSSocket } from "node:tls";

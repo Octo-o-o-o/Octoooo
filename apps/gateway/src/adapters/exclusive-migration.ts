@@ -1,6 +1,4 @@
 import { randomUUID, createHash, createPublicKey, verify } from "node:crypto";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import Database from "better-sqlite3";
 import { canonicalHost, HostError, identifier } from "@anyvia/contracts/host";
 import type { MigrationStore, ExecutionArchive } from "./execution-migration.js";
@@ -11,8 +9,8 @@ import { exportExecution } from "./execution-migration.js";
 import { recoveryFile } from "./host-transport/remote-recovery.js";
 import { verifyHandoffExclusion, type HandoffExclusionPort } from "./handoff-exclusion.js";
 import type { HandoffAuthorization } from "../modules/execution/ports/migration.js";
+import { assertNoSqliteWriters } from "./sqlite-writer-exclusion.js";
 export type { HandoffAuthorization } from "../modules/execution/ports/migration.js";
-const exec = promisify(execFile);
 export function verifyHandoff(envelope: { authorization: HandoffAuthorization; signature: string }, authorityKey: string, now = Date.now()): HandoffAuthorization {
   const a = envelope.authorization, key = createPublicKey(recoveryFile(authorityKey, false));
   if (key.asymmetricKeyType !== "ed25519" || !verify(null, Buffer.from(canonicalHost(a)), key, Buffer.from(envelope.signature, "base64url")) || a.format !== "anyvia.exclusive-handoff/1" || !Number.isSafeInteger(a.issued_at) || !Number.isSafeInteger(a.expires_at) || a.issued_at > now || a.expires_at <= now || a.expires_at - a.issued_at > 300000 || a.old_issuer_disabled !== true || !/^sha256:[0-9a-f]{64}$/.test(a.archive_digest) || a.source_authority === a.target_authority) throw new HostError("RESTORE_QUARANTINED");
@@ -23,8 +21,7 @@ export function verifyHandoff(envelope: { authorization: HandoffAuthorization; s
 export async function freezeExecution(store: MigrationStore, tenant: string, appRole?: string | string[]): Promise<{ authority: string; frozen_at: number; writer_exclusion: string }> {
   identifier(tenant); const now = Date.now();
   if (store.engine === "sqlite") {
-    const result = await exec(process.platform === "darwin" ? "/usr/sbin/lsof" : "lsof", ["-t", "--", store.path], { timeout: 10000 }).catch(error => { if (error.code === 1) return { stdout: "" }; throw new HostError("CAPABILITY_UNVERIFIED"); });
-    if (result.stdout.trim()) throw new HostError("DELIVERY_UNKNOWN");
+    await assertNoSqliteWriters(store.path);
     const db = new Database(store.path, { fileMustExist: true }); try { return db.transaction(() => { const guard = db.prepare("SELECT authority_id FROM collaboration_tenant_guard WHERE tenant_id=?").get(tenant) as { authority_id: string } | undefined; const row = db.prepare("SELECT data,revision FROM collaboration_tenants WHERE tenant_id=? AND id=?").get(tenant, tenant) as { data: string; revision: number } | undefined; if (!guard || !row) throw new HostError("TENANT_MISMATCH"); const data = JSON.parse(row.data); data.quarantined = true; data.authority_epoch = (BigInt(data.authority_epoch) + 1n).toString(); data.revision = (BigInt(row.revision) + 1n).toString(); db.prepare("UPDATE collaboration_tenant_guard SET quarantined=1 WHERE tenant_id=?").run(tenant); db.prepare("UPDATE collaboration_tenants SET data=?,revision=? WHERE tenant_id=? AND id=?").run(canonicalHost(data), data.revision, tenant, tenant); return { authority: guard.authority_id, frozen_at: now, writer_exclusion: "kernel-open-handle-empty-plus-persistent-quarantine" }; }).exclusive(); } finally { db.close(); }
   }
   const roles = typeof appRole === "string" ? [appRole] : appRole;

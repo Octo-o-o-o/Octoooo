@@ -18,6 +18,7 @@ typedef enum {
     OCTO_UI_ACTION_REPLY_2,
     OCTO_UI_ACTION_REPLY_TEXT,
     OCTO_UI_ACTION_AUDIO_UPLOAD,
+    OCTO_UI_ACTION_PERSONAL_REFRESH,
 } octo_ui_action_t;
 
 /* 设备端自由文本回发的长度上限（字符数，不含结尾 NUL）。网关上限是 4000，
@@ -87,6 +88,11 @@ void octo_ui_show_list(const octo_ui_activity_summary_t *items, size_t count);
 void octo_ui_return_to_list(const octo_ui_activity_summary_t *items, size_t count);
 void octo_ui_show_detail(const char *id, const char *title, const char *body, const char *created_at);
 void octo_ui_show_empty(void);
+void octo_ui_open_personal(void);
+void octo_ui_open_attention(void);
+void octo_ui_open_usage(void);
+void octo_ui_open_voice(void);
+void octo_ui_open_ambient(void);
 void octo_ui_show_feedback(const char *message);
 void octo_ui_restore_action(octo_ui_action_t action, const char *status);
 void octo_ui_quota_update(const octo_quota_snapshot_t *snap);

@@ -30,6 +30,7 @@
 
 - [strategy/2026-09-16-brand-strategy.md](strategy/2026-09-16-brand-strategy.md)：品牌策略完整版，含八张 SVG 图表（竞品坐标、策略—视觉翻译、90 / 180 天路线、SWOT/TOWS、价值阶梯、客群旅程、总览）。
 - [design-translation.md](design-translation.md)：按表面的策略—视觉翻译表、UI 文案规范、口号层级。新界面先填表再动手。
+- [跨端录音统一规范](design-translation.md#跨端录音统一规范2026-10-19)：项目全局前端要求，默认最长 180 秒、真实音量动效、弱信号可见性及录音全流程验收。
 - [chart-style.md](chart-style.md)：数据图表规范，单一强调色、未知不画成零；示例 [chart-kit.html](chart-kit.html)。
 - [mark-system.html](mark-system.html)：主标三级响应式、单色规则、300ms 到达动画。
 

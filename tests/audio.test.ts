@@ -339,16 +339,15 @@ describe("语音输入 audio.*", () => {
       error: "音频会话不存在或已过期",
     });
 
-    // 累计解码超过 1 MiB → failed；每块 24000 字节（base64 32000 字符，帧仍低于 32KB
-    // maxPayload），43 块为上限内，第 44 块越界
+    // Cumulative decoded audio is bounded at 6 MiB; each WS frame stays below 32 KB.
     const bigId = sendBegin(socket);
-    for (let seq = 0; seq < 43; seq += 1) {
+    for (let seq = 0; seq < 262; seq += 1) {
       sendChunk(socket, bigId, seq, 24_000);
     }
-    sendChunk(socket, bigId, 43, 24_000);
+    sendChunk(socket, bigId, 262, 24_000);
     const oversized = await inbox.next("audio.result");
     expect(oversized).toMatchObject({ audio_id: bigId, status: "failed" });
-    expect(String(oversized.error)).toContain("1 MiB");
+    expect(String(oversized.error)).toContain("6 MiB");
 
     // end 零分片 → failed
     const emptyId = sendBegin(socket);

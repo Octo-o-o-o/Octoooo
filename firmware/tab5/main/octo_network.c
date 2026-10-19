@@ -1,6 +1,7 @@
 #include <stdatomic.h>
 #include "bounded_text.h"
 #include "../../shared/consumption_glance.h"
+#include "../../shared/personal_summary.h"
 #include "presentation_avatar_esp.h"
 #include "octo_network.h"
 #include "octo_page.h"
@@ -144,6 +145,7 @@ static bool s_agent_result_ready;
 static void assistant_disconnected(void);
 static void assistant_request_status(void);
 static void assistant_handle_message(const cJSON *message);
+static cJSON *agent_http_json(bool post, const char *path, const char *body, int *status_out);
 
 static bool starts_with(const char *value, const char *prefix)
 {
@@ -730,7 +732,11 @@ static void send_authentication(void)
             cJSON_AddStringToObject(message, "token", s_device_token);
         }
     }
-    if (message != NULL) cJSON_AddStringToObject(message, "protocol_version", "1.1.0");
+    if (message != NULL) {
+        cJSON_AddStringToObject(message, "protocol_version", "1.1.0");
+        cJSON *capabilities = cJSON_AddArrayToObject(message, "capabilities");
+        if (capabilities != NULL) cJSON_AddItemToArray(capabilities, cJSON_CreateString("device_profile"));
+    }
     if (send_json(message) != ESP_OK) {
         ESP_LOGW(TAG, "Could not send authentication message");
     }
@@ -1030,7 +1036,7 @@ static void handle_server_error(const cJSON *message)
     }
     char display_error[192];
     strlcpy(display_error, error, sizeof(display_error));
-    octo_ui_set_status(display_error, false);
+    octo_ui_set_status(display_error, s_authenticated);
 }
 
 static void handle_message(const char *payload)
@@ -1077,7 +1083,7 @@ static void handle_message(const char *payload)
         xSemaphoreGive(s_projection_mutex);
         octo_ui_set_status("已安全连接 · 正在读取分页快照", true);
         octo_network_submit_action(OCTO_UI_ACTION_PAGE_FIRST, NULL, NULL);
-        assistant_request_status();
+        octo_network_assistant_request_status();
         octo_network_agent_catalog();
     } else if (strcmp(type, "presentation.speech") == 0 && s_authenticated) {
         const char *intent = json_string(message, "intent");
@@ -1432,15 +1438,35 @@ static void assistant_disconnected(void)
 
 static void assistant_request_status(void)
 {
+    const unsigned epoch = atomic_load(&s_agent_epoch);
     char request_id[37];
     char frame[320];
     new_uuid_v4(request_id);
     xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
     const int length = oac_build_status(&s_assistant, frame, sizeof(frame), request_id, OCTO_AUDIO_MAX_DURATION_MS, false);
     xSemaphoreGive(s_assistant_mutex);
-    if (length < 0 || send_text(frame, (size_t)length, pdMS_TO_TICKS(2000)) != ESP_OK) {
-        ESP_LOGW(TAG, "Assistant status request not sent");
+    if (length < 0) return;
+    /* The TLS device listener exposes status through HTTP. Never block its WS callback. */
+    int status = 0;
+    cJSON *message = agent_http_json(false, "/v1/assistant/status", NULL, &status);
+    xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
+    if (epoch == atomic_load(&s_agent_epoch) && s_authenticated) {
+        xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
+        if (status == 200 && cJSON_IsObject(message) &&
+            cJSON_AddStringToObject(message, "type", "assistant.status") != NULL &&
+            cJSON_AddStringToObject(message, "request_id", request_id) != NULL &&
+            oac_handle_message(&s_assistant, message, &s_assistant_event)) {
+            ESP_LOGI(TAG, "Assistant status HTTP=%d stt=%u input=%u", status,
+                     s_assistant.status.stt_configured, s_assistant.status.voice_input);
+            octo_assistant_ui_event(&s_assistant_event, &s_assistant.status);
+        } else {
+            if (!strcmp(s_assistant.status_request_id, request_id)) s_assistant.status_pending = false;
+            ESP_LOGW(TAG, "Assistant status unavailable HTTP=%d", status);
+        }
+        xSemaphoreGive(s_assistant_mutex);
     }
+    xSemaphoreGive(s_projection_mutex);
+    cJSON_Delete(message);
 }
 
 static void assistant_handle_message(const cJSON *message)
@@ -1734,6 +1760,12 @@ static void agent_queue_poll(void)
         s_agent_msg_revision = next_revision; s_agent_result_ready = ready;
         octo_assistant_ui_queue_state(json_string(json, "state"), json_string(json, "reason"),
                                       json_string(json, "result"));
+    } else if (s_agent_pending_valid && status == 404 && s_agent_project[0] && !s_agent_session[0] && strlen(s_agent_revision) == 39) {
+        /* Old firmware persisted a truncated SHA-256. A confirmed missing original
+         * request can be discarded; never resend that invalid target fingerprint. */
+        s_agent_pending_valid = false; s_agent_retry_allowed = false; agent_pending_clear();
+        octo_assistant_ui_project_failed("原请求未创建。请重新选择接收方后录音。");
+        octo_network_agent_catalog();
     } else if (s_agent_pending_valid) {
         s_agent_retry_allowed = status == 404;
         octo_assistant_ui_project_failed(s_agent_retry_allowed ? "原请求不存在。再次确认可重试同一请求。" : "回执仍未知。保留原请求，不会自动重发。");
@@ -2028,6 +2060,16 @@ static void audio_done_cb(const uint8_t *pcm, size_t len, uint32_t duration_ms, 
     octo_network_submit_action(OCTO_UI_ACTION_AUDIO_UPLOAD, activity_id, NULL);
 }
 
+static void personal_fetch(void)
+{
+    const unsigned epoch=atomic_load(&s_agent_epoch);
+    octo_summary_t *snapshot=calloc(1,sizeof(*snapshot));
+    if(!snapshot)return;
+    octo_summary_fetch(agent_http_json,snapshot);
+    if(epoch==atomic_load(&s_agent_epoch)&&s_authenticated)octo_ui_personal_update(snapshot);
+    free(snapshot);
+}
+
 static void action_task(void *argument)
 {
     (void)argument;
@@ -2043,6 +2085,7 @@ static void action_task(void *argument)
             fetch_snapshot_page(false);
         }
         if (xQueueReceive(s_action_queue, &action, pdMS_TO_TICKS(1000)) != pdTRUE) continue;
+        if(action.action==OCTO_UI_ACTION_PERSONAL_REFRESH){personal_fetch();continue;}
         if (action.assistant_command != ASSISTANT_COMMAND_NONE) {
             assistant_command(action.assistant_command);
             continue;
@@ -2144,7 +2187,7 @@ void octo_network_submit_action(octo_ui_action_t action, const char *activity_id
     if (s_action_queue == NULL) {
         return;
     }
-    if (action == OCTO_UI_ACTION_BACK || action == OCTO_UI_ACTION_PAGE_FIRST || action == OCTO_UI_ACTION_PAGE_NEXT || action == OCTO_UI_ACTION_HISTORY) {
+    if (action == OCTO_UI_ACTION_PERSONAL_REFRESH || action == OCTO_UI_ACTION_BACK || action == OCTO_UI_ACTION_PAGE_FIRST || action == OCTO_UI_ACTION_PAGE_NEXT || action == OCTO_UI_ACTION_HISTORY) {
         octo_action_message_t message = { .action = action };
         message.activity_id[0] = '\0';
         message.text[0] = '\0';

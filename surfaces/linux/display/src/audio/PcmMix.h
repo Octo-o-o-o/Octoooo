@@ -11,7 +11,7 @@ constexpr int kLiveChannels = 2;
 constexpr int kSampleRate = 16000;
 constexpr int kSettleMs = 250;
 constexpr int kMinVoiceMs = 300;
-constexpr int kMaxVoiceMs = 15000;
+constexpr int kMaxVoiceMs = 180000;
 constexpr int kSilencePeak = 300;
 constexpr int kSilenceRms = 50;
 

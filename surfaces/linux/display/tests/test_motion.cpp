@@ -130,11 +130,18 @@ public:
               "public return must discard personal view selections and overlays");
         window.draw_public(&painter, 1280, 800);
         check(window.public_enter_.height() >= 64 && window.public_enter_.bottom() < 800,
-              "public entry must be a large visible explicit action");
+              "whole standby surface must accept entry");
         window.handle_tap(QPoint(1, 1), 1280, 800);
-        check(window.public_standby_, "background touch must not expose personal content");
-        window.handle_tap(window.public_enter_.center(), 1280, 800);
-        check(window.public_standby_, "saved token must not reveal content before live authorization");
+        check(!window.public_standby_ && window.page_ == Page::Settings && !window.focus_home_,
+              "first tap without live authorization must open local settings only");
+        window.draw_settings(&painter, 1280, 800);
+        window.hit_settings(window.motion_btn_.center());
+        check(window.ambient_studio_.editing(), "settings opens ambient layout editor");
+        window.advance_privacy_idle(60000);
+        check(window.ambient_studio_.editing(), "layout editing must not time out");
+        window.ambient_studio_.cancelEditing();
+        check(window.page_ == Page::Settings, "editor cancel returns to settings");
+        window.return_to_public();
         window.session_->clear_pair();
         window.handle_tap(window.public_enter_.center(), 1280, 800);
         check(!window.public_standby_ && !window.voice_open_ && !window.recording_,
