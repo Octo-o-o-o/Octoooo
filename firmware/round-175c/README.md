@@ -31,9 +31,9 @@ USB v2 帧为 32 字节头，附 privacy_epoch 和板端单调时钟 deadline_ms
 
 ## 全天待机与布局编辑
 
-`voice_companion.py` 默认打开公共待机页（也可用 `--view ambient`）。显示按主机本地时间变化的天空、日月、时钟和日期；无个人投影、无录音/发送许可。左右轻点切换语音和其他功能，60秒空闲后返回待机；转写、草稿和待核对提交不被自动切走。长按隐藏仍有效，ready 心跳新增 `private` 状态，主机重启不会误认为隐藏页面已经恢复。该圆屏仍需要 USB 陪伴进程持续运行。
+`voice_companion.py` 默认打开公共待机页（也可用 `--view ambient`）。显示按主机本地时间变化的天空、时钟和日期（圆屏不再显示太阳或月亮）；无个人投影、无录音/发送许可。左右轻点切换语音和其他功能，60秒空闲后返回待机；转写、草稿和待核对提交不被自动切走。长按隐藏仍有效，ready 心跳新增 `private` 状态，主机重启不会误认为隐藏页面已经恢复。该圆屏仍需要 USB 陪伴进程持续运行。
 
-圆屏布局保存在 identity 同目录同文件名前缀的 `.ambient.json`。例如 `device.json` 对应 `device.ambient.json`。本机编辑器支持添加/隐藏时钟与日期、拖动、调整大小、开关日月、保存后下一帧更新；几何约束保留圆形安全区，拒绝重叠和越界。小屏本版不承载天气等更多组件。
+圆屏布局保存在 identity 同目录同文件名前缀的 `.ambient.json`。例如 `device.json` 对应 `device.ambient.json`。本机编辑器支持添加/隐藏时钟与日期、拖动、调整大小、保存后下一帧更新；几何约束保留圆形安全区，拒绝重叠和越界。小屏本版不承载天气等更多组件。
 
 ```sh
 python host/ambient.py --layout PRIVATE_DIRECTORY/device.ambient.json --font FONT_FILE

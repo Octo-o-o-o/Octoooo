@@ -4,7 +4,6 @@ import argparse
 from copy import deepcopy
 from datetime import datetime
 import json
-import math
 import os
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -14,7 +13,7 @@ STOPS = [(0,'101c30','d6d2c4','070f1b'),(270,'203659','e4dbcf','102039'),
  (720,'74b2d2','334249','396b87'),(900,'a2bbc5','3b4141','526f7b'),
  (1050,'c77e58','322e38','664b55'),(1140,'243e68','f2e2cf','101e37'),
  (1290,'132944','e6dac7','081629'),(1440,'101c30','d6d2c4','070f1b')]
-DEFAULT = {'version':1,'celestial':True,'components':[
+DEFAULT = {'version':1,'celestial':False,'components':[
  {'type':'clock','x':70,'y':160,'w':326,'h':95},
  {'type':'date','x':90,'y':275,'w':286,'h':45}]}
 
@@ -61,12 +60,7 @@ def save(path,value):
 def render(font_path,value=None,now=None):
     value=validate(value or DEFAULT);now=now or datetime.now();m=now.hour*60+now.minute
     sky,ink,earth=palette(m);im=Image.new('RGB',(466,466),sky);d=ImageDraw.Draw(im)
-    if value['celestial']:
-        sun=360<=m<1080;t=((m-360) if sun else (m+360)%1440)/720
-        x=.08+.84*t;y=.76+.16*((x-.5)/.5)**2-math.sin(math.pi*t)*.52
-        cx,cy=x*466,y*466+11;r=30
-        d.ellipse((cx-r,cy-r,cx+r,cy+r),fill='#ffe1aa' if sun else '#d9e1e9')
-        if not sun: d.ellipse((cx+5,cy-14,cx+17,cy-2),fill='#c4cfdc')
+    # Legacy celestial settings remain readable; round standby no longer draws sun/moon.
     horizon=[(x,round((.76+.16*((x/466-.5)/.5)**2)*466)) for x in range(467)]
     d.polygon(horizon+[(466,466),(0,466)],fill=earth)
     for item in value['components']:
@@ -113,13 +107,12 @@ def editor(path,font):
         try:validate(candidate)
         except ValueError:status.set('默认位置与现有组件重叠，请先移开。');return
         value.update(candidate);selected=0;draw()
-    def celestial():value['celestial']=not value['celestial'];draw()
     def commit():
         try:save(path,value);status.set('已保存，圆屏将在下一帧更新。')
         except (OSError,ValueError) as error:messagebox.showerror('保存失败',str(error))
     canvas.bind('<Button-1>',press);canvas.bind('<B1-Motion>',move)
     row=tk.Frame(app);row.pack()
-    for label,callback in [('时间',lambda:toggle('clock')),('日期',lambda:toggle('date')),('−',lambda:resize(-8)),('+',lambda:resize(8)),('日月',celestial),('保存',commit)]:tk.Button(row,text=label,command=callback).pack(side='left')
+    for label,callback in [('时间',lambda:toggle('clock')),('日期',lambda:toggle('date')),('−',lambda:resize(-8)),('+',lambda:resize(8)),('保存',commit)]:tk.Button(row,text=label,command=callback).pack(side='left')
     tk.Label(app,textvariable=status).pack();draw();app.mainloop()
 
 if __name__=='__main__':
