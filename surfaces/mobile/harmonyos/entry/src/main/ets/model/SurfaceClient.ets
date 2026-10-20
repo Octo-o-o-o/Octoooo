@@ -376,7 +376,7 @@ export class SurfaceClient {
   }
   async agentOriginal(requestId: string): Promise<SubmitResult | null> {
     try { return JSON.parse(await this.request(`/v2/agent-input/request?request_id=${encodeURIComponent(requestId)}`)) as SubmitResult; }
-    catch (error) { if (error instanceof HttpFailure && error.status === 404) return null; throw error; }
+    catch (error) { if (error instanceof HttpFailure && error.status === 404) return null; throw new Error(error instanceof Error ? error.message : '原提交核对暂不可用'); }
   }
   async assistantTurn(conversationId: string, turnId: string, text: string): Promise<AssistantReplyMsg> {
     const body: TurnBody = { conversation_id: conversationId, turn_id: turnId, text: text, channel: 'device' };

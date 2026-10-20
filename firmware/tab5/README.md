@@ -399,7 +399,7 @@ C6 镜像，仍以同一份 M5Stack 官方指南和 M5Burner 中的对应镜像�
 
 设备把**当前 LVGL 画面**（正在合成、即将/已经刷到 ST7121 的像素）做 RGB565 快照，RLE 压缩后从 USB-C JTAG 吐出。这是真机帧缓冲，不是相机拍屏（没有反光、色准、触摸层），也不是主机 `tab5-render`（那是本机 LVGL + 桩）。
 
-端口只用 `/dev/cu.usbmodem1101`。脚本关闭 DTR/RTS，避免误复位。不需要 Pillow；PNG 用 Python 标准库写出。有 SD 时同时落到 `/sdcard/octoooo/screenshots/<name>.rle565`。
+下面是当次 Mac 验证使用的 `/dev/cu.usbmodem1101` 示例；换机器、USB 口或 Windows 后须重新识别 P4 端口，并替换 `--port` 和本机 Python 路径，不能把历史设备名当成固定端口。脚本关闭 DTR/RTS，避免误复位。不需要 Pillow；PNG 用 Python 标准库写出。有 SD 时同时落到 `/sdcard/octoooo/screenshots/<name>.rle565`。
 
 在仓库根、设备已刷入含 `octo_shot` 的固件后：
 

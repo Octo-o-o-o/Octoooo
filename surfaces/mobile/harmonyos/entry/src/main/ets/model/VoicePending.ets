@@ -23,7 +23,7 @@ export class VoicePendingStore {
     try { rows = asset.querySync(query); }
     catch (error) {
       if ((error as BusinessError).code === asset.ErrorCode.NOT_FOUND) return null;
-      throw error;
+      throw new Error('原提交记录暂不可读取；不会覆盖记录');
     }
     if (rows.length === 0) return null;
     return rows[0].get(asset.Tag.SECRET) as Uint8Array;
@@ -81,7 +81,7 @@ export class VoicePendingStore {
       // An uncertain marker write might already be committed. Preserve its
       // parts for reconciliation rather than damaging the original request.
       if (!markerAttempted) for (let i = 0; i < written; i++) { try { this.remove(`${this.root}:${marker.id}:${i}`); } catch (_) {} }
-      throw error;
+      throw new Error('原提交未能安全保存；没有发送');
     }
   }
   clear(expected: PendingVoiceRequest): void {

@@ -109,7 +109,7 @@ it("the protected pending store spans 1 KiB assets and commits its marker last w
   const store = vm.runInNewContext(compiled, { asset, util: { TextEncoder: class { encodeInto(s: string) { return new TextEncoder().encode(s); } }, TextDecoder: class { decodeToString(b: Uint8Array) { return new TextDecoder().decode(b); } }, generateRandomUUID: () => "00000000-0000-4000-8000-000000000001" } }) as { load(): unknown; save(value: unknown): void; clear(value: unknown): void };
   expect(store.load()).toBeNull(); locked = true; expect(() => store.load()).toThrow(); locked = false;
   const value = { version: 1, bindingId: "binding-A", targetLabel: "Original", body: { request_id: "request-A", text: "中文长稿".repeat(1000), project_id: "project-A", workspace_revision: "revision-A" } };
-  failMarker = true; expect(() => store.save(value)).toThrow("uncertain commit"); failMarker = false;
+  failMarker = true; expect(() => store.save(value)).toThrow("原提交未能安全保存"); failMarker = false;
   expect(writes.at(-1)).toBe("anyvia-project-voice-pending-v1"); expect(store.load()).toEqual(value);
   expect(() => store.save({ ...value, bindingId: "other" })).toThrow();
   expect(() => store.clear({ ...value, bindingId: "other" })).toThrow(); expect(store.load()).toEqual(value);
