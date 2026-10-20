@@ -1200,9 +1200,11 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     s_brand_mark=octo_brand_create(s_panel);lv_obj_set_pos(s_brand_mark,40,34);
     s_title=text(s_panel,"Anyvia");lv_obj_set_pos(s_title,100,36);lv_obj_set_style_text_font(s_title,&lv_font_octo_ui_32,0);
     s_back=button(s_panel,"返回",416,28,112,64,back_event,NULL);
-    s_phase=box(s_panel,760,32,480,56);lv_obj_set_flex_flow(s_phase,LV_FLEX_FLOW_ROW);
+    s_phase=box(s_panel,760,32,400,56);lv_obj_set_flex_flow(s_phase,LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(s_phase,LV_FLEX_ALIGN_END,LV_FLEX_ALIGN_CENTER,LV_FLEX_ALIGN_CENTER);lv_obj_set_style_pad_column(s_phase,12,0);
     s_phase_dot=box(s_phase,0,0,8,8);s_phase_label=text(s_phase,"待命");
+    lv_obj_set_style_max_width(s_phase_label,380,0);lv_label_set_long_mode(s_phase_label,LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_align(s_phase_label,LV_TEXT_ALIGN_RIGHT,0);
     s_page_heading=text(s_panel,"语音");lv_obj_add_flag(s_page_heading,LV_OBJ_FLAG_USER_4);lv_obj_set_pos(s_page_heading,40,128);lv_obj_set_style_text_font(s_page_heading,&lv_font_octo_ui_32,0);
     s_task_surface=box(s_panel,40,216,1200,368);octo_design_surface(s_task_surface);
     s_target_btn=button(s_panel,"选择接收方",72,232,1136,128,target_event,NULL);

@@ -5,6 +5,7 @@
 
 #if CONFIG_OCTO_UI_STAGE_FULL
 #include "octo_bgm.h"
+#include "octo_device_status.h"
 #include "octo_chime.h"
 #include "octo_keys.h"
 #include "octo_network.h"
@@ -35,6 +36,10 @@ void app_main(void)
     }
 
 #if CONFIG_OCTO_UI_STAGE_FULL
+    err = octo_device_status_start();
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Device status sampling unavailable: %s", esp_err_to_name(err));
+    }
     octo_shot_start();
     err = octo_keys_start();
     if (err != ESP_OK) {

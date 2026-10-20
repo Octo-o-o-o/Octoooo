@@ -10,6 +10,7 @@ endif()
 if(CONFIG_OCTO_UI_STAGE_FULL)
     list(APPEND octoooo_sources
         "octo_network.c"
+        "octo_device_status.c"
         "octo_page.c"
         "octo_audio.c"
         "octo_sd.c"

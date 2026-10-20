@@ -25,6 +25,7 @@
 #include "octo_photos.h"
 #include "octo_theme.h"
 #include "octo_design.h"
+#include "octo_status_indicator.h"
 #include "octo_brand.h"
 #include "octo_weather.h"
 #endif
@@ -82,6 +83,12 @@ static const char *const s_weekday_names[] = { "周日", "周一", "周二", "�
                                                "周四", "周五", "周六" };
 
 static lv_obj_t *s_screen;
+static octo_device_status_t s_device_status;
+
+static void draw_device_status(lv_event_t *event)
+{
+    octo_status_indicator_draw(event, &s_device_status);
+}
 static lv_obj_t *s_brand_box;
 static lv_obj_t *s_header_meta;
 static lv_obj_t *s_brand_mark;
@@ -1031,9 +1038,9 @@ static void octo_ui_set_view(octo_view_t view)
         view == OCTO_VIEW_DETAIL || view == OCTO_VIEW_INPUT || view == OCTO_VIEW_ABOUT;
 
     set_hidden(s_brand_box, false);
-    lv_obj_set_pos(s_header_meta,is_overlay?720:360,0);
-    lv_obj_set_size(s_header_meta,is_overlay?480:688,64);
-    lv_obj_set_width(s_status,is_overlay?232:450);
+    lv_obj_set_pos(s_header_meta,is_overlay?704:360,0);
+    lv_obj_set_size(s_header_meta,is_overlay?416:608,64);
+    lv_obj_set_width(s_status,is_overlay?200:370);
     set_hidden(s_back_button, !is_overlay);
     set_hidden(s_view_title, !is_overlay);
     if (is_overlay) {
@@ -2002,6 +2009,13 @@ static void usage_activity_event(lv_event_t *event)
 
 static void clock_timer(lv_timer_t *timer)
 {
+    octo_device_status_t status;
+    octo_device_status_copy(&status);
+    if (memcmp(&status, &s_device_status, sizeof(status)) != 0) {
+        s_device_status = status;
+        lv_area_t area = {1176, 24, 1239, 87};
+        lv_obj_invalidate_area(s_screen, &area);
+    }
     if(s_personal_panel&&!lv_obj_has_flag(s_personal_panel,LV_OBJ_FLAG_HIDDEN)){
         bool expired=lv_tick_get()-s_personal_fetched>=12000;
         for(unsigned i=0;i<s_personal.count;i++)if(s_personal.cases[i].expires_at<=time(NULL)*1000.0)expired=true;
@@ -2050,13 +2064,13 @@ static void create_header(lv_obj_t *screen)
     s_view_title=make_label(header,"详情",COLOR_INK);
     lv_obj_set_style_text_font(s_view_title,&lv_font_octo_ui_32,0);
     lv_obj_set_pos(s_view_title,512,12);lv_obj_set_width(s_view_title,176);
-    lv_obj_t *meta=s_header_meta=make_container(header,688,64);
+    lv_obj_t *meta=s_header_meta=make_container(header,608,64);
     lv_obj_set_pos(meta,360,0);make_flex_row(meta,12);
     lv_obj_set_flex_align(meta,LV_FLEX_ALIGN_END,LV_FLEX_ALIGN_CENTER,LV_FLEX_ALIGN_CENTER);
     s_status_dot=lv_obj_create(meta);lv_obj_remove_style_all(s_status_dot);
     lv_obj_set_size(s_status_dot,8,8);lv_obj_set_style_radius(s_status_dot,LV_RADIUS_CIRCLE,0);
     lv_obj_set_style_bg_opa(s_status_dot,LV_OPA_COVER,0);
-    s_status=make_label(meta,"正在连接",COLOR_MUTED);lv_obj_set_size(s_status,450,48);
+    s_status=make_label(meta,"正在连接",COLOR_MUTED);lv_obj_set_size(s_status,370,48);
     lv_label_set_long_mode(s_status,LV_LABEL_LONG_DOT);
     lv_obj_set_style_text_align(s_status,LV_TEXT_ALIGN_RIGHT,0);
     lv_obj_t *clock=make_container(meta,184,64);
@@ -2064,8 +2078,8 @@ static void create_header(lv_obj_t *screen)
     s_header_date=make_label(clock,"",COLOR_MUTED);lv_obj_set_style_text_font(s_header_date,&lv_font_octo_ui_22,0);
     lv_obj_set_size(s_header_date,184,26);lv_label_set_long_mode(s_header_date,LV_LABEL_LONG_DOT);
     lv_obj_align(s_header_date,LV_ALIGN_BOTTOM_RIGHT,0,0);
-    s_header_ambient=make_button(header,"待机",false,128,header_ambient_event,NULL);
-    lv_obj_align(s_header_ambient,LV_ALIGN_RIGHT_MID,0,0);
+    s_header_ambient=make_button(header,"待机",false,96,header_ambient_event,NULL);
+    lv_obj_align(s_header_ambient,LV_ALIGN_RIGHT_MID,-80,0);
     lv_obj_t *line=make_container(screen,1200,1);lv_obj_set_pos(line,40,104);
     lv_obj_set_style_bg_opa(line,LV_OPA_COVER,0);lv_obj_set_style_bg_color(line,COLOR_LINE,0);
 }
@@ -4139,6 +4153,7 @@ static void keys_timer(lv_timer_t *timer)
 static void create_full_ui(lv_obj_t *screen)
 {
     s_screen = screen;
+    lv_obj_add_event_cb(screen, draw_device_status, LV_EVENT_DRAW_POST, NULL);
     octo_theme_start();
     lv_obj_set_style_bg_color(screen, COLOR_BG, LV_PART_MAIN);
     lv_obj_set_style_pad_all(screen, 0, LV_PART_MAIN);

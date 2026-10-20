@@ -121,7 +121,7 @@ Web owner 批准配对时可明确勾选「允许查看账号用量」，默认�
   `/usr/local/bin/whisper-cli -m /models/ggml-base.bin -f {wav} --no-timestamps -l auto`。
 - `OCTO_STT_TIMEOUT_MS`：单次识别子进程超时，默认 60000。
 
-音频只保存在内存（单帧 32KB、累计 ≤1 MiB、会话 120s 过期）；WAV 只写入 OS 临时目录
+音频只保存在内存（单片 PCM ≤24,000 字节、Base64 字段 ≤32,768 字符、累计 ≤6 MiB）；当前单声道 16 kHz／16-bit 录音最长 180 秒，音频会话自创建起 240 秒过期，分片间空闲上限 15 秒。WAV 只写入 OS 临时目录
 （`mkdtemp octo-stt-*`，0600），识别结束无论成败都删除，绝不落库或进 Git。
 上述普通回复音频的安全边界不变：提交回程只能进 `test-inbox`，不接 shell、文件、网络工具或真实 agent 会话。独立的项目提问入口先转写为草稿，用户编辑并明确发送后，才按项目控制 grant 投递到绑定的原生会话；新建使用 read-only 文件沙箱，已有显式绑定会话沿用原生权限。文件沙箱不保证外部 MCP 等工具没有副作用。iOS 项目听写使用 Apple Speech，Android 使用网关 STT，两端须分别验收。
 

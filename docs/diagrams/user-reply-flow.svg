@@ -87,7 +87,7 @@
   <g class="sans">
     <rect x="48" y="632" width="1344" height="300" rx="16" fill="#F7F3FB" stroke="#DDD2EC"/>
     <text class="h" x="76" y="670">网关收齐 PCM，调用已配置的识别命令</text>
-    <text class="s" x="76" y="706">格式 pcm-s16le，8–48 kHz，单声道或双声道。整段 0.3–30 秒，累计不超过 1 MiB。</text>
+    <text class="s" x="76" y="706">格式 pcm-s16le，8–48 kHz，单／双声道。整段 0.3–180 秒，累计 ≤6 MiB，会话 240 秒过期。</text>
     <text class="s" x="76" y="730">过短、过长、静音、缺块、会话过期：直接失败，不调用识别。</text>
     <text class="s" x="76" y="754">没配识别命令：丢掉音频，返回 unconfigured。</text>
     <text class="s" x="76" y="786">临时 WAV 放在系统临时目录，权限 0600，识别结束即删除。不进数据库。</text>
