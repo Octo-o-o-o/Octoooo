@@ -2,6 +2,7 @@ import { AmbientStandby } from './AmbientStandby';
 import { ConsumptionFact, ConsumptionDay, consumptionTokens, consumptionMoney } from '../model/Consumption';
 import { SurfaceClient, SurfaceState, ProjectTarget, SessionTarget, QueueMessage, SubmitResult } from '../model/SurfaceClient';
 import { VoiceCapture } from '../model/VoiceCapture';
+import { VoicePendingStore, PendingVoiceRequest, VoiceRequest } from '../model/VoicePending';
 import { copyItem, SyncItem, usageLabel, usageStale } from '../model/SyncCache';
 import {
   CardPack, LockTask, SaverRow, UsageCard, UsageRow,
@@ -57,13 +58,6 @@ interface VoiceLine {
   text: string;
   source: string;
   state: string;
-}
-interface RequestBody {
-  request_id: string;
-  text: string;
-  session_id?: string;
-  project_id?: string;
-  workspace_revision?: string;
 }
 interface ActionBody {
   action_id: string;
@@ -157,6 +151,8 @@ struct Index {
   @State voiceElapsed: number = 0;
   @State voiceLevel: number = 0;
   @State voiceCancelHint: boolean = false;
+  @State voicePendingLabel: string = '';
+  private voicePending: VoicePendingStore = new VoicePendingStore();
   private voiceCapture: VoiceCapture = new VoiceCapture();
   private voiceAttempt: string = '';
   private voiceAttemptProject: boolean = false;
@@ -176,6 +172,7 @@ struct Index {
     this.voiceProjects = []; this.voiceSessions = []; this.voiceQueue = []; this.voiceLines = [];
     this.voiceCatalogNote = ''; this.voiceSession = ''; this.voiceTargetId = 'anyvia'; this.voiceTargetLabel = '通用助手';
     this.voiceConfirmId = ''; this.voiceConfirmPrompt = ''; this.voicePicker = false;
+    this.voicePendingLabel = '';
     this.voicePhase = 'ready'; this.voiceElapsed = 0; this.voiceLevel = 0; this.voiceSteer = false;
     // voiceText and the persistent unknown-request ledger are local user work.
   }
@@ -1082,6 +1079,7 @@ struct Index {
     });
   }
   private voiceEnter(): void {
+    this.refreshVoicePending();
     if (this.voiceProjects.length > 0 || this.voiceSessions.length > 0 || this.voiceCatalogNote.length > 0) return;
     const client = this.client;
     if (client === null || this.state.mock) { this.voiceCatalogNote = '连接网关后可选择项目目标。'; return; }
@@ -1092,15 +1090,16 @@ struct Index {
       this.voiceSessions = Array.isArray(value.sessions) ? value.sessions : [];
       this.voiceCatalogNote = this.voiceProjects.length === 0 && this.voiceSessions.length === 0 ? '尚无项目提问授权，可在主人端登记。' : '';
     }).catch((): void => { if (this.foreground && epoch === this.voiceEpoch) this.voiceCatalogNote = '项目列表不可用，请重新核对连接与授权。'; });
-    try {
-      const raw = this.prefStore?.getSync('voice-pending', '') as string;
-      if (raw !== undefined && raw.length > 0) this.voiceStatus = '有一条提交需要核对；重试会复用原请求。';
-    } catch (_) {}
   }
   private voicePick(id: string, label: string, project: boolean): void {
     if (this.voicePhase === 'starting' || this.voicePhase === 'recording' || this.voicePhase === 'recognizing' || this.voicePhase === 'sending') return;
     this.voiceTargetId = id; this.voiceTargetLabel = label; this.voicePicker = false;
-    if (!project) { this.voiceSession = ''; this.voiceQueue = []; clearTimeout(this.queueTimer); this.queueTimer = -1; }
+    this.voiceEpoch++; this.queueEpoch++;
+    this.voiceSession = ''; this.voiceQueue = []; this.voiceLines = [];
+    this.voiceConfirmId = ''; this.voiceConfirmPrompt = ''; this.voiceTurn = '';
+    this.voiceConversation = util.generateRandomUUID(true);
+    clearTimeout(this.queueTimer); this.queueTimer = -1;
+    this.voiceStatus = project ? '已选择项目新会话，请核对草稿后发送。' : '已选择通用助手。';
   }
   private voiceProject(): ProjectTarget | undefined {
     return this.voiceProjects.find((p: ProjectTarget): boolean => p.id === this.voiceTargetId);
@@ -1202,39 +1201,87 @@ struct Index {
   }
   private voiceConfirm(option: string): void {
     const client = this.client; const turn = this.voiceTurn;
-    if (client === null || this.voiceConfirmId.length === 0) return;
+    if (client === null || this.voiceConfirmId.length === 0 || !this.foreground || !this.state.connected || this.voicePhase === 'sending') return;
     const confirmationId = this.voiceConfirmId;
+    const epoch = this.voiceEpoch;
+    const current = (): boolean => this.foreground && this.state.connected && epoch === this.voiceEpoch && this.voiceTurn === turn && this.voiceConfirmId === confirmationId && this.client === client;
     this.voicePhase = 'sending'; this.voiceStatus = '正在提交';
     client.assistantConfirm(this.voiceConversation, turn, confirmationId, option).then((result): void => {
+      if (!current()) return;
       this.voiceConfirmId = ''; this.voiceConfirmPrompt = '';
       this.pushVoiceLine('assistant', result.text.length > 0 ? result.text : '已返回。', 'assistant');
       this.voicePhase = 'ready'; this.voiceStatus = '';
     }).catch((error: Error): void => {
+      if (!current()) return;
       this.voicePhase = 'failed'; this.voiceStatus = error.message.length > 0 ? error.message : '没有完成，请重试。';
     });
   }
-  private submitProject(text: string): void {
-    const client = this.client; if (client === null) return;
-    const epoch = this.voiceEpoch;
-    const body: RequestBody = { request_id: util.generateRandomUUID(true), text: text };
+  private refreshVoicePending(): void {
+    try {
+      const pending = this.voicePending.load();
+      this.voicePendingLabel = pending === null ? '' : pending.bindingId === this.client?.agentBindingId() ? pending.targetLabel : '另一设备绑定的原提交（请回原绑定核对）';
+      const legacy = this.prefStore?.getSync('voice-pending', '') as string;
+      if (legacy !== undefined && legacy.length > 0) { this.voicePendingLabel = '旧版未绑定提交（请在原绑定或主人端人工核对）'; }
+    } catch (_) { this.voicePendingLabel = '原提交记录暂不可读；请解锁设备后核对，不会覆盖记录'; }
+  }
+  private submitProject(text: string): boolean {
+    const client = this.client; if (client === null || !this.foreground || !this.state.connected || client.agentBindingId().length === 0) return false;
+    try {
+      const legacy = this.prefStore?.getSync('voice-pending', '') as string;
+      if (this.voicePending.load() !== null || legacy !== undefined && legacy.length > 0) { this.refreshVoicePending(); this.voiceStatus = '原提交仍待核对；本次草稿保留，不会另建请求。'; return false; }
+    } catch (_) { this.refreshVoicePending(); this.voiceStatus = '无法核对原提交，草稿保留。'; return false; }
+    const body: VoiceRequest = { request_id: util.generateRandomUUID(true), text: text };
     if (this.voiceSession.length > 0) body.session_id = this.voiceSession;
     else {
       const project = this.voiceProject();
-      if (project === undefined) { this.voicePhase = 'failed'; this.voiceStatus = '暂不可提问，尚无授权目标。'; return; }
+      if (project === undefined) { this.voicePhase = 'failed'; this.voiceStatus = '暂不可提问，尚无授权目标。'; return false; }
       body.project_id = project.id; body.workspace_revision = project.workspace_revision;
     }
-    try { this.prefStore?.putSync('voice-pending', JSON.stringify(body)); this.prefStore?.flush(); } catch (_) {}
+    const pending: PendingVoiceRequest = { version: 1, bindingId: client.agentBindingId(), targetLabel: this.voiceTargetLabel, body: body };
+    try { this.voicePending.save(pending); } catch (_) { this.voicePhase = 'failed'; this.voiceStatus = '无法安全保存原提交，草稿保留且未发送。'; return false; }
     this.pushVoiceLine('user', text, 'voice', 'sending');
+    this.sendProjectBody(pending); return true;
+  }
+  private retryVoicePending(): void {
+    if (this.voicePhase === 'sending') return;
+    try {
+      const legacy = this.prefStore?.getSync('voice-pending', '') as string;
+      if (legacy !== undefined && legacy.length > 0) { this.voiceStatus = '旧版提交缺少绑定信息，请人工核对；原记录保留，不能重新发送。'; return; }
+      const pending = this.voicePending.load();
+      if (pending === null) { this.refreshVoicePending(); return; }
+      const client = this.client;
+      if (client === null || !this.foreground || !this.state.connected || client.agentBindingId() !== pending.bindingId) { this.voiceStatus = '请回到原设备绑定核对；没有重新发送。'; return; }
+      this.voicePick(pending.body.project_id ?? pending.body.session_id ?? '', pending.targetLabel, pending.body.project_id !== undefined);
+      this.voiceSession = pending.body.session_id ?? '';
+      const epoch = this.voiceEpoch;
+      const current = (): boolean => this.foreground && this.state.connected && this.client === client && epoch === this.voiceEpoch && client.agentBindingId() === pending.bindingId;
+      this.voicePhase = 'sending'; this.voiceStatus = '正在按原请求核对是否已受理';
+      client.agentOriginal(pending.body.request_id).then((result): void => {
+        if (!current()) return;
+        if (result === null) { this.sendProjectBody(pending); return; }
+        if (typeof result.session_id !== 'string' || result.session_id.length === 0) throw new Error('原受理结果无效，记录保留');
+        this.voicePending.clear(pending); this.refreshVoicePending(); this.voiceSession = result.session_id;
+        this.voicePhase = 'ready'; this.voiceStatus = '已找到原受理结果，没有重新发送。'; this.armQueuePoll();
+      }).catch((error: Error): void => { if (current()) { this.voicePhase = 'ready'; this.voiceStatus = `仍待核对，原记录保留。${error.message}`; } });
+    } catch (_) { this.refreshVoicePending(); this.voiceStatus = '原提交记录暂不可读，没有重新发送。'; }
+  }
+  private sendProjectBody(pending: PendingVoiceRequest): void {
+    const client = this.client;
+    if (client === null || !this.foreground || !this.state.connected || pending.bindingId !== client.agentBindingId()) { this.voiceStatus = '原设备绑定不匹配，记录保留且没有重新发送。'; return; }
+    const epoch = this.voiceEpoch; const body = pending.body;
+    const current = (): boolean => this.foreground && this.state.connected && epoch === this.voiceEpoch && this.client === client && pending.bindingId === client.agentBindingId();
+    this.refreshVoicePending();
     this.voicePhase = 'sending'; this.voiceStatus = '正在发送';
     client.agentPost('requests', JSON.stringify(body)).then((raw): void => {
-      if (!this.foreground || epoch !== this.voiceEpoch) return;
+      if (!current()) return;
       const result = JSON.parse(raw) as SubmitResult;
+      if (typeof result.session_id !== 'string' || result.session_id.length === 0) throw new Error('受理结果无效，原提交保留');
+      this.voicePending.clear(pending); this.refreshVoicePending();
       this.voiceSession = result.session_id;
-      try { this.prefStore?.deleteSync('voice-pending'); this.prefStore?.flush(); } catch (_) {}
       this.voicePhase = 'ready'; this.voiceStatus = '问题已保存；排队状态见下方。';
       this.armQueuePoll();
     }).catch((error: Error): void => {
-      if (!this.foreground || epoch !== this.voiceEpoch) return;
+      if (!current()) return;
       this.voicePhase = 'ready'; this.voiceStatus = `送达待核对。${error.message}`;
     });
   }
@@ -1270,10 +1317,10 @@ struct Index {
   }
   private voiceSend(): void {
     const text = this.voiceText.trim();
-    if (text.length === 0 || this.voicePhase === 'sending') return;
+    if (text.length === 0 || this.voicePhase === 'sending' || !this.foreground || !this.state.connected || this.state.mock) return;
     this.voiceTurn = util.generateRandomUUID(true);
-    if (this.voiceSession.length > 0 || this.voiceTargetId !== 'anyvia') this.submitProject(text); else this.submitAssistant(text);
-    this.voiceText = '';
+    if (this.voiceSession.length > 0 || this.voiceTargetId !== 'anyvia') { if (this.submitProject(text)) this.voiceText = ''; }
+    else { this.submitAssistant(text); this.voiceText = ''; }
   }
   private voicePrimaryLabel(): string {
     if (this.voicePhase === 'sending') return '等待回复';
@@ -1386,7 +1433,11 @@ struct Index {
           Text(this.voiceStatus).fontSize(this.fs(13)).fontColor(this.voicePhase === 'failed' ? '#E6A45A' : this.meta()).width('100%').id('voice-status')
         }
         if (this.voiceLines.length === 0 && this.voiceQueue.length === 0) {
-          Text(this.voiceCatalogNote.length > 0 ? this.voiceCatalogNote : '按住下方按钮说话，识别后自动提交；也可以输入文字。').fontSize(this.fs(14)).fontColor(this.meta()).width('100%')
+          Text(this.voiceCatalogNote.length > 0 ? this.voiceCatalogNote : '按住下方按钮说话，识别后核对文字与接收方，再明确发送。').fontSize(this.fs(14)).fontColor(this.meta()).width('100%')
+        }
+        if (this.voicePendingLabel.length > 0) {
+          Text(`待核对原提交：${this.voicePendingLabel}`).fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
+          Button('重试原提交（复用原请求与原接收方）').onClick((): void => { this.retryVoicePending(); }).enabled(this.voicePhase !== 'sending' && this.state.connected)
         }
         ForEach(this.voiceLines, (line: VoiceLine) => {
           Column({ space: 4 }) {

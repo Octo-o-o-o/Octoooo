@@ -31,7 +31,7 @@ internal static class Walkthrough
         async Task Check(string name,Func<Task> action){try{await action();results.Add(new{name,passed=true});}catch(Exception e){results.Add(new{name,passed=false,error=e.Message});throw;}}
         static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
         async Task<string> Eval(string js)=>await panel!.Evaluate(js);
-        async Task WaitFor(string expression){for(int i=0;i<120;i++){if(await Eval("Boolean("+expression+")")=="true")return;await Task.Delay(250);}throw new InvalidOperationException("Panel condition timed out: "+expression);}
+        async Task WaitFor(string expression){for(int i=0;i<120;i++){if(panel?.Loaded==true && await Eval("Boolean("+expression+")")=="true")return;if(panel?.LoadError is not null)throw new InvalidOperationException(panel.LoadError);await Task.Delay(250);}throw new InvalidOperationException("Panel condition timed out: "+expression);}
         fixture.Shown+=async(_,_)=>{
             int exit=0;
             try{
@@ -70,6 +70,20 @@ internal static class Walkthrough
                     Require(host.State.preferences.GetValueOrDefault("octoooo.fontStep")=="1","Preference not saved");
                     await Eval("location.reload()");await Task.Delay(1500);
                     Require(await Eval("localStorage.getItem('octoooo.fontStep')")=="\"1\"","Preference lost on reload");
+                });
+                await Check("preference-burst-immediate-close-drains-durable-final-values",async()=>{
+                    int tools=0;
+                    void Count(string command,string phase,long elapsed,int? code){if(command=="desktop-state"&&phase=="started")tools++;}
+                    host.ToolDiagnostic+=Count;
+                    try {
+                        await Eval("(()=>{for(let i=0;i<30;i++)localStorage.setItem('octoooo.fontStep',String(i%3));localStorage.setItem('octoooo.fontStep','1');return true;})()");
+                        await panel!.CloseAndDrain();
+                        using var saved=JsonDocument.Parse(await host.Tool("desktop-state"));
+                        Require(saved.RootElement.GetProperty("preferences").GetProperty("octoooo.fontStep").GetString()=="1","Immediate close lost the final preference");
+                        Require(tools<=4,"Preference burst created excessive tool processes");
+                    } finally {host.ToolDiagnostic-=Count;}
+                    panel=new OwnerPanel(host);panel.Show();
+                    await WaitFor("document.querySelector('[data-nav=device]') && localStorage.getItem('octoooo.fontStep')==='1'");
                 });
                 await Check("website-light-dark-and-reload",async()=>{
                     foreach(string skin in new[]{"dark","light"}){

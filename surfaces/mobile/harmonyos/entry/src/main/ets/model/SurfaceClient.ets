@@ -101,6 +101,7 @@ export class SurfaceClient {
   constructor(changed: (state: SurfaceState) => void, tablet: boolean = false, readOnly: boolean = false) { this.changed = changed; this.tablet = tablet; this.readOnly = readOnly; if (readOnly) this.vault = new CredentialVault('octoooo-gt3-child-binding-v1'); this.mock(); }
   rememberedEndpoint(): string { try { return this.vault.load()?.endpoint ?? ''; } catch (_) { return ''; } }
   hasBinding(): boolean { try { return this.vault.load() !== null; } catch (_) { return false; } }
+  agentBindingId(): string { return this.state.connected && !this.state.mock ? this.credentials?.bindingId ?? '' : ''; }
   private lanHost(host: string): boolean {
     if (host === 'localhost' || host === '127.0.0.1') return true;
     const parts = host.split('.');
@@ -191,7 +192,7 @@ export class SurfaceClient {
       case 'pairing.required': this.state.linkPhase = 'pairing'; this.state.pairingCode = message.code ?? ''; this.emit(); break;
       case 'pairing.approved': {
         if (message.device_id !== this.pendingId || message.token === undefined) return;
-        const binding: DeviceCredentials = { endpoint: this.endpoint, deviceId: this.pendingId, token: message.token };
+        const binding: DeviceCredentials = { endpoint: this.endpoint, deviceId: this.pendingId, token: message.token, bindingId: util.generateRandomUUID(true) };
         try { this.vault.save(binding); } catch (_) { this.stop(); this.state.status = '无法安全保存设备凭据'; this.emit(); return; }
         this.credentials = binding; this.state.pairingCode = ''; this.auth(socket, binding); break;
       }
@@ -247,14 +248,17 @@ export class SurfaceClient {
     } catch (_) { /* A failed authorization check cannot start speech. */ }
   }
   private async request(path: string, post: boolean = false, data: string = '', remove: boolean = false, acceptAccepted: boolean = false): Promise<string> {
+    if (this.state.mock) throw new Error('演示模式不连接真实服务');
     if (post && this.readOnly) throw new Error('Read-only surface');
     const binding = this.credentials; if (binding === null) throw new Error('No device binding');
+    const generation = this.generation; const endpoint = this.endpoint;
     const request = http.createHttp(); this.requests.push(request);
     try {
       const options: http.HttpRequestOptions = { method: remove ? http.RequestMethod.DELETE : (post ? http.RequestMethod.POST : http.RequestMethod.GET), header: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${binding.token}`, 'x-octo-device-id': binding.deviceId, 'Octoooo-Protocol-Version': '1.1.0', 'Octoooo-Consumption-Version': '1' }, expectDataType: http.HttpDataType.STRING, usingCache: false, connectTimeout: 10000, readTimeout: 15000, maxRedirects: 0 };
       if (data.length > 0) options.extraData = data;
-      const result = await request.request(this.endpoint + path, options);
-      if ([401, 403, 409].includes(result.responseCode)) throw new HttpFailure(result.responseCode);
+      const result = await request.request(endpoint + path, options);
+      if (generation !== this.generation || this.credentials !== binding || this.endpoint !== endpoint) throw new Error('连接代次已变化');
+      if ([401, 403, 404, 409].includes(result.responseCode)) throw new HttpFailure(result.responseCode);
       const accepted = result.responseCode === 200 || (acceptAccepted && result.responseCode === 202);
       if (!accepted || typeof result.result !== 'string') throw new Error('Invalid response'); return result.result;
     } finally { request.destroy(); this.requests = this.requests.filter((item: http.HttpRequest): boolean => item !== request); }
@@ -368,7 +372,11 @@ export class SurfaceClient {
     return JSON.parse(await this.request(`/v2/agent-input/queue?session_id=${encodeURIComponent(session)}`)) as QueueView;
   }
   async agentPost(path: string, data: string): Promise<string> {
-    return this.request(`/v2/agent-input/${path}`, true, data);
+    return this.request(`/v2/agent-input/${path}`, true, data, false, path === 'requests');
+  }
+  async agentOriginal(requestId: string): Promise<SubmitResult | null> {
+    try { return JSON.parse(await this.request(`/v2/agent-input/request?request_id=${encodeURIComponent(requestId)}`)) as SubmitResult; }
+    catch (error) { if (error instanceof HttpFailure && error.status === 404) return null; throw error; }
   }
   async assistantTurn(conversationId: string, turnId: string, text: string): Promise<AssistantReplyMsg> {
     const body: TurnBody = { conversation_id: conversationId, turn_id: turnId, text: text, channel: 'device' };

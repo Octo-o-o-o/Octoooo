@@ -16,13 +16,17 @@ public sealed class OwnerPanel : Form
     private Task persistence = Task.CompletedTask;
     private readonly Dictionary<string, JsonElement> pendingPreferences = [];
     private bool preferenceDrain;
+    private bool closingPreferences;
+    private bool closeAllowed;
+    private Task? closing;
     private bool failed;
+    public bool IsClosingPanel => closingPreferences;
     public int BlockedNavigations { get; private set; }
     public string? LoadError { get; private set; }
     public Task<string> Evaluate(string script) => view.CoreWebView2.ExecuteScriptAsync(script);
     public bool Loaded => view.CoreWebView2 is not null && Trusted(view.CoreWebView2.Source);
     public async Task CloseAndDrain() {
-        if (!IsDisposed) Close();
+        if (!IsDisposed) await BeginClose();
         await persistence;
         if (failed) { await host.ReloadPanelState(); failed = false; throw new InvalidOperationException("上次面板更改未保存，已重新读取磁盘身份；请再次打开。"); }
     }
@@ -69,10 +73,34 @@ public sealed class OwnerPanel : Form
         float scale = DeviceDpi / 96f;
         Scale(new SizeF(scale, scale));
         Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { if (IsDisposed) return; LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
+        FormClosing += (_,e) => { if (!closeAllowed) { e.Cancel = true; Hide(); _ = BeginClose(); } };
         FormClosed += (_,_) => view.Dispose();
     }
-    public bool Trusted(string? value) => host.Ready && Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+    private bool OwnerSource(string? value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
         uri.GetLeftPart(UriPartial.Authority) == host.Origin && uri.AbsolutePath == "/owner" && uri.UserInfo.Length == 0 && uri.Query == (focused ? "?experience=focus" : "");
+    public bool Trusted(string? value) => host.Ready && OwnerSource(value);
+    private Task BeginClose() => closing ??= FinishClose();
+    private async Task FinishClose()
+    {
+        closingPreferences = true;
+        try {
+            if (view.CoreWebView2 is not null && OwnerSource(view.CoreWebView2.Source)) {
+                // Snapshot the final allowlisted values before disposing the
+                // WebView, including messages still waiting on the native UI.
+                var script = "JSON.stringify(Object.fromEntries(" + JsonSerializer.Serialize(PreferenceKeys) + ".map(k=>[k,localStorage.getItem(k)])))";
+                var raw = JsonSerializer.Deserialize<string>(await view.CoreWebView2.ExecuteScriptAsync(script)) ?? throw new InvalidOperationException("外观设置快照无效");
+                using var document = JsonDocument.Parse(raw);
+                if (document.RootElement.ValueKind != JsonValueKind.Object || document.RootElement.EnumerateObject().Count() != PreferenceKeys.Count) throw new InvalidOperationException("外观设置快照无效");
+                foreach (var field in document.RootElement.EnumerateObject()) {
+                    if (!PreferenceKeys.Contains(field.Name) || !(field.Value.ValueKind == JsonValueKind.Null || field.Value.ValueKind == JsonValueKind.String && System.Text.Encoding.UTF8.GetByteCount(field.Value.GetString()!) <= 8192)) throw new InvalidOperationException("外观设置快照无效");
+                    pendingPreferences[field.Name] = field.Value.Clone();
+                }
+                if (!preferenceDrain) { preferenceDrain = true; persistence = PersistPreferencesAfter(persistence); }
+            }
+            await persistence;
+        } catch { failed = true; }
+        finally { closeAllowed = true; if (!IsDisposed) Close(); }
+    }
     private async Task LoadPanel()
     {
         if (!await host.Probe()) throw new InvalidOperationException("本机实例身份验证失败");
@@ -131,6 +159,7 @@ public sealed class OwnerPanel : Form
                 if (message.TryGetProperty("kind", out var kind) && kind.GetString() == "preference" && message.EnumerateObject().Count() == 3 &&
                     message.TryGetProperty("key", out var key) && key.ValueKind == JsonValueKind.String && PreferenceKeys.Contains(key.GetString()!) &&
                     message.TryGetProperty("value", out var value) && (value.ValueKind == JsonValueKind.Null || value.ValueKind == JsonValueKind.String && System.Text.Encoding.UTF8.GetByteCount(value.GetString()!) <= 8192)) {
+                    if (closingPreferences) return;
                     pendingPreferences[key.GetString()!] = value.Clone();
                     if (!preferenceDrain) { preferenceDrain = true; persistence = PersistPreferencesAfter(persistence); }
                     return;

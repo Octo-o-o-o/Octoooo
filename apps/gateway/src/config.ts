@@ -1,4 +1,5 @@
 import {parseSaydoModelConfiguration,type SaydoModelConfiguration} from './gateway/personal-saydo-model-config.js';
+import type { DesktopTls } from "./desktop-tls.js";
 import {parseBackupConfiguration} from './backup-cloud/config.js';
 import type {BackupConfiguration} from './backup-cloud/types.js';
 import {parseMacOpenClawProfile} from './gateway/personal-openclaw-macos.js';
@@ -42,7 +43,7 @@ import type { NtfyConfig } from "./adapters/ntfy.js";
 import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
-  desktopTls?: import("./desktop-tls.js").DesktopTls | undefined;
+  desktopTls?: DesktopTls | undefined;
   personalSaydoModel?:SaydoModelConfiguration|undefined;
   personalBackup?:BackupConfiguration|undefined;
   personalBackupRuntime?:{envFile:string;resourcesRoot:string;configFile?:string};

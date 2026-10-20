@@ -32,20 +32,21 @@ public sealed class DesktopContext : ApplicationContext
     private readonly System.Windows.Forms.Timer timer=new(){Interval=1000};
     private bool exiting;
     private bool busy;
+    private Task panelDrain = Task.CompletedTask;
     public DesktopContext(GatewayHost host)
     {
         this.host=host;
         setup=new GatewaySetupForm(host.Home);
         setup.StartGateway.Click+=async(_,_)=>await Run(async()=>{ await host.Initialize(); await host.Tool("configure",null,"--port",setup.Port.Value.ToString()); await host.Initialize(); await host.Start(); });
-        setup.StopGateway.Click+=async(_,_)=>await Run(async()=>{panel?.Close();await host.Stop();});
+        setup.StopGateway.Click+=async(_,_)=>await Run(async()=>{await ClosePanels();await host.Stop();});
         setup.OpenPanel.Click+=async(_,_)=>await OpenPanel();
         setup.RestoreBackup.Click += async (_, _) => {
             using var picker = new FolderBrowserDialog { Description = "选择包含 manifest.json 的 Anyvia 备份目录", UseDescriptionForTitle = true, ShowNewFolderButton = false };
             if (picker.ShowDialog(setup) != DialogResult.OK) return;
             if (MessageBox.Show(setup, "将核验所选备份，停止此 App 拥有的网关，并准备独立副本。原资料目录保留。恢复后旧授权将隔离，资料仍需独立口令解锁；不会自动重放外部操作。继续？", "从备份恢复", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
-            await Run(async () => { panel?.Close(); panel = null; await host.Restore(picker.SelectedPath); });
+            await Run(async () => { await ClosePanels(); await host.Restore(picker.SelectedPath); });
         };
-        setup.ResumeRecovery.Click += async (_, _) => await Run(host.ResumeRecovery);
+        setup.ResumeRecovery.Click += async (_, _) => await Run(async()=>{await ClosePanels();await host.ResumeRecovery();});
         setup.RollbackRecovery.Click += async (_, _) => { if (MessageBox.Show(setup, "仅允许尚未尝试启动恢复实例的任务回退。原配置将重新选中，恢复副本仍保留；不会自动启动原实例。继续？", "核对恢复任务", MessageBoxButtons.OKCancel) == DialogResult.OK) await Run(host.RollbackRecoveryBeforeStart); };
         setup.CancelRecovery.Click += (_, _) => host.CancelRecovery();
         var login=setup.LoginStartup;
@@ -65,31 +66,48 @@ public sealed class DesktopContext : ApplicationContext
         menu.Items.Add("打开完整面板",null,async(_,_)=>await OpenPanel());
         menu.Items.Add("网关与设置",null,(_,_)=>{setup.Show();setup.Activate();});
         menu.Items.Add("启动 / 重试",null,async(_,_)=>await Run(host.Start));
-        menu.Items.Add("停止",null,async(_,_)=>await Run(async()=>{panel?.Close();await host.Stop();}));
-        menu.Items.Add("退出 Anyvia",null,async(_,_)=>{exiting=true;host.CancelRecovery();panel?.Close();await host.Stop(false);tray!.Visible=false;timer.Stop();setup.Close();ExitThread();});
+        menu.Items.Add("停止",null,async(_,_)=>await Run(async()=>{await ClosePanels();await host.Stop();}));
+        menu.Items.Add("退出 Anyvia",null,async(_,_)=>await Run(async()=>{host.CancelRecovery();await ClosePanels();await host.Stop(false);await panelDrain;exiting=true;tray!.Visible=false;timer.Stop();setup.Close();ExitThread();}));
         tray=new NotifyIcon{Icon=DesktopStyle.AppIcon,Text="Anyvia · 尚未初始化",ContextMenuStrip=menu,Visible=true};
         tray.MouseClick+=async(_,e)=>{if(e.Button==MouseButtons.Left){if(host.Ready)await OpenPanel();else {setup.Show();setup.Activate();}}};
         host.Changed+=Refresh;
-        host.Unavailable += () => { panel?.Close(); panel = null; intentPanel?.Close(); intentPanel = null; };
+        host.Unavailable += () => { _ = ClosePanels(); };
         timer.Tick+=(_,_)=>host.CheckChild();timer.Start();Refresh();
         setup.Shown+=async(_,_)=>{if(File.Exists(Path.Combine(host.Home,"gateway.env")))await Run(async()=>{await host.Initialize();if(host.Recovery is not null)return;setup.Port.Value=new Uri(host.Origin).Port;if(host.State.run)await host.Start();});};
         setup.Show();
     }
     private string LoginCommand()=>"\""+Environment.ProcessPath+"\" --home \""+host.Home+"\"";
+    private Task ClosePanels()
+    {
+        var full = panel; var intent = intentPanel; panel = null; intentPanel = null;
+        full?.Close(); intent?.Close();
+        panelDrain = DrainPanelsAfter(panelDrain, full, intent); return panelDrain;
+    }
+    private static async Task DrainPanelsAfter(Task previous, OwnerPanel? full, OwnerPanel? intent)
+    {
+        var errors = new List<Exception>();
+        try { await previous; } catch (Exception error) { errors.Add(error); }
+        foreach (var value in new[] { full, intent }) if (value is not null) {
+            try { await value.CloseAndDrain(); } catch (Exception error) { errors.Add(error); }
+        }
+        if (errors.Count > 0) throw new AggregateException("面板保存未完成，请核对后重试。", errors);
+    }
     private void Refresh(){setup.RefreshState(host,busy);tray.Text=("Anyvia · "+host.Status)[..Math.Min(63,("Anyvia · "+host.Status).Length)];}
-    private async Task Run(Func<Task> action){if(busy)return;busy=true;Refresh();try{await action();}catch(Exception ex){MessageBox.Show(setup,ex.Message,"Anyvia");}finally{busy=false;Refresh();}}
+    private async Task Run(Func<Task> action){if(busy)return;busy=true;Refresh();try{await action();}catch(Exception ex){if(panelDrain.IsFaulted)panelDrain=Task.CompletedTask;MessageBox.Show(setup,ex.Message,"Anyvia");}finally{busy=false;if(!exiting)Refresh();}}
     private async Task OpenPanel()=>await Run(async()=>{
+        await panelDrain;
         if(!host.Ready || !await host.Probe())throw new InvalidOperationException("请先启动并验证本机网关");
         if(intentPanel is not null) { await intentPanel.CloseAndDrain(); intentPanel = null; }
-        if(panel is not null && panel.IsDisposed) { await panel.CloseAndDrain(); panel = null; }
+        if(panel is not null && (panel.IsDisposed || panel.IsClosingPanel)) { await panel.CloseAndDrain(); panel = null; }
         if(panel is null || panel.IsDisposed)panel=new OwnerPanel(host);panel.Show();panel.Activate();
     });
     private async Task OpenIntent()=>await Run(async()=>{
+        await panelDrain;
         if(!host.Ready || !await host.Probe())throw new InvalidOperationException("请先启动并验证本机网关");
         // Keep one identity writer. An already-open full panel takes precedence and keeps its drafts.
-        if(panel is not null && !panel.IsDisposed) { panel.Show(); panel.Activate(); return; }
+        if(panel is not null && !panel.IsDisposed && !panel.IsClosingPanel) { panel.Show(); panel.Activate(); return; }
         if(panel is not null) { await panel.CloseAndDrain(); panel = null; }
-        if(intentPanel is not null && intentPanel.IsDisposed) { await intentPanel.CloseAndDrain(); intentPanel = null; }
+        if(intentPanel is not null && (intentPanel.IsDisposed || intentPanel.IsClosingPanel)) { await intentPanel.CloseAndDrain(); intentPanel = null; }
         if(intentPanel is null || intentPanel.IsDisposed)intentPanel=new OwnerPanel(host,true,()=>setup.BeginInvoke(async()=>await OpenPanel()));
         intentPanel.Show();intentPanel.Activate();
     });
