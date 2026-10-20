@@ -1,0 +1,94 @@
+{
+  "pushedMain": "4baf8b72f5a5e3cc948bda7540c5b4ab28e3ee3d",
+  "remoteVerified": true,
+  "workflowRuns": [
+    {
+      "id": 39413649853,
+      "name": "Apple core",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649853"
+    },
+    {
+      "id": 39413649915,
+      "name": "Android surfaces",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649915"
+    },
+    {
+      "id": 39413649842,
+      "name": "Linux display",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649842"
+    },
+    {
+      "id": 39413649848,
+      "name": "Windows desktop candidate",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649848"
+    },
+    {
+      "id": 39413649841,
+      "name": "Public contribution checks",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649841"
+    }
+  ],
+  "checks": [
+    {
+      "id": 118597286247,
+      "name": "contracts-gateway-web",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649841/job/118597286247"
+    },
+    {
+      "id": 118597286166,
+      "name": "native-provider-macos",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649841/job/118597286166"
+    },
+    {
+      "id": 118597285990,
+      "name": "android",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649915/job/118597285990"
+    },
+    {
+      "id": 118597285874,
+      "name": "windows-x64",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649848/job/118597285874"
+    },
+    {
+      "id": 118597285850,
+      "name": "linux-display",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649842/job/118597285850"
+    },
+    {
+      "id": 118597285457,
+      "name": "apple-core",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649853/job/118597285457"
+    }
+  ],
+  "observedWorkflowPage": "https://github.com/Octo-o-o-o/Octoooo/actions/runs/39413649841",
+  "browserReadOnlyObservation": {
+    "jobs": [
+      "contracts-gateway-web",
+      "native-provider-macos"
+    ],
+    "exactAnnotation": "The job was not started because an Actions budget is preventing further use.",
+    "meaning": "No hosted code execution; budget was not changed. Other checks also failed before steps; exact individual annotations not independently opened."
+  }
+}

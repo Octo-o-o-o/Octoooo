@@ -22,6 +22,31 @@
       "sha256": "be67af9b2cccf88ddedf15a84e0424a564a1e3938237ec0c8e43549afff66f8b"
     },
     {
+      "path": "evidence/cleanup-result.json",
+      "bytes": 1849,
+      "sha256": "f3f52d3e12d00b4968522f53895fb090df4ad89486f77a3b8f622d7813fb797b"
+    },
+    {
+      "path": "evidence/cleanup-windows.json",
+      "bytes": 641,
+      "sha256": "b9ecc9aa6e50acc54f8a32fe7df8a96b6dbe532617b5b38abda649e85090fcfd"
+    },
+    {
+      "path": "evidence/cleanup-windows.log",
+      "bytes": 38,
+      "sha256": "2e678af51de14f71b4f1f6f0fe5c220e0eb517d4af16f6dbc6eb6e1c7a8c42e8"
+    },
+    {
+      "path": "evidence/cleanup.json",
+      "bytes": 623,
+      "sha256": "167784aadca32e33de973b71ede7695de7affaf656ce3f11cade2ac22bf9fce5"
+    },
+    {
+      "path": "evidence/cleanup.log",
+      "bytes": 274,
+      "sha256": "f259e8bee420e5770c4a4a730daecd156656073f82f43237a010604742e47e64"
+    },
+    {
       "path": "evidence/commands/admin-gate.ps1",
       "bytes": 718,
       "sha256": "62ebddce51ae149a04eabbe91d50adb23baada520ae40b5af4170b5cc25b6341"
@@ -30,6 +55,21 @@
       "path": "evidence/commands/build-stage-final.ps1",
       "bytes": 2757,
       "sha256": "4a21738c3c1062c7221cf42d6217f7db7625c59449b4b057b28b82b660f75e1c"
+    },
+    {
+      "path": "evidence/commands/cleanup-remote.sh",
+      "bytes": 1881,
+      "sha256": "127b435d3aac98c8b379407ee8f29221c54208827a3fe64fc1594502c3074c64"
+    },
+    {
+      "path": "evidence/commands/cleanup-task.ps1",
+      "bytes": 3760,
+      "sha256": "5f3230e52333433aee66335fad9a2b873596dbdf6d256f10c982f9a01f4f2e98"
+    },
+    {
+      "path": "evidence/commands/cleanup-windows.ps1",
+      "bytes": 3560,
+      "sha256": "0bcd6c223d433cc9656a24c0d46b0115828627ec7d59ed1c677e81b7c658291e"
     },
     {
       "path": "evidence/commands/copy-browser.py",
@@ -125,6 +165,26 @@
       "path": "evidence/gate-initial.log",
       "bytes": 147317,
       "sha256": "e8f087a16205993246a312b6c7afc4caa4639d2db63a9d69bacb9831d93eeb53"
+    },
+    {
+      "path": "evidence/github-push-receipt.json",
+      "bytes": 189,
+      "sha256": "2ac3abd06b593e11fffa152b2a78f0c58d8d0ada468380c8b9a2447d41fc4c85"
+    },
+    {
+      "path": "evidence/github-push.json",
+      "bytes": 593,
+      "sha256": "9a87c217acd075027fa8cbb74e2932f83b35e31826a64f4f3c7a33baa1e1cc97"
+    },
+    {
+      "path": "evidence/github-push.log",
+      "bytes": 115,
+      "sha256": "867db93b68f86ec10a00a5761ae5b52638e4d38deb2ebeec66324bf5fdfb484b"
+    },
+    {
+      "path": "evidence/github-status.json",
+      "bytes": 3023,
+      "sha256": "f8ebe28855d7d5d770a1bef026b364d82f6b594af3d18b2f128217e9b31e15a4"
     },
     {
       "path": "evidence/native-aa57/android-final.log",
