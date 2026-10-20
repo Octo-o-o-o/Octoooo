@@ -36354,11 +36354,11 @@ var SyncCache = class {
     if (page.schema_version !== "1.2.0" || !Number.isSafeInteger(page.total) || page.total < 0 || !Number.isSafeInteger(page.offset) || page.offset < 0 || !Number.isSafeInteger(page.watermark) || page.watermark < 0 || Date.parse(page.expires_at) <= Date.now() || !Number.isFinite(Date.parse(page.expires_at))) return this.fail();
     if (this.pending === null) {
       if (page.offset !== 0) return this.fail();
-      this.pending = { id: page.snapshot_id, authorization: page.authorization, total: page.total, watermark: page.watermark, items: [] };
+      this.pending = { id: page.snapshot_id, authorization: page.authorization, total: page.total, watermark: page.watermark, items: [], keys: /* @__PURE__ */ new Set() };
     }
     const pending = this.pending;
     if (page.snapshot_id !== pending.id || page.authorization !== pending.authorization || page.total !== pending.total || page.watermark !== pending.watermark || page.offset !== pending.items.length || page.offset + page.items.length > page.total || (page.complete ? page.next_page !== null || !page.cursor : page.cursor !== null || !page.next_page || page.items.length === 0)) return this.fail();
-    const keys = new Set(pending.items.map((item) => `${item.kind}:${item.id}`));
+    const keys = pending.keys;
     for (const item of page.items) {
       const key = `${item.kind}:${item.id}`;
       if (!this.validItem(item) || keys.has(key)) return this.fail();
@@ -36419,8 +36419,11 @@ var DeviceClient = class {
   generation = 0;
   cacheEpoch = this.cache.begin();
   syncPending = null;
+  syncDirty = false;
+  lifetime = new AbortController();
   base;
   fetcher;
+  requestTimeoutMs;
   authorizationFailures = /* @__PURE__ */ new Set();
   onAuthorizationFailure(listener) {
     this.authorizationFailures.add(listener);
@@ -36432,6 +36435,8 @@ var DeviceClient = class {
     this.base = new URL(options.baseUrl);
     if (this.base.username || this.base.password || this.base.pathname !== "/" || this.base.search || this.base.hash || this.base.protocol !== "https:" && !(this.base.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(this.base.hostname))) throw new Error("Gateway requires HTTPS or loopback");
     this.fetcher = options.fetch ?? ((input, init) => fetch(input, init));
+    this.requestTimeoutMs = options.requestTimeoutMs ?? 3e4;
+    if (!Number.isSafeInteger(this.requestTimeoutMs) || this.requestTimeoutMs < 1 || this.requestTimeoutMs > 3e5) throw new Error("Invalid request deadline");
   }
   url(path) {
     if (!path.startsWith("/") || path.startsWith("//")) throw new Error("Relative API path required");
@@ -36449,8 +36454,11 @@ var DeviceClient = class {
   }
   invalidate() {
     this.generation++;
+    this.lifetime.abort();
+    this.lifetime = new AbortController();
     this.cacheEpoch = this.cache.begin();
     this.syncPending = null;
+    this.syncDirty = false;
   }
   headers() {
     if (!this.identity) throw new ClientFailure("Device is not paired", 401);
@@ -36479,15 +36487,21 @@ var DeviceClient = class {
     const personalArtifacts = (options.method ?? "GET") === "GET" && /^\/v3\/device\/personal\/artifacts(?:\?grantId=[a-f0-9-]{36})?$/.test(path);
     if (!personalInput && !personalArtifacts && !/^\/v[12]\/(?:activities(?:[/?]|$)|replies(?:[/?]|$)|quota(?:[/?]|$)|usage(?:[/?]|$)|source-observations(?:[/?]|$)|sync\/|agent-input\/|assistant\/|consumption(?:[/?]|$)|presentation\/)/u.test(new URL(url).pathname)) throw new Error("Not a device API");
     const generation = this.generation;
+    const signal = AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(this.requestTimeoutMs), ...options.signal ? [options.signal] : []]);
     const response = await this.fetcher(url, {
       ...options,
       credentials: "omit",
       cache: "no-store",
       redirect: "error",
+      signal,
       headers: { "Content-Type": "application/json", "Octoooo-Consumption-Version": "1", ...this.headers() }
     });
-    if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
+    if (generation !== this.generation) {
+      await response.body?.cancel();
+      throw new ClientFailure("Obsolete device response", 0);
+    }
     if (response.status === 401 || response.status === 403 || response.status === 423) {
+      await response.body?.cancel();
       this.invalidate();
       for (const listener of this.authorizationFailures) listener(response.status);
       throw new ClientFailure("\u8BBE\u5907\u6388\u6743\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u8FDE\u63A5", response.status);
@@ -36535,7 +36549,7 @@ var DeviceClient = class {
   async media(path, options) {
     const artifact = options.type === "application/octet-stream" && /^\/v3\/device\/personal\/artifacts\?grantId=[a-f0-9-]{36}&content=1$/.test(path);
     if (!artifact && !/^\/v2\/presentation\/(?:audio\/[a-f0-9]{32}|avatars\/[a-f0-9]{32}\/assets\/[A-Za-z0-9._-]{1,64})$/.test(path) || !Number.isSafeInteger(options.maxBytes) || options.maxBytes < 1 || options.maxBytes > 16777216) throw new ClientFailure("Invalid media request", 400);
-    const generation = this.generation, signal = options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(1e4)]) : AbortSignal.timeout(1e4);
+    const generation = this.generation, signal = AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(1e4), ...options.signal ? [options.signal] : []]);
     const response = await this.fetcher(this.url(path), { credentials: "omit", cache: "no-store", redirect: "error", signal, headers: this.headers() });
     if (generation !== this.generation) {
       await response.body?.cancel();
@@ -36636,17 +36650,25 @@ var DeviceClient = class {
     return message;
   }
   sync() {
-    if (this.syncPending) return this.syncPending;
+    if (this.syncPending) {
+      this.syncDirty = true;
+      return this.syncPending;
+    }
     const generation = this.generation;
-    const pending = this.synchronize(generation).catch((error) => {
+    const pending = (async () => {
+      try {
+        do {
+          this.syncDirty = false;
+          await this.synchronize(generation);
+        } while (generation === this.generation && this.syncDirty);
+      } finally {
+        if (generation === this.generation) this.syncPending = null;
+      }
+    })().catch((error) => {
       if (generation === this.generation) this.invalidate();
       throw error;
     });
     this.syncPending = pending;
-    void pending.finally(() => {
-      if (generation === this.generation) this.syncPending = null;
-    }).catch(() => {
-    });
     return pending;
   }
   async synchronize(generation) {
