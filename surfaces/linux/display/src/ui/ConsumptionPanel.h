@@ -39,19 +39,21 @@ inline void draw_consumption_panel(QPainter *p,const QRect& area,const QJsonObje
  if(chip_count)*chip_count=choices;
  auto text=[&](QRect r,const QString& value,int size,std::uint32_t color,int align=Qt::AlignLeft|Qt::AlignVCenter){
   QFont f(QStringLiteral("WenQuanYi Micro Hei"));f.setPixelSize(size);
-  while(size>14 && QFontMetrics(f).horizontalAdvance(value)>r.width())f.setPixelSize(--size);
+  size=qMax(20,size);f.setPixelSize(size);
+  while(size>18 && QFontMetrics(f).horizontalAdvance(value)>r.width())f.setPixelSize(--size);
   p->setFont(f);p->setPen(QColor::fromRgb(color));p->drawText(r,align,value);
  };
- int x=area.x();
+ int x=area.x(),chip_y=area.y(),chip_rows=1;
  for(int i=0;i<choices;++i){
   const QString name=i==0?QStringLiteral("全部"):glance_tool_name(sources.at(i-1).toObject().value("tool").toString());
-  QFont chip(QStringLiteral("WenQuanYi Micro Hei"));chip.setPixelSize(18);
+  QFont chip(QStringLiteral("WenQuanYi Micro Hei"));chip.setPixelSize(22);
   const int w=qMax(72,QFontMetrics(chip).horizontalAdvance(name)+36);
-  chips[i]=QRect(x,area.y(),w,40);
+  if(x+w>area.right()&&x>area.x()){x=area.x();chip_y+=56;++chip_rows;}
+  chips[i]=QRect(x,chip_y,w,48);
   const bool on=selected==i-1 || (selected<0&&i==0);
   p->setPen(Qt::NoPen);p->setBrush(QColor::fromRgb(on?pal.accent:pal.card));
-  p->drawRoundedRect(chips[i],20,20);
-  text(chips[i],name,18,on?pal.bg:pal.secondary,Qt::AlignCenter);
+  p->drawRoundedRect(chips[i],pal.radius?20:0,pal.radius?20:0);
+  text(chips[i],name,22,on?pal.bg:pal.secondary,Qt::AlignCenter);
   x+=w+12;
  }
  std::vector<double> tokens(30,0), money(30,0);
@@ -77,10 +79,10 @@ inline void draw_consumption_panel(QPainter *p,const QRect& area,const QJsonObje
  const int last=span-1;
  const QString token_now=last<0||!token_known[last]?QStringLiteral("—"):glance_number(QJsonValue(tokens[last]),false);
  const QString money_now=last<0||!money_known[last]?QStringLiteral("—"):glance_number(QJsonValue(QString::number(static_cast<qulonglong>(money[last]))),true);
- const int figures=area.y()+56;
+ const int figures=area.y()+chip_rows*56+16;
  const int half=(area.width()-24)/2;
- text(QRect(area.x(),figures,half,24),QStringLiteral("Today · Token"),15,pal.secondary);
- text(QRect(area.x()+half+24,figures,half,24),QStringLiteral("Today · 金额"),15,pal.secondary);
+ text(QRect(area.x(),figures,half,24),QStringLiteral("最近记录 · Token"),15,pal.secondary);
+ text(QRect(area.x()+half+24,figures,half,24),QStringLiteral("最近记录 · 费用 / USD"),15,pal.secondary);
  text(QRect(area.x(),figures+24,half,72),token_now,60,pal.accent);
  text(QRect(area.x()+half+24,figures+24,half,72),money_now,60,pal.ink);
  const int gutter_l=78,gutter_r=86;
@@ -160,7 +162,7 @@ inline void draw_consumption_panel(QPainter *p,const QRect& area,const QJsonObje
   text(QRect(plot.center().x()-70,axis,140,22),month_day(count/2),14,pal.meta,Qt::AlignCenter);
   text(QRect(plot.right()-140,axis,140,22),month_day(count-1),14,pal.meta,Qt::AlignRight|Qt::AlignVCenter);
  }else{if(plot_out)*plot_out=QRect();if(span_out)*span_out=0;}
- if(sources.isEmpty())text(QRect(area.x(),area.bottom()-28,area.width(),24),QStringLiteral("等待采样"),16,pal.secondary);
+ if(sources.isEmpty())text(QRect(area.x(),area.bottom()-28,area.width(),24),QStringLiteral("等待已授权数据"),16,pal.secondary);
  p->restore();
 }
 }

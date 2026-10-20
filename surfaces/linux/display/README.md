@@ -1,5 +1,13 @@
 # Anyvia Linux 智慧屏
 
+## 当前界面（2026-10-20）
+
+新增可切换的中文「控制台」风格；在设置 → 显示与阅读选择「简约／控制台」，配色独立。两种风格分别保留待机布局。当前安装、截图与验收见 [中文控制台记录](../../../docs/implementation/2026-10-20-console-style.md)。
+
+GM800 与 Tab5 统一品牌 icon、配色、大字和文字根导航。待机常态隐藏导航，轻点后浮出，再点空白处收起，选择导航项进入页面，约 10 秒后也会自动收起；太阳、月亮及其开关已移除。旧布局与偏好兼容保留，布局编辑从设置进入，草稿退出提供保留／放弃。
+
+本轮安装版本、实屏证据、测试及联网验证边界见 [Tab5 与 GM800 改版记录](../../../docs/implementation/2026-10-20-tab5-gm800-redesign.md)。后文中日月与单击直接进入等历史描述，以此记录为准。
+
 GM800 Ubuntu 侧的独立弱屏客户端。规格见 [`docs/plan/2026-09-21-gm800-linux-display-plan.md`](../../../docs/plan/2026-09-21-gm800-linux-display-plan.md)。
 
 ## 光屿公共待机（2026-10-19）
@@ -93,5 +101,7 @@ make -j4
 播报使用独立的 ALSA 配置 `speech-asound.conf` 加载系统定义和 Anyvia softvol，播放期间让出音乐输出，结束后按原播放意愿恢复；音量沿用现有控件。解析测试：`qmake tests/tts.pro`（在单独构建目录运行）；回复/取消关联见 `tests/test_reconnect.cpp`。
 
 ## 待机动效回归
+
+2026-10-20 的语音交互调整：品牌区域固定，返回位于右侧；选择接收方后立即恢复根导航；屏幕键盘默认收起，外接键盘可直接编辑；核对页“继续录音”保留草稿和捕获的接收方，补录后仍需确认发送。`tests/design.pro` 使用合成数据检查追加、取消、失败、超限及默认收键盘，不启动日用设备服务。实现和构建证据见 `docs/implementation/2026-10-20-voice-interaction-refinements.md`。
 
 `tests/motion.pro` 离屏执行实际 ShellWindow 的预览/返回/应用、音乐状态保存、五档字体布局、八组素材解码、三皮肤连续切换像素和普通断连保留配对的预览取消检查。该测试会写 `/var/lib/anyvia-display`，只能在独立容器/测试设备运行，不能对日用实例执行。完整 Qt、核心 CMake、reconnect/presentation/consumption/tts/motion 及预览工具纳入 Linux CI；离屏通过仍不能证明 GM800 的帧率、温度、ALSA 或触控实机效果。新增插画及预览已进入资产权利清单，公开再分发仍未获批准。

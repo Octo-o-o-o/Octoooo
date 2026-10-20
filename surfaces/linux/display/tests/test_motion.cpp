@@ -132,8 +132,9 @@ public:
         check(window.public_enter_.height() >= 64 && window.public_enter_.bottom() < 800,
               "whole standby surface must accept entry");
         window.handle_tap(QPoint(1, 1), 1280, 800);
-        check(!window.public_standby_ && window.page_ == Page::Settings && !window.focus_home_,
-              "first tap without live authorization must open local settings only");
+        check(window.public_standby_ && window.ambient_studio_.navigationVisible(),
+              "first tap reveals navigation without opening private content");
+        window.open_navigation(Page::Settings);
         window.draw_settings(&painter, 1280, 800);
         window.hit_settings(window.motion_btn_.center());
         check(window.ambient_studio_.editing(), "settings opens ambient layout editor");
@@ -144,6 +145,8 @@ public:
         window.return_to_public();
         window.session_->clear_pair();
         window.handle_tap(window.public_enter_.center(), 1280, 800);
+        check(window.public_standby_,"first tap keeps the public canvas");
+        window.open_navigation(Page::Voice);
         check(!window.public_standby_ && !window.voice_open_ && !window.recording_,
               "personal entry must not record or submit");
         window.idle_sec_ = 0;
@@ -151,7 +154,7 @@ public:
         check(window.public_standby_, "legacy never-idle setting must not defeat privacy timeout");
         window.last_call_ms_ = 0;
         window.trigger_voice();
-        check(!window.public_standby_ && !window.recording_, "first physical voice press only opens privacy curtain");
+        check(window.public_standby_ && window.ambient_studio_.navigationVisible() && !window.recording_, "first physical voice press reveals navigation without recording");
         window.last_power_ms_ = 0;
         window.toggle_panel();
         check(window.screen_off_ && window.public_standby_, "panel off must return to public");

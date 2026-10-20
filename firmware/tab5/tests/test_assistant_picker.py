@@ -26,7 +26,7 @@ enum { A_READY,A_SUBMITTING };
 static bool s_open=true,s_target_chosen,s_catalog_loaded,s_picker_open;
 static int s_target=-1,s_phase_id=A_READY;
 static unsigned s_project_count,s_session_count;
-static char s_project_session[40],caption[80];
+static char s_project_session[40],caption[80],s_catalog_error[160];
 static void *s_target_btn,*s_support;
 static bool bsp_display_lock(int n){(void)n;return true;}
 static void bsp_display_unlock(void){}
@@ -35,6 +35,7 @@ static void copy_text(char *d,size_t n,const char *s){snprintf(d,n,"%s",s);}
 static void lv_label_set_text(void *p,const char *s){(void)p;(void)s;}
 static void button_text(void *p,const char *s){(void)p;copy_text(caption,sizeof(caption),s);}
 static void show_picker(void){}
+static void set_phase(int phase,const char *detail){(void)detail;s_phase_id=phase;}
 '''
         globals=r'''
 static octo_agent_project_t s_projects[8];
@@ -90,6 +91,8 @@ typedef int lv_event_t;
 static int picker, target;
 static void *s_picker=&picker, *s_target_btn=&target;
 static bool s_picker_open=true, picker_hidden=false, target_hidden=true,allow_selection=true;
+static int layouts;
+static void apply_layout(void){assert(!s_picker_open);++layouts;}
 static intptr_t lv_event_get_user_data(lv_event_t *event) { return *event; }
 static bool picker_select(int index) { assert(index==2);if(!allow_selection)return false;target_hidden=true;return true; }
 static void hidden(void *object,bool value) { if(object==s_picker)picker_hidden=value;else if(object==s_target_btn)target_hidden=value; }
@@ -97,7 +100,7 @@ static void hidden(void *object,bool value) { if(object==s_picker)picker_hidden=
         cases=r'''
 int main(void) {
     lv_event_t event=2;picker_row_event(&event);
-    assert(!s_picker_open && picker_hidden && !target_hidden);
+    assert(!s_picker_open && picker_hidden && !target_hidden && layouts==1);
     s_picker_open=true;picker_hidden=false;target_hidden=true;allow_selection=false;
     picker_row_event(&event);assert(s_picker_open&&!picker_hidden&&target_hidden);
     const char *revision="e0ea32d203dc10e7c651ba2532fe9e28356aaade9dfcaf63f5a88d8a65235390";

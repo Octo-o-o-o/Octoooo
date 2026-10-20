@@ -139,6 +139,7 @@ static char s_agent_text[OAC_TEXT_MAX];
 static bool s_agent_pending_valid;
 static bool s_agent_retry_allowed;
 static atomic_uint s_agent_epoch;
+static atomic_bool s_status_enqueued, s_catalog_enqueued;
 static int s_agent_msg_revision;
 static bool s_agent_result_ready;
 
@@ -756,6 +757,7 @@ static void clear_projection_locked(bool disconnected)
     octo_ui_show_list(NULL, 0);
     /* 快照过期/重认证只清事项页，不把已到的用量投影打成空卡。 */
     if (disconnected) {
+        octo_audio_cancel();
         static const octo_quota_snapshot_t empty_quota;
         octo_ui_quota_update(&empty_quota);
         s_audio_id[0] = '\0';
@@ -1030,8 +1032,8 @@ static void handle_server_error(const cJSON *message)
     }
     if (strcmp(error, "设备认证失败") == 0) {
         invalidate_projection(true);
-        octo_ui_set_status("认证失效：清除 NVS 后重新配对", false);
-        ESP_LOGE(TAG, "Stored device credential was rejected; explicit NVS reset is required");
+        octo_ui_set_status("设备认证未通过，请在电脑端检查授权", false);
+        ESP_LOGE(TAG, "Stored device credential was rejected; review device authorization");
         return;
     }
     char display_error[192];
@@ -1240,7 +1242,7 @@ static void wifi_event_handler(void *argument, esp_event_base_t base, int32_t ev
     } else if (base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
         xEventGroupSetBits(s_wifi_events, OCTO_WIFI_CONNECTED_BIT);
         start_sntp_once();
-        octo_ui_set_status("Wi-Fi 已连接", true);
+        octo_ui_set_status("Wi-Fi 已连接，正在连接网关", false);
     }
 }
 
@@ -1451,6 +1453,12 @@ static void assistant_request_status(void)
     cJSON *message = agent_http_json(false, "/v1/assistant/status", NULL, &status);
     xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
     if (epoch == atomic_load(&s_agent_epoch) && s_authenticated) {
+        if(status==401||status==403){
+            clear_projection_locked(true);
+            octo_assistant_ui_status_unavailable("设备授权未通过，请在电脑端检查授权。");
+            octo_ui_set_status("设备授权未通过",false);
+            xSemaphoreGive(s_projection_mutex);cJSON_Delete(message);return;
+        }
         xSemaphoreTake(s_assistant_mutex, portMAX_DELAY);
         if (status == 200 && cJSON_IsObject(message) &&
             cJSON_AddStringToObject(message, "type", "assistant.status") != NULL &&
@@ -1461,6 +1469,8 @@ static void assistant_request_status(void)
             octo_assistant_ui_event(&s_assistant_event, &s_assistant.status);
         } else {
             if (!strcmp(s_assistant.status_request_id, request_id)) s_assistant.status_pending = false;
+            memset(&s_assistant.status,0,sizeof(s_assistant.status));
+            octo_assistant_ui_status_unavailable(status==0?"网关暂不可达，正在重新检查。":"语音服务状态获取失败，正在重试。");
             ESP_LOGW(TAG, "Assistant status unavailable HTTP=%d", status);
         }
         xSemaphoreGive(s_assistant_mutex);
@@ -1642,8 +1652,16 @@ static void agent_fetch_catalog(void)
     if (epoch != atomic_load(&s_agent_epoch) || !s_authenticated) {
         xSemaphoreGive(s_projection_mutex); cJSON_Delete(json); return;
     }
-    if (!cJSON_IsObject(json)) {
-        octo_assistant_ui_catalog(NULL, 0, NULL, 0, "项目目录暂不可用，仅能使用通用助手");
+    if(status==401||status==403){
+        clear_projection_locked(true);
+        octo_assistant_ui_status_unavailable("设备授权未通过，请在电脑端检查授权。");
+        octo_ui_set_status("设备授权未通过",false);
+        cJSON_Delete(json);xSemaphoreGive(s_projection_mutex);return;
+    }
+    if (status!=200 || !cJSON_IsObject(json) ||
+        !cJSON_IsArray(cJSON_GetObjectItemCaseSensitive(json,"projects")) ||
+        !cJSON_IsArray(cJSON_GetObjectItemCaseSensitive(json,"sessions"))) {
+        octo_assistant_ui_catalog(NULL, 0, NULL, 0, "授权目录获取失败，正在重试；尚不能判断是否有项目。");
         cJSON_Delete(json);
         xSemaphoreGive(s_projection_mutex);
         return;
@@ -1824,6 +1842,7 @@ static void assistant_command(uint8_t command)
     }
     if (command == ASSISTANT_COMMAND_AGENT_CATALOG) {
         agent_fetch_catalog();
+        atomic_store(&s_catalog_enqueued,false);
         return;
     }
     if (command == ASSISTANT_COMMAND_AGENT_RETRY) {
@@ -1845,6 +1864,8 @@ static void assistant_command(uint8_t command)
     }
     if (command == ASSISTANT_COMMAND_STATUS) {
         if (s_authenticated) assistant_request_status();
+        else octo_assistant_ui_status_unavailable("网关尚未连接，正在重连。");
+        atomic_store(&s_status_enqueued,false);
         return;
     }
     static char cancel_audio[160];
@@ -1876,17 +1897,20 @@ static void assistant_command(uint8_t command)
     }
 }
 
-static void assistant_enqueue(assistant_command_t command)
+static bool assistant_enqueue(assistant_command_t command)
 {
     octo_action_message_t message = { .action = OCTO_UI_ACTION_BACK, .assistant_command = (uint8_t)command };
     if (s_action_queue == NULL || xQueueSend(s_action_queue, &message, 0) != pdTRUE) {
         ESP_LOGW(TAG, "Assistant command %d not queued", command);
+        return false;
     }
+    return true;
 }
 
 void octo_network_assistant_request_status(void)
 {
-    assistant_enqueue(ASSISTANT_COMMAND_STATUS);
+    if(atomic_exchange(&s_status_enqueued,true))return;
+    if(!assistant_enqueue(ASSISTANT_COMMAND_STATUS))atomic_store(&s_status_enqueued,false);
 }
 
 void octo_network_assistant_new_conversation(void)
@@ -1906,7 +1930,8 @@ void octo_network_assistant_confirm(bool accept)
 
 void octo_network_agent_catalog(void)
 {
-    assistant_enqueue(ASSISTANT_COMMAND_AGENT_CATALOG);
+    if(atomic_exchange(&s_catalog_enqueued,true))return;
+    if(!assistant_enqueue(ASSISTANT_COMMAND_AGENT_CATALOG))atomic_store(&s_catalog_enqueued,false);
 }
 
 /* 参数在入队时拷入本模块缓存：提交严格串行（每轮识别完成才触发一次），

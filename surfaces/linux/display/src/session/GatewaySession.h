@@ -108,6 +108,9 @@ public:
     void set_voice_review_required(bool required) { voice_review_required_ = required; }
     void send_voice_draft();
     bool edit_voice_draft(const QString& text);
+    bool begin_voice_append();
+    void cancel_voice_append();
+    bool voice_append_pending() const { return voice_appending_; }
     bool begin_text_draft(const QString& project_id, const QString& revision, const QString& session_id);
     void clear_personal_view();
     void confirm_voice(const QString& option);
@@ -232,6 +235,8 @@ private:
     QString voice_headline_ = QStringLiteral("想了解哪项任务？");
     QString voice_support_ = QStringLiteral("查看任务进展、未读事项和用量。");
     QString transcript_;
+    QString append_base_;
+    bool voice_appending_=false;
     QString reply_text_;
     QString confirm_question_;
     QString confirm_target_;

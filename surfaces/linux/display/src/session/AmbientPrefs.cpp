@@ -121,6 +121,7 @@ AmbientPrefs load_ambient_prefs(const std::filesystem::path& file) {
     buf << in.rdbuf();
     const auto json = buf.str();
     prefs.skin = skin_from_id(json_string(json, "skin"));
+    prefs.style = json_string(json,"style")=="console"?"console":"simple";
     prefs.idle_sec = json_int(json, "idle_sec", kIdleDefault);
     bool known_idle = false;
     for (int option : kIdleOptions) {
@@ -155,7 +156,7 @@ void save_ambient_prefs(const std::filesystem::path& file, const AmbientPrefs& p
         throw std::runtime_error("prefs field invalid");
     }
     std::ostringstream json;
-    json << "{\"skin\":\"" << skin_id(prefs.skin) << "\",\"idle_sec\":" << prefs.idle_sec
+    json << "{\"style\":\"" << (prefs.style=="console"?"console":"simple") << "\",\"skin\":\"" << skin_id(prefs.skin) << "\",\"idle_sec\":" << prefs.idle_sec
          << ",\"photos\":" << (prefs.photos ? "true" : "false")
          << ",\"wake_chime\":" << (prefs.wake_chime ? "true" : "false")
          << ",\"hitl_chime\":\"" << prefs.hitl_chime << "\""

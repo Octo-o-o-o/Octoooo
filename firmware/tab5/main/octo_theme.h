@@ -9,6 +9,7 @@
 
 #define OCTO_THEME_NVS_NAMESPACE "octoooo"
 #define OCTO_THEME_NVS_SKIN "ui_skin"
+#define OCTO_THEME_NVS_STYLE "ui_style"
 #define OCTO_THEME_NVS_IDLE "ui_idle"
 #define OCTO_THEME_NVS_WAKE "ui_wake"
 #define OCTO_THEME_NVS_PHOTOS "ui_photos"
@@ -25,6 +26,8 @@ typedef enum {
     OCTO_PAGE_INBOX,
     OCTO_PAGE_CONSUMPTION,
     OCTO_PAGE_SETTINGS,
+    OCTO_PAGE_VOICE,
+    OCTO_PAGE_PERSONAL,
     OCTO_PAGE_COUNT,
 } octo_page_t;
 
@@ -70,6 +73,9 @@ uint8_t octo_theme_idle_sec(void);
 const char *octo_theme_idle_label(void);
 bool octo_theme_wake_chime(void);
 void octo_theme_cycle_skin(void);
+bool octo_theme_console(void);
+const char *octo_theme_style_name(void);
+void octo_theme_toggle_console(void);
 void octo_theme_cycle_idle(void);
 void octo_theme_toggle_wake_chime(void);
 bool octo_theme_photos(void);

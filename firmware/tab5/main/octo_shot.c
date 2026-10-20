@@ -12,6 +12,7 @@
 #include "esp_hosted.h"
 #include "octo_audio.h"
 #include "octo_ui.h"
+#include "octo_ambient.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "hal/usb_serial_jtag_ll.h"
@@ -400,6 +401,9 @@ static void handle_line(char *line)
     }
     /* Local navigation only. These routes cannot inject content, authorize,
      * record, send a reply, or mark a reminder read. */
+    if(!strcmp(line,"octo style console")||!strcmp(line,"octo style simple")){
+        if(bsp_display_lock(1000)){octo_ui_set_console(!strcmp(line+11,"console"));bsp_display_unlock();printf("OCTO_STYLE %s\n",line+11);fflush(stdout);}return;
+    }
     if (strncmp(line,"octo view ",10)==0) {
         if(octo_audio_is_recording())return;
         if(!bsp_display_lock(1000))return;
@@ -408,7 +412,12 @@ static void handle_line(char *line)
         else if(!strcmp(line+10,"usage"))octo_ui_open_usage();
         else if(!strcmp(line+10,"ambient"))octo_ui_open_ambient();
         else if(!strcmp(line+10,"voice"))octo_ui_open_voice();
-        bsp_display_unlock();return;
+        else if(!strcmp(line+10,"settings"))octo_ui_open_settings();
+        else if(!strcmp(line+10,"consumption"))octo_ui_open_consumption();
+        else if(!strcmp(line+10,"ambient-editor"))octo_ui_open_ambient_editor();
+        else if(!strcmp(line+10,"ambient-navigation")){octo_ui_open_ambient();octo_ambient_reveal_navigation();}
+        bsp_display_unlock();
+        printf("OCTO_VIEW opened=%s\n",line+10);fflush(stdout);return;
     }
     if (strcmp(line, "octo shot") == 0 || strcmp(line, "octo shot current") == 0) {
         (void)capture("current");

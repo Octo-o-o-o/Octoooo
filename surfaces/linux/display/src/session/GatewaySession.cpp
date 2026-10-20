@@ -144,6 +144,7 @@ void GatewaySession::start(const QString& endpoint) {
     socket_.abort();
     suppress_close_ = false;
     authenticated_ = false;
+    voice_appending_=false;append_base_.clear();
     consumption_ = {}; consumption_pending_ = false;
     endpoint_ = endpoint;
     usages_.clear(); activities_.clear(); sources_.clear();
@@ -254,6 +255,7 @@ void GatewaySession::reconnect(const QString& reason) {
     if (suppress_close_ || !running_ || reconnect_timer_.isActive()) return;
     health_timer_.stop();
     authenticated_ = false;
+    voice_appending_=false;append_base_.clear();
     consumption_ = {}; consumption_pending_ = false;
     ++epoch_;
     ++snap_epoch_;
@@ -463,7 +465,14 @@ void GatewaySession::handle_audio_result(const QJsonObject& object) {
     if (audio_id_.isEmpty() || json_text(object, "audio_id") != audio_id_) return;
     const auto status = json_text(object, "status");
     if (status == QLatin1String("recognized")) {
-        transcript_ = json_text(object, "text");
+        const bool appended=voice_appending_;
+        const QString recognized=json_text(object,"text");
+        if(appended){
+            if(recognized.trimmed().isEmpty()){fail_voice(QStringLiteral("没有听到有效内容，原草稿已保留。"));return;}
+            const QString joined=append_base_+(append_base_.isEmpty()?QString():QStringLiteral("\n"))+recognized;
+            if(joined.toUtf8().size()>4000){fail_voice(QStringLiteral("文字过长，原草稿已保留，请分次发送。"));return;}
+            transcript_=joined;voice_appending_=false;append_base_.clear();
+        }else transcript_=recognized;
         qInfo()<<"voice transcription received"<<transcript_.toUtf8().size()<<"bytes project"<<project_voice_<<"personal"<<personal_voice_;
         voice_timer_.stop();
         if (project_voice_ || personal_voice_) {
@@ -471,7 +480,7 @@ void GatewaySession::handle_audio_result(const QJsonObject& object) {
                 fail_voice(QStringLiteral("没有听到有效内容，请再说一次。"));
                 return;
             }
-            if (voice_review_required_ || personal_voice_) {
+            if (voice_review_required_ || personal_voice_ || appended) {
                 audio_id_.clear(); // A duplicate recognition result cannot create another draft/send.
                 voice_ui_ = VoiceUi::Draft;
                 voice_headline_ = QStringLiteral("核对你要发送的话");
@@ -786,17 +795,21 @@ void GatewaySession::upload_voice(const QByteArray& mono_pcm, bool project, cons
         fail_voice(QStringLiteral("没有听到声音，请靠近麦克风再说一次"));
         return;
     }
+    const QString target_project=voice_appending_?pending_project_id_:project_id;
+    const QString target_revision=voice_appending_?pending_project_revision_:revision;
+    const QString target_session=voice_appending_?pending_project_session_:session_id;
+    if(voice_appending_)project=project_voice_||personal_voice_;
     personal_voice_ = personal_selected();
     project_voice_ = project && !personal_voice_;
     qInfo()<<"voice upload bytes"<<mono_pcm.size()<<"project"<<project_voice_;
-    pending_project_id_ = project_id;
-    pending_project_revision_ = revision;
-    pending_project_session_ = session_id;
+    pending_project_id_ = target_project;
+    pending_project_revision_ = target_revision;
+    pending_project_session_ = target_session;
     conversation_id_ = conversation_id_.isEmpty() ? QString::fromStdString(make_uuid()) : conversation_id_;
     turn_id_ = QString::fromStdString(make_uuid());
     audio_id_ = QString::fromStdString(make_uuid());
     ++voice_generation_;
-    transcript_.clear();
+    if(!voice_appending_)transcript_.clear();
     reply_text_.clear();
     confirmation_id_.clear();
     voice_ui_ = VoiceUi::Uploading;
@@ -842,6 +855,24 @@ bool GatewaySession::edit_voice_draft(const QString& text) {
     return true;
 }
 
+bool GatewaySession::begin_voice_append() {
+    if(!authenticated_||voice_ui_!=VoiceUi::Draft||voice_appending_||project_request_unresolved()||
+       (!project_voice_&&!personal_selected())||(personal_selected()&&!personal_can_input()))return false;
+    append_base_=transcript_;voice_appending_=true;personal_voice_=personal_selected();
+    voice_ui_=VoiceUi::Idle;voice_headline_=QStringLiteral("继续录音");
+    voice_support_=QStringLiteral("原草稿会保留，结束后继续核对。");emit changed();return true;
+}
+
+void GatewaySession::cancel_voice_append() {
+    if(!voice_appending_)return;
+    const QString retained=append_base_,project=pending_project_id_,revision=pending_project_revision_,session=pending_project_session_;
+    const bool project_voice=project_voice_,personal_voice=personal_voice_;
+    voice_appending_=false;append_base_.clear();cancel_voice();
+    transcript_=retained;pending_project_id_=project;pending_project_revision_=revision;pending_project_session_=session;
+    project_voice_=project_voice;personal_voice_=personal_voice;voice_ui_=VoiceUi::Draft;
+    voice_headline_=QStringLiteral("核对后发送");voice_support_=QStringLiteral("已取消继续录音，原草稿已保留。");emit changed();
+}
+
 bool GatewaySession::begin_text_draft(const QString& project_id, const QString& revision, const QString& session_id) {
     if (!authenticated_ || project_request_unresolved() ||
         (session_id.isEmpty() == project_id.isEmpty()) ||
@@ -868,6 +899,7 @@ void GatewaySession::send_voice_draft() {
 }
 
 void GatewaySession::clear_personal_view() {
+    voice_appending_=false;append_base_.clear();
     show_summaries(false);
     ++personal_view_generation_;
     if (personal_http_) { personal_http_->abort(); personal_http_.clear(); }
@@ -885,6 +917,7 @@ void GatewaySession::clear_personal_view() {
 }
 
 void GatewaySession::cancel_voice() {
+    voice_appending_=false;append_base_.clear();
     emit speech_cancelled();
     voice_timer_.stop();
     if (!audio_id_.isEmpty() && socket_.state() == QAbstractSocket::ConnectedState) {
@@ -946,6 +979,7 @@ QString GatewaySession::voice_phase_label() const {
 void GatewaySession::show_voice_error(const QString& text) { fail_voice(text); }
 
 void GatewaySession::fail_voice(const QString& text) {
+    if(voice_appending_&&authenticated_){cancel_voice_append();voice_support_=text;emit changed();return;}
     qWarning()<<"voice failed"<<text;
     emit speech_cancelled();
     voice_timer_.stop();

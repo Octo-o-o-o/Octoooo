@@ -270,11 +270,11 @@ void test_ambient_and_skin() {
     expect(is_track_name("blue-hour.wav") && is_track_name("gymnopedie.mp3"), "track names");
     expect(track_title("blue-hour.wav") == "blue-hour", "track title");
     expect(weather_text(0, 24.4) == "晴 24度" && weather_text(3, 18.0) == "阴 18度", "weather text");
-    expect(skin_from_id("mist") == DisplaySkin::Mist && std::string(skin_title(DisplaySkin::Matrix)) == "点阵独白",
+    expect(skin_from_id("mist") == DisplaySkin::Mist && std::string(skin_title(DisplaySkin::Matrix)) == "高对比",
            "skin titles");
-    expect(display_palette(DisplaySkin::Night).accent == 0x52e5ea, "night accent");
-    expect(display_palette(DisplaySkin::Mist).bg == 0xf4f1ea, "mist bg");
-    expect(display_palette(DisplaySkin::Matrix).radius == 4, "matrix radius");
+    expect(display_palette(DisplaySkin::Night).accent == 0xBBCBAA, "night accent");
+    expect(display_palette(DisplaySkin::Mist).bg == 0xF4F1E8, "mist bg");
+    expect(display_palette(DisplaySkin::Matrix).radius == 16, "matrix radius");
     using anyvia::display::StandbyMotion;
     using anyvia::display::cycle_motion;
     using anyvia::display::motion_animated;
@@ -317,10 +317,12 @@ void test_prefs_and_library() {
     prefs.page_order = {"inbox", "usage", "consumption", "settings", "standby"};
     prefs.page_hidden = {"standby"};
     prefs.motion = "orbit";
+    prefs.style="console";
     save_ambient_prefs(prefs_file, prefs);
     struct stat st {};
     expect(::stat(prefs_file.c_str(), &st) == 0 && (st.st_mode & 0777) == 0600, "prefs 0600");
     const auto loaded = load_ambient_prefs(prefs_file);
+    expect(loaded.style=="console"&&loaded.skin==prefs.skin,"console style persists independently from palette");
     expect(loaded.skin == DisplaySkin::Mist && loaded.idle_sec == 90 && !loaded.photos && loaded.volume == 45 &&
                loaded.folder == "piano" && loaded.shuffle && loaded.hitl_chime == "knock",
            "prefs roundtrip");
@@ -352,6 +354,9 @@ void test_prefs_and_library() {
         std::ofstream(prefs_file) << "{\"photos\":false}\n";
     }
     expect(load_ambient_prefs(prefs_file).motion == "none", "legacy prefs without photos stay off");
+    expect(load_ambient_prefs(prefs_file).style=="simple","legacy prefs preserve original presentation");
+    {std::ofstream(prefs_file)<<"{\"style\":\"unknown\",\"skin\":\"mist\"}";}
+    expect(load_ambient_prefs(prefs_file).style=="simple"&&load_ambient_prefs(prefs_file).skin==DisplaySkin::Mist,"invalid style falls back without changing palette");
     const auto photos = dir / "octoooo" / "photos";
     const auto music = dir / "octoooo" / "music" / "ambient";
     std::filesystem::create_directories(photos);

@@ -1,4 +1,5 @@
 #include "octo_theme.h"
+#include <string.h>
 
 #ifdef ESP_PLATFORM
 #include "nvs.h"
@@ -7,92 +8,84 @@
 
 static const octo_theme_t s_palettes[] = {
     {
-        .bg = 0x070B12,
-        .card = 0x0D1520,
-        .card2 = 0x0A1018,
-        .line = 0x1A2430,
-        .ink = 0xEAF7FF,
-        .text = 0xC5D5E0,
-        .muted = 0x6A7F8C,
-        .faint = 0x3D4A55,
-        .accent = 0x52E5EA,
-        .accent_soft = 0x0A2A2E,
-        .on_accent = 0x041014,
-        .on_accent_soft = 0x1A5C60,
-        .green = 0x7CC7AE,
-        .green_fill = 0x3FC39B,
-        .green_fill_pressed = 0x35A786,
-        .on_green = 0x0A1A15,
-        .red = 0xFF84B5,
-        .amber = 0xFFCB70,
-        .banner_bg = 0x0A2A2E,
-        .icon_fg = { 0x52E5EA, 0xB69AFF, 0xFFCB70, 0xFF84B5 },
-        .icon_bg = { 0x0A2A2E, 0x241A38, 0x382810, 0x2A1520 },
-        .radius = 18,
-        .radius_nav = 28,
-        .radius_pill = 22,
-        .shadow = 0,
+        .bg = 0x222520,
+        .card = 0x2B2F29,
+        .card2 = 0x343A31,
+        .line = 0x50584B,
+        .ink = 0xF2EEE5,
+        .text = 0xC2C7BA,
+        .muted = 0xA4AD9C,
+        .faint = 0xA4AD9C,
+        .accent = 0xBBCBAA,
+        .accent_soft = 0x394332,
+        .on_accent = 0x22291D,
+        .on_accent_soft = 0xBBCBAA,
+        .green = 0xBBCBAA,
+        .green_fill = 0xBBCBAA,
+        .green_fill_pressed = 0xBBCBAA,
+        .on_green = 0x22291D,
+        .red = 0xE0B0A6,
+        .amber = 0xDFC298,
+        .banner_bg = 0x394332,
+        .icon_fg = { 0xBBCBAA, 0xBBCBAA, 0xBBCBAA, 0xBBCBAA },
+        .icon_bg = { 0x394332, 0x394332, 0x394332, 0x394332 },
+        .radius = 16, .radius_nav = 12, .radius_pill = 12, .shadow = 0,
     },
     {
-        .bg = 0xF4F1EA,
-        .card = 0xFFFCF7,
-        .card2 = 0xEDE9E0,
-        .line = 0xD8D2C6,
-        .ink = 0x1B1E24,
-        .text = 0x3A3F48,
-        .muted = 0x6B7078,
-        .faint = 0x9A9488,
-        .accent = 0x3AA99F,
-        .accent_soft = 0xD5EDE9,
-        .on_accent = 0xF4F1EA,
-        .on_accent_soft = 0x1A5C56,
-        .green = 0x3AA99F,
-        .green_fill = 0x3AA99F,
-        .green_fill_pressed = 0x32958C,
-        .on_green = 0xFFFFFF,
-        .red = 0xE2708F,
-        .amber = 0xD9A441,
-        .banner_bg = 0xD5EDE9,
-        .icon_fg = { 0x3AA99F, 0x8F83D8, 0xD9A441, 0xE2708F },
-        .icon_bg = { 0xD5EDE9, 0xE4E0F4, 0xF3E8C8, 0xF5DCE4 },
-        .radius = 20,
-        .radius_nav = 28,
-        .radius_pill = 22,
-        .shadow = 16,
+        .bg = 0xF4F1E8,
+        .card = 0xE9ECE3,
+        .card2 = 0xDCE2D4,
+        .line = 0x849178,
+        .ink = 0x252B22,
+        .text = 0x4F5C46,
+        .muted = 0x5D6B54,
+        .faint = 0x5D6B54,
+        .accent = 0x536849,
+        .accent_soft = 0xD9E2CF,
+        .on_accent = 0xFAF8F2,
+        .on_accent_soft = 0x536849,
+        .green = 0x536849,
+        .green_fill = 0x536849,
+        .green_fill_pressed = 0x536849,
+        .on_green = 0xFAF8F2,
+        .red = 0x943F34,
+        .amber = 0x785523,
+        .banner_bg = 0xD9E2CF,
+        .icon_fg = { 0x536849, 0x536849, 0x536849, 0x536849 },
+        .icon_bg = { 0xD9E2CF, 0xD9E2CF, 0xD9E2CF, 0xD9E2CF },
+        .radius = 16, .radius_nav = 12, .radius_pill = 12, .shadow = 0,
     },
     {
         .bg = 0x000000,
-        .card = 0x0A0A0A,
-        .card2 = 0x141414,
-        .line = 0x2A2A2A,
-        .ink = 0xF2F2F2,
-        .text = 0xC8C8C8,
-        .muted = 0x6E6E6E,
-        .faint = 0x3A3A3A,
-        .accent = 0xE0332B,
-        .accent_soft = 0x2A0A0A,
-        .on_accent = 0xF2F2F2,
-        .on_accent_soft = 0x8A2020,
-        .green = 0x8A8A8A,
-        .green_fill = 0xE0332B,
-        .green_fill_pressed = 0xB82822,
-        .on_green = 0xF2F2F2,
-        .red = 0xE0332B,
-        .amber = 0xE0332B,
-        .banner_bg = 0x1A0A0A,
-        .icon_fg = { 0xE0332B, 0xF2F2F2, 0x6E6E6E, 0xE0332B },
-        .icon_bg = { 0x2A0A0A, 0x1A1A1A, 0x141414, 0x2A0A0A },
-        .radius = 4,
-        .radius_nav = 6,
-        .radius_pill = 4,
-        .shadow = 0,
+        .card = 0x101010,
+        .card2 = 0x252525,
+        .line = 0xFFFFFF,
+        .ink = 0xFFFFFF,
+        .text = 0xF2F2F2,
+        .muted = 0xD9D9D9,
+        .faint = 0xD9D9D9,
+        .accent = 0xF09C98,
+        .accent_soft = 0x362020,
+        .on_accent = 0x000000,
+        .on_accent_soft = 0xF09C98,
+        .green = 0xF09C98,
+        .green_fill = 0xF09C98,
+        .green_fill_pressed = 0xF09C98,
+        .on_green = 0x000000,
+        .red = 0xFFB0A9,
+        .amber = 0xFFE49C,
+        .banner_bg = 0x362020,
+        .icon_fg = { 0xF09C98, 0xF09C98, 0xF09C98, 0xF09C98 },
+        .icon_bg = { 0x362020, 0x362020, 0x362020, 0x362020 },
+        .radius = 16, .radius_nav = 12, .radius_pill = 12, .shadow = 0,
     },
 };
 
-static const char *const s_skin_names[] = { "夜海星轨", "晨雾纸感", "点阵独白" };
+static const char *const s_skin_names[] = { "深色", "浅色", "高对比" };
 static const uint8_t s_idle_opts[] = { 30, 60, 90, 0 };
 
 static bool s_started;
+static bool s_console;
 static octo_skin_t s_skin = OCTO_SKIN_NIGHT;
 static uint8_t s_idle_sec = OCTO_THEME_IDLE_DEFAULT;
 static bool s_wake_chime = true;
@@ -102,7 +95,7 @@ static uint8_t s_page_order[OCTO_PAGE_COUNT];
 static uint8_t s_page_hidden;
 
 static const char *const s_page_titles[OCTO_PAGE_COUNT] = {
-    "待机", "用量", "事项", "消耗", "设置",
+    "待机", "用量", "提醒", "消耗", "设置", "语音", "个人摘要",
 };
 
 static bool page_registered(uint8_t id)
@@ -152,6 +145,7 @@ static void persist(void)
         return;
     }
     (void)nvs_set_u8(handle, OCTO_THEME_NVS_SKIN, (uint8_t)s_skin);
+    (void)nvs_set_u8(handle, OCTO_THEME_NVS_STYLE, s_console ? 1 : 0);
     (void)nvs_set_u8(handle, OCTO_THEME_NVS_IDLE, s_idle_sec);
     (void)nvs_set_u8(handle, OCTO_THEME_NVS_WAKE, s_wake_chime ? 1 : 0);
     (void)nvs_set_u8(handle, OCTO_THEME_NVS_PHOTOS, s_photos ? 1 : 0);
@@ -169,6 +163,8 @@ static void load_prefs(void)
     if (nvs_open(OCTO_THEME_NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
         return;
     }
+    uint8_t style = 0;
+    if(nvs_get_u8(handle,OCTO_THEME_NVS_STYLE,&style)==ESP_OK && style<=1)s_console=style==1;
     uint8_t skin = 0;
     uint8_t idle = OCTO_THEME_IDLE_DEFAULT;
     uint8_t wake = 1;
@@ -190,10 +186,12 @@ static void load_prefs(void)
         s_font_step = (int8_t)font - 1;
     }
     uint8_t order[OCTO_PAGE_COUNT];
+    memset(order, 0xff, sizeof(order));
     size_t order_len = sizeof(order);
     if (nvs_get_blob(handle, OCTO_THEME_NVS_PAGES_ORDER, order, &order_len) == ESP_OK &&
-        order_len == sizeof(order)) {
-        for (size_t i = 0; i < sizeof(order); ++i) s_page_order[i] = order[i];
+        order_len > 0 && order_len <= sizeof(order)) {
+        memset(s_page_order, 0xff, sizeof(s_page_order));
+        memcpy(s_page_order, order, order_len);
     }
     uint8_t hidden = 0;
     if (nvs_get_u8(handle, OCTO_THEME_NVS_PAGES_HIDDEN, &hidden) == ESP_OK) {
@@ -210,11 +208,14 @@ void octo_theme_start(void)
     }
     s_started = true;
     s_skin = OCTO_SKIN_NIGHT;
+    s_console = false;
     s_idle_sec = OCTO_THEME_IDLE_DEFAULT;
     s_wake_chime = true;
     s_photos = true;
     s_font_step = 0;
-    for (uint8_t i = 0; i < OCTO_PAGE_COUNT; ++i) s_page_order[i] = i;
+    static const uint8_t default_order[] = { OCTO_PAGE_VOICE, OCTO_PAGE_INBOX,
+        OCTO_PAGE_PERSONAL, OCTO_PAGE_USAGE, OCTO_PAGE_CONSUMPTION, OCTO_PAGE_SETTINGS, OCTO_PAGE_SAVER };
+    memcpy(s_page_order, default_order, sizeof(s_page_order));
     s_page_hidden = 0;
 #ifdef ESP_PLATFORM
     load_prefs();
@@ -227,7 +228,16 @@ const octo_theme_t *octo_theme(void)
     if (!s_started) {
         octo_theme_start();
     }
-    return &s_palettes[s_skin];
+    if(!s_console)return &s_palettes[s_skin];
+    static octo_theme_t console;console=s_palettes[s_skin];
+    if(s_skin==OCTO_SKIN_NIGHT){
+        console.bg=0x101B20;console.card=0x17262C;console.card2=0x21343B;
+        console.line=0x34494D;console.ink=0xE9F0DB;console.text=0xCFDCCE;
+        console.muted=console.faint=0xB4C5BB;console.accent=0xD5E5BF;
+        console.accent_soft=0x2D4439;console.on_accent=0x14241D;
+        console.on_accent_soft=console.accent;console.banner_bg=console.accent_soft;
+    }
+    return &console;
 }
 
 octo_skin_t octo_theme_skin(void)
@@ -240,6 +250,14 @@ const char *octo_theme_skin_name(void)
 {
     (void)octo_theme();
     return s_skin_names[s_skin];
+}
+
+bool octo_theme_console(void){if(!s_started)octo_theme_start();return s_console;}
+const char *octo_theme_style_name(void){return octo_theme_console()?"控制台":"简约";}
+void octo_theme_toggle_console(void){if(!s_started)octo_theme_start();s_console=!s_console;
+#ifdef ESP_PLATFORM
+    persist();
+#endif
 }
 
 uint8_t octo_theme_idle_sec(void)

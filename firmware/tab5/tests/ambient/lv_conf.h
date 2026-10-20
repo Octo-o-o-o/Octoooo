@@ -9,8 +9,10 @@
 #endif
 #define LV_ASSERT_HANDLER fprintf(stderr,"LVGL assertion at %s:%d\n",__FILE__,__LINE__); abort();
 #define LV_COLOR_DEPTH 24
+#define LV_FONT_FMT_TXT_LARGE 1
 #define LV_USE_OS LV_OS_NONE
 #define LV_FONT_MONTSERRAT_14 1
+#define LV_FONT_MONTSERRAT_24 1
 #define LV_USE_LOG 0
 #define LV_USE_ASSERT_NULL 1
 #define LV_USE_ASSERT_MALLOC 1

@@ -41,7 +41,7 @@ int main(){Screen screen;
         source=(root/'src/app/main.cpp').read_text(encoding='utf8')
         begin=source.index('void handle_tap(')
         start=source.index('        if (recording_) {',begin)
-        end=source.index('        if (!session_->paired()',start)
+        end=source.index('        if (!voice_open_ && !pages_editor_',start)
         self.assertLess(start,source.index('        if (voice_open_) {',begin))
         block=source[start:end]
         harness=r'''
@@ -53,7 +53,7 @@ struct Log{template<class T>Log&operator<<(const T&){return *this;}};
 Log qInfo(){return {};}
 struct Capture{int cancelled=0;void cancel(){++cancelled;}};
 struct Music{void set_recording(bool){}};
-struct Session{int cancelled=0;void cancel_voice(){++cancelled;}};
+struct Session{int cancelled=0,append_cancelled=0;bool appending=false;void cancel_voice(){++cancelled;}bool voice_append_pending()const{return appending;}void cancel_voice_append(){++append_cancelled;appending=false;}};
 struct Screen{
  bool recording_=true,focus_experience_=true;
  QRect focus_talk_btn_{446,684,388,72},talk_btn_{976,684,240,72},focus_cancel_btn_{1064,684,168,72},cancel_btn_{268,684,180,72};
@@ -72,6 +72,7 @@ int main(){
  s.recording_=true;s.tap({10,10});assert(s.recording_&&s.page_dispatch==0);
  s.recording_=false;s.tap({640,720});assert(s.page_dispatch==1);
  s.recording_=true;s.focus_experience_=false;s.tap({1090,720});assert(s.finished==2&&s.page_dispatch==1);
+ s.recording_=true;s.focus_experience_=true;s.session.appending=true;s.tap({1100,720});assert(s.session.append_cancelled==1&&s.session.cancelled==1&&s.page_dispatch==1);
 }
 '''
         with tempfile.TemporaryDirectory() as tmp:

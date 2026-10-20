@@ -11,6 +11,7 @@ namespace anyvia::display {
 
 struct AmbientPrefs {
     DisplaySkin skin = DisplaySkin::Night;
+    std::string style = "simple";
     int idle_sec = kIdleDefault;
     bool photos = true;
     bool wake_chime = true;

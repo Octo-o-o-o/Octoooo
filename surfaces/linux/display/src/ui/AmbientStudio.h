@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ui/ConsolePanel.h"
+#include "ui/AgentMark.h"
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QFile>
@@ -15,26 +17,35 @@
 #include <QPainterPath>
 #include <QSaveFile>
 #include <QSet>
+#include <QRegularExpression>
 #include <QVector>
 #include <cmath>
 
 namespace anyvia::display {
 
 // Local, anonymous ambient surface. It never reads personal projections or credentials.
-// The celestial path is decorative, not location-dependent astronomical data.
+// Public clock, date and weather. Legacy celestial preferences are ignored.
 class AmbientStudio {
 public:
     struct Component { QString type; QRectF rect; };
-    struct Layout { QVector<Component> components; bool celestial = true; int focus_minutes = 25; };
+    struct Layout { QVector<Component> components; bool celestial = false; int focus_minutes = 25; };
     struct Tone { QColor sky, ink, glow, cool, earth, rim; };
-    struct Body { QPointF center; qreal radius; bool sun; };
     enum class Action { None, EnterPersonal };
-    explicit AmbientStudio(QString path = QStringLiteral("/var/lib/anyvia-display/ambient-layout.json")) : path_(std::move(path)) {
+    explicit AmbientStudio(QString path = QStringLiteral("/var/lib/anyvia-display/ambient-layout.json")) : path_(std::move(path)),simple_path_(path_) {
         saved_ = defaults(); load(); draft_ = saved_; activity_.start();
     }
     static Layout defaults() {
         return {{{QStringLiteral("clock"),QRectF(.12,.25,.76,.31)},
-                 {QStringLiteral("weather"),QRectF(.34,.68,.32,.15)}},true,25};
+                 {QStringLiteral("weather"),QRectF(.34,.68,.32,.15)}},false,25};
+    }
+    void setConsole(bool enabled,DisplaySkin skin=DisplaySkin::Night){
+        skin_=skin;if(console_==enabled)return;
+        cancelEditing();console_=enabled;path_=simple_path_+(enabled?QStringLiteral(".console"):QString());
+        saved_=enabled?consoleDefaults():defaults();load();draft_=saved_;cache_minute_=-1;
+    }
+    static Layout consoleDefaults(){
+        return {{{"clock",QRectF(.04,.18,.59,.65)},{"date",QRectF(.65,.18,.31,.245)},
+                 {"weather",QRectF(.65,.455,.31,.245)},{"connection",QRectF(.65,.73,.31,.10)}},false,25};
     }
     static QStringList types() { return {"clock","weather","focus","date","connection"}; }
     static QString title(const QString& type) {
@@ -79,36 +90,22 @@ public:
         if((qMax(bg,fg)+.05)/(qMin(bg,fg)+.05)<4.5)out.ink=bg>.179?QColor("#000000"):QColor("#ffffff");
         return out;
     }
-    static Body body(double minute,int w,int h) {
-        minute=std::fmod(std::fmod(minute,1440.)+1440.,1440.);
-        const bool sun=minute>=360&&minute<1080;
-        const double t=sun?(minute-360)/720:(minute>=1080?(minute-1080)/720:(minute+360)/720);
-        const double x=.08+.84*t, ground=.76+.16*std::pow((x-.5)/.5,2),r=qMin(w,h)*.065;
-        return {{x*w,ground*h+r*.36-std::sin(t*3.141592653589793)*h*.52},r,sun};
-    }
-    static void scene(QPainter& p,int w,int h,double minute,bool celestial,const QVector<Component>& components) {
+    static void scene(QPainter& p,int w,int h,double minute,bool /*legacy_celestial*/,const QVector<Component>& /*components*/) {
         const Tone c=tone(minute);p.save();p.setRenderHint(QPainter::Antialiasing);p.fillRect(0,0,w,h,c.sky);
         // Clear sky: time changes the base colour, without a translucent fog wash.
-        if(celestial){
-            const Body b=body(minute,w,h);const QRectF disk(b.center.x()-b.radius,b.center.y()-b.radius,b.radius*2,b.radius*2);
-            bool behind_text=false;for(const auto& item:components){const QRectF r(item.rect.x()*w,item.rect.y()*h,item.rect.width()*w,item.rect.height()*h);if(r.adjusted(-20,-20,20,20).intersects(disk))behind_text=true;}
-            p.save();p.setOpacity(behind_text?.24:.88);
-            p.setPen(Qt::NoPen);
-            QRadialGradient orb(b.center-QPointF(b.radius*.25,b.radius*.25),b.radius*1.7);orb.setColorAt(0,b.sun?QColor("#fff8d9"):QColor("#e9e7df"));orb.setColorAt(1,b.sun?QColor("#e5a965"):QColor("#a4b2c2"));p.setBrush(orb);p.drawEllipse(disk);
-            if(!b.sun){p.setBrush(QColor(80,100,125,22));p.drawEllipse(b.center+QPointF(-b.radius*.24,b.radius*.1),b.radius*.23,b.radius*.32);p.drawEllipse(b.center+QPointF(b.radius*.35,-b.radius*.26),b.radius*.15,b.radius*.12);}
-            p.restore();
-        }
         // Opaque foreground horizon occludes the lower portion at rising/setting.
         QPainterPath earth;earth.moveTo(0,h*.92);earth.quadTo(w*.5,h*.60,w,h*.92);earth.lineTo(w,h);earth.lineTo(0,h);earth.closeSubpath();
         QLinearGradient earth_fill(0,h*.76,0,h);earth_fill.setColorAt(0,c.earth);earth_fill.setColorAt(1,c.earth.darker(130));p.fillPath(earth,earth_fill);
         QPainterPath crest;crest.moveTo(0,h*.92);crest.quadTo(w*.5,h*.60,w,h*.92);QColor rim=c.rim;rim.setAlpha(65);p.setPen(QPen(rim,1.4));p.drawPath(crest);p.restore();
     }
+    bool navigationVisible() const { return navigation_revealed_ && activity_.elapsed()<10000; }
+    void hideNavigation() { navigation_revealed_=false; }
     bool editing() const { return editing_; }
     bool interacting() const { return drag_>=0; }
     const Layout& layout() const { return editing_?draft_:saved_; }
     const QString& message() const { return message_; }
     QRect enterRect() const { return enter_.toRect(); }
-    void cancelEditing() { editing_=false;draft_=saved_;selected_=-1;drag_=-1;preview_=-1;activity_.restart(); }
+    void cancelEditing() { navigation_revealed_=false;editing_=false;draft_=saved_;selected_=-1;drag_=-1;preview_=-1;activity_.restart(); }
     void beginEditing() { draft_=saved_;editing_=true;selected_=draft_.components.isEmpty()?-1:0;preview_=-1;activity_.restart();message_.clear(); }
     bool apply() {
         if(!write(draft_)){message_=QStringLiteral("保存失败，请重试；原布局仍保留");return false;}
@@ -128,7 +125,7 @@ public:
         draft_.components[index]=c;message_.clear();return true;
     }
     void removeSelected() { if(editing_&&selected_>=0&&selected_<draft_.components.size())draft_.components.removeAt(selected_);selected_=-1; }
-    void setCelestial(bool enabled) { if(editing_)draft_.celestial=enabled; }
+    void setCelestial(bool enabled) { (void)enabled;if(editing_)draft_.celestial=false; }
     void select(int index) { selected_=index; }
     void previewMinute(int value) { if(editing_)preview_=value; }
     qint64 remainingMs() const { return focus_running_?qMax<qint64>(0,focus_remaining_-focus_clock_.elapsed()):focus_remaining_; }
@@ -140,10 +137,15 @@ public:
         w_=w;h_=h;controls_.clear();const double real_minute=now.time().hour()*60+now.time().minute()+now.time().second()/60.;
         const double minute=editing_&&preview_>=0?preview_:real_minute;const auto colors=tone(minute);
         if(editing_){
-            p.fillRect(0,0,w,h,QColor("#eeeee8"));const qreal scale=qMin((w-330.)/w,(h-160.)/h);canvas_=QRectF(24,45,w*scale,h*scale);canvas_.moveTop((h-160-canvas_.height())/2+20);
+            p.fillRect(0,0,w,h,QColor("#222520"));const qreal scale=qMin((w-330.)/w,(h-160.)/h);canvas_=QRectF(24,45,w*scale,h*scale);canvas_.moveTop((h-160-canvas_.height())/2+20);
         } else canvas_=QRectF(0,0,w,h);
         p.save();p.translate(canvas_.topLeft());p.scale(canvas_.width()/w,canvas_.height()/h);p.setClipRect(0,0,w,h);
-        if(editing_) scene(p,w,h,minute,layout().celestial,layout().components);
+        if(console_){
+            const auto palette=display_palette(skin_,true);p.fillRect(0,0,w,h,console_color(palette.bg));console_frame(p,w,h,palette);
+            paint_anyvia_mark(&p,QRect(40,37,48,38),console_color(palette.bg).lightness()>140);
+            console_text(p,QRectF(100,24,300,64),QStringLiteral("Anyvia"),32,console_color(palette.ink));
+        }
+        else if(editing_) scene(p,w,h,minute,layout().celestial,layout().components);
         else {
             // Slow ambient changes need one gradient render per minute, not 30 fps.
             if(cache_minute_!=int(minute)||background_.size()!=QSize(w,h)){
@@ -153,7 +155,7 @@ public:
             p.drawImage(0,0,background_);
         }
         p.setRenderHint(QPainter::TextAntialiasing,true);
-        for(int i=0;i<layout().components.size();++i){const auto& c=layout().components[i];QRectF r(c.rect.x()*w,c.rect.y()*h,c.rect.width()*w,c.rect.height()*h);drawComponent(p,c.type,r,now,minute,weather,online,colors.ink);if(editing_){QColor stroke=colors.ink;stroke.setAlpha(i==selected_?180:60);p.setBrush(Qt::NoBrush);p.setPen(QPen(stroke,i==selected_?2:1));p.drawRoundedRect(r,10,10);if(i==selected_){p.setBrush(colors.ink);p.setPen(Qt::NoPen);p.drawEllipse(r.bottomRight(),9,9);}}}
+        for(int i=0;i<layout().components.size();++i){const auto& c=layout().components[i];QRectF r(c.rect.x()*w,c.rect.y()*h,c.rect.width()*w,c.rect.height()*h);if(console_)drawConsoleComponent(p,c.type,r,now,weather,online);else drawComponent(p,c.type,r,now,minute,weather,online,colors.ink);if(editing_){QColor stroke=colors.ink;stroke.setAlpha(i==selected_?180:60);p.setBrush(Qt::NoBrush);p.setPen(QPen(stroke,i==selected_?2:1));p.drawRoundedRect(r,10,10);if(i==selected_){p.setBrush(colors.ink);p.setPen(Qt::NoPen);p.drawEllipse(r.bottomRight(),9,9);}}}
         p.restore();
         if(editing_)drawEditor(p,w,h);
         else {
@@ -162,7 +164,7 @@ public:
     }
     void press(const QPointF& pt) {
         press_=pt;moved_=false;drag_=-1;resize_=false;
-        was_visible_=activity_.elapsed()<10000;activity_.restart();
+        was_visible_=navigationVisible();activity_.restart();
         if(!editing_||!canvas_.contains(pt))return;
         const QPointF normalized((pt.x()-canvas_.x())/canvas_.width(),(pt.y()-canvas_.y())/canvas_.height());
         // Handle hit target is larger than its visual mark for touch input.
@@ -183,14 +185,14 @@ public:
         if(QLineF(pt,press_).length()>32)return Action::None;
         return tap(pt,was_visible_);
     }
-    Action tap(const QPointF& pt,bool /*controls_visible*/=true) {
+    Action tap(const QPointF& pt) { return tap(pt,navigationVisible()); }
+    Action tap(const QPointF& pt,bool controls_visible) {
         activity_.restart();
         if(editing_){
             for(const auto& hit:controls_)if(hit.first.contains(pt)){const QString cmd=hit.second;
                 if(cmd=="save"){apply();return Action::None;}if(cmd=="cancel"){cancelEditing();return Action::None;}
                 if(cmd.startsWith("add:")){add(cmd.mid(4));return Action::None;}
-                if(cmd=="body")draft_.celestial=!draft_.celestial;
-                else if(cmd=="remove")removeSelected();
+                if(cmd=="remove")removeSelected();
                 else if(cmd=="preview"){static const int times[]={360,504,780,1050,1290,-1};int j=0;while(j<5&&times[j]!=preview_)++j;preview_=times[(j+1)%6];}
                 else if(cmd=="focus-toggle")toggleFocus();
                 else if(cmd=="focus-")draft_.focus_minutes=qMax(5,draft_.focus_minutes-5);
@@ -203,14 +205,14 @@ public:
                 }return Action::None;
             }return Action::None;
         }
-        return Action::EnterPersonal;
+        navigation_revealed_=!controls_visible;return Action::None;
     }
 private:
     void load() {
         QFile file(path_);if(!file.open(QIODevice::ReadOnly)||file.size()>16384)return;
         const auto doc=QJsonDocument::fromJson(file.readAll());if(!doc.isObject())return;const auto o=doc.object();
         if(o["version"].toInt()!=1||!o["components"].isArray())return;
-        Layout candidate;candidate.celestial=o["celestial"].toBool(true);candidate.focus_minutes=qBound(5,o["focusMinutes"].toInt(25),120);
+        Layout candidate;candidate.celestial=false;candidate.focus_minutes=qBound(5,o["focusMinutes"].toInt(25),120);
         QSet<QString> seen;const auto array=o["components"].toArray();if(array.size()>5)return;
         for(const auto& v:array){if(!v.isObject())return;const auto c=v.toObject();for(const auto* key:{"x","y","w","h"})if(!c[key].isDouble())return;
             Component item{c["type"].toString(),QRectF(c["x"].toDouble(),c["y"].toDouble(),c["w"].toDouble(),c["h"].toDouble())};if(seen.contains(item.type)||!valid(item,candidate.components))return;candidate.components.push_back(item);seen.insert(item.type);}
@@ -224,6 +226,38 @@ private:
         if(!file.setPermissions(QFile::ReadOwner|QFile::WriteOwner)||file.write(bytes)!=bytes.size()){file.cancelWriting();return false;}
         return file.commit();
     }
+    void drawConsoleComponent(QPainter& p,const QString& type,const QRectF& r,const QDateTime& now,const QString& weather,bool online){
+        const auto t=display_palette(skin_,true);const QColor ink=console_color(t.ink);
+        p.save();p.fillRect(r,console_color(t.card));
+        const QColor quiet=console_color(t.meta);
+        const QRectF body=r.adjusted(32,32,-32,-32);
+        if(type=="clock")console_digits(p,body,now.toString("HH:mm"),ink);
+        else if(type=="date"){
+            console_text(p,QRectF(r.x()+24,r.y()+14,r.width()-48,40),now.toString("yyyy / MM"),25,quiet);
+            console_text(p,QRectF(r.x()+24,r.y()+56,112,r.height()-70),now.toString("dd"),64,ink);
+            const QString weekday=QStringLiteral("周")+QStringLiteral("一二三四五六日").mid(now.date().dayOfWeek()-1,1);
+            console_text(p,QRectF(r.x()+144,r.y()+60,r.width()-168,r.height()-74),weekday,32,ink);
+        }
+        else if(type=="weather"){
+            console_text(p,QRectF(r.x()+24,r.y()+14,r.width()-48,40),QStringLiteral("天气"),25,quiet);
+            static const QRegularExpression number(QStringLiteral("-?\\d+"));const auto match=number.match(weather);
+            if(match.hasMatch()){
+                const QString condition=weather.left(match.capturedStart()).trimmed();
+                console_text(p,QRectF(r.x()+24,r.y()+60,120,r.height()-74),condition,32,ink);
+                const QString temperature=match.captured();
+                console_text(p,QRectF(r.x()+160,r.y()+54,r.width()-184,r.height()-70),temperature,56,ink);
+                QFont digits(QStringLiteral("Noto Sans CJK SC"));digits.setPixelSize(56);
+                console_text(p,QRectF(r.x()+168+QFontMetrics(digits).horizontalAdvance(temperature),r.y()+82,48,64),QStringLiteral("度"),25,quiet);
+            }else console_text(p,QRectF(r.x()+24,r.y()+58,r.width()-48,r.height()-72),weather.isEmpty()?QStringLiteral("暂无数据"):weather,36,ink);
+        }
+        else if(type=="connection"){
+            const QColor status=console_color(online?t.accent:t.meta);
+            p.fillRect(QRectF(r.x()+24,r.center().y()-4,8,8),status);
+            console_text(p,r.adjusted(52,0,-24,0),online?QStringLiteral("已连接"):QStringLiteral("等待连接"),25,status);
+        }
+        else {const qint64 sec=(remainingMs()+999)/1000;console_text(p,body,QString("%1:%2").arg(sec/60,2,10,QChar('0')).arg(sec%60,2,10,QChar('0')),48,ink,Qt::AlignCenter);}
+        p.restore();
+    }
     static QFont font(int px,bool clock=false) { QFont f(clock?QStringLiteral("Noto Sans"):QStringLiteral("Noto Sans CJK SC"));f.setPixelSize(qMax(12,px));f.setWeight(clock?QFont::Light:QFont::Normal);return f; }
     static void text(QPainter& p,const QRectF& r,const QString& s,int px,const QColor& ink,bool clock=false) {
         p.setFont(font(px,clock));p.setPen(ink);p.drawText(r,Qt::AlignCenter,QFontMetrics(p.font()).elidedText(s,Qt::ElideRight,qMax(1,int(r.width()-8))));
@@ -232,37 +266,36 @@ private:
         QColor quiet=ink;quiet.setAlpha(205);const int small=qMax(18,qMin(28,int(r.height()*.23)));
         if(type=="clock"){
             const int size=int(qMin(r.width()*.235,r.height()*.70));text(p,QRectF(r.x(),r.y(),r.width(),r.height()*.76),QTime(int(minute)/60,int(minute)%60).toString("HH:mm"),size,ink,true);
-            const QString weekday=QStringLiteral("一二三四五六日").mid(now.date().dayOfWeek()-1,1);text(p,QRectF(r.x(),r.y()+r.height()*.76,r.width(),r.height()*.24),now.toString(QStringLiteral("M月d日"))+QStringLiteral(" · 周")+weekday,qMax(20,qMin(30,int(r.height()*.13))),quiet);
+            const QString weekday=QStringLiteral("一二三四五六日").mid(now.date().dayOfWeek()-1,1);text(p,QRectF(r.x(),r.y()+r.height()*.76,r.width(),r.height()*.24),now.toString(QStringLiteral("M月d日"))+QStringLiteral(" · 周")+weekday,qMax(28,qMin(36,int(r.height()*.16))),quiet);
         } else if(type=="weather"){
-            if(!weather.isEmpty()||editing_)text(p,r,weather.isEmpty()?QStringLiteral("天气 · 暂无数据"):weather,qMax(20,qMin(34,int(r.height()*.32))),quiet);
+            if(!weather.isEmpty()||editing_)text(p,r,weather.isEmpty()?QStringLiteral("天气 · 暂无数据"):weather,qMax(28,qMin(36,int(r.height()*.34))),quiet);
         } else if(type=="focus"){
             const qint64 ms=remainingMs();const qint64 sec=ms>0?(ms+999)/1000:(!focus_running_?saved_.focus_minutes*60:0);
             text(p,QRectF(r.x(),r.y(),r.width(),r.height()*.32),focus_running_?(ms>0?QStringLiteral("专注中"):QStringLiteral("专注完成")):QStringLiteral("专注 · 在设置中控制"),small,quiet);
             text(p,QRectF(r.x(),r.y()+r.height()*.32,r.width(),r.height()*.68),QStringLiteral("%1:%2").arg(sec/60,2,10,QChar('0')).arg(sec%60,2,10,QChar('0')),int(qMin(r.width()*.2,r.height()*.48)),ink,true);
         } else if(type=="date"){
-            text(p,r,now.toString(QStringLiteral("yyyy年 M月 d日")),qMax(20,qMin(34,int(r.height()*.30))),quiet);
+            text(p,r,now.toString(QStringLiteral("yyyy年 M月 d日")),qMax(28,qMin(36,int(r.height()*.32))),quiet);
         } else text(p,r,online?QStringLiteral("Anyvia · 已连接"):QStringLiteral("Anyvia · 离线"),qMax(20,qMin(30,int(r.height()*.30))),quiet);
     }
     void button(QPainter& p,const QRectF& r,const QString& label,const QColor& ink,bool filled,bool register_hit,const QString& command={}) {
-        p.save();p.setRenderHint(QPainter::Antialiasing);if(filled){p.setPen(Qt::NoPen);p.setBrush(QColor("#e1e5dc"));p.drawRoundedRect(r,10,10);}text(p,r,label,20,ink);p.restore();if(register_hit)controls_.push_back(qMakePair(r,command));
+        p.save();p.setRenderHint(QPainter::Antialiasing);if(filled){p.setPen(Qt::NoPen);p.setBrush(console_?console_color(display_palette(skin_,true).card):QColor("#343A31"));if(console_){p.setPen(console_color(display_palette(skin_,true).line));p.drawRect(r);}else p.drawRoundedRect(r,10,10);}text(p,r,label,20,ink);p.restore();if(register_hit)controls_.push_back(qMakePair(r,command));
     }
     void drawEditor(QPainter& p,int w,int h) {
-        const int x=w-282;const QColor ink("#303b34");text(p,QRectF(x,24,258,44),QStringLiteral("光屿 · 自定义布局"),25,ink);
+        const int x=w-282;const QColor ink("#F2EEE5");text(p,QRectF(x,24,258,44),QStringLiteral("待机布局"),25,ink);
         int y=82;const auto list=types();for(int i=0;i<list.size();++i){bool exists=false;for(const auto& c:draft_.components)if(c.type==list[i])exists=true;
             button(p,QRectF(x+(i%2)*130,y+(i/2)*54,120,46),(exists?QStringLiteral("✓ "):QStringLiteral("＋ "))+title(list[i]),ink,true,true,"add:"+list[i]);}
         y+=176;const QString label=selected_>=0&&selected_<draft_.components.size()?title(draft_.components[selected_].type):QStringLiteral("轻点组件以选择");text(p,QRectF(x,y,250,38),label,22,ink);y+=42;
         button(p,QRectF(x,y,120,46),QStringLiteral("宽 −"),ink,true,true,"w-");button(p,QRectF(x+130,y,120,46),QStringLiteral("宽 ＋"),ink,true,true,"w+");y+=54;
         button(p,QRectF(x,y,120,46),QStringLiteral("高 −"),ink,true,true,"h-");button(p,QRectF(x+130,y,120,46),QStringLiteral("高 ＋"),ink,true,true,"h+");y+=54;
         button(p,QRectF(x,y,250,44),QStringLiteral("移除所选组件"),ink,true,true,"remove");y+=54;
-        button(p,QRectF(x,y,250,44),draft_.celestial?QStringLiteral("日月轨迹 · 开"):QStringLiteral("日月轨迹 · 关"),ink,true,true,"body");y+=52;
-        button(p,QRectF(x,y,250,44),preview_<0?QStringLiteral("光色预览 · 跟随时间"):QStringLiteral("光色预览 · %1:%2").arg(preview_/60,2,10,QChar('0')).arg(preview_%60,2,10,QChar('0')),ink,true,true,"preview");y+=52;
+        button(p,QRectF(x,y,250,44),console_?QStringLiteral("配色跟随界面"):preview_<0?QStringLiteral("光色预览 · 跟随时间"):QStringLiteral("光色预览 · %1:%2").arg(preview_/60,2,10,QChar('0')).arg(preview_%60,2,10,QChar('0')),ink,true,!console_,"preview");y+=52;
         button(p,QRectF(x,y,62,42),QStringLiteral("−"),ink,true,true,"focus-");text(p,QRectF(x+63,y,124,42),QStringLiteral("专注 %1 分").arg(draft_.focus_minutes),18,ink);button(p,QRectF(x+190,y,60,42),QStringLiteral("＋"),ink,true,true,"focus+");
         button(p,QRectF(x,y+48,250,42),focus_running_?QStringLiteral("暂停专注"):QStringLiteral("开始 / 继续专注"),ink,true,true,"focus-toggle");
         text(p,QRectF(24,h-130,w-330,32),message_.isEmpty()?QStringLiteral("拖动移动 · 右下角缩放 · 保存后应用"):message_,20,ink);
-        text(p,QRectF(24,h-96,w-330,30),QStringLiteral("日月为氛围轨迹；预览时间不会修改系统时间"),17,QColor("#657064"));
+        if(!console_)text(p,QRectF(24,h-96,w-330,30),QStringLiteral("预览光色不会修改系统时间"),17,QColor("#A4AD9C"));
         button(p,QRectF(w-282,h-76,120,54),QStringLiteral("取消"),ink,true,true,"cancel");button(p,QRectF(w-152,h-76,120,54),QStringLiteral("保存"),ink,true,true,"save");
     }
-    QString path_,message_;Layout saved_,draft_;bool editing_=false,resize_=false,moved_=false,was_visible_=true;
+    QString path_,simple_path_,message_;bool console_=false;DisplaySkin skin_=DisplaySkin::Night;Layout saved_,draft_;bool navigation_revealed_=false;bool editing_=false,resize_=false,moved_=false,was_visible_=true;
     int selected_=-1,drag_=-1,preview_=-1,w_=1280,h_=800;QRectF canvas_,original_,edit_,enter_;QPointF press_;
     QVector<QPair<QRectF,QString>> controls_;QElapsedTimer activity_,focus_clock_;bool focus_running_=false;qint64 focus_remaining_=0;
     QImage background_;int cache_minute_=-1;

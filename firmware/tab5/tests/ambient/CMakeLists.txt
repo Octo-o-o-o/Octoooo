@@ -6,7 +6,12 @@ set(CONFIG_LV_BUILD_DEMOS OFF CACHE BOOL "" FORCE)
 set(CONFIG_LV_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory("${ROOT}/firmware/tab5/managed_components/lvgl__lvgl" lvgl)
 add_executable(ambient-test test.c
+ "${ROOT}/firmware/tab5/main/octo_theme.c"
+ "${ROOT}/firmware/tab5/main/lv_font_octo_ui_19.c"
+ "${ROOT}/firmware/tab5/main/lv_font_octo_ui_22.c"
  "${ROOT}/firmware/tab5/main/lv_font_octo_ui_25.c"
+ "${ROOT}/firmware/tab5/main/lv_font_octo_ui_29.c"
+ "${ROOT}/firmware/tab5/main/lv_font_octo_ui_32.c"
  "${ROOT}/firmware/tab5/main/lv_font_octo_pair_56.c"
  "${ROOT}/firmware/tab5/main/lv_font_octo_pair_140.c")
 target_include_directories(ambient-test PRIVATE . "${ROOT}/firmware/shared")

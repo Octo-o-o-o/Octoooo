@@ -16,12 +16,17 @@ class InvalidationTests(unittest.TestCase):
 #include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 enum { A_READY, A_RECORDING, A_DRAFT, A_SUBMITTING, A_FAILED };
 static void *s_panel = (void *)1, *s_reply, *s_transcript, *s_draft, *s_target_btn;
-static bool s_open, s_round_cancelled, s_target_chosen, s_catalog_loaded, s_pending_live, pending;
+static bool s_open, s_round_cancelled, s_target_chosen, s_catalog_loaded, s_pending_live, pending, s_picker_open,s_appending;
+static void show_picker(void){}
 static int s_phase_id, s_target, s_project_count, s_session_count, stopped;
 static char s_projects[64], s_sessions[64], s_record_project[64], s_record_session[40], s_project_session[40];
+static struct { bool received; } s_status;
+static char s_status_error[160],s_catalog_error[160];
+static void copy_text(char *out,size_t size,const char *value){snprintf(out,size,"%s",value);}
 static const char *detail;
 static bool bsp_display_lock(int timeout) { (void)timeout; return true; }
 static void bsp_display_unlock(void) {}
@@ -36,6 +41,7 @@ static void set_phase(int phase, const char *message) { s_phase_id = phase; deta
 static void run_case(bool open, int phase, bool has_pending, int expected) {
     s_open = open; s_phase_id = phase; pending = has_pending;
     s_target = 3; s_target_chosen = s_catalog_loaded = true;
+    s_status.received=true;
     s_project_count = s_session_count = 2;
     memset(s_projects, 1, sizeof(s_projects)); memset(s_sessions, 1, sizeof(s_sessions));
     memset(s_record_project, 1, sizeof(s_record_project));
@@ -47,6 +53,7 @@ static void run_case(bool open, int phase, bool has_pending, int expected) {
     assert(s_pending_live == has_pending && pending == has_pending);
     assert(s_round_cancelled == (open && phase != A_READY));
     assert(s_target == -1 && !s_target_chosen && !s_catalog_loaded);
+    assert(!s_status.received&&s_status_error[0]);
     assert(s_project_count == 0 && s_session_count == 0);
     for (size_t i = 0; i < sizeof(s_projects); ++i) assert(!s_projects[i] && !s_sessions[i] && !s_record_project[i]);
     assert(!s_record_session[0] && !s_project_session[0]);
