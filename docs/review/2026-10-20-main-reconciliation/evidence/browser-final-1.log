@@ -1,0 +1,557 @@
+
+{"version":"v22.23.2-anyvia-ipc2","node":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime\\node.exe","signature":"Unsigned project runtime","directory":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime","sha256":"fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1","files":1970}
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+ ❯ |chromium| tests/personal-cloud-backup-ui.test.ts (1 test | 1 failed) 25ms
+   × UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness 24ms
+ ❯ |chromium| tests/personal-artifacts-ui.test.ts (1 test | 1 failed) 512ms
+   × UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload 511ms
+ ❯ |chromium| tests/personal-focus-ui.test.ts (1 test | 1 failed) 228ms
+   × personal focus persists before dispatch and restores unknown original requests without resending 227ms
+ ❯ |chromium| tests/personal-workspace-ui.test.ts (7 tests | 7 failed) 5860ms
+   × UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back 1780ms
+   × UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation 724ms
+   × UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved 714ms
+   × UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content 687ms
+   × UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock 658ms
+   × UPGRADE.T07.846 real page search navigates available pages and closes with Escape 650ms
+   × UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape 646ms
+ ❯ |firefox| tests/personal-artifacts-ui.test.ts (1 test | 1 failed) 504ms
+   × UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload 503ms
+ ❯ |firefox| tests/personal-focus-ui.test.ts (1 test | 1 failed) 155ms
+   × personal focus persists before dispatch and restores unknown original requests without resending 154ms
+ ❯ |firefox| tests/personal-cloud-backup-ui.test.ts (1 test | 1 failed) 17ms
+   × UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness 16ms
+ ❯ |firefox| tests/personal-workspace-ui.test.ts (7 tests | 7 failed) 4980ms
+   × UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back 831ms
+   × UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation 710ms
+   × UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved 699ms
+   × UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content 696ms
+   × UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock 707ms
+   × UPGRADE.T07.846 real page search navigates available pages and closes with Escape 681ms
+   × UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape 655ms
+ ❯ |webkit| tests/personal-artifacts-ui.test.ts (1 test | 1 failed) 488ms
+   × UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload 487ms
+ ❯ |webkit| tests/personal-focus-ui.test.ts (1 test | 1 failed) 186ms
+   × personal focus persists before dispatch and restores unknown original requests without resending 184ms
+ ❯ |webkit| tests/personal-cloud-backup-ui.test.ts (1 test | 1 failed) 20ms
+   × UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness 19ms
+ ❯ |webkit| tests/personal-workspace-ui.test.ts (7 tests | 7 failed) 5112ms
+   × UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back 798ms
+   × UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation 861ms
+   × UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved 723ms
+   × UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content 685ms
+   × UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock 702ms
+   × UPGRADE.T07.846 real page search navigates available pages and closes with Escape 666ms
+   × UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape 676ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 30 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chromium| tests/personal-artifacts-ui.test.ts > UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-artifacts-ui.test.ts:18:147
+     16|   });
+     17|   await new Promise<void>(done=>server.listen(0,"127.0.0.1",done));con…
+     18|   const gateway=await r6Gateway(undefined,{allowedOrigins:[url]}),engi…
+       |                                                                                                                                                   ^
+     19|   const page=await browser.newPage({viewport:{width:390,height:844},ac…
+     20|   try{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/30]⎯
+
+ FAIL  |chromium| tests/personal-cloud-backup-ui.test.ts > UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-cloud-backup-ui.test.ts:16:179
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/30]⎯
+
+ FAIL  |chromium| tests/personal-focus-ui.test.ts > personal focus persists before dispatch and restores unknown original requests without resending
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-focus-ui.test.ts:50:98
+     48|   });
+     49|   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", res…
+     50|   const engine = resolveBrowserEngine(), browser = await ({ chromium, …
+       |                                                                                                  ^
+     51|   try {
+     52|     const page = await browser.newPage({ viewport: { width: 390, heigh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/30]⎯
+
+ FAIL  |chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:25:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/30]⎯
+
+ FAIL  |chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:41:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/30]⎯
+
+ FAIL  |chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:50:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/30]⎯
+
+ FAIL  |chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:66:16
+
+
+ Test Files  12 failed (12)
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/30]⎯
+
+      Tests  30 failed (30)
+ FAIL  |chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock
+   Start at  18:41:14
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+   Duration  51.23s (transform 27.63s, setup 689ms, import 76.82s, tests 18.09s, environment 1ms)
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+
+ ❯ tests/personal-workspace-ui.test.ts:77:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/30]⎯
+
+ FAIL  |chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.846 real page search navigates available pages and closes with Escape
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:89:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/30]⎯
+
+ FAIL  |chromium| tests/personal-workspace-ui.test.ts > UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:94:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/30]⎯
+
+ FAIL  |firefox| tests/personal-artifacts-ui.test.ts > UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-artifacts-ui.test.ts:18:147
+     16|   });
+     17|   await new Promise<void>(done=>server.listen(0,"127.0.0.1",done));con…
+     18|   const gateway=await r6Gateway(undefined,{allowedOrigins:[url]}),engi…
+       |                                                                                                                                                   ^
+     19|   const page=await browser.newPage({viewport:{width:390,height:844},ac…
+     20|   try{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/30]⎯
+
+ FAIL  |firefox| tests/personal-cloud-backup-ui.test.ts > UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-cloud-backup-ui.test.ts:16:179
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/30]⎯
+
+ FAIL  |firefox| tests/personal-focus-ui.test.ts > personal focus persists before dispatch and restores unknown original requests without resending
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-focus-ui.test.ts:50:98
+     48|   });
+     49|   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", res…
+     50|   const engine = resolveBrowserEngine(), browser = await ({ chromium, …
+       |                                                                                                  ^
+     51|   try {
+     52|     const page = await browser.newPage({ viewport: { width: 390, heigh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/30]⎯
+
+ FAIL  |firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:25:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/30]⎯
+
+ FAIL  |firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:41:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/30]⎯
+
+ FAIL  |firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:50:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/30]⎯
+
+ FAIL  |firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:66:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/30]⎯
+
+ FAIL  |firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:77:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/30]⎯
+
+ FAIL  |firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.846 real page search navigates available pages and closes with Escape
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:89:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/30]⎯
+
+ FAIL  |firefox| tests/personal-workspace-ui.test.ts > UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\firefox-1555\firefox\firefox.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:94:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/30]⎯
+
+ FAIL  |webkit| tests/personal-artifacts-ui.test.ts > UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-artifacts-ui.test.ts:18:147
+     16|   });
+     17|   await new Promise<void>(done=>server.listen(0,"127.0.0.1",done));con…
+     18|   const gateway=await r6Gateway(undefined,{allowedOrigins:[url]}),engi…
+       |                                                                                                                                                   ^
+     19|   const page=await browser.newPage({viewport:{width:390,height:844},ac…
+     20|   try{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/30]⎯
+
+ FAIL  |webkit| tests/personal-cloud-backup-ui.test.ts > UPGRADE.T07.915 actual browser shows three node entries, creates encrypted backup and prepares isolated recovery with separate restriction freshness
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-cloud-backup-ui.test.ts:16:179
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/30]⎯
+
+ FAIL  |webkit| tests/personal-focus-ui.test.ts > personal focus persists before dispatch and restores unknown original requests without resending
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ tests/personal-focus-ui.test.ts:50:98
+     48|   });
+     49|   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", res…
+     50|   const engine = resolveBrowserEngine(), browser = await ({ chromium, …
+       |                                                                                                  ^
+     51|   try {
+     52|     const page = await browser.newPage({ viewport: { width: 390, heigh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/30]⎯
+
+ FAIL  |webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.837 real workspace records overview shared space and cross-case pending Back
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:25:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/30]⎯
+
+ FAIL  |webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.838 encrypted record draft remains independent across new workspace navigation
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:41:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/30]⎯
+
+ FAIL  |webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.839 actual connection center keeps independent product MCP entries unapproved
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:50:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/30]⎯
+
+ FAIL  |webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.840 explicit Owner lock and browser Back cannot restore projected private content
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:66:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/30]⎯
+
+ FAIL  |webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.843 response identity settings remain reachable in an empty shared space and clear on lock
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:77:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/30]⎯
+
+ FAIL  |webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.846 real page search navigates available pages and closes with Escape
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:89:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/30]⎯
+
+ FAIL  |webkit| tests/personal-workspace-ui.test.ts > UPGRADE.T07.847 production Gateway owner static CSP loads the real brand SVG and rejects path escape
+Error: browserType.launch: Executable doesn't exist at C:\WorkSpace\Octoooo\.playwright-browsers\webkit-2370\Playwright.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     pnpm exec playwright install                           ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+ ❯ fixture tests/personal-workspace-ui.test.ts:17:58
+
+ ❯ tests/personal-workspace-ui.test.ts:94:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/30]⎯
+

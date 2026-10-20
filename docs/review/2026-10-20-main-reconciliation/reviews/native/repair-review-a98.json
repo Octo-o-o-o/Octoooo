@@ -1,0 +1,107 @@
+{
+  "mode": "fresh read-only bounded accept/audit",
+  "originalCandidate": "a98fd785846cd48962ae7eba80e4687e2801a69c",
+  "originalVerdict": "RED: P2 status glyph obscured by actual top-layer avatar",
+  "repairCandidate": "0eb56420f9b3460c962daf035855165ebea84d18",
+  "repairVerdict": "GREEN for this P2 repair and bounded sampler/layout mechanisms; full product / physical device acceptance INCOMPLETE",
+  "finding": {
+    "file": "firmware/tab5/main/octo_ui.c",
+    "originalLines": [
+      4548,
+      4550
+    ],
+    "claimFile": "firmware/tab5/main/octo_status_indicator.h",
+    "claimLine": 7,
+    "trigger": "enable a maximum 96x96 presentation avatar while glyph is visible",
+    "consequence": "original half-scale avatar occupies [1200..1247,72..119], obscuring 640 pixels of [1176..1239,24..87] status area",
+    "counterEvidence": "94 old screenshots snapshot only active screen; top layer is composed afterward. Removing CLICKABLE changes hit-testing, not z-order. Generic screen DRAW_POST cannot overpaint top layer."
+  },
+  "repair": {
+    "sourceChange": "TOP_RIGHT(-8,48) -> TOP_LEFT(280,8), scale128 unchanged; no clickable flag added",
+    "independentPixelCheck": {
+      "allChangedPixels": 2304,
+      "changedBoundingBox": [
+        304,
+        32,
+        351,
+        79
+      ],
+      "statusAreaChangedPixels": 0
+    },
+    "geometry": "48x48 final visible avatar at [304..351,32..79], between fixed brand box [40..263] and Back [416..527]; phase ends1159 and glyph starts1176. Root standby button hidden on overlay pages; overlay meta resized to416 and ends1159.",
+    "drawCoverage": "all complete UI page/modal objects are children of the same screen; source scan found presentation image as the only other product top-layer object. Screen DRAW_POST covers those children. Full display flush fixture now includes top layer.",
+    "interaction": "glyph is immediate-mode draw with no input object. Avatar retains CLICKABLE removal. Existing navigation/voice/busy/draft input tests remain exercised; no hardware touch claim."
+  },
+  "samplerReview": {
+    "result": "no new concrete defect found in bounded static and synthetic tests",
+    "paths": [
+      "firmware/tab5/main/octo_device_status.c",
+      "firmware/tab5/main/octo_device_status.h",
+      "firmware/tab5/main/app_main.c",
+      "firmware/tab5/main/CMakeLists.txt",
+      "firmware/tab5/main/octo_ui.c"
+    ],
+    "mechanism": "boot starts one task; 5s off-UI reads only INA226 identity/config/voltage/signed-shunt and actual Wi-Fi RSSI. Copy is critical-section cached data only; 15s expiry zeros known flags. Invalid sensor readings reset charging rather than reusing old values. Failed start can retry, successful repeated start is idempotent. Tick age uses unsigned difference.",
+    "independentExecution": {
+      "command": "WSL gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined; exact a98 production sampler and original test exported to task-owned directory",
+      "result": "1 test PASS, 0 skip, 0.764 seconds",
+      "log": "status-a98-sampler/run.log"
+    },
+    "notClaimed": "safety/calibration of actual battery, current direction, absent-pack voltage, battery lifetime/power, real I2C bus contention and physical lock behavior"
+  },
+  "evidence": {
+    "parentExecution": "reviewer read and hashed actual logs/images and independently compared pixels and source bindings; reviewer did not run parent native LVGL/full ESP-IDF builds",
+    "sourceBinding": {
+      "files": 712,
+      "gitBlobFailures": [],
+      "localManifestSHA256": "be78e698500319bf2de937bcfcc622b8c0c6d61189333f6e69fb328e3c911d39",
+      "remoteBeforeAndAfterMatch": true
+    },
+    "original136SourceBinding": "status-a98-source-bindings.json:131 exact,4 CRLF-only,1 integration README change; original 94ad binary not used for repair build",
+    "newBuild": "full ESP-IDF5.5.5 1848/1848 steps; application 7,700,128 bytes; 50d4cb280823560a0a307d971fa6f63f2eb8fa6a884b6503da46dbdc92b9a960 (observed digest in parent binary.sha256; binary not downloaded by reviewer)",
+    "parentRunResult": {
+      "argument_count": 4,
+      "duration_seconds": 108.086,
+      "error_type": null,
+      "executable": "pwsh.exe",
+      "exit_code": 0,
+      "finished_at": "2026-10-20T10:57:11.946337+00:00",
+      "idle_seconds_at_exit": 30.023,
+      "interruption_signal": null,
+      "log_bytes": 119,
+      "log_path": "/mnt/c/WorkSpace/Octoooo/artifacts/convergence-20261020/status-final.log",
+      "log_sha256": "029c6330d63f7245ae5d8c7e6d29a7b1e7ff01cb4f79f9e854f48dd5a222f025",
+      "reason": "exit",
+      "started_at": "2026-10-20T10:55:23.860140+00:00",
+      "status": "completed",
+      "summary_path": "/mnt/c/WorkSpace/Octoooo/artifacts/convergence-20261020/status-final.json"
+    },
+    "logs": {
+      "render.log": "42e75f7beaac248f241ec2c6a083d58b35b83a2c3f999187542fb2bb0fc1700d",
+      "build.log": "9df4028f5524357345c011d687963118e7605f9885a4e8b2df24fee5bc755287",
+      "firmware-build.log": "3231c845e3fd455a2c597245c2e56819ee1f5fcbf1a62593740c2788fab2464e",
+      "source-tests.log": "a2a514277bfd9b54633fe1348e21f6b007cac1f33540d947f1d459d122447b35",
+      "sampler.log": "28fdfc3bebaa7fcc6969ae40bd5dd2ab4fa1a98c92ff4fb067f922950d396273",
+      "poster-before.ppm": "a34780a767b1923a0ae958519a54d0b38beed669111d7c2cd55e509459553140",
+      "poster-after.ppm": "880c298ff8b97d6e7fcf241170aa8de8f3992df568f6b1039dd0cb8e91b40f04"
+    },
+    "visualInspection": "opened final poster-after.png; brand/title/state/glyph visibly separate. Did not visually inspect all94 frames."
+  },
+  "docs": {
+    "boundedStatusReport": "0eb appends historical-segment explanation, explicitly preserves original640px failure/active-screen limitation and does not relabel old94ad binary as new. Current battery description calls voltage level an estimate and leaves physical validation pending; other surfaces only gain a spec, not a false implementation claim.",
+    "svgBudget": "a98 fixes duration/bytes/TTL to180s/6MiB/240s.",
+    "svgScopeFollowup": "assistant audio remains supported protocol, not all current client defaults. service.ts:98–110 binds conversation+turn; :352–364 calls assistant unless transcribeOnly. Tab5 :1535–1543 and Passport :1086–1095 still choose voice vs transcribe by project target; shared builder :229–240 emits distinct frame types. Harmony SurfaceClient.ets:405 emits transcribe-only. Recommend protocol-branch heading and per-end default disclaimer, not universal draft claim. No network test run."
+  },
+  "unverified": [
+    "no firmware flash, NVS/pairing/preference/layout mutation",
+    "no real voltage/current-direction calibration or absent/removable battery validation",
+    "no physical touch/microphone/speaker or long-duration power/heat tests",
+    "no independent full LVGL/ESP-IDF rebuild by reviewer; parent runs source-bound and logs inspected",
+    "no filtered network security tests or real credentials used"
+  ],
+  "nonActions": [
+    "source unchanged by reviewer",
+    "prior indexes preserved",
+    "all new evidence under own artifacts directory"
+  ]
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "suite": "native six suites excluding newly changed Tab5",
+    "path": "surfaces/mobile",
+    "earlier": "aa57b2f2",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "db4f0f42a5fd6e43a0bc1c419885e2bc13500c38",
+    "currentTree": "db4f0f42a5fd6e43a0bc1c419885e2bc13500c38",
+    "identical": true
+  },
+  {
+    "suite": "native six suites excluding newly changed Tab5",
+    "path": "surfaces/linux/display",
+    "earlier": "aa57b2f2",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "8b1ef0d51d55878de33f8b4279a2fe1d8aea753d",
+    "currentTree": "8b1ef0d51d55878de33f8b4279a2fe1d8aea753d",
+    "identical": true
+  },
+  {
+    "suite": "native six suites excluding newly changed Tab5",
+    "path": "firmware/shared",
+    "earlier": "aa57b2f2",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "e2f2ac04d98d9beead43ded8ef29af2270de4c58",
+    "currentTree": "e2f2ac04d98d9beead43ded8ef29af2270de4c58",
+    "identical": true
+  },
+  {
+    "suite": "full node gate and three browser engines",
+    "path": "apps",
+    "earlier": "58c09a7d",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "4cf1f0d113e25dfd2e46fc4410e9fdec2ad91efb",
+    "currentTree": "4cf1f0d113e25dfd2e46fc4410e9fdec2ad91efb",
+    "identical": true
+  },
+  {
+    "suite": "full node gate and three browser engines",
+    "path": "packages",
+    "earlier": "58c09a7d",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "16d878a40fa8eade4116e5c37853fa3ee76207d3",
+    "currentTree": "16d878a40fa8eade4116e5c37853fa3ee76207d3",
+    "identical": true
+  },
+  {
+    "suite": "full node gate and three browser engines",
+    "path": "protocol",
+    "earlier": "58c09a7d",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "258ceace290c853ab9ffe77b0017b463e9622bca",
+    "currentTree": "258ceace290c853ab9ffe77b0017b463e9622bca",
+    "identical": true
+  },
+  {
+    "suite": "full node gate and three browser engines",
+    "path": "src",
+    "earlier": "58c09a7d",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "ac0c0458f0725ba81f4005215caea8c4b368c971",
+    "currentTree": "ac0c0458f0725ba81f4005215caea8c4b368c971",
+    "identical": true
+  },
+  {
+    "suite": "full node gate and three browser engines",
+    "path": "tests",
+    "earlier": "58c09a7d",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "4ac506b3dd820c8af0b4e1383c3d0b944651c231",
+    "currentTree": "4ac506b3dd820c8af0b4e1383c3d0b944651c231",
+    "identical": true
+  },
+  {
+    "suite": "full node gate and three browser engines",
+    "path": "scripts",
+    "earlier": "58c09a7d",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "27f2cc436a95084cc6f1d6f123d39bfbd101c51a",
+    "currentTree": "27f2cc436a95084cc6f1d6f123d39bfbd101c51a",
+    "identical": true
+  },
+  {
+    "suite": "full node gate and three browser engines",
+    "path": "web",
+    "earlier": "58c09a7d",
+    "current": "0eb56420f9b3460c962daf035855165ebea84d18",
+    "oldTree": "1c76e7bd443d04559a817b30b737fb35b768671b",
+    "currentTree": "1c76e7bd443d04559a817b30b737fb35b768671b",
+    "identical": true
+  }
+]

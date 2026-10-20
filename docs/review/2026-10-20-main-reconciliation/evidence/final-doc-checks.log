@@ -1,0 +1,5 @@
+{"version":"v22.23.2-anyvia-ipc2","node":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime\\node.exe","signature":"Unsigned project runtime","directory":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime","sha256":"fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1","files":1970}
+$ eslint .
+{"version":"v22.23.2-anyvia-ipc2","node":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime\\node.exe","signature":"Unsigned project runtime","directory":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime","sha256":"fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1","files":1970}
+$ tsx scripts/workspace-boundaries.ts
+{"packages":6,"files":821,"edges":3941}

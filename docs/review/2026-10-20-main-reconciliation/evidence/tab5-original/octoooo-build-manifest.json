@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "created_at": "2026-10-20T10:37:50.369Z",
+  "git": {
+    "commit": "58c09a7db9ce4a5c2519f1abb5d5f490660eb55f",
+    "dirty": true
+  },
+  "esp_idf": {
+    "version": "5.5.5"
+  },
+  "target": "esp32p4",
+  "stage": "p4-stage2",
+  "binary": {
+    "path": "firmware-build/octoooo_tab5.bin",
+    "size_bytes": 7733344,
+    "sha256": "94ad224d51ae83d5ddc2d41b879089a9201bff6d2e0e06a107fff283408ef8ad"
+  },
+  "dependencies_lock": {
+    "path": "source/firmware/tab5/dependencies.lock",
+    "sha256": "d58c101015e271e3985d9cd18a3bb07d719c563c07570278bdb03aaebd88a966"
+  },
+  "config": {
+    "profile": "full",
+    "board": "tab5-p4-c6",
+    "transport": "sdio",
+    "rpc": {
+      "enabled": true,
+      "protocol": "v2"
+    },
+    "wireless": true,
+    "bluetooth": false,
+    "reset": {
+      "gpio": 15,
+      "active_high": false
+    },
+    "sdio": {
+      "slot": 1,
+      "bus_width": 4,
+      "clock_khz": 40000,
+      "pins": {
+        "clock": 12,
+        "command": 13,
+        "data": [
+          11,
+          10,
+          9,
+          8
+        ]
+      }
+    }
+  }
+}

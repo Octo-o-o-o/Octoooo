@@ -24,9 +24,9 @@
   <rect width="1440" height="2360" fill="#F4F0E8"/>
   <rect x="0" y="0" width="1440" height="8" fill="#1C1917"/>
 
-  <text class="sans kicker" x="48" y="48">ANYVIA · 当前实现</text>
+  <text class="sans kicker" x="48" y="48">ANYVIA · 受支持协议分支示意</text>
   <text class="serif title" x="48" y="92">从语音或文字，到用户看到回复</text>
-  <text class="sans sub" x="48" y="122">语音先变成文字。文字再按目标分成两条：本机助手当场回答，或交给已授权项目里的 Agent，排队完成后才有正文。</text>
+  <text class="sans sub" x="48" y="122">语音先变成文字，再按目标进入本机助手或项目队列。图含设备助手协议；各端默认入口、草稿核对和明确发送边界按对应实现验收。</text>
 
   <g class="sans" transform="translate(48 146)">
     <rect width="1344" height="44" rx="22" fill="#EFEAE2"/>
@@ -60,18 +60,18 @@
     <rect x="504" y="248" width="432" height="300" rx="16" fill="#FFF6EF" stroke="#E7CDB8"/>
     <text class="kicker" x="528" y="278" fill="#C4511A">语音 · 只转写</text>
     <text class="h" x="528" y="306">先要文字，再由端上发送</text>
-    <text class="s" x="528" y="340">手机伴侣不论最终目标，都发</text>
+    <text class="s" x="528" y="340">网关项目转写入口使用</text>
     <text class="s" x="528" y="362">agent-input.audio.begin</text>
-    <text class="s" x="528" y="392">智慧屏选了项目：同样只转写</text>
-    <text class="s" x="528" y="414">Web 麦克风是草稿，submit 为 false</text>
-    <text class="s" x="528" y="444">Web 需要 reply:create</text>
+    <text class="s" x="528" y="392">iOS 本机听写另走系统 Speech</text>
+    <text class="s" x="528" y="414">普通回复草稿可用 submit:false</text>
+    <text class="s" x="528" y="444">此普通回复入口需 reply:create</text>
     <text class="s" x="528" y="466">识别结果填入输入框，用户再点发送</text>
-    <text class="m" x="528" y="520">手机转写要求至少有一个项目授权</text>
+    <text class="m" x="528" y="520">项目转写至少需一个有效项目授权</text>
 
     <rect x="960" y="248" width="432" height="300" rx="16" fill="#FFF6EF" stroke="#E7CDB8"/>
     <text class="kicker" x="984" y="278" fill="#C4511A">语音 · 助手模式</text>
     <text class="h" x="984" y="306">网关识别后自己问助手</text>
-    <text class="s" x="984" y="340">固件，以及智慧屏未选项目</text>
+    <text class="s" x="984" y="340">Tab5／Passport，及智慧屏助手入口</text>
     <text class="s" x="984" y="362">audio.begin 同时带对话和轮次</text>
     <text class="s" x="984" y="392">禁止顺便提交收件箱</text>
     <text class="s" x="984" y="414">权限：可查看事项，或可查看用量</text>

@@ -1,0 +1,146 @@
+{
+  "candidate": "c94bff678b3eb39e50b0563bfe00e78972770d9c",
+  "diffBase": "efef89f1d8c1b4db5fb0c82f98d4a87f704f9278",
+  "mode": "Fresh independent read-only lightweight accept/audit; only task-owned review evidence written",
+  "verdict": "RED",
+  "coverageVerdict": "INCOMPLETE for all two-week document-to-commit semantic acceptance and platform/device acceptance",
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P1",
+      "location": "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets:1208",
+      "title": "Confirmation completion can repopulate invalidated remote projection",
+      "trigger": "Start voiceConfirm; background/revoke/rebind invokes invalidateVoice; the old assistantConfirm promise settles afterwards.",
+      "consequence": "Success clears confirmation state and appends the old authorized reply even while foreground=false. Failure also changes the new generation's voice phase/status.",
+      "evidence": "harmony-counterexamples.json case 1: voiceEpoch=2, foreground=false, voiceLines contains OLD AUTHORIZED PRIVATE REPLY.",
+      "counterchecks": "submitAssistant checks voiceTurn, submitProject and queueAction check voiceEpoch; voiceConfirm checks neither. SurfaceClient.request destroys registered HTTP requests on stop but has no generation check after await, so destruction alone does not suppress an already-settled promise callback.",
+      "claimConflict": "docs/review/2026-10-20-main-reconciliation.md:21,38; full-program/native-packaging.md M-03 requires old remote projection not to reappear.",
+      "independentCrossCheck": "Sent to parent for other fresh reviewer's independent verification; not claimed complete by this reviewer."
+    },
+    {
+      "id": "R2",
+      "priority": "P1",
+      "location": "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets:1103",
+      "title": "Selecting a new project retains the previous project's bound session",
+      "trigger": "After session-A exists, click project B's New conversation option at line 1369 and explicitly send a draft.",
+      "consequence": "The visible target becomes Project B, but submitProject prefers nonempty voiceSession and sends the text to session-A. This can disclose project B instructions to the wrong project conversation.",
+      "evidence": "harmony-counterexamples.json case 2: displayedTarget=Project B, selected=project-B, submitted.session_id=session-A.",
+      "counterchecks": "The project button calls only voicePick(project=true). Only the common assistant path clears voiceSession; the existing-session button explicitly sets a session afterwards. No alternate handler clears the old session on project selection.",
+      "claimConflict": "M-03 session generation/target isolation, and reconciliation's explicit recipient review boundary.",
+      "independentCrossCheck": "Sent to parent for other fresh reviewer's independent verification."
+    },
+    {
+      "id": "R3",
+      "priority": "P1",
+      "location": "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets:1219",
+      "title": "Unknown project delivery ledger is overwritten by a new request identity",
+      "trigger": "The gateway accepts a project request but its response is lost; user explicitly sends the same text again.",
+      "consequence": "submitProject always creates a new request_id and overwrites voice-pending. The original request remains unknown and cannot be recovered from the replacement ledger; the accepted instruction may run twice.",
+      "evidence": "harmony-counterexamples.json case 3 shows synthetic-4 followed by synthetic-6 for identical text/project/revision; only synthetic-6 remains in the ledger.",
+      "counterchecks": "Only three voice-pending references exist: read to display a status, overwrite before POST, delete after successful response. There is no original-ID receipt query or reuse path. The fixture models accepted-but-response-lost, not an ordinary rejected request.",
+      "claimConflict": "Index.ets:1097 says retry reuses the original request; reconciliation:21 preserves original IDs and unknown ledger.",
+      "independentCrossCheck": "Sent to parent for other fresh reviewer's independent verification."
+    },
+    {
+      "id": "R4",
+      "priority": "P2",
+      "location": "surfaces/desktop/windows/Anyvia/Program.cs:69",
+      "title": "Tray exit does not await the new preference debounce drain",
+      "trigger": "Modify a preference and immediately choose Exit Anyvia while PersistPreferencesAfter is in its initial 100ms delay.",
+      "consequence": "The exit path closes the panel, stops the host and exits the application without awaiting CloseAndDrain. The last accepted preference may be lost before persistence starts; Unavailable also drops panel references.",
+      "evidence": "OwnerPanel.cs:153 awaits Task.Delay(100); FormClosed:72 only disposes WebView. Program.cs:69,73 do not drain. Existing walkthrough waits 1200ms before checking persistence, so it does not exercise immediate close/exit.",
+      "counterchecks": "CloseAndDrain exists and is used by OpenPanel/OpenIntent transitions, but not tray exit, stop/restore closures or Unavailable. This is a static control-flow finding; no physical/programmatic application-exit reproduction was run by this reviewer.",
+      "claimConflict": "reconciliation:37 claims close flush; full-program/native-packaging.md D-02 explicitly requires immediate close/reopen and explicit await flush."
+    }
+  ],
+  "documentAndPackageChecks": [
+    {
+      "documents": ["docs/implementation/2026-10-13-ai-native/README.md", "docs/implementation/2026-10-13-ai-native/DELIVERY.md", "docs/implementation/2026-10-13-ai-native/LOCAL-CONSOLIDATION.md", "docs/implementation/2026-10-13-ai-native/hardware-installed.md"],
+      "checked": "Read current/history separation, original-ID/explicit-send/privacy claims and hardware limitations. Cross-checked the changed Linux/Web/Harmony portions; did not reaccept all v3 product behavior.",
+      "result": "The records explicitly retain full PLAN INCOMPLETE and separate installed hashes from hardware/Agent/ASR/TTS functionality. The new Harmony projection/target/unknown defects above prevent accepting the current broad preservation claim."
+    },
+    {
+      "documents": ["docs/implementation/2026-10-13/windows-ipc2-webkit/README.md", "docs/implementation/2026-10-13/windows-ipc2-webkit/RESULT.md"],
+      "checked": "Read retained fixed-runtime/ABI/native-vs-fixture and release limitations; inspected Windows build script's pinned product runtime selection and final manifest stages.",
+      "result": "Historical IPC/WebKit tests are not current-candidate or new HTTPS acceptance. No independent rebuild/installed IPC or WebKit replay by this reviewer."
+    },
+    {
+      "documents": ["docs/plan/2026-10-13-multi-device-cloud-CONTINUE.md"],
+      "checked": "Read current handoff's latest denial-full-load FAIL, preservation and no inheritance of old candidate PASS.",
+      "result": "Latest reconciliation preserves four-topology/SLO limits. This review did not run multi-device performance or long-term load."
+    },
+    {
+      "documents": ["docs/review/2026-10-13-security-performance/02-findings-and-decisions.md", "docs/review/2026-10-13-security-performance/03-execution-and-validation.md", "docs/review/2026-10-13-security-performance/full-program/native-packaging.md"],
+      "checked": "Compared D-01/02/03, M-01/02/03/04/06 and N-02 implementation promises against source, evidence and this review's counterexamples.",
+      "result": "Local source corrections do not close all acceptance clauses; specific remaining clauses are listed below."
+    },
+    {
+      "package": "D-01",
+      "checked": "Source inspection: per-private-home ECDSA pin, host certificate predicate, WebView2 certificate rejection, loopback HMAC, HTTPS/WSS common origin. Read actual 19-result walkthrough JSON including stale Ready port-replacement case.",
+      "result": "No additional source defect found in the inspected pin boundary. Not independently rerun; external instance, reload, all resource timing variants and restricted-listener inability to read home are not all established by the single replacement case."
+    },
+    {
+      "package": "D-02",
+      "checked": "Source inspection of bounded allowlisted key map, single drain, serialized identity saves and close/navigation paths.",
+      "result": "R4. Missing the planned 30-event/IME/slow-tool/identity-reset process counts, peak pending, flush-delay distribution and immediate-exit acceptance."
+    },
+    {
+      "package": "D-03",
+      "checked": "Fresh UUID stage, mkdir rejection of existing directory, post-dotnet/WebView2 manifest generator/check; read 1194-file recorded/verified log.",
+      "result": "Assembly check is credible for that stage. A-to-B canary/resource replacement, upgrade cleanup, interrupted upgrade, clean-user installation and publisher signing remain unverified; manifest explicitly does not prove those."
+    },
+    {
+      "package": "M-01",
+      "checked": "Android constructor allowlist now contains media-index/media-outbox namespaces; inspected factory-facing source references and current tests tree.",
+      "result": "No Android instrumentation test for actual EncryptedInputDraftStore/controller/Keystore was found. Core unit tests and APK build cannot accept old text/media restart recovery, unlock, CAS or unknown-outbox persistence promised by the package."
+    },
+    {
+      "package": "M-02",
+      "checked": "Executed actual fixed-candidate ETS capture source through a synthetic AudioKit adapter. Cancel before allocation returned false/released once; PCM amplitude changed level to45; oversize PCM capped at180000ms/5760000bytes and released native capturer.",
+      "result": "These state-machine cases passed. Physical microphone indicator/release, delayed permission UI, OS background/lock and stopping-error behavior were not accepted on a Harmony device."
+    },
+    {
+      "package": "M-03",
+      "checked": "Source inspection of invalidateVoice, foreground/background, queue epoch, completion-after-delay polling, project/assistant submission and confirmation callbacks. Executed three actual-method counterexamples.",
+      "result": "R1/R2/R3. Five-minute bounded completion-after-delay queue poll is present, but broad per-session/binding isolation and unknown request preservation fail."
+    },
+    {
+      "package": "M-04 and W-03",
+      "checked": "Executed TS and ETS cache across partial snapshot, cross-page duplicate, failed snapshot clearing, fresh snapshot recovery and stale epoch. Inspected Swift/Kotlin staged-key reset/commit/error paths and existing core test cases; read native Swift/Android logs.",
+      "result": "Executed synthetic cases passed and no new cache defect found. No independent Swift/Kotlin execution, 1k/10k/20k operation-count measurement or device memory/UI-thread measurement in this review."
+    },
+    {
+      "package": "M-06",
+      "checked": "Android refresh now clears credentials only on401/403;429 preserves binding. Read app/core build log.",
+      "result": "Narrow classification correction present. Retry-After seconds/date bounds, jitter/backoff and actual HTTP/Keystore429-to200 fixture promised in the full package are not implemented/proved by the one-line change. Default Gateway429 occurrence remains unclaimed."
+    },
+    {
+      "package": "N-02",
+      "checked": "Inspected bounded failed-track set, generation-delayed traversal, local player release and all-exhausted MUSIC release.",
+      "result": "No additional material defect found in inspected paths. No independent damaged/missing MediaPlayer injection, exact creation/release counters or Android physical playback run. APK build is not that acceptance."
+    },
+    {
+      "documents": ["docs/implementation/2026-10-18-memory-retrieval.md", "docs/implementation/2026-10-18-memory-retrieval-history.md", "docs/implementation/2026-10-18-memory-retrieval-correspondence.md", "docs/implementation/2026-10-18-memory-retrieval-local-labels.md", "docs/implementation/2026-10-18-memory-retrieval-omlx.md", "docs/implementation/2026-10-18-memory-retrieval-label-repair.md", "docs/implementation/2026-10-18-memory-retrieval-history-completion.md", "docs/implementation/2026-10-18-memory-retrieval-stability-performance.md", "docs/implementation/2026-10-18-memory-retrieval-continuation.md"],
+      "checked": "Read full or relevant result/limits sections across the chronological chain, including correction of8raw requests to3auditable tasks,104pool37judged/67unknown,0budget-admissible grade2 deficits, warm-pass/cold-fail separation and ACK ordering explanation. Checked that named offline tools are not registered as product Discover/compileDiscoveredSelection routes in inspected product code.",
+      "result": "Records consistently retain demand/benefit failure, P1 NOT_STARTED, no independent label truth and no SLO closure. Private source/query/labels and Mac-only encrypted evidence were intentionally not read; reported private semantic quality/benchmark numbers were not independently reproduced."
+    },
+    {
+      "documents": ["docs/implementation/2026-10-19-gm800-ambient.md", "docs/implementation/2026-10-20-tab5-gm800-redesign.md", "docs/implementation/2026-10-20-console-style.md", "docs/implementation/2026-10-20-console-refinement.md", "docs/implementation/2026-10-20-gm800-navigation-tab5-readiness.md", "docs/implementation/2026-10-20-voice-interaction-refinements.md"],
+      "checked": "Read supersession of early install hashes, navigation/cancel/append/explicit-send claims, current source and production design-test assertions; read final Linux design/ambient/motion/reconnect logs.",
+      "result": "Current records distinguish historical device installations from new source and explicitly exclude physical touch/microphone/paid dispatch. Current-code native test binding still needs final post-scp source hashes; no reflash/remote active checkout/device mutation was performed by this reviewer."
+    },
+    {
+      "documents": ["docs/brand/design-translation.md:31", "docs/review/2026-10-20-main-reconciliation.md:24"],
+      "checked": "Compared canonical180s/real-PCM feedback/explicit-review requirements with Web capture, SDK PCM validation, Harmony capture/transport and Gateway180s/6MiB limits.",
+      "result": "Limits are compatible for mono16kHz16-bit PCM; Web uses actual frame RMS and Harmony actual16-bit PCM peak. No real microphone weak-signal/ordinary-speech visibility or180-second wall-clock device run. Harmony UI:1389 still says recognition auto-submits despite actual draft behavior."
+    }
+  ],
+  "ledgerCoverage": {
+    "verified": "Exactly252reachable commits since2026-10-06 through explicit ledger base f16b1c95; no missing/extra commit IDs;2398document entries and3847supporting entries.",
+    "notVerified": "Every claim in2398texts or every implementation in252commits.171ordinary commit decisions and325nonhistorical document decisions are identical boilerplate pointing to one64-line summary. This is an index, not per-claim semantic acceptance.",
+    "evidenceBindingGap": "Initial native-source-files manifest covers696files. Later run-native-2/3/4 scp updates explain some non-line-ending changes, but the initial manifest does not bind final tested source. Final source fingerprints or exact per-run input mapping are required before calling all native logs fixed-candidate acceptance."
+  },
+  "notRun": ["No full gate/browser/package/firmware rebuild (parent was running gates)", "No remote CLI or active Mac checkout access", "No device installation, microphone, physical touch, ASR/TTS/provider calls", "No Android Keystore instrumentation or fresh Swift/Kotlin native tests", "No production/private home/database or personal signing-local file access", "No semantic verification of encrypted private retrieval samples", "No push, cleanup, deployment, messages to other chats or source modifications"],
+  "evidenceFiles": ["harmony-counterexamples.mjs", "harmony-counterexamples.json", "coverage-checks.mjs", "coverage-checks.json"],
+  "reproduction": ["node artifacts/review-native-docs-c94bff67/harmony-counterexamples.mjs artifacts/review-native-docs-c94bff67/harmony-counterexamples.json", "node artifacts/review-native-docs-c94bff67/coverage-checks.mjs artifacts/review-native-docs-c94bff67/coverage-checks.json"]
+}

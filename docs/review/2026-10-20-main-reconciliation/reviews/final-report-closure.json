@@ -1,0 +1,14 @@
+{
+  "sourceCandidate": "0eb56420f9b3460c962daf035855165ebea84d18",
+  "type": "parent transcription of final read-only collaboration replies",
+  "reviewers": [
+    {
+      "name": "native_docs_review",
+      "decision": "No material statement errors; report retains old RED, bounded GREEN, whole-product INCOMPLETE, actual device/stability/work-package limits; SVG supported protocol branch wording is accurate."
+    },
+    {
+      "name": "security_data_review",
+      "decision": "No material statement errors; counts 252/2398/171/210 consistent, 171 implementation/documentation commits have specific semantic links, portable originals byte-identical; partial diff scope and interrupted network check remain explicit."
+    }
+  ]
+}

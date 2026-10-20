@@ -1,0 +1,97 @@
+{
+  "candidate": "a98fd785846cd48962ae7eba80e4687e2801a69c",
+  "reviewer": "security_data_review",
+  "scope": "fresh read-only ordinary Tab5 sampler, draw order, UI geometry, documentation contracts and tests; no network/security simulation or build",
+  "verdict": "RED",
+  "findings": [
+    {
+      "id": "TAB5-STATUS-TOP-LAYER",
+      "priority": "P2",
+      "title": "Top-layer avatar obscures the new persistent status glyph",
+      "location": "firmware/tab5/main/octo_ui.c:4156",
+      "related_locations": [
+        "firmware/tab5/main/octo_ui.c:4548",
+        "firmware/tab5/main/octo_ui.c:4550",
+        "firmware/tab5/main/octo_ui.c:4566",
+        "firmware/tab5/main/octo_status_indicator.h:14"
+      ],
+      "trigger": "A valid presentation poster with width=height=96 is shown through the existing presentation avatar callback while the new glyph is visible.",
+      "consequence": "The screen DRAW_POST occurs before lv_layer_top; the avatar at TOP_RIGHT(-8,48), scale 128, covers the lower-right portion of the persistent 64x64 status region, violating the new all-pages visible status contract.",
+      "source_reasoning": "The glyph region is x1176..1239,y24..87. The maximum centered half-scale avatar draws approximately x1200..1247,y72..119. The existing callback is registered by octo_network.c, so this is reachable ordinary application behavior, not a synthetic unreachable layer.",
+      "counter_evidence_checked": "The previous 94-image harness uses lv_snapshot_take(lv_screen_active()), so it excludes the top layer and does not invoke octo_ui_presentation_poster; those screenshots cannot disprove this composition defect.",
+      "independent_confirmation": {
+        "by": "root, separate isolated actual LVGL display-flush reproduction after this review reported the source path",
+        "output": "POSTER_STATUS_CHANGED_PIXELS=640",
+        "evidence": [
+          "artifacts/convergence-20261020/status-a98/render.log",
+          "artifacts/convergence-20261020/status-a98/poster-before.ppm",
+          "artifacts/convergence-20261020/status-a98/poster-after.ppm"
+        ],
+        "reviewer_check": "Read the supplied reproduction source and output; this reviewer did not run a build or relabel the root's execution as own execution."
+      },
+      "requested_change": "Reserve a non-overlapping position for the optional avatar and retain a full-display flush regression comparing the actual glyph region before/after the largest poster."
+    }
+  ],
+  "source_checks": [
+    {
+      "area": "Battery I/O and resource lifetime",
+      "locations": ["firmware/tab5/main/octo_device_status.c:20", "firmware/tab5/main/octo_device_status.c:28"],
+      "conclusion": "One lazily registered I2C device handle is retained for the lifetime of the sampler. Reads are bounded at 50ms per register and do not configure charger/power pins. Manufacturer/die/mode and pack voltage range are checked before a known sample. No new confirmed resource leak in this firmware-lifetime design.",
+      "counter_paths": "Checked failure at each register, missing BSP bus, invalid identity/config/voltage and a later successful sample in the actual test source. BSP I2C is initialized by display startup before sampler start; getter also calls init."
+    },
+    {
+      "area": "Sample consistency and stale values",
+      "locations": ["firmware/tab5/main/octo_device_status.c:62", "firmware/tab5/main/octo_device_status.c:97"],
+      "conclusion": "Every sample begins zeroed, so I2C failure does not preserve stale charging/battery values; Wi-Fi is sampled independently. A short critical section atomically publishes the complete sample and timestamp. Copy performs no hardware I/O, and unsigned tick subtraction handles the tested wrap. Older than 15s clears the whole projection."
+    },
+    {
+      "area": "Charge/percentage and Wi-Fi state contracts",
+      "locations": ["firmware/tab5/main/octo_device_status.c:50", "firmware/tab5/main/octo_device_status.c:59", "firmware/tab5/main/octo_device_status.h:20"],
+      "conclusion": "Percentage clamps the documented 2S voltage estimate to 0..100. Raw signed shunt below -100 means more than 250uV magnitude on the stated 5mOhm shunt; USB alone does not assert charging. Known Wi-Fi disconnection differs from an unexpected read error; RSSI boundaries -55/-67 map to the documented three levels. Hardware polarity, absent-battery behavior and calibration remain unverified.",
+      "primary_reference_checked": [
+        "https://github.com/m5stack/M5Unified/blob/master/src/utility/Power_Class.hpp",
+        "https://github.com/m5stack/M5Unified/blob/master/src/utility/Power_Class.inl"
+      ],
+      "reference_limit": "Upstream address 0x41, 5mOhm and shunt+bus configuration were checked. A current upstream getBatteryLevel implementation and physical charge polarity were not established by this browsing."
+    },
+    {
+      "area": "UI projection, themes and controls",
+      "locations": ["firmware/tab5/main/octo_ui.c:2012", "firmware/tab5/main/octo_ui.c:2079", "firmware/tab5/main/octo_assistant_ui.c:1203", "firmware/tab5/main/octo_status_indicator.h:16"],
+      "conclusion": "The 1s UI timer reads the cached status and invalidates its bounded 64x64 area only on change. Theme changes invalidate the screen, and draw reads the current palette. Root/overlay header and assistant phase widths reserve the glyph area. The glyph adds no interactive object; navigation and editor object ordering are preserved. The separate top-layer defect is listed above."
+    },
+    {
+      "area": "Compile integration and deterministic tests",
+      "locations": ["firmware/tab5/main/CMakeLists.txt:13", "firmware/tab5/main/app_main.c:39", "firmware/tab5/tests/test_device_status.py:94"],
+      "conclusion": "Sampler source and start are full-stage-only and occur after successful UI startup. A task allocation failure leaves an explicit unknown glyph and logs unavailability. The test compiles production sampler C against synthetic I2C/Wi-Fi/RTOS boundaries, with ASan/UBSan and identity/mode, register failures/recovery, charge thresholds, voltage clamp, RSSI/stale/wrap cases; it does not prove real hardware calibration."
+    }
+  ],
+  "documentation_recheck": {
+    "DOC-VOICE-LIMITS": {
+      "status": "CLOSED at a98fd785",
+      "locations": ["README.md:124", "docs/diagrams/user-reply-flow.svg:90"],
+      "evidence": "Directly compared the fixed candidate with audio.ts constants and service.ts begin/chunk/finish logic. README now states <=24000 PCM bytes, <=32768 base64 chars, <=6MiB, 180s mono16kHz/16-bit, 240s TTL and 15s idle. SVG now states 0.3..180s, <=6MiB and 240s; general 8..48kHz/1..2 channels remain supported subject to both total-byte and duration limits."
+    },
+    "tab5_status_documentation": "New implementation record distinguishes voltage estimate from calibrated charge, synthetic UI from live values, source/build from not-yet-flashed device, and INA valid voltage from proof that a removable battery is present. It does not claim all other clients adapted."
+  },
+  "evidence_binding": {
+    "report": "a98fd785-evidence-recheck.json",
+    "result": "136 entries checked independently: 131 raw matches, four only CRLF/LF differences, one semantic README difference for later explanatory text. Binary size/hash and build log hash match their manifest/summary.",
+    "binary_sha256": "94ad224d51ae83d5ddc2d41b879089a9201bff6d2e0e06a107fff283408ef8ad",
+    "limit": "This binds provided evidence to the pre-fix source. It is not an independently rerun ESP-IDF build, nor evidence of a later source repair."
+  },
+  "images_actually_inspected": [
+    "artifacts/battery-status-20261020/states.png",
+    "artifacts/battery-status-20261020/rendered/final-header.png",
+    "artifacts/battery-status-20261020/rendered/console-confirm.png",
+    "artifacts/battery-status-20261020/rendered/16-ambient-editor.png",
+    "artifacts/battery-status-20261020/rendered/14-pairing.png",
+    "artifacts/battery-status-20261020/rendered/21-result-largest.png"
+  ],
+  "unverified": [
+    "Physical battery voltage/current polarity, pack absence, charge/discharge accuracy, touch and long-term power behavior",
+    "A new full firmware build and device flash for any later repair",
+    "Every original screenshot visually inspected; six files/montage were inspected directly and the harness source was read",
+    "No network/security tests, real accounts, credentials or daily databases were accessed"
+  ],
+  "later_repair": "0eb56420f9b3460c962daf035855165ebea84d18 will be recorded separately; this RED original is preserved."
+}

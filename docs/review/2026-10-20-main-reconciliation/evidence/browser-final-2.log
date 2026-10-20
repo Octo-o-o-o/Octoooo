@@ -1,0 +1,11 @@
+{"sourceManifestSha256": "cad8a733a7b909b0d16e8bf3fd5c6d7de8ed9ad22381e3c6a13530498c6be509", "kind": "locally patched native WebKit; directory registryRevision2370 is a compatibility cache name, not official download provenance", "files": 1931, "bytes": 1295773883, "source": "C:\\WorkSpace\\AV12-runtime-repair-20261012\\tools\\browser-cache-ipc2-orientation2", "destination": "C:\\WorkSpace\\Octoooo\\artifacts\\convergence-20261020\\playwright"}
+{"version":"v22.23.2-anyvia-ipc2","node":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime\\node.exe","signature":"Unsigned project runtime","directory":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime","sha256":"fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1","files":1970}
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+
+ Test Files  12 passed (12)
+      Tests  30 passed (30)
+   Start at  18:45:21
+   Duration  158.15s (transform 20.16s, setup 728ms, import 67.37s, tests 232.87s, environment 1ms)
+

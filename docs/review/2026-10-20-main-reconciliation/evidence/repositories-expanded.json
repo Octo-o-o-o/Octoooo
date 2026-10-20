@@ -1,0 +1,23 @@
+{
+  "roots": [
+    "C:\\WorkSpace",
+    "C:\\Users\\satan\\Documents",
+    "C:\\Users\\satan\\Desktop",
+    "C:\\Users\\satan\\Downloads",
+    "C:\\Users\\satan\\.codex\\worktrees",
+    "C:\\Users\\satan\\AppData\\Local\\Temp"
+  ],
+  "repositories_scanned": 60,
+  "matching": [
+    {
+      "path": "C:\\WorkSpace\\Octoooo",
+      "origin": "git@github.com:Octo-o-o-o/Octoooo.git",
+      "head": "c94bff678b3eb39e50b0563bfe00e78972770d9c",
+      "status": "",
+      "branches": [
+        "main c94bff678b3eb39e50b0563bfe00e78972770d9c"
+      ],
+      "worktrees": "worktree C:/WorkSpace/Octoooo\nHEAD c94bff678b3eb39e50b0563bfe00e78972770d9c\nbranch refs/heads/main\n\n"
+    }
+  ]
+}

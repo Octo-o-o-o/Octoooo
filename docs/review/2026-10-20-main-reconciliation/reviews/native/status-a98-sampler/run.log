@@ -1,0 +1,7 @@
+test_sampler (candidate_sampler_test.DeviceStatusTest.test_sampler) ... PASS: production sampler, I2C failures/recovery, signed charge current, RSSI, stale data, tick wrap
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.764s
+
+OK

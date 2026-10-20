@@ -1,0 +1,47 @@
+{
+  "candidate": "0eb56420f9b3460c962daf035855165ebea84d18",
+  "previous_candidate": "a98fd785846cd48962ae7eba80e4687e2801a69c",
+  "reviewer": "security_data_review",
+  "verdict": "GREEN",
+  "scope": "ordinary read-only source review of the status/avatar repair, sampler integration, UI geometry/lifecycle, documentation contract and supplied deterministic display-flush evidence; physical hardware acceptance is excluded",
+  "previous_red_preserved_in": "a98fd785-tab5-source-review.json",
+  "findings": [],
+  "closed_findings": [
+    {
+      "id": "TAB5-STATUS-TOP-LAYER",
+      "priority": "P2",
+      "status": "CLOSED in this source/display-evidence scope",
+      "repair_location": "firmware/tab5/main/octo_ui.c:4553",
+      "source_check": "The optional top-layer avatar is now TOP_LEFT(280,8), keeping the maximum 96x96 image at scale128 approximately within x304..351,y32..79. This is between the brand and the Back control at x416 and far from status x1176..1239, clock and phase. Smaller images remain within this reserved logical box.",
+      "lifecycle_check": "Only alignment and its explanation changed in production. The object remains non-clickable, hidden before descriptor update, old cache dropped, new pixels copied into owned memory, descriptor reset before showing, and the old pixel allocation freed afterward. No new sampler task, callback or data authority is introduced by the repair.",
+      "regression_source": "firmware/tab5/tests/ui/render.c:62 uses actual full display flush, including lv_layer_top. Lines105..115 use a valid largest 96px solid poster, compare all pixels in the exact64x64 glyph rectangle, print the changed count, and exit2 if any pixel differs. The old active-screen-only snapshot was removed from this harness.",
+      "observed_runtime_evidence": {
+        "operator": "root, not this reviewer",
+        "before": "artifacts/convergence-20261020/status-a98/render.log: POSTER_STATUS_CHANGED_PIXELS=640",
+        "after": "artifacts/convergence-20261020/status-final/render.log: POSTER_STATUS_CHANGED_PIXELS=0; ordinary page/state/skin/style and cold-start checks PASS",
+        "binding": "artifacts/convergence-20261020/status-final/source-after.log names this exact0eb56420 candidate,712 files,failures=[]",
+        "interpretation": "The known ordinary composition counterexample is now disproved. This reviewer read the exact source and output rather than rerunning a build or claiming the root's execution as own."
+      }
+    },
+    {
+      "id": "DOC-VOICE-LIMITS",
+      "status": "CLOSED since a98fd785 and retained at0eb56420",
+      "evidence": "README.md:124 matches audio.ts:1/3/4/7/9/11 for 240s TTL,6MiB total,32768 base64 chars,15s idle,180s and24000 PCM bytes. docs/diagrams/user-reply-flow.svg:90 now matches300ms minimum,180s maximum,6MiB and240s. Service begin/chunk/finish paths use the same constants."
+    }
+  ],
+  "additional_checks_completed": [
+    "Read all14 a98 changed-file diffs, complete sampler/status indicator/test sources, BSP I2C lifecycle and reachable presentation callback registration.",
+    "Read all13 repair-file diffs/full new test sources. The production diff is solely the avatar alignment; CMake explicitly compiles production UI/assistant/theme/ambient/fonts with hardware boundaries stubbed.",
+    "Independent a98 evidence hashing:136 entries,131 raw matches,4 CRLF/LF-only,only README explanatory text differs semantically; binary94ad224d... and build-log hashes match the provided manifest/summary.",
+    "Inspected six original image files including the states montage, confirmation, pairing, largest text and ambient editor. These are synthetic rendering evidence, not live device status.",
+    "Read the repaired ESP-IDF build log tail: image generated, partition size check passed,Project build complete. The earlier94ad224d binary is explicitly documented as pre-repair and is not used as repaired firmware evidence."
+  ],
+  "documentation_history_check": "The implementation record now explicitly marks its original uncommitted/not-flashed/binary claims as a historical task-end snapshot, records the640px counterexample, explains why94 active-screen snapshots were insufficient, and links the new complete-frame regression. This preserves evidence rather than silently relabeling the old binary.",
+  "unverified_outside_scope": [
+    "Physical charge polarity/calibration, absent removable pack behavior, true hardware I2C/RSSI, touch/rotation and long-term power use",
+    "Device flash and physical display acceptance; no device was flashed by this reviewer",
+    "Own compilation of ESP-IDF or native LVGL; supplied exact-candidate evidence was inspected instead",
+    "No network/security tests or attempts to resume the previously filtered test"
+  ],
+  "artifacts_written_only": "artifacts/review-core-docs-c94bff67/; original task evidence, source and remote copies were not modified by this reviewer"
+}

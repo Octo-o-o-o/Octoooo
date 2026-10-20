@@ -1,0 +1,6 @@
+PASS: production sampler, I2C failures/recovery, signed charge current, RSSI, stale data, tick wrap
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.756s
+
+OK

@@ -33,8 +33,21 @@
       "standalonePrompt": "prompts/FP-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "实际execPath/ABI与workspace realpath绑定当前候选，不能相信profile横幅或旧junction。",
+          "implementationPaths": [
+            "CONTRIBUTING.md"
+          ],
+          "unverified": [
+            "未重装/修改活跃依赖；跨机器最终传输后hash仍需绑定"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "FP-02",
@@ -46,8 +59,21 @@
       "standalonePrompt": "prompts/FP-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "计数/字节和原始时序需可重跑、合成且有观测预算；源码循环估算不能叫实机性能。",
+          "implementationPaths": [
+            "artifacts/convergence-20261020"
+          ],
+          "unverified": [
+            "未为所有53包建立同规模前后基线，未验项必须留出"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "FP-03",
@@ -59,8 +85,21 @@
       "standalonePrompt": "prompts/FP-03.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "短状态机、10–30分钟、2小时/跨日分别取证，unknown写操作禁止自动新ID重发。",
+          "implementationPaths": [
+            "artifacts/convergence-20261020"
+          ],
+          "unverified": [
+            "当前构建/短测不证明全平台长稳；请求FD内存曲线未全验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "FP-04",
@@ -72,8 +111,21 @@
       "standalonePrompt": "prompts/FP-04.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "按共享状态机作者串行合并，调查无收益也需原始裁决；固定候选fresh验收后才称通过。",
+          "implementationPaths": [
+            "docs/review/2026-10-13-security-performance/full-program/registry.json"
+          ],
+          "unverified": [
+            "索引完整不能关闭每包；新候选仍未固定"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "B-01",
@@ -85,8 +137,21 @@
       "standalonePrompt": "prompts/B-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "配对挑战独占活WS归属，批准token一次交付；定向与完整node门禁通过。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "挑战绑定唯一socket owner、批准原子消费，失败交付不能转给第二tuple连接；透明恢复另协议。",
+          "implementationPaths": [
+            "apps/gateway/src/gateway/protocol-adapter.ts"
+          ],
+          "unverified": [
+            "本review不执行过滤的HTTP/WS安全反例；2/20socket与跨端旧码兼容未验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "B-02",
@@ -98,8 +163,21 @@
       "standalonePrompt": "prompts/B-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "仅关闭空delta游标无谓重建和临期续发，增加过期/位置索引；服务端完整可见集仍重投影。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "空cursor复用只是第一阶段，后续不可变可见集、分叉预算、授权revision和7天重放不可省。",
+          "implementationPaths": [
+            "apps/gateway/src/modules/sync/application/service.ts"
+          ],
+          "unverified": [
+            "真实SQLite/WAL容量、迁移/回滚和时间投影矩阵未独立验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "B-03",
@@ -111,8 +189,21 @@
       "standalonePrompt": "prompts/B-03.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "安全句柄一字节正常尾检查、64KiB逆扫坏尾与替换缓存失效已实施；大规模实际读量矩阵另列。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "热追加同安全句柄末字节，坏尾块式恢复；SQLite权威/补偿/ID缓存替换失效必须保留。",
+          "implementationPaths": [
+            "apps/gateway/src/events.ts"
+          ],
+          "unverified": [
+            "10/100MiB×1000实际读量及Windows文件身份未本轮重跑"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "A-02",
@@ -124,8 +215,21 @@
       "standalonePrompt": "prompts/A-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "快照hash、verify、prepare进有界worker，取消等待terminate；主线程重新核对后提交。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "设计包含完整verify/prepare worker与hash，不是仅hash异步；prepared需父进程重验job水位。",
+          "implementationPaths": [
+            "apps/gateway/src/backup-cloud"
+          ],
+          "unverified": [
+            "128/512MiB心跳/取消/worker闭包与Windows ACL未独立重验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "PB-01",
@@ -137,8 +241,21 @@
       "standalonePrompt": "prompts/PB-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "无有效Devin候选时不枚举进程；未扩为全扫描缓存。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "当前scanDevin在候选筛选前调用devinLivePids，可定位无候选查询；scanner安装默认关闭须保留。",
+          "implementationPaths": [
+            "apps/gateway/src/adapters/session-scan.ts"
+          ],
+          "unverified": [
+            "缺DB/空/过期/无锁0calls和多根≤1计数未在本review跑"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "PB-02",
@@ -150,8 +267,21 @@
       "standalonePrompt": "prompts/PB-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "按页存储必须先证明全授权写revision覆盖，不能只检查本页或无据依赖sync_changes。",
+          "implementationPaths": [
+            "apps/gateway/src/modules/sync/application/service.ts"
+          ],
+          "unverified": [
+            "100/1k/10k SQL/JSON字节、页外降权和过度reset可完成性未独立验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "PB-03",
@@ -163,8 +293,21 @@
       "standalonePrompt": "prompts/PB-03.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "文件缓存应存时间桶事实并每轮衰减；压缩偏移不可直接增量解码，partial不能错误forget。",
+          "implementationPaths": [
+            "apps/gateway/src/adapters/session-tokens.ts"
+          ],
+          "unverified": [
+            "100/1k文件未变二轮0读取/解析/进程与LRU资源预算未测"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "PF-F2",
@@ -176,8 +319,21 @@
       "standalonePrompt": "prompts/PF-F2.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "精确manifest识别hash公开资源而非文件名regex；身份私有仍no-store，q=0不允许identity时406。",
+          "implementationPaths": [
+            "apps/gateway/src/gateway/static.ts"
+          ],
+          "unverified": [
+            "最终包HTTP协商/304/并发FD与浏览器warm0传输未本review重验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "W-01",
@@ -189,8 +345,21 @@
       "standalonePrompt": "prompts/W-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "普通JSON headers+body总期限、身份/caller取消、旧代次拒绝；原unknown不自动重发。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "普通JSON总deadline覆盖headers/body并组合身份/caller取消，写超时保留原IDunknown；不是重写已有媒体deadline。",
+          "implementationPaths": [
+            "packages/client/src/client.ts"
+          ],
+          "unverified": [
+            "SDK双挂起/监听器残留及Device宿主busy回归由另一reviewer验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "W-02",
@@ -202,8 +371,21 @@
       "standalonePrompt": "prompts/W-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "单飞保留dirty尾随刷新，停止后不复活；未声称全部轮询性能矩阵。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "单飞中dirty保存唯一静默尾随，连续轮让步仍不能丢dirty；stop禁止复活，不能高频轮询掩盖。",
+          "implementationPaths": [
+            "packages/client/src/session.ts"
+          ],
+          "unverified": [
+            "snapshot水位/尾页/10kburst及HTTP峰值1未本review重复运行"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "W-03",
@@ -215,8 +397,21 @@
       "standalonePrompt": "prompts/W-03.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "TS累计stagedKeys去重并随失败/代次清理；未跑全规模操作计数矩阵。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "实际TS缓存已用累计Set，本review重复/失败/旧epoch/原子可见通过；不代表后端分页复杂度解决。",
+          "implementationPaths": [
+            "packages/client/src/cache.ts"
+          ],
+          "unverified": [
+            "1k/5k/10k操作计数/Set峰值未独立完整测量"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "A-01",
@@ -228,8 +423,21 @@
       "standalonePrompt": "prompts/A-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "Office展开前累计UTF16预算，保留ZIP/XML与独立worker取消校验；三引擎成果界面通过。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "每次展开前核UTF16共享预算，中文/emoji及跨sheet分隔符不能漏算；不能先巨串后截断。",
+          "implementationPaths": [
+            "apps/web/src/owner/personal-artifacts-document.ts"
+          ],
+          "unverified": [
+            "CRC正确膨胀样本、N±1与实际worker取消/RSS未在本review重跑"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "PF-F1",
@@ -241,8 +449,21 @@
       "standalonePrompt": "prompts/PF-F1.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "共享ESM验证器/兼容reexport先于路由lazy，不能CJS换名假tree-shake；PDF已lazy。",
+          "implementationPaths": [
+            "scripts/build-architecture-package.ts"
+          ],
+          "unverified": [
+            "真实有效/非法等价与Owner30%/Device15%试验目标、三引擎冷路由未本review测"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "PF-F3",
@@ -254,8 +475,21 @@
       "standalonePrompt": "prompts/PF-F3.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "Owner定期刷新保留仍有效轮次；三引擎workspace界面通过。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "周期tick不应abort仍有效轮次；manual/mutation可失效，15秒deadline和前后vault寿命不能删。",
+          "implementationPaths": [
+            "apps/web/src/owner/personal-workspace.tsx"
+          ],
+          "unverified": [
+            "10秒提交/20秒终态浏览器时钟与hidden新增0由Web专审，未独立运行"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "D-01",
@@ -267,8 +501,21 @@
       "standalonePrompt": "prompts/D-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "按用户裁决实现每home独立HTTPS绑定；最终Windows20项实面板含HTTP/WSS错证书接管通过；macOS范围另验。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "当前HTTPS pin改变旧竞争窗口前提，实际HTTP/WSS也需同证；假OAuth是独立可用性实验，不能放宽导航。",
+          "implementationPaths": [
+            "surfaces/desktop/windows/Anyvia/GatewayHost.cs"
+          ],
+          "unverified": [
+            "walkthrough-3覆盖替代监听者；真正WebView全部iframe/download/OAuth及Mac独立威胁未验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "D-02",
@@ -280,8 +527,21 @@
       "standalonePrompt": "prompts/D-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "六键有界合并、关闭前完整快照及所有stop/restore/exit等待drain；30事件立即关闭/磁盘终值/重开、工具次数≤4通过；IME/慢故障/延迟分布未验。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "c94 debounce存在但托盘退出R4不drain；30事件即时关闭/重开与identity排序屏障是必须修复条件。",
+          "implementationPaths": [
+            "surfaces/desktop/windows/Anyvia/OwnerPanel.cs"
+          ],
+          "unverified": [
+            "待新SHA复评；IME/慢工具/失败重试/峰值pending/延迟分布不能由普通persisted断言代替"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "D-03",
@@ -293,8 +553,21 @@
       "standalonePrompt": "prompts/D-03.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "每次独占新stage，最终dotnet/WebView组装后完整1194文件hash清单校验；A→B真实安装升级/中断/旧文件清理策略未验。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "独占空stage+最终manifest只证明组装；已知安装旧文件清理、A→B更新/修复/中断是另一合同。",
+          "implementationPaths": [
+            "scripts/windows-stage-manifest.mjs"
+          ],
+          "unverified": [
+            "1194项stage核验不等于两轮canary或真实Inno安装升级"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "M-01",
@@ -306,8 +579,21 @@
       "standalonePrompt": "prompts/M-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "Android媒体索引/outbox命名空间补齐；core测试和APK构建通过，实际Keystore工厂/controller/旧草稿/unknown恢复矩阵未验。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "有限media-index/media-outbox命名修复工厂构造；不是全部文字草稿历史均坏，也不能删旧目录。",
+          "implementationPaths": [
+            "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/EncryptedInputDraftStore.kt"
+          ],
+          "unverified": [
+            "core/build不等于实际Keystore+controller旧纯文/图文重启/unknown/CAS组合"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "M-02",
@@ -319,8 +605,21 @@
       "standalonePrompt": "prompts/M-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "Harmony捕获完整异步事务与180秒上限，取消旧实例只释放自己资源；实际ArkTS编译和合成资源反例通过，真麦克风/系统后台未验。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "本review实际deferred cancel旧实例释放及180000ms/5760000byte通过；UI迟到回调R1另有缺口。",
+          "implementationPaths": [
+            "surfaces/mobile/harmonyos/entry/src/main/ets/model/VoiceCapture.ets"
+          ],
+          "unverified": [
+            "ETS转译不证明麦克风系统指示/真实release；DevEcounsigned与真机分开"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "M-03",
@@ -332,8 +631,21 @@
       "standalonePrompt": "prompts/M-03.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "Harmony前后台/目标/确认/queue代次护栏，转写草稿、原ID/原绑定不可变安全账本与显式GET对账；双独立普通状态复评通过，真AssetStore崩溃持久性未验。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "字段所有权/queue完成后单飞已改善，但c94确认回调未查epoch、选择新项目保留session仍违反合同。",
+          "implementationPaths": [
+            "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets"
+          ],
+          "unverified": [
+            "harmony-counterexamples实证R1/R2；后台OS调度与修复后SHA待验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "M-04",
@@ -345,8 +657,21 @@
       "standalonePrompt": "prompts/M-04.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "Swift/Kotlin/ETS累计Set去重，与TS同失败/代次所有权；原生core/编译通过，1k/10k/20k操作计数/RSS/UI实测未完成。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "TS/ETS真实缓存经重复页/失败清理/旧epoch/原子可见反例通过；三端Set与staged同生共死。",
+          "implementationPaths": [
+            "surfaces/mobile/harmonyos/entry/src/main/ets/model/SyncCache.ets"
+          ],
+          "unverified": [
+            "Swift/Kotlin平台core日志不等同1k/10k/20k操作计数和真实UI内存"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "M-05",
@@ -358,8 +683,21 @@
       "standalonePrompt": "prompts/M-05.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "远端ImageIO缩略/PDF页缓存与授权revision设计尚需测量；不能把UIImage构造说已OOM或借本地40MP限额保护远端。",
+          "implementationPaths": [
+            "surfaces/mobile/apple/App/PersonalArtifactsPane.swift"
+          ],
+          "unverified": [
+            "本review未iOS高像素/复杂PDF/内存警告实际测量，不报代码缺陷"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "M-06",
@@ -371,8 +709,21 @@
       "standalonePrompt": "prompts/M-06.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "仅401/403撤销绑定、429保留有效绑定已实施；完整Retry-After秒/日期、有界退避/抖动调度尚未实施，不能关闭整个包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "当前429专门抛HttpFailure保留binding只是分类修复；未见Retry-After秒/日期、抖动/上下界完整实现。",
+          "implementationPaths": [
+            "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/SurfaceClient.kt"
+          ],
+          "unverified": [
+            "默认Gateway429触发未证，HTTP/Keystore429→200与取消竞态未本review实机验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "N-01",
@@ -384,8 +735,21 @@
       "standalonePrompt": "prompts/N-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "同版资源复用仍须每轮有效授权，暂存校验后发布；未启用形象不产生默认节流收益。",
+          "implementationPaths": [
+            "surfaces/mobile/apple/App/PresentationRuntime.swift"
+          ],
+          "unverified": [
+            "60秒三端GET/解码/写盘计数、慢asset单飞/能耗未本review全测"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "N-02",
@@ -397,8 +761,21 @@
       "standalonePrompt": "prompts/N-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "implemented correction; scope and verification limits in reconciliation record",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "Android局部失败player释放、坏曲有限异步遍历，耗尽后释放MUSIC占用；真实MediaPlayer/录音中断/耗电未验。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "partial-scope-verified-not-whole-package-closed",
+      "specificPlanComparison": [
+        {
+          "conclusion": "当前局部player所有权与队列每首一次取代递归；onError/catch/录音中断必须同代释放。",
+          "implementationPaths": [
+            "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/DisplayMedia.kt"
+          ],
+          "unverified": [
+            "真MediaPlayer损坏/消失文件未验；mock释放计数不证明实际ANR阈值"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "PK-01",
@@ -410,8 +787,21 @@
       "standalonePrompt": "prompts/PK-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "runtime无map与独立diagnostics同JS hash索引应成对；旧dist20.49MB不能当当前下载或RSS收益。",
+          "implementationPaths": [
+            "apps/web/vite.config.ts"
+          ],
+          "unverified": [
+            "最终三平台包、已知异常symbolicate与压缩/安装真实节省未验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "PK-02",
@@ -423,8 +813,21 @@
       "standalonePrompt": "prompts/PK-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "Windows固定ABI allowlist需动态import/许可/修复闭包；不能裁开发node_modules或照搬MacLinux。",
+          "implementationPaths": [
+            "scripts/native-runtime.ts"
+          ],
+          "unverified": [
+            "无开发环境SQL/备份恢复/新装升级/ABI拒绝与压缩差值未独立全验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "MB-01",
@@ -436,8 +839,21 @@
       "standalonePrompt": "prompts/MB-01.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "实际仍500ms timer，running保护避免重叠；pending索引/唤醒需EXPLAIN和全部入队点证明，不能臆造全扫。",
+          "implementationPaths": [
+            "apps/gateway/src/adapters/sqlite/human-response-worker.ts"
+          ],
+          "unverified": [
+            "0/1k/100k终态/15min CPU与lost-wakeup未测，因此保持调查未完成"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "MB-02",
@@ -449,8 +865,21 @@
       "standalonePrompt": "prompts/MB-02.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "MAX_SESSIONS限制输出不限制遍历；先定义partial/complete防错误forget，再公平预算/异步。",
+          "implementationPaths": [
+            "apps/gateway/src/adapters/session-local.ts"
+          ],
+          "unverified": [
+            "未测10k宽深树/权限/停止资源；不可直接break截断并报零用量"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "MB-03",
@@ -462,8 +891,21 @@
       "standalonePrompt": "prompts/MB-03.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "loadCodexNames仍同步全读，最后有效同ID获胜；追加缓存须保留无LF完整尾行基线。",
+          "implementationPaths": [
+            "apps/gateway/src/adapters/session-scan.ts"
+          ],
+          "unverified": [
+            "未量100k行/调用频率与未变复用收益，不访问真实Codex索引"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "MB-04",
@@ -475,8 +917,21 @@
       "standalonePrompt": "prompts/MB-04.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "captureLegacy账本不是缓存，低风险一次list与高风险processed revision分开，旧对象后来eligible不能漏。",
+          "implementationPaths": [
+            "apps/gateway/src/modules/authorization/application/service.ts"
+          ],
+          "unverified": [
+            "全routing/delivery/device变化覆盖与逐cap oracle未本review验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "MB-05",
@@ -488,8 +943,21 @@
       "standalonePrompt": "prompts/MB-05.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "匿名配对资源预算是容量调查，必须持久化前拒绝并兼顾NAT/IPv6/已有审批，不能代替owner修复。",
+          "implementationPaths": [
+            "apps/gateway/src/gateway/transport.ts"
+          ],
+          "unverified": [
+            "未跑过滤网络测试/生产流量；未证明DoS，不宣称修复安全漏洞"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "WA-M1",
@@ -501,8 +969,21 @@
       "standalonePrompt": "prompts/WA-M1.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "样式/真实引用资产才影响waterfall，主题防闪脚本不能机械defer；小收益不被10KiB阈值排除。",
+          "implementationPaths": [
+            "anyvia-site/styles.css"
+          ],
+          "unverified": [
+            "亮暗断点/CPU节流LCPCLS/CSScoverage原始实验未本review运行"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "WA-M2",
@@ -514,8 +995,21 @@
       "standalonePrompt": "prompts/WA-M2.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "active=false通知会话有职责，只暂停确无消费者附加poll；跨tab不得广播token私有响应或mutation expected。",
+          "implementationPaths": [
+            "apps/web/src/device/device.tsx"
+          ],
+          "unverified": [
+            "1/2/5tab消费者15min计数与leader故障接管未独立验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "WA-M3",
@@ -527,8 +1021,21 @@
       "standalonePrompt": "prompts/WA-M3.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "pcm同名内容变更须实测revision/cache更新；network-first/addAll既有反证，不能直接断言旧代码。",
+          "implementationPaths": [
+            "apps/web/vite.config.ts"
+          ],
+          "unverified": [
+            "A/B只改pcm/HTML/hash、quota/旧tab/三引擎离线原子升级未本review验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "WA-M4",
@@ -540,8 +1047,21 @@
       "standalonePrompt": "prompts/WA-M4.md",
       "promptCount": 2,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "trace证明单热点后再memo/windowing/有界媒体复用，保留焦点/读屏/锚点/撤权；不全产品虚拟化。",
+          "implementationPaths": [
+            "apps/web/src/owner/personal-artifacts.tsx"
+          ],
+          "unverified": [
+            "1k/5k/10kDOM/20次预览/heap回落、长任务归因未本review测"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-01",
@@ -553,8 +1073,21 @@
       "standalonePrompt": "prompts/NP-01.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "仍每秒rebuildMenu，可确认重复分配机制，旧菜单可释放所以不是已证内存泄漏。",
+          "implementationPaths": [
+            "surfaces/desktop/macos/AnyviaApp.swift"
+          ],
+          "unverified": [
+            "10min Instruments/菜单打开关闭快捷键和CPU收益未测，保持调查"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-02",
@@ -566,8 +1099,21 @@
       "standalonePrompt": "prompts/NP-02.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "page-owned与常驻display app-owned必须先裁定；Apple已有deinit取消，不应统一后台0天气。",
+          "implementationPaths": [
+            "surfaces/mobile/apple/App/DisplayMedia.swift"
+          ],
+          "unverified": [
+            "Android composition重建job/Apple前后台及长驻能耗矩阵未测"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-03",
@@ -579,8 +1125,21 @@
       "standalonePrompt": "prompts/NP-03.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "fd://复制/借用/转移语义决定close时机；缺close不能直接叫泄漏，盲close会破坏播放。",
+          "implementationPaths": [
+            "surfaces/mobile/harmonyos/entry/src/main/ets/model/DisplayLibrary.ets"
+          ],
+          "unverified": [
+            "目标SDK官方语义与100/1000换曲fd基线尚未补，不能自动修代码"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-04",
@@ -592,8 +1151,21 @@
       "standalonePrompt": "prompts/NP-04.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "N01复用不替代专属目录配额/暂存/引用保护；只能清本组件清单，撤权先不可见。",
+          "implementationPaths": [
+            "surfaces/mobile/harmonyos/entry/src/main/ets/model/Presentation.ets"
+          ],
+          "unverified": [
+            "100换版中断磁盘上限/删除失败重试真机未验，不承诺物理擦除"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-05",
@@ -605,8 +1177,21 @@
       "standalonePrompt": "prompts/NP-05.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "六入口重复bundle不等同时加载；ESM splitting需managed-host单例、native动态路径和整组升级闭包对照。",
+          "implementationPaths": [
+            "scripts/build-delivery.ts"
+          ],
+          "unverified": [
+            "未建三平台metafile/压缩/冷启动/RSS实验，不能宣称收益或删入口"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-06",
@@ -618,8 +1203,21 @@
       "standalonePrompt": "prompts/NP-06.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "legacy显式product是功能，compact须capability/缺组件错误/匹配恢复包；默认full不能顺手删fallback。",
+          "implementationPaths": [
+            "scripts/build-delivery.ts"
+          ],
+          "unverified": [
+            "full/compact真实压缩与离线安装升级未测，保留调查"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-07",
@@ -631,8 +1229,21 @@
       "standalonePrompt": "prompts/NP-07.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "tool仍顺序读stdout后stderr而maintenance已并发；可疑机制存在但真实允许命令大stderr可达性未证。",
+          "implementationPaths": [
+            "surfaces/desktop/macos/GatewayHost.swift"
+          ],
+          "unverified": [
+            "Foundation双pipe超容量假进程及真实可达性未本review运行，不称已复现生产死锁"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-08",
@@ -644,8 +1255,21 @@
       "standalonePrompt": "prompts/NP-08.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "lost后摘要短窗口与本地草稿不同，清理若落地须同步epoch阻迟到；不能外推Apple或无限泄漏。",
+          "implementationPaths": [
+            "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/SurfaceClient.kt"
+          ],
+          "unverified": [
+            "冻结0.8–12秒重连首帧/原生UI未验，需产品离线语义裁决"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-09",
@@ -657,8 +1281,21 @@
       "standalonePrompt": "prompts/NP-09.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "逐chunk guard只能阻未来读，App内grant租约/外部导出撤回是不同合同，不承诺远程擦除。",
+          "implementationPaths": [
+            "surfaces/mobile/apple/Sources/OctoCore/PersonalArtifactClient.swift"
+          ],
+          "unverified": [
+            "独立grant revoke但连接有效、离线/临时文件/导出检测窗口未验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-10",
@@ -670,8 +1307,21 @@
       "standalonePrompt": "prompts/NP-10.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "单响应硬字节/整轮预算/长期yield应分开；合法20k集合不可永久拒绝，snapshot中断必须丢staged。",
+          "implementationPaths": [
+            "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/SurfaceClient.kt"
+          ],
+          "unverified": [
+            "三端真实chunked无长度/循环cursor/无限delta内存预算未验，仅防御纵深不是默认Gateway漏洞"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-11",
@@ -683,8 +1333,21 @@
       "standalonePrompt": "prompts/NP-11.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "前台弱网自动单job/有界退避取决产品选择；手动/前后台恢复已存在，unknown禁止重发。",
+          "implementationPaths": [
+            "surfaces/mobile/harmonyos/entry/src/main/ets/model/SurfaceClient.ets"
+          ],
+          "unverified": [
+            "网络抖动、401、后台换绑与真机长稳未本review验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-12",
@@ -696,8 +1359,21 @@
       "standalonePrompt": "prompts/NP-12.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "既有Android锁/Apple与Harmonytail是反证；关闭意图与服务端退订确认需分开，display/受限手表不顺带开放。",
+          "implementationPaths": [
+            "surfaces/mobile/apple/App/PushDelegate.swift"
+          ],
+          "unverified": [
+            "无真实账号发消息；2h稳定+2h抖动/100生命周期及APNsFCMHarmony送达未验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     },
     {
       "id": "NP-13",
@@ -709,8 +1385,22 @@
       "standalonePrompt": "prompts/NP-13.md",
       "promptCount": 1,
       "originalStatus": "plan-ready-not-implemented",
-      "currentDecision": "retain plan/investigation prerequisites; no completion claim",
-      "comparisonRecord": "../2026-10-20-main-reconciliation.md"
+      "currentDecision": "保留原计划/调查的测量、兼容和实施前提；本轮不宣称实施此包。",
+      "comparisonRecord": "../2026-10-20-main-reconciliation.md",
+      "acceptanceStatus": "plan-or-investigation-open",
+      "specificPlanComparison": [
+        {
+          "conclusion": "本地Data读取/normalize在MainActor机制可定位，但已有16MiB/40MP/1024；worker提交要核草稿revision/attempt。",
+          "implementationPaths": [
+            "surfaces/mobile/apple/App/SurfaceStore.swift"
+          ],
+          "unverified": [
+            "慢provider取消/锁定/切草稿/权限scope与真机阻塞测量未验"
+          ],
+          "recordFile": "reviews/native/semantic-documents.json"
+        }
+      ]
     }
-  ]
+  ],
+  "noWholePackageCompletionClaim": true
 }

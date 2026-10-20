@@ -1,0 +1,4253 @@
+{
+  "candidate": "c94bff678b3eb39e50b0563bfe00e78972770d9c",
+  "reviewer": "security_data_review",
+  "scope": "ordinary function/contract/data lifecycle/document semantics; no network security tests",
+  "status": "INCOMPLETE",
+  "documents": [
+    {
+      "index": 0,
+      "path": "CONTRIBUTING.md",
+      "classification": "current-development-guide",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "bf9b721ffd51846c2ee8efc02ed27f7d172610e1",
+        "d93824fd75166a78de0f6920f23267f3ac9e470a",
+        "2633c66b998be207bee437956ff87ae2c49212f8",
+        "d301022a4b79c28e4d1ce58a78b5b10512084591",
+        "b0f6931d58d561d433460be5fb035d38eabc1399",
+        "d0c827cb9d7419f46d32c992aea04de40d78917c",
+        "e824558be7179f116811dc9d2dbfb4a5c2e21216",
+        "549ad54bb89179796399649dd5a2f831590d5bac"
+      ],
+      "body_read": true,
+      "status": "source-aligned",
+      "conclusion": "日常gate只构建一次，gate:full另加tooling/smoke/native/Chromium/e2e；本机平台与真实发布分开。与package.json及public-checks/native工作流一致。",
+      "source_paths": [
+        "package.json",
+        ".github/workflows/public-checks.yml",
+        ".github/workflows/native-apple.yml",
+        ".github/workflows/native-android.yml",
+        ".github/workflows/native-linux.yml"
+      ],
+      "validation_evidence": [
+        "阅读全文；核对现行脚本和路径触发器；549ad54b、d301022a差异抽查"
+      ],
+      "unverified": [
+        "本review未重跑门禁或托管CI"
+      ]
+    },
+    {
+      "index": 1,
+      "path": "IMPLEMENTATION-STATUS.md",
+      "classification": "W00-W17-progress-not-completion",
+      "commits": [
+        "b8cdcd43b96af225a7dff71fb59fef3f07ddfe34",
+        "889016394e3c50e9a6d499643d71b65e832381e0",
+        "03da5eba3594b2b4bb08144a62b2dee728a9cba1",
+        "de5f70ddf619cd02c83ffd1b0ab4d00ad155c0b5",
+        "89ff0cdf04caa535a3bd39a8bfa2069fb15ba48c",
+        "82b27de165b1d45f1dfd6e1cabedec9e8336e277",
+        "fd604987380a1cf351abe63822f829c88f7a8113",
+        "3a83b8bc52d4cebc51f79e96d29f19b735d57ae7",
+        "4b699de5c36a2ead2f877bcaaa2145d4fd7b007e",
+        "2c2c3e914c00f9eb14b1622190ce0cde2cadd626",
+        "c092d01c780ce3cedcdd3ea550c810d481e6f608",
+        "5fce9400f48a5236ffbd8c52821adc53293fb783",
+        "4f68cda6a6e19dc8af83722a659737a328ecfe06",
+        "c3e21b4a66032068b04a3bc6515597338091a5ec",
+        "d51ca5ab74fb9c88de1f2199fc7d2ee295439c9d",
+        "77d64630b756ece97c1d652849af6d39cb33172d",
+        "988760d97e1884004cf6a7aa14ada540034f4a20",
+        "0bae9cd1a5febc69431ceb1391ce50807a403a61",
+        "d70b458ffe85a28410bdef8519cb337eda3c2340",
+        "2486ef3b3590d005a40319f89b109e67bac6b4bb",
+        "80f1d7d56498369f97a4c0002518daaf7a4df963",
+        "129fce1b7ed056b607c63389581e23f35ec66b43",
+        "d24a943bbbf72bd526db055694ee2af4875027c7",
+        "8a9f9eef5899611cd9725fc058c78da1313771c7",
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca",
+        "d2864157d0d2beaa00d90d76a5fa0ec69793564f",
+        "1c5c30b44d542ed2096e3f86226635e4ef56c812",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-ledger-with-current-summary",
+      "conclusion": "逐段台账从10-09到10-11保留失败、dirty漂移、误标引擎与Keychain范围事故，10-20文首明确这些不是当前未完成清单；W11旧not_started、四冻结包未合等已被后段及10-11最终记录更新。完整RC/真实provider/5人7天仍未由合成门禁关闭，当前摘要与本轮已发现Harmony修复范围应另绑SHA。",
+      "source_paths": [
+        "apps/gateway/src/gateway/composition.ts",
+        "docs/implementation/2026-10-11/final-acceptance/README.md",
+        "docs/review/2026-10-20-main-reconciliation.md"
+      ],
+      "validation_evidence": [
+        "按0–149/150–299/300–EOF完整读取，核包含原失败与5:16引擎纠正、后续公证/源摘要而非完整交付"
+      ],
+      "unverified": [
+        "未读取恢复包/日用库/Keychain或把所有历史命令重新执行"
+      ]
+    },
+    {
+      "index": 2,
+      "path": "README.md",
+      "classification": "product-overview-and-developer-quickstart",
+      "commits": [
+        "8bdada65e0fb4fb360dbec7b28b7fd620ffaeb42",
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "6142c4795100c00760cd4caa69212651010419e9",
+        "0490905cd34668dc36a03c5107931d503ff7afd3",
+        "0027a5044c44ca16e4e1b76694e5a484044360fc",
+        "1dcb7c7cd9c5099983d481b6440c0f226cdef432",
+        "3d2d673d31358bfe3b88a2a1732354a8f160ff32",
+        "27a5a98433d03c16b9213daaa44742918869c97d",
+        "7fbfdd12da9ceec350a23b21d8b1dc54a5afb437",
+        "7e0d2443937a60765937957b4e423ab42d182433",
+        "b588dafdfaf0b25a44de8629388e12019e8cc3cc",
+        "6b017b4d6fc243d2d260ffd9fa3b0382c04cfcc1",
+        "1c3c8957ddefa1cfbed6a075272fc78c97ebfaf7",
+        "11716044e6feb538c68f16b399cbccd8e1cc4fdb",
+        "708dd142903d2395417b44229dd8f0685ba2a5eb",
+        "c293883ca233db1fcc4d10104769769c81e19315",
+        "63ecb55cbb1e6a78bf3eacfbb5cffc7d9f984017",
+        "2315a28ff1506e31e3f85d7fe1044274b2a71a14",
+        "7a26a1368b7a2e08eb62a27803789e9b2b6c8e83",
+        "8cf3c5329089bd34360cee8a3931b87b953a6fb1",
+        "176f87ed1ad7ec55ace1d4611f40df8ac420a711",
+        "578de7478fb8336ff016e688c6efff92e18f1372",
+        "b0f6931d58d561d433460be5fb035d38eabc1399",
+        "549ad54bb89179796399649dd5a2f831590d5bac"
+      ],
+      "body_read": true,
+      "status": "current-contract-conflict",
+      "conclusion": "根README将v1 test-inbox弱回复与独立Owner显式项目grant控制区分，TLS/push默认关闭，旧名字/协议/CLI保兼容；quota默认指普通CLI parseConfig的official=true，嵌入Gateway缺配置默认false与installer显式off是不同入口。Mac当前状态已链接10-11收口，历史文档地图非全产品完成证据。 反查8bdada65发现当前语音段124仍写≤1MiB/120s，与audio.ts已实施6MiB/240s及180s合同冲突；该段不是日期标明的历史截面，已报告P2纠正文档。",
+      "source_paths": [
+        "apps/gateway/src/config.ts",
+        "apps/gateway/src/gateway.ts",
+        "apps/gateway/src/installer.ts",
+        "CONTRIBUTING.md",
+        "apps/gateway/src/modules/voice/domain/audio.ts",
+        "apps/gateway/src/modules/voice/application/service.ts"
+      ],
+      "validation_evidence": [
+        "全文读quickstart/用量/语音/文档表；亲核parseQuotaConfig非0默认true与startQuotaSampler缺config默认false",
+        "git show 8bdada65 voice domain/application完整音频额度hunk；git show aa57b2f2 README:124与audio.ts:1,3,9直接对照"
+      ],
+      "unverified": [
+        "未运行env:init、日用服务、真实用量账户或签名安装；旧文档地图的每个旧页不在175本轮全读范围"
+      ],
+      "findings": [
+        {
+          "id": "DOC-VOICE-LIMITS",
+          "priority": "P2",
+          "candidate": "aa57b2f243b81a6086a381edcd1601ffc504be09",
+          "location": "README.md:124",
+          "source": "apps/gateway/src/modules/voice/domain/audio.ts:1",
+          "trigger": "按根README解释现行音频资源合同",
+          "consequence": "低估实际允许的内存音频累计量和会话存活时间，180秒设备录音无法与旧1MiB承诺一致",
+          "requested_change": "更新为实际6MiB/240s、最长180s，并准确区分单帧base64字符与原始PCM字节限制"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "path": "anyvia-site/assets/brand/SOURCES.txt",
+      "classification": "asset-provenance-and-design-reference",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "c952379256e100062fe3c256a396447b4fda3029",
+        "4ac9ac1117db88505bcf2a7317fc4642404085e5",
+        "df1fa7d893a22945d33fc93b4c9072a823b66892"
+      ],
+      "body_read": true,
+      "status": "historical-reference",
+      "conclusion": "第三方图标只用于标识产品，正文明确不证明合作或Anyvia集成；V6五类设备来自用户交接包。不能由来源URL或几何公版说明推导商标/全部再分发权。",
+      "source_paths": [
+        "anyvia-site/assets/brand",
+        "docs/asset-rights-inventory.json"
+      ],
+      "validation_evidence": [
+        "阅读全文；来源声明与具体资产目录对应"
+      ],
+      "unverified": [
+        "未外网重验图标许可、供应方链接与原始交接包权属"
+      ]
+    },
+    {
+      "index": 4,
+      "path": "anyvia-site/robots.txt",
+      "classification": "crawler-configuration",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "c952379256e100062fe3c256a396447b4fda3029",
+        "2bb8dccb7326f742b62f37a4f26b1be20178c006",
+        "6bdcdf339da4cbe0832cf3847508e5a88c2a759c"
+      ],
+      "body_read": true,
+      "status": "source-aligned",
+      "conclusion": "允许全部爬虫并指定生产域名sitemap；这是站点索引配置，不是发布已发生的证据。",
+      "source_paths": [
+        "anyvia-site/robots.txt",
+        "anyvia-site/sitemap.xml"
+      ],
+      "validation_evidence": [
+        "完整读取72字节robots规则"
+      ],
+      "unverified": [
+        "未请求线上robots/sitemap或核实域名部署"
+      ]
+    },
+    {
+      "index": 5,
+      "path": "apps/agent-host/README.md",
+      "classification": "current-agent-host-guide",
+      "commits": [
+        "a6454b67a3ebbbb2d43947157eca9d7a0b3a8dcf",
+        "8edf112b22d16437e1243776fef1ae2426c8edd5"
+      ],
+      "body_read": true,
+      "status": "bounded-implementation-claim",
+      "conclusion": "Host文档限定Node22、独立HOME/Host身份、owned-runtime弱隔离、未知journal和服务卸载留数据；明确本地测试签名不等于公开发行。需以matching OS原生依赖构建，不能将出站Host支持泛化为强未执行证明。",
+      "source_paths": [
+        "apps/agent-host/src",
+        "scripts/build-agent-host.ts",
+        "docs/multi-device-cloud-usage.md",
+        "docs/multi-device-cloud-operations.md"
+      ],
+      "validation_evidence": [
+        "阅读全文；对应8edf112b/a6454b67中的独立Host产品目录"
+      ],
+      "unverified": [
+        "本review未运行mTLS/long-poll或跨平台安装"
+      ]
+    },
+    {
+      "index": 6,
+      "path": "design-demos/2026-10-09-ai-native/README.md",
+      "classification": "dated-interactive-prototype",
+      "commits": [
+        "aa549799171cd5fb0ea867ca37a42c30ef7c48d6"
+      ],
+      "body_read": true,
+      "status": "demo-only",
+      "conclusion": "原型按10→15章逐步替换首页、手机、空间成果与Duo候选；录音为模拟转写、状态内存保存、回复固定。20/19/23/17项属于不同轮浏览器证据，正文没有合并成生产验收。绝对下载路径及本地端口仅属当日交付。",
+      "source_paths": [
+        "design-demos/2026-10-09-ai-native/frontend",
+        "design-demos/2026-10-09-ai-native/review",
+        "docs/plan/2026-10-09-complete-implementation/experience"
+      ],
+      "validation_evidence": [
+        "全文读取各增量及限制段；aa549799对应保存原型"
+      ],
+      "unverified": [
+        "未重播原型、读取截图或验证仓外ZIP"
+      ]
+    },
+    {
+      "index": 7,
+      "path": "design-demos/2026-10-09-ai-native/frontend/dist/assets/homepage-notes.md",
+      "classification": "downloadable-fixture-content",
+      "commits": [
+        "aa549799171cd5fb0ea867ca37a42c30ef7c48d6"
+      ],
+      "body_read": true,
+      "status": "demo-only",
+      "conclusion": "下载示例只比较记录版和总览版两个投影，并明确并非真实Agent输出；不可据此要求后端存在研究报告。",
+      "source_paths": [
+        "design-demos/2026-10-09-ai-native/frontend/dist/assets/homepage-notes.md"
+      ],
+      "validation_evidence": [
+        "全文92字符逐条核对"
+      ],
+      "unverified": [
+        "未执行浏览器下载旅程"
+      ]
+    },
+    {
+      "index": 8,
+      "path": "design-demos/2026-10-09/README.md",
+      "classification": "dated-product-demo",
+      "commits": [
+        "aa549799171cd5fb0ea867ca37a42c30ef7c48d6"
+      ],
+      "body_read": true,
+      "status": "historical-evidence-gap",
+      "conclusion": "两套Demo以虚构内存状态演练决定/回执/接管，并明确不连接认证或Agent；27项仅是浏览器检查。其两个review Markdown链接确实在总索引标缺，不能把缺审阅原稿解释为当前生产缺功能或伪造补齐。",
+      "source_paths": [
+        "design-demos/2026-10-09/frontend/Anyvia-Demo.html",
+        "design-demos/2026-10-09/visual/concept-final.png"
+      ],
+      "validation_evidence": [
+        "全文读取；assignment列出review/方案到界面约定.md与review/自审结论与方案对应.md两个断链"
+      ],
+      "unverified": [
+        "未执行27项旧检查或重算原目录manifest"
+      ]
+    },
+    {
+      "index": 9,
+      "path": "design-demos/2026-10-09/visual/prompt-final.txt",
+      "classification": "image-edit-prompt",
+      "commits": [
+        "aa549799171cd5fb0ea867ca37a42c30ef7c48d6"
+      ],
+      "body_read": true,
+      "status": "design-input",
+      "conclusion": "最终图仅要求把仍待补证责任明确归Codex，保持其他布局；这是图像修订输入，不是业务任务执行承诺。",
+      "source_paths": [
+        "design-demos/2026-10-09/visual/concept-final.png"
+      ],
+      "validation_evidence": [
+        "全文读取唯一文字替换要求"
+      ],
+      "unverified": [
+        "本轮未OCR/视觉复验生成图"
+      ]
+    },
+    {
+      "index": 10,
+      "path": "design-demos/2026-10-09/visual/prompt-v1.txt",
+      "classification": "initial-image-prompt",
+      "commits": [
+        "aa549799171cd5fb0ea867ca37a42c30ef7c48d6"
+      ],
+      "body_read": true,
+      "status": "design-input",
+      "conclusion": "v1规定虚构桌面/手机决定卡、不可代做发送支付删除、仅批准本次和演示标记；工程ID不进产品界面的要求属于视觉样稿，并非冻结wire合同。后续v2修订隐私和确认用语。",
+      "source_paths": [
+        "design-demos/2026-10-09/visual/prompt-v2.txt",
+        "design-demos/2026-10-09/visual/concept-final.png"
+      ],
+      "validation_evidence": [
+        "完整读取场景、文案和视觉限制"
+      ],
+      "unverified": [
+        "未验证旧图逐像素符合提示词"
+      ]
+    },
+    {
+      "index": 11,
+      "path": "design-demos/2026-10-09/visual/prompt-v2.txt",
+      "classification": "corrective-image-prompt",
+      "commits": [
+        "aa549799171cd5fb0ea867ca37a42c30ef7c48d6"
+      ],
+      "body_read": true,
+      "status": "design-input",
+      "conclusion": "v2主动消除绝对隐私保证，将记忆改为本人明确偏好，将批准改为核对本次；与后续有限授权方向一致，不证明真实授权实现。",
+      "source_paths": [
+        "design-demos/2026-10-09/visual/concept-final.png",
+        "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md"
+      ],
+      "validation_evidence": [
+        "全文读取五条语义修订及fictional限定"
+      ],
+      "unverified": [
+        "未对生成图做OCR与可读性验收"
+      ]
+    },
+    {
+      "index": 12,
+      "path": "design-demos/2026-10-11-website/README.txt",
+      "classification": "dated-website-design-evolution",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "c952379256e100062fe3c256a396447b4fda3029",
+        "4ac9ac1117db88505bcf2a7317fc4642404085e5",
+        "df1fa7d893a22945d33fc93b4c9072a823b66892"
+      ],
+      "body_read": true,
+      "status": "demo-only",
+      "conclusion": "V4→V6→final为官网提案演进，示例ChatGPT/Muse/Claude/WorkBuddy不代表连接器；保留离线、缩放和图示检查范围。真实官网与中英文主题未在该独立原型重复实施；39项为最终demo浏览器检查。",
+      "source_paths": [
+        "design-demos/2026-10-11-website/Anyvia-final-demo.zip",
+        "design-demos/2026-10-11-website/serve-final.mjs",
+        "anyvia-site/index.html"
+      ],
+      "validation_evidence": [
+        "阅读全文含最终版追加段；对应4ac9ac11/df1fa7d8/fed0f620保存来源",
+        "冻结树未跟踪dist/final.html，保留Anyvia-final-demo.zip和构建/检查脚本；不将生成目录未跟踪当作生产缺实现"
+      ],
+      "unverified": [
+        "未启动预览或重跑各版浏览器检查；未证明生产发布"
+      ]
+    },
+    {
+      "index": 13,
+      "path": "design-demos/2026-10-13-ai-native-radical/QA.md",
+      "classification": "demo-browser-self-check",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "edaacfea43f924e579ea527c597b3c78ff868a22"
+      ],
+      "body_read": true,
+      "status": "dated-evidence",
+      "conclusion": "51布局、54额外状态与191断言分别覆盖D/E/F演示；真实部分是本机TTS/播放与Blob下载，ASR/执行/同步仍模拟。冻结HTML hash只绑定当日demo，不可用于产品验收。",
+      "source_paths": [
+        "design-demos/2026-10-13-ai-native-radical/demo/index.html",
+        "design-demos/2026-10-13-ai-native-radical/compare.html"
+      ],
+      "validation_evidence": [
+        "全文读取QA表和能力边界；对应6ec3f964保存设计材料"
+      ],
+      "unverified": [
+        "未重跑Chrome和实体设备"
+      ]
+    },
+    {
+      "index": 14,
+      "path": "design-demos/2026-10-13-ai-native-radical/README.md",
+      "classification": "radical-design-candidates",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "edaacfea43f924e579ea527c597b3c78ff868a22"
+      ],
+      "body_read": true,
+      "status": "demo-only",
+      "conclusion": "D持续对话/E意图画布/F耳边简报是保留三种起点的原型，不是选定生产UI。380ms PTT、本机localService中文TTS、同编号恢复和跨设备双草稿均属于演示合同；正文诚实区分无真实录音/Agent/同步。",
+      "source_paths": [
+        "design-demos/2026-10-13-ai-native-radical/demo/index.html",
+        "design-demos/2026-10-13-ai-native-radical/tokens.json"
+      ],
+      "validation_evidence": [
+        "全文核对九设备表、试用和文件说明"
+      ],
+      "unverified": [
+        "未重放三稿原型与本机TTS"
+      ]
+    },
+    {
+      "index": 15,
+      "path": "design-demos/2026-10-13-ai-native-radical/STATUS.md",
+      "classification": "design-archive-status",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "edaacfea43f924e579ea527c597b3c78ff868a22",
+        "4cf088254cf42b509f84379153bd811d0a485416",
+        "a1c25d6c9e3fba69d580798ee3b5b41f6f58050e",
+        "211d264b8e7a7333478ba9b2b64beb8df05e77fc"
+      ],
+      "body_read": true,
+      "status": "historical-status-update",
+      "conclusion": "STATUS只将此前未取得新稿更新为D/E/F交付归档，仍把设计选择、真实设备验收分开；公开包hash不覆盖留在本机的私有捕获和恢复材料。",
+      "source_paths": [
+        "design-demos/2026-10-13-ai-native-radical/manifest.json",
+        "design-demos/2026-10-13-ai-native-radical/QA.md"
+      ],
+      "validation_evidence": [
+        "全文读取状态前后口径"
+      ],
+      "unverified": [
+        "未验证外部下载包和私有恢复包"
+      ]
+    },
+    {
+      "index": 16,
+      "path": "design-demos/2026-10-13-ai-native-radical/assets/README.md",
+      "classification": "demo-local-assets",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "edaacfea43f924e579ea527c597b3c78ff868a22"
+      ],
+      "body_read": true,
+      "status": "asset-description",
+      "conclusion": "官方open-A保留几何/填色，深色稿用纸色底；图标/tokens内联，无字体/CDN依赖。此文是素材组织说明，不授予第三方版权。",
+      "source_paths": [
+        "design-demos/2026-10-13-ai-native-radical/assets/anyvia-mark.svg",
+        "design-demos/2026-10-13-ai-native-radical/demo/index.html"
+      ],
+      "validation_evidence": [
+        "全文211字符读取"
+      ],
+      "unverified": [
+        "未逐字节比较SVG与内联副本"
+      ]
+    },
+    {
+      "index": 17,
+      "path": "design-demos/2026-10-13-ai-native-radical/brief.md",
+      "classification": "prototype-request-and-interaction-contract",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "4cf088254cf42b509f84379153bd811d0a485416",
+        "211d264b8e7a7333478ba9b2b64beb8df05e77fc"
+      ],
+      "body_read": true,
+      "status": "design-input",
+      "conclusion": "brief明确用户要求覆盖固定tab建议，D/E/F需九设备完整原型、真实本机TTS、取消不提交和unknown原编号核对；首轮图像/次轮HTML交付分开。它不是要求本轮生产实现全部语义召回、硬件或外部工作方。",
+      "source_paths": [
+        "design-demos/2026-10-13-ai-native-radical/demo/index.html",
+        "design-demos/2026-10-13-ai-native-radical/README.md",
+        "docs/plan/2026-10-13-ai-native/PLAN.md"
+      ],
+      "validation_evidence": [
+        "阅读全文包括第二轮状态合同、尺寸与禁止方向"
+      ],
+      "unverified": [
+        "未独立验收全部原型合同；生产unknown另有已报告Harmony问题"
+      ]
+    },
+    {
+      "index": 18,
+      "path": "design-demos/2026-10-13-ai-native-radical/preserved-A-B-C/README.md",
+      "classification": "preserved-A-B-C-prototypes",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "edaacfea43f924e579ea527c597b3c78ff868a22"
+      ],
+      "body_read": true,
+      "status": "superseded-design",
+      "conclusion": "旧A/B/C四稳定导航和推荐混搭被留作独立快照；27设备组合等验证只说明浏览器虚构内存交互。主README后来D/E/F优先，不应把旧tab建议当当前强制UI。",
+      "source_paths": [
+        "design-demos/2026-10-13-ai-native-radical/preserved-A-B-C/demo/index.html",
+        "design-demos/2026-10-13-ai-native-radical/README.md"
+      ],
+      "validation_evidence": [
+        "全文读取保留说明、74组场景与原生未验条款"
+      ],
+      "unverified": [
+        "未核对旧pro原始包字节或重跑74场景"
+      ]
+    },
+    {
+      "index": 19,
+      "path": "design-demos/2026-10-13-ai-native-radical/product-contract.md",
+      "classification": "prototype-facts-and-boundaries",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "4cf088254cf42b509f84379153bd811d0a485416",
+        "211d264b8e7a7333478ba9b2b64beb8df05e77fc"
+      ],
+      "body_read": true,
+      "status": "demo-contract",
+      "conclusion": "room-204/books-108及单房间图披露均为虚构样例；受理≠完成、语音好不代替可信批准、离线不改路由、unknown先核对与两份草稿保留是原型状态要求。文末明确新交互仍需试用，不代表生产获批。",
+      "source_paths": [
+        "design-demos/2026-10-13-ai-native-radical/demo/index.html",
+        "docs/plan/2026-10-13-ai-native/PLAN.md"
+      ],
+      "validation_evidence": [
+        "完整读取事实/披露/PTT/九设备与品牌段"
+      ],
+      "unverified": [
+        "未进行生产跨设备和语义召回验收"
+      ]
+    },
+    {
+      "index": 20,
+      "path": "docs/01-background.md",
+      "classification": "dated-product-origins",
+      "commits": [
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "6142c4795100c00760cd4caa69212651010419e9",
+        "0490905cd34668dc36a03c5107931d503ff7afd3",
+        "0027a5044c44ca16e4e1b76694e5a484044360fc",
+        "1dcb7c7cd9c5099983d481b6440c0f226cdef432",
+        "3d2d673d31358bfe3b88a2a1732354a8f160ff32",
+        "27a5a98433d03c16b9213daaa44742918869c97d",
+        "7fbfdd12da9ceec350a23b21d8b1dc54a5afb437",
+        "7e0d2443937a60765937957b4e423ab42d182433",
+        "b588dafdfaf0b25a44de8629388e12019e8cc3cc",
+        "6b017b4d6fc243d2d260ffd9fa3b0382c04cfcc1",
+        "1c3c8957ddefa1cfbed6a075272fc78c97ebfaf7",
+        "11716044e6feb538c68f16b399cbccd8e1cc4fdb",
+        "708dd142903d2395417b44229dd8f0685ba2a5eb",
+        "c293883ca233db1fcc4d10104769769c81e19315",
+        "63ecb55cbb1e6a78bf3eacfbb5cffc7d9f984017",
+        "2315a28ff1506e31e3f85d7fe1044274b2a71a14",
+        "7a26a1368b7a2e08eb62a27803789e9b2b6c8e83",
+        "8cf3c5329089bd34360cee8a3931b87b953a6fb1",
+        "176f87ed1ad7ec55ace1d4611f40df8ac420a711",
+        "578de7478fb8336ff016e688c6efff92e18f1372"
+      ],
+      "body_read": true,
+      "status": "historical-background",
+      "conclusion": "正文单人尺度/不做多人功能属于08-28裁定，10-11名称补充已声明保留历史背景；不能据此否定后来multi-device多租户实施。SayDo由可选来源延续到Assistant，新项目关系入口具有更高时效。",
+      "source_paths": [
+        "docs/project-relationship.md",
+        "apps/agent-host/src",
+        "apps/gateway/src/modules/activity"
+      ],
+      "validation_evidence": [
+        "阅读全文含08-31和09-16追加裁决"
+      ],
+      "unverified": [
+        "不核实个人设备库存和旧SayDo公开发行事实"
+      ]
+    },
+    {
+      "index": 21,
+      "path": "docs/README.md",
+      "classification": "documentation-authority-and-latest-boundaries",
+      "commits": [
+        "8bdada65e0fb4fb360dbec7b28b7fd620ffaeb42",
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741",
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "02fccf0f29015c343e44e4d102f3ef51f8e586f7",
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "6142c4795100c00760cd4caa69212651010419e9",
+        "0490905cd34668dc36a03c5107931d503ff7afd3",
+        "0027a5044c44ca16e4e1b76694e5a484044360fc",
+        "1dcb7c7cd9c5099983d481b6440c0f226cdef432",
+        "3d2d673d31358bfe3b88a2a1732354a8f160ff32",
+        "27a5a98433d03c16b9213daaa44742918869c97d",
+        "7fbfdd12da9ceec350a23b21d8b1dc54a5afb437",
+        "7e0d2443937a60765937957b4e423ab42d182433",
+        "b588dafdfaf0b25a44de8629388e12019e8cc3cc",
+        "6b017b4d6fc243d2d260ffd9fa3b0382c04cfcc1",
+        "1c3c8957ddefa1cfbed6a075272fc78c97ebfaf7",
+        "11716044e6feb538c68f16b399cbccd8e1cc4fdb",
+        "708dd142903d2395417b44229dd8f0685ba2a5eb",
+        "c293883ca233db1fcc4d10104769769c81e19315",
+        "63ecb55cbb1e6a78bf3eacfbb5cffc7d9f984017",
+        "2315a28ff1506e31e3f85d7fe1044274b2a71a14",
+        "7a26a1368b7a2e08eb62a27803789e9b2b6c8e83",
+        "8cf3c5329089bd34360cee8a3931b87b953a6fb1",
+        "176f87ed1ad7ec55ace1d4611f40df8ac420a711",
+        "a6454b67a3ebbbb2d43947157eca9d7a0b3a8dcf",
+        "147e2317de8ab5137422a6698677e8550b96bba6",
+        "8edf112b22d16437e1243776fef1ae2426c8edd5",
+        "578de7478fb8336ff016e688c6efff92e18f1372"
+      ],
+      "body_read": true,
+      "status": "current-navigation-with-layered-evidence",
+      "conclusion": "文首10-20/10-18明确主线整合、104池unknown及P1未启动、最新2603 gate，后续10-17未提交和10-14/15/16性能是带日期截面；四拓扑最新FAIL不被旧PASS覆盖。索引给源码/证据入口与wire缺口，不能用252/2398计数声称逐项语义通过。",
+      "source_paths": [
+        "docs/review/2026-10-20-main-reconciliation.md",
+        "docs/implementation/2026-10-18-memory-retrieval-continuation.md",
+        "protocol/docs/api/contract-index.json"
+      ],
+      "validation_evidence": [
+        "全文读全部导航/日期追加并对照9份记忆续作文档和CONTRIBUTING当前门禁"
+      ],
+      "unverified": [
+        "未把链接存在/索引计数当linked全文、SLO或真实平台验收"
+      ]
+    },
+    {
+      "index": 22,
+      "path": "docs/architecture-development.md",
+      "classification": "workspace-authority-generation-and-entrypoints",
+      "commits": [
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "bf9b721ffd51846c2ee8efc02ed27f7d172610e1",
+        "d301022a4b79c28e4d1ce58a78b5b10512084591",
+        "b0f6931d58d561d433460be5fb035d38eabc1399",
+        "e824558be7179f116811dc9d2dbfb4a5c2e21216"
+      ],
+      "body_read": true,
+      "status": "current-development-workflow-with-dated-platform-evidence",
+      "conclusion": "源码权威apps/packages/protocol，根src为facade、React Device/Owner与legacy回退分开；schema数以实际清单优先，Node22当前与历史Node24目标不冲突。平台表说明命令存在非本轮执行，旧Tab5未刷写/GM800未验由具名日期记录更新；开发当前命令优先CONTRIBUTING。",
+      "source_paths": [
+        "apps/gateway/src/gateway/composition.ts",
+        "packages/client/src",
+        "scripts/workspace-boundaries.ts",
+        "scripts/build-react-web.mjs",
+        "scripts/test-clean-source.py"
+      ],
+      "validation_evidence": [
+        "全文读生成/平台/embedding/operation/source-export与bootstrap边界；核现有文件树及生产构建runner来源"
+      ],
+      "unverified": [
+        "未运行build/consumer/native或以平台表旧pass证明当前安装"
+      ]
+    },
+    {
+      "index": 23,
+      "path": "docs/brand/README.md",
+      "classification": "current-brand-guide",
+      "commits": [
+        "8bdada65e0fb4fb360dbec7b28b7fd620ffaeb42",
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "6142c4795100c00760cd4caa69212651010419e9",
+        "0490905cd34668dc36a03c5107931d503ff7afd3",
+        "0027a5044c44ca16e4e1b76694e5a484044360fc",
+        "1dcb7c7cd9c5099983d481b6440c0f226cdef432",
+        "3d2d673d31358bfe3b88a2a1732354a8f160ff32",
+        "27a5a98433d03c16b9213daaa44742918869c97d",
+        "7fbfdd12da9ceec350a23b21d8b1dc54a5afb437",
+        "7e0d2443937a60765937957b4e423ab42d182433",
+        "b588dafdfaf0b25a44de8629388e12019e8cc3cc",
+        "6b017b4d6fc243d2d260ffd9fa3b0382c04cfcc1",
+        "1c3c8957ddefa1cfbed6a075272fc78c97ebfaf7",
+        "11716044e6feb538c68f16b399cbccd8e1cc4fdb",
+        "708dd142903d2395417b44229dd8f0685ba2a5eb",
+        "c293883ca233db1fcc4d10104769769c81e19315",
+        "63ecb55cbb1e6a78bf3eacfbb5cffc7d9f984017",
+        "2315a28ff1506e31e3f85d7fe1044274b2a71a14",
+        "7a26a1368b7a2e08eb62a27803789e9b2b6c8e83",
+        "8cf3c5329089bd34360cee8a3931b87b953a6fb1",
+        "176f87ed1ad7ec55ace1d4611f40df8ac420a711"
+      ],
+      "body_read": true,
+      "status": "asset-reference",
+      "conclusion": "open-A两笔、三色与导出尺寸是素材规范，宣传位图明确不作运行验收；字体使用系统栈不打包。所链design-translation混有旧产品限制，需明确后续体验计划优先。",
+      "source_paths": [
+        "docs/brand/anyvia-mark.svg",
+        "docs/brand/export",
+        "docs/brand/design-translation.md"
+      ],
+      "validation_evidence": [
+        "全文读取几何/导出/宣传边界；发现品牌下游指南时效冲突已报主agent"
+      ],
+      "unverified": [
+        "未重算位图IoU或验证全部导出资产"
+      ]
+    },
+    {
+      "index": 24,
+      "path": "docs/brand/design-translation.md",
+      "classification": "mixed-current-recording-standard-and-legacy-visual-policy",
+      "commits": [
+        "8bdada65e0fb4fb360dbec7b28b7fd620ffaeb42",
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "6142c4795100c00760cd4caa69212651010419e9",
+        "0490905cd34668dc36a03c5107931d503ff7afd3",
+        "0027a5044c44ca16e4e1b76694e5a484044360fc",
+        "1dcb7c7cd9c5099983d481b6440c0f226cdef432",
+        "3d2d673d31358bfe3b88a2a1732354a8f160ff32",
+        "27a5a98433d03c16b9213daaa44742918869c97d",
+        "7fbfdd12da9ceec350a23b21d8b1dc54a5afb437",
+        "7e0d2443937a60765937957b4e423ab42d182433",
+        "b588dafdfaf0b25a44de8629388e12019e8cc3cc",
+        "6b017b4d6fc243d2d260ffd9fa3b0382c04cfcc1",
+        "1c3c8957ddefa1cfbed6a075272fc78c97ebfaf7",
+        "11716044e6feb538c68f16b399cbccd8e1cc4fdb",
+        "708dd142903d2395417b44229dd8f0685ba2a5eb",
+        "c293883ca233db1fcc4d10104769769c81e19315",
+        "63ecb55cbb1e6a78bf3eacfbb5cffc7d9f984017",
+        "2315a28ff1506e31e3f85d7fe1044274b2a71a14",
+        "7a26a1368b7a2e08eb62a27803789e9b2b6c8e83",
+        "8cf3c5329089bd34360cee8a3931b87b953a6fb1",
+        "176f87ed1ad7ec55ace1d4611f40df8ac420a711"
+      ],
+      "body_read": true,
+      "status": "document-conflict",
+      "conclusion": "10-19录音标准明确180秒、真实PCM音量、显式核对且规则≠全部端适配，当前有效；旧表面行称iPhone产品没有独立对话、固定三栏，旧文案禁接管，与后续AI-native/Owner接管冲突，应标明旧段被体验10–15/10-13修订覆盖。",
+      "source_paths": [
+        "apps/web/src/shared/microphone.tsx",
+        "packages/client/src/session.ts",
+        "surfaces/mobile/harmonyos/entry/src/main/ets/model/VoiceCapture.ets",
+        "docs/plan/2026-10-13-ai-native/PLAN.md"
+      ],
+      "validation_evidence": [
+        "阅读全文；录音候选差异已读；文档冲突已及时报主agent"
+      ],
+      "unverified": [
+        "各端180秒/正常和弱音量真机实看未验"
+      ],
+      "fix_recheck": {
+        "candidate": "aa57b2f243b81a6086a381edcd1601ffc504be09",
+        "status": "CLOSED",
+        "evidence": "docs/brand/design-translation.md:17明确后续体验10/14及AI-native计划优先、旧固定三栏/没有独立对话已替代；实际授权能力动作词修订也已阅读。各端真机录音未验仍保留。"
+      }
+    },
+    {
+      "index": 25,
+      "path": "docs/development/docker-retention.md",
+      "classification": "current-docker-retention-policy",
+      "commits": [
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "f7196890767e3fe377f2c90d6053d22583e8281c",
+        "e47ba3dff0923202bcdbefa6bde1bbc44e5a416a",
+        "a3156831652d2e7bbd8df8e6c02bd635dd61ab9d"
+      ],
+      "body_read": true,
+      "status": "read-only-contract",
+      "conclusion": "v1明确apply为READ_ONLY_NOOP且删数/释放量0；镜像标签不等于可重建证据，未来14天disposable条件并未启用。示例heartbeat命令不是本次授权或删除实现要求。",
+      "source_paths": [
+        "scripts/docker/retention.py",
+        "scripts/docker/build.py",
+        ".github/workflows/native-linux.yml"
+      ],
+      "validation_evidence": [
+        "全文读取准入/回执字段；源检索READ_ONLY与NOOP路径"
+      ],
+      "unverified": [
+        "未读取Docker状态、运行apply或修改自动化"
+      ]
+    },
+    {
+      "index": 26,
+      "path": "docs/implementation/2026-10-09/MAC-CONTINUE.md",
+      "classification": "cross-machine-continuation-record",
+      "commits": [
+        "b8cdcd43b96af225a7dff71fb59fef3f07ddfe34",
+        "b14e5b1043fd31a820ef362b4643e7fbab114c07",
+        "889016394e3c50e9a6d499643d71b65e832381e0"
+      ],
+      "body_read": true,
+      "status": "dated-handoff-with-followup",
+      "conclusion": "10-10早段四组候选未集成、全gate失败是时间截面，末段21:54明确后续已逐批接入并过软件回归；仍不关闭真实provider/设备/7天/签名。LFS映射解释旧SHA，禁覆盖overlay；Keychain异常和自动审批旧拒绝保留，不由材料转授权。",
+      "source_paths": [
+        "docs/implementation/2026-10-10/MAC-CANDIDATE-INTEGRATION.md",
+        "docs/implementation/2026-10-09/REMOTE-COMPLETENESS-AUDIT.md",
+        "IMPLEMENTATION-STATUS.md"
+      ],
+      "validation_evidence": [
+        "阅读全文含最后Mac后续结果及异常段"
+      ],
+      "unverified": [
+        "未连接Mac/SayDo远端、读取Keychain或原候选私有包"
+      ]
+    },
+    {
+      "index": 27,
+      "path": "docs/implementation/2026-10-09/REMOTE-COMPLETENESS-AUDIT.md",
+      "classification": "dated-source-handoff-audit",
+      "commits": [
+        "b14e5b1043fd31a820ef362b4643e7fbab114c07"
+      ],
+      "body_read": true,
+      "status": "historical-integrity-report",
+      "conclusion": "报告核查的是10-10 Windows保存/远端可得性，16个SayDo提交补推与四候选包逐字节覆盖均不等于集成；正文显式排除WSL/Mac遍历、访问拒绝和产品验收。历史独立clone位置不构成当前清理许可。",
+      "source_paths": [
+        "docs/implementation/2026-10-09/evidence/mac-handoff-20261010",
+        "docs/implementation/2026-10-09/MAC-CONTINUE.md"
+      ],
+      "validation_evidence": [
+        "全文读取目录表、7ZIP与112ZIP/新clone声明"
+      ],
+      "unverified": [
+        "未重访问旧clone、GitHub或CRC/LFS下载；完整性数值仅保留原报告属性"
+      ]
+    },
+    {
+      "index": 28,
+      "path": "docs/implementation/2026-10-09/baseline-inventory.md",
+      "classification": "initial-inventory-and-diagnostic-gate",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-baseline",
+      "conclusion": "706e01b基线明确无冻结起始diff、并行修改、670原型lint错误和1323pass/2skip；其无Vault/Case是当时盘点，不能当c94缺实现。当前composition已装配PersonalVault/DataAccess/Dispatch，原生not_run表不等于最新候选结果。",
+      "source_paths": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/store.ts",
+        "apps/gateway/src/backup.ts",
+        "eslint.config.js"
+      ],
+      "validation_evidence": [
+        "阅读全文；先前已核composition真实Personal服务装配"
+      ],
+      "unverified": [
+        "未复跑旧基线/各端inventory测试或读取日用DB"
+      ]
+    },
+    {
+      "index": 29,
+      "path": "docs/implementation/2026-10-09/case-delegation-design.md",
+      "classification": "case-aggregate-design-and-captured-boundary",
+      "commits": [
+        "8a9f9eef5899611cd9725fc058c78da1313771c7",
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca"
+      ],
+      "body_read": true,
+      "status": "design-with-formal-status-override",
+      "conclusion": "首段23:47已覆盖下方旧未合入草案，Case服务/HTTP/UI正式存在；425半包跨lock红推动mandatory四字段expected。rawStatement/候选解释/硬约束不自动授Grant，暂停不退unknown预算，旧无规则count也需AEAD核对；完整W04并未因Case存在关闭。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/gateway/personal-case-http.ts",
+        "apps/web/src/owner/personal-cases.tsx"
+      ],
+      "validation_evidence": [
+        "全文读取全部旧草案和首段时效覆盖；对应8a9f9eef生产接线"
+      ],
+      "unverified": [
+        "未运行慢body或全部native映射；本轮不执行安全网络测试"
+      ]
+    },
+    {
+      "index": 30,
+      "path": "docs/implementation/2026-10-09/case-ui-review.md",
+      "classification": "case-edit-recovery-and-lifecycle",
+      "commits": [
+        "8a9f9eef5899611cd9725fc058c78da1313771c7"
+      ],
+      "body_read": true,
+      "status": "dated-UI-review",
+      "conclusion": "423/424的旧catch清新草稿、413擦修改是真实产品红；显式label/稳定核对checkbox/四字段边界是不同修复。最终9项绑定收窄前测试字节，后续仅类型修改需主线另记；390px非实体手机，StrictMode replay未验均诚实保留。",
+      "source_paths": [
+        "apps/web/src/owner/personal-cases.tsx",
+        "tests/personal-cases-ui.test.ts",
+        "apps/gateway/src/gateway/personal-case-http.ts"
+      ],
+      "validation_evidence": [
+        "完整读取十轮红绿及WebKit barrier反证说明"
+      ],
+      "unverified": [
+        "未独立重跑9项/StrictMode/杀进程或离线草稿"
+      ]
+    },
+    {
+      "index": 31,
+      "path": "docs/implementation/2026-10-09/data-owner-increment.md",
+      "classification": "data-authorization-owner-workflow",
+      "commits": [
+        "988760d97e1884004cf6a7aa14ada540034f4a20"
+      ],
+      "body_read": true,
+      "status": "dated-implemented-increment",
+      "conclusion": "双授权列表/不可变版本历史和编译排队是本地Owner工程增量；96服务+3浏览器仍不等于远端已读/执行。历史T04.654/655修复应核当前AEAD正文/版本，不能仅信SQL擦除标志；当前data-access维护历史/擦除路径。",
+      "source_paths": [
+        "apps/web/src/owner/personal-data-owner.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "tests/personal-data-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取删除反例和回执四态；核当前data-access历史/擦除符号与Owner页面路径"
+      ],
+      "unverified": [
+        "未重跑历史96+3或逐项验证外部消费者"
+      ]
+    },
+    {
+      "index": 32,
+      "path": "docs/implementation/2026-10-09/decisions.md",
+      "classification": "implementation-precedence-and-invariants",
+      "commits": [
+        "8a9f9eef5899611cd9725fc058c78da1313771c7",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-decisions",
+      "conclusion": "DEC001–011区分结构校验与真实验收，15覆盖早期快捷语音、14覆盖半页抽屉、严格字节hash与captured边界、POSIX保留密文以及本地暂停不等于远程取消。后续10-19显式草稿规范再次更新录音交互，不能将DEC003孤立用于回退。",
+      "source_paths": [
+        "scripts/check-upgrade-traceability.mjs",
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
+        "docs/brand/design-translation.md"
+      ],
+      "validation_evidence": [
+        "阅读全文；非Windows retained_for_safety现行实现已核"
+      ],
+      "unverified": [
+        "未重跑traceability负例或冻结合同全部用例"
+      ]
+    },
+    {
+      "index": 33,
+      "path": "docs/implementation/2026-10-09/dispatch-foundation.md",
+      "classification": "dispatch-state-machine-contract",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-foundation-with-later-integration",
+      "conclusion": "实现底座的pending/admitted/unknown、一次permit、预算保留和事务外原生调用边界有具体PersonalDispatch路径；当时未接worker/双授权的限制后来已有DataAccess/连接器增量，不是现行一律executionConnected=false。真实远端/费用证明仍不能从本地许可推导。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "tests/personal-dispatch.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读状态/预算/恢复/未验；核当前enqueue/admit/consumePermit/markUnknown/reconcile入口"
+      ],
+      "unverified": [
+        "未重跑32项，未验证所有provider原生回执"
+      ]
+    },
+    {
+      "index": 34,
+      "path": "docs/implementation/2026-10-09/external-prerequisites.md",
+      "classification": "dated-unverified-prerequisites",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "external-acceptance-checklist",
+      "conclusion": "EXT列表明确unverified不是缺失或授权扫描账户，provider/consumer/MCP/OAuth/设备/签名/试用/七天/发布各自required；后来局部签名与日用切换需由日期证据覆盖相应profile，不能把整表自动置通过或blocked_external。",
+      "source_paths": [
+        "docs/implementation/2026-10-09/support-matrix.json",
+        "docs/implementation/2026-10-09/requirements.json",
+        "docs/implementation/2026-10-11/final-acceptance/README.md"
+      ],
+      "validation_evidence": [
+        "全文逐行读取EXT条件及解除证据要求"
+      ],
+      "unverified": [
+        "真实账号/设备/试用者/观察窗口状态本review未外部核实"
+      ]
+    },
+    {
+      "index": 35,
+      "path": "docs/implementation/2026-10-09/human-auth-increment.md",
+      "classification": "human-authentication-and-owner-response",
+      "commits": [
+        "988760d97e1884004cf6a7aa14ada540034f4a20",
+        "d70b458ffe85a28410bdef8519cb337eda3c2340"
+      ],
+      "body_read": true,
+      "status": "dated-implemented-increment",
+      "conclusion": "本段覆盖操作绑定WebAuthn、全页回应及最终合成stdio旅程，14pass/4skip明确分软件UV/Chrome CDP与真实Hello/TouchID；早期lint失败和测试时序失败均保留。后来真实旅程补齐了前文尚待旅程，不可仅读开头判缺接线。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+        "apps/gateway/src/gateway/personal-human-runtime.ts",
+        "apps/web/src/owner/personal-human.tsx"
+      ],
+      "validation_evidence": [
+        "全文读取全部追加至190033旅程；对应d70b458f等人类回应接线提交"
+      ],
+      "unverified": [
+        "未重跑合成stdio/WebAuthn旅程或验证实体UV/真实账户"
+      ]
+    },
+    {
+      "index": 36,
+      "path": "docs/implementation/2026-10-09/human-requests-increment.md",
+      "classification": "native-human-request-lifecycle",
+      "commits": [
+        "80f1d7d56498369f97a4c0002518daaf7a4df963"
+      ],
+      "body_read": true,
+      "status": "dated-implemented-increment",
+      "conclusion": "Human第五参与者、Case绑定、决定cookie和stdio typed请求已作为增量合入；sent/unknown不等于原生消费。DDL不可达初轮23fail并非23漏洞，随后IMMEDIATE stage/grant/enqueue和AEAD清理修复有明确85项记录。",
+      "source_paths": [
+        "apps/gateway/src/gateway/personal-human-runtime.ts",
+        "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts"
+      ],
+      "validation_evidence": [
+        "全文读取原始失败、修复、追加API追踪和未验列表"
+      ],
+      "unverified": [
+        "未重跑85项；实体认证/provider/长期保留成本未验"
+      ]
+    },
+    {
+      "index": 37,
+      "path": "docs/implementation/2026-10-09/local-c-toolchain.md",
+      "classification": "portable-windows-host-sanitizer-setup",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-toolchain-evidence",
+      "conclusion": "便携LLVM23.1.2仅补主机C编译器，故障探针先验证ASan/UBSan确实非零，三测试不是固件真机/STT验收；显式子进程PATH和hash链不证明供应方签名。旧artifact绝对路径为当日复跑参考。",
+      "source_paths": [
+        "tests/firmware-text.test.ts",
+        "tests/firmware-assistant-client.test.ts",
+        "firmware/tab5/main"
+      ],
+      "validation_evidence": [
+        "全文读取来源、故障探针与子进程变量范围"
+      ],
+      "unverified": [
+        "未下载LLVM、复编译探针或验设备"
+      ]
+    },
+    {
+      "index": 38,
+      "path": "docs/implementation/2026-10-09/mac-local-unlock-increment.md",
+      "classification": "mac-local-unlock-lifecycle",
+      "commits": [
+        "129fce1b7ed056b607c63389581e23f35ec66b43",
+        "d24a943bbbf72bd526db055694ee2af4875027c7"
+      ],
+      "body_read": true,
+      "status": "dated-increment-with-formal-followup",
+      "conclusion": "开头隔离未合入状态被后续01:18正式合入及51项/完整gate更新；fd继承修复仅保护普通子进程，不是恶意插件隔离。synthetic OS port及Windows交付通过不能证明真实Mac DataProtection/签名配置。",
+      "source_paths": [
+        "apps/gateway/src/desktop/managed-desktop-host.mjs",
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "surfaces/desktop/macos"
+      ],
+      "validation_evidence": [
+        "全文读取pipe修复、caller cancel、formal合入及test:delivery追加"
+      ],
+      "unverified": [
+        "真实Keychain、Intel/最低OS、签名安装退出未独立验；不执行历史攻击测试"
+      ]
+    },
+    {
+      "index": 39,
+      "path": "docs/implementation/2026-10-09/mandate-maintenance-increment.md",
+      "classification": "mandate-owner-and-auth-retention",
+      "commits": [
+        "0bae9cd1a5febc69431ceb1391ce50807a403a61"
+      ],
+      "body_read": true,
+      "status": "dated-implemented-increment",
+      "conclusion": "Mandate激活复用Human操作认证，默认compiler未接通拒绝；维护32行主键分页、8ms软目标和7天不可达密文清理并不宣称历史总量有界。完整gate1754pass/2skip是本轮软件范围，未扩展成provider/实体认证通过。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+        "apps/gateway/src/gateway/personal-human-runtime.ts",
+        "apps/web/src/owner/personal-mandates.tsx"
+      ],
+      "validation_evidence": [
+        "全文读激活、维护、失败修正和185025完整gate追加"
+      ],
+      "unverified": [
+        "未独立运行万对象维护/Owner三引擎/实体认证"
+      ]
+    },
+    {
+      "index": 40,
+      "path": "docs/implementation/2026-10-09/mandates-increment.md",
+      "classification": "mandate-and-case-host-handoff",
+      "commits": [
+        "129fce1b7ed056b607c63389581e23f35ec66b43"
+      ],
+      "body_read": true,
+      "status": "historical-foundation",
+      "conclusion": "34文件增量复用唯一Dispatch及跨Grant预算，交接先暂停、unknown先对账且确认后不自动恢复；原compiler/隐私账本未接通是当时状态，后续维护/DataAccess增量应覆盖相应部分。测试无私人资料不冒充真实披露。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+        "apps/gateway/src/adapters/sqlite/personal-cases.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
+      ],
+      "validation_evidence": [
+        "全文读取接线、容量oracle失败及56项修复范围"
+      ],
+      "unverified": [
+        "未独立验证真实主持交接/跨provider预算和当前全部Mandate行为"
+      ]
+    },
+    {
+      "index": 41,
+      "path": "docs/implementation/2026-10-09/mcp-consumer-increment.md",
+      "classification": "controlled-MCP-one-shot-delivery",
+      "commits": [
+        "9c0227fb58cfe15c4e444af142de73fda9b1b346",
+        "77d64630b756ece97c1d652849af6d39cb33172d"
+      ],
+      "body_read": true,
+      "status": "dated-consumer-implementation",
+      "conclusion": "MCP消费者只领取已排队精确context，现代/旧官方SDK协议探针不等于dot/Grok/Muse真实产品；MCP-REV01补最终写出前票据再核对，REV02把内部消费从handed_to_host纠正为unknown，不释放预算或自动重试。前文身份未合入由后续identity记录更新。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+        "apps/gateway/src/gateway/personal-mcp-http.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
+      ],
+      "validation_evidence": [
+        "全文读取含REV01/REV02及旧snapshot误绿说明；与当前Dispatch原子消费方向对应"
+      ],
+      "unverified": [
+        "未执行任何网络反例；真实消费者和旧协议兼容本review未验"
+      ]
+    },
+    {
+      "index": 42,
+      "path": "docs/implementation/2026-10-09/mcp-identity-increment.md",
+      "classification": "MCP-identity-and-gateway-wiring",
+      "commits": [
+        "d51ca5ab74fb9c88de1f2199fc7d2ee295439c9d"
+      ],
+      "body_read": true,
+      "status": "dated-formal-integration",
+      "conclusion": "正式组合根/Owner同意/双HTTP×两SDK四组合已区别于consumer早期隔离快照；1834pass/2skip是gate而非gate:full。预注册身份不等于DCR/产品认证，scope仍不授任意Vault读取；真实消费产品和接收回执为后续范围。",
+      "source_paths": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/gateway/personal-mcp-http.ts",
+        "apps/web/src/owner/personal-mcp.tsx",
+        "tests/personal-mcp-identity.test.ts"
+      ],
+      "validation_evidence": [
+        "阅读全文含三项失败、关闭公开路由实际拒绝及最终gate结束追加"
+      ],
+      "unverified": [
+        "未复跑SDK四组合/Owner页面或真实账户"
+      ]
+    },
+    {
+      "index": 43,
+      "path": "docs/implementation/2026-10-09/native-status-increment.md",
+      "classification": "native-status-query-lifecycle",
+      "commits": [
+        "77d64630b756ece97c1d652849af6d39cb33172d"
+      ],
+      "body_read": true,
+      "status": "dated-controlled-query",
+      "conclusion": "query_status被限定为thread/read(includeTurns:false)的授权查询，不把idle视为事项完成；saved回执核对不重发RPC。worker跨连接回执竞态修复由reconcileSaved统一处理，早期混合截图包不充当单候选证据。",
+      "source_paths": [
+        "apps/gateway/src/gateway/personal-native-status-http.ts",
+        "apps/gateway/src/gateway/personal-human-runtime.ts",
+        "apps/web/src/owner/personal-native-status.tsx"
+      ],
+      "validation_evidence": [
+        "全文读取15项worker修复和后续4pass/2skip；具体生产/测试入口在正文列出"
+      ],
+      "unverified": [
+        "未执行原生RPC/软件UV或真实Codex账户"
+      ]
+    },
+    {
+      "index": 44,
+      "path": "docs/implementation/2026-10-09/obligation-ui-review.md",
+      "classification": "obligation-and-explicit-owner-close",
+      "commits": [
+        "d24a943bbbf72bd526db055694ee2af4875027c7"
+      ],
+      "body_read": true,
+      "status": "dated-UI-review",
+      "conclusion": "责任页read/later不结责、close需prepare+witness+再次勾选、失败保留文字但清旧witness；导航只存随机scope与内存快照。15项冻结三引擎与T03.464丢ACK/迟到作用域具有具体行为覆盖，但未验>20历史页或千例外人机操作。",
+      "source_paths": [
+        "apps/web/src/owner/personal-obligations.tsx",
+        "apps/web/src/owner/personal-cases.tsx",
+        "tests/personal-obligations-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "完整读取5类场景、各轮sourceChanged与归档边界"
+      ],
+      "unverified": [
+        "未重跑三引擎/读屏/实体系统返回"
+      ]
+    },
+    {
+      "index": 45,
+      "path": "docs/implementation/2026-10-09/obligations-closure-increment.md",
+      "classification": "obligation-close-proof-and-retention",
+      "commits": [
+        "d24a943bbbf72bd526db055694ee2af4875027c7"
+      ],
+      "body_read": true,
+      "status": "dated-service-and-integration",
+      "conclusion": "责任来自owner_report且未核验，关闭仅本人侧验收；32条/8ms软让出、30秒准备、两并发与64未消费proof为明确上限。后续470–478旧写者/历史缺页修复及covering索引更新早期未关闭项，1569pass/2skip不代表签名RC。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+        "apps/gateway/src/gateway/personal-obligation-http.ts",
+        "tests/personal-obligations-review.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取三轮真实失败、万条规模指标与最终整合检查点"
+      ],
+      "unverified": [
+        "未重跑万条/跨连接测试；结束RSS不转称峰值"
+      ]
+    },
+    {
+      "index": 46,
+      "path": "docs/implementation/2026-10-09/personal-attachment-memory-analysis.md",
+      "classification": "attachment-memory-diagnostic-analysis",
+      "commits": [
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca"
+      ],
+      "body_read": true,
+      "status": "investigation-not-fix",
+      "conclusion": "10×1GiB同进程client/server峰值2.37GB不可用128MiB逻辑预留解释为通过；文中正确区分独立max、Undici背压、allocation churn与allocator假设，要求后续分进程测量，未凭源码提前改加密/运行时。",
+      "source_paths": [
+        "scripts/benchmark-personal-attachments.ts",
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts"
+      ],
+      "validation_evidence": [
+        "全文读取指标及三组窄诊断计划"
+      ],
+      "unverified": [
+        "本review不运行负载/heap snapshot，未验证内存根因或最终预算"
+      ]
+    },
+    {
+      "index": 47,
+      "path": "docs/implementation/2026-10-09/personal-attachment-rejection-analysis.md",
+      "classification": "attachment-rejection-transport-lifecycle",
+      "commits": [
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca"
+      ],
+      "body_read": true,
+      "status": "dated-diagnosis-and-fix",
+      "conclusion": "早段RST根因是待证假设，末段已有真实Node/Fastify第三流红绿；移除早Connection:close，未读PUT只resume并2秒截止清理，不把ECONNRESET算429或把时间有界冒充字节固定上限。大fixture faults仍需后文独立结果。",
+      "source_paths": [
+        "apps/gateway/src/gateway/personal-attachment-http.ts",
+        "tests/personal-attachment-rejection.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取142757红、142837对照、143011稳定9项及中间pause失败"
+      ],
+      "unverified": [
+        "未执行HTTP/网络反例或大负载"
+      ]
+    },
+    {
+      "index": 48,
+      "path": "docs/implementation/2026-10-09/personal-attachments-benchmark.md",
+      "classification": "performance-plan-and-oracle-design",
+      "commits": [
+        "d2864157d0d2beaa00d90d76a5fa0ec69793564f"
+      ],
+      "body_read": true,
+      "status": "historical-benchmark-preparation",
+      "conclusion": "文首大负载未执行属于准备截面；固定10×1GiB、独立seed oracle、真实HTTP和新恢复目录说明实际测量方法，jointSearchLoadValidated:false不满足完整联合预算。应与large-run后续结果合读而非据脚本准备宣称10GiB过关。",
+      "source_paths": [
+        "scripts/benchmark-personal-attachments.ts",
+        "apps/gateway/src/backup.ts",
+        "docs/implementation/2026-10-09/personal-attachments-large-run.md"
+      ],
+      "validation_evidence": [
+        "全文读取七阶段、60GiB空间、合成身份和证据限制"
+      ],
+      "unverified": [
+        "未运行脚本、读取基准数据库或验证8GiB参考机联合负载"
+      ]
+    },
+    {
+      "index": 49,
+      "path": "docs/implementation/2026-10-09/personal-attachments-large-run.md",
+      "classification": "10GiB-attachment-load-execution-record",
+      "commits": [
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca"
+      ],
+      "body_read": true,
+      "status": "dated-completed-stages-with-bounded-claim",
+      "conclusion": "完整读到faults-v3追加：prepare/oracle/upload/verify/backup/restore各stage通过，faults-v2第三流reset使锁断言未达，v3同10GiB夹具429及3MiB锁下载中断补验。主机28.8GiB、非联合负载；2.37GB上传同进程峰和backup同步采样0均未被美化为预算通过，readonly侧车异常亦保留。",
+      "source_paths": [
+        "scripts/benchmark-personal-attachments.ts",
+        "apps/gateway/src/backup.ts",
+        "tests/personal-attachment-rejection.test.ts"
+      ],
+      "validation_evidence": [
+        "逐段读完整新fixture/ACL失败/源hash/分配大小/7阶段/v3；与memory/rejection两篇调查互相闭合"
+      ],
+      "unverified": [
+        "未复跑10GiB或独立核ZIP内原始指标；8GiB/联合搜索/逐版plaintext仍未验"
+      ]
+    },
+    {
+      "index": 50,
+      "path": "docs/implementation/2026-10-09/personal-attachments.md",
+      "classification": "encrypted-attachments-and-backup-pins",
+      "commits": [
+        "d2864157d0d2beaa00d90d76a5fa0ec69793564f"
+      ],
+      "body_read": true,
+      "status": "dated-attachment-implementation",
+      "conclusion": "1MiB认证块/1GiB单件、2上2下与32MiB流预留是服务逻辑上限，不冒充RSS；backup pin、清单inventory和恢复quarantine明确。后续关联/取消/Windows删除修复更新早期失败；非Windows retained_for_safety仍是现行限制。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts",
+        "apps/gateway/src/backup.ts"
+      ],
+      "validation_evidence": [
+        "此前已全文读取含最终平台边界；当前GC第22行非Windows保留核对"
+      ],
+      "unverified": [
+        "未复验10GiB、真实NAS/云、原生设备或物理介质擦除"
+      ]
+    },
+    {
+      "index": 51,
+      "path": "docs/implementation/2026-10-09/personal-data-access-increment.md",
+      "classification": "separate-processing-and-disclosure-contract",
+      "commits": [
+        "2486ef3b3590d005a40319f89b109e67bac6b4bb"
+      ],
+      "body_read": true,
+      "status": "dated-data-access-increment",
+      "conclusion": "双AEAD授权限定主体/用途/精确版本/预算，context→dispatch关系同事务；handed_to_host不证明远端使用，unknown不释放。33pass/24fail等是旧fixture缺真实双授权的整合失败，后文定向绿未改称整轮绿。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/gateway/composition.ts"
+      ],
+      "validation_evidence": [
+        "此前已全文读取；现行compile分别valid processor_read及recipient_disclosure，composition attachDataAccess已核"
+      ],
+      "unverified": [
+        "未重跑全量或真实远端主体/接收方传输"
+      ]
+    },
+    {
+      "index": 52,
+      "path": "docs/implementation/2026-10-09/personal-drafts-increment.md",
+      "classification": "encrypted-browser-local-draft-lifecycle",
+      "commits": [
+        "80f1d7d56498369f97a4c0002518daaf7a4df963"
+      ],
+      "body_read": true,
+      "status": "dated-record-draft-increment",
+      "conclusion": "仅Record编辑器草稿，恢复冲突分支≠正式保存/发送，身份按node/owner/origin隔离；离线须先准备独立入口。旧测试ID四位改三位只改标题，33pass/3skip旧字节不重写；未假称五类草稿/手机完成。",
+      "source_paths": [
+        "apps/web/src/shared/encrypted-drafts.ts",
+        "apps/web/src/owner/personal.tsx",
+        "tests/personal-drafts-storage-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取CAS/配额/离线、旧manifest和observedTestId追加"
+      ],
+      "unverified": [
+        "未运行IndexedDB/冷启动/浏览器kill或OS崩溃"
+      ]
+    },
+    {
+      "index": 53,
+      "path": "docs/implementation/2026-10-09/personal-foundation.md",
+      "classification": "initial-personal-vault-and-owner-flow",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-vault-foundation",
+      "conclusion": "资料初始化/锁/空间/候选/删除抑制和恢复隔离有正式composition路径；导出明确非备份。未完成OS解锁/搜索/历史等是当日基础截面，后续独立增量已实现部分，不能机械判为当前缺失或整包完成。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/web/src/owner/personal.tsx"
+      ],
+      "validation_evidence": [
+        "此前全文读取；核现行Vault scrypt/AES-GCM及restore quarantine装配"
+      ],
+      "unverified": [
+        "未运行真实存储/云/原生设备；原基础15项不覆盖后续候选"
+      ]
+    },
+    {
+      "index": 54,
+      "path": "docs/implementation/2026-10-09/personal-history-design.md",
+      "classification": "immutable-history-design",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "superseded-design-input",
+      "conclusion": "设计要求只seed旧库真实当前revision、INSERT不可变与单向擦除、历史不进当前授权、HMAC keyset及删除闭包；随后personal-history实施了核心路径。此处尚未接线是设计时点，历史导入/全副本擦除仍需独立合同，不能由版本表存在关闭。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+        "apps/web/src/owner/personal-history.tsx",
+        "tests/personal-history.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读模型/迁移/删除/接口/10条待验；现行Vault recordHistory/recordVersion第842/877行可对应"
+      ],
+      "unverified": [
+        "未将设计待验清单算测试通过；全部历史导入/云/10万联合负载未验"
+      ]
+    },
+    {
+      "index": 55,
+      "path": "docs/implementation/2026-10-09/personal-history.md",
+      "classification": "immutable-record-history-and-real-migration",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-history-implementation",
+      "conclusion": "历史只保存真实写版本，旧v7仅seed v7；GET不产生行动权，删除同事务擦历史且不承诺备份擦除。79项和独立5例只绑定历史小规模，未将75版本查询计划外推10万或完整历史导出。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+        "tests/personal-history.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读版本触发器、历史缺洞、HMAC keyset和证据范围"
+      ],
+      "unverified": [
+        "未重跑79+5或完整历史恢复包"
+      ]
+    },
+    {
+      "index": 56,
+      "path": "docs/implementation/2026-10-09/personal-import.md",
+      "classification": "explicit-selected-file-import",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "implementation-contract",
+      "conclusion": "PersonalImport要求同一DB，prepare事务回滚无权限token，commit重算内容+目标+四字段binding；来源必须稳定、导入永为候选/冲突，expired祖先不被悄悄抛弃。导出当前空间JSON非完整历史恢复，unknown需重新预览不自动commit。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-import.ts",
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/web/src/owner/personal-import.tsx",
+        "tests/personal-import.test.ts"
+      ],
+      "validation_evidence": [
+        "阅读全文含DTO/HTTP200 rejected与409 commit区别、15秒UI期限及未覆盖第三方导出"
+      ],
+      "unverified": [
+        "未执行真实文件导入/浏览器旅程或完整历史兼容"
+      ]
+    },
+    {
+      "index": 57,
+      "path": "docs/implementation/2026-10-09/personal-local-unlock-design.md",
+      "classification": "OS-local-unlock-design-and-Windows-increment",
+      "commits": [
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca",
+        "d2864157d0d2beaa00d90d76a5fa0ec69793564f"
+      ],
+      "body_read": true,
+      "status": "design-with-later-backend-evidence",
+      "conclusion": "标题未实施及not_run属于早段设计，末段22:37正式Windows后端9/19项覆盖，不能只按标题称当前未实现。默认off+强Owner可远程请求Gateway便利解锁，不宣称Hello/本机peer/同账户隔离；备份排除sidecar、恢复禁注册与quarantine分开。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-os-local-unlock.ts",
+        "surfaces/desktop/windows/native/private_fs.cc",
+        "apps/gateway/src/windows-private-fs.ts"
+      ],
+      "validation_evidence": [
+        "全文读取入口裁决、retain盘点及Windows后端实施实证追加"
+      ],
+      "unverified": [
+        "不执行DPAPI/Keychain/SecretService，跨账户机器及实体系统提示未验"
+      ]
+    },
+    {
+      "index": 58,
+      "path": "docs/implementation/2026-10-09/personal-local-unlock-export-ui.md",
+      "classification": "local-unlock-consent-and-sensitive-export",
+      "commits": [
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca"
+      ],
+      "body_read": true,
+      "status": "dated-UI-and-export-lifecycle",
+      "conclusion": "便利解锁明确Gateway节点与远程Owner风险，导出需显式同意且非备份；Owner主动abort清凭据的Firefox红后42/42补验，32MiB提示被cancel异常覆盖另有大fixture红/单Chromium绿，未伪称修后全三引擎。正文早期41/1与最终42/42属不同轮。",
+      "source_paths": [
+        "apps/web/src/owner/personal-local-unlock.tsx",
+        "apps/web/src/owner/personal-export.tsx",
+        "apps/web/src/owner/client.ts",
+        "tests/personal-export-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读四次诊断、取消修复、大fixture36,120,645B与remaining限制"
+      ],
+      "unverified": [
+        "未运行OS picker/FF或WebKit大fixture/移动端；32MiB软浏览器下载限制不等于磁盘已保存"
+      ]
+    },
+    {
+      "index": 59,
+      "path": "docs/implementation/2026-10-09/personal-local-unlock-platforms.md",
+      "classification": "Mac-Linux-OS-protection-port",
+      "commits": [
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca"
+      ],
+      "body_read": true,
+      "status": "platform-design-not-product-acceptance",
+      "conclusion": "port/异步ticket/材料prepared ledger是设计，Mac DataProtection需主程序签名与profile，传统测试keychain不可充当同级正向；Linux缺服务时unavailable不回退文件。后续Mac增量/平台导航仅实现各自窄profile，本文没有Mac/Linux全pass。",
+      "source_paths": [
+        "apps/gateway/src/modules/personal/ports/local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-os-local-unlock.ts",
+        "surfaces/desktop/macos"
+      ],
+      "validation_evidence": [
+        "全文读取官方能力区分、await重核、OS事务orphan与逐平台验收设计"
+      ],
+      "unverified": [
+        "未外网复核官方页面或连接远程、读取钥匙串/DBus；真实profile未验"
+      ]
+    },
+    {
+      "index": 60,
+      "path": "docs/implementation/2026-10-09/personal-search-benchmark.md",
+      "classification": "100k-search-ref-scheduling-full-run",
+      "commits": [
+        "8a9f9eef5899611cd9725fc058c78da1313771c7",
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca",
+        "d2864157d0d2beaa00d90d76a5fa0ec69793564f",
+        "1c5c30b44d542ed2096e3f86226635e4ef56c812"
+      ],
+      "body_read": true,
+      "status": "historical-multi-round-performance-ledger",
+      "conclusion": "最终ref生产窄改在原100k新副本五冷21.64–22.20秒/6000温查询正确且55.25ms，但8GiB/10GiB联合/Case/provider/可见卡片/W05仍未验。原冷失败、partial313与人工锁423、columnsize无收益及unref先前过强推断均保留；单轮AB后正式5冷才关闭本机30秒，事后runtime hash不追溯绑全程。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-search-index.ts",
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "scripts/benchmark-personal-search.ts",
+        "scripts/benchmark-personal-search-measure.ts"
+      ],
+      "validation_evidence": [
+        "全文读取所有轮次/探针/归档；核32行软8ms、512MiB账本非RSS、三WS仅温轮与独立附件边界"
+      ],
+      "unverified": [
+        "未重跑压力/读fixtureDB/验证每ZIP成员hash；未验8GiB联合及真实provider"
+      ]
+    },
+    {
+      "index": 61,
+      "path": "docs/implementation/2026-10-09/personal-search-design.md",
+      "classification": "strict-in-memory-index-and-full-budget-plan",
+      "commits": [
+        "1c5c30b44d542ed2096e3f86226635e4ef56c812"
+      ],
+      "body_read": true,
+      "status": "historical-design-with-implemented-increment",
+      "conclusion": "前六节是待测设计，640/128等预算切分和专用子进程为提案；第7节实际实现每空间内存SQLite、metadata sequence、返回前复核、32条/软8ms与512MiB共享。recordsByIds及Map/BFS减扫描不代表save/confirm/context全scope问题已解，设计本身不关闭W03完整100k合同。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-search-index.ts",
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "apps/gateway/src/modules/personal/domain/policy.ts"
+      ],
+      "validation_evidence": [
+        "全文核冻结数值、实现与建议分界、事务overlay及跨连接下次边界清理无实时SLA"
+      ],
+      "unverified": [
+        "未重新跑完整benchmark、泄漏观测或按拟议worker架构断言当前必须存在"
+      ]
+    },
+    {
+      "index": 62,
+      "path": "docs/implementation/2026-10-09/personal-unlock-export-increment.md",
+      "classification": "local-unlock-export-and-history-restore",
+      "commits": [
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca"
+      ],
+      "body_read": true,
+      "status": "dated-integrated-lifecycle",
+      "conclusion": "Windows默认off的Owner便利解锁与两并发流式导出已接composition；旧JSON100条/1MiB与32MiB普通下载是不同层上限。后续补Owner JSON主动取消/旧binary错误body代次两类缺陷、过期历史恢复与大导出提示，42/42前制品和单项后制品分开。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-local-unlock.ts",
+        "apps/gateway/src/adapters/sqlite/personal-export.ts",
+        "apps/web/src/owner/client.ts",
+        "tests/owner-client-cancellation.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取至23:16闭环；与58、55、49跨文档时间及限制一致"
+      ],
+      "unverified": [
+        "未运行DPAPI/HTTP/大文件或native picker；其他OS本机材料不由此证明"
+      ]
+    },
+    {
+      "index": 63,
+      "path": "docs/implementation/2026-10-09/platform-navigation-integration.md",
+      "classification": "credential-operation-and-owner-history",
+      "commits": [
+        "4f68cda6a6e19dc8af83722a659737a328ecfe06"
+      ],
+      "body_read": true,
+      "status": "dated-platform-and-navigation-integration",
+      "conclusion": "27路径整合修Mac信号退出码和credential pending跨连接竞态；Linux7项仅外部32B secret挂载，不是SecretService。正式63浏览器/1921gate及delivery追加关闭当轮软件门禁，不抹去旧Case超时或WebKit Blob失败。",
+      "source_paths": [
+        "apps/gateway/src/desktop/managed-desktop-host.mjs",
+        "apps/web/src/owner/main.tsx",
+        "apps/gateway/src/gateway/composition.ts"
+      ],
+      "validation_evidence": [
+        "全文读cleanup/commit事务、平台正反路径及末段gate/delivery"
+      ],
+      "unverified": [
+        "未运行OS凭据、签名Mac正向、三浏览器或外部账户"
+      ]
+    },
+    {
+      "index": 64,
+      "path": "docs/implementation/2026-10-09/platform-runtime-probe.md",
+      "classification": "070de009-Mac-probe-and-test-oracle-correction",
+      "commits": [
+        "8a9f9eef5899611cd9725fc058c78da1313771c7",
+        "6c230463da85ca4f7d42779bc8bcd10a33207fca"
+      ],
+      "body_read": true,
+      "status": "dated-cross-platform-diagnostic",
+      "conclusion": "精确归档因12个CRLF schema hash失败，重生成副本才构建；149/7/10后POSIX保留语义修两测试达156/10。标签仍是070de009+派生索引+补丁，不冒称HEAD或新W04；node-gyp首次共享缓存写入异常明确保留。",
+      "source_paths": [
+        "scripts/api-index.ts",
+        "tests/personal-attachments.test.ts",
+        "tests/personal-attachments-backup.test.ts",
+        "apps/gateway/src/adapters/sqlite/personal-attachment-gc.ts"
+      ],
+      "validation_evidence": [
+        "全文读取精确来源、归档link、7项失败解释和15:49复验；现行非Windows留存源码已核"
+      ],
+      "unverified": [
+        "未连接Mac/下载归档/运行旧checkpoint；不把错误测试期望算新生产漏洞"
+      ]
+    },
+    {
+      "index": 65,
+      "path": "docs/implementation/2026-10-09/provider-research.md",
+      "classification": "official-route-research-not-conformance",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-provider-research",
+      "conclusion": "706e01b时点逐产品将dot/Grok Bot/Muse资料调用与反向控制分列，所有无passed；CLI同名/模型API/Inspector不替代真实产品。其余Codex/ACP/Claude/Server现状后来由接线提交扩展，本篇研究不能作为c94仍缺全部适配或当前官方事实。",
+      "source_paths": [
+        "packages/connector-api/src/index.ts",
+        "apps/gateway/src/adapters/codex-control.ts",
+        "apps/gateway/src/adapters/session-scan.ts",
+        "docs/implementation/2026-10-09/support-matrix.json"
+      ],
+      "validation_evidence": [
+        "全文逐产品/逐方向读表、官方证据引用与当日本仓盘点"
+      ],
+      "unverified": [
+        "未重新浏览官方站点、登录产品或调用模型；2026-10-09版本声明只保留历史证据"
+      ]
+    },
+    {
+      "index": 66,
+      "path": "docs/implementation/2026-10-09/record-write-boundary.md",
+      "classification": "owner-intent-generation-and-upload-session",
+      "commits": [
+        "129fce1b7ed056b607c63389581e23f35ec66b43"
+      ],
+      "body_read": true,
+      "status": "dated-captured-write-boundary",
+      "conclusion": "记录及相邻spaces/附件/Grant/Dispatch都改为原始四字段事务核验，不能用新header复活旧upload metadata；慢body红与夹具429失败分开。后续27三引擎修真实父级状态刷新，不能用30项未失败组冒称全量重跑。",
+      "source_paths": [
+        "apps/gateway/src/gateway/personal-http.ts",
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "apps/web/src/owner/personal.tsx"
+      ],
+      "validation_evidence": [
+        "全文读170045及171506红、40/20局部绿和浏览器增量"
+      ],
+      "unverified": [
+        "未执行慢body网络测试；其他Owner全部入口未由本review外推覆盖"
+      ]
+    },
+    {
+      "index": 67,
+      "path": "docs/implementation/2026-10-09/review-clock-increment.md",
+      "classification": "persistent-expiry-clock",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-fixed-local-review",
+      "conclusion": "CLOCK01旧库忽略已持久dispatch floor、CLOCK02重复观察遗忘未来时间均在本地8例关闭；当前withObservedTime/共同floor方向与Dispatch读到的入口一致。未持久化旧只读观察无法重建，纯收紧cancel/revoke仍保预算，未夸大为payload已经外放。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+        "tests/personal-clock-review.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读原始红/替代oracle/单clock计数及纯收紧回滚"
+      ],
+      "unverified": [
+        "未运行clock反例或全磁盘/平台门禁；历史设计后续已另实施"
+      ]
+    },
+    {
+      "index": 68,
+      "path": "docs/implementation/2026-10-09/review-history-increment.md",
+      "classification": "record-history-independent-review",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-scoped-review",
+      "conclusion": "5独立例覆盖三级派生历史全清、审计回滚、GET零业务写、恢复unknown预算和HTTP边界；旧写者漏洞归实现者而非冒领新发现。源码阅读迁移测试与独立执行5例分开，未关全历史导出/云删除/规模。",
+      "source_paths": [
+        "tests/personal-history-review.test.ts",
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "apps/gateway/src/gateway/personal-http.ts"
+      ],
+      "validation_evidence": [
+        "全文读取5例表及源码核对/未完成范围"
+      ],
+      "unverified": [
+        "未重跑历史5例或把旧hash证明为当前候选通过"
+      ]
+    },
+    {
+      "index": 69,
+      "path": "docs/implementation/2026-10-09/review-import-increment.md",
+      "classification": "import-trust-and-reclassification",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-scoped-review",
+      "conclusion": "六例验证导入owner/confirmed降为candidate、批次图外引用拒绝及删除抑制；binding不冻结分类，commit可安全降为conflicted/duplicate/expired并以实际report替换预览。初轮错误oracle改正有说明，不强加冻结逐项批准的新合同。",
+      "source_paths": [
+        "tests/personal-import-review.test.ts",
+        "apps/gateway/src/adapters/sqlite/personal-import.ts",
+        "apps/web/src/owner/personal-import.tsx"
+      ],
+      "validation_evidence": [
+        "全文读取6例及preview一致性解释；与56契约一致"
+      ],
+      "unverified": [
+        "未运行导入测试/真实浏览器/第三方导出"
+      ]
+    },
+    {
+      "index": 70,
+      "path": "docs/implementation/2026-10-09/review-mandates-increment.md",
+      "classification": "mandate-pre-integration-gaps",
+      "commits": [
+        "d24a943bbbf72bd526db055694ee2af4875027c7"
+      ],
+      "body_read": true,
+      "status": "historical-design-review",
+      "conclusion": "MAN01未冻结真实编译快照、MAN02含冒号/下划线前缀补扫、MAN03仅字符串授权集合均为草案接通前阻断/拟实施边界，不声称默认unsupported生产已越权。后续mandates/maintenance/data-access记录说明正式修复与接线，本文not_run不得算运行红。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-mandates.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "docs/implementation/2026-10-09/mandates-increment.md"
+      ],
+      "validation_evidence": [
+        "全文读取三项触发窗口/预算恢复与未运行清单"
+      ],
+      "unverified": [
+        "未执行草案或假定全部真实compiler/provider已闭环"
+      ]
+    },
+    {
+      "index": 71,
+      "path": "docs/implementation/2026-10-09/review-obligations-increment.md",
+      "classification": "obligation-body-history-and-proof-consistency",
+      "commits": [
+        "d24a943bbbf72bd526db055694ee2af4875027c7"
+      ],
+      "body_read": true,
+      "status": "dated-fixed-scoped-review",
+      "conclusion": "OBL01–05从旧凭据无效化、erased漏清/隐藏责任、丢历史引用到孤立密文枚举逐步红绿，最终24项含万条规模但reviewer未重复主线压测。结束RSS和单次迁移不外推峰值/全部发行升级；与45的最终时间和数值一致。",
+      "source_paths": [
+        "tests/personal-obligations-review.test.ts",
+        "apps/gateway/src/adapters/sqlite/personal-obligations.ts",
+        "apps/gateway/src/adapters/sqlite/personal-schema.ts"
+      ],
+      "validation_evidence": [
+        "阅读全文包括三次独立原oracle、legacy触发器和covering索引最终复核"
+      ],
+      "unverified": [
+        "本轮未运行两连接/万条负载或浏览器/provider/旧发行矩阵"
+      ]
+    },
+    {
+      "index": 72,
+      "path": "docs/implementation/2026-10-09/review-ops-increment.md",
+      "classification": "dispatch-delete-clock-and-evidence-runner",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-review-with-authorship-split",
+      "conclusion": "OPS01空依赖与OPS02重启clock已由他人修、reviewer独立重放；OPS03指纹修复由该reviewer实施，仅自测而非独立关闭。生产docs/合同/制品指纹分别进入source/artifact，脚本自身排除需另hash；多worker顺序Promise不当多进程证明。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "scripts/run-upgrade-check.py",
+        "tests/test_upgrade_check_runner.py",
+        "tests/upgrade-check-runner.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读原反例、首段闭环及自己实现/他人核对区分"
+      ],
+      "unverified": [
+        "未运行旧反例或重算原报告所有hash；此review不执行网络安全测试"
+      ]
+    },
+    {
+      "index": 73,
+      "path": "docs/implementation/2026-10-09/review-product-increment.md",
+      "classification": "vault-owner-save-idempotence-and-location",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-product-review-with-followup",
+      "conclusion": "PROD01稳定draftEvent修丢ACK重复，PROD02只先告知后台清稿、加密恢复后续实施，PROD03显示Gateway+node；原1旅程与后来2测试含PWA不混算个人资料两旅程。8秒轮询是最终一致非即时清屏。",
+      "source_paths": [
+        "apps/web/src/owner/personal.tsx",
+        "tests/personal-vault-ui.test.ts",
+        "tests/personal-vault-gateway.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取19:25修复补记及route.fetch真正提交后丢回执描述"
+      ],
+      "unverified": [
+        "未运行浏览器/真实onboarding；后续草稿能力由52另记"
+      ]
+    },
+    {
+      "index": 74,
+      "path": "docs/implementation/2026-10-09/review-ui-generation.md",
+      "classification": "owner-status-generation-and-meaningful-oracle",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-lifecycle-review",
+      "conclusion": "receiveStatus统一处理手动刷新/轮询/错误回读四字段变化，旧草稿不能被新水位吸收；测试gate确保所有vault响应都是unlock后状态，排除了偶然见locked的假充分性。source runner精确工具hash不等于整套工具链签名。",
+      "source_paths": [
+        "apps/web/src/owner/personal.tsx",
+        "apps/web/src/owner/personal-import.tsx",
+        "scripts/run-upgrade-source-check.py",
+        "vitest.browser.config.ts"
+      ],
+      "validation_evidence": [
+        "全文读取GEN01/02初始解释、真实6文件但两业务旅程和脚本边界"
+      ],
+      "unverified": [
+        "未重跑6项或穷举所有文件/隐藏时序，未认证浏览器二进制全链"
+      ]
+    },
+    {
+      "index": 75,
+      "path": "docs/implementation/2026-10-09/rotation-controlled-integration.md",
+      "classification": "key-rotation-controlled-tools-and-credential-lifecycle",
+      "commits": [
+        "c3e21b4a66032068b04a3bc6515597338091a5ec"
+      ],
+      "body_read": true,
+      "status": "dated-integration-and-evidence-correction",
+      "conclusion": "123路径整合保留五代轮换失败，候选来源由installation+event防换grant复活；MCP内部释放仍unknown。正文主动更正旧轮换三引擎实际全Chromium，54项三个明确project才是后续跨引擎；1GiB无RSS不补峰。末段1919gate/delivery不覆盖随后平台包两项修复。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-key-rotation-journal.ts",
+        "apps/gateway/src/adapters/sqlite/personal-mcp-consumer.ts",
+        "apps/gateway/src/adapters/mcp-client-credentials.ts"
+      ],
+      "validation_evidence": [
+        "全文读取不可变包、ROT/候选/OAuth/Credential修复、三引擎更正和后续平台缺口"
+      ],
+      "unverified": [
+        "未运行轮换/凭据进程测试，未重验1GiB或真实消费账户"
+      ]
+    },
+    {
+      "index": 76,
+      "path": "docs/implementation/2026-10-09/saydo-owner-integration-progress.md",
+      "classification": "SayDo-owner-diagnostics-and-unmerged-candidates",
+      "commits": [
+        "889016394e3c50e9a6d499643d71b65e832381e0"
+      ],
+      "body_read": true,
+      "status": "dated-progress-handoff",
+      "conclusion": "15:00工作树Owner/DPAPI诊断与2独立进程证据仅诊断身份，事件receiver/OpenClaw/media/W11候选仍待正式整合；当轮2240/9/3含8个漏OpenSSL和1启动超时。随后MAC-CONTINUE更新集成，不能把此时点当当前缺全部功能。",
+      "source_paths": [
+        "apps/gateway/src/gateway/personal-saydo-http.ts",
+        "apps/web/src/owner/personal-connections.tsx",
+        "docs/implementation/2026-10-10/MAC-CANDIDATE-INTEGRATION.md"
+      ],
+      "validation_evidence": [
+        "全文读工作归属、增长复制上限及同步callback不撤已发字节的准确限制"
+      ],
+      "unverified": [
+        "未接触SayDo仓或执行诊断/真实任务；冷启动根因未据定向绿关闭"
+      ]
+    },
+    {
+      "index": 77,
+      "path": "docs/implementation/2026-10-09/threat-model.md",
+      "classification": "normative-control-targets",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "unverified-threat-model",
+      "conclusion": "W01初稿9条路径映射候选/批准/恢复/connector/归档/额度/锁/clock/成果，各UPGRADE仅待实施目标；明确管理员失陷、swap、外部副本不在绝对不可读保证。只能按后续具体实现与证据逐项判定，不能凭表关闭SEC。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/gateway/src/backup.ts",
+        "docs/implementation/2026-10-09/requirements.json"
+      ],
+      "validation_evidence": [
+        "完整读每一条控制目标与最终不保证范围"
+      ],
+      "unverified": [
+        "未执行攻击或网络安全测试；未宣称全威胁模型已满足"
+      ]
+    },
+    {
+      "index": 78,
+      "path": "docs/implementation/2026-10-09/toolchain-fixes.md",
+      "classification": "workspace-facade-and-demo-lint-scope",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-compatibility-fix",
+      "conclusion": "根dist改为gateway包的兼容facade，解决pnpm严格Fastify归属，保留hashbang/import不启动；独立分发仍esbuild bundle，不可只复制dist。lint只排两个明确原型，四artifact+Mac smoke不代替平台安装。",
+      "source_paths": [
+        "scripts/build-legacy-entrypoints.mjs",
+        "eslint.config.js",
+        "tests/legacy-entrypoints.test.ts",
+        "scripts/build-delivery.ts"
+      ],
+      "validation_evidence": [
+        "全文读依赖解析与isEntrypoint语义、生成中间态失败及范围"
+      ],
+      "unverified": [
+        "未运行build/四artifact或打包安装"
+      ]
+    },
+    {
+      "index": 79,
+      "path": "docs/implementation/2026-10-09/toolchain-upgrade.md",
+      "classification": "isolated-Node24-SQLite13-candidate",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-toolchain-investigation",
+      "conclusion": "Node24/SQLite13的58生命周期+60源码项仅隔离候选，不切生产22.23.2/12.11.1；NAPI10不自动兼容22.13，ABI拒绝不等于重现cleanup崩溃。目标pnpm/TS/Vite/Vitest观察值未整套测试，回退必须成套且新数据前向修复。",
+      "source_paths": [
+        "docs/implementation/2026-10-09/runtime-lock.json",
+        "package.json",
+        ".node-version",
+        "tests/gateway-workers.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取组合表、现有测试alias和四条剩余条件"
+      ],
+      "unverified": [
+        "未浏览当前版本/安装工具/更换runtime/验证OS与glibc矩阵"
+      ]
+    },
+    {
+      "index": 80,
+      "path": "docs/implementation/2026-10-09/w07-w09-integration.md",
+      "classification": "W07-W09-ACP-Claude-onboarding-integration",
+      "commits": [
+        "3a83b8bc52d4cebc51f79e96d29f19b735d57ae7",
+        "4b699de5c36a2ead2f877bcaaa2145d4fd7b007e",
+        "2c2c3e914c00f9eb14b1622190ce0cde2cadd626",
+        "c092d01c780ce3cedcdd3ea550c810d481e6f608",
+        "5fce9400f48a5236ffbd8c52821adc53293fb783"
+      ],
+      "body_read": true,
+      "status": "dated-chronological-integration-ledger",
+      "conclusion": "完整30,754字符逐段读取：Codex0.162.1、consumer registry、W06、ACP48→49及1.8改成熟1.7、Server21、Claude59按时间整合，早段未接线被后续正式代码与单项证据更新。明确工具flags非隔离、源码/制品漂移、官方空进程非模型验收、loopback自动配对、旧三引擎入口错误、empty W14命令invalidated；原审批拒绝换工具事故未掩盖。",
+      "source_paths": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/adapters/acp-control.ts",
+        "apps/gateway/src/adapters/opencode-owned-process.ts",
+        "apps/gateway/src/adapters/claude-sdk-transport.ts",
+        "apps/web/src/owner/personal-onboarding.tsx"
+      ],
+      "validation_evidence": [
+        "全文读取自06:19至08:33/W14失败与SayDo设计末段；上下文清楚区分官方进程协议探针、software peer和真实账户"
+      ],
+      "unverified": [
+        "未重跑官方runtime/模型/网络反例/平台装配；未将历史集成逐段等于当前候选全量diff审查"
+      ]
+    },
+    {
+      "index": 81,
+      "path": "docs/implementation/2026-10-09/w09-w13-w14-integration.md",
+      "classification": "W09-W13-W14-writer-and-runtime-lifecycle",
+      "commits": [
+        "82b27de165b1d45f1dfd6e1cabedec9e8336e277"
+      ],
+      "body_read": true,
+      "status": "dated-integration-with-retained-failures",
+      "conclusion": "120路径整合保留OpenCode sole Dispatch、Codex Linux、writer lease和冷恢复监督；原租约fixture修正后仍有private-fs10秒偶发未定位。NODE_OPTIONS被runner擦除的preload轮不算实际诊断；W10修复/提交与Linux26 LIFE01仍各自窄范围，不能称总体gate绿。",
+      "source_paths": [
+        "apps/gateway/src/runtime-writer-lease.ts",
+        "apps/gateway/src/restore-maintenance-cli.ts",
+        "apps/gateway/src/gateway/personal-opencode-managed.ts",
+        "apps/gateway/src/gateway/controlled-host/controlled-linux-session.ts"
+      ],
+      "validation_evidence": [
+        "全文读取10:35/10:57/11:10各状态与未关闭UI/隔离"
+      ],
+      "unverified": [
+        "未运行进程/恢复/真实账号/网络反例；未检查原私有目录"
+      ]
+    },
+    {
+      "index": 82,
+      "path": "docs/implementation/2026-10-09/webkit-media-compatibility.md",
+      "classification": "Windows-WebKit-Blob-media-diagnosis",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-platform-failure",
+      "conclusion": "当日WebKit26.5 Blob/data失败而HTTP WAV成功，AudioContext缺失，canPlayType不能证明加载；导航前barrier修的是测试时序而非播放。后续10-12专用运行时源码修复与新验证应更新当前口径，但原两fail不改写。",
+      "source_paths": [
+        "tests/browser-ui.test.ts",
+        "scripts/runtime/webkit-windows-blob.patch",
+        "apps/web/legacy/presentation.js"
+      ],
+      "validation_evidence": [
+        "全文读取独立媒体对照、原始两fail与受授权bytes fallback约束"
+      ],
+      "unverified": [
+        "未播放音频/验证物理扬声器或执行任何网络测试"
+      ]
+    },
+    {
+      "index": 83,
+      "path": "docs/implementation/2026-10-10/MAC-BASELINE.md",
+      "classification": "Mac-platform-baseline-and-followup",
+      "commits": [
+        "b8cdcd43b96af225a7dff71fb59fef3f07ddfe34"
+      ],
+      "body_read": true,
+      "status": "historical-baseline-with-successor-link",
+      "conclusion": "独立clone基于77b88到b14e，koffi许可、temp realpath、503/409和固定arm64工具修复与账户验收分离；旧2186/10/57和后2198/55均不替代单gate:full，末段明确转MAC-CANDIDATE-INTEGRATION作为后续结果。Keychain异常禁止继续触及。",
+      "source_paths": [
+        "pnpm-workspace.yaml",
+        "apps/gateway/src/gateway/composition.ts",
+        "docs/implementation/2026-10-10/MAC-CANDIDATE-INTEGRATION.md"
+      ],
+      "validation_evidence": [
+        "全文读取四候选预检、平台缺口、后续正式来源链接"
+      ],
+      "unverified": [
+        "未连接Mac/触Keychain/执行平台测试或取得日用源码"
+      ]
+    },
+    {
+      "index": 84,
+      "path": "docs/implementation/2026-10-10/MAC-CANDIDATE-INTEGRATION.md",
+      "classification": "Mac-frozen-candidate-merge-and-full-gates",
+      "commits": [
+        "b8cdcd43b96af225a7dff71fb59fef3f07ddfe34"
+      ],
+      "body_read": true,
+      "status": "dated-four-slice-integration-evidence",
+      "conclusion": "四冻结切片逐批合并后第8轮完整gate2290/55与三引擎429/26有精确范围，旧失败/下载/主动中止保留；Playwright1.64解决具体旧WebKit症状，不代表Windows或真实设备。214源码摘要与129原生scratch输入一致只绑定该候选，后续媒体UI仍未挂完的历史状态不当当前结论。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-saydo-events.ts",
+        "apps/web/src/owner/personal-onboarding.tsx",
+        "package.json"
+      ],
+      "validation_evidence": [
+        "全文核九项gate修复、平台跳过与最终时间/hash区分"
+      ],
+      "unverified": [
+        "未读取私有日志ZIP、MacKeychain、真实账户或重跑平台构建"
+      ]
+    },
+    {
+      "index": 85,
+      "path": "docs/implementation/2026-10-10/MAC-PRE-DEPLOY-REVIEW-2.md",
+      "classification": "artifact-erasure-reference-guard-and-rollback-observer",
+      "commits": [
+        "b8cdcd43b96af225a7dff71fb59fef3f07ddfe34"
+      ],
+      "body_read": true,
+      "status": "historical-independent-RED-and-targeted-closure-chain",
+      "conclusion": "完整读五轮原稿：单旧附件误删全谱系、state隐藏残留、资料删除最后引用旁路、rollback误observer均有各自固定输入与反例，最后共同guard和提前sequence基线关闭限定项。T11.952单块下载不冒称多块持续读；gate11早于最终修复，gate12失败后gate13才全过。不能删旧RED或从局部关闭推整产品GREEN。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "apps/gateway/src/adapters/sqlite/personal-artifacts-erasure.ts",
+        "apps/gateway/src/adapters/sqlite/personal-attachments.ts",
+        "tests/personal-artifacts.test.ts"
+      ],
+      "validation_evidence": [
+        "连续0–179/180–EOF全文读，核各反例触发/替代路径与最后仅限定关闭"
+      ],
+      "unverified": [
+        "未重做真实GC/磁盘流/恢复/账户，不把旧独立内存结果称本轮亲跑"
+      ]
+    },
+    {
+      "index": 86,
+      "path": "docs/implementation/2026-10-10/MAC-PRE-DEPLOY-REVIEW.md",
+      "classification": "Mac-onboarding-history-artifact-and-price-findings",
+      "commits": [
+        "b8cdcd43b96af225a7dff71fb59fef3f07ddfe34"
+      ],
+      "body_read": true,
+      "status": "historical-pre-fix-four-angle-review",
+      "conclusion": "第一轮明确非Codex onboarding、请求离页丢失、无成果入口与价格硬到期是当时源码问题，后续主持只先关LinuxCodex/列表/价格，不抹其他缺项。数据/运维只读无新finding不等于完整安全/迁移认证；quota默认parse与嵌入Gateway/installer行为区分准确。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-onboarding-source.ts",
+        "apps/web/src/owner/personal-opencode-invocation.tsx",
+        "apps/gateway/src/modules/shared/model-price-evidence.ts"
+      ],
+      "validation_evidence": [
+        "全文核四路范围和主持后续处理，当前源码已见成果与版本入口故旧缺入口非当前finding"
+      ],
+      "unverified": [
+        "未重跑旧价格纯函数或所有provider首次往返/7天"
+      ]
+    },
+    {
+      "index": 87,
+      "path": "docs/implementation/2026-10-10/MAC-RELEASE-CONTINUATION.md",
+      "classification": "Mac-migration-sampling-incident-and-RC-evidence",
+      "commits": [
+        "f27613b8215eea28f63de6e77b60a712ac08afc9",
+        "b8cdcd43b96af225a7dff71fb59fef3f07ddfe34"
+      ],
+      "body_read": true,
+      "status": "historical-release-continuation-with-notarized-candidate",
+      "conclusion": "在线394MB快照非最终停写备份，首成功演练遗漏official=false可能读本机账号明确作为事故保留；末段gate13+公证不掩盖50/54表不变及4表合法维护，也不证明GUI/干净策略机安装。WQ未找到后改OctoDeskNotary非重复提交，真实产品/5人7天未关闭，日用切换在后续10-11记录才另验。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/historical-event.ts",
+        "apps/gateway/src/config.ts",
+        "apps/gateway/src/installer.ts",
+        "scripts/build-delivery.ts"
+      ],
+      "validation_evidence": [
+        "全文核2026-10-11凌晨/01:04追加及原服务保留、Keychain范围说明"
+      ],
+      "unverified": [
+        "未读日用库/环境文件/Keychain、核签名制品或执行切换"
+      ]
+    },
+    {
+      "index": 88,
+      "path": "docs/implementation/2026-10-10/MODEL-PRICE-EVIDENCE.md",
+      "classification": "frozen-model-price-evidence-lifecycle",
+      "commits": [
+        "b8cdcd43b96af225a7dff71fb59fef3f07ddfe34"
+      ],
+      "body_read": true,
+      "status": "bounded-price-maintenance-contract",
+      "conclusion": "固定Haiku版本与保守上限区分账户总账单，30天证据和门禁至少8天余额是风险窗口而非价格保证；新证据不自动续已有冻结任务且应重建签名制品。需核脚本固定来源/字段，不能将续期当模型真实执行。",
+      "source_paths": [
+        "scripts/model-price-evidence.ts",
+        "apps/gateway/src/modules/shared/anthropic-price-evidence.json",
+        "package.json"
+      ],
+      "validation_evidence": [
+        "全文读取价格计算与更新/到期合同；package gate确实先check:model-prices"
+      ],
+      "unverified": [
+        "未实时浏览价格、请求供应方或调用付费模型；历史价格只按文档核查"
+      ]
+    },
+    {
+      "index": 89,
+      "path": "docs/implementation/2026-10-11/acp-artifact-expiry-evidence/README.md",
+      "classification": "saved-ACP-artifact-read-expiry",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-data-vs-authority-separation",
+      "conclusion": "已加密保存的完整回复可越过preview/native lease期限读取/导入，但当前Owner/Case/连接身份仍核；新revision须新binding+preview+consent，保存读取不续旧授权或调用runtime。14项为真实领域+软件原生fixture，非供应商实网。",
+      "source_paths": [
+        "apps/gateway/src/gateway/personal-acp-managed.ts",
+        "apps/gateway/src/adapters/sqlite/personal-acp-invocations.ts",
+        "tests/acp-artifact-expiry.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取到期阅读与新写授权分离及918–919范围"
+      ],
+      "unverified": [
+        "未重跑14项/真实供应商会话"
+      ]
+    },
+    {
+      "index": 90,
+      "path": "docs/implementation/2026-10-11/acp-connection-summary-evidence/README.md",
+      "classification": "ACP-current-session-vs-saved-roundtrip",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-display-semantics-evidence",
+      "conclusion": "连接显示运行中需有效scope/Owner/lease，end_turn不自动关闭session，停scope后历史保留；21Node+三引擎fixtureUI明确不是新Grok真实回复。父卡刷新保留已加载页是应用生命周期要求。",
+      "source_paths": [
+        "apps/web/src/owner/personal-connections.tsx",
+        "apps/gateway/src/gateway/personal-acp-managed.ts",
+        "tests/acp-history-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取列表只含公开摘要、浏览器bundle和软件fixture边界"
+      ],
+      "unverified": [
+        "未运行浏览器或新Grok用量"
+      ]
+    },
+    {
+      "index": 91,
+      "path": "docs/implementation/2026-10-11/acp-diagnostic-boundary/RESULT.md",
+      "classification": "ACP-diagnostic-process-boundary",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "author-verification-not-independent-acceptance",
+      "conclusion": "generic诊断/认证只在已验证MacControlledProcess执行，其他平台启动前422；受控sidecar有限复制及startup/stop等待acquire是明确修复。11/20项为作者自测，末句仍要求fresh审查，不能独立关闭或当真实账户已登录。",
+      "source_paths": [
+        "apps/gateway/src/adapters/acp-control.ts",
+        "apps/gateway/src/adapters/acp-macos-control.ts",
+        "apps/gateway/src/adapters/macos-controlled-process.ts"
+      ],
+      "validation_evidence": [
+        "完整读取改动/作者证据及tsc入口失败解释"
+      ],
+      "unverified": [
+        "本轮不执行进程/网络安全测试或Mac OS sandbox验收"
+      ]
+    },
+    {
+      "index": 92,
+      "path": "docs/implementation/2026-10-11/acp-history-evidence/README.md",
+      "classification": "ACP-history-without-execution-authority",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-history-entry-candidate",
+      "conclusion": "独立list/history入口允许暂停/移除/重加后Owner解锁查看本地加密历史，HMAC游标绑定当前scope；不恢复执行或改变原成果守卫。31服务和三引擎软件HTTP fixture只验证读取显示，初始工具/生成顺序失败未计通过。",
+      "source_paths": [
+        "apps/web/src/owner/personal-acp-invocation.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-acp-invocations.ts",
+        "tests/acp-history-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取改动与freeze/evidence范围；对应9285a35a后续正式集成"
+      ],
+      "unverified": [
+        "未重跑31+3或核所有freeze字节"
+      ]
+    },
+    {
+      "index": 93,
+      "path": "docs/implementation/2026-10-11/cloud-backup-and-node-entry.md",
+      "classification": "encrypted-cloud-backup-and-node-onboarding",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-backup-service-contract-and-reviews",
+      "conclusion": "控制服务独立加密journal，下载认证后新目录prepareRestore，限制witness缺失仅隔离恢复restrictionVerified:false；显式retention只删本节点凭证匹配对象。B1–B4多轮生命周期/OneDrive folder缓存修复与真实云账户未验分开，最后21项独立软件范围不等于云服务验收。",
+      "source_paths": [
+        "apps/gateway/src/backup-cloud/service.ts",
+        "apps/gateway/src/backup-cloud/envelope.ts",
+        "apps/gateway/src/backup-cloud/cloud.ts",
+        "apps/web/src/owner/personal-backup.tsx"
+      ],
+      "validation_evidence": [
+        "前轮已完整读取至B4最终复验；当前backup service guard/account/foreground互斥及worker后重核源码已读"
+      ],
+      "unverified": [
+        "未授权真实云账户、执行备份/网络测试或日用恢复"
+      ]
+    },
+    {
+      "index": 94,
+      "path": "docs/implementation/2026-10-11/final-acceptance/README.md",
+      "classification": "source6-source7-software-native-release-record",
+      "commits": [
+        "bfd168423f81ac2a41713d7dc846904135e601b1",
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-fixed-candidate-evidence",
+      "conclusion": "9285a35a绑定source7；source6完整软件门禁与source7仅验收驱动变化分开，Mac公证App/DMG31项和Gatekeeper disabled/无正向Keychain/实体设备未验明确。后追加日用切换另链接，不与早期未切换矛盾。",
+      "source_paths": [
+        "surfaces/desktop/macos/DesktopWalkthrough.swift",
+        "scripts/build-desktop.ts",
+        "apps/gateway/src/packaged-service.ts"
+      ],
+      "validation_evidence": [
+        "前轮已完整读取50行至最后daily-cutover追加，核0e18dfee独立证据绑定提交"
+      ],
+      "unverified": [
+        "未重新签名/公证/安装、验证全部2909源码或真实设备"
+      ]
+    },
+    {
+      "index": 95,
+      "path": "docs/implementation/2026-10-11/final-acceptance/SHA256SUMS-notarized.txt",
+      "classification": "notarized-DMG-checksum-record",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "historical-artifact-digest",
+      "conclusion": "99字符清单仅绑定arm64 DMG d20f350f摘要，与94最终DMG一致；摘要不是签名、公证或安装行为本身。",
+      "source_paths": [
+        "docs/implementation/2026-10-11/final-acceptance/README.md"
+      ],
+      "validation_evidence": [
+        "完整读取单条SHA并与94正文对照"
+      ],
+      "unverified": [
+        "未取得或重算仓外DMG"
+      ]
+    },
+    {
+      "index": 96,
+      "path": "docs/implementation/2026-10-11/final-acceptance/daily-cutover.md",
+      "classification": "Mac-LAN-node-installation-operation-record",
+      "commits": [
+        "bfd168423f81ac2a41713d7dc846904135e601b1"
+      ],
+      "body_read": true,
+      "status": "dated-daily-cutover",
+      "conclusion": "切换source7保原LAN节点工作目录/配置，用包内service和单writer验证；首次.env假设及postcheck超时/地址/HTML重写失败保留，同PID修校验器未重迁移。原有环境保留不等于整个字典无新增；桌面独立home未初始化。",
+      "source_paths": [
+        "apps/gateway/src/packaged-service.ts",
+        "apps/gateway/src/gateway/static.ts",
+        "docs/implementation/2026-10-11/final-acceptance/daily-independent-review.md"
+      ],
+      "validation_evidence": [
+        "全文读取失败/恢复/安装后独立复核范围"
+      ],
+      "unverified": [
+        "未读私有env/DB/恢复目录或实时访问Mac日用服务"
+      ]
+    },
+    {
+      "index": 97,
+      "path": "docs/implementation/2026-10-11/final-acceptance/daily-independent-review.md",
+      "classification": "daily-cutover-public-response-and-metadata-check",
+      "commits": [
+        "bfd168423f81ac2a41713d7dc846904135e601b1"
+      ],
+      "body_read": true,
+      "status": "dated-scoped-independent-operation-review",
+      "conclusion": "独立review确实限定App644条/launchctl/lsof/公开GET/签名staple；HMAC和备份内容沿用主持报告、仅metadata而未独立恢复。指出三个新增配置key，纠正环境完全相同过度说法；PASS只限10-11运行切换。",
+      "source_paths": [
+        "apps/gateway/src/packaged-service.ts",
+        "apps/gateway/src/gateway/static.ts",
+        "docs/implementation/2026-10-11/final-acceptance/daily-cutover.md"
+      ],
+      "validation_evidence": [
+        "全文逐条读取独立实测与报告来源分界"
+      ],
+      "unverified": [
+        "未重验实时进程/服务/7天/灾备或私有备份内容"
+      ]
+    },
+    {
+      "index": 98,
+      "path": "docs/implementation/2026-10-11/final-acceptance/history-layout-review.md",
+      "classification": "ACP-history-and-initial-layout-independent-review",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-fixed-increment-acceptance",
+      "conclusion": "source6固定2909、独占35文件bundle，独立8服务+18浏览器+3首屏布局明确；新增scrollTop=0且0≤y<400排除旧负y假通过。历史pause/remove/readd和实际backup/restore不恢复执行，GREEN仅ACP持久入口/首屏增量。",
+      "source_paths": [
+        "apps/web/src/owner/personal-acp-invocation.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-invocation-list.ts",
+        "apps/web/src/owner/main.tsx",
+        "tests/acp-history.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取独立方法、软件HTTP与服务backup分层及测量数值"
+      ],
+      "unverified": [
+        "本review未复跑或验证source6外置冻结bundle；不代表c94全部产品"
+      ]
+    },
+    {
+      "index": 99,
+      "path": "docs/implementation/2026-10-11/final-acceptance/native-release-review.md",
+      "classification": "source7-native-driver-and-signed-artifact-review",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-final-artifact-scope-green",
+      "conclusion": "开头INCOMPLETE被末段最终同App31正/错误端口负例补齐为范围GREEN；source6→7只walkthrough改可见菜单/失败非零，未放宽产品权限。spctl security disabled和未挂DMG安装明确，不能把此GREEN扩大为干净机/日用/所有设备。",
+      "source_paths": [
+        "surfaces/desktop/macos/DesktopWalkthrough.swift",
+        "surfaces/desktop/macos/AnyviaApp.swift",
+        "scripts/notarize-desktop.ts"
+      ],
+      "validation_evidence": [
+        "全文读取逐行driver对照及最终更新所有证据"
+      ],
+      "unverified": [
+        "本轮未运行签名App/挂载DMG、独立验证2909字节或Gatekeeper开启环境"
+      ]
+    },
+    {
+      "index": 100,
+      "path": "docs/implementation/2026-10-11/final-acceptance/operations-review.md",
+      "classification": "operations-source4-source5-review",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-scoped-incomplete-acceptance",
+      "conclusion": "39软件项只核备份/租约/迁移/打包service与擦除，source4→5仅OpenAPI变化；未取得当时最终gate/制品/切换，所以INCOMPLETE正确。后续source7和daily记录补的是不同范围，不能倒改本报告原状态。",
+      "source_paths": [
+        "apps/gateway/src/backup-cloud/service.ts",
+        "apps/gateway/src/runtime-writer-lease.ts",
+        "apps/gateway/src/packaged-service.ts",
+        "scripts/build-delivery.ts"
+      ],
+      "validation_evidence": [
+        "全文读取五类源码核对与8+3文件39项、未验前置条件"
+      ],
+      "unverified": [
+        "未重跑39项/最终签名/真实云租户或停日用writer"
+      ]
+    },
+    {
+      "index": 101,
+      "path": "docs/implementation/2026-10-11/final-acceptance/product-review-original.md",
+      "classification": "product-review-original-source4-source5",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "historical-red-closed-by-later-scope",
+      "conclusion": "原P2为暂停ACP后保存回复无可发现读取入口，反证已排除连接历史/未提前收藏成果/已知ID API；完整回复最小反例追加仍红。98独立source6历史入口修复才关闭它，旧19/21布局门禁失败与source漂移不应改成三引擎全过。",
+      "source_paths": [
+        "apps/web/src/owner/personal-acp-invocation.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-acp-artifacts.ts",
+        "docs/implementation/2026-10-11/final-acceptance/history-layout-review.md"
+      ],
+      "validation_evidence": [
+        "全文读取触发/后果/替代路径证伪、原回归边界和末段最小反例"
+      ],
+      "unverified": [
+        "未重跑旧源复现；原P2不直接算c94未修，其他产品/实体旅程未验"
+      ]
+    },
+    {
+      "index": 102,
+      "path": "docs/implementation/2026-10-11/final-acceptance/protocol-review.md",
+      "classification": "Source-v2-and-exact-recipient-contract",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-scoped-protocol-pass",
+      "conclusion": "source3与Source21文件局部冻结分开，source_suggestion仅建议不写审批闸，原生强认证终态才结算；重启missing held变unknown不重放，B1本地TLS/双SQLite不是供应方账户。45项相关统计及浏览器缺缓存失败单列，PASS不涵盖Source全仓/真实认证/日用。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-saydo-business.ts",
+        "apps/gateway/src/adapters/saydo/business-v2-client.ts",
+        "apps/gateway/src/gateway/composition.ts"
+      ],
+      "validation_evidence": [
+        "全文读取六类源码、各日志和v1兼容/精确digest边界"
+      ],
+      "unverified": [
+        "未访问Source外仓/管道/真实B1或重新执行协议测试"
+      ]
+    },
+    {
+      "index": 103,
+      "path": "docs/implementation/2026-10-11/final-acceptance/security-review.md",
+      "classification": "source3-native-boundary-and-lifecycle-evidence",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-scoped-security-review-only",
+      "conclusion": "137项只属source3局部安全/原生边界，未称完整产品GREEN；明确source1→2→3漂移、官方离线runtime/软件fixture/真实账户分界。ACP L1由独立Mac公共原生夹具复核，不能用本报告代替新c94、全门禁、Source v2或5人7天。",
+      "source_paths": [
+        "apps/gateway/src/adapters/acp-macos-control.ts",
+        "apps/gateway/src/gateway/personal-maintenance-managed.ts",
+        "apps/gateway/src/adapters/sqlite/personal-device-artifacts.ts",
+        "apps/gateway/src/backup-cloud/service.ts"
+      ],
+      "validation_evidence": [
+        "仅全文语义核对旧报告冻源变化/七覆盖/111+26与未验；没有执行其中测试"
+      ],
+      "unverified": [
+        "本轮不执行先前被中止的安全测试或任何替代攻击；历史原生证据不自动认证当前候选"
+      ]
+    },
+    {
+      "index": 104,
+      "path": "docs/implementation/2026-10-11/grok-acp-artifact-real.md",
+      "classification": "Grok-native-text-snapshot-and-session-revision",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-real-account-evidence",
+      "conclusion": "第三轮真实ALPHA→BETA同会话两版本成功，前两轮续接unknown/403保留、每轮新身份共六入队四终态两未知；1,000,000微单位为一次订阅请求非货币成本。成果是回复文本快照，不冒充原生文件或浏览器端到端。",
+      "source_paths": [
+        "apps/gateway/src/adapters/grok-controlled-relay.ts",
+        "apps/gateway/src/gateway/personal-acp-managed.ts",
+        "apps/gateway/src/adapters/sqlite/personal-acp-artifacts.ts"
+      ],
+      "validation_evidence": [
+        "全文读三轮计数/上下文处理/范围与脱敏机器证据指向"
+      ],
+      "unverified": [
+        "未读取账户材料/原始私有库、调用Grok或核真实账单"
+      ]
+    },
+    {
+      "index": 105,
+      "path": "docs/implementation/2026-10-11/grok-owner-browser-evidence/README.md",
+      "classification": "Grok-Owner-roundtrip-contract-fix",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-real-browser-account-evidence",
+      "conclusion": "Owner第二轮真实公开请求达end_turn/acknowledged；首轮已成功来源但前端漏acknowledged触发锁定，保留旧调用不重发并用新库验证。该bundle非最终发布同hash，不能把两条真实请求与90的软件fixture混为新实网。",
+      "source_paths": [
+        "apps/web/src/owner/personal-acp-invocation.tsx",
+        "apps/web/src/owner/responses.ts",
+        "protocol/docs/contracts/owner/personal-acp-invocations.schema.json"
+      ],
+      "validation_evidence": [
+        "全文读取两轮原生结果与前端合同缺枚举说明"
+      ],
+      "unverified": [
+        "未重发模型/查看真实凭据或证明最终制品相同"
+      ]
+    },
+    {
+      "index": 106,
+      "path": "docs/implementation/2026-10-11/macos-native-scopes/RESULT.md",
+      "classification": "Mac-Claude-OpenCode-controlled-scopes",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-official-runtime-synthetic-upstream",
+      "conclusion": "官方arm64二进制+实际sandbox及本地合成TLS流15项，与供应方账户/计费严格分开；OpenCode V1 config/V2 API最终deny独立校验，Claude ICU/temp最小闭包。私有model文件存在仍accountEvidence not_verified，110秒scope与未知不重试。",
+      "source_paths": [
+        "apps/gateway/src/adapters/claude-macos-scope.ts",
+        "apps/gateway/src/adapters/opencode-macos-scope.ts",
+        "apps/gateway/src/adapters/macos-controlled-process.ts"
+      ],
+      "validation_evidence": [
+        "全文读取990–994、显式配置和private credential仅acquire时读合同"
+      ],
+      "unverified": [
+        "未执行原生/网络安全探针、读取模型文件或调用真实账户"
+      ]
+    },
+    {
+      "index": 107,
+      "path": "docs/implementation/2026-10-11/native-journeys/RESULT.md",
+      "classification": "camera-media-artifact-watch-lifecycle",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-native-software-evidence",
+      "conclusion": "Android/iOS图片转码去EXIF、原操作journal、精确成果grant与Watch24小时原UUID双草稿接续均有具体实施；core52/Swift4纯值与simulator构建不等于相机/后台/配对/推送真机通过。display不给个人输入，Watch无Owner或批准权。",
+      "source_paths": [
+        "surfaces/mobile/android/core/src/main/java/org/octoooo/r6/PersonalInputOutbox.kt",
+        "surfaces/mobile/apple/Sources/OctoCore/PersonalWatchDraft.swift",
+        "apps/gateway/src/adapters/sqlite/personal-device-artifacts.ts"
+      ],
+      "validation_evidence": [
+        "全文读取10行为与六项验证及所有真实传感器未验边界"
+      ],
+      "unverified": [
+        "未运行mobile构建/传感器/WatchConnectivity/OS查看器或读私有存储"
+      ]
+    },
+    {
+      "index": 108,
+      "path": "docs/implementation/2026-10-11/openclaw-macos-evidence/README.md",
+      "classification": "official-Node26-snapshot-and-process-lifecycle",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-OpenClaw-scope-evidence",
+      "conclusion": "OpenClaw专属Node26.8.2符合上游准入，项目Node22不升级；10项真实官方协议/合成TLS与detached清理各分来源。inode改变/lsof失败保留目录占8容量，allowFork只scope显式开，不声称真实账户/PGP签名或全门禁。",
+      "source_paths": [
+        "apps/gateway/src/adapters/openclaw-macos-process.ts",
+        "apps/gateway/src/adapters/openclaw-macos-scope.ts",
+        "apps/gateway/src/adapters/macos-controlled-process.ts"
+      ],
+      "validation_evidence": [
+        "全文读995–999、provenance与不确定清理行为"
+      ],
+      "unverified": [
+        "未运行OpenClaw/子进程/网络测试或生产模型"
+      ]
+    },
+    {
+      "index": 109,
+      "path": "docs/implementation/2026-10-11/packaged-service-cutover.md",
+      "classification": "packaged-service-deployment-boundary",
+      "commits": [
+        "bfd168423f81ac2a41713d7dc846904135e601b1",
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-cutover-preparation-with-followup",
+      "conclusion": "service.mjs把原cwd/env身份数据与包内静态资源分开，停writer后备份/保留旧组合再切换；文首尚未切换为准备截面，末段明确10-11已执行并链接daily-cutover，逻辑不矛盾。",
+      "source_paths": [
+        "apps/gateway/src/packaged-service.ts",
+        "scripts/build-delivery.ts",
+        "tests/packaged-service.test.ts"
+      ],
+      "validation_evidence": [
+        "前轮全文读取含后续执行；已核build导出service、resourcesRoot和实际esbuild测试源码指向"
+      ],
+      "unverified": [
+        "未安装/停日用服务或验证真实配置"
+      ]
+    },
+    {
+      "index": 110,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/README.md",
+      "classification": "SayDo-business-Owner-four-cases-three-engines",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-software-UI-evidence",
+      "conclusion": "12浏览器项是831–834四case×三引擎，835另为严格合同1项，不能错算第五浏览器case。真实Gateway/Vault/Case与显式Source HTTP fixture分开；unknown阻止重放、原证明不本地生成、quarantine可读历史禁新权限。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts",
+        "tests/saydo-business-owner-contract.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取Scope/五编号与checks统计"
+      ],
+      "unverified": [
+        "未执行Windows管道/原生UI/真实账户或模型"
+      ]
+    },
+    {
+      "index": 111,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/chromium-T08.831-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "Chromium831显示B1本地业务v3已撤销，原端仍unknown/无回执，明确状态查询不重发且预算不解除；$0.400640仅公开fixture上限。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 112,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/chromium-T08.832-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "Chromium832显示候选业务v1已登记尚未执行，单独勾选核对和执行按钮仍在；登记不等于候选已确认或模型调用。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 113,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/chromium-T08.833-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "Chromium833抓取时本地条目仍v1已登记，但正文已显示原审批回应建议送达且仍需本人原端确认；这是捕获时点，不能把DOM alone当持久终态证据。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 114,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/chromium-T08.834-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "Chromium834已切Different SayDo UI scope，新事项无业务记录，原交接字段未自动带入，支持跨Case清稿显示。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 115,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/firefox-T08.831-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "Firefox831同样到本地v3撤销且原端unknown，space选择框文字较Chromium少；关键原目标摘要/一次上限和不重发提示完整。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 116,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/firefox-T08.832-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "Firefox832展示保存未确认候选v1、独立显式执行复选框；未出现已执行/模型完成措辞。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 117,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/firefox-T08.833-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "Firefox833本地v2已尝试待核对，与原审批仍待本人确认同时显示；不能由source_suggestion推导applied或批准。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 118,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/firefox-T08.834-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "Firefox834切新Case后业务列表为空、已保存业务提示未读到；这份DOM是作用域清理后的显示快照。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 119,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/webkit-T08.831-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "WebKit831无skip-link但B1 v3撤销/unknown语义与另外两引擎一致，未把撤销当原端取消或退款。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 120,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/webkit-T08.832-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "WebKit832候选v1已登记未执行，显式一次执行与状态查询分离；没有自动批准或自动调用模型的显示。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 121,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/webkit-T08.833-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "WebKit833为v2已尝试unknown，原审批固定公开fixture ID仍待本人确认；与Firefox同态，Chromiumv1差异仅能标捕获时点未统一。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 122,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-evidence/webkit-T08.834-body.txt",
+      "classification": "dated-public-fixture-DOM-snapshot",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "raw-browser-display-evidence",
+      "conclusion": "WebKit834在Different scope下无当前业务记录，保留需匹配原Focus/会话/权限提示，不能把上一事项条目还原为授权。",
+      "source_paths": [
+        "apps/web/src/owner/personal-saydo-business.tsx",
+        "tests/saydo-business-owner-ui.test.ts"
+      ],
+      "validation_evidence": [
+        "本review逐份完整读取DOM正文；与110的831–834三引擎测试范围对照"
+      ],
+      "unverified": [
+        "DOM文本不证明网络/持久状态/布局/原生Source执行；未重跑旧浏览器"
+      ]
+    },
+    {
+      "index": 123,
+      "path": "docs/implementation/2026-10-11/saydo-business-owner-integration.md",
+      "classification": "SayDo-Owner-routing-and-model-configuration",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-business-integration-evidence",
+      "conclusion": "Windows同SQLite业务桥与Mac/Linux503边界分开；saydo-source和B1模型为不同principal，注册/运行/撤销均回到Owner和Dispatch。固定配置摘要、独立source/model授权、关闭等待及删除孤儿索引有明确实现承诺；27/29项软件结果不等于真实Anthropic或整机升级。",
+      "source_paths": [
+        "apps/gateway/src/gateway/personal-saydo-business-http.ts",
+        "apps/gateway/src/adapters/sqlite/personal-saydo-business.ts"
+      ],
+      "validation_evidence": [
+        "全文读取单独模型身份、最大4096输出、配置摘要及平台503与验证范围"
+      ],
+      "unverified": [
+        "未调用真实模型、Windows管道或全量升级；源码锚点将在全表路径校验时复核"
+      ]
+    },
+    {
+      "index": 124,
+      "path": "docs/implementation/2026-10-11/saydo-business/V2-CONTRACT-CANDIDATE.md",
+      "classification": "SayDo-v2-handoff-proposal",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "v2-candidate-contract",
+      "conclusion": "v2是冻结摘要候选合同而非v1已具备能力：四种效果独立、精确context/双授权、个人文本禁止普通持久化、原receipt和same-process heldEffect不能自动重发。source_suggestion只能prepare，只有匹配强认证原回执才applied；软件合同与真实OS验收明确分离。",
+      "source_paths": [
+        "packages/connector-api",
+        "apps/gateway/src/gateway/personal-saydo-business-http.ts"
+      ],
+      "validation_evidence": [
+        "全文核对v1容量/超时、v2效果与sha256:a70250f8658c7d31cca3ba9b3b6a4278d83ffca9c23e92d282c46d1d6b589f9c"
+      ],
+      "unverified": [
+        "未证实外部SayDo当前全部实现此候选；未做原生认证测试"
+      ]
+    },
+    {
+      "index": 125,
+      "path": "docs/implementation/2026-10-11/saydo-respond-evidence/README.md",
+      "classification": "source-suggestion-contract-fixture",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-respond-software-evidence",
+      "conclusion": "五文件十项跨产品服务测试使用实际SQLite pending Focus，Anyvia提交仍pending且不调用模型；applied只由合成强认证状态机证明。12浏览器HTTP fixture与Source96 daemon/15skip及4v1回归分开，不能称Windows真实身份或人类批准通过。",
+      "source_paths": [
+        "tests/saydo-business-owner-ui.test.ts",
+        "apps/web/src/owner/personal-saydo-business.tsx"
+      ],
+      "validation_evidence": [
+        "全文读取弱认证/修改/过期/撤销拒绝及仍需source approval的边界"
+      ],
+      "unverified": [
+        "未执行原生身份、真实人类批准或外部账户"
+      ]
+    },
+    {
+      "index": 126,
+      "path": "docs/implementation/2026-10-11/w11-maintenance-real-grok.md",
+      "classification": "one-real-provider-domain-roundtrip",
+      "commits": [
+        "0e18dfeea93ab63bed7a467d1a47c6274d6c42bc"
+      ],
+      "body_read": true,
+      "status": "dated-real-Grok-maintenance-evidence",
+      "conclusion": "公开虚构Aurora两条记录经确认、双授权、maintenance pack和一次预算到同Dispatch终写再产候选；原确认事实未改。首轮事务失败在模型前，第二轮新库新任务一次真实调用，订阅微单位非美元且remote acceptance unknown保留，不能当浏览器端到端或账单验收。",
+      "source_paths": [
+        "apps/gateway/src/adapters/grok-controlled-relay.ts",
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts"
+      ],
+      "validation_evidence": [
+        "全文核对两轮调用计数、候选引用双方与34回归软件结果"
+      ],
+      "unverified": [
+        "未重发真实模型、读取私有凭据/数据库或核供应方账单"
+      ]
+    },
+    {
+      "index": 127,
+      "path": "docs/implementation/2026-10-13-ai-native/DELIVERY.md",
+      "classification": "AI-native-P1-through-device-installation-progress",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "d6c4837b983598c8cb4b709b788c13cbb8f751f9",
+        "11d5fe2696aebd0906e1e419fdf8e73f0602e753",
+        "2f7540d33bd91c21b16aec4109178a6890d0cd86",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "historical-incomplete-delivery",
+      "conclusion": "文首明确完整PLAN未交付，P1、各平台构建、GM800部分安装与其后Linux核对修复分别限候选；原gate大量失败和Tab5/Passport未刷写截面保留，不能把末段单项修复或芯片在线称整版交付。",
+      "source_paths": [
+        "apps/web/src/device/tasks.tsx",
+        "apps/web/src/shared/microphone.tsx",
+        "scripts/verify-ai-native-focus.mjs"
+      ],
+      "validation_evidence": [
+        "全文读取15:12纠正及2f7540d3独立RED与08bb72cd增量"
+      ],
+      "unverified": [
+        "未复验设备、OS构建及历史原始日志"
+      ]
+    },
+    {
+      "index": 128,
+      "path": "docs/implementation/2026-10-13-ai-native/LOCAL-CONSOLIDATION.md",
+      "classification": "AI-native-code-and-design-merge",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "edaacfea43f924e579ea527c597b3c78ff868a22"
+      ],
+      "body_read": true,
+      "status": "historical-local-consolidation",
+      "conclusion": "fca2ac36到f8ccbd整合保存设计249文件和后续严格实现，Node24本轮10项接口/两项Chromium不能替代当前Node22每日门禁；文中明确没重跑full及实体，属于历史整合证据。",
+      "source_paths": [
+        "scripts/verify-ai-native-focus.mjs",
+        "design-demos/2026-10-12-multidevice"
+      ],
+      "validation_evidence": [
+        "全文核整合基础、未回贴旧实现和三次环境故障修正"
+      ],
+      "unverified": [
+        "未读取私有恢复包、核远端Actions或重做ZIP字节验证"
+      ]
+    },
+    {
+      "index": 129,
+      "path": "docs/implementation/2026-10-13-ai-native/README.md",
+      "classification": "AI-native-latest-summary-plus-retained-P1-snapshot",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "f8ccbd39624d9c8b59c40c8b831de205e1e197d1",
+        "d6c4837b983598c8cb4b709b788c13cbb8f751f9",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "layered-historical-progress",
+      "conclusion": "21:16摘要以cf135f8/真机记录为新状态，v3精确许可/加密outbox及固定版本比较已接入，整体仍INCOMPLETE；分隔线下P1 sessionStorage/未安装是旧截面。上半后段仍有设备未安装旧句，应以文首及hardware-installed精确版本为准，不能从局部PASS推出九端交付。",
+      "source_paths": [
+        "apps/web/src/device/personal-focus.tsx",
+        "apps/web/src/device/personal-outbox.ts",
+        "apps/web/src/device/personal-canvas.tsx",
+        "apps/web/src/owner/personal-artifacts.tsx"
+      ],
+      "validation_evidence": [
+        "完整重读全文；源码核比较按artifact key、版本累积、冲突拒绝和workspace lifetime卸载"
+      ],
+      "unverified": [
+        "未核远端真实ASR/TTS、四硬件完整交互及历史构建日志"
+      ]
+    },
+    {
+      "index": 130,
+      "path": "docs/implementation/2026-10-13-ai-native/hardware-installed.md",
+      "classification": "four-device-installed-snapshot",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "f8ccbd39624d9c8b59c40c8b831de205e1e197d1"
+      ],
+      "body_read": true,
+      "status": "dated-installation-with-explicit-gaps",
+      "conclusion": "安装版本逐台不同，GM800 ffa1359不含4280标签更新、Passport帧错误仍待查、圆屏仅只读摘要；USB回读和合成授权/撤权帧被实体接受有范围证据，不等于实体面板/触摸/麦克风/全Agent闭环。",
+      "source_paths": [
+        "firmware/round-175c",
+        "firmware/tab5",
+        "firmware/ai-passport",
+        "surfaces/linux/display"
+      ],
+      "validation_evidence": [
+        "全文核安装hash与私有节点两轮、个人库未初始化导致空许可/423的合理路径"
+      ],
+      "unverified": [
+        "未连实体板、读取日用身份或重做安装"
+      ]
+    },
+    {
+      "index": 131,
+      "path": "docs/implementation/2026-10-13-ai-native/lan-tls-review-4280b1c.md",
+      "classification": "LAN-route-source-review-evidence",
+      "commits": [
+        "c24d39764511909d542d2f291153993c5777ec63",
+        "f8ccbd39624d9c8b59c40c8b831de205e1e197d1"
+      ],
+      "body_read": true,
+      "status": "historical-targeted-independent-review",
+      "conclusion": "4280b1c限定转发与Gateway调用链GREEN不覆盖Linux main改动、部署或完整语音；468构造断言和父TLS日志有出处，报告主动区分日志存WSL与实际C盘运行，未冒充Linux原生测试。",
+      "source_paths": [
+        "scripts/lan-device-policy.mjs",
+        "scripts/lan-device-tls.mjs",
+        "tests/lan-device-tls.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读取范围、调用链与未独立TLS重跑边界；本轮不执行网络安全探针"
+      ],
+      "unverified": [
+        "本轮未重跑TLS/网络测试或验硬件"
+      ]
+    },
+    {
+      "index": 132,
+      "path": "docs/implementation/2026-10-13-ai-native/reviewer-compare-accept.md",
+      "classification": "immutable-artifact-comparison-fix",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "492936c7a39451b47f5376b1b1cd2af7c1cddb4d"
+      ],
+      "body_read": true,
+      "status": "historical-targeted-acceptance",
+      "conclusion": "两版固定阅读、跨分页累积与删除卸载属于明确增量接受；当前源码仍按artifact ID挂Compare、Map合并不可变版本并拒冲突，比较读字节后零化且隐藏中止，与接受语义相符。",
+      "source_paths": [
+        "apps/web/src/owner/personal-artifacts.tsx",
+        "apps/web/src/owner/personal-artifact-compare.tsx"
+      ],
+      "validation_evidence": [
+        "全文读取hash与24组实际组件fixture；亲读两组件所述关键逻辑"
+      ],
+      "unverified": [
+        "未重跑历史Chromium、不把fixture当真实Gateway/Agent"
+      ]
+    },
+    {
+      "index": 133,
+      "path": "docs/implementation/2026-10-13-ai-native/web-increment-review.md",
+      "classification": "comparison-remount-regression",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "historical-RED-with-later-targeted-fix",
+      "conclusion": "原RED具体说明revision/page key导致比较清空，当前artifact key与版本累积已移除触发条件；隐藏/authority变化仍清除，不因修复固定比较而扩大读权限。该原报告仍是当时固定字节证据。",
+      "source_paths": [
+        "apps/web/src/owner/personal-artifacts.tsx",
+        "apps/web/src/owner/personal-artifact-compare.tsx",
+        "apps/web/src/owner/personal-workspace.tsx"
+      ],
+      "validation_evidence": [
+        "全文核独立反例输出并对照当前open合并、delete清空及Compare read代次"
+      ],
+      "unverified": [
+        "未复跑旧坏字节或完整Owner登录"
+      ]
+    },
+    {
+      "index": 134,
+      "path": "docs/implementation/2026-10-13/local-consolidation/AUDIT.md",
+      "classification": "local-branches-archives-demo-consolidation",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "4cf088254cf42b509f84379153bd811d0a485416",
+        "a1c25d6c9e3fba69d580798ee3b5b41f6f58050e"
+      ],
+      "body_read": true,
+      "status": "historical-recovery-and-source-provenance-audit",
+      "conclusion": "56 Git标记和249设计/恢复资料是本机扫描截面，原生子仓非祖先按前缀映射而非根树cherry-pick；原74动作/51形态与错误聚合保留。清理候选与实际删除分开，不能从本文继承删除授权或称macOS/实体/真实账户通过。",
+      "source_paths": [
+        "design-demos/2026-10-12-multidevice",
+        "scripts/runtime"
+      ],
+      "validation_evidence": [
+        "全文核清理条件、bundle恢复边界、源码未改变与沿用旧专项的候选区分"
+      ],
+      "unverified": [
+        "未读取私有ZIP/bundle或核全部本机副本完整性"
+      ]
+    },
+    {
+      "index": 135,
+      "path": "docs/implementation/2026-10-18-memory-retrieval-continuation.md",
+      "classification": "ACK-order-and-conditional-frozen-coverage",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-test-synchronization-fix",
+      "conclusion": "completed早于Host持久ACK为合法顺序；现测试同轮等待completed与pendingReceipts空且保留30秒/调用数/最终断言，修测试屏障没有改生产协议。条件覆盖仅假定审计修复、其余冻结结果不变，1任务/1家族不能称全部unknown的理论上界或P1收益成立。",
+      "source_paths": [
+        "tests/multi-device-opencode-host.test.ts",
+        "tests/multi-device-receipt-ack-order.test.ts"
+      ],
+      "validation_evidence": [
+        "全文读红例、2603 gate及边界；亲读当前poll与最终create/append和空journal断言"
+      ],
+      "unverified": [
+        "未重跑原生Host/TLS或读取私人冻结包"
+      ]
+    },
+    {
+      "index": 136,
+      "path": "docs/implementation/2026-10-18-memory-retrieval-correspondence.md",
+      "classification": "offline-real-compiler-diagnostic",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-source-correspondence-and-byte-budget",
+      "conclusion": "42次版本读取非42独立来源，工具参数有路径非成功读取/正确来源；11refs只是候选。真实内存DataAccess重放核双授权SQL及加密账本，16KiB的4/8与3/8属于字节诊断，文中明确未测2000token，后续token文取代该状态。",
+      "source_paths": [
+        "scripts/memory-retrieval-budget-probe.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts"
+      ],
+      "validation_evidence": [
+        "全文核8题、完整四字段和省略规则；源码核payload一致、grant计数与memory-only断言"
+      ],
+      "unverified": [
+        "未读私人refs/正文、重做相关性或Owner真实领取链"
+      ]
+    },
+    {
+      "index": 137,
+      "path": "docs/implementation/2026-10-18-memory-retrieval-history-completion.md",
+      "classification": "history-completion-and-real-corpus-resource-FAIL",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-unknown-preserving-expanded-pool",
+      "conclusion": "104池37已判/67unknown与旧23/42不相加，原19全unknown；只有3可审计任务、完整预算grade2零，P1门槛仍失败。真实48MB语料资源失败保留，去重影响零是固定数据排除而非一般缺陷已修；冷/暖与软件gate不能抵消需求缺口。",
+      "source_paths": [
+        "scripts/memory-retrieval-evaluation.ts",
+        "scripts/memory-retrieval-prepared-probe.ts",
+        "scripts/benchmark-memory-retrieval.ts"
+      ],
+      "validation_evidence": [
+        "全文核224请求、时间允许集/池冻结、7个正源单源诊断和资源FAIL"
+      ],
+      "unverified": [
+        "未接触私人历史语料、标签或原始外部证据，未证模型真值"
+      ]
+    },
+    {
+      "index": 138,
+      "path": "docs/implementation/2026-10-18-memory-retrieval-history.md",
+      "classification": "8-natural-requests-offline-B0-B1-B2",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-lexical-probe-baseline",
+      "conclusion": "8自然请求/4家族不是已确认检索需求，预选引用仅命中指标；修中文紧邻版本后同8题只能开发回归，独立保留集资格主动撤销。B2真实FTS5非旧trigram改ORDER BY，字节装配不等于编译与token预算，P1未接产品。",
+      "source_paths": [
+        "scripts/memory-retrieval-probe.ts",
+        "tests/memory-retrieval-probe.test.ts",
+        "apps/gateway/src/adapters/sqlite/personal-search-index.ts"
+      ],
+      "validation_evidence": [
+        "全文核B0/B1/B2公平允许集及后续术语纠正；目录核离线probe和测试存在"
+      ],
+      "unverified": [
+        "未重算自然任务、读取私人HTML或把参数路径当执行证明"
+      ]
+    },
+    {
+      "index": 139,
+      "path": "docs/implementation/2026-10-18-memory-retrieval-label-repair.md",
+      "classification": "exact-source-addresses-and-unknown-transitions",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-local-label-protocol-repair",
+      "conclusion": "按原SHA/offset取6–300字精确引文修合同，空白诊断不转为模糊接受；当前resolve重验连续目录/原文/hash，地址合法仍非语义真值。100响应恢复仅流式验原权重无新调用；23可判/19未知后被更严格补证更新，完整预算直接支持仍零。",
+      "source_paths": [
+        "scripts/memory-retrieval-label-contract.ts",
+        "scripts/memory-retrieval-evaluation.ts",
+        "tests/memory-retrieval-label-contract.test.ts"
+      ],
+      "validation_evidence": [
+        "全文核两公开控制、原36去向和成本；亲读catalog/resolve及严格sample schema"
+      ],
+      "unverified": [
+        "未核私人语义标签/模型权重文件或执行本地模型"
+      ]
+    },
+    {
+      "index": 140,
+      "path": "docs/implementation/2026-10-18-memory-retrieval-local-labels.md",
+      "classification": "fixed-o200k-budget-and-local-label-preparation",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-token-and-synthetic-resource-measurement",
+      "conclusion": "生成模型当时不可用由后续oMLX取代；固定js-tiktoken实验计量不是所有模型计费。源码measure完整JSON先bytes后tokens、默认2000/16384上限，准备资产在事务外无文本cache；1KiB合成warm通过及n5冷分位只支持M5当前工程守卫。",
+      "source_paths": [
+        "apps/gateway/src/adapters/personal-context-budget.ts",
+        "scripts/memory-retrieval-budget-probe.ts",
+        "scripts/benchmark-memory-retrieval.ts"
+      ],
+      "validation_evidence": [
+        "全文核1912等预算与B2 lag失败；亲读计量实现、共享compiler与加密账本比对"
+      ],
+      "unverified": [
+        "未下载模型、验最低硬件或完整Gateway并发峰值"
+      ]
+    },
+    {
+      "index": 141,
+      "path": "docs/implementation/2026-10-18-memory-retrieval-omlx.md",
+      "classification": "oMLX-42-pairs-and-shared-identity-rescore",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-local-inference-with-failed-label-yield",
+      "conclusion": "6/42均0与36unknown不等于其余无关或零收益；原unknown占位恢复只新发72次，未终态用量未知保留。共享真实Case/source身份使三算法token公平，condensed仅诊断，保守未知界阻止gate；没有产品P1或云端授权。",
+      "source_paths": [
+        "scripts/memory-retrieval-budget-probe.ts",
+        "scripts/memory-retrieval-evaluation.ts"
+      ],
+      "validation_evidence": [
+        "全文核83终态/1未知、token用量及运行/恢复耗时区分；源码compiler返回fixtureBinding供三路复用"
+      ],
+      "unverified": [
+        "未读取本地模型配置/私文、核sandbox或真实语义标签"
+      ]
+    },
+    {
+      "index": 142,
+      "path": "docs/implementation/2026-10-18-memory-retrieval-stability-performance.md",
+      "classification": "streamed-evidence-and-prepared-postings",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-resource-repair-with-cold-gaps",
+      "conclusion": "8份实际语料warm门禁通过仍保留136.97ms冷lag、迁移598MiB/旧完整解密1.066GiB，分进程不证明合并Gateway峰值。公开分类两轮FAIL未用于私人标注，104池与预算grade2零不变；该轮Node ACK失败由续作修测试，不能把单文件PASS抵扣旧FAIL。",
+      "source_paths": [
+        "scripts/memory-retrieval-resource-frames.ts",
+        "scripts/memory-retrieval-prepared-probe.ts",
+        "apps/gateway/src/adapters/personal-context-token-count.ts"
+      ],
+      "validation_evidence": [
+        "全文读资源峰值、公开48上限、B1/B2身份边缘token变化与P1未启动"
+      ],
+      "unverified": [
+        "未运行资源benchmark/模型、读取私有加密帧或验共享SLO"
+      ]
+    },
+    {
+      "index": 143,
+      "path": "docs/implementation/2026-10-18-memory-retrieval.md",
+      "classification": "P0a-synthetic-contract-premises",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-limited-screening-with-superseding-note",
+      "conclusion": "首轮0合格任务只限列出的筛查，后续8任务已在文首取代，不能说用户无需求。五个合成例揭示管理搜索和有效上下文不同、change/restriction与时间失效非同义；明确未新增Discover/原子编译或关闭P1，软件2559 pass与浏览器缺引擎失败各保留。",
+      "source_paths": [
+        "tests/personal-memory-retrieval-probe.test.ts",
+        "apps/gateway/src/adapters/sqlite/personal-search-index.ts"
+      ],
+      "validation_evidence": [
+        "全文核筛查范围、五例、采用义务与有限授权边界"
+      ],
+      "unverified": [
+        "未读取日用库/私人会话、重做自然任务采样或四拓扑SLO"
+      ]
+    },
+    {
+      "index": 144,
+      "path": "docs/plan/2026-10-09-complete-implementation/START-HERE.md",
+      "classification": "complete-upgrade-START-HERE",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-normative-implementation-instruction",
+      "conclusion": "优先级明确用户新指示>experience后修订>baseline；15覆盖快捷语音旧默认，三消费Agent调查和首次真实往返均必交但不伪造上游控制。命令是未来实施指令，当前审计不继承执行/部署授权；整体台账的未完成与此完整目标应对照。",
+      "source_paths": [
+        "IMPLEMENTATION-STATUS.md",
+        "apps/gateway/src/modules/agent-input",
+        "apps/web/src/owner/personal-onboarding.tsx"
+      ],
+      "validation_evidence": [
+        "全文核八节、能力五态、真实7天及最终同hash出口"
+      ],
+      "unverified": [
+        "未逐条宣称R01–R22全交付或真实9类旅程通过"
+      ]
+    },
+    {
+      "index": 145,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/00-总方案与完成定义.md",
+      "classification": "R01-R22-completion-contract",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-normative-product-scope",
+      "conclusion": "22项完整目标及不自建通用执行Agent定义仍是基线，单Agent/无SayDo/关闭辅助AI须有手动价值；R14不等于上游不存在也强造。方案审议通过和完整产品通过在正文明确分离，不能将后续局部GREEN升级为R全验。",
+      "source_paths": [
+        "apps/gateway/src/gateway/composition.ts",
+        "IMPLEMENTATION-STATUS.md",
+        "docs/project-relationship.md"
+      ],
+      "validation_evidence": [
+        "全文核R矩阵、五旅程与三项目权威分工"
+      ],
+      "unverified": [
+        "未验完整商业/用户净收益、全部平台与7天观察"
+      ]
+    },
+    {
+      "index": 146,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/01-架构数据安全与技术栈.md",
+      "classification": "single-authority-encrypted-node-architecture",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-normative-architecture-and-target-stack",
+      "conclusion": "单写Gateway、外部runtime与worker边界、同步事务/出站分离、弱端HTTPS及严格内存索引是目标合同；Node24/SQLite13等是升级目标非已安装事实，允许Node22回退并要求成套ABI。当前CONTRIBUTING明确Node22精确版本，不能据目标表认定实际依赖冲突。",
+      "source_paths": [
+        "apps/gateway/src/gateway/composition.ts",
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        ".node-version",
+        "package.json"
+      ],
+      "validation_evidence": [
+        "全文核对象权威、锁/删除、目标/观察版本与后续09优先条款"
+      ],
+      "unverified": [
+        "未执行安全探针、最低平台或重验外部官方现行版本"
+      ]
+    },
+    {
+      "index": 147,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/02-外部Agent连接与协议研究.md",
+      "classification": "eight-host-and-two-era-MCP-profile-plan",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-normative-protocol-research",
+      "conclusion": "八宿主控制路线逐profile验收，MCP只资料、App Server实验命令与stdio成熟度分别标注；session resume不代表任意桌面会话接管。modern MCP无initialize与legacy握手分时代，SDK版本非wire证明。源码/协议路径可追，外部账户与全部OS仍依各profile证据。",
+      "source_paths": [
+        "apps/gateway/src/adapters",
+        "packages/connector-api",
+        "protocol/src",
+        "docs/implementation/2026-10-09/support-matrix.json"
+      ],
+      "validation_evidence": [
+        "全文核Codex/Claude/ACP/OpenCode/OpenClaw/Hermes/SayDo/MCP的独立能力合同"
+      ],
+      "unverified": [
+        "未浏览重核当日上游文档或运行真实账户/所有provider conformance"
+      ]
+    },
+    {
+      "index": 148,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/03-产品交互记忆代表与注意力.md",
+      "classification": "presentations-memory-attention-and-bounded-representative",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-normative-interaction-and-representation",
+      "conclusion": "原文先可用、冻结当时关键呈现、合并通知不能批量批准，已读/本地决定/远端受理/完成独立。choose_within_mandate必须验真实效果而非选项文字，processor读与recipient披露分权；后续experience改首页投影不撤这些业务合同。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+        "apps/gateway/src/adapters/sqlite/personal-mandate-responses.ts",
+        "apps/web/src/owner/personal-human.tsx"
+      ],
+      "validation_evidence": [
+        "全文核七节、当前情境不自动长期偏好、无响应非同意及九端权限差别"
+      ],
+      "unverified": [
+        "未验真实用户理解/净收益或完整原生批准旅程"
+      ]
+    },
+    {
+      "index": 149,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/04-迁移设备备份运维与上线.md",
+      "classification": "snapshot-recovery-and-one-signed-candidate",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-normative-migration-and-release",
+      "conclusion": "expand/backfill/verify/cutover和四支回退保护新写入，三后端仅封闭加密备份不双向同步WAL；限制水位未知恢复隔离，不能说任何旧备份绝不复活。签名RC在验收前、上线同hash为未来交付条件，非本次文档已上线。",
+      "source_paths": [
+        "apps/gateway/src/backup.ts",
+        "apps/gateway/src/adapters/sqlite/personal-vault.ts",
+        "docs/architecture-delivery.md"
+      ],
+      "validation_evidence": [
+        "全文核原对象迁移、pin/限制日志、RPO与计划间隔分离、统一出口"
+      ],
+      "unverified": [
+        "未停旧写者、操作实际备份/恢复或签名安装"
+      ]
+    },
+    {
+      "index": 150,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/05-完整实施步骤与测试验收.md",
+      "classification": "W00-W17-T01-T16-acceptance",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-normative-work-and-test-plan",
+      "conclusion": "18包依赖与16测试组要求生产接线和具体证据，新增测试入口当时尚不存在不能照抄称已跑；300ms/1s/7天/8GiB是目标，skip不算pass。09扩展具名profile/四支回退/真旧版迁移，当前每日工作流以CONTRIBUTING为准并保留发布额外义务。",
+      "source_paths": [
+        "package.json",
+        "scripts/check-upgrade-traceability.mjs",
+        "docs/implementation/2026-10-09/requirements.json"
+      ],
+      "validation_evidence": [
+        "全文核W/R/T映射、UPGRADE.T12.001最终停写快照和证据格式"
+      ],
+      "unverified": [
+        "未逐项运行全部T矩阵、真实试用或7天观察"
+      ]
+    },
+    {
+      "index": 151,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/06-新会话完整实施PROMPT.md",
+      "classification": "new-session-full-upgrade-prompt",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-execution-template",
+      "conclusion": "这是完整交付实施模板，明确保护dirty和来源、同步事务与原出站许可、四路独立审查，未把引用文档本身当执行授权。可作为台账续作目标；本次reviewer没有运行其实施/提交/上线指令。",
+      "source_paths": [
+        "IMPLEMENTATION-STATUS.md",
+        "docs/plan/2026-10-09-complete-implementation/START-HERE.md"
+      ],
+      "validation_evidence": [
+        "全文核授权集中、严格五态、最终签名同hash及09补充约束"
+      ],
+      "unverified": [
+        "模板所要求真实平台/账户/部署验收尚不能由正文证明"
+      ]
+    },
+    {
+      "index": 152,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/07-研究依据与过时方案裁决.md",
+      "classification": "source-provenance-and-obsolete-plan-rulings",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-research-and-rejected-options",
+      "conclusion": "固定三仓HEAD、registry观察、alpha schema仅为10-09依据；当时旧Codex server request不支持是历史实现状态，后续新增profile须另验。明确否决终端文本主控制/MCP万能/实时网盘WAL/Node最高版即兼容，没有当前官方支持保证。",
+      "source_paths": [
+        "docs/plan/2026-10-09-complete-implementation/baseline/research",
+        "apps/gateway/src/adapters/codex-control.ts"
+      ],
+      "validation_evidence": [
+        "全文核两输入取舍、成熟度/wire时代、未取外部sandbox附件声明"
+      ],
+      "unverified": [
+        "未取得或读未附来源、重核当前官方链接及所有外部账户"
+      ]
+    },
+    {
+      "index": 153,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/08-交叉审议与最终收口.md",
+      "classification": "four-reviewer-design-not-product-acceptance",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-design-review-closeout",
+      "conclusion": "四路设计问题关闭仅合同明确和后续验收已指定，不相加当独立缺陷数、不当产品测试通过；最终manifest只证明来源完整性。09新增快照窗口、最终许可和恢复水位裁决在后续实现仍需映射实际用例。",
+      "source_paths": [
+        "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+        "IMPLEMENTATION-STATUS.md"
+      ],
+      "validation_evidence": [
+        "全文核初审复核表、最后改动范围与未实施/未上线说明"
+      ],
+      "unverified": [
+        "未由历史review替代本轮源码/运行验收，未验所有原始review hash"
+      ]
+    },
+    {
+      "index": 154,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/09-冻结合同与验收样例.md",
+      "classification": "profiles-admission-challenge-recovery-and-acceptance-details",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "normative-frozen-contract",
+      "conclusion": "A–O将范围和关键线性化明确：最终admission单事务预算且已admitted未知不回pending、challenge绑定原效果、备份pin含key/config/限制、恢复隔离和已发远端边界。完整100k/10GiB/8GiB及真实5人/7天为尚需独立证据的出口，不能用软件索引计数宣告全部达标。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-dispatch.ts",
+        "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+        "apps/gateway/src/backup.ts"
+      ],
+      "validation_evidence": [
+        "全文逐节读A–O；既有源码审阅已核Dispatch admit/consume/unknown、DataAccess双grant与Vault恢复隔离"
+      ],
+      "unverified": [
+        "未执行被禁止网络测试，未验全部SEC/真实平台/8GiB联合负载/试用者和7天"
+      ]
+    },
+    {
+      "index": 155,
+      "path": "docs/plan/2026-10-09-complete-implementation/baseline/README.md",
+      "classification": "baseline-reading-order-and-authority",
+      "commits": [
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-plan-navigation",
+      "conclusion": "README把00–05与09定为合同、06执行入口、07依据08裁决，明确方案交付非产品上线，MANIFEST/validation不是业务验收；与START-HERE后续experience优先级合读无新授权。",
+      "source_paths": [
+        "docs/plan/2026-10-09-complete-implementation/START-HERE.md",
+        "IMPLEMENTATION-STATUS.md"
+      ],
+      "validation_evidence": [
+        "全文核阅读顺序、附件角色和禁止P0/P1替整版"
+      ],
+      "unverified": [
+        "未将归档hash等同产品语义通过"
+      ]
+    },
+    {
+      "index": 156,
+      "path": "docs/plan/2026-10-09-complete-implementation/experience/10-AI原生入口与首页修订.md",
+      "classification": "active-input-and-two-home-projections",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-normative-experience-revision",
+      "conclusion": "10明确主动沟通与记录同底座、四级目标及精确会话优先，废止旧无独立对话禁令；语义路由仅候选且不能授权或静默换账户。用量按真实同池去重，Demo虚构窗口不能替代当前采样。后续11/13/14/15优先修订具体导航/语音默认。",
+      "source_paths": [
+        "apps/gateway/src/modules/agent-input",
+        "apps/web/src/device/tasks.tsx",
+        "docs/brand/design-translation.md"
+      ],
+      "validation_evidence": [
+        "全文核路由6步、品牌旧禁令裁决和八项增量"
+      ],
+      "unverified": [
+        "未验任意自然语言路由、真人转写及全部实际用量账户"
+      ]
+    },
+    {
+      "index": 157,
+      "path": "docs/plan/2026-10-09-complete-implementation/experience/11-外部问答个人空间与成果定稿.md",
+      "classification": "external-QA-default-space-and-versioned-artifacts",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-confirmed-product-decision",
+      "conclusion": "实际问答统一交外部Agent；云端无设备/工作区可不适用，默认改变不漂移旧会话。默认统一空间非超级查询，成果版本分离且修改固定hash/原会话；静态MD/CSV/SVG非真实生成视频。当前Artifact UI对应只读预览/下载/原工作方修订，未扩通用编辑器。",
+      "source_paths": [
+        "apps/web/src/owner/personal-artifacts.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-artifacts.ts",
+        "apps/web/src/owner/personal-workspace.tsx"
+      ],
+      "validation_evidence": [
+        "全文核六节及preview/来源能力矩阵；源码已核版本接受和修订绑定"
+      ],
+      "unverified": [
+        "未验三消费产品完整控制或真实多媒体回流"
+      ]
+    },
+    {
+      "index": 158,
+      "path": "docs/plan/2026-10-09-complete-implementation/experience/13-手机原生思路重设计.md",
+      "classification": "phone-scenes-and-native-implementation-plan",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-phone-first-prototype-design",
+      "conclusion": "13替12手机首页，以表达/拍照/接续优先，最近事项不自动归新问题；当时草稿优先后来被15快捷语音覆盖，14把记录/待决改完整页。20浏览器项只设计演示，刷新清空且不证明原生ASR/相机/Watch接续。",
+      "source_paths": [
+        "surfaces/mobile/apple/App/VoiceSheet.swift",
+        "surfaces/mobile/android",
+        "apps/web/src/shared/microphone.tsx"
+      ],
+      "validation_evidence": [
+        "全文核五场景、一次发送与音频turn双派发禁令、系统入口及真机边界"
+      ],
+      "unverified": [
+        "未运行原生/传感器、折叠姿态或真人可用性"
+      ]
+    },
+    {
+      "index": 159,
+      "path": "docs/plan/2026-10-09-complete-implementation/experience/14-移动端三场景与设备分层定稿.md",
+      "classification": "input-response-records-three-scenes",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-mobile-page-hierarchy-decision",
+      "conclusion": "14明确记录/待回应为完整页面并覆盖13半屏方案；已读与业务回应分离、稍后不延长deadline，ResponseDraft绑定原ID/版本/空间/接收方。23项原型含模拟批准，完整push/跨设备/原生数据恢复仍需实际生产证据。",
+      "source_paths": [
+        "apps/web/src/owner/personal-human.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-human-requests.ts",
+        "surfaces/mobile"
+      ],
+      "validation_evidence": [
+        "全文重读三场景、状态合同、设备尺寸依据及23项证据限制"
+      ],
+      "unverified": [
+        "未验真push、原生approve/拒绝或折叠设备连续性"
+      ]
+    },
+    {
+      "index": 160,
+      "path": "docs/plan/2026-10-09-complete-implementation/experience/15-触控输入与Duo分区设计.md",
+      "classification": "hold-target-release-voice-contract",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "historical-touch-and-Duo-candidate",
+      "conclusion": "15覆盖13默认草稿的快捷语音假设，但松手仍等最终转写/授权且不代表高影响批准；旧草稿与独立语音隔离、无有效区取消不回退默认。左右/上下Duo属产品判断，180/450ms仅Demo参数，17浏览器项非原生材质/真机ASR。",
+      "source_paths": [
+        "surfaces/mobile/apple",
+        "surfaces/mobile/android",
+        "surfaces/mobile/harmonyos"
+      ],
+      "validation_evidence": [
+        "全文核八状态、GestureSession唯一submissionId与系统中断默认取消/保留"
+      ],
+      "unverified": [
+        "未按HTML参数宣称平台达标或运行传感器/真实Agent"
+      ]
+    },
+    {
+      "index": 161,
+      "path": "docs/plan/2026-10-09-complete-implementation/接入研究核对.md",
+      "classification": "consumer-Agent-direction-and-onboarding-evidence",
+      "commits": [
+        "4e6bb389405e3d2403f988914d1d80ebfe7d60b8",
+        "3a2aa12e6d5655c264c28516384331e00bf95ef7",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "dc361b09473474cc5e9d48e7a245c068f08b0bbc"
+      ],
+      "body_read": true,
+      "status": "dated-integration-research-scope",
+      "conclusion": "dot/Grok Bot/Muse分别独立profile，不以模型API或反向工具调用充控制能力；抓取失败非产品不存在，官方初查也非全部接口不存在证明。未来首次往返和撤销须具名真实能力证据，配置卡片不能结项。",
+      "source_paths": [
+        "docs/implementation/2026-10-09/support-matrix.json",
+        "apps/web/src/owner/personal-product-connections.tsx"
+      ],
+      "validation_evidence": [
+        "全文核四对象可得/不可得结论与逐profile字段"
+      ],
+      "unverified": [
+        "未重核现行外部官方接口、真实账号或平台审核"
+      ]
+    },
+    {
+      "index": 162,
+      "path": "docs/plan/2026-10-13-ai-native/PLAN-v1.md",
+      "classification": "AI-native-current-intent-proposal",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "historical-rejected-plan-v1",
+      "conclusion": "v1保留本机TTS和常驻播放整合缺口，明确是578de74设计不是九端交付；其P1手动本机收听已被v2删除，不能将此旧承诺回写当前播放旁路。九类设备和阶段目标不直接授新权限。",
+      "source_paths": [
+        "apps/web/src/presentation/playback.ts",
+        "apps/gateway/src/modules/presentation/domain/policy.ts",
+        "apps/web/src/device/device.tsx"
+      ],
+      "validation_evidence": [
+        "全文核P1–P6、七合同与v1独立RED对应"
+      ],
+      "unverified": [
+        "未把v1设计GREEN或实现完成；未验九端"
+      ]
+    },
+    {
+      "index": 163,
+      "path": "docs/plan/2026-10-13-ai-native/PLAN.md",
+      "classification": "current-intent-authorized-playback-design",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "normative-AI-native-plan-v2",
+      "conclusion": "v2落实无本机TTS旁路、新首页卸DevicePresentation、Watch无新派发，Harmony保留unsigned/signing预检边界。允许开始P1只设计可实施，不证明后续字幕/跨端交接/九端完整闭环；与实际README整体INCOMPLETE一致。",
+      "source_paths": [
+        "apps/web/src/device/device.tsx",
+        "apps/web/src/device/personal-focus.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-device-input-permissions.ts"
+      ],
+      "validation_evidence": [
+        "全文核v1处置、P4 Harmony及v2/v3权限分期"
+      ],
+      "unverified": [
+        "未验所有后续阶段/硬件与签名发布"
+      ]
+    },
+    {
+      "index": 164,
+      "path": "docs/plan/2026-10-13-ai-native/implementation-review-v1.md",
+      "classification": "queue-paused-state-not-refreshed",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "historical-P2-functional-RED",
+      "conclusion": "原缺陷是queue返回新paused未合catalog导致恢复/暂停两方向UI陈旧；不是网关本身不能恢复。原13组夹具范围有限，v2另记修复不覆盖旧报告。",
+      "source_paths": [
+        "apps/web/src/device/tasks.tsx",
+        "apps/gateway/src/adapters/sqlite/agent-input.ts",
+        "scripts/verify-ai-native-focus.mjs"
+      ],
+      "validation_evidence": [
+        "全文核触发、后果及13组证据边界"
+      ],
+      "unverified": [
+        "未重新运行旧坏候选或真实原端暂停"
+      ]
+    },
+    {
+      "index": 165,
+      "path": "docs/plan/2026-10-13-ai-native/implementation-review-v2.md",
+      "classification": "acceptQueue-session-state-merge",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "historical-targeted-fix-acceptance",
+      "conclusion": "acceptQueue更新匹配session与messages，初选/对账/提交回查同走此处，带世代避免串会话；暂停→恢复→暂停是合适反证。18组为作者组件fixture，本报告只源复核，不称整体P1 GREEN。",
+      "source_paths": [
+        "apps/web/src/device/tasks.tsx",
+        "scripts/verify-ai-native-focus.mjs"
+      ],
+      "validation_evidence": [
+        "全文核三入口和pausedOverride两方向断言描述"
+      ],
+      "unverified": [
+        "未重跑18组或真实麦克风/Agent"
+      ]
+    },
+    {
+      "index": 166,
+      "path": "docs/plan/2026-10-13-ai-native/review-v1.md",
+      "classification": "unauthorized-local-TTS-and-old-auto-player",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "historical-plan-RED",
+      "conclusion": "两个独立触发分别为read-text被当朗读权和父层DevicePresentation自动事件，单检查新Tasks不足。v2删除旁路并卸播放器回应实际调用链，旧RED保留其固定v1/578de74范围，不应泛称当前仍有该设计问题。",
+      "source_paths": [
+        "apps/gateway/src/modules/presentation/domain/policy.ts",
+        "apps/web/src/presentation/device.tsx",
+        "apps/web/src/presentation/playback.ts"
+      ],
+      "validation_evidence": [
+        "全文核静音/profile/安静策略、auto/hitl及Watch限制"
+      ],
+      "unverified": [
+        "未运行历史音频/真实设备"
+      ]
+    },
+    {
+      "index": 167,
+      "path": "docs/plan/2026-10-13-ai-native/review-v2.md",
+      "classification": "v2-design-acceptance-before-P1",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "6ec3f964e0b64ad83ba2cfd51d8fa19d8afa8265"
+      ],
+      "body_read": true,
+      "status": "historical-plan-only-GREEN",
+      "conclusion": "GREEN明确只允许开始P1，源码当时仍旧首页不构成误报；要求已有/在途播放进入即停的负例，保留Watch限制与真实能力分期。与后续实际实施文档不冲突，不能当九端运行验收。",
+      "source_paths": [
+        "apps/web/src/device/device.tsx",
+        "apps/web/src/presentation/device.tsx",
+        "apps/gateway/src/adapters/sqlite/personal-device-input-permissions.ts"
+      ],
+      "validation_evidence": [
+        "全文核四项修订接受及所有未验条件"
+      ],
+      "unverified": [
+        "未以设计review代替实现/运行检查"
+      ]
+    },
+    {
+      "index": 168,
+      "path": "docs/plan/2026-10-17-memory-retrieval-IMPL-PROMPT.md",
+      "classification": "memory-P0a-P0b-P1-execution-contract",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "historical-gated-implementation-handoff",
+      "conclusion": "必须先自然需求再开发收益才投P1，允许条件不足停受影响阶段；180/14天不是探针启动前提。§6.5独立原子compile及持久水位绑定不能被旧compile重放替代；禁止模型下载/私文云判为当时授权边界，后续本地标签用户授权另记。",
+      "source_paths": [
+        "scripts/memory-retrieval-budget-probe.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "apps/web/src/owner/personal-data-owner.tsx"
+      ],
+      "validation_evidence": [
+        "全文核七节、实际现有命令与拟新增能力分开、四拓扑FAIL不得抵消"
+      ],
+      "unverified": [
+        "P1未启动，不将纯离线编译称Owner到领取完整闭环"
+      ]
+    },
+    {
+      "index": 169,
+      "path": "docs/plan/2026-10-17-memory-retrieval-and-evolution.md",
+      "classification": "retrieval-and-evolution-gates-and-source-study",
+      "commits": [
+        "a486527a55188cb7c5e98c7d1e3fdb5c9a70b741"
+      ],
+      "body_read": true,
+      "status": "normative-research-plan-not-implemented-product",
+      "conclusion": "全文15节区分已有管理搜索/维护与拟Discover；§6.5要求完整scope changeSequence、最近影响到期及持久受保护选择绑定贯穿compile/enqueue/handoff，保留旧手动合同。QMD/EverOS/EverAlgo固定源码只借局部且先词法收益；向量/片段/Reflection各独立门槛，P0探针不扩为整套系统。后续报告P1 NOT_STARTED与本计划相符。",
+      "source_paths": [
+        "apps/gateway/src/adapters/sqlite/personal-search-index.ts",
+        "apps/gateway/src/adapters/sqlite/personal-data-access.ts",
+        "scripts/memory-retrieval-probe.ts",
+        "scripts/memory-retrieval-evaluation.ts"
+      ],
+      "validation_evidence": [
+        "按连续0–179/180–329/330–509/510–EOF全文读；核B0–B5同允许集、完整预算、unknown/gold/CI/采用与SLO边界"
+      ],
+      "unverified": [
+        "未重读外部三仓所有原始源码、重核官方版本或把研究benchmark当Anyvia运行证据"
+      ]
+    },
+    {
+      "index": 170,
+      "path": "docs/profiles/feishu-private-channel.md",
+      "classification": "Feishu-private-text-owned-runtime-profile",
+      "commits": [
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "0490905cd34668dc36a03c5107931d503ff7afd3",
+        "27a5a98433d03c16b9213daaa44742918869c97d",
+        "7fbfdd12da9ceec350a23b21d8b1dc54a5afb437",
+        "b588dafdfaf0b25a44de8629388e12019e8cc3cc",
+        "6b017b4d6fc243d2d260ffd9fa3b0382c04cfcc1",
+        "1c3c8957ddefa1cfbed6a075272fc78c97ebfaf7",
+        "11716044e6feb538c68f16b399cbccd8e1cc4fdb",
+        "708dd142903d2395417b44229dd8f0685ba2a5eb",
+        "63ecb55cbb1e6a78bf3eacfbb5cffc7d9f984017",
+        "8cf3c5329089bd34360cee8a3931b87b953a6fb1",
+        "176f87ed1ad7ec55ace1d4611f40df8ac420a711",
+        "b0f6931d58d561d433460be5fb035d38eabc1399",
+        "e824558be7179f116811dc9d2dbfb4a5c2e21216"
+      ],
+      "body_read": true,
+      "status": "layered-historical-channel-contract",
+      "conclusion": "9-27顶部优先确认9-23受限新会话和分页/撤权实测，底部缺凭据/0次调用属旧截面；完整C3续问/steer与常驻仍关闭。持久业务UUID、unknown不重发、授权指纹与专属stdio runtime receipt为明确合同，weak IM不获得原生高权批准。",
+      "source_paths": [
+        "apps/gateway/src/channels/feishu/transport.ts",
+        "apps/gateway/src/channels/feishu/channel.ts",
+        "apps/gateway/src/adapters/codex-control.ts"
+      ],
+      "validation_evidence": [
+        "全文交叠读取恢复遗漏段；核schema2、ACK后commit、停止顺序、额度不返还和48h去重/24h接受窗"
+      ],
+      "unverified": [
+        "未读env/账户、发送飞书或调用模型，未将历史旧授权继承本轮"
+      ]
+    },
+    {
+      "index": 171,
+      "path": "docs/project-relationship.md",
+      "classification": "Anyvia-and-Assistant-project-identity",
+      "commits": [
+        "578de7478fb8336ff016e688c6efff92e18f1372"
+      ],
+      "body_read": true,
+      "status": "current-repository-and-release-boundary",
+      "conclusion": "Assistant为独立可选来源端且保留SayDo标识兼容，不是额外第三安装组件；新仓main承接不等于Release/新品牌安装包。原审批仍Source强认证权威，ACK非批准，跨仓验证需两完整SHA，旧仓CI secrets和许可不能从push自动继承。",
+      "source_paths": [
+        "apps/gateway/src/gateway/personal-saydo-business-http.ts",
+        "packages/connector-api",
+        "docs/windows-two-repositories-test-prompt.md"
+      ],
+      "validation_evidence": [
+        "全文核两仓基线bfd16842/fd16ca8d、旧仓历史与发布要求"
+      ],
+      "unverified": [
+        "未访问远端仓当前权限/CI或原生双仓完整验收"
+      ]
+    },
+    {
+      "index": 172,
+      "path": "scripts/runtime/README.md",
+      "classification": "candidate-runtime-cli-operations",
+      "commits": [
+        "fed0f62008ab16005f3f9de21949c3baff6a041b",
+        "c952379256e100062fe3c256a396447b4fda3029",
+        "f26278359986285d692f475b17530f869f784b75",
+        "5232f509a6532417d7466136d760303fc3cf24ba",
+        "e57632a947afb2700af0d5c3e80457dc4ac79a4f",
+        "e617ec130831cf052fc9c0d3eb384afa52a2e91f",
+        "eb39219eabd95d71f098268967b91855f8a765d9",
+        "8a1b08675a22f9a2f3979e62acdece3676d89ded"
+      ],
+      "body_read": true,
+      "status": "current-runtime-workflow-with-platform-caveats",
+      "conclusion": "运行脚本按候选目录组合启动、探活、停止与日志，区分源码开发、打包目录和平台入口；公开示例不授权读取实际日用配置或迁移服务。当前开发合同应与CONTRIBUTING命令优先级共同读取，不把旧截面native构建记录当这台机器已安装。",
+      "source_paths": [
+        "scripts/runtime",
+        "apps/gateway/src/packaged-service.ts",
+        "scripts/build-delivery.ts"
+      ],
+      "validation_evidence": [
+        "前轮已逐段全文读取运行README两次并核脚本入口与service导出"
+      ],
+      "unverified": [
+        "未启动/停止用户日用服务，未执行远程或原生安装"
+      ]
+    },
+    {
+      "index": 173,
+      "path": "tests/fixtures/migrations/captured-1.0/README.md",
+      "classification": "captured-real-old-Gateway-migration-inputs",
+      "commits": [
+        "b0f6931d58d561d433460be5fb035d38eabc1399",
+        "e824558be7179f116811dc9d2dbfb4a5c2e21216"
+      ],
+      "body_read": true,
+      "status": "synthetic-historical-runtime-fixture-provenance",
+      "conclusion": "真实1.0指未修改91abbe旧Gateway生成的合成SQL/JSONL，非真实服务用户数据；三迁移场景保原routing hash，当前daily不再启动旧runtime。重捕获需历史POSIX，Windows消费固定夹具即可，不能拿当前Store手工造行替历史输入。",
+      "source_paths": [
+        "tests/core-daily.test.ts",
+        "tests/helpers/capture-legacy-1.0.py",
+        "tests/fixtures/migrations/captured-1.0"
+      ],
+      "validation_evidence": [
+        "全文核roundtrip表/schema对象与固定ID/时间范围"
+      ],
+      "unverified": [
+        "未重捕获历史runtime、验真实日用数据库迁移或解读合成凭据为生产秘密"
+      ]
+    },
+    {
+      "index": 174,
+      "path": "tools/avatar-decoder/README.md",
+      "classification": "platform-isolated-avatar-decoder",
+      "commits": [
+        "34c94b8404f96dcf5b41be8c57e4d64974e5ddb2",
+        "1ccff2488ec76f75de3e9964ec4fa17401965a51",
+        "f03d1692c0f504f3dc569a90e7eacbbcff2117b7",
+        "37137f93a8b3fe436fe5f38b3abc23cd4f9c0b2e",
+        "6f8675bea3ca637e16f49695ffbb437aba24cf7c",
+        "a884360d9b2d13e06bc6c3239f3f39fce85d0cbb",
+        "3dbc27b4fac8f5c9f96d3f9d5c72f11b6958aa6d",
+        "6bd353d31bcaa52da98ce552c90ab77c926ea5b7",
+        "67854583dd7e060a77115e7dfa07ac6317ce4292",
+        "82af7ab7ca0cfa48da464ace8c2b33799368f909",
+        "0490905cd34668dc36a03c5107931d503ff7afd3",
+        "27a5a98433d03c16b9213daaa44742918869c97d",
+        "6b017b4d6fc243d2d260ffd9fa3b0382c04cfcc1",
+        "708dd142903d2395417b44229dd8f0685ba2a5eb",
+        "176f87ed1ad7ec55ace1d4611f40df8ac420a711",
+        "9b294570a4972221b7f196ad95c656eed62327a8",
+        "f7196890767e3fe377f2c90d6053d22583e8281c",
+        "e47ba3dff0923202bcdbefa6bde1bbc44e5a416a",
+        "403d409b46a9d86884fbbaf4756dfc70b1ff5184"
+      ],
+      "body_read": true,
+      "status": "current-decoder-operation-requirement",
+      "conclusion": "macOS用预装本地Docker镜像受cgroup限制且--pull=never，无runtime/inprocess/RSS-only降级；Linux用bwrap/prlimit而不改宿主namespace策略。镜像选择不安装TTS，用户指定其他受信Node22镜像仍需本地准备。",
+      "source_paths": [
+        "tools/avatar-decoder",
+        "apps/gateway/src/avatars/isolate.ts",
+        "scripts/docker/build.py"
+      ],
+      "validation_evidence": [
+        "全文核资源/网络/用户/只读/超时和失败关闭说明"
+      ],
+      "unverified": [
+        "未build镜像、运行decoder沙箱或改宿主安全设置"
+      ]
+    }
+  ],
+  "completed": 175,
+  "document_body_coverage": "175/175 complete bodies read; source anchors identify associated modules, not a claim every module line was audited",
+  "coverage_limits": [
+    "175条逐正文分类和特定语义结论已完成；不是175项全部当前规范实施通过",
+    "计划、历史截面、调查、演示及来源材料按各自地位核查；未将原始证据/恢复树当当前产品规范逐行要求",
+    "实现提交全部建立双向关联，部分只审具体hunk；每条unverified保留未审边界",
+    "未运行网络安全测试、构建、平台安装、真实账户或日用数据；已有日志不替代源码核查"
+  ]
+}

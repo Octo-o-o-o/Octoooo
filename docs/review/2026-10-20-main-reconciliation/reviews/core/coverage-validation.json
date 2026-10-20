@@ -1,0 +1,22 @@
+{
+  "candidate": "c94bff678b3eb39e50b0563bfe00e78972770d9c",
+  "documents": 175,
+  "commits": {
+    "total": 71,
+    "full_source_diff": 18,
+    "partial_source_diff": 53,
+    "pending": 0
+  },
+  "missing_anchors": [],
+  "historical_only_anchors": [
+    {
+      "type": "commit",
+      "index": 70,
+      "commit": "549ad54bb89179796399649dd5a2f831590d5bac",
+      "path": ".github/workflows/native-surfaces.yml",
+      "meaning": "exists at reviewed historical commit; removed by later candidate, not claimed as current implementation"
+    }
+  ],
+  "incomplete_document_records": [],
+  "incomplete_commit_records": []
+}

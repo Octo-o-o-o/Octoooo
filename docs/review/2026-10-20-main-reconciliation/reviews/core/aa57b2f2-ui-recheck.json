@@ -1,0 +1,23 @@
+{
+  "candidate": "aa57b2f243b81a6086a381edcd1601ffc504be09",
+  "scope": "ordinary UI Promise state and synthetic AssetStore value contract; no network/OS store/build",
+  "checks": [
+    "background confirmation resolve ignored",
+    "background confirmation reject ignored",
+    "old confirmation cannot replace newer turn",
+    "new project clears previous session",
+    "new local draft cannot overwrite unknown",
+    "explicit not-found retry preserves original body and ID",
+    "other binding cannot reconcile or resend",
+    "accepted original lookup clears ledger without POST",
+    "uncertain last-marker commit retains recoverable chunked original",
+    "occupied immutable ledger rejects replacement and wrong clear",
+    "confirmed clear removes marker and its parts"
+  ],
+  "status": "PASS",
+  "unverified": [
+    "Harmony compiler/device AssetStore durability and crash semantics",
+    "cross-process simultaneous store mutation",
+    "native UI/ASR and server network behavior"
+  ]
+}

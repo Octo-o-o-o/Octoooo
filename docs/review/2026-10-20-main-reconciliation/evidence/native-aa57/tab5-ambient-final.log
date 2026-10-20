@@ -1,0 +1,14 @@
+[  9%] Built target lvgl_thorvg
+[ 99%] Built target lvgl
+[100%] Built target ambient-test
+start
+lv_init
+show
+shown
+contrast passed
+transactions passed
+resize
+tap
+PASS: separate simple/console layouts, saved console layout, tap toggle and original layout restored
+render
+PASS: 1440 contrasts, clock glyphs, cancel/save/failure/bounds, tap toggles navigation, component taps, page selection, editor isolation, auto-hide, LVGL rendering

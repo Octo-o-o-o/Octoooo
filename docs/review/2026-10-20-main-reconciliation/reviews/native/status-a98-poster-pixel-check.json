@@ -1,0 +1,28 @@
+{
+  "candidate": "a98fd785846cd48962ae7eba80e4687e2801a69c",
+  "evidenceOrigin": "parent ran actual LVGL complete display flush; reviewer independently decoded both PPMs and compared every pixel; reviewer did not run parent renderer",
+  "sources": {
+    "poster-before.ppm": "a34780a767b1923a0ae958519a54d0b38beed669111d7c2cd55e509459553140",
+    "poster-after.ppm": "5e731bbc42f1e86b10935eb296238c692c2c729a38378dade7697582497905f1"
+  },
+  "allChangedPixels": 2304,
+  "changedBoundingBox": [
+    1200,
+    72,
+    1247,
+    119
+  ],
+  "glyphArea": [
+    1176,
+    24,
+    1239,
+    87
+  ],
+  "glyphChangedPixels": 640,
+  "glyphChangedBoundingBox": [
+    1200,
+    72,
+    1239,
+    87
+  ]
+}

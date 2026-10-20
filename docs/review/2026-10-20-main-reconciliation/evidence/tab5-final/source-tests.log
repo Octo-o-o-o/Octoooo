@@ -1,0 +1,8 @@
+...PASS: HTTP 401/403 invalidate before audio, transport/invalid payload stay unknown, verified empty is distinct, stale epochs ignored
+.PASS: production sampler, I2C failures/recovery, signed charge current, RSSI, stale data, tick wrap
+.
+----------------------------------------------------------------------
+Ran 5 tests in 1.942s
+
+OK
+PASS actual TX allocation/rejection/cleanup branches: oversized zero-copy and copied frames, normal frames, allocation failure; ASan/UBSan

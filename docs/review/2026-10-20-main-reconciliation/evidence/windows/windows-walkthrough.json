@@ -1,0 +1,86 @@
+{
+  "exitCode": 0,
+  "mode": "programmatic WinForms/WebView2 integration; not physical UI clicks",
+  "results": [
+    {
+      "name": "initialize-private-home",
+      "passed": true
+    },
+    {
+      "name": "job-start-and-hmac",
+      "passed": true
+    },
+    {
+      "name": "repeat-start-one-owned-process",
+      "passed": true
+    },
+    {
+      "name": "fixed-runtime-owner-panel",
+      "passed": true
+    },
+    {
+      "name": "programmatic-first-connect",
+      "passed": true
+    },
+    {
+      "name": "synthetic-message-rendered",
+      "passed": true
+    },
+    {
+      "name": "preference-persistence",
+      "passed": true
+    },
+    {
+      "name": "preference-burst-immediate-close-drains-durable-final-values",
+      "passed": true
+    },
+    {
+      "name": "website-light-dark-and-reload",
+      "passed": true
+    },
+    {
+      "name": "popup-iframe-navigation-blocked",
+      "passed": true
+    },
+    {
+      "name": "remote-main-navigation-and-http-redirect-no-token-leak",
+      "passed": true
+    },
+    {
+      "name": "pairing-scopes-and-revocation-reload",
+      "passed": true
+    },
+    {
+      "name": "reset-reload-does-not-restore-token",
+      "passed": true
+    },
+    {
+      "name": "live-webview-rejects-port-replacement-certificate-before-http-or-websocket-credentials",
+      "passed": true
+    },
+    {
+      "name": "close-panel-keeps-gateway",
+      "passed": true
+    },
+    {
+      "name": "stop-owned-gateway",
+      "passed": true
+    },
+    {
+      "name": "restart-preserves-instance",
+      "passed": true
+    },
+    {
+      "name": "external-instance-connect-and-stop-does-not-kill",
+      "passed": true
+    },
+    {
+      "name": "port-conflict-receives-no-bearer-and-survives",
+      "passed": true
+    },
+    {
+      "name": "unexpected-owned-child-exit-is-fault-and-retryable",
+      "passed": true
+    }
+  ]
+}

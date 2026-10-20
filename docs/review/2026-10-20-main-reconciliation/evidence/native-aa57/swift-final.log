@@ -1,0 +1,51 @@
+Building for debugging...
+[1 / 5]
+Build complete! (0.66 sec)
+[1/44] Testing OctoCoreTests.EncryptedInputDraftTests/testT10331IndependentInstancesRejectStaleCASAndCorruption
+[2/44] Testing OctoCoreTests.AssistantClientTests/testSpriteClockAndSpeechCueDoNotTreatManualAsAutomatic
+[3/44] Testing OctoCoreTests.EncryptedInputDraftTests/testT10336ConcurrentStoreInstancesCannotBothWinCAS
+[4/44] Testing OctoCoreTests.GoldenTests/testSharedWireRejectsOutOfOrderPageAndDeltaGap
+[5/44] Testing OctoCoreTests.AssistantClientTests/testTurnDecodesSpeechAndSendsDeviceHeadersWithoutLeakingTokenInBody
+[6/44] Testing OctoCoreTests.LockCanvasTests/testCutoutRaisesContentInsets
+[7/44] Testing OctoCoreTests.LockCanvasTests/testIPadPro13AndWidePhoneDoNotBreak
+[8/44] Testing OctoCoreTests.LockCanvasTests/testIPadPro11LandscapeFillsTaskWithoutVoid
+[9/44] Testing OctoCoreTests.EncryptedInputDraftTests/testT10330EncryptedRoundtripAndOriginalScope
+[10/44] Testing OctoCoreTests.LockCanvasTests/testIPadPro11PortraitSplitsTimeAndUsage
+[11/44] Testing OctoCoreTests.AssistantClientTests/testSpeechInboxKeepsEventsThatASingleSerialChangeWouldCoalesce
+[12/44] Testing OctoCoreTests.AssistantClientTests/testMapsUnauthorizedForbiddenTimeoutAndRateLimit
+[13/44] Testing OctoCoreTests.AssistantClientTests/testSpeechQueuesClampZeroCapacityAndStayBounded
+[14/44] Testing OctoCoreTests.GoldenTests/testSharedWirePagesReadDeltaAndRevocation
+[15/44] Testing OctoCoreTests.AssistantClientTests/testSettingsDoNotStoreToken
+[16/44] Testing OctoCoreTests.LockCanvasTests/testMatePadMiniPortraitMatchesSplit
+[17/44] Testing OctoCoreTests.LockCanvasTests/testMatePadMiniLandscapeKeepsArtGap
+[18/44] Testing OctoCoreTests.AssistantClientTests/testSpeechFallsBackToTruncatedText
+[19/44] Testing OctoCoreTests.LockCanvasTests/testShortPortraitParksUsageBesideClock
+[20/44] Testing OctoCoreTests.PersonalArtifactAndWatchTests/testExactArtifactBytesRejectMutationAndWrongLength
+[21/44] Testing OctoCoreTests.PersonalSummaryTests/testWeakSurfaceNeverReceivesActionOrCredentialHandoff
+[22/44] Testing OctoCoreTests.SyncCacheTests/testLatePageCannotRepopulateRevokedCache
+[23/44] Testing OctoCoreTests.PersonalArtifactAndWatchTests/testWatchExpiredFutureAndOversizedPacketsRejected
+[24/44] Testing OctoCoreTests.SyncCacheTests/testEndpointRejectsCredentialsRemoteCleartextAndPaths
+[25/44] Testing OctoCoreTests.PersonalSummaryTests/testExplicitSummaryAndExpiredDenied
+[26/44] Testing OctoCoreTests.PersonalInputTests/testT10361ReceiptCannotChangeOriginalRequestOrClaimExecution
+[27/44] Testing OctoCoreTests.SyncCacheTests/testGapAndWrongBindingInvalidate
+[28/44] Testing OctoCoreTests.SyncCacheTests/testDuplicateAndChangedAuthorizationClearStaging
+[29/44] Testing OctoCoreTests.ReplySpeechPreferenceTests/testDisabledPreferenceBlocksGatewayRepliesAndActionResults
+[30/44] Testing OctoCoreTests.PersonalInputTests/testT10365MonetaryPermissionRequiresMatchingModelBudget
+[31/44] Testing OctoCoreTests.ReplySpeechPreferenceTests/testApprovalSpeechRetainsItsIndependentAdmissionPath
+[32/44] Testing OctoCoreTests.PersonalSummaryTests/testDuplicateIdentityAndUnknownBusinessStateRejected
+[33/44] Testing OctoCoreTests.PersonalInputTests/testT10362CrashAfterDurableClaimCannotResendOrRebind
+[34/44] Testing OctoCoreTests.PersonalArtifactAndWatchTests/testWatchDraftPreservesNegationAndNumbersWithoutAnyTarget
+[35/44] Testing OctoCoreTests.SyncCacheTests/testIncompleteFinalPageAndExpiredReject
+[36/44] Testing OctoCoreTests.PersonalArtifactAndWatchTests/testExpiredOversizedAndForgedSourceArtifactRejected
+[37/44] Testing OctoCoreTests.SyncCacheTests/testUsageUnknownOverflowStaleAndResetDoesNotZero
+[38/44] Testing OctoCoreTests.SyncCacheTests/testStagingCommitsOnlyAfterAllPages
+[39/44] Testing OctoCoreTests.SyncCacheTests/testRemovalAndLateDelta
+[40/44] Testing OctoCoreTests.UsageBoardTests/testAccountSplitAndSubscriptionTokensHidden
+[41/44] Testing OctoCoreTests.UsageBoardTests/testFeaturedWindowsAndBoardPack
+[42/44] Testing OctoCoreTests.UsageBoardTests/testSaverRowsPreferWeeklyAndLockTasks
+[43/44] Testing OctoCoreTests.UsageBoardTests/testMoneyKeepsCurrencyAndDecimals
+[44/44] Testing OctoCoreTests.UsageBoardTests/testIdleWeatherLibraryAndShanghaiClock
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

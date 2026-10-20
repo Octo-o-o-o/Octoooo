@@ -1,0 +1,82 @@
+{
+  "candidate": "aa57b2f243b81a6086a381edcd1601ffc504be09",
+  "mode": "actual ETS methods/classes transpiled; synthetic OS AssetStore and client transports; no native device claim",
+  "cases": [
+    {
+      "name": "late confirmation after background does not refill projection",
+      "pass": true,
+      "details": []
+    },
+    {
+      "name": "new project clears old session and sends project B",
+      "pass": true,
+      "details": {
+        "request_id": "00000000-0000-4000-8000-000000000003",
+        "text": "immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable immutable",
+        "project_id": "project-B",
+        "workspace_revision": "rev-B"
+      }
+    },
+    {
+      "name": "unknown original blocks independent new submission and keeps current edit",
+      "pass": true,
+      "details": {
+        "posts": 1,
+        "text": "different edited draft"
+      }
+    },
+    {
+      "name": "explicit lookup 404 retries exact immutable original identity and text",
+      "pass": true,
+      "details": {
+        "firstId": "00000000-0000-4000-8000-000000000003",
+        "retriedId": "00000000-0000-4000-8000-000000000003"
+      }
+    },
+    {
+      "name": "found original clears pending without POST",
+      "pass": true,
+      "details": {
+        "posts": 2,
+        "session": "accepted-session"
+      }
+    },
+    {
+      "name": "different binding cannot reconcile or resend original",
+      "pass": true,
+      "details": "请回到原设备绑定核对；没有重新发送。"
+    },
+    {
+      "name": "non-NOT_FOUND credential-store error blocks overwrite and send",
+      "pass": true,
+      "details": "无法核对原提交，草稿保留。"
+    },
+    {
+      "name": "large UTF8 record uses <=1KiB immutable parts and marker last",
+      "pass": true,
+      "details": {
+        "parts": 5
+      }
+    },
+    {
+      "name": "store rejects mutation of unresolved record",
+      "pass": true
+    },
+    {
+      "name": "incomplete pre-marker part write does not expose pending record",
+      "pass": true,
+      "details": {
+        "remaining": 0
+      }
+    },
+    {
+      "name": "actual request rejects settled reply after generation invalidation and destroys HTTP handle",
+      "pass": true,
+      "details": {
+        "staleRejected": true,
+        "destroyed": 1,
+        "remainingRequests": 0
+      }
+    }
+  ]
+}

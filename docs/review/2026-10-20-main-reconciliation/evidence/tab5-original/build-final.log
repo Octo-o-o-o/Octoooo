@@ -1,0 +1,30 @@
+PASS: production sampler, I2C failures/recovery, signed charge current, RSSI, stale data, tick wrap
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.804s
+
+OK
+PASS: blank draft disabled, Enter edits only, discard keeps content, explicit submit once, busy repeat ignored
+PASS: unknown/expired status and unavailable catalog block recording; disconnect clears readiness; draft stays editable; verified empty catalog permits general assistant; stop remains available
+PASS: voice refresh cannot raise internal navigation over standby; tap hide and navigation restore
+PASS: fusion glyph visible across all page snapshots, state/skin/style matrix and header bounds
+PASS: actual production LVGL trees; synthetic host fixtures; no network or device actions.
+PASS: console restored at startup, header single-line bounds and headings initialized
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.384s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.688s
+
+OK
+PASS: HTTP 401/403 invalidate before audio, transport/invalid payload stay unknown, verified empty is distinct, stale epochs ignored
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.416s
+
+OK
+94ad224d51ae83d5ddc2d41b879089a9201bff6d2e0e06a107fff283408ef8ad  /Users/wangyixiao/WorkSpace/Anyvia-battery-status-20261020/firmware-build/octoooo_tab5.bin
+PASS: status sampler, production LVGL, assistant regressions and complete ESP-IDF firmware

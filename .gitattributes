@@ -13,3 +13,7 @@ docs/implementation/2026-10-09/evidence/w08-acp/w08-acp-production48-review.zip 
 
 # 固定项目构建运行时字节，不做换行转换。
 scripts/runtime/*.zip -text
+
+# Frozen reconciliation logs, independent reviews and rendered evidence retain bytes.
+docs/review/2026-10-20-main-reconciliation/evidence/** -text whitespace=-blank-at-eol,-blank-at-eof
+docs/review/2026-10-20-main-reconciliation/reviews/** -text whitespace=-blank-at-eol,-blank-at-eof

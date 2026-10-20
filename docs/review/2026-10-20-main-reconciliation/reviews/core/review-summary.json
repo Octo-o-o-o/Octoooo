@@ -1,0 +1,72 @@
+{
+  "reviewer": "security_data_review",
+  "mode": "fresh read-only ordinary function, contract, data lifecycle and document semantics",
+  "document_candidate": "c94bff678b3eb39e50b0563bfe00e78972770d9c",
+  "repair_recheck_candidate": "aa57b2f243b81a6086a381edcd1601ffc504be09",
+  "verdict": "INCOMPLETE",
+  "interpretation": "All 175 assigned document bodies and specific semantic correspondence records are complete. The 71 implementation commits are traceable, but only 18 full diffs and 53 selected source-hunk reviews were performed; this is not full semantic acceptance of every implementation line or every platform. A confirmed P2 current documentation conflict remains recorded at the recheck SHA.",
+  "completed": {
+    "document_bodies": 175,
+    "specific_document_records": 175,
+    "traceable_implementation_commits": 71,
+    "full_source_diffs": 18,
+    "partial_source_hunk_reviews": 53,
+    "ordinary_extracted_source_state_checks_passed": 11,
+    "missing_source_anchors": 0
+  },
+  "closed_old_findings_at_repair_candidate": [
+    {
+      "finding": "voiceConfirm stale asynchronous completion after background or changed turn",
+      "evidence": "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets:1202 captures epoch/turn/confirmation/client and gates both then/catch on foreground and connected; extracted Promise resolve/reject/change-turn checks passed"
+    },
+    {
+      "finding": "voicePick project retains previous voiceSession",
+      "evidence": "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets:1098 clears session for project pick; extracted new-project send uses project_id and no old session_id"
+    },
+    {
+      "finding": "unknown submission overwritten or retried with a new request ID",
+      "evidence": "Index.ets:1230 refuses existing or legacy unknown; :1259 GET reconciles original request; :1268 resend uses original immutable body and binding; VoicePending.ets:64 immutable save precedes POST"
+    },
+    {
+      "finding": "normal project request 202 treated as failure",
+      "evidence": "surfaces/mobile/harmonyos/entry/src/main/ets/model/SurfaceClient.ets:374 accepts 202 for requests only; action endpoint retains 200 contract"
+    },
+    {
+      "finding": "brand early fixed navigation/no-independent-dialogue policy conflicts with later current design",
+      "evidence": "docs/brand/design-translation.md:17 explicitly prioritizes later experience 10/14 and AI-native plans and marks the old fixed three tabs/no-dialogue assumptions superseded"
+    }
+  ],
+  "new_confirmed_findings": [
+    {
+      "id": "DOC-VOICE-LIMITS",
+      "priority": "P2",
+      "status_at_aa57b2f2": "OPEN",
+      "location": "README.md:124",
+      "actual_contract": "apps/gateway/src/modules/voice/domain/audio.ts:1 TTL 240000; :3 max total 6MiB; :9 max duration 180000",
+      "introduced_by": "8bdada65e0fb4fb360dbec7b28b7fd620ffaeb42",
+      "trigger_and_consequence": "A reader of the unqualified current voice overview gets 1MiB/120s although the running contract permits 6MiB/240s and 180s recording, underestimating memory retention and conflicting with the implemented recording duration.",
+      "requested_change": "Update the current overview to the actual memory/TTL/duration limits and distinguish base64 text size from raw PCM chunk bytes.",
+      "independent_high_impact_check_required": false
+    }
+  ],
+  "new_pending_ledger_boundary": [
+    "Marker is committed last with THROW_ERROR; 1KiB immutable parts and uncertain marker-commit-then-error recovery were independently checked using in-memory synthetic values.",
+    "Wrong binding and replacement of occupied unknown are refused; explicit GET not-found retry retains original ID/body/recipient; accepted original GET clears without POST.",
+    "Actual OS AssetStore durability, device crash recovery and orphan-part reclamation after a definitely uncommitted marker are not established by these checks.",
+    "Cross-process simultaneous mutation, native UI/ASR, real HTTP and platform compilation were not executed by this reviewer."
+  ],
+  "not_performed": [
+    "Previously filtered network/security test or any workaround",
+    "Builds, protocol/web/dist generation, source modification, commits, push or cleanup",
+    "Reading .env, daily databases, personal signing or credential files",
+    "Real platform installation, real accounts, live sensor/push, or long-run production acceptance",
+    "Treating existing author reports or logs as replacements for source review"
+  ],
+  "reports": [
+    "semantic-documents.json",
+    "semantic-commits.json",
+    "coverage-validation.json",
+    "aa57b2f2-ui-recheck.mjs",
+    "aa57b2f2-ui-recheck.json"
+  ]
+}

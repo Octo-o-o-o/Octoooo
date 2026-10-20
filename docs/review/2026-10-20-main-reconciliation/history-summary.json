@@ -24,5 +24,11 @@
   "evidence_files": 3454,
   "evidence_failures": [],
   "supporting_artifacts": 3847,
-  "supporting_artifacts_is_not_a_semantic_review_count": true
+  "supporting_artifacts_is_not_a_semantic_review_count": true,
+  "semantic_document_bodies_or_equivalent_repeated_prompts": 325,
+  "semantic_implementation_documentation_commit_records": 171,
+  "total_commits_with_individual_semantic_records": 210,
+  "semantic_review_is_not_all_lines_or_platform_acceptance": true,
+  "supplemental_commits": 6,
+  "source_candidate": "0eb56420f9b3460c962daf035855165ebea84d18"
 }

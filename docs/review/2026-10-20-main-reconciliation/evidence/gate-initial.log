@@ -1,0 +1,1967 @@
+{"version":"v22.23.2-anyvia-ipc2","node":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime\\node.exe","signature":"Unsigned project runtime","directory":"C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime","sha256":"fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1","files":1970}
+Scope: all 7 workspace projects
+✓ Lockfile passes supply-chain policies (verified 1d ago)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1s using pnpm v11.20.0
+$ pnpm check:model-prices && pnpm build && pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm check:boundaries && pnpm check:upgrade-traceability && pnpm test
+$ tsx scripts/model-price-evidence.ts
+Pinned model price evidence covers the release acceptance window
+$ pnpm build:packages && pnpm --filter @anyvia/web build && pnpm --filter @anyvia/gateway build && pnpm --filter @anyvia/agent-host build && node scripts/build-legacy-entrypoints.mjs
+$ pnpm --filter @anyvia/contracts --filter @anyvia/client --filter @anyvia/connector-api run build
+Scope: 3 of 7 workspace projects
+protocol build$ tsx ../scripts/build-architecture-package.ts
+protocol build: {"output":"C:\\WorkSpace\\Octoooo\\protocol\\generated","schemas":177,"files":285,"mirrors":"matched","sharedFixtures":"matched"}
+protocol build: Done
+packages/connector-api build$ tsc -p tsconfig.json
+packages/client build$ tsc -p tsconfig.json
+packages/connector-api build: Done
+packages/client build: Done
+$ pnpm build:device && pnpm build:owner && pnpm build:execution
+$ node ../../scripts/build-react-web.mjs device
+vite v8.3.1 building client environment for device...
+transforming...
+✓ 55 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/device/sw.js                            0.33 kB
+dist/device/index.html                       0.51 kB │ gzip:   0.34 kB
+dist/device/favicon.svg                      0.58 kB │ gzip:   0.35 kB
+dist/device/icons/icon.svg                   0.58 kB │ gzip:   0.36 kB
+dist/device/offline.html                     0.75 kB │ gzip:   0.49 kB
+dist/device/manifest.webmanifest             0.96 kB
+dist/device/anyvia-device-sw.js              1.13 kB
+dist/device/icons/icon-192.png               5.91 kB
+dist/device/icons/icon-maskable-512.png     13.20 kB
+dist/device/icons/icon-512.png              19.58 kB
+dist/device/assets/index-DG-CZcyk.css       18.00 kB │ gzip:   4.64 kB
+dist/device/assets/index-BrI2TmI0.js     2,003.79 kB │ gzip: 264.47 kB │ map: 6,448.84 kB
+
+✓ built in 695ms
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+$ node ../../scripts/build-react-web.mjs owner
+vite v8.3.1 building client environment for owner...
+transforming...
+✓ 159 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/owner/assets/anyvia-mark-CjMgJ8gM.svg                            0.47 kB │ gzip:   0.28 kB
+dist/owner/index.html                                                 0.58 kB │ gzip:   0.34 kB
+dist/owner/offline/index.html                                         0.74 kB │ gzip:   0.42 kB
+dist/owner/offline/drafts-sw.js                                       1.81 kB
+dist/owner/assets/personal-artifacts-document.worker-DZefXFZQ.js      4.35 kB
+dist/owner/assets/pdf.worker.min-CjEcRF4W.mjs                     1,264.34 kB
+dist/owner/assets/client-jJoSvtIo.css                                 0.39 kB │ gzip:   0.20 kB
+dist/owner/assets/offline-gCzWprW8.css                                0.68 kB │ gzip:   0.39 kB
+dist/owner/assets/owner-CLFfWU70.css                                 34.37 kB │ gzip:   7.37 kB
+dist/owner/assets/offline-BON0os2c.js                                 6.03 kB │ gzip:   2.76 kB │ map:     15.94 kB
+dist/owner/assets/client-BDCoeJpd.js                                250.10 kB │ gzip:  78.93 kB │ map:  1,133.15 kB
+dist/owner/assets/personal-artifacts-pdf-CRf3MaD6.js                431.26 kB │ gzip: 129.78 kB │ map:  1,470.66 kB
+dist/owner/assets/owner-De60DmUs.js                               6,306.55 kB │ gzip: 599.46 kB │ map: 18,901.91 kB
+
+✓ built in 2.52s
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+$ node ../../scripts/build-react-web.mjs execution
+vite v8.3.1 building client environment for execution...
+transforming...
+✓ 27 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/execution/index.html                   0.41 kB │ gzip:  0.31 kB
+dist/execution/assets/index-Crs6wsJb.css    5.06 kB │ gzip:  1.78 kB
+dist/execution/assets/index-wulxlid3.js   274.22 kB │ gzip: 85.49 kB │ map: 1,204.84 kB
+
+✓ built in 188ms
+$ tsc -p tsconfig.json && node ../../scripts/copy-avatar-decoder.mjs --gateway
+$ tsc -p tsconfig.json
+$ eslint .
+$ tsc --noEmit && tsc -p examples/architecture/tsconfig.json && pnpm --filter @anyvia/web typecheck
+$ tsc -p tsconfig.json --noEmit
+$ tsx scripts/build-web-client.ts --check
+$ tsx scripts/workspace-boundaries.ts
+{"packages":6,"files":818,"edges":3924}
+$ node scripts/check-upgrade-traceability.mjs
+Traceability structure and evidence bindings valid. This is not product acceptance.
+$ vitest run --project node --maxWorkers=2
+
+ RUN  v4.1.11 C:/WorkSpace/Octoooo
+
+$ node --import tsx -- src/preflight.ts "--" "--env-file" "C:\\Users\\satan\\AppData\\Local\\Temp\\octoooo-preflight-isolate-4f302363bba43bd1b8b8489b\\.env"
+$ node --import tsx -- src/preflight.ts "--" "--env-file" "C:\\Users\\satan\\AppData\\Local\\Temp\\octoooo-preflight-cli-type-85fd08f596884b5383704709\\web"
+$ node --import tsx -- src/preflight.ts "--" "--env-file" "C:\\Users\\satan\\AppData\\Local\\Temp\\octoooo-preflight-cli-type-85fd08f596884b5383704709\\env dir with space"
+$ node --import tsx -- scripts/env-init.ts "--" "--env-file" "C:\\WorkSpace\\Octoooo\\.env.p0cli-19604"
+--db-path 缺少参数值
+--host 缺少参数值
+--callback-base 缺少参数值
+未知参数 --not-a-flag
+重复参数 --host
+--port 必须是 1-65535 的无前导零十进制整数
+未知参数 --weird
+$ node --import tsx -- scripts/env-init.ts "--" "--env-file=C:\\WorkSpace\\Octoooo\\.env.p0eq-19604" "--replace"
+ ❯ |node| tests/preflight.test.ts (50 tests | 1 failed) 29348ms
+     × 拒绝 tracked、仓库外、symlink、目录和缺 option 值，且不在写入前改目标 13ms
+ ❯ |node| tests/private-fs.test.ts (162 tests | 62 failed | 1 skipped) 35441ms
+       × 目录 symlink 作为专用父目录时拒绝且不改目标 15ms
+       × 可配置路径中的中间 symlink 被拒绝 10ms
+       × database 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变 9ms
+       × wal 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变 11ms
+       × shm 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变 11ms
+       × journal 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变 10ms
+       × jsonl 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变 10ms
+       × provider 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变 11ms
+       × env 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变 10ms
+       × database 经中间 broken symlink 被拒绝 12ms
+       × wal 经中间 broken symlink 被拒绝 7ms
+       × shm 经中间 broken symlink 被拒绝 7ms
+       × journal 经中间 broken symlink 被拒绝 9ms
+       × jsonl 经中间 broken symlink 被拒绝 11ms
+       × provider 经中间 broken symlink 被拒绝 8ms
+       × env 经中间 broken symlink 被拒绝 8ms
+       × 父目录 broken symlink 不当作缺失 8ms
+       × database symlink 被拒绝且指纹不变 10ms
+       × database broken-symlink 被拒绝且指纹不变 8ms
+       × database fifo 被拒绝且指纹不变 10ms
+       × wal symlink 被拒绝且指纹不变 10ms
+       × wal broken-symlink 被拒绝且指纹不变 11ms
+       × wal fifo 被拒绝且指纹不变 8ms
+       × shm symlink 被拒绝且指纹不变 10ms
+       × shm broken-symlink 被拒绝且指纹不变 11ms
+       × shm fifo 被拒绝且指纹不变 10ms
+       × journal symlink 被拒绝且指纹不变 11ms
+       × journal broken-symlink 被拒绝且指纹不变 11ms
+       × journal fifo 被拒绝且指纹不变 9ms
+       × jsonl symlink 被拒绝且指纹不变 10ms
+       × jsonl broken-symlink 被拒绝且指纹不变 9ms
+       × jsonl fifo 被拒绝且指纹不变 10ms
+       × provider symlink 被拒绝且指纹不变 9ms
+       × provider broken-symlink 被拒绝且指纹不变 11ms
+       × provider fifo 被拒绝且指纹不变 10ms
+       × env symlink 被拒绝且指纹不变 10ms
+       × env broken-symlink 被拒绝且指纹不变 10ms
+       × env fifo 被拒绝且指纹不变 8ms
+       × realpath 碰撞：JSONL symlink 指向 DB 9ms
+       × EventJournal append 前路径被换成 symlink 时拒绝且目标内容不变 113ms
+       × provider symlink 在创建 DB/JSONL 前拒绝 8ms
+       × provider broken symlink / 目录 / 缺失 / 非法清单均零落盘 9ms
+       × buildIsolatedEnv 拒绝 env symlink 与 broken symlink 9ms
+       × preflight 拒绝现存 wal symlink 且零写入 59ms
+       × preflight 拒绝现存 wal broken-symlink 且零写入 61ms
+       × preflight 拒绝现存 wal fifo 且零写入 59ms
+       × preflight 拒绝现存 shm symlink 且零写入 59ms
+       × preflight 拒绝现存 shm broken-symlink 且零写入 60ms
+       × preflight 拒绝现存 shm fifo 且零写入 57ms
+       × preflight 拒绝现存 journal symlink 且零写入 61ms
+       × preflight 拒绝现存 journal broken-symlink 且零写入 56ms
+       × preflight 拒绝现存 journal fifo 且零写入 58ms
+       × permissions 不跟随 DB symlink，目标指纹不变 10ms
+       × index 拒绝 .env symlink 且不跟随读取 8ms
+       × index 拒绝 .env broken-symlink 且不跟随读取 7ms
+       × index 拒绝 .env fifo 且不跟随读取 6ms
+       × cli 拒绝 .env symlink 且不跟随读取 8ms
+       × cli 拒绝 .env broken-symlink 且不跟随读取 7ms
+       × cli 拒绝 .env fifo 且不跟随读取 7ms
+       × backup 拒绝 .env symlink 且不跟随读取 9ms
+       × backup 拒绝 .env broken-symlink 且不跟随读取 7ms
+       × backup 拒绝 .env fifo 且不跟随读取 7ms
+ ❯ |node| tests/consumption.test.ts (15 tests | 1 failed) 1527ms
+     × binds source roots across replacement and symlink redirection without following old grants 14ms
+ ❯ |node| tests/w13-controlled-dispatch-delivery.test.ts (10 tests | 4 failed) 1475ms
+   × UPGRADE.T06.195 real TLS relay writes through sole Dispatch and cannot replay 175ms
+   × UPGRADE.T06.196 authority revoked during DNS preparation never sends upstream bytes 163ms
+   × UPGRADE.T06.197 invalid TLS peer and arbitrary path never release model bytes 170ms
+   × UPGRADE.T06.416 actual SQLite consumed permit, sole stdio writer and software native child reach real TLS once 158ms
+ ❯ |node| tests/multi-device-workspace-loop.test.ts (1 test | 1 failed) 241ms
+   × A20 workspace prerequisite is an original PersonalDispatch; real Git checkout and patch preserve the source 240ms
+ ❯ |node| tests/multi-device-hub-window.test.ts (4 tests | 3 failed) 88ms
+   × unacknowledged TLS envelopes have a bounded wire window, then replay the same effect until a durable ACK 23ms
+   × A08 fleet heartbeat witnesses use bounded concurrent original transactions and retain every queued result 15ms
+   × A06 a late local prepare response cannot revive expiry, close the healthy Host or match another tenant 14ms
+ ❯ |node| tests/multi-device-loop.test.ts (5 tests | 5 failed) 88ms
+   × A04/A05 TLS outstation → original create/append → durable receipt closes the fixed-node loop 24ms
+   × A03 a real TLS 1.2 handshake cannot downgrade the execution listener 16ms
+   × A03 WSS blocked → HTTPS long-poll preserves the original task and durable receipts 15ms
+   × A03 loopback HTTP CONNECT preserves mutual TLS and WSS original execution 18ms
+   × A03 loopback HTTP CONNECT preserves mutual TLS and blocked-WSS polling original execution 13ms
+ ❯ |node| tests/multi-device-security-anchor.test.ts (1 test | 1 failed) 56ms
+   × A27 independent durable security floor rejects complete local policy/root rollback and unavailable/replayed authority responses before service registration 55ms
+ ❯ |node| tests/multi-device-denial-audit.test.ts (3 tests | 1 failed) 60ms
+   × A12 an actually authenticated mTLS Host cannot create a control grant over HTTP; refusal is audited without its body 24ms
+ ❯ |node| tests/multi-device-real-runner-guards.test.ts (1 test | 1 failed) 40ms
+   × real-runner missing authorization, scope, soak prerequisites and live locks reject before any request 39ms
+ ❯ |node| tests/lan-device-tls.test.ts (1 test | 1 failed) 36ms
+   × LAN compatibility TLS bridge forwards exact personal and leased speech requests, denies Owner paths 35ms
+ ❯ |node| tests/device-ingress.test.ts (3 tests | 2 failed) 39ms
+   × TLS device listener denies owner/source credentials and forbidden WS operations 21ms
+   × failed TLS bind releases the main listener without persistence and permits an explicit retry 14ms
+ ❯ |node| tests/multi-device-telemetry.test.ts (2 tests | 2 failed) 39ms
+   × 72-hour runner prerequisites: negotiated actual Host stats reach the original node over TLS; stale epochs cannot alter curves (poll=false) 23ms
+   × 72-hour runner prerequisites: negotiated actual Host stats reach the original node over TLS; stale epochs cannot alter curves (poll=true) 14ms
+ ❯ |node| tests/ops.test.ts (65 tests | 23 failed | 1 skipped) 17759ms
+       × create 拒绝 database symlink 且指纹/目录不变 42ms
+       × create 拒绝 database broken-symlink 且指纹/目录不变 36ms
+       × create 拒绝 database fifo 且指纹/目录不变 38ms
+       × create 拒绝 wal symlink 且指纹/目录不变 36ms
+       × create 拒绝 wal broken-symlink 且指纹/目录不变 38ms
+       × create 拒绝 wal fifo 且指纹/目录不变 38ms
+       × create 拒绝 shm symlink 且指纹/目录不变 36ms
+       × create 拒绝 shm broken-symlink 且指纹/目录不变 35ms
+       × create 拒绝 shm fifo 且指纹/目录不变 34ms
+       × create 拒绝 journal symlink 且指纹/目录不变 38ms
+       × create 拒绝 journal broken-symlink 且指纹/目录不变 35ms
+       × create 拒绝 journal fifo 且指纹/目录不变 35ms
+       × create 拒绝 jsonl symlink 且指纹/目录不变 36ms
+       × create 拒绝 jsonl broken-symlink 且指纹/目录不变 35ms
+       × create 拒绝 jsonl fifo 且指纹/目录不变 38ms
+       × create 拒绝 backupRoot symlink 且指纹/目录不变 35ms
+       × create 拒绝 backupRoot broken-symlink 且指纹/目录不变 33ms
+       × create 拒绝 backupRoot fifo 且指纹/目录不变 34ms
+       × create 拒绝 env symlink 且指纹/目录不变 35ms
+       × create 拒绝 env broken-symlink 且指纹/目录不变 34ms
+       × create 拒绝 env fifo 且指纹/目录不变 35ms
+       × backup root 为 symlink 时拒绝且不改目标 35ms
+       × verify 拒绝跟随 symlink/FIFO/hardlink/过宽权限且目标不变 575ms
+ ❯ |node| tests/grok-model-relay.test.ts (1 test | 1 failed) 21ms
+   × UPGRADE.T06.918 Grok relay authenticates local caller, strips native extras, and continues only exact approved source text 20ms
+ ❯ |node| tests/w13-controlled-pairing-tunnel.test.ts (3 tests | 2 failed) 35ms
+   × UPGRADE.T06.400 actual end-to-end TLS auth tunnel restricts SNI and closes on pairing cancellation 20ms
+   × UPGRADE.T06.410 real TLS client with alternate SNI never reaches the fixed upstream 12ms
+ ❯ |node| tests/multi-device-remote-recovery.test.ts (1 test | 1 failed) 30ms
+   × A24/A25 independent TLS authority pins fresh signed pages and exact cleanup incarnation; invalid evidence stays quarantined 29ms
+ ❯ |node| tests/multi-device-cross-hub.test.ts (1 test | 1 failed) 23ms
+   × A08 two real local TLS hubs relay prepare without gaining an execution authority or duplicate original effect 22ms
+ ❯ |node| tests/multi-device-iaas-http.test.ts (1 test | 1 failed) 33ms
+   × A06/A26 prepared TLS emits once; expiration between request construction and socket assignment emits no IaaS write 32ms
+ ❯ |node| tests/multi-device-receipt-ack-order.test.ts (1 test | 1 failed) 31ms
+   × task completion can precede the host consuming its terminal receipt ACK 29ms
+ ❯ |node| tests/multi-device-host-artifact.test.ts (1 test | 1 failed) 21ms
+   × A21 authenticated Host uploads 8 MiB chunks bound to its original effect; revoked grants cannot publish 20ms
+ ❯ |node| tests/multi-device-capability-probe.test.ts (1 test | 1 failed) 22ms
+   × A12 authenticated Host probe precedes manifest approval; a Surface boolean cannot attest native capability 21ms
+ ❯ |node| tests/multi-device-native-ttl.test.ts (1 test | 1 failed) 24ms
+   × A26 provider-native expiry survives complete business DB/Host outage; missing or mutable expiry cannot buy a VM 23ms
+ ❯ |node| tests/multi-device-model-broker.test.ts (1 test | 1 failed) 23ms
+   × A17 broker forwards credentials only after durable handoff, binds scope, denies redirects and preserves the execution deadline after ticket expiry 22ms
+{"fixture":"10000 responsibilities/20000 AEAD versions","prepareMs":4443.766599999995,"maxEventLoopGapMs":24.487699999997858,"turns":455,"batches":456,"rss":293044224}
+{"level":"error","event":"journal.jsonl","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-precommit"}
+{"level":"error","event":"journal.jsonl","message":"injected-jsonl"}
+{"level":"error","event":"journal.jsonl","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-precommit"}
+{"level":"error","event":"gateway.internal","message":"injected-precommit"}
+{"level":"error","event":"journal.jsonl","message":"持久化文件不安全"}
+{"level":"error","event":"journal.jsonl","message":"持久化文件不安全"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"持久化文件不存在 [path]"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-pair-jsonl"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+{"level":"error","event":"gateway.internal","message":"injected-sqlite-audit"}
+{"level":"info","event":"source.attention_retry","reason":"publication_or_storage_unavailable"}
+{"level":"error","event":"gateway.internal","message":"grant write failed"}
+{"level":"error","event":"gateway.internal","message":"URI malformed"}
+{"level":"error","event":"gateway.internal","message":"URI malformed"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-legacy","conversation_id":"e5f3f6f5-649d-480b-b7c4-4998850ec4bd","turn_id":"5ed14e97-3953-4771-ae4d-65af18f327fa","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"26949a49-b945-48c1-ab9b-90f84cabf002","turn_id":"fb399bf1-2d1b-499f-8006-43b9eb0a5fbd","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"26949a49-b945-48c1-ab9b-90f84cabf002","turn_id":"d0c000a6-eef6-4bbf-b765-e5291f165764","intent":"tasks.needs_attention","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"26949a49-b945-48c1-ab9b-90f84cabf002","turn_id":"076280dd-fc7b-4de3-8408-baecca75b7d7","intent":"tasks.history","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"26949a49-b945-48c1-ab9b-90f84cabf002","turn_id":"94416234-bf03-4dc1-b6f8-f79ec60869e5","intent":"item.detail","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-granted","conversation_id":"e5a86bae-5114-435d-9728-9f6900d34694","turn_id":"6409e52d-d14f-48f2-88fe-6848ad7e80e1","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-identity","conversation_id":"83db163d-94f1-497d-bace-61e30659f816","turn_id":"e7f91cdd-281d-4b85-a834-e29f865e4434","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"tasks-identity","conversation_id":"fa1f05e6-c740-414b-8da2-a620c52c0736","turn_id":"933ae3f8-564e-42d7-80fa-89172f5af0d6","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-display","audio_id":"51395d16-e805-4138-957f-5a5bd2e80e5c","mode":"assistant","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":83,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"voice-display","conversation_id":"73a55844-b1ae-49e7-90ed-1b9ed4513d87","turn_id":"50c8efe8-ced0-4e58-975e-3099226ed527","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-happy","audio_id":"0b72960a-88e2-439c-abe7-edf7039919af","mode":"assistant","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":72,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"voice-happy","conversation_id":"c3b5945f-46ae-436b-b7c0-7278c586e4af","turn_id":"66e487ad-9687-4620-abfe-956e98a93c6c","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-edges","audio_id":"cea75c01-89c8-4caa-aab1-327e694200be","mode":"assistant","bytes":4800,"duration_ms":150,"status":"failed","code":"too_short"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-edges","audio_id":"cd3be81c-c0d9-4539-8a40-b682da3799c3","mode":"assistant","bytes":16000,"duration_ms":500,"status":"failed","code":"silent"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-edges","audio_id":"7e59f994-95e6-4029-b09a-32f15565922f","mode":"assistant","bytes":48000,"duration_ms":1500,"status":"failed","code":"too_long"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-echo","audio_id":"4571bb08-2ffe-4ea3-abf9-fd26a42b76ff","mode":"assistant","bytes":16000,"duration_ms":500,"status":"failed","code":"empty_transcript","stt_ms":74,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-supersede","audio_id":"13821ef0-f20f-4439-9e41-e4051b3e3f7e","mode":"assistant","bytes":16000,"duration_ms":500,"status":"cancelled","code":"cancelled","stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"voice-supersede","audio_id":"c4a1e2c0-ed85-4e53-8409-fcacbad83627","mode":"assistant","bytes":16000,"duration_ms":500,"status":"cancelled","code":"cancelled","stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-confirm","conversation_id":"590e51eb-37be-43f3-a88c-8e78adb53a2d","turn_id":"e7a06719-ab74-4972-8ed4-b68e864cc3ba","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-confirm","conversation_id":"590e51eb-37be-43f3-a88c-8e78adb53a2d","turn_id":"3e5a78f3-d2cb-44c3-bced-affacab9f430","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.action","channel":"device","device_id":"hitl-confirm","action":"activity.read","changed":true}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-confirm","conversation_id":"590e51eb-37be-43f3-a88c-8e78adb53a2d","turn_id":"3e5a78f3-d2cb-44c3-bced-affacab9f430","option":"confirm","status":"executed"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-confirm","conversation_id":"590e51eb-37be-43f3-a88c-8e78adb53a2d","turn_id":"3e5a78f3-d2cb-44c3-bced-affacab9f430","option":"confirm","status":"executed","duplicate":true}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"3e1cad30-e6a7-4650-a576-12f8b7035fe3","turn_id":"a494c381-af93-4103-8f51-99fb4265f3e7","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"3e1cad30-e6a7-4650-a576-12f8b7035fe3","turn_id":"905f95ff-3dd2-4558-a9d3-a90e8a287335","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"3e1cad30-e6a7-4650-a576-12f8b7035fe3","turn_id":"905f95ff-3dd2-4558-a9d3-a90e8a287335","option":"cancel","status":"cancelled"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"3e1cad30-e6a7-4650-a576-12f8b7035fe3","turn_id":"905f95ff-3dd2-4558-a9d3-a90e8a287335","option":"confirm","status":"cancelled","duplicate":true}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"9fb29805-ee1a-4686-a462-da063f9e5738","turn_id":"a8fdf3c7-a099-4f82-ab9e-43e343876401","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"9fb29805-ee1a-4686-a462-da063f9e5738","turn_id":"96ee1cba-0db0-4dbd-b936-cda48bda3d37","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"9fb29805-ee1a-4686-a462-da063f9e5738","turn_id":"b05156b7-1382-447a-b754-f686dc4b7dda","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"9fb29805-ee1a-4686-a462-da063f9e5738","turn_id":"96ee1cba-0db0-4dbd-b936-cda48bda3d37","option":"confirm","status":"expired","code":"superseded"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"7a00fb1b-4d9d-4ce5-824b-826035b487ca","turn_id":"85822224-cba8-46c8-b869-fedd5b86087d","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"7a00fb1b-4d9d-4ce5-824b-826035b487ca","turn_id":"35d937d2-b3fe-42ba-8dfd-1c222c24fe99","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-other","conversation_id":"7a00fb1b-4d9d-4ce5-824b-826035b487ca","turn_id":"35d937d2-b3fe-42ba-8dfd-1c222c24fe99","option":"confirm","status":"expired","code":"confirmation_missing"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"91f9b386-6dc0-4254-bad9-b614152e1e41","turn_id":"62986884-1b34-40b9-8159-4fee22edcc37","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"91f9b386-6dc0-4254-bad9-b614152e1e41","turn_id":"d453de59-eb07-4982-94ba-3ee60f02482e","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"91f9b386-6dc0-4254-bad9-b614152e1e41","turn_id":"d453de59-eb07-4982-94ba-3ee60f02482e","option":"confirm","status":"expired","code":"expired"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"bfff988f-6f6e-4e5a-983d-74052f394191","turn_id":"b0cbedd1-b67b-4782-a300-025dd7da8c21","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-guard","conversation_id":"bfff988f-6f6e-4e5a-983d-74052f394191","turn_id":"f9d422c9-4021-46c5-88d4-2d60617814ed","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"hitl-guard","conversation_id":"bfff988f-6f6e-4e5a-983d-74052f394191","turn_id":"f9d422c9-4021-46c5-88d4-2d60617814ed","option":"confirm","status":"failed","code":"authorization_changed"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-viewer","conversation_id":"064368fa-1fa7-42b2-802d-76eeeda3e221","turn_id":"02ac463e-7ef6-4d23-91f7-91018bc24779","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hitl-viewer","conversation_id":"064368fa-1fa7-42b2-802d-76eeeda3e221","turn_id":"14c7316f-ba3f-44bf-8262-dc7ab93757d5","intent":"activity.mark_read","status":"failed","code":"forbidden","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"turn-idem","conversation_id":"ce5768d9-01b2-4e2d-91c8-5eb1244ff3c4","turn_id":"86ee1c1d-9c27-4862-b99a-83a281cbb9e0","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"turn-idem","conversation_id":"ce5768d9-01b2-4e2d-91c8-5eb1244ff3c4","turn_id":"86ee1c1d-9c27-4862-b99a-83a281cbb9e0","intent":"activities.unread","status":"completed","replayed":true,"intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"turn-idem","conversation_id":"ce5768d9-01b2-4e2d-91c8-5eb1244ff3c4","turn_id":"86ee1c1d-9c27-4862-b99a-83a281cbb9e0","intent":null,"status":"failed","code":"turn_conflict","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"turn-other","conversation_id":"ce5768d9-01b2-4e2d-91c8-5eb1244ff3c4","turn_id":"5d6698bc-d4b0-46a2-91d8-675fc5758204","intent":"item.detail","status":"failed","code":"no_context","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"siri","device_id":"http-share","conversation_id":"3b2c6f92-267b-4978-b063-e4f6f75fe8f6","turn_id":"5a1b8175-3486-4b63-bce4-a185d89b8938","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-share","conversation_id":"3b2c6f92-267b-4978-b063-e4f6f75fe8f6","turn_id":"5a1b8175-3486-4b63-bce4-a185d89b8938","intent":"activities.unread","status":"completed","replayed":true,"intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-share","conversation_id":"3b2c6f92-267b-4978-b063-e4f6f75fe8f6","turn_id":"5a1b8175-3486-4b63-bce4-a185d89b8938","intent":null,"status":"failed","code":"turn_conflict","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-share","conversation_id":"3b2c6f92-267b-4978-b063-e4f6f75fe8f6","turn_id":"9d1587ae-46f3-43c7-ae2f-219d5e09f2f1","intent":"item.detail","status":"failed","code":"no_context","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"f57cf181-c6e3-421d-9306-a0140ef3738d","turn_id":"87341d66-b262-450a-977b-52583d7da5ef","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"9e763121-aed5-4bf8-8f16-8f399ad91c87","turn_id":"bfbad501-aadc-415e-ad14-594a71d571d8","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"feffa0f5-a3a1-432d-bcf5-6a74d3b7b11a","turn_id":"21790c7c-44e2-4513-810e-29482f4e5dd4","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"6b3041e7-093c-406d-8ce4-2616a35d290c","turn_id":"0cdad6b9-8a9e-4103-a444-6723842283e7","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"929deed8-43b7-4bf9-b344-19a3ce028160","turn_id":"8f4f03b0-83a4-4a11-b867-22d0dee7cdb1","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"69ce391a-e7bc-411b-8798-e9a2e1c187ef","turn_id":"0f2fad1d-e92c-4e5e-a827-a71cd8ffb6e4","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"1af30f28-544d-4230-a205-aff67af24610","turn_id":"cff19a08-7680-4051-bee9-f5a726640c7f","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"3f9d484b-6afb-4f98-bab3-09da33974cdb","turn_id":"ae6e4930-1af6-46d4-a0ce-3eb4d9be815e","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"aa4eebb8-ae69-4182-9ee4-eab65e86129c","turn_id":"77405a76-5fd0-4c25-b984-7f414e7ef143","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"0976f0c2-5c83-4ef9-be94-3fecb56a3a6b","turn_id":"a3bbcc3a-7f82-4932-8bfd-622c2a1a7220","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"10ad2e95-ff62-47e3-9b43-10a9ffc8702b","turn_id":"48e4fb7d-8d9c-4735-aeda-feaf1c121a20","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"854176eb-1cf2-4ce8-8da5-6bc2651a0a71","turn_id":"fccdf9b4-41cb-49d4-ad0b-9fc8c6dea9f0","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"f244506d-96c2-4b61-ab8f-99d232e641db","turn_id":"2836be76-3140-41e1-96a0-31d54232fbe6","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"a47a18ab-1abc-468e-a8f7-a05a5000fe57","turn_id":"2560895d-0355-46e5-bc82-e55ef80b83cc","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"159fef5d-99e7-4fdb-bcb8-20b399f4780e","turn_id":"56d88c2d-1dd5-481d-b5ad-8204de4ee700","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"deef3a49-c32a-4a79-af83-0662a1389e0d","turn_id":"4b3cf571-84a9-4653-9141-47bade5ed24e","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"6b506052-802c-4dec-b68e-ad9aab695377","turn_id":"afefe0ac-5754-4a66-8228-7d3273f82657","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"39917e37-236e-4427-bfd1-1a78e198a545","turn_id":"bc9ba8cb-1a7a-4a25-b0a8-718d25f67fc7","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"662277af-862d-423a-a8cd-3ebee78b78a9","turn_id":"4c3a45ca-5e4b-41cc-addb-f0e599842df5","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"e422b0a6-9b29-4d2b-9de6-1a8a386da096","turn_id":"6a1267b4-a714-4055-81a2-b8250ae6d5dd","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"3c9435ae-7f55-4b4a-a42e-a440801a7fad","turn_id":"c7ba7edd-b88b-4795-9c71-0e78c605587a","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"7a79f663-8cec-4d2c-8f07-1447490d356f","turn_id":"98236f6d-28a6-4630-92e4-787290edc578","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"d06e1d49-7c1b-4700-a702-bbbad48ee1d3","turn_id":"7a4075a3-0560-4bc7-b6b7-2db4ebd219ef","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"036bc7d8-8718-41b3-9460-bdca5275255f","turn_id":"c3da8879-9dda-421c-8fe8-cfdf341149eb","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"5b33c599-b776-49fc-a0ac-4f4d29a4c400","turn_id":"d51c7fa8-33ef-439c-ba2e-08c5a2c69824","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"7dcd32e6-6de6-467b-9944-7b2294bdd552","turn_id":"4049e914-b298-48e6-85f7-0ec5d4572d68","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"5ca14453-2f01-4977-9a29-953b2023f1dc","turn_id":"a4352f54-d77f-494c-8d35-a618e6a44969","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"93473fe5-8629-4393-af58-ce1d07ab0f73","turn_id":"60f564a4-dfb6-4aaf-bc2f-9a945c0a4b36","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"cf5aefb4-6ffd-41ca-bed4-f56f588ec6e7","turn_id":"b3c3ce3f-8c2e-4ad1-b1a0-b69aed8c9f0f","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"826dc217-eb37-4b0c-998b-6721cabe92ec","turn_id":"cc67a808-afa7-46bd-a8d4-756fc4d42daa","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-rate","conversation_id":"719c8d7d-e6bd-48dd-843f-71b075cfe343","turn_id":"495923c1-402c-4547-8601-8518e50344d8","intent":null,"status":"failed","code":"rate_limited","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"shortcuts","device_id":"http-llm","conversation_id":"89dca180-e1f1-4724-8195-4f3fa3007580","turn_id":"bfcaf5ec-521b-46df-83b7-4b21aecea899","intent":"activities.unread","status":"completed","intent_source":"rules_fallback","llm_reason":"timeout","llm_ms":2508}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"readonly-query","conversation_id":"a9b41dd2-e958-45b3-bb66-4fdc8dc4b0b0","turn_id":"4869f83e-63bb-42ab-940f-179f67ca6724","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-hitl","conversation_id":"b2c0f392-5d29-4ec2-8453-c753133d549c","turn_id":"7789d7b6-c42a-4606-9a84-fcf3ab3f61cf","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"watch-siri","device_id":"http-hitl","conversation_id":"b2c0f392-5d29-4ec2-8453-c753133d549c","turn_id":"ac588450-c12e-46a6-a1a5-ebd489ce661e","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.action","channel":"device","device_id":"http-hitl","action":"activity.read","changed":true}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"http-hitl","conversation_id":"b2c0f392-5d29-4ec2-8453-c753133d549c","turn_id":"ac588450-c12e-46a6-a1a5-ebd489ce661e","option":"confirm","status":"executed"}
+{"level":"info","event":"voice.turn","channel":"siri","device_id":"http-quota","conversation_id":"bf3b1048-c1ff-4cea-87d2-1f67a8b57a8f","turn_id":"c3ee49f9-b3bc-4924-a06e-017c8e4f2090","intent":"usage.overview","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-quota","conversation_id":"bf3b1048-c1ff-4cea-87d2-1f67a8b57a8f","turn_id":"99e1d76e-9bc7-4b74-bdd2-55a017938f7f","intent":"activities.unread","status":"failed","code":"forbidden","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-tasks","conversation_id":"8b83de29-7926-4e0b-bf6c-b2cdd12ad6d9","turn_id":"57ec682c-5a5e-4462-b6b2-862388b13166","intent":"usage.overview","status":"failed","code":"forbidden","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"8c6fd3ed-e52b-4253-a456-0f83673f17fc","turn_id":"7f9f74d6-129e-49a9-aa57-cf1baba09cb4","intent":"usage.overview","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"ab83b354-eb8c-4f97-836d-117f13b5975d","turn_id":"5acf356a-345b-4d9e-9e0e-9917b9a54046","intent":"usage.overview","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"ab83b354-eb8c-4f97-836d-117f13b5975d","turn_id":"5afe6423-84eb-49df-b05f-d27822d937ef","intent":"item.detail","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"ab83b354-eb8c-4f97-836d-117f13b5975d","turn_id":"d59c90bc-542e-42ec-ad6c-5bf28f776a05","intent":"activity.mark_read","status":"failed","code":"unsupported_target","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"http-usage-grant","conversation_id":"0e30bd93-9910-4af9-81f1-0290c5a7b61b","turn_id":"1ead038d-9edd-42dd-bf3f-e6c6cb87fe70","intent":"usage.overview","status":"completed","intent_source":"rules"}
+{"nativeSsePayloadType":"object","event":"message","idPresent":false}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-phone","audio_id":"f687d79d-1881-4817-a589-82cbee2910fb","mode":"draft","bytes":4,"duration_ms":0,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-phone","audio_id":"e2dbea50-0402-4cb8-b226-10b3c6d3d8c4","mode":"draft","bytes":4,"duration_ms":0,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-phone","audio_id":"08b625c7-6d81-475d-838d-b78544be4b1c","mode":"draft","bytes":4,"duration_ms":0,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-a","audio_id":"f803ccb0-cd42-4a93-b8af-a436f8644fa5","mode":"draft","bytes":4,"duration_ms":0,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-happy","audio_id":"90fb8136-e33d-482a-9b9a-af6eff3a8c7d","mode":"submit","bytes":14400,"duration_ms":450,"status":"recognized","stt_ms":74,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-unconf","audio_id":"be18045b-f70f-4e7b-8993-3aab1114e9a4","mode":"submit","bytes":1600,"duration_ms":50,"status":"unconfigured"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-idem","audio_id":"c1dbb488-3d97-47d0-8b0f-6f1fc8247803","mode":"submit","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":70,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-idem","audio_id":"a4d44484-e9b7-4b63-9465-288c99f07e58","mode":"submit","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":68,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-idem","audio_id":"f8ed7725-9974-4463-946a-a66e2993a0a7","mode":"submit","bytes":16000,"duration_ms":500,"status":"failed","code":"reply_rejected","stt_ms":67,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-draft","audio_id":"4a57f5c4-7e6f-4bf6-9075-612a0a34ee1e","mode":"draft","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":71,"stt_engine":"primary"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"audio-hygiene","audio_id":"445c5ed3-203d-4359-b2b2-f4f6128fa3fc","mode":"submit","bytes":16000,"duration_ms":500,"status":"recognized","stt_ms":504,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"sdk-assistant","conversation_id":"a452eece-d2a2-46bc-b3f2-c3c61ace8dc7","turn_id":"df214074-89f5-4050-ac9a-691b19a1967d","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"sdk-assistant","conversation_id":"a452eece-d2a2-46bc-b3f2-c3c61ace8dc7","turn_id":"ba5fa8b2-3b7b-4be9-b838-eebd8d55ea32","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.action","channel":"device","device_id":"sdk-assistant","action":"activity.read","changed":true}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"sdk-assistant","conversation_id":"a452eece-d2a2-46bc-b3f2-c3c61ace8dc7","turn_id":"ba5fa8b2-3b7b-4be9-b838-eebd8d55ea32","option":"confirm","status":"executed"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"sdk-assistant","conversation_id":"a452eece-d2a2-46bc-b3f2-c3c61ace8dc7","turn_id":"ba5fa8b2-3b7b-4be9-b838-eebd8d55ea32","option":"confirm","status":"executed","duplicate":true}
+{"level":"info","event":"voice.turn","channel":"siri","device_id":"relay-assistant","conversation_id":"00000000-0000-4000-8000-000000000001","turn_id":"00000000-0000-4000-8000-000000000002","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"speech-revoke","conversation_id":"5f954d73-56c9-4c95-ba55-4fb92c59a96d","turn_id":"0732001a-7abf-4927-b5f4-5d69d7b0962a","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"speech-confirm","conversation_id":"0db009d1-e955-42e9-806d-a0196a312612","turn_id":"8f626f15-c1cb-42a1-9d42-6c83f603aaf4","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"speech-confirm","conversation_id":"0db009d1-e955-42e9-806d-a0196a312612","turn_id":"160551ae-7831-471c-9aac-86eed1c0248a","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"speech-confirm","conversation_id":"0db009d1-e955-42e9-806d-a0196a312612","turn_id":"caafc587-8735-4597-97f0-140a794db4f6","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"reference-device","audio_id":"e3afec0b-fec2-4030-8a30-9422c5d6672f","mode":"assistant","bytes":19200,"duration_ms":600,"status":"recognized","stt_ms":77,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"reference-device","conversation_id":"d5c25beb-529d-40fe-a4d6-13e7a3ccfd77","turn_id":"bc81e498-bb53-4c2a-9faf-d227454d2935","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.audio","channel":"device","device_id":"reference-device","audio_id":"f21103c9-a229-4b23-ad21-8571aa241f18","mode":"assistant","bytes":12800,"duration_ms":400,"status":"recognized","stt_ms":80,"stt_engine":"primary"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"reference-device","conversation_id":"d5c25beb-529d-40fe-a4d6-13e7a3ccfd77","turn_id":"a00bad62-2cb6-4c99-b190-97cd199b0412","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"reference-device","conversation_id":"d5c25beb-529d-40fe-a4d6-13e7a3ccfd77","turn_id":"89b34927-def8-490c-beff-9c4b6f81bccd","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules"}
+{"level":"info","event":"voice.confirm","channel":"device","device_id":"reference-device","conversation_id":"d5c25beb-529d-40fe-a4d6-13e7a3ccfd77","turn_id":"89b34927-def8-490c-beff-9c4b6f81bccd","option":"cancel","status":"cancelled"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"hook-grant","conversation_id":"72e573db-6337-4187-99a1-09b14de73811","turn_id":"6c49a172-9a9e-4f19-b17a-edbfcad10d76","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"grant-cli","conversation_id":"d33c14dc-9acb-4b91-8985-943395377e95","turn_id":"2b9d74c5-fed5-4f4a-a295-8517fdcf6ea5","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"presentation-sdk","conversation_id":"4cc9b528-e2bb-47a3-afec-dc7eff92d154","turn_id":"d518a986-d70f-4950-88e2-9d4bd0c19110","intent":"activities.unread","status":"completed","intent_source":"rules"}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"llm-phone","conversation_id":"facd6e02-1e7f-4046-84eb-2924a97530d2","turn_id":"988c56b8-9d57-4110-9da4-c755f11e47ff","intent":"activities.unread","status":"completed","intent_source":"llm","llm_reason":"ok","llm_ms":13}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"llm-phone","conversation_id":"facd6e02-1e7f-4046-84eb-2924a97530d2","turn_id":"716efd45-01e2-4063-9cbe-4f98dda8e817","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"llm","llm_reason":"ok","llm_ms":35}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"llm-phone","conversation_id":"facd6e02-1e7f-4046-84eb-2924a97530d2","turn_id":"c0fed403-f011-47e7-86b9-ddd73a634e57","intent":"activity.mark_read","status":"needs_confirmation","intent_source":"rules_fallback","llm_reason":"http_error","llm_ms":15,"llm_status":500}
+{"level":"info","event":"voice.turn","channel":"device","device_id":"agent-hooks","conversation_id":"c36b31a1-a583-4bd5-96e1-af3f3b1bff4c","turn_id":"3486d00e-f0bd-4a12-bc69-0e6f0b466f58","intent":"tasks.in_progress","status":"completed","intent_source":"rules"}
+{"case":"866","absolute":true,"duplicateHost":false,"status":400}
+{"case":"866","absolute":false,"duplicateHost":true,"status":400}
+{"case":"865","differentStableIds":true,"tokenExposedThroughWrongReference":false}
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 119 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| tests/consumption.test.ts > consumption data and authorization > binds source roots across replacement and symlink redirection without following old grants
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\consumption-roots-4cae5730e1e6f17d8ec3a99a\a' -> 'C:\Users\satan\AppData\Local\Temp\consumption-roots-4cae5730e1e6f17d8ec3a99a\root'
+ ❯ tests/consumption.test.ts:102:33
+    100|     const dir=mkdtempSync(join(tmpdir(),"consumption-roots-"));cleanup…
+    101|     for(const name of ["a/sessions","b/sessions"])mkdirSync(join(dir,n…
+    102|     const link=join(dir,"root");symlinkSync(join(dir,"a"),link);
+       |                                 ^
+    103|     const env={OCTO_CONSUMPTION_ENABLED:"true",OCTO_CONSUMPTION_EXECUT…
+    104|       OCTO_CONSUMPTION_PROVIDERS:"codex",HOME:dir,CODEX_HOME:link};
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/119]⎯
+
+ FAIL  |node| tests/device-ingress.test.ts > TLS device listener denies owner/source credentials and forbidden WS operations
+Error: spawnSync openssl ENOENT
+ ❯ tests/device-ingress.test.ts:38:3
+     36|   const dir = mkdtempSync(join(tmpdir(), 'octoooo-tls-fixture-')); cle…
+     37|   const keyFile = join(dir, 'key.pem'), certFile = join(dir, 'cert.pem…
+     38|   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-no…
+       |   ^
+     39|   chmodSync(keyFile, 0o600); chmodSync(certFile, 0o600);
+     40|   const f = await r6Gateway(undefined, { allowedOrigins: ['https://web…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/119]⎯
+
+ FAIL  |node| tests/device-ingress.test.ts > failed TLS bind releases the main listener without persistence and permits an explicit retry
+Error: spawnSync openssl ENOENT
+ ❯ tests/device-ingress.test.ts:76:3
+     74|   const dir = mkdtempSync(join(tmpdir(), 'octoooo-tls-bind-')); cleanu…
+     75|   const keyFile = join(dir, 'key.pem'), certFile = join(dir, 'cert.pem…
+     76|   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-no…
+       |   ^
+     77|   chmodSync(keyFile, 0o600); chmodSync(certFile, 0o600);
+     78|   const blocker = createServer(); await new Promise<void>(done => bloc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/119]⎯
+
+ FAIL  |node| tests/grok-model-relay.test.ts > UPGRADE.T06.918 Grok relay authenticates local caller, strips native extras, and continues only exact approved source text
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tests/grok-model-relay.test.ts:8:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/119]⎯
+
+ FAIL  |node| tests/lan-device-tls.test.ts > LAN compatibility TLS bridge forwards exact personal and leased speech requests, denies Owner paths
+Error: spawnSync openssl ENOENT
+ ❯ tests/lan-device-tls.test.ts:32:3
+     30|   const root = mkdtempSync(join(tmpdir(), "anyvia-lan-tls-"));
+     31|   const key = join(root, "key.pem"), cert = join(root, "cert.pem");
+     32|   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-no…
+       |   ^
+     33|   const received: Array<{ method: string; url: string; body: string; t…
+     34|   const upstream = createServer((req, res) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/119]⎯
+
+ FAIL  |node| tests/multi-device-capability-probe.test.ts > A12 authenticated Host probe precedes manifest approval; a Surface boolean cannot attest native capability
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-capability-probe.test.ts:12:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/119]⎯
+
+ FAIL  |node| tests/multi-device-cross-hub.test.ts > A08 two real local TLS hubs relay prepare without gaining an execution authority or duplicate original effect
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-cross-hub.test.ts:9:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/119]⎯
+
+ FAIL  |node| tests/multi-device-denial-audit.test.ts > A12 an actually authenticated mTLS Host cannot create a control grant over HTTP; refusal is audited without its body
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-denial-audit.test.ts:41:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/119]⎯
+
+ FAIL  |node| tests/multi-device-host-artifact.test.ts > A21 authenticated Host uploads 8 MiB chunks bound to its original effect; revoked grants cannot publish
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-host-artifact.test.ts:9:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/119]⎯
+
+ FAIL  |node| tests/multi-device-hub-window.test.ts > unacknowledged TLS envelopes have a bounded wire window, then replay the same effect until a durable ACK
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-hub-window.test.ts:15:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/119]⎯
+
+ FAIL  |node| tests/multi-device-hub-window.test.ts > A08 fleet heartbeat witnesses use bounded concurrent original transactions and retain every queued result
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-hub-window.test.ts:74:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/119]⎯
+
+ FAIL  |node| tests/multi-device-hub-window.test.ts > A06 a late local prepare response cannot revive expiry, close the healthy Host or match another tenant
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-hub-window.test.ts:92:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/119]⎯
+
+ FAIL  |node| tests/multi-device-iaas-http.test.ts > A06/A26 prepared TLS emits once; expiration between request construction and socket assignment emits no IaaS write
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-iaas-http.test.ts:12:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/119]⎯
+
+ FAIL  |node| tests/multi-device-loop.test.ts > A04/A05 TLS outstation → original create/append → durable receipt closes the fixed-node loop
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-loop.test.ts:9:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/119]⎯
+
+ FAIL  |node| tests/multi-device-loop.test.ts > A03 a real TLS 1.2 handshake cannot downgrade the execution listener
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-loop.test.ts:13:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/119]⎯
+
+ FAIL  |node| tests/multi-device-loop.test.ts > A03 WSS blocked → HTTPS long-poll preserves the original task and durable receipts
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-loop.test.ts:27:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/119]⎯
+
+ FAIL  |node| tests/multi-device-loop.test.ts > A03 loopback HTTP CONNECT preserves mutual TLS and WSS original execution
+ FAIL  |node| tests/multi-device-loop.test.ts > A03 loopback HTTP CONNECT preserves mutual TLS and blocked-WSS polling original execution
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-loop.test.ts:31:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/119]⎯
+
+ FAIL  |node| tests/multi-device-model-broker.test.ts > A17 broker forwards credentials only after durable handoff, binds scope, denies redirects and preserves the execution deadline after ticket expiry
+Error: spawn openssl ENOENT
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/119]⎯
+
+ FAIL  |node| tests/multi-device-native-ttl.test.ts > A26 provider-native expiry survives complete business DB/Host outage; missing or mutable expiry cannot buy a VM
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-native-ttl.test.ts:14:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/119]⎯
+
+ FAIL  |node| tests/multi-device-real-runner-guards.test.ts > real-runner missing authorization, scope, soak prerequisites and live locks reject before any request
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tests/multi-device-real-runner-guards.test.ts:15:122
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/119]⎯
+
+ FAIL  |node| tests/multi-device-receipt-ack-order.test.ts > task completion can precede the host consuming its terminal receipt ACK
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-receipt-ack-order.test.ts:8:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/119]⎯
+
+ FAIL  |node| tests/multi-device-remote-recovery.test.ts > A24/A25 independent TLS authority pins fresh signed pages and exact cleanup incarnation; invalid evidence stays quarantined
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tests/multi-device-remote-recovery.test.ts:16:122
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/119]⎯
+
+ FAIL  |node| tests/multi-device-security-anchor.test.ts > A27 independent durable security floor rejects complete local policy/root rollback and unavailable/replayed authority responses before service registration
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tests/multi-device-security-anchor.test.ts:16:100
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/119]⎯
+
+ FAIL  |node| tests/multi-device-telemetry.test.ts > 72-hour runner prerequisites: negotiated actual Host stats reach the original node over TLS; stale epochs cannot alter curves (poll=false)
+ FAIL  |node| tests/multi-device-telemetry.test.ts > 72-hour runner prerequisites: negotiated actual Host stats reach the original node over TLS; stale epochs cannot alter curves (poll=true)
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-telemetry.test.ts:8:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/119]⎯
+
+ FAIL  |node| tests/multi-device-workspace-loop.test.ts > A20 workspace prerequisite is an original PersonalDispatch; real Git checkout and patch preserve the source
+Error: spawnSync openssl ENOENT
+ ❯ openssl tests/multi-device-loop-fixture.ts:38:39
+     36|   const clock = realtimeHostOnly ? Date.now : () => fixtureTime;
+     37|   const temporary = mkdtempSync(join(tmpdir(), "anyvia-multidevice-loo…
+     38|   const openssl = (args: string[]) => execFileSync("openssl", args, { …
+       |                                       ^
+     39|   openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout",…
+     40|   writeFileSync(join(temporary, "server.ext"), "subjectAltName=DNS:loc…
+ ❯ loopFixture tests/multi-device-loop-fixture.ts:39:3
+ ❯ tests/multi-device-workspace-loop.test.ts:17:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 database symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-e946a6d372576756120d574d\victim-backup' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-e946a6d372576756120d574d\source.sqlite'
+ ❯ applyDefect tests/ops.test.ts:1078:11
+    1076|           writeFileSync(victim, "untouched", { mode: 0o600 });
+    1077|           chmodSync(victim, 0o600);
+    1078|           symlinkSync(victim, path);
+       |           ^
+    1079|           watched.push(victim);
+    1080|           break;
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 database broken-symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-bc6ca6a2342f6377764e25dc\no-such-backup-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-bc6ca6a2342f6377764e25dc\source.sqlite'
+ ❯ applyDefect tests/ops.test.ts:1083:11
+    1081|         }
+    1082|         case "broken-symlink":
+    1083|           symlinkSync(join(parent, "no-such-backup-target"), path);
+       |           ^
+    1084|           break;
+    1085|         case "directory":
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 database fifo 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-964929c2-b2cb-42c6-a137-168480a5fb37' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-0edb79aa7de5b9eea1f2cc0d\source.sqlite'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/ops.test.ts:979:40
+ ❯ applyDefect tests/ops.test.ts:1089:11
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 wal symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-b6fdcc0eec9537672aa88ccd\victim-backup' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-b6fdcc0eec9537672aa88ccd\source.sqlite-wal'
+ ❯ applyDefect tests/ops.test.ts:1078:11
+    1076|           writeFileSync(victim, "untouched", { mode: 0o600 });
+    1077|           chmodSync(victim, 0o600);
+    1078|           symlinkSync(victim, path);
+       |           ^
+    1079|           watched.push(victim);
+    1080|           break;
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 wal broken-symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-f2fbf9936734733b7ce4e932\no-such-backup-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-f2fbf9936734733b7ce4e932\source.sqlite-wal'
+ ❯ applyDefect tests/ops.test.ts:1083:11
+    1081|         }
+    1082|         case "broken-symlink":
+    1083|           symlinkSync(join(parent, "no-such-backup-target"), path);
+       |           ^
+    1084|           break;
+    1085|         case "directory":
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 wal fifo 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-71c2e6d5-5f29-4a6c-9932-0ee35894d4ea' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-de6ad330600de7872b337f8e\source.sqlite-wal'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/ops.test.ts:979:40
+ ❯ applyDefect tests/ops.test.ts:1089:11
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 shm symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-57a1405dd8ddb1c912ea1531\victim-backup' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-57a1405dd8ddb1c912ea1531\source.sqlite-shm'
+ ❯ applyDefect tests/ops.test.ts:1078:11
+    1076|           writeFileSync(victim, "untouched", { mode: 0o600 });
+    1077|           chmodSync(victim, 0o600);
+    1078|           symlinkSync(victim, path);
+       |           ^
+    1079|           watched.push(victim);
+    1080|           break;
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 shm broken-symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-712a3ac69758b4f9117da7d4\no-such-backup-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-712a3ac69758b4f9117da7d4\source.sqlite-shm'
+ ❯ applyDefect tests/ops.test.ts:1083:11
+    1081|         }
+    1082|         case "broken-symlink":
+    1083|           symlinkSync(join(parent, "no-such-backup-target"), path);
+       |           ^
+    1084|           break;
+    1085|         case "directory":
+ ❯ tests/ops.test.ts:1117:23
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 shm fifo 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-95503fe3-20da-4bba-976c-675d09c3aa85' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-2275ce6a9c8a29729e00b5e9\source.sqlite-shm'
+ Test Files  24 failed | 366 passed | 15 skipped (405)
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/ops.test.ts:979:40
+      Tests  119 failed | 2516 passed | 30 skipped (2665)
+ ❯ applyDefect tests/ops.test.ts:1089:11
+   Start at  16:18:57
+ ❯ tests/ops.test.ts:1117:23
+
+   Duration  695.76s (transform 17.20s, setup 5.70s, import 306.52s, tests 1006.82s, environment 37ms)
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/119]⎯
+
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 journal symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-ba1ab56d815d519585a49917\victim-backup' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-ba1ab56d815d519585a49917\source.sqlite-journal'
+ ❯ applyDefect tests/ops.test.ts:1078:11
+    1076|           writeFileSync(victim, "untouched", { mode: 0o600 });
+    1077|           chmodSync(victim, 0o600);
+    1078|           symlinkSync(victim, path);
+       |           ^
+    1079|           watched.push(victim);
+    1080|           break;
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 journal broken-symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-cbcaaa32933bef617dd28b97\no-such-backup-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-cbcaaa32933bef617dd28b97\source.sqlite-journal'
+ ❯ applyDefect tests/ops.test.ts:1083:11
+    1081|         }
+    1082|         case "broken-symlink":
+    1083|           symlinkSync(join(parent, "no-such-backup-target"), path);
+       |           ^
+    1084|           break;
+    1085|         case "directory":
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 journal fifo 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-f84c5b3d-7c36-46b1-a1ce-1d26bb62a534' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-63252cac5414d8ee0cd43162\source.sqlite-journal'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/ops.test.ts:979:40
+ ❯ applyDefect tests/ops.test.ts:1089:11
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 jsonl symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-2ab6ba8aca94fe6a03db762c\victim-backup' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-2ab6ba8aca94fe6a03db762c\events.jsonl'
+ ❯ applyDefect tests/ops.test.ts:1078:11
+    1076|           writeFileSync(victim, "untouched", { mode: 0o600 });
+    1077|           chmodSync(victim, 0o600);
+    1078|           symlinkSync(victim, path);
+       |           ^
+    1079|           watched.push(victim);
+    1080|           break;
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 jsonl broken-symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-2f275aa20b228e983fc7ae5b\no-such-backup-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-2f275aa20b228e983fc7ae5b\events.jsonl'
+ ❯ applyDefect tests/ops.test.ts:1083:11
+    1081|         }
+    1082|         case "broken-symlink":
+    1083|           symlinkSync(join(parent, "no-such-backup-target"), path);
+       |           ^
+    1084|           break;
+    1085|         case "directory":
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 jsonl fifo 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-39464918-cac8-440f-9292-471e75139cfc' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-01c80b7fe1f6480d92679518\events.jsonl'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/ops.test.ts:979:40
+ ❯ applyDefect tests/ops.test.ts:1089:11
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 backupRoot symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-452544c60dc931f93ef5c6fa\victim-backup' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-452544c60dc931f93ef5c6fa\backups'
+ ❯ applyDefect tests/ops.test.ts:1078:11
+    1076|           writeFileSync(victim, "untouched", { mode: 0o600 });
+    1077|           chmodSync(victim, 0o600);
+    1078|           symlinkSync(victim, path);
+       |           ^
+    1079|           watched.push(victim);
+    1080|           break;
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 backupRoot broken-symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-bad7eacb8b4aaa31b5a0967c\no-such-backup-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-bad7eacb8b4aaa31b5a0967c\backups'
+ ❯ applyDefect tests/ops.test.ts:1083:11
+    1081|         }
+    1082|         case "broken-symlink":
+    1083|           symlinkSync(join(parent, "no-such-backup-target"), path);
+       |           ^
+    1084|           break;
+    1085|         case "directory":
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 backupRoot fifo 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-d9e21029-681f-4fba-b28e-cf17030e0873' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-b3e47a606efd3c4ca5244586\backups'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/ops.test.ts:979:40
+ ❯ applyDefect tests/ops.test.ts:1089:11
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 env symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-52d5ccf57356d9cd62f02724\victim-backup' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-52d5ccf57356d9cd62f02724\.env'
+ ❯ applyDefect tests/ops.test.ts:1078:11
+    1076|           writeFileSync(victim, "untouched", { mode: 0o600 });
+    1077|           chmodSync(victim, 0o600);
+    1078|           symlinkSync(victim, path);
+       |           ^
+    1079|           watched.push(victim);
+    1080|           break;
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 env broken-symlink 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-42b67f46d8e2313b05f1d445\no-such-backup-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-42b67f46d8e2313b05f1d445\.env'
+ ❯ applyDefect tests/ops.test.ts:1083:11
+    1081|         }
+    1082|         case "broken-symlink":
+    1083|           symlinkSync(join(parent, "no-such-backup-target"), path);
+       |           ^
+    1084|           break;
+    1085|         case "directory":
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > create 拒绝 env fifo 且指纹/目录不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-d66d3f28-2e7a-44d8-a3ff-f70442d1d39e' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-4152126c29d88eba0bc4e1a7\.env'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/ops.test.ts:979:40
+ ❯ applyDefect tests/ops.test.ts:1089:11
+ ❯ tests/ops.test.ts:1117:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > backup root 为 symlink 时拒绝且不改目标
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-753b3fbb155ce45a4b8f41fd\real-backups' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-753b3fbb155ce45a4b8f41fd\backups'
+ ❯ tests/ops.test.ts:1153:7
+    1151|       mkdirSync(real, { mode: 0o700 });
+    1152|       chmodSync(real, 0o700);
+    1153|       symlinkSync(real, prepared.backupRoot);
+       |       ^
+    1154|       const before = fingerprint(real);
+    1155|       await expect(createBackup(prepared.env, directory)).rejects.toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/119]⎯
+
+ FAIL  |node| tests/ops.test.ts > 运维脚本 > backup/verify 路径安全 > verify 拒绝跟随 symlink/FIFO/hardlink/过宽权限且目标不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-dbb7c30df738627e950902b3\verify-octoooo.sqlite-symlink\victim-backup' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-backup-sec-dbb7c30df738627e950902b3\verify-octoooo.sqlite-symlink\octoooo.sqlite'
+ ❯ applyDefect tests/ops.test.ts:1078:11
+    1076|           writeFileSync(victim, "untouched", { mode: 0o600 });
+    1077|           chmodSync(victim, 0o600);
+    1078|           symlinkSync(victim, path);
+       |           ^
+    1079|           watched.push(victim);
+    1080|           break;
+ ❯ tests/ops.test.ts:1250:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/119]⎯
+
+ FAIL  |node| tests/preflight.test.ts > 本地配置生成与 preflight > 拒绝 tracked、仓库外、symlink、目录和缺 option 值，且不在写入前改目标
+Error: EPERM: operation not permitted, symlink 'C:\WorkSpace\Octoooo\package.json' -> 'C:\WorkSpace\Octoooo\.env.symlink-19604'
+ ❯ tests/preflight.test.ts:1629:5
+    1627|     const linked = join(process.cwd(), `.env.symlink-${String(process.…
+    1628|     extraFiles.push(linked);
+    1629|     symlinkSync(packageJson, linked);
+       |     ^
+    1630|     const beforeLinkedTarget = fingerprint(packageJson);
+    1631|     expect(() => initLocalEnv({ envFile: linked })).toThrow();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > 目录 symlink 作为专用父目录时拒绝且不改目标
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-ba51c49ec1383095d35e7251\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-ba51c49ec1383095d35e7251\link'
+ ❯ tests/private-fs.test.ts:417:7
+    415|       chmodSync(real, 0o700);
+    416|       const link = join(root, "link");
+    417|       symlinkSync(real, link);
+       |       ^
+    418|       const before = fingerprint(real);
+    419|       expectThrow(() => new Store(join(link, "state.sqlite")), [real, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > 可配置路径中的中间 symlink 被拒绝
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7d99eb09205130d66e7ef8a6\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7d99eb09205130d66e7ef8a6\link'
+ ❯ tests/private-fs.test.ts:430:7
+    428|       chmodSync(real, 0o700);
+    429|       const link = join(root, "link");
+    430|       symlinkSync(real, link);
+       |       ^
+    431|       const before = fingerprint(real);
+    432|       expectThrow(() => new Store(join(link, "nested", "state.sqlite")…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > database 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-8bdca25172a7be0db8947db7\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-8bdca25172a7be0db8947db7\link'
+ ❯ tests/private-fs.test.ts:447:9
+    445|         chmodSync(nested, 0o700);
+    446|         const link = join(root, "link");
+    447|         symlinkSync(real, link);
+       |         ^
+    448|         const parent = join(link, "nested");
+    449|         const before = fingerprint(nested);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > wal 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-3ac39855bffb9fc00b402a6b\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-3ac39855bffb9fc00b402a6b\link'
+ ❯ tests/private-fs.test.ts:447:9
+    445|         chmodSync(nested, 0o700);
+    446|         const link = join(root, "link");
+    447|         symlinkSync(real, link);
+       |         ^
+    448|         const parent = join(link, "nested");
+    449|         const before = fingerprint(nested);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > shm 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-2a62b86ebefca9780b986eb9\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-2a62b86ebefca9780b986eb9\link'
+ ❯ tests/private-fs.test.ts:447:9
+    445|         chmodSync(nested, 0o700);
+    446|         const link = join(root, "link");
+    447|         symlinkSync(real, link);
+       |         ^
+    448|         const parent = join(link, "nested");
+    449|         const before = fingerprint(nested);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > journal 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-d6694dda0f5f155711657070\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-d6694dda0f5f155711657070\link'
+ ❯ tests/private-fs.test.ts:447:9
+    445|         chmodSync(nested, 0o700);
+    446|         const link = join(root, "link");
+    447|         symlinkSync(real, link);
+       |         ^
+    448|         const parent = join(link, "nested");
+    449|         const before = fingerprint(nested);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > jsonl 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-d9886884af9adaf8682447d6\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-d9886884af9adaf8682447d6\link'
+ ❯ tests/private-fs.test.ts:447:9
+    445|         chmodSync(nested, 0o700);
+    446|         const link = join(root, "link");
+    447|         symlinkSync(real, link);
+       |         ^
+    448|         const parent = join(link, "nested");
+    449|         const before = fingerprint(nested);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > provider 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7a559be88b3900bec7a3576e\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7a559be88b3900bec7a3576e\link'
+ ❯ tests/private-fs.test.ts:447:9
+    445|         chmodSync(nested, 0o700);
+    446|         const link = join(root, "link");
+    447|         symlinkSync(real, link);
+       |         ^
+    448|         const parent = join(link, "nested");
+    449|         const before = fingerprint(nested);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > env 经已有完整子目录的中间 symlink 被拒绝且目标指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-cf686dd9aafa8382e3db45b4\real' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-cf686dd9aafa8382e3db45b4\link'
+ ❯ tests/private-fs.test.ts:447:9
+    445|         chmodSync(nested, 0o700);
+    446|         const link = join(root, "link");
+    447|         symlinkSync(real, link);
+       |         ^
+    448|         const parent = join(link, "nested");
+    449|         const before = fingerprint(nested);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > database 经中间 broken symlink 被拒绝
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-e6add5b58637dcb879c8ff97\missing-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-e6add5b58637dcb879c8ff97\broken-link'
+ ❯ tests/private-fs.test.ts:460:7
+    458|       const missing = join(root, "missing-target");
+    459|       const link = join(root, "broken-link");
+    460|       symlinkSync(missing, link);
+       |       ^
+    461|       const parent = join(link, "nested");
+    462|       const before = fingerprint(link);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > wal 经中间 broken symlink 被拒绝
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-83a8610cfd2bfe5bace18d59\missing-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-83a8610cfd2bfe5bace18d59\broken-link'
+ ❯ tests/private-fs.test.ts:460:7
+    458|       const missing = join(root, "missing-target");
+    459|       const link = join(root, "broken-link");
+    460|       symlinkSync(missing, link);
+       |       ^
+    461|       const parent = join(link, "nested");
+    462|       const before = fingerprint(link);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > shm 经中间 broken symlink 被拒绝
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-fab7d64141cfe7a17a460638\missing-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-fab7d64141cfe7a17a460638\broken-link'
+ ❯ tests/private-fs.test.ts:460:7
+    458|       const missing = join(root, "missing-target");
+    459|       const link = join(root, "broken-link");
+    460|       symlinkSync(missing, link);
+       |       ^
+    461|       const parent = join(link, "nested");
+    462|       const before = fingerprint(link);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > journal 经中间 broken symlink 被拒绝
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f76d3175179146af38f86bba\missing-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f76d3175179146af38f86bba\broken-link'
+ ❯ tests/private-fs.test.ts:460:7
+    458|       const missing = join(root, "missing-target");
+    459|       const link = join(root, "broken-link");
+    460|       symlinkSync(missing, link);
+       |       ^
+    461|       const parent = join(link, "nested");
+    462|       const before = fingerprint(link);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > jsonl 经中间 broken symlink 被拒绝
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-0955f2f048ecdc398d5d08f4\missing-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-0955f2f048ecdc398d5d08f4\broken-link'
+ ❯ tests/private-fs.test.ts:460:7
+    458|       const missing = join(root, "missing-target");
+    459|       const link = join(root, "broken-link");
+    460|       symlinkSync(missing, link);
+       |       ^
+    461|       const parent = join(link, "nested");
+    462|       const before = fingerprint(link);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > provider 经中间 broken symlink 被拒绝
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-6398950ff3a6f04bdfb0a6bc\missing-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-6398950ff3a6f04bdfb0a6bc\broken-link'
+ ❯ tests/private-fs.test.ts:460:7
+    458|       const missing = join(root, "missing-target");
+    459|       const link = join(root, "broken-link");
+    460|       symlinkSync(missing, link);
+       |       ^
+    461|       const parent = join(link, "nested");
+    462|       const before = fingerprint(link);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > env 经中间 broken symlink 被拒绝
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-402933104b4290df993f755a\missing-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-402933104b4290df993f755a\broken-link'
+ ❯ tests/private-fs.test.ts:460:7
+    458|       const missing = join(root, "missing-target");
+    459|       const link = join(root, "broken-link");
+    460|       symlinkSync(missing, link);
+       |       ^
+    461|       const parent = join(link, "nested");
+    462|       const before = fingerprint(link);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 目录生命周期 > 父目录 broken symlink 不当作缺失
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-6762234acbc13c27740fbf21\missing-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-6762234acbc13c27740fbf21\broken-parent'
+ ❯ tests/private-fs.test.ts:471:7
+    469|       const missing = join(root, "missing-target");
+    470|       const link = join(root, "broken-parent");
+    471|       symlinkSync(missing, link);
+       |       ^
+    472|       const before = fingerprint(link);
+    473|       expectThrow(() => new Store(join(link, "state.sqlite")), [link, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[66/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > database symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-89c42e2c179b02c33fdb08c6\private\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-89c42e2c179b02c33fdb08c6\private\state.sqlite'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[67/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > database broken-symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-4697a1110908fd58217579cc\private\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-4697a1110908fd58217579cc\private\state.sqlite'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[68/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > database fifo 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-a4bc6cef-8c35-415e-aca0-9b89eb6bde16' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f59e04199e7550ae4c4b080f\private\state.sqlite'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[69/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > wal symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-92d768b9df1f89a1629715c7\private\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-92d768b9df1f89a1629715c7\private\state.sqlite-wal'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[70/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > wal broken-symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-bcfa594c72812afa1773ba47\private\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-bcfa594c72812afa1773ba47\private\state.sqlite-wal'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[71/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > wal fifo 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-f591bed1-fb7f-438a-a871-31cf10cf90e0' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-26b9a6cbf5859ed2cf79c540\private\state.sqlite-wal'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[72/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > shm symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-b32b5653ac71b73d5bf53d08\private\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-b32b5653ac71b73d5bf53d08\private\state.sqlite-shm'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[73/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > shm broken-symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-0c452668c2c45348f3acce88\private\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-0c452668c2c45348f3acce88\private\state.sqlite-shm'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[74/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > shm fifo 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-c131b7af-13e2-44d1-a924-a6e285072d33' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-b2466fc5d370d8f3824ae0f0\private\state.sqlite-shm'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[75/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > journal symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-eb5bc3d4772d3da88c1c5c5e\private\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-eb5bc3d4772d3da88c1c5c5e\private\state.sqlite-journal'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[76/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > journal broken-symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-59982dbe8633b9f47240958a\private\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-59982dbe8633b9f47240958a\private\state.sqlite-journal'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[77/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > journal fifo 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-ba4925cb-fcbc-4575-bd7e-ad0d1df36964' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-5c6d9fa7081ac3bf53872fe4\private\state.sqlite-journal'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[78/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > jsonl symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-fc8f0ef41136fc00f41c66b5\private\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-fc8f0ef41136fc00f41c66b5\private\events.jsonl'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[79/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > jsonl broken-symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-c393cff4ecd0361a4c11e466\private\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-c393cff4ecd0361a4c11e466\private\events.jsonl'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[80/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > jsonl fifo 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-47a6f038-47d0-4d02-8249-fee159f378cf' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-c638fc3ce80849b86fd1eb31\private\events.jsonl'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[81/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > provider symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-48109dfa81df1fc6b266ea36\private\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-48109dfa81df1fc6b266ea36\private\devices.yaml'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[82/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > provider broken-symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f7771407bd6994760b92eae5\private\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f7771407bd6994760b92eae5\private\devices.yaml'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[83/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > provider fifo 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-5c687dd9-3096-44bd-a6ea-6e9e21000fc4' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-6cd433897d0c71a779e4f670\private\devices.yaml'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[84/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > env symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-c1b3a245bc6e248c8d3c4b35\private\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-c1b3a245bc6e248c8d3c4b35\private\.env'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[85/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > env broken-symlink 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-b9d772e2acad548bb1b5ff7f\private\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-b9d772e2acad548bb1b5ff7f\private\.env'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[86/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 文件类型与 no-follow > env fifo 被拒绝且指纹不变
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-0c0cb3ff-781c-40f7-88b1-642133b13b86' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f27193b321b9a9263fe0fcec\private\.env'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:482:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[87/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 碰撞集合 > realpath 碰撞：JSONL symlink 指向 DB
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-e2b0e4e4385e8583e58bf7bb\private\state.sqlite' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-e2b0e4e4385e8583e58bf7bb\private\events.jsonl'
+ ❯ tests/private-fs.test.ts:542:7
+    540|       writeFileSync(db, "db", { mode: 0o600 });
+    541|       chmodSync(db, 0o600);
+    542|       symlinkSync(db, log);
+       |       ^
+    543|       const before = fingerprint(db);
+    544|       const error = expectThrow(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[88/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 正常生命周期 > EventJournal append 前路径被换成 symlink 时拒绝且目标内容不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-2e5d83677a4adfcbfb46e9c7\private\victim.log' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-2e5d83677a4adfcbfb46e9c7\private\events.jsonl'
+ ❯ tests/private-fs.test.ts:840:9
+    838|         const originalLog = readFileSync(log, "utf8");
+    839|         rmSync(log);
+    840|         symlinkSync(victim, log);
+       |         ^
+    841|         const beforeVictim = fingerprint(victim);
+    842|         const error = expectThrow(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[89/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > Gateway 完整校验先于落盘 > provider symlink 在创建 DB/JSONL 前拒绝
+Error: EPERM: operation not permitted, symlink 'C:\WorkSpace\Octoooo\devices.yaml' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-5b7d6182f2eb1d7918d3f766\private\devices.yaml'
+ ❯ tests/private-fs.test.ts:912:7
+    910|       const directory = privateDir();
+    911|       const provider = join(directory, "devices.yaml");
+    912|       symlinkSync(inventoryPath, provider);
+       |       ^
+    913|       const config = gatewayConfig(directory, { providerInventoryPath:…
+    914|       const before = fingerprint(provider);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[90/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > Gateway 完整校验先于落盘 > provider broken symlink / 目录 / 缺失 / 非法清单均零落盘
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-27c325300ee4bee30e7c19fb\private\missing.yaml' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-27c325300ee4bee30e7c19fb\private\devices.broken.yaml'
+ ❯ Object.setup tests/private-fs.test.ts:926:13
+    924|           name: "broken",
+    925|           setup: (provider) => {
+    926|             symlinkSync(join(directory, "missing.yaml"), provider);
+       |             ^
+    927|           },
+    928|         },
+ ❯ tests/private-fs.test.ts:946:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[91/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > buildIsolatedEnv 拒绝 env symlink 与 broken symlink
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7aee1b229c2f7656759c2c44\real.env' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7aee1b229c2f7656759c2c44\.env'
+ ❯ tests/private-fs.test.ts:1046:7
+    1044|       chmodSync(real, 0o600);
+    1045|       const linked = join(directory, ".env");
+    1046|       symlinkSync(real, linked);
+       |       ^
+    1047|       expectThrow(() => buildIsolatedEnv(linked), [directory, real, li…
+    1048|       const broken = join(directory, ".env.broken");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[92/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 wal symlink 且零写入
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-870699288f13939e0fdfd0a5\data\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-870699288f13939e0fdfd0a5\data\octoooo.sqlite-wal'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:1091:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[93/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 wal broken-symlink 且零写入
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-fefc29e22ec8bfb30b95ac27\data\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-fefc29e22ec8bfb30b95ac27\data\octoooo.sqlite-wal'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:1091:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[94/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 wal fifo 且零写入
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-88391b7f-e1f8-4432-8cb9-5de157f53a24' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-46e7b82a032ad4fb681c2627\data\octoooo.sqlite-wal'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:1091:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[95/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 shm symlink 且零写入
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-fc97935f795703358998f567\data\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-fc97935f795703358998f567\data\octoooo.sqlite-shm'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:1091:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[96/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 shm broken-symlink 且零写入
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7eaa8d6f882ed7003beed33a\data\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7eaa8d6f882ed7003beed33a\data\octoooo.sqlite-shm'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:1091:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[97/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 shm fifo 且零写入
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-875e17d9-a05a-4d3c-92bf-57bc64007e74' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-d572ca4ea80e874968fc9192\data\octoooo.sqlite-shm'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:1091:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[98/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 journal symlink 且零写入
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-c8f0435ca862194b7816814c\data\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-c8f0435ca862194b7816814c\data\octoooo.sqlite-journal'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:1091:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[99/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 journal broken-symlink 且零写入
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-0c3066472f53aa27d970e877\data\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-0c3066472f53aa27d970e877\data\octoooo.sqlite-journal'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:1091:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[100/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > preflight 拒绝现存 journal fifo 且零写入
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-1feb4554-1cb0-4039-9d94-e858da067a86' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-4ab3e0c22be4f2ec7d9ef755\data\octoooo.sqlite-journal'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:1091:29
+[ELIFECYCLE] Test failed. See above for more details.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[101/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > preflight 只读报告 > permissions 不跟随 DB symlink，目标指纹不变
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f31dc948f15ac5a64011dada\data\real.sqlite' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f31dc948f15ac5a64011dada\data\octoooo.sqlite'
+ ❯ tests/private-fs.test.ts:1154:7
+    1152|       chmodSync(victim, 0o600);
+    1153|       const linked = join(directory, "data", "octoooo.sqlite");
+    1154|       symlinkSync(victim, linked);
+       |       ^
+    1155|       const before = fingerprint(victim);
+    1156|       const result = await runPreflight({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[102/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > index 拒绝 .env symlink 且不跟随读取
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-868de3aba8f4a006e8b8c121\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-868de3aba8f4a006e8b8c121\.env'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[103/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > index 拒绝 .env broken-symlink 且不跟随读取
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f5038f3a7c134149500e53b7\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f5038f3a7c134149500e53b7\.env'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[104/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > index 拒绝 .env fifo 且不跟随读取
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-80a6e357-c071-4bbb-b956-1db5e4b17e3f' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-9ab19a9368346124efc1a47b\.env'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[105/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > cli 拒绝 .env symlink 且不跟随读取
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7659976c73fbc89acb6f6e8f\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-7659976c73fbc89acb6f6e8f\.env'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[106/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > cli 拒绝 .env broken-symlink 且不跟随读取
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f25d4ca90841c08f43065d41\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-f25d4ca90841c08f43065d41\.env'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[107/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > cli 拒绝 .env fifo 且不跟随读取
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-45998808-1d11-456f-b3e7-7399ac7810a2' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-c6a353344cf770396e13b0d4\.env'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[108/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > backup 拒绝 .env symlink 且不跟随读取
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-606dccbc3d68970b25a79bab\victim' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-606dccbc3d68970b25a79bab\.env'
+ ❯ applyDefect tests/private-fs.test.ts:222:7
+    220|       writeFileSync(victim, "untouched", { mode: 0o600 });
+    221|       chmodSync(victim, 0o600);
+    222|       symlinkSync(victim, target);
+       |       ^
+    223|       watched.push(victim);
+    224|       break;
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[109/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > backup 拒绝 .env broken-symlink 且不跟随读取
+Error: EPERM: operation not permitted, symlink 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-176d016c63819e10f449e58c\no-such-target' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-176d016c63819e10f449e58c\.env'
+ ❯ applyDefect tests/private-fs.test.ts:227:7
+    225|     }
+    226|     case "broken-symlink":
+    227|       symlinkSync(join(parent, "no-such-target"), target);
+       |       ^
+    228|       break;
+    229|     case "directory":
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[110/119]⎯
+
+ FAIL  |node| tests/private-fs.test.ts > 持久化路径安全 > 运行入口先校验再读取 env > backup 拒绝 .env fifo 且不跟随读取
+Error: EPERM: operation not permitted, symlink '\\.\pipe\anyvia-test-b1bfc35b-23ea-43ef-b308-069956f96f5e' -> 'C:\Users\satan\AppData\Local\Temp\octoooo-p0b-d49a5a662201ab247f4c7713\.env'
+ ❯ namedPipeFixture src/test-support/fs-fixtures.ts:13:6
+     11|   if (!native) throw new Error("Windows named pipe fixture only");
+     12|   const name="\\\\.\\pipe\\anyvia-test-"+randomUUID();native.pipe(name…
+     13|   fs.symlinkSync(name,path,"file");
+       |      ^
+     14| }
+     15| function pathString(path: fs.PathLike): string { return resolve(path i…
+ ❯ makeFifo tests/private-fs.test.ts:155:39
+ ❯ applyDefect tests/private-fs.test.ts:233:7
+ ❯ tests/private-fs.test.ts:2093:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[111/119]⎯
+
+ FAIL  |node| tests/w13-controlled-dispatch-delivery.test.ts > UPGRADE.T06.195 real TLS relay writes through sole Dispatch and cannot replay
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tlsFixture tests/w13-controlled-dispatch-delivery.test.ts:49:19
+ ❯ tests/w13-controlled-dispatch-delivery.test.ts:65:102
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[112/119]⎯
+
+ FAIL  |node| tests/w13-controlled-dispatch-delivery.test.ts > UPGRADE.T06.196 authority revoked during DNS preparation never sends upstream bytes
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tlsFixture tests/w13-controlled-dispatch-delivery.test.ts:49:19
+ ❯ tests/w13-controlled-dispatch-delivery.test.ts:66:108
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[113/119]⎯
+
+ FAIL  |node| tests/w13-controlled-dispatch-delivery.test.ts > UPGRADE.T06.197 invalid TLS peer and arbitrary path never release model bytes
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tlsFixture tests/w13-controlled-dispatch-delivery.test.ts:49:19
+ ❯ tests/w13-controlled-dispatch-delivery.test.ts:67:102
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[114/119]⎯
+
+ FAIL  |node| tests/w13-controlled-dispatch-delivery.test.ts > UPGRADE.T06.416 actual SQLite consumed permit, sole stdio writer and software native child reach real TLS once
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tlsFixture tests/w13-controlled-dispatch-delivery.test.ts:49:19
+ ❯ tests/w13-controlled-dispatch-delivery.test.ts:73:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[115/119]⎯
+
+ FAIL  |node| tests/w13-controlled-pairing-tunnel.test.ts > UPGRADE.T06.400 actual end-to-end TLS auth tunnel restricts SNI and closes on pairing cancellation
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tests/w13-controlled-pairing-tunnel.test.ts:10:19
+
+[ELIFECYCLE] Command failed with exit code 1.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[116/119]⎯
+
+ FAIL  |node| tests/w13-controlled-pairing-tunnel.test.ts > UPGRADE.T06.410 real TLS client with alternate SNI never reaches the fixed upstream
+Error: spawnSync openssl ENOENT
+ ❯ publicTlsFixture tests/w13-public-tls-fixture.ts:11:3
+      9|  const directory=mkdtempSync(join(tmpdir(),'anyvia-public-tls-'));
+     10|  try{const keyPath=join(directory,'key.pem'),certPath=join(directory,'…
+     11|   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes',…
+       |   ^
+     12|   const material={cert:readFileSync(certPath),key:readFileSync(keyPath…
+     13|  }finally{rmSync(directory,{recursive:true,force:true});}
+ ❯ tests/w13-controlled-pairing-tunnel.test.ts:32:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[117/119]⎯
+

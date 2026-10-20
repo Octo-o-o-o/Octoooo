@@ -1,0 +1,73 @@
+{
+  "candidate": "c94bff678b3eb39e50b0563bfe00e78972770d9c",
+  "path": "surfaces/mobile/harmonyos/entry/src/main/ets/pages/Index.ets",
+  "cases": [
+    {
+      "name": "confirmation response after background/revocation invalidation",
+      "expected": "voiceLines remains empty after invalidateVoice",
+      "actual": {
+        "epoch": 2,
+        "foreground": false,
+        "voiceLines": [
+          {
+            "role": "assistant",
+            "text": "OLD AUTHORIZED PRIVATE REPLY",
+            "source": "assistant"
+          }
+        ],
+        "voicePhase": "ready"
+      },
+      "defectReproduced": true
+    },
+    {
+      "name": "select Project B new conversation after prior Project A session",
+      "expected": "request targets project-B with rev-B; old session-A is cleared",
+      "actual": {
+        "displayedTarget": "Project B",
+        "selected": "project-B",
+        "submitted": [
+          {
+            "request_id": "synthetic-2",
+            "text": "Confidential Project B instruction",
+            "session_id": "session-A"
+          }
+        ]
+      },
+      "defectReproduced": true
+    },
+    {
+      "name": "unknown accepted request followed by explicit same-text retry",
+      "expected": "original request identity retained; no second independent dispatch identity",
+      "actual": {
+        "firstLedger": {
+          "request_id": "synthetic-4",
+          "text": "Same instruction",
+          "project_id": "project-B",
+          "workspace_revision": "rev-B"
+        },
+        "submitted": [
+          {
+            "request_id": "synthetic-4",
+            "text": "Same instruction",
+            "project_id": "project-B",
+            "workspace_revision": "rev-B"
+          },
+          {
+            "request_id": "synthetic-6",
+            "text": "Same instruction",
+            "project_id": "project-B",
+            "workspace_revision": "rev-B"
+          }
+        ],
+        "remainingLedger": {
+          "request_id": "synthetic-6",
+          "text": "Same instruction",
+          "project_id": "project-B",
+          "workspace_revision": "rev-B"
+        },
+        "status": "送达待核对。accepted request, response lost"
+      },
+      "defectReproduced": true
+    }
+  ]
+}

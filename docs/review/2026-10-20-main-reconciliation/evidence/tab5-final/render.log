@@ -1,0 +1,7 @@
+POSTER_STATUS_CHANGED_PIXELS=0
+PASS: blank draft disabled, Enter edits only, discard keeps content, explicit submit once, busy repeat ignored
+PASS: unknown/expired status and unavailable catalog block recording; disconnect clears readiness; draft stays editable; verified empty catalog permits general assistant; stop remains available
+PASS: voice refresh cannot raise internal navigation over standby; tap hide and navigation restore
+PASS: fusion glyph visible across all page snapshots, state/skin/style matrix and header bounds
+PASS: actual production LVGL trees; synthetic host fixtures; no network or device actions.
+PASS: console restored at startup, header single-line bounds and headings initialized

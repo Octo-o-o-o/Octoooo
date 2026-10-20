@@ -1,0 +1,9 @@
+{
+  "candidate": "c94bff678b3eb39e50b0563bfe00e78972770d9c",
+  "assignedDocumentCount": 150,
+  "semanticCommitRecords": 114,
+  "nativeImplementationRecords": 63,
+  "nativeCommitsWithoutCoCommittedDocs": 43,
+  "verdict": "INCOMPLETE for full product/native acceptance; document semantics and explicitly bounded commit scans completed; c94 known RED findings recorded separately",
+  "caveat": "150 document bodies were reviewed, with 53 repeated prompt bodies verified byte-equivalent to read owner chapters. Commit/file traces are bounded source/diff review, not a claim all changed source lines or every platform were accepted."
+}
