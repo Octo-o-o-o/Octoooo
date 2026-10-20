@@ -867,7 +867,7 @@ export class Gateway {
     }
     const { address: host, port } = address as AddressInfo;
     const urlHost = host.includes(":") ? `[${host}]` : host;
-    return { host, port, url: `http://${urlHost}:${port}` };
+    return { host, port, url: `${this.config.desktopTls ? "https" : "http"}://${urlHost}:${port}` };
   }
 
   private createAndDeliver(input: CreateActivityInput) {

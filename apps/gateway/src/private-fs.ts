@@ -946,6 +946,57 @@ export function truncatePrivateFile(path: string, size: number): void {
   }
 }
 
+function fileRevision(stats: Stats): string {
+  return [stats.dev, stats.ino, stats.size, stats.mtimeMs, stats.ctimeMs].join(":");
+}
+
+export function privateFileRevision(path: string): string {
+  return fileRevision(assertSafeWritableFile(resolve(path)));
+}
+
+/** Single-writer JSONL recovery. Normal append inspects one byte, bad tails
+ * use bounded reverse blocks, and truncation uses the verified open handle. */
+export function repairPrivateJsonlTail(path: string): { revision: string; truncated: boolean } {
+  const abs = resolve(path), expected = assertSafeWritableFile(abs);
+  const fd = wrapFs("持久化文件不安全", () => openSync(abs, READ_NOFOLLOW_FLAGS));
+  const block = Buffer.alloc(64 * 1024);
+  try {
+    const before = fstatSync(fd);
+    if (!before.isFile() || before.nlink !== 1 || fileMode(before) !== PRIVATE_FILE_MODE || before.dev !== expected.dev || before.ino !== expected.ino) throw new Error("持久化文件身份已变化");
+    let boundary = before.size;
+    if (boundary > 0) {
+      if (readSync(fd, block, 0, 1, boundary - 1) !== 1) throw new Error("持久化文件读取不完整");
+      if (block[0] !== 10) {
+        let position = boundary; boundary = 0;
+        while (position > 0) {
+          const length = Math.min(block.length, position); position -= length;
+          if (readSync(fd, block, 0, length, position) !== length) throw new Error("持久化文件读取不完整");
+          const newline = block.subarray(0, length).lastIndexOf(10);
+          if (newline >= 0) { boundary = position + newline + 1; break; }
+        }
+      }
+    }
+    const after = fstatSync(fd), current = assertSafeWritableFile(abs);
+    if (fileRevision(before) !== fileRevision(after) || current.dev !== before.dev || current.ino !== before.ino || fileRevision(current) !== fileRevision(after)) throw new Error("持久化文件在检查期间发生变化");
+    const truncated = boundary !== before.size;
+    if (truncated) {
+      const writable = openSync(abs, constants.O_RDWR | constants.O_NOFOLLOW);
+      try {
+        const opened = fstatSync(writable);
+        // NTFS updates ChangeTime when a write-capable CRT handle is opened.
+        // Retain object/size/write-time checks across that transition; the
+        // read-only scan above still compares the complete revision.
+        if (opened.dev !== after.dev || opened.ino !== after.ino || opened.size !== after.size || opened.mtimeMs !== after.mtimeMs ||
+          process.platform !== "win32" && opened.ctimeMs !== after.ctimeMs || opened.nlink !== 1 || fileMode(opened) !== PRIVATE_FILE_MODE) throw new Error("持久化文件在修复前发生变化");
+        ftruncateSync(writable, boundary); fsyncSync(writable);
+      } finally { closeSync(writable); }
+    }
+    const final = fstatSync(fd), selected = assertSafeWritableFile(abs);
+    if (final.size !== boundary || final.dev !== selected.dev || final.ino !== selected.ino || final.nlink !== 1 || fileMode(final) !== PRIVATE_FILE_MODE) throw new Error("持久化文件身份已变化");
+    return { revision: fileRevision(final), truncated };
+  } finally { block.fill(0); closeSync(fd); }
+}
+
 export interface PrivateFileSnapshot {
   content: Buffer;
   dev: number;

@@ -38,6 +38,19 @@ function fixture(path = ":memory:") {
   return { ...f, activity };
 }
 describe("consistent sync", () => {
+  it("reuses an unchanged cursor without extending expiry or copying visible state", () => {
+    const f = fixture(); f.activity(); const now = Date.now();
+    const first = f.sync.snapshot("phone", 50, undefined, new Date(now).toISOString());
+    const initial = f.store.database.prepare("SELECT COUNT(*) AS count FROM sync_cursors").get();
+    for (let i = 1; i <= 100; i++) {
+      const page = f.sync.delta("phone", first.cursor!, 50, new Date(now + i * 1000).toISOString());
+      expect(page.cursor).toBe(first.cursor); expect(page.changes).toEqual([]);
+    }
+    expect(f.store.database.prepare("SELECT COUNT(*) AS count FROM sync_cursors").get()).toEqual(initial);
+    const renewed = f.sync.delta("phone", first.cursor!, 50, new Date(now + 7 * 86400000 - 60000).toISOString());
+    expect(renewed.cursor).not.toBe(first.cursor);
+    expect(() => f.sync.delta("phone", first.cursor!, 50, new Date(now + 7 * 86400000 + 1).toISOString())).toThrow();
+  });
   it.each([false, true])("time-only source/usage changes converge through paged deltas after restart=%s", (restart) => {
     const dir = mkdtempSync(join(tmpdir(), "octoooo-sync-clock-")); dirs.push(dir);
     const path = join(dir, "state.sqlite"); let f: ReturnType<typeof services> = fixture(path);

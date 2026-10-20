@@ -21,6 +21,8 @@ import { pendingManagedUpgrade } from "./upgrade-maintenance-status.js";
 import { ensurePrivateDirectory, readPrivateFileSync, writePrivateFileExclusive } from "./private-fs.js";
 import { loadRuntimeEnvFile } from "./runtime-env.js";
 import { redactErrorMessage } from "./redact.js";
+import { desktopRequest, installDesktopTls, loadDesktopTls } from "./desktop-tls.js";
+import { gatewayOrigin } from "./endpoint.js";
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -29,7 +31,7 @@ async function main(): Promise<void> {
     console.log("Anyvia Gateway: anyvia [start|init|status|probe|describe|configure|owner-token|cli] [--home <directory>] [arguments]\nconfigure --port <1-65535> --session-scan <true|false>（停止后设置）\nstart 自动初始化并以前台方式运行；Ctrl+C 停止。默认数据目录 ~/.anyvia。\nowner-token 显式显示管理密钥；请仅在自己的终端运行。\nanyvia cli send hello：向本机网关发送一条消息。");
     return;
   }
-  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state", "upgrade-status", "upgrade-observe", "upgrade-adopt-current", "restore-status", "restore-begin", "restore-prepare", "restore-verify", "restore-rollback"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
+  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state", "desktop-tls", "upgrade-status", "upgrade-observe", "upgrade-adopt-current", "restore-status", "restore-begin", "restore-prepare", "restore-verify", "restore-rollback"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
   let requestedHome: string | undefined;
   if (args[0] === "--home") {
     args.shift(); requestedHome = args.shift();
@@ -112,9 +114,18 @@ async function main(): Promise<void> {
     OCTO_DEVICES_PATH: saved.OCTO_DEVICES_PATH ?? join(root, "devices.yaml"),
   };
   const config = loadConfig(env, home, { envFile,resourcesRoot:root });
+  config.desktopTls = loadDesktopTls(home);
+  if (command === "desktop-tls") {
+    if (config.host !== "127.0.0.1") throw new Error("本机 TLS 只允许 IPv4 loopback");
+    const chunks: Buffer[] = []; let bytes = 0;
+    for await (const chunk of process.stdin) { const part = Buffer.from(chunk as Uint8Array); bytes += part.length; if (bytes > 32768) throw new Error("本机 TLS 请求过大"); chunks.push(part); }
+    const input = Buffer.concat(chunks).toString("utf8").trim();
+    const tls = input ? installDesktopTls(home, JSON.parse(input)) : config.desktopTls;
+    console.log(JSON.stringify({ installed: !!tls, sha256: tls?.sha256 ?? null })); return;
+  }
   config.webRoot = new URL("../web/", compatibilityResourceUrl(import.meta.url)).href;
   const localHost = config.host === "0.0.0.0" ? "127.0.0.1" : config.host === "::" ? "[::1]" : config.host.includes(":") ? `[${config.host}]` : config.host;
-  const url = `http://${localHost}:${config.port}`;
+  const url = `${config.desktopTls ? "https" : "http"}://${localHost}:${config.port}`;
   const instance = createHash("sha256").update(config.ownerToken).digest("hex");
   if (command === "desktop-state") {
     const file = join(home, "windows-desktop.json");
@@ -133,12 +144,12 @@ async function main(): Promise<void> {
     renameSync(temporary, file); console.log('{"saved":true}'); return;
   }
   if (command === "describe") {
-    console.log(JSON.stringify({ home, port: config.port, host: config.host, url, instance, sessionScan: config.sessionScan?.enabled ?? false })); return;
+    console.log(JSON.stringify({ home, port: config.port, host: config.host, url, instance, tlsSha256: config.desktopTls?.sha256 ?? null, sessionScan: config.sessionScan?.enabled ?? false })); return;
   }
   const probe = async (): Promise<boolean> => {
     const challenge = randomBytes(32).toString("hex");
     try {
-      const response = await fetch(`${url}/v1/local/identity?challenge=${challenge}`, { signal: AbortSignal.timeout(1500), redirect: "error" });
+      const response = await desktopRequest(url, config.desktopTls, `/v1/local/identity?challenge=${challenge}`, { signal: AbortSignal.timeout(1500) });
       if (!response.ok) return false;
       const body = await response.json() as { proof?: string };
       if (typeof body.proof !== "string" || !/^[a-f0-9]{64}$/u.test(body.proof)) return false;
@@ -191,6 +202,16 @@ async function main(): Promise<void> {
     console.log(JSON.stringify({ saved: true })); return;
   }
   if (command === "cli") {
+    if (config.desktopTls) {
+      const { runCli } = await import("./cli.js");
+      const logicalOrigin = gatewayOrigin(env);
+      process.exitCode = await runCli(args, env, undefined, (input, init) => {
+        const target = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+        if (target.origin !== logicalOrigin || target.username || target.password) throw new Error("CLI 请求越过本机实例边界");
+        return desktopRequest(url, config.desktopTls, target.pathname + target.search, init);
+      });
+      return;
+    }
     const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("OCTO_") && !key.startsWith("DOTENV_")));
     const child = spawn(process.execPath, [join(root, "runtime/cli.mjs"), ...args], {
       env: { ...cleanEnv, ...env, DOTENV_CONFIG_PATH: envFile }, cwd: home, stdio: "inherit",
@@ -203,8 +224,8 @@ async function main(): Promise<void> {
   if (command === "init") { console.log(JSON.stringify({ initialized: true, home, config: envFile })); return; }
   if (command === "status") {
     if (!await probe()) throw new Error("网关未就绪或实例不匹配");
-    const response = await fetch(`${url}/v1/devices`, {
-      headers: { Authorization: `Bearer ${config.ownerToken}` }, signal: AbortSignal.timeout(5000), redirect: "error",
+    const response = await desktopRequest(url, config.desktopTls, "/v1/devices", {
+      headers: { Authorization: `Bearer ${config.ownerToken}` }, signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) throw new Error(`网关未就绪或凭据不匹配 (${response.status})`);
     console.log(JSON.stringify({ ready: true, home })); return;

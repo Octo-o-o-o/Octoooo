@@ -1,6 +1,16 @@
 /** Bounded, passive Office text projection. No XML DOM, relationships, images, links, macros or formula evaluation. */
 const maxExpanded=8*1024*1024, maxEntry=2*1024*1024;
 const decode=new TextDecoder("utf-8",{fatal:true});
+const maxOutput=8*1024*1024;
+class PreviewText {
+  private readonly parts:string[]=[];
+  private length=0;
+  add(text:string):void {
+    if(text.length>maxOutput-this.length)throw new Error("文档预览输出超出安全限额。");
+    this.length+=text.length;this.parts.push(text);
+  }
+  finish():string{return this.parts.join("");}
+}
 export function officeText(xml:string):string {
   if(/<!DOCTYPE|<!ENTITY|<\?|<!\[CDATA\[/i.test(xml.replace(/^<\?xml[^?]*\?>/,"")))throw new Error("文档包含不支持的 XML 指令。");
   return xml.replace(/<[^>]*>/g,"").replace(/&(#x[0-9a-f]+|#[0-9]+|amp|lt|gt|quot|apos);/gi,(_,entity:string)=>{
@@ -37,10 +47,22 @@ export async function officePreview(bytes:Uint8Array):Promise<string>{
   }
   if(entries.has("word/document.xml")){const xml=await read("word/document.xml");return officeText(xml.replace(/<\/w:p>/g,"\n").replace(/<w:tab\s*\/>/g,"\t").replace(/<w:br\s*\/>/g,"\n"));}
   const slides=[...entries.keys()].filter(name=>/^ppt\/slides\/slide\d+\.xml$/.test(name)).sort((a,b)=>Number(a.match(/\d+/)![0])-Number(b.match(/\d+/)![0]));
-  if(slides.length){const pages:string[]=[];for(const name of slides)pages.push(officeText((await read(name)).replace(/<\/a:p>/g,"\n")));return pages.map((page,i)=>`第 ${i+1} 页\n${page}`).join("\n\n");}
+  if(slides.length){const output=new PreviewText();for(let i=0;i<slides.length;i++){if(i)output.add("\n\n");output.add(`第 ${i+1} 页\n`);output.add(officeText((await read(slides[i]!)).replace(/<\/a:p>/g,"\n")));}return output.finish();}
   const sheets=[...entries.keys()].filter(name=>/^xl\/worksheets\/sheet\d+\.xml$/.test(name));
-  if(sheets.length){const shared=await read("xl/sharedStrings.xml"),strings=[...shared.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map(match=>officeText(match[1]!)),result:string[]=[];
-    for(const name of sheets){const xml=await read(name),rows:string[]=[];for(const row of xml.matchAll(/<row(?:\s[^>]*)?>([\s\S]*?)<\/row>/g)){const values:string[]=[];for(const cell of row[1]!.matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)){const value=cell[2]!.match(/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/)?.[1]??"";const text=/\bt=["']s["']/.test(cell[1]!)?(strings[Number(value)]??"[无效共享值]"):/\bt=["']inlineStr["']/.test(cell[1]!)?officeText(cell[2]!.match(/<is(?:\s[^>]*)?>([\s\S]*?)<\/is>/)?.[1]??""):officeText(value);values.push((cell[1]!.match(/\br=["']([A-Z]+[0-9]+)["']/)?.[1]??"?")+": "+text+( /<f\b/.test(cell[2]!)?"（公式缓存值，未计算）":""));}rows.push(values.join("\t"));}result.push(name+"\n"+rows.join("\n"));}return result.join("\n\n");}
+  if(sheets.length){const shared=await read("xl/sharedStrings.xml"),strings=[...shared.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map(match=>officeText(match[1]!)),output=new PreviewText();
+    for(let i=0;i<sheets.length;i++){
+      const name=sheets[i]!,xml=await read(name);if(i)output.add("\n\n");output.add(name+"\n");let rowIndex=0;
+      for(const row of xml.matchAll(/<row(?:\s[^>]*)?>([\s\S]*?)<\/row>/g)){
+        if(rowIndex++)output.add("\n");let cellIndex=0;
+        for(const cell of row[1]!.matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)){
+          const value=cell[2]!.match(/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/)?.[1]??"";
+          const text=/\bt=["']s["']/.test(cell[1]!)?(strings[Number(value)]??"[无效共享值]"):/\bt=["']inlineStr["']/.test(cell[1]!)?officeText(cell[2]!.match(/<is(?:\s[^>]*)?>([\s\S]*?)<\/is>/)?.[1]??""):officeText(value);
+          if(cellIndex++)output.add("\t");
+          output.add((cell[1]!.match(/\br=["']([A-Z]+[0-9]+)["']/)?.[1]??"?")+": ");
+          output.add(text);if(/<f\b/.test(cell[2]!))output.add("（公式缓存值，未计算）");
+        }
+      }
+    }return output.finish();}
   throw new Error("此文件不是支持的 Word、Excel 或 PowerPoint 文档。");
 }
 function crc32(bytes:Uint8Array):number{let crc=0xffffffff;for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}

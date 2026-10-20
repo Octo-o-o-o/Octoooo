@@ -3863,20 +3863,22 @@ describe("HTTP + WebSocket 网关", () => {
     const gateway = new Gateway(config);
     gateways.push(gateway);
     const address = await gateway.start();
-    gateway.store.createPairing({
-      code: "654321",
+    const pairingSocket = new WebSocket(`${address.url.replace("http", "ws")}/ws`);
+    sockets.push(pairingSocket);
+    const pairingInbox = new SocketInbox(pairingSocket);
+    await pairingInbox.next("hello");
+    pairingSocket.send(JSON.stringify({
+      type: "pair.request",
       device_id: "web-s2-shape",
       label: "形状",
-      requested_at: new Date().toISOString(),
-      expires_at: new Date(Date.now() + 60_000).toISOString(),
-      approved_at: null,
-      requested_protocol_version: "1.1.0",
-      requested_capabilities: JSON.stringify(["device_profile", "presentation_tiers"]),
-      requested_profile: JSON.stringify({
+      protocol_version: "1.1.0",
+      capabilities: ["device_profile", "presentation_tiers"],
+      profile: {
         occasion: "work",
         presentation_cap: "summary",
-      }),
-    });
+      },
+    }));
+    const ownedChallenge = await pairingInbox.next("pairing.required");
 
     const pairingsResponse = await fetch(`${address.url}/v1/pairings`, {
       headers: { Authorization: `Bearer ${config.ownerToken}` },
@@ -3888,7 +3890,7 @@ describe("HTTP + WebSocket 网关", () => {
     expect(pairingsBody.pairings).toHaveLength(1);
     const pairing = pairingsBody.pairings[0];
     expect(pairing).toMatchObject({
-      code: "654321",
+      code: ownedChallenge.code,
       device_id: "web-s2-shape",
       label: "形状",
     });
@@ -3910,7 +3912,7 @@ describe("HTTP + WebSocket 网关", () => {
 
     const approveResponse = await approvePairing(
       address.url,
-      "654321",
+      String(ownedChallenge.code),
       config.ownerToken,
     );
     expect(approveResponse.status).toBe(200);
@@ -4504,7 +4506,7 @@ describe("HTTP + WebSocket 网关", () => {
     expect(((await devices.json()) as { devices: unknown[] }).devices).toEqual([]);
   });
 
-  it("profile durable：规范化写入、重启后批准、owner override 与 auth_class 丢弃", async () => {
+  it("profile durable：规范化写入、重启旧码失效后重新配对、owner override 与 auth_class 丢弃", async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-s4-profile-durable-"));
     directories.push(directory);
     const config = isolatedConfig(directory);
@@ -4565,7 +4567,14 @@ describe("HTTP + WebSocket 网关", () => {
         }),
       },
     );
-    expect(approve.status).toBe(200);
+    expect(approve.status).toBe(409);
+    expect(restarted.store.getPairing(snapshotCode)?.requested_profile).toBe(stored?.requested_profile);
+    const freshSocket = new WebSocket(`${restartedAddress.url.replace("http", "ws")}/ws`);
+    sockets.push(freshSocket); const freshInbox = new SocketInbox(freshSocket); await freshInbox.next("hello");
+    freshSocket.send(JSON.stringify({ type: "pair.request", device_id: "web-s4-profile", label: "profile", protocol_version: "1.1.0", capabilities: ["device_profile"], profile: { occasion: "work", presentation_cap: "summary", auth_class: "strong" } }));
+    const freshChallenge = await freshInbox.next("pairing.required");
+    expect(freshChallenge.code).not.toBe(snapshotCode);
+    expect((await approvePairing(restartedAddress.url, String(freshChallenge.code), config.ownerToken)).status).toBe(200);
     const copied = restarted.store.getDevice("web-s4-profile");
     expect(copied).toMatchObject({
       occasion: "work",

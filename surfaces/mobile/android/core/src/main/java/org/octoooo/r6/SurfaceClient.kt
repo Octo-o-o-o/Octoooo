@@ -370,7 +370,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         }catch(e:Exception){
             if(g!=generation || e is CancellationException)return
             cache.invalidate();mutable.value=mutable.value.copy(items=emptyList(),lastSync=null,linkPhase=SurfaceLinkPhase.RECONNECTING,status="同步未完成 · 内容已清除")
-            if(e is HttpFailure && e.status!=409){stop();credentials=null;vault.clear();mutable.value=SurfaceState(status="授权失效，请重新配对",mock=false,linkPhase=SurfaceLinkPhase.REVOKED)}
+            if(e is HttpFailure && e.status in listOf(401,403)){stop();credentials=null;vault.clear();mutable.value=SurfaceState(status="授权失效，请重新配对",mock=false,linkPhase=SurfaceLinkPhase.REVOKED)}
         }finally{if(g==generation)refreshing=false}
     }
     fun markRead(id:String)=updateReadState(id,false)

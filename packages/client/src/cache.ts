@@ -4,7 +4,7 @@ import type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
 export class SyncCache {
   private epoch = 0;
   private values = new Map<string, SyncItem>();
-  private pending: { id: string; authorization: string; total: number; watermark: number; items: SyncItem[] } | null = null;
+  private pending: { id: string; authorization: string; total: number; watermark: number; items: SyncItem[]; keys: Set<string> } | null = null;
   private committedCursor: string | null = null;
   private fingerprint: string | null = null;
   private sequence = 0;
@@ -22,13 +22,13 @@ export class SyncCache {
         Date.parse(page.expires_at) <= Date.now() || !Number.isFinite(Date.parse(page.expires_at))) return this.fail();
     if (this.pending === null) {
       if (page.offset !== 0) return this.fail();
-      this.pending = { id: page.snapshot_id, authorization: page.authorization, total: page.total, watermark: page.watermark, items: [] };
+      this.pending = { id: page.snapshot_id, authorization: page.authorization, total: page.total, watermark: page.watermark, items: [], keys: new Set() };
     }
     const pending = this.pending;
     if (page.snapshot_id !== pending.id || page.authorization !== pending.authorization || page.total !== pending.total ||
         page.watermark !== pending.watermark || page.offset !== pending.items.length || page.offset + page.items.length > page.total ||
         (page.complete ? page.next_page !== null || !page.cursor : page.cursor !== null || !page.next_page || page.items.length === 0)) return this.fail();
-    const keys = new Set(pending.items.map((item) => `${item.kind}:${item.id}`));
+    const keys = pending.keys;
     for (const item of page.items) {
       const key = `${item.kind}:${item.id}`;
       if (!this.validItem(item) || keys.has(key)) return this.fail();

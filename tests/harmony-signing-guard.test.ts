@@ -4,6 +4,11 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { expect, it } from "vitest";
 
+it("the tracked Harmony build is portable and contains no signing declaration", () => {
+  const result = spawnSync(process.platform === "win32" ? "python" : "python3", ["surfaces/scripts/harmony-unsigned-preflight.py", "surfaces/mobile/harmonyos"], { encoding: "utf8" });
+  expect(result.status).toBe(0);
+});
+
 it("rejects signing declarations without exposing or changing their contents", () => {
   const dir = mkdtempSync(join(tmpdir(), "anyvia-signing-guard-"));
   try {

@@ -17,6 +17,14 @@ if os.name == "nt":
     powershell = pathlib.Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
     subprocess.run([str(powershell), "-NoProfile", "-File", str(root / "scripts/runtime/install-windows-runtime.ps1"), "-Destination", str(runtime)], check=True, env=env)
     env["PATH"] = str(runtime) + os.pathsep + env.get("PATH", "")
+    # Git for Windows ships OpenSSL outside cmd/. Resolve it for this child
+    # only, so TLS fixtures do not depend on a manually edited global PATH.
+    if shutil.which("openssl", path=env["PATH"]) is None:
+        git = shutil.which("git", path=env["PATH"])
+        if git:
+            git_tools = pathlib.Path(git).resolve().parent.parent / "usr" / "bin"
+            if (git_tools / "openssl.exe").is_file():
+                env["PATH"] += os.pathsep + str(git_tools)
     command = shutil.which(sys.argv[1], path=env["PATH"])
     if command is None:
         raise SystemExit("Required command not found")

@@ -19,6 +19,9 @@ export class SqliteSyncRepository implements SyncRepository {
         token TEXT PRIMARY KEY, device_id TEXT NOT NULL, fingerprint TEXT NOT NULL,
         kind TEXT NOT NULL, snapshot_id TEXT, position INTEGER NOT NULL, expires_at TEXT NOT NULL, visible_json TEXT NOT NULL
       );
+      CREATE INDEX IF NOT EXISTS sync_snapshots_expiry ON sync_snapshots(expires_at);
+      CREATE INDEX IF NOT EXISTS sync_cursors_expiry ON sync_cursors(expires_at);
+      CREATE INDEX IF NOT EXISTS sync_cursors_delta_position ON sync_cursors(position) WHERE kind='delta';
     `);
     for (const [table, kind, key] of [["activities", "activity", "id"], ["deliveries", "activity", "activity_id"],
       ["source_current", "source", "source_key"], ["usage_observations", "usage", "key"]] as const) {

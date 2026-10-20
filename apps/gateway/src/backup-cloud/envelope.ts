@@ -3,7 +3,7 @@ import {constants,openSync,closeSync,readSync,writeSync,fstatSync,fsyncSync,unli
 import {join,dirname} from 'node:path';
 import {setImmediate as yieldIO} from 'node:timers/promises';
 import {assertSafeReadableFile,assertSafeWritableFile,ensurePrivateDirectory,hashRegularFileNoFollow,readPrivateFileSync,writePrivateFileExclusive} from '../private-fs.js';
-import {verifyBackup} from '../backup.js';
+import {backupMaintenance} from './maintenance.js';
 import {BackupFailure} from './types.js';
 const magic=Buffer.from('AVBK0001'),chunkSize=1024*1024;
 const bad=(message:string):never=>{throw new BackupFailure('integrity',message);};
@@ -13,15 +13,15 @@ function writeAll(fd:number,data:Buffer){let at=0;while(at<data.length){const n=
 function readExact(fd:number,size:number):Buffer{const out=Buffer.alloc(size);let at=0;while(at<size){const n=readSync(fd,out,at,size-at,null);if(!n)bad('恢复包提前结束');at+=n;}return out;}
 function pathAllowed(value:string){return ['manifest.json','octoooo.sqlite','events.jsonl','devices.yaml','docs/contracts/activity.schema.json','docs/contracts/event-envelope.schema.json','docs/contracts/provider-inventory.schema.json'].includes(value)||/^attachments\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(0|[1-9][0-9]{0,3})\.chunk$/.test(value);}
 async function key(phrase:string,salt:Buffer):Promise<Buffer>{if(typeof phrase!=='string'||Buffer.byteLength(phrase)<12||Buffer.byteLength(phrase)>1024)throw new BackupFailure('configuration','备份恢复口令需为 12–1024 字节');return new Promise((resolve,reject)=>scrypt(phrase,salt,32,{N:32768,r:8,p:1,maxmem:64*1024*1024},(error,value)=>error?reject(error):resolve(value)));}
-function sourceFiles(directory:string,maxBytes:number){
- verifyBackup(directory);const manifest=JSON.parse(readPrivateFileSync(join(directory,'manifest.json'))) as {files:Record<string,{bytes:number;sha256:string}>;attachments?:{objects:Array<{files:Array<{relativePath:string;byteLength:number;sha256:string}>}>}};
+async function sourceFiles(directory:string,maxBytes:number,signal:AbortSignal){
+ await backupMaintenance({kind:"verify",path:directory},signal);const manifest=JSON.parse(readPrivateFileSync(join(directory,'manifest.json'))) as {files:Record<string,{bytes:number;sha256:string}>;attachments?:{objects:Array<{files:Array<{relativePath:string;byteLength:number;sha256:string}>}>}};
  const files=Object.entries(manifest.files).map(([name,v])=>({name,bytes:v.bytes,sha256:v.sha256}));files.push({name:'manifest.json',...hashRegularFileNoFollow(join(directory,'manifest.json'))});
  for(const object of manifest.attachments?.objects??[])for(const file of object.files)files.push({name:'attachments/'+file.relativePath,bytes:file.byteLength,sha256:file.sha256});
  if(files.length>10000||new Set(files.map(f=>f.name)).size!==files.length||files.some(f=>!pathAllowed(f.name)||!Number.isSafeInteger(f.bytes)||f.bytes<0||! /^[a-f0-9]{64}$/.test(f.sha256))||files.reduce((n,f)=>n+f.bytes+12+Buffer.byteLength(f.name),4)>maxBytes-16384)bad('快照文件数量、路径或总容量超出备份上限');return files.sort((a,b)=>a.name.localeCompare(b.name));
 }
 /** Uncompressed, bounded frames in one AES-GCM envelope. No plaintext source names or credentials in the header. */
 export async function sealBackup(directory:string,destination:string,phrase:string,maxBytes:number,signal:AbortSignal,guard:()=>void){
- const files=sourceFiles(directory,maxBytes),salt=randomBytes(16),nonce=randomBytes(12),header=Buffer.from(JSON.stringify({version:1,cipher:'aes-256-gcm',kdf:'scrypt',N:32768,r:8,p:1,salt:salt.toString('hex'),nonce:nonce.toString('hex')})),aad=Buffer.concat([magic,uint32(header.length),header]);
+ const files=await sourceFiles(directory,maxBytes,signal),salt=randomBytes(16),nonce=randomBytes(12),header=Buffer.from(JSON.stringify({version:1,cipher:'aes-256-gcm',kdf:'scrypt',N:32768,r:8,p:1,salt:salt.toString('hex'),nonce:nonce.toString('hex')})),aad=Buffer.concat([magic,uint32(header.length),header]);
  const derived=await key(phrase,salt);signal.throwIfAborted();guard();ensurePrivateDirectory(dirname(destination));const fd=openSync(destination,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);const cipher=createCipheriv('aes-256-gcm',derived,nonce);cipher.setAAD(aad);const hash=createHash('sha256'),created=fstatSync(fd);let written=0,complete=false;
  const emit=(bytes:Buffer)=>{written+=bytes.length;if(written>maxBytes)bad('加密备份超出容量上限');writeAll(fd,bytes);hash.update(bytes);};
  try{emit(aad);for(const file of files){signal.throwIfAborted();guard();const name=Buffer.from(file.name);emit(cipher.update(Buffer.concat([uint32(name.length),name,size64(file.bytes)])));const path=join(directory,file.name);assertSafeReadableFile(path);const source=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW),identity=fstatSync(source),seen=createHash('sha256');if(!identity.isFile()||identity.size!==file.bytes)bad('备份源文件已变化');
@@ -40,6 +40,6 @@ export async function openBackup(archive:string,destination:string,phrase:string
   try{lstatSync(destination);return bad('恢复目标已存在，请选择新的恢复任务');}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}ensurePrivateDirectory(destination);
   const source=openSync(plainPath,constants.O_RDONLY|constants.O_NOFOLLOW),seen=new Set<string>();let total=0;
   try{for(;;){signal.throwIfAborted();guard();const n=readExact(source,4).readUInt32BE();if(n===0){if(readSync(source,Buffer.alloc(1),0,1,null)!==0)bad('恢复包尾部存在额外内容');break;}if(n>512||seen.size>=10000)bad('恢复包文件目录超限');const name=readExact(source,n).toString('utf8');if(!pathAllowed(name)||seen.has(name)||Buffer.byteLength(name)!==n)bad('恢复包路径无效或重复');seen.add(name);const size=Number(readExact(source,8).readBigUInt64BE());total+=size;if(!Number.isSafeInteger(size)||size<0||total>maxBytes)bad('恢复包解封容量超限');const path=join(destination,name);ensurePrivateDirectory(dirname(path));writePrivateFileExclusive(path,Buffer.alloc(0));const out=openSync(path,constants.O_WRONLY|constants.O_NOFOLLOW);try{let remaining=size;while(remaining){signal.throwIfAborted();guard();const count=Math.min(remaining,chunkSize),bytes=readExact(source,count);writeAll(out,bytes);bytes.fill(0);remaining-=count;await yieldIO();}fsyncSync(out);}finally{closeSync(out);}}
-  }finally{closeSync(source);}verifyBackup(destination);signal.throwIfAborted();guard();return {directory:destination,files:seen.size,bytes:total,status:'verified' as const};
+  }finally{closeSync(source);}await backupMaintenance({kind:"verify",path:destination},signal);signal.throwIfAborted();guard();return {directory:destination,files:seen.size,bytes:total,status:'verified' as const};
  }finally{closeSync(input);if(plainFd!==undefined)closeSync(plainFd);derived?.fill(0);if(plainPath){try{assertSafeWritableFile(plainPath);unlinkSync(plainPath);}catch{/* Private failed recovery material is retained if identity is uncertain. */}}}
 }

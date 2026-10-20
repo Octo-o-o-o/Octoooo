@@ -42,8 +42,8 @@ jobs:
       - run: pnpm exec tsx scripts/test-multi-device-migration.ts --output "$RUNNER_TEMP/anyvia-migration" --seed 20261013 --timeout-seconds 240
       - run: pnpm exec tsx scripts/test-multi-device-crash.ts --output "$RUNNER_TEMP/anyvia-crash" --seed 20261013 --timeout-seconds 240
       - run: pnpm exec tsx scripts/test-multi-device-resource-lifecycle.ts --output "$RUNNER_TEMP/anyvia-resources" --seed 20261013 --timeout-seconds 120
-      - run: python3 scripts/docker/build.py linux-display-tests --tag anyvia-multi-device-kernel-ci
-      - run: pnpm exec tsx scripts/test-multi-device-linux-worker.ts --output "$RUNNER_TEMP/anyvia-linux-kernel" --image anyvia-multi-device-kernel-ci --seed 20261013 --timeout-seconds 180
+      - run: python3 scripts/docker/build.py linux-display-tests --tag anyvia-linux-display-tests:multi-device-kernel-ci
+      - run: pnpm exec tsx scripts/test-multi-device-linux-worker.ts --output "$RUNNER_TEMP/anyvia-linux-kernel" --image anyvia-linux-display-tests:multi-device-kernel-ci --seed 20261013 --timeout-seconds 180
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

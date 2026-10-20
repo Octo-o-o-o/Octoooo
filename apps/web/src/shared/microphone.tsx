@@ -11,12 +11,15 @@ interface Capture {
   node?: AudioWorkletNode;
   gain?: GainNode;
   timer?: ReturnType<typeof setTimeout>;
+  feedback?: ReturnType<typeof setInterval>;
+  level: number;
+  sampledAt: number;
   frames: Float32Array[];
   samples: number;
   finishing: boolean;
 }
 function release(capture: Capture): void {
-  clearTimeout(capture.timer); capture.stream?.getTracks().forEach(track => track.stop());
+  clearTimeout(capture.timer); clearInterval(capture.feedback); capture.stream?.getTracks().forEach(track => track.stop());
   capture.source?.disconnect(); capture.node?.disconnect(); capture.gain?.disconnect();
   if (capture.node) { capture.node.port.onmessage = null; capture.node.port.close(); }
   if (capture.context && capture.context.state !== "closed") void capture.context.close().catch(() => undefined);
@@ -24,6 +27,7 @@ function release(capture: Capture): void {
 export function Microphone({ session, disabled, onText, onActiveChange }: { session: DeviceSession | null; disabled: boolean; onText(text: string): void; onActiveChange?(active: boolean): void }) {
   const current = useRef<Capture | null>(null);
   const [state, setState] = useState("idle"), [message, setMessage] = useState("");
+  const [feedback, setFeedback] = useState({ level: 0, elapsed: 0 });
   function cancel() {
     const capture = current.current; current.current = null;
     if (capture) { capture.controller.abort(); release(capture); capture.frames.length = 0; }
@@ -54,7 +58,8 @@ export function Microphone({ session, disabled, onText, onActiveChange }: { sess
   async function start() {
     if (current.current || disabled || !session) return;
     document.dispatchEvent(new Event("anyvia:microphone-start"));
-    const capture: Capture = { controller: new AbortController(), frames: [], samples: 0, finishing: false };
+    const capture: Capture = { controller: new AbortController(), frames: [], samples: 0, finishing: false, level: 0, sampledAt: 0 };
+    setFeedback({ level: 0, elapsed: 0 });
     current.current = capture; setState("permission"); setMessage(t("shared.microphone.message005"));
     try {
       if (!navigator.mediaDevices?.getUserMedia || !globalThis.AudioWorkletNode) throw Error(t("shared.microphone.message006"));
@@ -68,14 +73,21 @@ export function Microphone({ session, disabled, onText, onActiveChange }: { sess
       capture.source = source; capture.node = node; capture.gain = gain;
       node.port.onmessage = event => {
         if (current.current !== capture || capture.finishing || !(event.data instanceof Float32Array)) return;
-        const remaining = Math.max(0, Math.floor(context.sampleRate * 30) - capture.samples);
+        const remaining = Math.max(0, Math.floor(context.sampleRate * 180) - capture.samples);
         const frame = event.data.slice(0, remaining); capture.frames.push(frame); capture.samples += frame.length;
-        if (capture.samples >= context.sampleRate * 30) void finish(capture);
+        let energy = 0; for (const sample of frame) energy += sample * sample;
+        const measured = frame.length ? Math.sqrt(energy / frame.length) : 0;
+        const level = Math.min(100, 180 * Math.sqrt(measured));
+        capture.level = level > capture.level ? level : capture.level * .65 + level * .35;
+        capture.sampledAt = performance.now();
+        if (capture.samples >= context.sampleRate * 180) void finish(capture);
       };
       source.connect(node).connect(gain).connect(context.destination); await context.resume();
       if (current.current !== capture) { release(capture); return; }
       setState("recording"); setMessage(t("shared.microphone.message007"));
-      capture.timer = setTimeout(() => void finish(capture), 30000);
+      const started = performance.now();
+      capture.feedback = setInterval(() => { if (current.current === capture && !capture.finishing) setFeedback({ level: performance.now() - capture.sampledAt > 300 ? 0 : capture.level, elapsed: Math.min(180000, performance.now() - started) }); }, 80);
+      capture.timer = setTimeout(() => void finish(capture), 180000);
     } catch (error) {
       release(capture);
       if (current.current === capture) { current.current = null; setState("idle"); setMessage(error instanceof Error ? error.message : t("shared.microphone.message008")); }
@@ -85,5 +97,9 @@ export function Microphone({ session, disabled, onText, onActiveChange }: { sess
     {state === "idle" ? <button className="btn" type="button" disabled={disabled || !session} onClick={() => void start()}>{t("shared.microphone.message010")}</button> : null}
     {state === "recording" ? <button className="btn primary" type="button" onClick={() => { if (current.current) void finish(current.current); }}>{t("shared.microphone.message011")}</button> : null}
     {state !== "idle" ? <button className="btn" type="button" onClick={() => { cancel(); setState("idle"); setMessage(t("shared.microphone.message012")); }}>{t("shared.microphone.message013")}</button> : null}
-  </div><p role="status">{message}</p></section>;
+  </div>{state === "recording" && <div aria-label={t("shared.microphone.message014")}>
+    <div role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(feedback.level)} aria-label={t("shared.microphone.message016")} style={{ display: "flex", alignItems: "center", gap: 4, height: 52 }}>
+      {Array.from({ length: 13 }, (_, index) => <span key={index} style={{ width: 5, height: 4 + feedback.level * (7 - Math.abs(index - 6)) * .06, background: "currentColor", borderRadius: 2 }} />)}
+    </div><output>{(feedback.elapsed / 1000).toFixed(1)} / 180 {t("shared.microphone.message015")}</output>
+  </div>}<p role="status">{message}</p></section>;
 }

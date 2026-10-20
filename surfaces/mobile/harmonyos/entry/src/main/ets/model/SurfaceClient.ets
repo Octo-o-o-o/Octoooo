@@ -90,6 +90,7 @@ export class SurfaceClient {
   private timer: number = -1;
   private voiceRound: VoiceRound | null = null;
   private refreshing: boolean = false;
+  private refreshDirty: boolean = false;
   private changed: (state: SurfaceState) => void;
   private pushToken: string = '';
   private pushEnabled: boolean = false;
@@ -116,7 +117,7 @@ export class SurfaceClient {
     if (this.voiceRound !== null) { const pending = this.voiceRound; this.voiceRound = null; pending.reject(new Error('连接已中断')); }
     if (this.socket !== null) { this.socket.off('message'); this.socket.off('open'); this.socket.off('close'); this.socket.off('error'); this.socket.close().catch(() => {}); this.socket = null; }
     this.requests.forEach((request: http.HttpRequest): void => request.destroy()); this.requests = [];
-    this.cache.invalidate(); this.refreshing = false; this.state = new SurfaceState(); this.state.mock = false; this.emit();
+    this.cache.invalidate(); this.refreshing = false; this.refreshDirty = false; this.state = new SurfaceState(); this.state.mock = false; this.emit();
   }
   disconnect(): void { this.pushEnabled = false; this.pushToken = ''; this.stop(); this.credentials = null; try { this.vault.clear(); } catch (_) {} this.state.status = '已清除本机配对'; this.emit(); }
   restoreIfPaired(): void { try { if (this.vault.load() !== null) this.restore(); } catch (_) {} }
@@ -286,9 +287,12 @@ export class SurfaceClient {
   }
   refresh(): void { this.refreshNow().catch(() => {}); }
   private async refreshNow(): Promise<void> {
-    if (this.state.mock || !this.state.connected || this.refreshing) return;
+    if (this.state.mock || !this.state.connected) return;
+    if (this.refreshing) { this.refreshDirty = true; return; }
     this.refreshing = true; const g = this.generation; const epoch = this.cache.epoch;
     try {
+      do {
+      this.refreshDirty = false;
       if (this.cache.cursor === null) {
         let next: string | null = null;
         do {
@@ -305,9 +309,10 @@ export class SurfaceClient {
         } while (more);
       }
       if (g !== this.generation) return; this.state.items = this.cache.items(); this.state.lastSync = new Date().toISOString(); this.state.linkPhase = 'ready'; this.state.status = '已同步 · 设备授权范围'; this.emit();
+      } while (this.refreshDirty && g === this.generation && this.state.connected);
     } catch (error) {
       if (g !== this.generation) return; this.cache.invalidate(); this.state.items = []; this.state.lastSync = ''; this.state.linkPhase = 'reconnecting'; this.state.status = '同步未完成 · 内容已清除';
-      if (error instanceof HttpFailure && error.status !== 409) { this.disconnect(); this.state.linkPhase = 'revoked'; this.state.status = '授权失效，请重新配对'; }
+      if (error instanceof HttpFailure && (error.status === 401 || error.status === 403)) { this.disconnect(); this.state.linkPhase = 'revoked'; this.state.status = '授权失效，请重新配对'; }
       this.emit();
     } finally { if (g === this.generation) this.refreshing = false; }
   }
@@ -376,7 +381,7 @@ export class SurfaceClient {
   transcribeAudio(pcm: Uint8Array, conversationId: string, turnId: string): Promise<SocketMessage> {
     const socket = this.socket;
     if (socket === null || !this.state.connected) return Promise.reject(new Error('尚未连接'));
-    if (pcm.length === 0 || pcm.length % 2 !== 0 || pcm.length > 960000) return Promise.reject(new Error('录音格式或长度无效'));
+    if (pcm.length === 0 || pcm.length % 2 !== 0 || pcm.length > 5760000) return Promise.reject(new Error('录音格式或长度无效'));
     if (this.voiceRound !== null) return Promise.reject(new Error('请先结束上一轮提问'));
     const audioId = util.generateRandomUUID(true);
     return new Promise<SocketMessage>((resolve: (message: SocketMessage) => void, reject: (error: Error) => void): void => {

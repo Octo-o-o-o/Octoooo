@@ -84,7 +84,7 @@ struct Index {
     this.client?.clearConsumption();
     if (this.page === PAGE_CONSUMPTION) this.client?.refreshConsumption(this.consumptionDays);
     if (this.page === PAGE_VOICE) this.voiceEnter();
-    else if (this.voicePhase === 'recording') this.voiceCancel();
+    else if (this.voicePhase === 'recording' || this.voicePhase === 'starting') this.voiceCancel();
   }
   @State selected: string = '';
   @State address: string = '';
@@ -166,19 +166,33 @@ struct Index {
   private voiceTimer: number = -1;
   private voiceConversation: string = util.generateRandomUUID(true);
   private queueTimer: number = -1;
+  private queueEpoch: number = 0;
+  private voiceEpoch: number = 0;
+  private foreground: boolean = true;
+  private invalidateVoice(): void {
+    this.voiceEpoch++; this.queueEpoch++; this.voiceAttemptCancelled = true; this.voiceAttempt = ''; this.voiceTurn = '';
+    this.voiceCapture.cancel(); clearInterval(this.voiceTimer); this.voiceTimer = -1;
+    clearTimeout(this.queueTimer); this.queueTimer = -1;
+    this.voiceProjects = []; this.voiceSessions = []; this.voiceQueue = []; this.voiceLines = [];
+    this.voiceCatalogNote = ''; this.voiceSession = ''; this.voiceTargetId = 'anyvia'; this.voiceTargetLabel = '通用助手';
+    this.voiceConfirmId = ''; this.voiceConfirmPrompt = ''; this.voicePicker = false;
+    this.voicePhase = 'ready'; this.voiceElapsed = 0; this.voiceLevel = 0; this.voiceSteer = false;
+    // voiceText and the persistent unknown-request ledger are local user work.
+  }
   aboutToAppear(): void {
+    this.foreground = true;
     if (AppStorage.get<boolean>('r6Fixture') === true) {
       this.address = 'http://127.0.0.1:19341';
       this.page = this.coercePage(PAGE_USAGE);
     }
-    this.client = new SurfaceClient((state: SurfaceState): void => { this.state = state; if (!state.connected) { this.speechEpoch++; this.speechQueue = []; this.speechPlayer.stop(); this.avatar.clear(); this.avatarFile = ''; this.avatarCanConfigure = false; } }, deviceInfo.deviceType === 'tablet');
+    this.client = new SurfaceClient((state: SurfaceState): void => { this.state = state; if (!state.connected) { this.invalidateVoice(); this.speechEpoch++; this.speechQueue = []; this.speechPlayer.stop(); this.avatar.clear(); this.avatarFile = ''; this.avatarCanConfigure = false; } }, deviceInfo.deviceType === 'tablet');
     this.client.speechHandler = (message): void => { this.onSpeechMessage(message); };
     this.speechPlayer.onClock = (positionMs: number, playing: boolean): void => {
       const next = this.avatar.clock(positionMs, playing);
       if (next !== this.avatarFile) this.avatarFile = next;
     };
-    SurfaceLifecycle.foreground = (): void => { this.client?.restoreIfPaired(); this.idleTick = 0; this.reloadAvatar(); };
-    SurfaceLifecycle.background = (): void => { this.speechEpoch++; this.speechQueue = []; this.speechPlayer.stop(); this.avatar.clock(0, false); this.client?.stop(); this.gt3?.stop(); };
+    SurfaceLifecycle.foreground = (): void => { this.foreground = true; this.client?.restoreIfPaired(); this.idleTick = 0; this.reloadAvatar(); };
+    SurfaceLifecycle.background = (): void => { this.foreground = false; this.invalidateVoice(); this.speechEpoch++; this.speechQueue = []; this.speechPlayer.stop(); this.avatar.clock(0, false); this.client?.stop(); this.gt3?.stop(); };
     SurfaceLifecycle.notice = (): void => { this.client?.refresh(); };
     if (AppStorage.get<boolean>('r6Fixture') !== true) this.client.restoreIfPaired();
     try {
@@ -211,10 +225,11 @@ struct Index {
     }, 1000);
   }
   aboutToDisappear(): void {
+    this.foreground = false; this.invalidateVoice();
     this.speechEpoch++;
     this.voiceCapture.cancel();
     clearInterval(this.voiceTimer);
-    clearInterval(this.queueTimer);
+    clearTimeout(this.queueTimer);
     this.speechPlayer.stop();
     clearInterval(this.clockTimer);
     clearInterval(this.idleTimer);
@@ -1070,20 +1085,22 @@ struct Index {
     if (this.voiceProjects.length > 0 || this.voiceSessions.length > 0 || this.voiceCatalogNote.length > 0) return;
     const client = this.client;
     if (client === null || this.state.mock) { this.voiceCatalogNote = '连接网关后可选择项目目标。'; return; }
+    const epoch = this.voiceEpoch;
     client.agentCatalog().then((value): void => {
+      if (!this.foreground || epoch !== this.voiceEpoch) return;
       this.voiceProjects = Array.isArray(value.projects) ? value.projects : [];
       this.voiceSessions = Array.isArray(value.sessions) ? value.sessions : [];
       this.voiceCatalogNote = this.voiceProjects.length === 0 && this.voiceSessions.length === 0 ? '尚无项目提问授权，可在主人端登记。' : '';
-    }).catch((): void => { this.voiceCatalogNote = '项目列表不可用，通用助手仍可使用。'; });
+    }).catch((): void => { if (this.foreground && epoch === this.voiceEpoch) this.voiceCatalogNote = '项目列表不可用，请重新核对连接与授权。'; });
     try {
       const raw = this.prefStore?.getSync('voice-pending', '') as string;
       if (raw !== undefined && raw.length > 0) this.voiceStatus = '有一条提交需要核对；重试会复用原请求。';
     } catch (_) {}
   }
   private voicePick(id: string, label: string, project: boolean): void {
-    if (this.voicePhase === 'recording' || this.voicePhase === 'recognizing' || this.voicePhase === 'sending') return;
+    if (this.voicePhase === 'starting' || this.voicePhase === 'recording' || this.voicePhase === 'recognizing' || this.voicePhase === 'sending') return;
     this.voiceTargetId = id; this.voiceTargetLabel = label; this.voicePicker = false;
-    if (!project) { this.voiceSession = ''; this.voiceQueue = []; clearInterval(this.queueTimer); this.queueTimer = -1; }
+    if (!project) { this.voiceSession = ''; this.voiceQueue = []; clearTimeout(this.queueTimer); this.queueTimer = -1; }
   }
   private voiceProject(): ProjectTarget | undefined {
     return this.voiceProjects.find((p: ProjectTarget): boolean => p.id === this.voiceTargetId);
@@ -1099,10 +1116,15 @@ struct Index {
     if (this.voicePhase !== 'ready' && this.voicePhase !== 'failed') return;
     if (this.voiceText.trim().length > 0 || this.voiceConfirmId.length > 0) return;
     this.voiceDownY = y; this.voiceCancelHint = false;
+    const attempt = util.generateRandomUUID(true); const epoch = this.voiceEpoch;
+    this.voiceAttempt = attempt; this.voiceAttemptCancelled = false; this.voicePhase = 'starting';
+    const current = (): boolean => this.foreground && this.page === PAGE_VOICE && epoch === this.voiceEpoch && this.voiceAttempt === attempt && !this.voiceAttemptCancelled;
     this.ensureMic().then(async (allowed: boolean): Promise<void> => {
+      if (!current()) return;
       if (!allowed) { this.voicePhase = 'failed'; this.voiceStatus = '需要麦克风权限才能说话。'; return; }
-      if (!(await this.voiceCapture.start())) { this.voicePhase = 'failed'; this.voiceStatus = '麦克风暂时不可用，请稍后重试。'; return; }
-      this.voiceAttempt = util.generateRandomUUID(true);
+      const started = await this.voiceCapture.start();
+      if (!current()) return;
+      if (!started) { this.voicePhase = 'failed'; this.voiceStatus = '麦克风暂时不可用，请稍后重试。'; return; }
       this.voiceAttemptProject = this.voiceTargetId !== 'anyvia';
       this.voiceAttemptCancelled = false;
       this.voiceElapsed = 0; this.voiceLevel = 0;
@@ -1120,6 +1142,7 @@ struct Index {
     this.voiceCancelHint = y < this.voiceDownY - 60;
   }
   private voiceUp(): void {
+    if (this.voicePhase === 'starting') { this.voiceCancel(); return; }
     if (this.voicePhase !== 'recording') return;
     if (this.voiceCancelHint) { this.voiceCancel(); return; }
     const attempt = this.voiceAttempt; const client = this.client;
@@ -1136,7 +1159,8 @@ struct Index {
         const recognized = (result.text ?? '').trim();
         if (result.status !== 'recognized') { this.voicePhase = 'failed'; this.voiceStatus = result.error?.message ?? '识别失败'; return; }
         if (recognized.length === 0) { this.voicePhase = 'failed'; this.voiceStatus = '没有听到有效内容，请再说一次'; return; }
-        if (this.voiceAttemptProject) this.submitProject(recognized); else this.submitAssistant(recognized);
+        this.voiceText = recognized;
+        this.voicePhase = 'ready'; this.voiceStatus = '已形成文字草稿，请核对接收方后明确发送。';
       } catch (error) {
         if (attempt !== this.voiceAttempt || this.voiceAttemptCancelled) return;
         this.voicePhase = 'failed'; this.voiceStatus = `${error instanceof Error ? error.message : '识别失败'}`;
@@ -1144,7 +1168,7 @@ struct Index {
     });
   }
   private voiceCancel(): void {
-    if (this.voicePhase !== 'recording') return;
+    if (this.voicePhase !== 'recording' && this.voicePhase !== 'starting') return;
     this.voiceAttemptCancelled = true; this.voiceAttempt = '';
     this.voiceCapture.cancel(); this.client?.cancelVoice(this.voiceConversation, this.voiceTurn);
     clearInterval(this.voiceTimer); this.voiceTimer = -1;
@@ -1191,6 +1215,7 @@ struct Index {
   }
   private submitProject(text: string): void {
     const client = this.client; if (client === null) return;
+    const epoch = this.voiceEpoch;
     const body: RequestBody = { request_id: util.generateRandomUUID(true), text: text };
     if (this.voiceSession.length > 0) body.session_id = this.voiceSession;
     else {
@@ -1202,34 +1227,46 @@ struct Index {
     this.pushVoiceLine('user', text, 'voice', 'sending');
     this.voicePhase = 'sending'; this.voiceStatus = '正在发送';
     client.agentPost('requests', JSON.stringify(body)).then((raw): void => {
+      if (!this.foreground || epoch !== this.voiceEpoch) return;
       const result = JSON.parse(raw) as SubmitResult;
       this.voiceSession = result.session_id;
       try { this.prefStore?.deleteSync('voice-pending'); this.prefStore?.flush(); } catch (_) {}
       this.voicePhase = 'ready'; this.voiceStatus = '问题已保存；排队状态见下方。';
       this.armQueuePoll();
     }).catch((error: Error): void => {
+      if (!this.foreground || epoch !== this.voiceEpoch) return;
       this.voicePhase = 'ready'; this.voiceStatus = `送达待核对。${error.message}`;
     });
   }
   private armQueuePoll(): void {
-    clearInterval(this.queueTimer);
-    this.queueTimer = setInterval((): void => {
+    clearTimeout(this.queueTimer);
+    const epoch = this.voiceEpoch; const queueEpoch = ++this.queueEpoch; const session = this.voiceSession;
+    const deadline = Date.now() + 5 * 60 * 1000;
+    const current = (): boolean => this.foreground && this.state.connected && epoch === this.voiceEpoch && queueEpoch === this.queueEpoch && this.voiceSession === session && session.length > 0 && Date.now() < deadline;
+    const poll = (): void => {
       const client = this.client; const session = this.voiceSession;
-      if (client === null || session.length === 0) { clearInterval(this.queueTimer); this.queueTimer = -1; return; }
+      if (client === null || !current()) { this.queueTimer = -1; return; }
       client.agentQueue(session).then((view): void => {
+        if (!current()) return;
         this.voiceQueue = Array.isArray(view.messages) ? view.messages : [];
         this.voiceSteer = view.steer === true;
-      }).catch((): void => { this.voiceQueue = []; });
-    }, 2000);
+      }).catch((): void => { if (current()) this.voiceQueue = []; }).finally((): void => {
+        if (current()) this.queueTimer = setTimeout(poll, 2000);
+      });
+    };
+    this.queueTimer = setTimeout(poll, 2000);
   }
   private queueAction(message: QueueMessage, kind: string, expected: string = ''): void {
-    const client = this.client; if (client === null) return;
+    const client = this.client; if (client === null || !this.foreground || !this.state.connected) return;
+    const epoch = this.voiceEpoch; const session = this.voiceSession;
+    const current = (): boolean => this.foreground && this.state.connected && epoch === this.voiceEpoch && this.voiceSession === session && this.client === client;
     const body: ActionBody = { action_id: util.generateRandomUUID(true), request_id: message.id, revision: message.revision, action: kind };
     if (expected.length > 0) body.expected_turn_id = expected;
-    client.agentPost('actions', JSON.stringify(body)).then((): void => {
-      const session = this.voiceSession; if (session.length === 0) return;
-      client.agentQueue(session).then((view): void => { this.voiceQueue = Array.isArray(view.messages) ? view.messages : []; });
-    }).catch((error: Error): void => { this.voiceStatus = `请刷新核对操作结果：${error.message}`; });
+    client.agentPost('actions', JSON.stringify(body)).then(async (): Promise<void> => {
+      if (!current() || session.length === 0) return;
+      const view = await client.agentQueue(session);
+      if (current()) this.voiceQueue = Array.isArray(view.messages) ? view.messages : [];
+    }).catch((error: Error): void => { if (current()) this.voiceStatus = `请刷新核对操作结果：${error.message}`; });
   }
   private voiceSend(): void {
     const text = this.voiceText.trim();
@@ -1398,7 +1435,7 @@ struct Index {
     if (this.voicePhase === 'recording' || this.voicePhase === 'recognizing') {
       Row({ space: 10 }) {
         Circle({ width: 10, height: 10 }).fill(this.voicePhase === 'recording' ? '#D0533C' : this.accent())
-        Text(this.voicePhase === 'recording' ? `${Math.floor(this.voiceElapsed / 1000)}.${Math.floor((this.voiceElapsed % 1000) / 100)} 秒` : '正在识别').fontSize(this.fs(14)).fontColor(this.ink())
+        Text(this.voicePhase === 'recording' ? `${Math.floor(this.voiceElapsed / 1000)}.${Math.floor((this.voiceElapsed % 1000) / 100)} / ${this.voiceCapture.maxMs / 1000} 秒` : '正在识别').fontSize(this.fs(14)).fontColor(this.ink())
         Row({ space: 3 }) {
           ForEach([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], (index: number) => {
             Column().width(3).height(this.voicePhase === 'recording' ? 4 + Math.round(24 * (this.voiceLevel / 100) * (0.4 + 0.6 * Math.abs(Math.sin(index * 43)))) : 4).backgroundColor(this.accent()).borderRadius(2)

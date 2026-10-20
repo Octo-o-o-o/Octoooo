@@ -1,0 +1,28 @@
+{
+  "revision": "f16b1c9558150876785f2e6b4217650d8a7bd951",
+  "since": "2026-10-06T00:00:00+08:00",
+  "commits": 252,
+  "commit_kinds": {
+    "implementation": 145,
+    "documentation": 26,
+    "merge": 13,
+    "preservation": 68
+  },
+  "documents": 2398,
+  "document_kinds": {
+    "recovery-only": 244,
+    "current-guide-or-product-reference": 59,
+    "deleted-or-historical": 28,
+    "preserved-input": 24,
+    "raw-evidence": 1728,
+    "dated-evidence": 49,
+    "implementation-record": 135,
+    "plan-or-handoff": 30,
+    "dated-audit-and-proposed-work": 101
+  },
+  "broken_documents": 18,
+  "evidence_files": 3454,
+  "evidence_failures": [],
+  "supporting_artifacts": 3847,
+  "supporting_artifacts_is_not_a_semantic_review_count": true
+}

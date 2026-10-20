@@ -8,13 +8,14 @@ if($LASTEXITCODE -ne 0){throw 'Workspace package build failed'}
 & "$PSScriptRoot/build-windows-native.ps1"
 & "$PSScriptRoot/runtime/install-windows-runtime.ps1" -Destination (Join-Path (Get-Location) 'artifacts/windows-project-runtime') | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Project runtime verification failed' }
-& "$tools/node/node-v22.23.2-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts
+$stage = Join-Path (Get-Location) ('artifacts/windows-stage-' + [guid]::NewGuid().ToString('N'))
+& "$tools/node/node-v22.23.2-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts --stage $stage
 if($LASTEXITCODE -ne 0){throw 'Windows gateway stage failed'}
 & "$PSScriptRoot/build-windows-brand.ps1"
-& "$tools/dotnet/dotnet.exe" publish surfaces/desktop/windows/Anyvia/Anyvia.csproj -c Release -o artifacts/windows-stage --self-contained true -p:RestoreLockedMode=true
+& "$tools/dotnet/dotnet.exe" publish surfaces/desktop/windows/Anyvia/Anyvia.csproj -c Release -o $stage --self-contained true -p:RestoreLockedMode=true
 if($LASTEXITCODE -ne 0){throw '.NET publish failed'}
-$stage = (Resolve-Path artifacts/windows-stage).Path
-if (!(Test-Path "$stage/WebView2")) { Copy-Item -Recurse -LiteralPath "$tools/webview/Microsoft.WebView2.FixedVersionRuntime.154.0.4258.37.x64" -Destination "$stage/WebView2" }
+$stage = (Resolve-Path $stage).Path
+Copy-Item -Recurse -LiteralPath "$tools/webview/Microsoft.WebView2.FixedVersionRuntime.154.0.4258.37.x64" -Destination "$stage/WebView2"
 $eula = Join-Path $tools 'webview-eula.json'
 if (!(Test-Path $eula)) { Invoke-WebRequest 'https://developer.microsoft.com/microsoft-edge/api/eula/webview2?locale=en-us&fixed=true' -OutFile $eula }
 $fixedHtml = (Get-Content -Raw -Encoding UTF8 $eula | ConvertFrom-Json).fixedHtml
@@ -26,6 +27,10 @@ Copy-Item "$tools/dotnet/LICENSE.txt" "$stage/DOTNET-LICENSE.txt"
 Copy-Item "$tools/dotnet/ThirdPartyNotices.txt" "$stage/DOTNET-THIRD-PARTY-NOTICES.txt"
 Copy-Item surfaces/desktop/windows/dependencies.json "$stage/windows-dependencies.json"
 Copy-Item surfaces/desktop/windows/README.md "$stage/WINDOWS-README.md"
+& "$tools/node/node-v22.23.2-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage
+if($LASTEXITCODE -ne 0){throw 'Final Windows stage manifest failed'}
+& "$tools/node/node-v22.23.2-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage --check
+if($LASTEXITCODE -ne 0){throw 'Final Windows stage changed'}
 # An unsigned candidate is intentional without publisher credentials. Do not
 # replace official Microsoft/Node signatures or manufacture a signing identity.
 & "$tools/Inno Setup/ISCC.exe" "/DStage=$stage" surfaces/desktop/windows/installer.iss

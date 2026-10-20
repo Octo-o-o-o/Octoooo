@@ -166,7 +166,7 @@ class SocketAuthError extends Error {
   }
 }
 
-interface DeviceProtocolRepository extends Pick<IdentityRepository, "getDevice" | "listDevices" | "listPendingPairings" | "runInTransaction" | "setDeviceProtocol"> {
+interface DeviceProtocolRepository extends Pick<IdentityRepository, "getDevice" | "getPairing" | "listDevices" | "listPendingPairings" | "runInTransaction" | "setDeviceProtocol"> {
   getActivity(id: string): Activity | null;
   listEvents(correlationId?: string): EventEnvelope[];
 }
@@ -409,6 +409,7 @@ export class GatewayProtocolAdapter {
         owner: () => this.requireStaticToken(request, this.context.config.ownerToken),
         readJson: allowEmpty => allowEmpty ? this.readJsonAllowEmpty(request) : this.readJson(request),
         parseProfile: value => parseOwnerProfile(value), channelOwnsPairing: code => this.context.channelOwnsPairing(code),
+        pairingHasOwner: code => this.pairingOwner(code) !== null,
         administration: this.context.administration,
         devices: this.context.store, authorization: this.context.authorization, protocol: this.restProtocol(response),
         persistJournal: event => this.context.persistJournal(event), notifyApproved: (code, device, token) => this.notifyPairingApproved(code, device, token),
@@ -733,8 +734,14 @@ export class GatewayProtocolAdapter {
     const pending = this.context.store
       .listPendingPairings(new Date().toISOString())
       .find((pairing) => pairing.device_id === deviceId);
+    // Public device metadata and the displayed six-digit code prove no
+    // connection ownership. A second socket may not take over a live request.
+    if (pending && this.pairingOwner(pending.code) !== null && session.pendingCode !== pending.code) {
+      throw new HttpError(409, "此设备已有待批准连接，请保留原连接或关闭后重新配对");
+    }
     if (
       pending !== undefined &&
+      session.pendingCode === pending.code &&
       pairingRequestTuple({
         deviceId,
         label,
@@ -839,10 +846,12 @@ export class GatewayProtocolAdapter {
   }
 
   private notifyPairingApproved(code: string, device: Device, token: string): void {
-    for (const [socket, session] of this.sessions) {
-      if (session.pendingCode !== code || socket.readyState !== WebSocket.OPEN) {
-        continue;
-      }
+    const owner = this.pairingOwner(code);
+    if (owner === null) return;
+    const [socket, session] = owner;
+    // Consume before sending, including a failed/closed transport. Recovery
+    // requires explicit revocation/re-pairing, never delivery to a new socket.
+    delete session.pendingCode;
       const approved: Record<string, unknown> = {
         type: "pairing.approved",
         device_id: device.id,
@@ -858,7 +867,13 @@ export class GatewayProtocolAdapter {
         approved.profile_source = device.profile_source;
       }
       this.sendSocket(socket, approved);
+  }
+
+  private pairingOwner(code: string): [WebSocket, ClientSession] | null {
+    for (const entry of this.sessions) {
+      if (entry[1].pendingCode === code && entry[0].readyState === WebSocket.OPEN) return entry;
     }
+    return null;
   }
 
   isDeviceEligible(device: Device, activity: Activity): boolean {

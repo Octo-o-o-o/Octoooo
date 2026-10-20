@@ -168,7 +168,8 @@ public:
         check(window.focus_talk_btn_.height() >= 64 && window.focus_talk_btn_.bottom() < 800,
               "focus main action stays within screen");
         check(!window.focus_target_btn_.intersects(window.focus_talk_btn_), "target and talk actions must not overlap");
-        check(focus.pixelColor(1, 1) == QColor("#202320"), "focus follows reviewed ink palette");
+        check(focus.pixelColor(1, 1) == QColor(anyvia::display::display_palette(window.prefs_.skin, window.prefs_.style == "console").bg),
+              "focus follows the current selected skin and interface style");
         focus_painter.end();
         focus.save(QStringLiteral("/tmp/anyvia-focus-home.png"));
         anyvia::display::SpeechOutputTest::personalFixture(window.session_);

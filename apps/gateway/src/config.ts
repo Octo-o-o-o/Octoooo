@@ -42,6 +42,7 @@ import type { NtfyConfig } from "./adapters/ntfy.js";
 import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
+  desktopTls?: import("./desktop-tls.js").DesktopTls | undefined;
   personalSaydoModel?:SaydoModelConfiguration|undefined;
   personalBackup?:BackupConfiguration|undefined;
   personalBackupRuntime?:{envFile:string;resourcesRoot:string;configFile?:string};

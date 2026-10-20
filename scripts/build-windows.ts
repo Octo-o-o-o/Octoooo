@@ -1,13 +1,15 @@
 import { buildDelivery } from "./build-delivery.js";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { createHash } from "node:crypto";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 
 if (process.platform !== "win32" || process.arch !== "x64" || process.version !== "v22.23.2") throw new Error("Windows x64 Node 22.23.2 required");
 const directory = await buildDelivery();
-const stage = resolve("artifacts/windows-stage");
-mkdirSync(stage, { recursive: true });
+const stageArg = process.argv.indexOf("--stage");
+const stage = stageArg < 0 ? resolve("artifacts", `windows-stage-${randomUUID()}`) : process.argv[stageArg + 1]!;
+if (!stage || !isAbsolute(stage) || !relative(resolve("artifacts"), stage).startsWith("windows-stage-") || relative(resolve("artifacts"), stage).includes("..")) throw new Error("Fresh task stage under artifacts/windows-stage-* required");
+mkdirSync(stage);
 cpSync(join(directory, "gateway"), join(stage, "gateway"), { recursive: true });
 cpSync(join(directory, "web"), join(stage, "gateway/web"), { recursive: true });
 cpSync(join(directory, "THIRD_PARTY_NOTICES.txt"), join(stage, "THIRD_PARTY_NOTICES.txt"));
@@ -20,7 +22,7 @@ if (digest(runtimeNode) !== runtimePolicy.node_sha256 || execFileSync(runtimeNod
 cpSync(runtimeNode, join(stage, "node.exe"));
 if (digest(join(stage, "node.exe")) !== runtimePolicy.node_sha256) throw new Error("Staged project runtime changed");
 cpSync("scripts/runtime/windows-x64-node22-ipc2.json", join(stage, "PROJECT-NODE-RUNTIME.json"));
-cpSync("artifacts/windows-tools/node/node-v22.23.2-win-x64/LICENSE", join(stage, "NODE-LICENSE.txt"));
+cpSync(join(dirname(runtimeNode), "LICENSE"), join(stage, "NODE-LICENSE.txt"));
 const metadata = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
 writeFileSync(join(stage, "gateway/package.json"), JSON.stringify({name:"@anyvia/windows-gateway",version:metadata.version,type:"module",anyviaRuntime:{platform:process.platform,arch:process.arch,abi:process.versions.modules}},null,2));
 mkdirSync("artifacts/windows-validation", { recursive: true });

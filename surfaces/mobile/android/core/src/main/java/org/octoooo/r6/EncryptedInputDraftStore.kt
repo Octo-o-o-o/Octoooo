@@ -28,7 +28,7 @@ class EncryptedInputDraftStore(context:Context,private val installationId:UUID,s
  private val directory=File(app.noBackupFilesDir,subdirectory)
  private val maximum=2*1024*1024
  private val alias="anyvia-input-draft-v1-$installationId"
- init{require(subdirectory in setOf("anyvia-input-drafts-v1","anyvia-input-outbox-v1","anyvia-input-media-v1"));check(directory.mkdirs()||directory.isDirectory);check(!Files.isSymbolicLink(directory.toPath()))}
+ init{require(subdirectory in setOf("anyvia-input-drafts-v1","anyvia-input-outbox-v1","anyvia-input-media-v1","anyvia-input-media-index-v1","anyvia-media-outbox-v1"));check(directory.mkdirs()||directory.isDirectory);check(!Files.isSymbolicLink(directory.toPath()))}
  private fun key():SecretKey{
   val guard=app.getSystemService(KeyguardManager::class.java)
   if(!guard.isDeviceSecure||guard.isDeviceLocked)throw InputDraftStorageFailure("Unlock the device before accessing a draft")

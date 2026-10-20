@@ -11,8 +11,9 @@ interface IdentityHttpContext {
   readJson(allowEmpty: boolean): Promise<unknown>;
   parseProfile(value: unknown): OwnerProfile;
   channelOwnsPairing(code: string): boolean;
+  pairingHasOwner(code: string): boolean;
   administration: IdentityAdministration;
-  devices: Pick<IdentityRepository, "listDevices" | "listPendingPairings">;
+  devices: Pick<IdentityRepository, "listDevices" | "listPendingPairings" | "getPairing">;
   authorization: QueryAuthorization;
   protocol: ProtocolVersion;
   persistJournal(event: EventEnvelope): void;
@@ -42,6 +43,8 @@ export async function identityHttp(method: string, url: URL, context: IdentityHt
       throw new HttpError(400, "配对码缺失");
     }
     if (context.channelOwnsPairing(code)) throw new HttpError(409, "飞书绑定须在飞书管理入口核对受众并显式授权");
+    const challenge = context.devices.getPairing(code);
+    if (challenge && challenge.approved_at === null && challenge.expires_at > new Date().toISOString() && !context.pairingHasOwner(code)) throw new HttpError(409, "配对连接已关闭，请在设备上重新获取配对码");
     const token = issueToken();
     const approvedAt = new Date().toISOString();
     const { device, event } = context.administration.approve({
@@ -69,7 +72,8 @@ export async function identityHttp(method: string, url: URL, context: IdentityHt
 
   if (method === "GET" && url.pathname === "/v1/pairings") {
     context.owner();
-    const pending = context.devices.listPendingPairings(new Date().toISOString());
+    const pending = context.devices.listPendingPairings(new Date().toISOString())
+      .filter(pairing => context.pairingHasOwner(pairing.code) || context.channelOwnsPairing(pairing.code));
     context.reply(200, {
       pairings:
         context.protocol === "1.1.0"

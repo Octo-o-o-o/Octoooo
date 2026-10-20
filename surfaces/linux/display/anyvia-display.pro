@@ -40,4 +40,5 @@ TARGET = anyvia-display
 target.path = /usr/local/bin
 motionAssets.files = $$PWD/assets/motion/*
 motionAssets.path = /var/lib/anyvia-display/motion
+motionAssets.CONFIG += nostrip
 INSTALLS += target motionAssets

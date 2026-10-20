@@ -155,6 +155,9 @@ class DisplayMusicController {
     private var wantPlay = true
     private var recording = false
     private var index = 0
+    private val failedTracks = mutableSetOf<String>()
+    private var retryGeneration = 0
+    private val retries = Handler(Looper.getMainLooper())
 
     fun attach(context: Context) {
         synchronized(lock) {
@@ -174,6 +177,7 @@ class DisplayMusicController {
         val context = app ?: return
         val library = scanLibrary(context)
         synchronized(lock) {
+            failedTracks.clear(); retryGeneration++
             folders = library.first
             tracks = library.second
             if (folder != DisplayAmbient.filterAll && folder !in folders) folder = DisplayAmbient.filterAll
@@ -185,6 +189,8 @@ class DisplayMusicController {
 
     fun toggle() {
         wantPlay = !wantPlay
+        retryGeneration++
+        if (wantPlay) failedTracks.clear()
         persist()
         if (wantPlay) ensurePlaying() else pause()
         synchronized(lock) { publishLocked() }
@@ -196,6 +202,7 @@ class DisplayMusicController {
     fun nextTrack() {
         if (visibleTracks().isEmpty()) return
         wantPlay = true
+        failedTracks.clear(); retryGeneration++
         persist()
         advance()
     }
@@ -226,6 +233,7 @@ class DisplayMusicController {
         val options = listOf(DisplayAmbient.filterAll) + folders
         val current = options.indexOf(folder).takeIf { it >= 0 } ?: 0
         folder = options[(current + delta + options.size) % options.size]
+        failedTracks.clear(); retryGeneration++
         index = 0
         persist()
         if (wantPlay) {
@@ -263,6 +271,7 @@ class DisplayMusicController {
             return
         }
         if (index !in queue.indices) index = 0
+        if (queue[index].second.absolutePath in failedTracks) { advance(); return }
         val current = player
         if (current != null) {
             try {
@@ -281,8 +290,9 @@ class DisplayMusicController {
         AudioCoordinator.wantMusic(wantPlay)
         if (!AudioCoordinator.claim(AudioCoordinator.Occupant.MUSIC)) return
         stopPlayer()
+        val next = MediaPlayer()
         try {
-            val next = MediaPlayer().apply {
+            next.apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -290,9 +300,9 @@ class DisplayMusicController {
                         .build(),
                 )
                 setDataSource(item.second.absolutePath)
-                setOnCompletionListener { advance() }
+                setOnCompletionListener { if (player === next) advance() }
                 setOnErrorListener { _, _, _ ->
-                    advance()
+                    if (player === next) trackFailed(item, next)
                     true
                 }
                 prepare()
@@ -301,30 +311,41 @@ class DisplayMusicController {
             player = next
             applyVolume()
         } catch (_: Exception) {
-            player = null
-            advance()
+            trackFailed(item, next)
             return
         }
         synchronized(lock) { publishLocked() }
     }
 
+    private fun trackFailed(item: Pair<String, File>, failed: MediaPlayer) {
+        failedTracks.add(item.second.absolutePath)
+        if (player === failed) player = null
+        try { failed.reset() } catch (_: Exception) { }
+        try { failed.release() } catch (_: Exception) { }
+        val generation = ++retryGeneration
+        retries.postDelayed({ if (generation == retryGeneration && wantPlay && !recording) advance() }, 250)
+        synchronized(lock) { publishLocked() }
+    }
+
     private fun advance() {
         val queue = visibleTracks()
-        if (queue.isEmpty()) {
+        val candidates = queue.indices.filter { queue[it].second.absolutePath !in failedTracks }
+        if (candidates.isEmpty()) {
             stopPlayer()
+            AudioCoordinator.release(AudioCoordinator.Occupant.MUSIC)
             synchronized(lock) { publishLocked() }
             return
         }
-        index = if (shuffle && queue.size > 1) {
-            val avoid = index.coerceIn(0, queue.lastIndex)
-            queue.indices.filter { it != avoid }.random()
+        index = if (shuffle && candidates.size > 1) {
+            candidates.filter { it != index }.random()
         } else {
-            (index + 1) % queue.size
+            candidates.firstOrNull { it > index } ?: candidates.first()
         }
         if (wantPlay && !recording) startTrack(queue[index]) else synchronized(lock) { publishLocked() }
     }
 
     private fun pause() {
+        retryGeneration++
         try {
             player?.takeIf { it.isPlaying }?.pause()
         } catch (_: Exception) {
@@ -332,12 +353,10 @@ class DisplayMusicController {
     }
 
     private fun stopPlayer() {
-        try {
-            player?.reset()
-            player?.release()
-        } catch (_: Exception) {
-        }
+        val previous = player
         player = null
+        try { previous?.reset() } catch (_: Exception) { }
+        try { previous?.release() } catch (_: Exception) { }
     }
 
     private fun applyVolume() {
@@ -365,6 +384,7 @@ class DisplayMusicController {
                 tracks.isEmpty() -> if (folders.isEmpty()) "没有音乐文件夹" else "文件夹为空"
                 recording -> "语音占用"
                 !wantPlay -> "已暂停"
+                queue.isNotEmpty() && queue.all { it.second.absolutePath in failedTracks } -> "音乐文件均不可播放；请更换文件或手动重试"
                 playing -> if (folder == DisplayAmbient.filterAll) "全部循环" else "循环播放"
                 else -> "准备播放"
             },

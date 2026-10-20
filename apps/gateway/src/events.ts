@@ -8,9 +8,9 @@ import {
   assertPersistentPathCollisions,
   createPrivateFileIfAbsent,
   ensurePrivateDirectory,
-  readRegularFileBuffer,
   readRegularFileSync,
-  truncatePrivateFile,
+  repairPrivateJsonlTail,
+  privateFileRevision,
   type PrivateCreationTracker,
   type PrivateFtruncateSync,
   type PrivateWriteSync,
@@ -39,6 +39,7 @@ export class EventJournal {
   private readonly hooks: EventJournalHooks;
   // 进程内缓存 JSONL 已有 event_id：写路径不再每事件整读文件
   private jsonlIds: Set<string> | null = null;
+  private jsonlRevision: string | null = null;
 
   constructor(
     private readonly store: Store,
@@ -125,6 +126,7 @@ export class EventJournal {
         : { ftruncateSync: this.hooks.appendFtruncateSync }),
     });
     this.jsonlEventIds().add(envelope.event_id);
+    this.jsonlRevision = privateFileRevision(this.logPath);
   }
 
   reconcileJsonl(): void {
@@ -138,13 +140,9 @@ export class EventJournal {
   }
 
   private discardIncompleteJsonlTail(): void {
-    const content = readRegularFileBuffer(this.logPath);
-    if (content.length === 0 || content.at(-1) === 0x0a) {
-      return;
-    }
-    const newline = content.lastIndexOf(0x0a);
-    truncatePrivateFile(this.logPath, newline < 0 ? 0 : newline + 1);
-    this.jsonlIds = null;
+    const state = repairPrivateJsonlTail(this.logPath);
+    if (state.truncated || state.revision !== this.jsonlRevision) this.jsonlIds = null;
+    this.jsonlRevision = state.revision;
   }
 
   private jsonlEventIds(): Set<string> {

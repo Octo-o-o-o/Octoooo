@@ -3,6 +3,7 @@ docs/private/
 *.local.md
 *.local.yaml
 *.local.json
+*.local.json5
 
 # 运行产物
 logs/

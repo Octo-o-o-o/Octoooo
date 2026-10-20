@@ -15,13 +15,19 @@ done
 cmake -S "$root" -B /tmp/anyvia-core
 cmake --build /tmp/anyvia-core -j4
 ctest --test-dir /tmp/anyvia-core --output-on-failure
-for suite in reconnect presentation consumption tts motion; do
+for suite in reconnect presentation consumption tts motion ambient; do
  mkdir "/tmp/anyvia-$suite"
  cd "/tmp/anyvia-$suite"
  qmake "$root/tests/$suite.pro"
  make -j4
  QT_QPA_PLATFORM=offscreen ANYVIA_MOTION_DIR="$root/assets/motion" "./test-$suite"
 done
+mkdir /tmp/anyvia-design /tmp/anyvia-design-renders
+cd /tmp/anyvia-design
+qmake "$root/tests/design.pro"
+make -j4
+QT_QPA_PLATFORM=offscreen ANYVIA_MOTION_DIR="$root/assets/motion" ./test-design /tmp/anyvia-design-renders
+python3 "$root/tests/test_recording_tap.py"
 mkdir /tmp/anyvia-previews
 cd /tmp/anyvia-previews
 qmake "$root/tools/gen_motion_previews.pro"

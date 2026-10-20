@@ -984,9 +984,14 @@ function scanDevin(
   now: number,
   historyMs: number,
 ): ObservationInput[] {
+  const rows = devinSessionRows(join(home, "sessions.db")).filter(row => {
+    const at = fieldTime(row.last_activity_at) || fieldTime(row.created_at);
+    return at > 0 && now - at <= historyMs;
+  });
+  if (rows.length === 0) return [];
   const livePids = devinLivePids();
   const out: ObservationInput[] = [];
-  for (const row of devinSessionRows(join(home, "sessions.db"))) {
+  for (const row of rows) {
     const at = fieldTime(row.last_activity_at) || fieldTime(row.created_at);
     if (!at || now - at > historyMs) continue;
     const live = devinSessionLive(home, row.id, livePids);

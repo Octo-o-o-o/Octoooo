@@ -18,10 +18,11 @@ class SyncCache {
     private var values = linkedMapOf<String, SyncItem>()
     private var pending: JSONObject? = null
     private val staged = mutableListOf<SyncItem>()
+    private val stagedKeys = mutableSetOf<String>()
     fun items() = values.values.map { it.copyValue() }
     fun invalidate(): Int {
         epoch++; cursor = null; authorization = null; sequence = 0
-        values.clear(); pending = null; staged.clear(); return epoch
+        values.clear(); pending = null; staged.clear(); stagedKeys.clear(); return epoch
     }
     private fun fail(): Boolean { invalidate(); return false }
     fun snapshot(page: JSONObject, expected: Int, now: Instant = Instant.now()): Boolean {
@@ -37,15 +38,14 @@ class SyncCache {
             val input = page.getJSONArray("items"); require(input.length() <= total - offset)
             if (page.getBoolean("complete")) require(page.isNull("next_page") && !page.nullableString("cursor").isNullOrEmpty())
             else require(page.isNull("cursor") && !page.nullableString("next_page").isNullOrEmpty() && input.length() > 0)
-            val keys = staged.map { it.key }.toMutableSet()
             for (i in 0 until input.length()) {
-                val item = parseItem(input.getJSONObject(i)); require(keys.add(item.key)); staged.add(item)
+                val item = parseItem(input.getJSONObject(i)); require(stagedKeys.add(item.key)); staged.add(item)
             }
             if (page.getBoolean("complete")) {
                 require(staged.size.toLong() == total)
                 values = staged.associateByTo(linkedMapOf()) { it.key }
                 cursor = page.getString("cursor"); authorization = page.getString("authorization"); sequence = watermark
-                staged.clear(); pending = null
+                staged.clear(); stagedKeys.clear(); pending = null
             }
             true
         } catch (_: Exception) { fail() }

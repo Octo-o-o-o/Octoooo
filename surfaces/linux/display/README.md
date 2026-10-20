@@ -104,4 +104,4 @@ make -j4
 
 2026-10-20 的语音交互调整：品牌区域固定，返回位于右侧；选择接收方后立即恢复根导航；屏幕键盘默认收起，外接键盘可直接编辑；核对页“继续录音”保留草稿和捕获的接收方，补录后仍需确认发送。`tests/design.pro` 使用合成数据检查追加、取消、失败、超限及默认收键盘，不启动日用设备服务。实现和构建证据见 `docs/implementation/2026-10-20-voice-interaction-refinements.md`。
 
-`tests/motion.pro` 离屏执行实际 ShellWindow 的预览/返回/应用、音乐状态保存、五档字体布局、八组素材解码、三皮肤连续切换像素和普通断连保留配对的预览取消检查。该测试会写 `/var/lib/anyvia-display`，只能在独立容器/测试设备运行，不能对日用实例执行。完整 Qt、核心 CMake、reconnect/presentation/consumption/tts/motion 及预览工具纳入 Linux CI；离屏通过仍不能证明 GM800 的帧率、温度、ALSA 或触控实机效果。新增插画及预览已进入资产权利清单，公开再分发仍未获批准。
+`tests/motion.pro` 离屏执行实际 ShellWindow 的预览/返回/应用、音乐状态保存、五档字体布局、八组素材解码、三皮肤连续切换像素和普通断连保留配对的预览取消检查。该测试会写 `/var/lib/anyvia-display`，只能在独立容器/测试设备运行，不能对日用实例执行。完整 Qt、核心 CMake、reconnect/presentation/consumption/tts/motion/ambient、design 原生页面与录音触摸回归及预览工具纳入 Linux CI；离屏通过仍不能证明 GM800 的帧率、温度、ALSA 或触控实机效果。新增插画及预览已进入资产权利清单，公开再分发仍未获批准。

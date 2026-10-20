@@ -46,7 +46,9 @@ export function PersonalWorkspaceProvider({client,children,enabled}:{client:Owne
     active.current=true;const unsubscribe=client.onInvalidated(clear);
     const visibility=()=>{if(document.hidden)clear();else void refresh();};
     document.addEventListener("visibilitychange",visibility);void refresh();
-    const timer=setInterval(()=>{if(!document.hidden)void refresh();},8000);
+    // A periodic observation must not abort its own slower predecessor.
+    // Explicit refresh still replaces an obsolete user-selected scope.
+    const timer=setInterval(()=>{if(!document.hidden&&!request.current)void refresh();},8000);
     return()=>{active.current=false;generation.current++;request.current?.abort();request.current=null;unsubscribe();clearInterval(timer);document.removeEventListener("visibilitychange",visibility);observed.current=null;};
   },[client,clear,refresh,enabled]);
   const selectSpace=useCallback((id:string)=>{

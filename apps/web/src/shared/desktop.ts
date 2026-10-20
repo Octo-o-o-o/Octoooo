@@ -2,6 +2,6 @@ interface DesktopBridge { takeOwnerToken(): string; reset(): void }
 declare global { interface Window { __ANYVIA_DESKTOP_BRIDGE__?: DesktopBridge } }
 /** Native bootstrap is injected only after instance verification into the exact Owner main frame. */
 export function desktopBridge(): DesktopBridge | undefined {
-  return location.protocol === "http:" && location.hostname === "127.0.0.1" && location.pathname === "/owner" && window.top === window ? window.__ANYVIA_DESKTOP_BRIDGE__ : undefined;
+  return (location.protocol === "http:" || location.protocol === "https:") && location.hostname === "127.0.0.1" && location.pathname === "/owner" && window.top === window ? window.__ANYVIA_DESKTOP_BRIDGE__ : undefined;
 }
 export function gatewayMeta(): string { return document.querySelector<HTMLMetaElement>('meta[name="anyvia-gateway"]')?.content ?? (document.querySelector('meta[name="anyvia-embedded-gateway"]') ? location.origin : ""); }

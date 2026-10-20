@@ -124,9 +124,14 @@ export class ConsistentSync {
         return [{ ...change, operation: "upsert", value }];
       });
       const through = changes.at(-1)?.sequence ?? cursor.position;
+      // Keep the same immutable replay point for an empty observation. Do not
+      // extend the old token's seven-day lifetime or bypass policy projection.
+      const unchanged = changes.length === 0 && visible.size === known.size && [...known].every(key => visible.has(key));
+      const next = unchanged && Date.parse(cursor.expires_at) - Date.parse(now) > TTL_MS ? token
+        : this.token(deviceId, cursor.fingerprint, "delta", through, new Date(Date.parse(now) + CURSOR_TTL_MS).toISOString(), null, [...known]);
       return { schema_version: "1.2.0", authorization: cursor.fingerprint, from: cursor.position, through,
         changes: projected, has_more: through < high,
-        cursor: this.token(deviceId, cursor.fingerprint, "delta", through, new Date(Date.parse(now) + CURSOR_TTL_MS).toISOString(), null, [...known]) };
+        cursor: next };
     });
   }
   private validateLimit(limit: number): void {

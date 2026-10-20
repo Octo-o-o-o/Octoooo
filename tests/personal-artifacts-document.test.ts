@@ -12,3 +12,10 @@ it("UPGRADE.T11.964 spreadsheet shows cached values and slide text without evalu
  const result=await officePreview(officeZip({"xl/worksheets/sheet1.xml":'<worksheet><row><c r="A1" t="s"><v>0</v></c><c r="C1"><f>HYPERLINK("https://bad.test")</f><v>42</v></c></row></worksheet>',"xl/sharedStrings.xml":"<sst><si><t>hello</t></si></sst>"}));expect(result).toContain("A1: hello\tC1: 42（公式缓存值，未计算）");expect(result).not.toContain("bad.test");
  expect(await officePreview(officeZip({"ppt/slides/slide1.xml":"<p:sld><a:p><a:t>First page</a:t></a:p></p:sld>"}))).toContain("第 1 页\nFirst page");
 });
+it("rejects repeated spreadsheet shared values before expanded output exceeds its budget", async () => {
+ const shared="x".repeat(65536);
+ const cell='<c r="A1" t="s"><v>0</v></c>';
+ const bytes=officeZip({"xl/sharedStrings.xml":`<sst><si><t>${shared}</t></si></sst>`,"xl/worksheets/sheet1.xml":`<worksheet><row>${cell.repeat(129)}</row></worksheet>`});
+ expect(bytes.length).toBeLessThan(32768);
+ await expect(officePreview(bytes)).rejects.toThrow("输出超出安全限额");
+});

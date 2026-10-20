@@ -12,6 +12,7 @@ import {verifyRestoredGateway} from "./verify-restored-gateway.js";
 import {RuntimeCombinationJournal} from "./runtime-combination-journal.js";
 import {stageRestoredRuntimeCombination,commitRestoredRuntimeCombination,rollbackRestoredRuntimeCombination,type CurrentBootstrapEvidence} from "./runtime-combination-restore.js";
 import type {RuntimeWriterLease} from "./runtime-writer-lease.js";
+import {loadDesktopTls} from "./desktop-tls.js";
 const digest=(text:string)=>createHash("sha256").update(text).digest("hex");
 const view=(op:RestoreOperation)=>({id:op.id,revision:op.revision,phase:op.phase});
 function configAt(home:string,root:string,envFile:string){const saved=loadRuntimeEnvFile(envFile);if(!saved)throw Error("原配置不存在");return loadConfig({...saved,OCTO_DB_PATH:saved.OCTO_DB_PATH??join(home,"data","gateway.sqlite"),OCTO_EVENT_LOG:saved.OCTO_EVENT_LOG??join(home,"logs","events.jsonl"),OCTO_DEVICES_PATH:saved.OCTO_DEVICES_PATH??join(root,"devices.yaml")},home,{envFile});}
@@ -35,7 +36,8 @@ async function restoreMaintenanceCommandUnderLease(command:string,home:string,ro
   const request=journal.request(operation.id);
   if(command==="restore-verify"){
    if(operation.phase!=="started")throw Error("恢复尚未进入受监督启动阶段");const config=configAt(home,root,journal.selectedEnv(operation.id));
-   await verifyRestoredGateway(`http://${config.host}:${config.port}`,config.ownerToken,journal.identity(operation.id));
+   const tls=loadDesktopTls(home);
+   await verifyRestoredGateway(`${tls?"https":"http"}://${config.host}:${config.port}`,config.ownerToken,journal.identity(operation.id),undefined,tls);
    return view(journal.verified(operation.id,operation.revision));
   }
   if(hashPrevious(operation)!==operation.previousHash)throw Error("原配置已变化，停止恢复操作");

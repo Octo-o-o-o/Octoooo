@@ -37,7 +37,7 @@ export class DeviceSession {
     if (!this.connection.scopes.includes("reply:create")) return Promise.reject(new ClientFailure("设备尚未获得语音输入权限", 403));
     if (this.audio) return Promise.reject(new ClientFailure("正在处理另一段录音", 409));
     const duration = pcm.byteLength / (options.sampleRate * channels * 2) * 1000;
-    if (!Number.isInteger(options.sampleRate) || options.sampleRate < 8000 || options.sampleRate > 48000 || ![1, 2].includes(channels) || pcm.byteLength % (channels * 2) || pcm.byteLength > 1048576 || duration < 300 || duration > 30000) return Promise.reject(new ClientFailure("录音必须为 0.3–30 秒的有界 PCM", 400));
+    if (!Number.isInteger(options.sampleRate) || options.sampleRate < 8000 || options.sampleRate > 48000 || ![1, 2].includes(channels) || pcm.byteLength % (channels * 2) || pcm.byteLength > 6 * 1024 * 1024 || duration < 300 || duration > 180000) return Promise.reject(new ClientFailure("录音必须为 0.3–180 秒且不超过 6 MiB 的有界 PCM", 400));
     if (options.signal?.aborted) return Promise.reject(new ClientFailure("录音已取消", 0));
     const id = createRequestId();
     return new Promise<string>((resolve, reject) => {

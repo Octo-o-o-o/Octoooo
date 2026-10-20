@@ -252,7 +252,8 @@ void GatewaySession::open_connection() {
 }
 
 void GatewaySession::reconnect(const QString& reason) {
-    if (suppress_close_ || !running_ || reconnect_timer_.isActive()) return;
+    if (suppress_close_ || !running_) return;
+    if (reconnect_timer_.isActive()) { emit changed(); return; }
     health_timer_.stop();
     authenticated_ = false;
     voice_appending_=false;append_base_.clear();

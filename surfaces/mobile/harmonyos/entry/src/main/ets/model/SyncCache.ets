@@ -46,10 +46,11 @@ export class SyncCache {
   private values: Map<string, SyncItem> = new Map();
   private pending: SnapshotPage | null = null;
   private staged: SyncItem[] = [];
+  private stagedKeys: Set<string> = new Set();
   items(): SyncItem[] { return Array.from(this.values.values()).map((item: SyncItem): SyncItem => copyItem(item)); }
   invalidate(): number {
     this.epoch++; this.cursor = null; this.authorization = null; this.sequence = 0;
-    this.values.clear(); this.pending = null; this.staged = []; return this.epoch;
+    this.values.clear(); this.pending = null; this.staged = []; this.stagedKeys.clear(); return this.epoch;
   }
   private fail(): boolean { this.invalidate(); return false; }
   private valid(item: SyncItem): boolean {
@@ -68,7 +69,7 @@ export class SyncCache {
     if (page.complete) {
       if (page.next_page !== null || typeof page.cursor !== 'string' || page.cursor.length === 0) return this.fail();
     } else if (page.cursor !== null || typeof page.next_page !== 'string' || page.next_page.length === 0 || page.items.length === 0) return this.fail();
-    const keys = new Set<string>(this.staged.map((item: SyncItem): string => itemKey(item)));
+    const keys = this.stagedKeys;
     for (const item of page.items) {
       const key = itemKey(item);
       if (!this.valid(item) || keys.has(key)) return this.fail();
@@ -78,7 +79,7 @@ export class SyncCache {
       if (this.staged.length !== page.total) return this.fail();
       this.values.clear(); this.staged.forEach((item: SyncItem): void => { this.values.set(itemKey(item), item); });
       this.cursor = page.cursor; this.authorization = page.authorization; this.sequence = page.watermark;
-      this.pending = null; this.staged = [];
+      this.pending = null; this.staged = []; this.stagedKeys.clear();
     }
     return true;
   }

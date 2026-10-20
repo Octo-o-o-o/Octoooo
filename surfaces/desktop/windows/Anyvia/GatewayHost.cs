@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 
@@ -29,6 +30,7 @@ public sealed class GatewayHost : IDisposable
     public string Status { get; private set; } = "尚未初始化";
     public string Origin { get; private set; } = "";
     public string OwnerToken { get; private set; } = "";
+    public string TlsSha256 { get; private set; } = "";
     public PanelState State { get; private set; } = new();
     public int? OwnedPid => owned?.Pid;
     public bool Ready { get; private set; }
@@ -70,9 +72,21 @@ public sealed class GatewayHost : IDisposable
         await ReadRecovery();
         if (Recovery is not null) { Ready = false; OwnerToken = ""; Status = "恢复尚未完成，请核对并继续或安全回退"; Changed?.Invoke(); return; }
         await Tool("init");
+        using (var tls = JsonDocument.Parse(await Tool("desktop-tls"))) {
+            if (!tls.RootElement.GetProperty("installed").GetBoolean()) {
+                using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+                var request = new CertificateRequest("CN=Anyvia-" + Guid.NewGuid().ToString("N"), key, HashAlgorithmName.SHA256);
+                var names = new SubjectAlternativeNameBuilder(); names.AddIpAddress(System.Net.IPAddress.Loopback); names.AddDnsName("localhost");
+                request.CertificateExtensions.Add(names.Build());
+                request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, true));
+                request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, true));
+                request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new("1.3.6.1.5.5.7.3.1") }, true));
+                using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddYears(5));
+                await Tool("desktop-tls", JsonSerializer.Serialize(new { cert = certificate.ExportCertificatePem(), key = key.ExportPkcs8PrivateKeyPem() }));
+            }
+        }
         using var description = JsonDocument.Parse(await Tool("describe"));
-        Origin = description.RootElement.GetProperty("url").GetString()!;
-        if (!Uri.TryCreate(Origin, UriKind.Absolute, out var uri) || uri.Scheme != "http" || uri.Host != "127.0.0.1" || uri.UserInfo.Length != 0 || uri.AbsolutePath != "/") throw new InvalidOperationException("桌面宿主只允许 IPv4 loopback 网关");
+        SelectDescription(description.RootElement);
         OwnerToken = await Tool("owner-token");
         State = JsonSerializer.Deserialize<PanelState>(await Tool("desktop-state"))!;
         var fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(OwnerToken)));
@@ -99,8 +113,7 @@ public sealed class GatewayHost : IDisposable
     {
         if (Origin.Length == 0) return false;
         var challenge = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
-        using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
-        using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(2) };
+        using var client = CreateHttpClient();
         try {
             using var response = await client.GetAsync(Origin + "/v1/local/identity?challenge=" + challenge);
             if (!response.IsSuccessStatusCode) return false;
@@ -111,6 +124,24 @@ public sealed class GatewayHost : IDisposable
             return CryptographicOperations.FixedTimeEquals(expected, Convert.FromHexString(proof));
         } catch { return false; }
     }
+    private void SelectDescription(JsonElement description)
+    {
+        var origin = description.GetProperty("url").GetString() ?? "";
+        var pin = description.GetProperty("tlsSha256").GetString() ?? "";
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Host != "127.0.0.1" || uri.UserInfo.Length != 0 || uri.AbsolutePath != "/" || uri.Query.Length != 0 || uri.Fragment.Length != 0 || pin.Length != 64 || !pin.All(Uri.IsHexDigit)) throw new InvalidOperationException("桌面宿主需要绑定私有证书的 IPv4 loopback HTTPS 网关");
+        Origin = origin; TlsSha256 = pin;
+    }
+    public bool MatchesCertificate(string requestUri, X509Certificate2 certificate)
+    {
+        if (TlsSha256.Length != 64 || !Uri.TryCreate(requestUri, UriKind.Absolute, out var uri) || uri.UserInfo.Length != 0 ||
+            (uri.Scheme != "https" && uri.Scheme != "wss") || uri.Host != "127.0.0.1" || uri.Port != new Uri(Origin).Port ||
+            DateTime.UtcNow < certificate.NotBefore.ToUniversalTime() || DateTime.UtcNow >= certificate.NotAfter.ToUniversalTime() || !certificate.MatchesHostname("127.0.0.1", false, false)) return false;
+        return CryptographicOperations.FixedTimeEquals(certificate.GetCertHash(HashAlgorithmName.SHA256), Convert.FromHexString(TlsSha256));
+    }
+    internal HttpClient CreateHttpClient() => new(new HttpClientHandler {
+        AllowAutoRedirect = false, UseProxy = false,
+        ServerCertificateCustomValidationCallback = (request, certificate, _, _) => certificate is not null && request.RequestUri is not null && MatchesCertificate(request.RequestUri.AbsoluteUri, certificate)
+    }) { Timeout = TimeSpan.FromSeconds(2) };
     public async Task Start()
     {
         await operations.WaitAsync();
@@ -181,8 +212,7 @@ public sealed class GatewayHost : IDisposable
             if (current.phase != "started") throw new InvalidOperationException("此恢复阶段需保留资料并人工核对，不能直接启动");
             Status = "独立恢复副本已选中；正在核对新实例，尚未完成恢复"; Changed?.Invoke();
             using (var description = JsonDocument.Parse(await Tool("describe", null, "--restore-operation", current.id))) {
-                Origin = description.RootElement.GetProperty("url").GetString()!;
-                if (!Uri.TryCreate(Origin, UriKind.Absolute, out var uri) || uri.Scheme != "http" || uri.Host != "127.0.0.1" || uri.AbsolutePath != "/" || uri.UserInfo.Length != 0) throw new InvalidOperationException("恢复实例地址不安全");
+                SelectDescription(description.RootElement);
             }
             OwnerToken = await Tool("owner-token", null, "--restore-operation", current.id);
             if (owned is not null) { owned.StopAndVerify(); owned.Dispose(); owned = null; }
@@ -208,10 +238,10 @@ public sealed class GatewayHost : IDisposable
     public async Task Stop(bool remember = true)
     {
         await operations.WaitAsync();
-        try { Status = "正在停止"; Changed?.Invoke(); owned?.StopAndVerify(); owned?.Dispose(); owned = null; Ready = false; Status = Recovery is null ? "已停止" : "恢复尚未完成，原资料与副本保留"; if (remember && Recovery is null && State.instance.Length > 0) { State.run = false; await SaveState(); } }
+        try { Ready = false; Unavailable?.Invoke(); Status = "正在停止"; Changed?.Invoke(); owned?.StopAndVerify(); owned?.Dispose(); owned = null; Status = Recovery is null ? "已停止" : "恢复尚未完成，原资料与副本保留"; if (remember && Recovery is null && State.instance.Length > 0) { State.run = false; await SaveState(); } }
         finally { operations.Release(); Changed?.Invoke(); }
     }
-    public void CheckChild() { if (restoreCancellation is not null) return; if (owned?.Exited == true) { owned.Dispose(); owned = null; Ready = false; Status = "故障：网关意外退出，可以停止或重试"; Changed?.Invoke(); } }
+    public void CheckChild() { if (restoreCancellation is not null) return; if (owned?.Exited == true) { Ready = false; Unavailable?.Invoke(); owned.Dispose(); owned = null; Status = "故障：网关意外退出，可以停止或重试"; Changed?.Invoke(); } }
     public void Dispose() { CancelRecovery(); maintenance?.Dispose(); maintenance = null; owned?.Dispose(); owned = null; }
 }
 

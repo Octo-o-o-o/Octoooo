@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
+using System.Net.Security;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Anyvia;
 
@@ -98,7 +101,7 @@ internal static class Walkthrough
                 });
                 await Check("pairing-scopes-and-revocation-reload",async()=>{
                     Require(await host.Probe(),"Instance changed before owner request");
-                    using var handler=new HttpClientHandler{AllowAutoRedirect=false,UseProxy=false};using var client=new HttpClient(handler);
+                    using var client=host.CreateHttpClient();
                     client.DefaultRequestHeaders.Authorization=new("Bearer",host.OwnerToken);
                     using var devices=JsonDocument.Parse(await client.GetStringAsync(host.Origin+"/v1/devices"));
                     var device=devices.RootElement.GetProperty("devices").EnumerateArray().Single(d=>d.GetProperty("id").GetString()==host.State.id);
@@ -117,6 +120,26 @@ internal static class Walkthrough
                     Require(await Eval("JSON.parse(localStorage.getItem('anyvia.device.v1:'+location.origin)).token??null")=="null","Old token restored after reload");
                 });
                 await panel!.CapturePanel(Path.Combine(output,"installed-panel-reset.png"));
+                await Check("live-webview-rejects-port-replacement-certificate-before-http-or-websocket-credentials",async()=>{
+                    using (var child=System.Diagnostics.Process.GetProcessById(host.OwnedPid!.Value)) { child.Kill(); await child.WaitForExitAsync(); }
+                    // Deliberately keep Ready true: this exercises the old
+                    // polling window, rather than relying on CheckChild.
+                    Require(host.Ready,"Fixture must retain the stale ready flag");
+                    using var key=ECDsa.Create(ECCurve.NamedCurves.nistP256);
+                    var request=new CertificateRequest("CN=synthetic-port-holder",key,HashAlgorithmName.SHA256);
+                    var san=new SubjectAlternativeNameBuilder();san.AddIpAddress(IPAddress.Loopback);request.CertificateExtensions.Add(san.Build());
+                    using var certificate=request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1),DateTimeOffset.UtcNow.AddDays(1));
+                    var receiver=new TcpListener(IPAddress.Loopback,port);receiver.Start();
+                    int connections=0,httpBytes=0;
+                    using var cancel=new CancellationTokenSource();
+                    var serve=Task.Run(async()=>{try{while(true){using var tcp=await receiver.AcceptTcpClientAsync(cancel.Token);Interlocked.Increment(ref connections);using var deadline=CancellationTokenSource.CreateLinkedTokenSource(cancel.Token);deadline.CancelAfter(1500);using var ssl=new SslStream(tcp.GetStream());try{await ssl.AuthenticateAsServerAsync(new SslServerAuthenticationOptions{ServerCertificate=certificate},deadline.Token);var bytes=new byte[8192];if(await ssl.ReadAsync(bytes,deadline.Token)>0)Interlocked.Increment(ref httpBytes);}catch(Exception e)when(e is IOException or System.Security.Authentication.AuthenticationException or OperationCanceledException){}}}catch(OperationCanceledException){}});
+                    try {
+                        await Eval("(()=>{fetch('/v1/devices',{headers:{Authorization:'Bearer '+"+JsonSerializer.Serialize(host.OwnerToken)+"}}).catch(()=>{});const ws=new WebSocket(location.origin.replace('https:','wss:')+'/ws');ws.onopen=()=>ws.send(JSON.stringify({type:'auth',device_id:'synthetic',token:'synthetic-credential'}));return true;})()");
+                        await Task.Delay(4500);
+                        Require(connections>0,"Replacement TLS server was not contacted");
+                        Require(httpBytes==0,"Replacement certificate received application bytes");
+                    } finally {cancel.Cancel();receiver.Stop();try{await serve;}catch(SocketException){}await host.Stop();await host.Start();}
+                });
                 panel.Close();
                 await Check("close-panel-keeps-gateway",async()=>Require(await host.Probe(),"Closing panel stopped gateway"));
                 await Check("stop-owned-gateway",async()=>{await host.Stop();await Task.Delay(500);Require(!await host.Probe(),"Owned gateway still running");});

@@ -1,6 +1,7 @@
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using System.Text.Json;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Anyvia;
 
@@ -13,6 +14,8 @@ public sealed class OwnerPanel : Form
     private readonly WebView2 view = new() { Dock = DockStyle.Fill };
     private string? bootstrap;
     private Task persistence = Task.CompletedTask;
+    private readonly Dictionary<string, JsonElement> pendingPreferences = [];
+    private bool preferenceDrain;
     private bool failed;
     public int BlockedNavigations { get; private set; }
     public string? LoadError { get; private set; }
@@ -68,7 +71,7 @@ public sealed class OwnerPanel : Form
         Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { if (IsDisposed) return; LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
         FormClosed += (_,_) => view.Dispose();
     }
-    public bool Trusted(string? value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+    public bool Trusted(string? value) => host.Ready && Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
         uri.GetLeftPart(UriPartial.Authority) == host.Origin && uri.AbsolutePath == "/owner" && uri.UserInfo.Length == 0 && uri.Query == (focused ? "?experience=focus" : "");
     private async Task LoadPanel()
     {
@@ -97,11 +100,20 @@ public sealed class OwnerPanel : Form
         core.FrameNavigationStarting += (_,e) => { e.Cancel=true; BlockedNavigations++; };
         core.NewWindowRequested += (_,e) => { e.Handled=true; BlockedNavigations++; };
         core.PermissionRequested += (_,e) => e.State = CoreWebView2PermissionState.Deny;
-        core.ServerCertificateErrorDetected += (_,e) => e.Action = CoreWebView2ServerCertificateErrorAction.Cancel;
+        await core.ClearServerCertificateErrorActionsAsync();
+        core.ServerCertificateErrorDetected += (_,e) => {
+            e.Action = CoreWebView2ServerCertificateErrorAction.Cancel;
+            if (!host.Ready) return;
+            try {
+                using var certificate = X509Certificate2.CreateFromPem(e.ServerCertificate.ToPemEncoding());
+                if (host.MatchesCertificate(e.RequestUri, certificate)) e.Action = CoreWebView2ServerCertificateErrorAction.AlwaysAllow;
+            } catch { /* A malformed or different certificate cannot receive credentials. */ }
+        };
         core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
         core.WebResourceRequested += (_,e) => {
-            if (!Uri.TryCreate(e.Request.Uri,UriKind.Absolute,out var uri) ||
-                (uri.GetLeftPart(UriPartial.Authority) != host.Origin && uri.Scheme != "blob" && uri.Scheme != "data")) {
+            if (!host.Ready || !Uri.TryCreate(e.Request.Uri,UriKind.Absolute,out var uri) ||
+                (uri.GetLeftPart(UriPartial.Authority) != host.Origin &&
+                 !(uri.Scheme == "wss" && uri.Host == "127.0.0.1" && uri.Port == new Uri(host.Origin).Port && uri.UserInfo.Length == 0 && uri.AbsolutePath == "/ws") && uri.Scheme != "blob" && uri.Scheme != "data")) {
                 e.Response=environment.CreateWebResourceResponse(Stream.Null,403,"Blocked","Content-Type: text/plain"); BlockedNavigations++;
             }
         };
@@ -116,6 +128,13 @@ public sealed class OwnerPanel : Form
             try {
                 using var document = JsonDocument.Parse(e.WebMessageAsJson);
                 var message = document.RootElement.Clone();
+                if (message.TryGetProperty("kind", out var kind) && kind.GetString() == "preference" && message.EnumerateObject().Count() == 3 &&
+                    message.TryGetProperty("key", out var key) && key.ValueKind == JsonValueKind.String && PreferenceKeys.Contains(key.GetString()!) &&
+                    message.TryGetProperty("value", out var value) && (value.ValueKind == JsonValueKind.Null || value.ValueKind == JsonValueKind.String && System.Text.Encoding.UTF8.GetByteCount(value.GetString()!) <= 8192)) {
+                    pendingPreferences[key.GetString()!] = value.Clone();
+                    if (!preferenceDrain) { preferenceDrain = true; persistence = PersistPreferencesAfter(persistence); }
+                    return;
+                }
                 persistence = PersistAfter(persistence,message);
             } catch { /* Ignore malformed/untrusted bridge input. */ }
         };
@@ -124,6 +143,27 @@ public sealed class OwnerPanel : Form
         core.Navigate(HomeUrl);
     }
     private async Task NavigateAfterSave() { try { await persistence; if (!failed && !IsDisposed) view.CoreWebView2.Navigate(HomeUrl); } catch { } }
+    private async Task PersistPreferencesAfter(Task previous)
+    {
+        try {
+            await previous;
+            while (!failed && pendingPreferences.Count > 0) {
+                // At most six allowlisted values remain pending while the tool
+                // runs. A burst saves its latest complete appearance once.
+                await Task.Delay(100);
+                var batch = pendingPreferences.ToArray(); pendingPreferences.Clear();
+                foreach (var (key, value) in batch) {
+                    if (value.ValueKind == JsonValueKind.Null) host.State.preferences.Remove(key);
+                    else host.State.preferences[key] = value.GetString()!;
+                }
+                await host.SaveState();
+                if (!IsDisposed && !failed) await UpdateBootstrap();
+            }
+        } catch {
+            failed = true;
+            if (!IsDisposed) { view.CoreWebView2.Stop(); MessageBox.Show(this,"外观设置无法安全保存。请关闭面板后重试。","设置未保存"); }
+        } finally { preferenceDrain = false; pendingPreferences.Clear(); }
+    }
     private async Task PersistAfter(Task previous, JsonElement message)
     {
         try {

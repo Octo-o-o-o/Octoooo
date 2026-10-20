@@ -79,11 +79,12 @@ public struct SyncCache: Sendable {
     private var values: [String: SyncItem] = [:]
     private var pending: SnapshotPage?
     private var staged: [SyncItem] = []
+    private var stagedKeys: Set<String> = []
     public var items: [SyncItem] { values.values.sorted { $0.key < $1.key } }
     public init() {}
     @discardableResult public mutating func invalidate() -> Int {
         epoch += 1; cursor = nil; authorization = nil; sequence = 0
-        values.removeAll(); staged.removeAll(); pending = nil
+        values.removeAll(); staged.removeAll(); stagedKeys.removeAll(); pending = nil
         return epoch
     }
     private mutating func fail() -> Bool { invalidate(); return false }
@@ -100,14 +101,13 @@ public struct SyncCache: Sendable {
         } else {
             guard page.cursor == nil, let n = page.next_page, !n.isEmpty, !page.items.isEmpty else { return fail() }
         }
-        var keys = Set(staged.map(\.key))
-        for item in page.items { guard item.valid, keys.insert(item.key).inserted else { return fail() } }
+        for item in page.items { guard item.valid, stagedKeys.insert(item.key).inserted else { return fail() } }
         staged.append(contentsOf: page.items)
         if page.complete {
             guard staged.count == page.total else { return fail() }
             values = Dictionary(uniqueKeysWithValues: staged.map { ($0.key, $0) })
             cursor = page.cursor; authorization = page.authorization; sequence = page.watermark
-            staged.removeAll(); pending = nil
+            staged.removeAll(); stagedKeys.removeAll(); pending = nil
         }
         return true
     }

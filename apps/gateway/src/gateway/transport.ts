@@ -12,8 +12,10 @@ export function createTransport(config: GatewayConfig, sockets: WebSocketServer,
   ready: () => boolean;
   deviceSocket: (socket: WebSocket) => void;
 }, mode: "node" | "fastify" = "fastify") {
-  const framework = mode === "fastify" ? fastifyHttp(callbacks.http) : null;
-  const server = framework?.server ?? createServer(callbacks.http);
+  if (config.desktopTls && config.host !== "127.0.0.1") throw new Error("Desktop TLS requires IPv4 loopback");
+  const desktopTls = config.desktopTls ? { cert: config.desktopTls.cert, key: config.desktopTls.key, minVersion: "TLSv1.2" as const } : undefined;
+  const framework = mode === "fastify" ? fastifyHttp(callbacks.http, desktopTls ? handler => createTlsServer(desktopTls, handler) : undefined) : null;
+  const server = framework?.server ?? (desktopTls ? createTlsServer(desktopTls, callbacks.http) : createServer(callbacks.http));
   const tls = config.deviceIngress ? deviceTlsOptions(config.deviceIngress, config.host) : null;
   const deviceFramework = tls && mode === "fastify" ? fastifyHttp(callbacks.deviceHttp, handler => createTlsServer(tls, handler)) : null;
   const deviceServer = deviceFramework?.server ?? (tls ? createTlsServer(tls, callbacks.deviceHttp) : null);

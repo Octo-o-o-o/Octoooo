@@ -16,15 +16,18 @@ export class ClientFailure extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 export interface DeviceIdentity { id: string; token: string }
-export interface ClientOptions { baseUrl: string; fetch?: typeof fetch }
+export interface ClientOptions { baseUrl: string; fetch?: typeof fetch; requestTimeoutMs?: number }
 export class DeviceClient implements DeviceTransport {
   readonly cache = new SyncCache();
   private identity: DeviceIdentity | null = null;
   private generation = 0;
   private cacheEpoch = this.cache.begin();
   private syncPending: Promise<void> | null = null;
+  private syncDirty = false;
+  private lifetime = new AbortController();
   private readonly base: URL;
   private readonly fetcher: typeof fetch;
+  private readonly requestTimeoutMs: number;
   private readonly authorizationFailures = new Set<(status: number) => void>();
   onAuthorizationFailure(listener: (status: number) => void): () => void {
     this.authorizationFailures.add(listener); return () => { this.authorizationFailures.delete(listener); };
@@ -34,6 +37,8 @@ export class DeviceClient implements DeviceTransport {
     if (this.base.username || this.base.password || this.base.pathname !== "/" || this.base.search || this.base.hash ||
       (this.base.protocol !== "https:" && !(this.base.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(this.base.hostname)))) throw new Error("Gateway requires HTTPS or loopback");
     this.fetcher = options.fetch ?? ((input, init) => fetch(input, init));
+    this.requestTimeoutMs = options.requestTimeoutMs ?? 30_000;
+    if (!Number.isSafeInteger(this.requestTimeoutMs) || this.requestTimeoutMs < 1 || this.requestTimeoutMs > 300_000) throw new Error("Invalid request deadline");
   }
   url(path: string): string {
     if (!path.startsWith("/") || path.startsWith("//")) throw new Error("Relative API path required");
@@ -46,7 +51,10 @@ export class DeviceClient implements DeviceTransport {
     if (identity?.id === this.identity?.id && identity?.token === this.identity?.token) return;
     this.identity = identity ? { ...identity } : null; this.invalidate();
   }
-  invalidate(): void { this.generation++; this.cacheEpoch = this.cache.begin(); this.syncPending = null; }
+  invalidate(): void {
+    this.generation++; this.lifetime.abort(); this.lifetime = new AbortController();
+    this.cacheEpoch = this.cache.begin(); this.syncPending = null; this.syncDirty = false;
+  }
   headers(): Record<string, string> {
     if (!this.identity) throw new ClientFailure("Device is not paired", 401);
     return { Authorization: `Bearer ${this.identity.token}`, "X-Octo-Device-Id": this.identity.id, "Octoooo-Protocol-Version": "1.1.0" };
@@ -66,10 +74,13 @@ export class DeviceClient implements DeviceTransport {
     const personalArtifacts = (options.method ?? "GET") === "GET" && /^\/v3\/device\/personal\/artifacts(?:\?grantId=[a-f0-9-]{36})?$/.test(path);
     if (!personalInput && !personalArtifacts && !/^\/v[12]\/(?:activities(?:[/?]|$)|replies(?:[/?]|$)|quota(?:[/?]|$)|usage(?:[/?]|$)|source-observations(?:[/?]|$)|sync\/|agent-input\/|assistant\/|consumption(?:[/?]|$)|presentation\/)/u.test(new URL(url).pathname)) throw new Error("Not a device API");
     const generation = this.generation;
+    const signal = AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(this.requestTimeoutMs), ...(options.signal ? [options.signal] : [])]);
     const response = await this.fetcher(url, { ...options, credentials: "omit", cache: "no-store", redirect: "error",
+      signal,
       headers: { "Content-Type": "application/json", "Octoooo-Consumption-Version": "1", ...this.headers() } });
-    if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
+    if (generation !== this.generation) { await response.body?.cancel(); throw new ClientFailure("Obsolete device response", 0); }
     if (response.status === 401 || response.status === 403 || response.status === 423) {
+      await response.body?.cancel();
       this.invalidate();
       for (const listener of this.authorizationFailures) listener(response.status);
       throw new ClientFailure("设备授权已失效，请重新连接", response.status);
@@ -127,7 +138,7 @@ export class DeviceClient implements DeviceTransport {
     const artifact = options.type === "application/octet-stream" && /^\/v3\/device\/personal\/artifacts\?grantId=[a-f0-9-]{36}&content=1$/.test(path);
     if ((!artifact && !/^\/v2\/presentation\/(?:audio\/[a-f0-9]{32}|avatars\/[a-f0-9]{32}\/assets\/[A-Za-z0-9._-]{1,64})$/.test(path))
       || !Number.isSafeInteger(options.maxBytes) || options.maxBytes < 1 || options.maxBytes > 16777216) throw new ClientFailure("Invalid media request", 400);
-    const generation = this.generation, signal = options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000);
+    const generation = this.generation, signal = AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(10000), ...(options.signal ? [options.signal] : [])]);
     const response = await this.fetcher(this.url(path), { credentials: "omit", cache: "no-store", redirect: "error", signal, headers: this.headers() });
     if (generation !== this.generation) { await response.body?.cancel(); throw new ClientFailure("Obsolete media response", 0); }
     if ([401, 403, 423].includes(response.status)) { this.invalidate(); for (const listener of this.authorizationFailures) listener(response.status); }
@@ -201,14 +212,20 @@ export class DeviceClient implements DeviceTransport {
     return message;
   }
   sync(): Promise<void> {
-    if (this.syncPending) return this.syncPending;
+    if (this.syncPending) { this.syncDirty = true; return this.syncPending; }
     const generation = this.generation;
-    const pending = this.synchronize(generation).catch((error: unknown) => {
+    const pending = (async () => {
+      try {
+        do {
+          this.syncDirty = false;
+          await this.synchronize(generation);
+        } while (generation === this.generation && this.syncDirty);
+      } finally { if (generation === this.generation) this.syncPending = null; }
+    })().catch((error: unknown) => {
       if (generation === this.generation) this.invalidate();
       throw error;
     });
     this.syncPending = pending;
-    void pending.finally(() => { if (generation === this.generation) this.syncPending = null; }).catch(() => {});
     return pending;
   }
   private async synchronize(generation: number): Promise<void> {
