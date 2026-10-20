@@ -4547,7 +4547,10 @@ void octo_ui_presentation_poster(const uint8_t *pixels, unsigned width, unsigned
     if (presentation_image == NULL) {
         presentation_image = lv_image_create(lv_layer_top());
         lv_obj_remove_flag(presentation_image, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_align(presentation_image, LV_ALIGN_TOP_RIGHT, -8, 48);
+        /* The top layer is painted after the screen's status indicator.
+         * Keep the optional avatar in the gap between the brand and Back,
+         * including the largest 96px image at its half-size display scale. */
+        lv_obj_align(presentation_image, LV_ALIGN_TOP_LEFT, 280, 8);
     }
     lv_obj_add_flag(presentation_image, LV_OBJ_FLAG_HIDDEN);
     uint8_t *next = NULL;

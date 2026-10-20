@@ -27,3 +27,7 @@ INA226 系统 I2C 地址为 `0x41`，读取制造商／芯片标识、连续转�
 证据位于本机 gitignored 的 `artifacts/battery-status-20261020/`：`build-final.log`、`build-final.json`、`source-evidence.json`、`octoooo-build-manifest.json`、`tab5-status.bin`、`rendered/*.png`、`states.png`。Mac 构建目录为独立的 `~/WorkSpace/Anyvia-battery-status-20261020`，没有覆盖此前固件源码或构建产物。
 
 原生图中的电量、网络与业务内容是测试夹具；它们用于验证真实生产 UI，不是设备实时状态。真机电压、电流方向、充放电准确性、物理显示与长期功耗待刷入后验证。未改写设备 Flash、NVS、配对、偏好或布局；本轮未 commit/push。
+
+## 主线整合时的补审（2026-10-20）
+
+上文“未 commit/push”和固件摘要对应原任务结束时的截面。整合审查将这些成果保全到 main 后，新增完整显示帧反例：启用最大 96×96 头像时，`lv_layer_top()` 位于 screen 的 DRAW_POST 之后，原右上头像覆盖状态区 640 个像素。此前 94 张 active-screen snapshot 未包含此顶层，不能证明该组合通过。现将头像移到品牌与返回之间的预留区，并把完整 display-flush、头像前后状态区对比和原页面矩阵保存在[原生回归](../../firmware/tab5/tests/ui/README.md)；最终结果见[主线核对记录](../review/2026-10-20-main-reconciliation.md)。原二进制摘要仅对应补审前构建，不挪作修复后的固件证据。
