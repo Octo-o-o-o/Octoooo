@@ -22,11 +22,16 @@ if os.name == "nt":
     if shutil.which("openssl", path=env["PATH"]) is None:
         git = shutil.which("git", path=env["PATH"])
         if git:
-            git_tools = pathlib.Path(git).resolve().parent.parent / "usr" / "bin"
-            if (git_tools / "openssl.exe").is_file():
-                env["PATH"] += os.pathsep + str(git_tools)
+            git_root = pathlib.Path(git).resolve().parent.parent
+            for relative in ("mingw64/bin", "usr/bin"):
+                git_tools = git_root / relative
+                if (git_tools / "openssl.exe").is_file():
+                    env["PATH"] += os.pathsep + str(git_tools)
+                    break
     command = shutil.which(sys.argv[1], path=env["PATH"])
     if command is None:
         raise SystemExit("Required command not found")
+    if pathlib.Path(command).name.lower() in ("node", "node.exe"):
+        command = str(runtime / "node.exe")
     raise SystemExit(subprocess.run([command, *sys.argv[2:]], env=env, shell=False).returncode)
 os.execvpe(sys.argv[1], sys.argv[1:], env)
