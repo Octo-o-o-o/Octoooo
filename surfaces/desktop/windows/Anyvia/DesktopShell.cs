@@ -155,7 +155,7 @@ internal static class DesktopShell
     }
     public static IEnumerable<string> ShortcutPaths()
     {
-        var roots = new[] { Environment.GetFolderPath(Environment.SpecialFolder.Programs), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+        var roots = new[] { Environment.GetFolderPath(Environment.SpecialFolder.Programs), Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
             Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar") };
         foreach (var root in roots.Distinct(StringComparer.OrdinalIgnoreCase)) {
             if (!Directory.Exists(root)) continue;
