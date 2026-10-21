@@ -6,9 +6,10 @@ import "./theme.css";
 import "./shell.css";
 
 export function Shell({ title, status, children, navigation, tools, defaultSkin="light" }: { title: string; status: string; children: ReactNode; navigation?: ReactNode; tools?: ReactNode; defaultSkin?:"console"|"paper"|"phosphor"|"daylight"|"light"|"dark" }) {
+  const subtitle = title.trim();
   const [skin] = usePreference("octoooo.skin", defaultSkin), [eink] = usePreference("octoooo.eink", "0"), [font] = usePreference("octoooo.fontStep", "0");
   useEffect(() => { document.documentElement.dataset.skin = ["console", "paper", "phosphor", "daylight", "light", "dark"].includes(skin) ? skin : defaultSkin; document.documentElement.dataset.eink = String(eink === "1"); document.documentElement.dataset.fontstep = ["-1", "0", "1", "2", "3"].includes(font) ? font : "0"; }, [skin, eink, font, defaultSkin]);
-  return <div className={`product-shell${navigation ? " has-navigation" : ""}`}><a className="skip-link" href="#main">{t("shared.shell.message001")}</a><header className="product-header"><a className="wordmark" href={location.pathname === "/owner" ? "/owner" : "/"}>Anyvia</a><span>{title}</span><p id="connection" role="status" aria-live="polite">{status}</p>{tools ? <div className="header-tools">{tools}</div> : null}</header>{navigation ? <nav aria-label={t("shared.shell.message002")} className="product-nav">{navigation}</nav> : null}<main id="main" tabIndex={-1}>{children}</main></div>;
+  return <div className={`product-shell${navigation ? " has-navigation" : ""}`}><a className="skip-link" href="#main">{t("shared.shell.message001")}</a><header className="product-header"><a className="wordmark" href={location.pathname === "/owner" ? "/owner" : "/"}>Anyvia</a>{subtitle && subtitle.toLowerCase() !== "anyvia" ? <span>{subtitle}</span> : null}<p id="connection" role="status" aria-live="polite">{status}</p>{tools ? <div className="header-tools">{tools}</div> : null}</header>{navigation ? <nav aria-label={t("shared.shell.message002")} className="product-nav">{navigation}</nav> : null}<main id="main" tabIndex={-1}>{children}</main></div>;
 }
 export function GatewayForm({ onConnect, initial = "" }: { onConnect(value: string): void; initial?: string }) {
   const [value, setValue] = useState(initial), [error, setError] = useState("");
