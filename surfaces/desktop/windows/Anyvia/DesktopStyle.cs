@@ -17,7 +17,7 @@ internal static class DesktopStyle
     public static Font UiFont { get; } = new("Microsoft YaHei UI", 10);
     public static Icon AppIcon { get; } = LoadIcon("anyvia.ico", new(256, 256));
 
-    private static Icon LoadIcon(string name, Size size)
+    internal static Icon LoadIcon(string name, Size size)
     {
         using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("Anyvia.Assets." + name)
             ?? throw new InvalidOperationException("安装包缺少 Anyvia 品牌图标");
@@ -32,8 +32,10 @@ internal static class DesktopStyle
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
             if (key?.GetValue("SystemUsesLightTheme") is int value) light = value != 0;
         }
-        return LoadIcon(light ? "anyvia.ico" : "anyvia-dark.ico", SystemInformation.SmallIconSize);
+        return LoadIcon(light ? "anyvia-tray-light.ico" : "anyvia-tray-dark.ico", new(DesktopShell.TrayIconSize, DesktopShell.TrayIconSize));
     }
+
+    public static Image CreateBrandImage() { using var icon = LoadIcon("anyvia-tray-light.ico", new(256, 256)); return icon.ToBitmap(); }
 
     public static void Apply(Form form)
     {
@@ -44,6 +46,7 @@ internal static class DesktopStyle
         form.BackColor = Paper;
         form.ForeColor = Ink;
         form.Icon = AppIcon;
+        form.HandleCreated += (_, _) => DesktopShell.ConfigureWindow(form.Handle);
     }
 
     public static void CompleteLayout(Form form)

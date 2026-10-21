@@ -26,7 +26,9 @@
 
 同一几何还用于官网 `anyvia-site/assets/`（含 og 图）和网关 Web Surface 的 `web/icons/`。
 
-Windows 桌面图标由 `scripts/build-windows-brand.ps1` 直接读取透明的 `anyvia-mark.svg`，保持原始比例，标志占画布宽度约 96%。ICO 包含 16、20、24、32、40、48、64、96、128、256px；明暗托盘分别使用 Ink／Paper 长笔画及对应铜色。系统托盘按系统小图标尺寸加载，并响应系统主题变化；窗口、任务栏与安装器使用同一透明品牌几何。
+Windows 桌面图标由 `scripts/build-windows-brand.ps1` 直接读取透明的 `anyvia-mark.svg`，保持原始比例与黑铜配色。shell 版 `anyvia.ico` 用于 EXE、窗口、任务栏、安装器与快捷方式，标志占画布宽度约 **80%**；compact 版 `anyvia-tray-light.ico`／`anyvia-tray-dark.ico` 用于托盘及窗口内品牌标志，占宽约 **92%**。A 的长边是宽度，按自身几何边界居中；这些占比是视觉约定，并非微软强制比例。
+
+三个 ICO 都包含 16、20、24、30、32、36、40、48、60、64、72、80、96、128、256px 原生 32-bit 帧；`windows-brand.json` 记录角色与占比。托盘按实际主任务栏 DPI 选择尺寸，并响应主题变化。进程、窗口和产品快捷方式使用稳定 `Anyvia.Desktop` 身份；快捷方式显式引用 `icons/anyvia-shell-<SHA256>.ico,0`，内容改变即换路径，并只通知更新 Anyvia 自有条目。已有桌面与任务栏固定链接保持目标、参数和工作目录；没有桌面链接时不主动创建。
 
 ## 规范与策略
 

@@ -1,5 +1,8 @@
 #ifndef AppVersion
-  #define AppVersion "0.1.1"
+  #define AppVersion "0.1.2"
+#endif
+#ifndef ShellIconFile
+  #error ShellIconFile must name the content-addressed shell ICO in the stage icons directory
 #endif
 #ifndef Stage
   #error Stage must name the complete runtime directory
@@ -21,7 +24,7 @@ Compression=lzma2/fast
 SolidCompression=no
 WizardStyle=modern
 SetupIconFile=Anyvia\Assets\anyvia.ico
-UninstallDisplayIcon={app}\Anyvia.exe
+UninstallDisplayIcon={app}\icons\{#ShellIconFile}
 CloseApplications=no
 RestartApplications=no
 [Tasks]
@@ -29,10 +32,11 @@ Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb"
 [Icons]
-Name: "{group}\Anyvia"; Filename: "{app}\Anyvia.exe"
-Name: "{group}\Uninstall Anyvia"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Anyvia"; Filename: "{app}\Anyvia.exe"; Tasks: desktopicon
+Name: "{group}\Anyvia"; Filename: "{app}\Anyvia.exe"; WorkingDir: "{app}"; IconFilename: "{app}\icons\{#ShellIconFile}"; AppUserModelID: "Anyvia.Desktop"
+Name: "{group}\Uninstall Anyvia"; Filename: "{uninstallexe}"; IconFilename: "{app}\icons\{#ShellIconFile}"
+Name: "{autodesktop}\Anyvia"; Filename: "{app}\Anyvia.exe"; WorkingDir: "{app}"; IconFilename: "{app}\icons\{#ShellIconFile}"; AppUserModelID: "Anyvia.Desktop"; Tasks: desktopicon
 [Run]
+Filename: "{app}\Anyvia.exe"; Parameters: "--refresh-shell"; Flags: runhidden waituntilterminated
 Filename: "{app}\Anyvia.exe"; Description: "Open Anyvia"; Flags: nowait postinstall skipifsilent
 [Code]
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

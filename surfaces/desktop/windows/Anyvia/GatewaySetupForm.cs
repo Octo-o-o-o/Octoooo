@@ -32,7 +32,7 @@ internal sealed class GatewaySetupForm : Form
 
         var header = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 2, Margin = new(0, 0, 0, 20) };
         header.ColumnStyles.Add(new(SizeType.Absolute, 64)); header.ColumnStyles.Add(new(SizeType.Percent, 100));
-        brand = new PictureBox { Image = DesktopStyle.AppIcon.ToBitmap(), Size = new(52, 52), SizeMode = PictureBoxSizeMode.Zoom, Margin = new(0, 4, 12, 0), TabStop = false };
+        brand = new PictureBox { Image = DesktopStyle.CreateBrandImage(), Size = new(52, 52), SizeMode = PictureBoxSizeMode.Zoom, Margin = new(0, 4, 12, 0), TabStop = false };
         var heading = Stack(); heading.BackColor = DesktopStyle.Paper;
         heading.Controls.Add(DesktopStyle.Label("Anyvia", 25, true));
         heading.Controls.Add(DesktopStyle.Label("本机网关 · 连接你的设备与事项", 11, muted: true));

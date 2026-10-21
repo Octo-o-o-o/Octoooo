@@ -29,12 +29,16 @@ Copy-Item "$tools/dotnet/LICENSE.txt" "$stage/DOTNET-LICENSE.txt"
 Copy-Item "$tools/dotnet/ThirdPartyNotices.txt" "$stage/DOTNET-THIRD-PARTY-NOTICES.txt"
 Copy-Item surfaces/desktop/windows/dependencies.json "$stage/windows-dependencies.json"
 Copy-Item surfaces/desktop/windows/README.md "$stage/WINDOWS-README.md"
+$shellIcon = 'anyvia-shell-' + (Get-FileHash -LiteralPath surfaces/desktop/windows/Anyvia/Assets/anyvia.ico -Algorithm SHA256).Hash.ToLowerInvariant() + '.ico'
+New-Item -ItemType Directory -Path (Join-Path $stage 'icons') -Force | Out-Null
+Copy-Item -LiteralPath surfaces/desktop/windows/Anyvia/Assets/anyvia.ico -Destination (Join-Path $stage "icons/$shellIcon")
+Copy-Item -LiteralPath surfaces/desktop/windows/Anyvia/Assets/windows-brand.json -Destination (Join-Path $stage 'WINDOWS-BRAND.json')
 & "$tools/node/node-v22.23.2-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage
 if($LASTEXITCODE -ne 0){throw 'Final Windows stage manifest failed'}
 & "$tools/node/node-v22.23.2-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage --check
 if($LASTEXITCODE -ne 0){throw 'Final Windows stage changed'}
 # An unsigned candidate is intentional without publisher credentials. Do not
 # replace official Microsoft/Node signatures or manufacture a signing identity.
-& "$tools/Inno Setup/ISCC.exe" "/DStage=$stage" "/DAppVersion=$version" surfaces/desktop/windows/installer.iss
+& "$tools/Inno Setup/ISCC.exe" "/DStage=$stage" "/DAppVersion=$version" "/DShellIconFile=$shellIcon" surfaces/desktop/windows/installer.iss
 if($LASTEXITCODE -ne 0){throw 'Inno Setup compilation failed'}
 Get-FileHash -LiteralPath "artifacts/windows-installer/Anyvia-$version-windows-x64-setup.exe"

@@ -66,13 +66,16 @@ public static class WindowsBrandRenderer
             var bounds = paths[0].GetBounds();
             foreach (var path in paths) bounds = RectangleF.Union(bounds, path.GetBounds());
             Directory.CreateDirectory(destination);
-            WriteIcon(Path.Combine(destination, "anyvia.ico"), paths, colors, bounds, false);
-            WriteIcon(Path.Combine(destination, "anyvia-dark.ico"), paths, colors, bounds, true);
+            WriteIcon(Path.Combine(destination, "anyvia.ico"), paths, colors, bounds, false, 0.80f);
+            WriteIcon(Path.Combine(destination, "anyvia-tray-light.ico"), paths, colors, bounds, false, 0.92f);
+            WriteIcon(Path.Combine(destination, "anyvia-tray-dark.ico"), paths, colors, bounds, true, 0.92f);
+            File.WriteAllText(Path.Combine(destination, "windows-brand.json"),
+                "{\"schema\":2,\"source\":\"docs/brand/anyvia-mark.svg\",\"transparent\":true,\"proportionAxis\":\"longest mark bound (width for Anyvia A)\",\"shell\":{\"file\":\"anyvia.ico\",\"fraction\":0.8},\"trayLight\":{\"file\":\"anyvia-tray-light.ico\",\"fraction\":0.92},\"trayDark\":{\"file\":\"anyvia-tray-dark.ico\",\"fraction\":0.92},\"sizes\":[16,20,24,30,32,36,40,48,60,64,72,80,96,128,256]}\n");
         } finally { foreach (var path in paths) path.Dispose(); }
     }
-    static void WriteIcon(string file, List<GraphicsPath> paths, List<Color> colors, RectangleF bounds, bool dark)
+    static void WriteIcon(string file, List<GraphicsPath> paths, List<Color> colors, RectangleF bounds, bool dark, float fraction)
     {
-        int[] sizes = {16,20,24,32,40,48,64,96,128,256}; var frames = new List<byte[]>();
+        int[] sizes = {16,20,24,30,32,36,40,48,60,64,72,80,96,128,256}; var frames = new List<byte[]>();
         foreach (int size in sizes) {
             const int samples = 4;
             using (var large = new Bitmap(size*samples, size*samples, PixelFormat.Format32bppArgb))
@@ -81,7 +84,7 @@ public static class WindowsBrandRenderer
             using (var output = Graphics.FromImage(small))
             using (var stream = new MemoryStream()) {
                 graphics.Clear(Color.Transparent); graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                float fit = size * samples * 0.96f / Math.Max(bounds.Width, bounds.Height);
+                float fit = size * samples * fraction / Math.Max(bounds.Width, bounds.Height);
                 graphics.TranslateTransform((large.Width-bounds.Width*fit)/2, (large.Height-bounds.Height*fit)/2);
                 graphics.ScaleTransform(fit, fit); graphics.TranslateTransform(-bounds.X, -bounds.Y);
                 for (int i=0; i<paths.Count; i++) {
