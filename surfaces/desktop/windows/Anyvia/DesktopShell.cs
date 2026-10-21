@@ -10,6 +10,7 @@ internal static class DesktopShell
 {
     public const string AppId = "Anyvia.Desktop";
     public static string Executable => Path.Combine(AppContext.BaseDirectory, "Anyvia.exe");
+    internal static string Uninstaller => Path.Combine(AppContext.BaseDirectory, "unins000.exe");
     public static byte[] IconBytes { get; } = ReadIcon();
     public static string IconFileName => "anyvia-shell-" + Convert.ToHexStringLower(SHA256.HashData(IconBytes)) + ".ico";
     public static string IconPath => Path.Combine(AppContext.BaseDirectory, "icons", IconFileName);
@@ -135,14 +136,15 @@ internal static class DesktopShell
         } finally { Marshal.FinalReleaseComObject(link); }
     }
     internal static bool SamePath(string first, string second) => string.Equals(Path.GetFullPath(Environment.ExpandEnvironmentVariables(first)), Path.GetFullPath(second), StringComparison.OrdinalIgnoreCase);
-    internal static Shortcut RefreshShortcut(string path, string executable, string icon)
+    internal static Shortcut RefreshShortcut(string path, string executable, string icon, bool productIdentity = true)
     {
         var before = InspectShortcut(path);
         if (!SamePath(before.Target, executable)) return before;
         var link = OpenLink(path, 2);
         try {
             Marshal.ThrowExceptionForHR(((IShellLink)link).SetIconLocation(icon, 0));
-            Set((IPropertyStore)link, 5, AppId); Marshal.ThrowExceptionForHR(((IPropertyStore)link).Commit());
+            if (productIdentity) Set((IPropertyStore)link, 5, AppId);
+            Marshal.ThrowExceptionForHR(((IPropertyStore)link).Commit());
             ((IPersistFile)link).Save(path, true);
         } finally { Marshal.FinalReleaseComObject(link); }
         var after = InspectShortcut(path);
@@ -166,7 +168,7 @@ internal static class DesktopShell
         var icon = EnsureIcon(); var links = new List<Shortcut>(); var errors = new List<object>();
         foreach (var path in ShortcutPaths()) {
             bool owned = false;
-            try { var link = InspectShortcut(path); owned = SamePath(link.Target, Executable); if (owned) links.Add(RefreshShortcut(path, Executable, icon)); }
+            try { var link = InspectShortcut(path); bool product = SamePath(link.Target, Executable); owned = product || SamePath(link.Target, Uninstaller); if (owned) links.Add(RefreshShortcut(path, product ? Executable : Uninstaller, icon, product)); }
             catch (Exception error) { if (owned || Path.GetFileName(path).Contains("Anyvia", StringComparison.OrdinalIgnoreCase)) errors.Add(new { path, error = error.Message }); }
         }
         SHChangeNotify(0x00002000, 0x1005, Executable, IntPtr.Zero);
@@ -174,8 +176,8 @@ internal static class DesktopShell
     }
     public static object InspectInstalled()
     {
-        var links = new List<Shortcut>();
-        foreach (var path in ShortcutPaths()) { try { var item = InspectShortcut(path); if (SamePath(item.Target, Executable)) links.Add(item); } catch { } }
+        var links = new List<Shortcut>(); var uninstallLinks = new List<Shortcut>();
+        foreach (var path in ShortcutPaths()) { try { var item = InspectShortcut(path); if (SamePath(item.Target, Executable)) links.Add(item); else if (SamePath(item.Target, Uninstaller)) uninstallLinks.Add(item); } catch { } }
         var windows = new List<object>(); bool windowsPassed = true;
         foreach (var process in System.Diagnostics.Process.GetProcessesByName("Anyvia")) using (process) {
             if (process.Id == Environment.ProcessId || process.MainWindowHandle == IntPtr.Zero || !SamePath(process.MainModule!.FileName, Executable)) continue;
@@ -184,15 +186,16 @@ internal static class DesktopShell
             finally { Marshal.FinalReleaseComObject(store); }
         }
         bool iconMatches = File.Exists(IconPath) && SHA256.HashData(File.ReadAllBytes(IconPath)).AsSpan().SequenceEqual(SHA256.HashData(IconBytes));
-        bool linksPassed = links.Count > 0 && links.All(link => link.AppUserModelId == AppId && SamePath(link.Icon, IconPath) && link.IconIndex == 0);
+        bool linksPassed = links.Count > 0 && links.All(link => link.AppUserModelId == AppId && SamePath(link.Icon, IconPath) && link.IconIndex == 0) && uninstallLinks.All(link => SamePath(link.Icon, IconPath) && link.IconIndex == 0);
         return new { passed = iconMatches && linksPassed && ProcessAppId == AppId && windowsPassed && windows.Count > 0, processAppUserModelId = ProcessAppId,
-            iconPath = IconPath, iconMatches, linksPassed, windowsPassed, links, windows, visualTaskbarPixelsAccepted = false };
+            iconPath = IconPath, iconMatches, linksPassed, windowsPassed, links, uninstallLinks, windows, visualTaskbarPixelsAccepted = false };
     }
 
     internal static void CheckShortcutRoundTrip(string output)
     {
         var own = Path.Combine(output, "Anyvia fixture.lnk");
         var other = Path.Combine(output, "Other application fixture.lnk");
+        var uninstall = Path.Combine(output, "Uninstall fixture.lnk");
         void Create(string path, string target) {
             var link = Activator.CreateInstance(Type.GetTypeFromCLSID(new("00021401-0000-0000-C000-000000000046"))!)!;
             try {
@@ -204,7 +207,7 @@ internal static class DesktopShell
                 ((IPersistFile)link).Save(path, true);
             } finally { Marshal.FinalReleaseComObject(link); }
         }
-        Create(own, Executable); Create(other, Path.Combine(Environment.SystemDirectory, "notepad.exe"));
+        Create(own, Executable); Create(other, Path.Combine(Environment.SystemDirectory, "notepad.exe")); Create(uninstall, Uninstaller);
         string icon = Path.Combine(output, "fixture-shell.ico"); File.WriteAllBytes(icon, IconBytes);
         var before = InspectShortcut(own); var after = RefreshShortcut(own, Executable, icon);
         if (after.Target != before.Target || after.Arguments != before.Arguments || after.WorkingDirectory != before.WorkingDirectory || after.Icon != icon || after.AppUserModelId != AppId)
@@ -212,5 +215,8 @@ internal static class DesktopShell
         var fingerprint = SHA256.HashData(File.ReadAllBytes(other));
         RefreshShortcut(other, Executable, icon);
         if (!SHA256.HashData(File.ReadAllBytes(other)).AsSpan().SequenceEqual(fingerprint)) throw new InvalidDataException("Unrelated shortcut was modified");
+        var uninstallBefore = InspectShortcut(uninstall); var uninstallAfter = RefreshShortcut(uninstall, Uninstaller, icon, false);
+        if (uninstallBefore.Target != uninstallAfter.Target || uninstallBefore.Arguments != uninstallAfter.Arguments || uninstallBefore.WorkingDirectory != uninstallAfter.WorkingDirectory || uninstallBefore.AppUserModelId != uninstallAfter.AppUserModelId || uninstallAfter.Icon != icon)
+            throw new InvalidDataException("Uninstaller shortcut launch/identity fields changed");
     }
 }

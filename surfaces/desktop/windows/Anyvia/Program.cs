@@ -18,7 +18,7 @@ internal static class Program
             string output=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!,"shortcut-renders");Directory.CreateDirectory(output);
             int index=0;foreach(var path in DesktopShell.ShortcutPaths()) {
                 DesktopShell.Shortcut? link;try{link=DesktopShell.InspectShortcut(path);}catch{continue;}
-                if(DesktopShell.SamePath(link.Target,DesktopShell.Executable))WindowsIconCheck.CheckShortcut(path,output,index++);
+                if(DesktopShell.SamePath(link.Target,DesktopShell.Executable)||DesktopShell.SamePath(link.Target,DesktopShell.Uninstaller))WindowsIconCheck.CheckShortcut(path,output,index++);
             }
             return;
         }
