@@ -135,7 +135,12 @@ internal static class DesktopShell
             return new(path, target.ToString(), arguments.ToString(), directory.ToString(), icon.ToString(), index, Read((IPropertyStore)link, 5));
         } finally { Marshal.FinalReleaseComObject(link); }
     }
-    internal static bool SamePath(string first, string second) => string.Equals(Path.GetFullPath(Environment.ExpandEnvironmentVariables(first)), Path.GetFullPath(second), StringComparison.OrdinalIgnoreCase);
+    internal static bool SamePath(string first, string second)
+    {
+        if (string.IsNullOrWhiteSpace(first) || string.IsNullOrWhiteSpace(second)) return false;
+        try { return string.Equals(Path.GetFullPath(Environment.ExpandEnvironmentVariables(first)), Path.GetFullPath(second), StringComparison.OrdinalIgnoreCase); }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
+    }
     internal static Shortcut RefreshShortcut(string path, string executable, string icon, bool productIdentity = true)
     {
         var before = InspectShortcut(path);
@@ -193,6 +198,7 @@ internal static class DesktopShell
 
     internal static void CheckShortcutRoundTrip(string output)
     {
+        if (SamePath("", Executable) || SamePath("\0", Executable)) throw new InvalidDataException("Empty or invalid shortcut targets must be ignored");
         var own = Path.Combine(output, "Anyvia fixture.lnk");
         var other = Path.Combine(output, "Other application fixture.lnk");
         var uninstall = Path.Combine(output, "Uninstall fixture.lnk");
