@@ -26,6 +26,8 @@
 
 同一几何还用于官网 `anyvia-site/assets/`（含 og 图）和网关 Web Surface 的 `web/icons/`。
 
+Windows 桌面图标由 `scripts/build-windows-brand.ps1` 直接读取透明的 `anyvia-mark.svg`，保持原始比例，标志占画布宽度约 96%。ICO 包含 16、20、24、32、40、48、64、96、128、256px；明暗托盘分别使用 Ink／Paper 长笔画及对应铜色。系统托盘按系统小图标尺寸加载，并响应系统主题变化；窗口、任务栏与安装器使用同一透明品牌几何。
+
 ## 规范与策略
 
 - [strategy/2026-09-16-brand-strategy.md](strategy/2026-09-16-brand-strategy.md)：品牌策略完整版，含八张 SVG 图表（竞品坐标、策略—视觉翻译、90 / 180 天路线、SWOT/TOWS、价值阶梯、客群旅程、总览）。

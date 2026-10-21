@@ -58,20 +58,17 @@ public sealed class OwnerPanel : Form
         this.host = host; this.focused = focused;
         Text = focused ? "Anyvia · 现在" : "Anyvia · 完整面板";
         Width = focused ? 520 : 1200; Height = focused ? 740 : 820; MinimumSize = focused ? new(400, 560) : new(920,650);
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 64, Padding = new(12, 8, 12, 8), BackColor = DesktopStyle.Paper };
-        var sample = new BrandButton("发送测试消息");
-        sample.Click += async (_,_) => { try { await host.Tool("cli", null, "send", "欢迎使用 Anyvia：这是一条本机测试消息。", "--title", "本机连接已就绪"); } catch(Exception ex) { MessageBox.Show(this, ex.Message); } };
+        Controls.Add(view);
         if (focused) {
+            var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new(12, 8, 12, 8), BackColor = DesktopStyle.Paper };
             var full = new BrandButton("打开完整面板");
             full.Click += (_,_) => { Close(); openFullPanel?.Invoke(); };
             toolbar.Controls.Add(full);
+            Controls.Add(toolbar);
             KeyPreview = true;
             KeyDown += (_,e) => { if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); } };
             Deactivate += (_,_) => { if (!IsDisposed) Close(); };
-        } else toolbar.Controls.Add(sample);
-        Controls.Add(view); Controls.Add(toolbar);
-        float scale = DeviceDpi / 96f;
-        Scale(new SizeF(scale, scale));
+        }
         Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { if (IsDisposed) return; LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
         FormClosing += (_,e) => { if (!closeAllowed) { e.Cancel = true; Hide(); _ = BeginClose(); } };
         FormClosed += (_,_) => view.Dispose();

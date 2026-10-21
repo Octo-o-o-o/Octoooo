@@ -64,8 +64,6 @@ internal sealed class GatewaySetupForm : Form
         footer.Margin = new(0, 0, 0, 8); body.Controls.Add(Wrap(footer));
         scroll.ClientSizeChanged += (_, _) => FitContent();
         Shown += (_, _) => FitContent();
-        float scale = DeviceDpi / 96f;
-        Scale(new SizeF(scale, scale));
         FitContent();
     }
 
@@ -103,7 +101,7 @@ internal sealed class GatewaySetupForm : Form
         status.Text = host.Status;
         status.ForeColor = host.Ready ? DesktopStyle.Accent : DesktopStyle.Ink;
         address.Text = host.Origin.Length > 0 ? host.Origin : "初始化后可连接本机网关。";
-        StartGateway.Text = host.Ready ? "网关运行中" : host.OwnerToken.Length == 0 ? "初始化并启动" : "启动网关";
+        StartGateway.Text = busy ? "正在处理…" : host.Ready ? "网关运行中" : host.OwnerToken.Length == 0 ? "初始化并启动" : "启动网关";
         StartGateway.Enabled = !busy && !host.Ready && host.Recovery is null;
         StopGateway.Enabled = !busy && host.Ready;
         OpenPanel.Enabled = !busy && host.Ready;

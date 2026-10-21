@@ -1,5 +1,7 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
+$version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Windows installer requires a numeric release version' }
 & "$PSScriptRoot/prepare-windows-tools.ps1"
 $tools = (Resolve-Path artifacts/windows-tools).Path
 $env:PATH = "$tools/node/node-v22.23.2-win-x64;" + $env:PATH
@@ -12,7 +14,7 @@ $stage = Join-Path (Get-Location) ('artifacts/windows-stage-' + [guid]::NewGuid(
 & "$tools/node/node-v22.23.2-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts --stage $stage
 if($LASTEXITCODE -ne 0){throw 'Windows gateway stage failed'}
 & "$PSScriptRoot/build-windows-brand.ps1"
-& "$tools/dotnet/dotnet.exe" publish surfaces/desktop/windows/Anyvia/Anyvia.csproj -c Release -o $stage --self-contained true -p:RestoreLockedMode=true
+& "$tools/dotnet/dotnet.exe" publish surfaces/desktop/windows/Anyvia/Anyvia.csproj -c Release -o $stage --self-contained true -p:RestoreLockedMode=true "-p:Version=$version"
 if($LASTEXITCODE -ne 0){throw '.NET publish failed'}
 $stage = (Resolve-Path $stage).Path
 Copy-Item -Recurse -LiteralPath "$tools/webview/Microsoft.WebView2.FixedVersionRuntime.154.0.4258.37.x64" -Destination "$stage/WebView2"
@@ -33,6 +35,6 @@ if($LASTEXITCODE -ne 0){throw 'Final Windows stage manifest failed'}
 if($LASTEXITCODE -ne 0){throw 'Final Windows stage changed'}
 # An unsigned candidate is intentional without publisher credentials. Do not
 # replace official Microsoft/Node signatures or manufacture a signing identity.
-& "$tools/Inno Setup/ISCC.exe" "/DStage=$stage" surfaces/desktop/windows/installer.iss
+& "$tools/Inno Setup/ISCC.exe" "/DStage=$stage" "/DAppVersion=$version" surfaces/desktop/windows/installer.iss
 if($LASTEXITCODE -ne 0){throw 'Inno Setup compilation failed'}
-Get-FileHash artifacts/windows-installer/Anyvia-0.1.0-windows-x64-setup.exe
+Get-FileHash -LiteralPath "artifacts/windows-installer/Anyvia-$version-windows-x64-setup.exe"

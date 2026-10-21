@@ -1,4 +1,6 @@
-#define AppVersion "0.1.0"
+#ifndef AppVersion
+  #define AppVersion "0.1.1"
+#endif
 #ifndef Stage
   #error Stage must name the complete runtime directory
 #endif

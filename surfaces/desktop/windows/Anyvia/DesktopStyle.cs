@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.Reflection;
+using Microsoft.Win32;
 
 namespace Anyvia;
 
@@ -13,15 +14,25 @@ internal static class DesktopStyle
     public static Color Border => SystemInformation.HighContrast ? SystemColors.WindowText : ColorTranslator.FromHtml("#DCDED5");
     public static Color Accent => SystemInformation.HighContrast ? SystemColors.Highlight : ColorTranslator.FromHtml("#9E4F33");
     public static Color Soft => SystemInformation.HighContrast ? SystemColors.Window : ColorTranslator.FromHtml("#F0EDE5");
-    public static Font UiFont { get; } = new("Segoe UI", 10);
-    public static Icon AppIcon { get; } = LoadIcon();
+    public static Font UiFont { get; } = new("Microsoft YaHei UI", 10);
+    public static Icon AppIcon { get; } = LoadIcon("anyvia.ico", new(256, 256));
 
-    private static Icon LoadIcon()
+    private static Icon LoadIcon(string name, Size size)
     {
-        using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("Anyvia.Assets.anyvia.ico")
+        using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("Anyvia.Assets." + name)
             ?? throw new InvalidOperationException("安装包缺少 Anyvia 品牌图标");
-        using var icon = new Icon(source, 256, 256);
+        using var icon = new Icon(source, size);
         return (Icon)icon.Clone();
+    }
+
+    public static Icon CreateTrayIcon()
+    {
+        bool light = SystemColors.Window.GetBrightness() >= 0.5f;
+        if (!SystemInformation.HighContrast) {
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            if (key?.GetValue("SystemUsesLightTheme") is int value) light = value != 0;
+        }
+        return LoadIcon(light ? "anyvia.ico" : "anyvia-dark.ico", SystemInformation.SmallIconSize);
     }
 
     public static void Apply(Form form)
@@ -30,8 +41,8 @@ internal static class DesktopStyle
         form.BackColor = Paper;
         form.ForeColor = Ink;
         form.Icon = AppIcon;
+        form.AutoScaleDimensions = new(96, 96);
         form.AutoScaleMode = AutoScaleMode.Dpi;
-        form.AutoScaleDimensions = form.CurrentAutoScaleDimensions;
     }
 
     public static GraphicsPath Rounded(Rectangle rectangle, int radius)
@@ -49,7 +60,7 @@ internal static class DesktopStyle
     public static Label Label(string text, float size = 10, bool bold = false, bool muted = false) => new()
     {
         Text = text, AutoSize = true, ForeColor = muted ? Muted : Ink,
-        Font = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular),
+        Font = new Font(UiFont.FontFamily, size, bold ? FontStyle.Bold : FontStyle.Regular),
         Margin = new(0, 0, 0, 8), UseMnemonic = false
     };
 }
@@ -80,6 +91,7 @@ internal sealed class BrandCard : Panel
 internal sealed class BrandButton : Button
 {
     private bool hovered;
+    private bool pressed;
     private readonly bool primary;
     public BrandButton(string text, bool primary = false)
     {
@@ -98,7 +110,12 @@ internal sealed class BrandButton : Button
             Math.Max((int)(44 * scale), text.Height + (int)(16 * scale)));
     }
     protected override void OnMouseEnter(EventArgs e) { hovered = true; Invalidate(); base.OnMouseEnter(e); }
-    protected override void OnMouseLeave(EventArgs e) { hovered = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnMouseLeave(EventArgs e) { hovered = false; pressed = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) pressed = true; Invalidate(); base.OnMouseDown(e); }
+    protected override void OnMouseUp(MouseEventArgs e) { pressed = false; Invalidate(); base.OnMouseUp(e); }
+    protected override void OnKeyDown(KeyEventArgs e) { if (e.KeyCode == Keys.Space) pressed = true; Invalidate(); base.OnKeyDown(e); }
+    protected override void OnKeyUp(KeyEventArgs e) { pressed = false; Invalidate(); base.OnKeyUp(e); }
+    protected override void OnLostFocus(EventArgs e) { pressed = false; Invalidate(); base.OnLostFocus(e); }
     protected override void OnPaint(PaintEventArgs e)
     {
         e.Graphics.Clear(Parent?.BackColor ?? DesktopStyle.Panel);
@@ -106,6 +123,7 @@ internal sealed class BrandButton : Button
         if (Width < 2 || Height < 2) return;
         using var path = DesktopStyle.Rounded(new(1, 1, Width - 3, Height - 3), (int)(10 * DeviceDpi / 96f));
         var background = !Enabled ? DesktopStyle.Soft : primary ? DesktopStyle.Accent : hovered ? DesktopStyle.Soft : DesktopStyle.Panel;
+        if (Enabled && (pressed || primary && hovered)) background = ControlPaint.Dark(background, pressed ? 0.12f : 0.05f);
         var foreground = !Enabled ? DesktopStyle.Muted : primary ? SystemColors.HighlightText : DesktopStyle.Ink;
         using var fill = new SolidBrush(background);
         using var stroke = new Pen(primary && Enabled ? DesktopStyle.Accent : DesktopStyle.Border);

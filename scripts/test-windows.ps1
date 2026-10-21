@@ -1,7 +1,7 @@
 param([string]$Installer = '', [string]$Evidence = '')
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
-if (!$Installer) { $Installer = (Resolve-Path artifacts/windows-installer/Anyvia-0.1.0-windows-x64-setup.exe).Path }
+if (!$Installer) { $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version; $Installer = (Resolve-Path "artifacts/windows-installer/Anyvia-$version-windows-x64-setup.exe").Path }
 if (!$Evidence) { $Evidence = Join-Path (Get-Location) ('artifacts/windows-installed-' + [guid]::NewGuid().ToString('N')) }
 New-Item -ItemType Directory -Force $Evidence | Out-Null
 $testRoot = Join-Path $Evidence '安装 验收'
