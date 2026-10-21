@@ -72,6 +72,7 @@ public sealed class OwnerPanel : Form
         Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { if (IsDisposed) return; LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
         FormClosing += (_,e) => { if (!closeAllowed) { e.Cancel = true; Hide(); _ = BeginClose(); } };
         FormClosed += (_,_) => view.Dispose();
+        DesktopStyle.CompleteLayout(this);
     }
     private bool OwnerSource(string? value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
         uri.GetLeftPart(UriPartial.Authority) == host.Origin && uri.AbsolutePath == "/owner" && uri.UserInfo.Length == 0 && uri.Query == (focused ? "?experience=focus" : "");

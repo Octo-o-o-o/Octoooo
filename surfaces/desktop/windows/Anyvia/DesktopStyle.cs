@@ -37,12 +37,21 @@ internal static class DesktopStyle
 
     public static void Apply(Form form)
     {
+        // Programmatic forms must finish adding their controls before the first
+        // DPI layout, just as a designer-generated InitializeComponent does.
+        form.SuspendLayout();
         form.Font = UiFont;
         form.BackColor = Paper;
         form.ForeColor = Ink;
         form.Icon = AppIcon;
+    }
+
+    public static void CompleteLayout(Form form)
+    {
         form.AutoScaleDimensions = new(96, 96);
         form.AutoScaleMode = AutoScaleMode.Dpi;
+        form.ResumeLayout(false);
+        form.PerformLayout();
     }
 
     public static GraphicsPath Rounded(Rectangle rectangle, int radius)

@@ -64,6 +64,7 @@ internal sealed class GatewaySetupForm : Form
         footer.Margin = new(0, 0, 0, 8); body.Controls.Add(Wrap(footer));
         scroll.ClientSizeChanged += (_, _) => FitContent();
         Shown += (_, _) => FitContent();
+        DesktopStyle.CompleteLayout(this);
         FitContent();
     }
 

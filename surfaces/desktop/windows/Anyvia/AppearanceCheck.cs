@@ -43,6 +43,10 @@ internal static class AppearanceCheck
             foreach (float scale in new[] { 1f, 1.25f, 1.5f, 2f }) {
                 using var form = new GatewaySetupForm(host.Home);
                 form.Show(); form.RefreshState(host, false);
+                float actualScale = form.DeviceDpi / 96f;
+                if (Math.Abs(form.ClientSize.Width - 780 * actualScale) > 2 || Math.Abs(form.ClientSize.Height - 820 * actualScale) > 2)
+                    throw new InvalidDataException("Initial window size does not follow monitor DPI: " + form.ClientSize + "/" + form.DeviceDpi);
+                if (scale == 1f) checks.Add(new { name = "initial-window-dpi-size", dpi = form.DeviceDpi, width = form.ClientSize.Width, height = form.ClientSize.Height, passed = true });
                 if (scale != 1f) form.Scale(new SizeF(scale, scale));
                 form.ClientSize = new((int)(660 * scale), (int)(650 * scale));
                 form.PerformLayout(); Application.DoEvents();
