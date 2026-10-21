@@ -19,7 +19,7 @@ internal static class WindowsIconCheck
     }
     [DllImport("shell32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SHGetFileInfo(string file, uint attributes, out ShellFileInfo info, uint size, uint flags);
     static bool Near(Color first, Color second) => Math.Abs(first.R-second.R)<=8 && Math.Abs(first.G-second.G)<=8 && Math.Abs(first.B-second.B)<=8;
-    static object Render(IntPtr handle, int size, string name, string output, bool compact=false, bool dark=false)
+    static object Render(IntPtr handle, int size, string name, string output, bool compact=false, bool dark=false, bool shortcutOverlay=false)
     {
         using var bitmap = new Bitmap(size,size,PixelFormat.Format32bppArgb);
         var background=ColorTranslator.FromHtml(dark?"#202020":"#FFFFFF");
@@ -37,16 +37,21 @@ internal static class WindowsIconCheck
                 {left=Math.Min(left,x);right=Math.Max(right,x);top=Math.Min(top,y);bottom=Math.Max(bottom,y);}
         }
         bitmap.Save(Path.Combine(output,name+".png"));
-        if(primaryPixels==0||accentPixels==0||!Near(bitmap.GetPixel(0,0),background)||Math.Abs((right-left+1)-size*(compact?0.92:0.80))>2.5||
-            Math.Abs((left+right)/2.0-(size-1)/2.0)>2||Math.Abs((top+bottom)/2.0-(size-1)/2.0)>2)
+        // Shell adds its own arrow at the lower left of .lnk icons. Its bounds
+        // are not the logo bounds; role geometry is checked on the EXE/ICO
+        // loaders above. Resolved links must still draw both brand colors and
+        // retain the three corners outside that standard Windows overlay.
+        if(primaryPixels==0||accentPixels==0||!Near(bitmap.GetPixel(0,0),background)||!Near(bitmap.GetPixel(size-1,0),background)||!Near(bitmap.GetPixel(size-1,size-1),background)||
+            (!shortcutOverlay&&(Math.Abs((right-left+1)-size*(compact?0.92:0.80))>2.5||
+            Math.Abs((left+right)/2.0-(size-1)/2.0)>2||Math.Abs((top+bottom)/2.0-(size-1)/2.0)>2)))
             throw new InvalidDataException("Native icon role/palette/background mismatch: "+name+" ("+size+", width="+(right-left+1)+")");
-        return new{name,size,primaryPixels,accentPixels,markWidth=right-left+1,passed=true};
+        return new{name,size,primaryPixels,accentPixels,renderedWidth=right-left+1,geometryValidated=!shortcutOverlay,windowsShortcutOverlay=shortcutOverlay,passed=true};
     }
     public static object CheckShortcut(string shortcut, string output, int index)
     {
         if(SHGetFileInfo(shortcut,0,out var info,(uint)Marshal.SizeOf<ShellFileInfo>(),0x101)==IntPtr.Zero||info.Icon==IntPtr.Zero)
             throw new InvalidDataException("Shell could not resolve shortcut icon");
-        try {using var icon=Icon.FromHandle(info.Icon);return Render(info.Icon,icon.Width,"shortcut-shell-"+index,output);}
+        try {using var icon=Icon.FromHandle(info.Icon);return Render(info.Icon,icon.Width,"shortcut-shell-"+index,output,shortcutOverlay:true);}
         finally {DestroyIcon(info.Icon);}
     }
     public static void Run(string executable,string output)

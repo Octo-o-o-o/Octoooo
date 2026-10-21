@@ -12,14 +12,19 @@ internal static class Program
         if(args.Length==3 && args[0]=="--icon-check") { WindowsIconCheck.Run(args[1],args[2]); return; }
         if(args.Length==1 && args[0]=="--refresh-shell") { var result=DesktopShell.RefreshInstalledShortcuts(); Environment.ExitCode=System.Text.Json.JsonSerializer.SerializeToElement(result).GetProperty("passed").GetBoolean()?0:1; return; }
         if(args.Length==2 && args[0]=="--shell-check") {
-            var result=DesktopShell.InspectInstalled();
-            File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(result,new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
-            Environment.ExitCode=System.Text.Json.JsonSerializer.SerializeToElement(result).GetProperty("passed").GetBoolean()?0:1;
+            var installed=DesktopShell.InspectInstalled();
+            var renders=new List<object>();var errors=new List<object>();
             string output=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!,"shortcut-renders");Directory.CreateDirectory(output);
             int index=0;foreach(var path in DesktopShell.ShortcutPaths()) {
                 DesktopShell.Shortcut? link;try{link=DesktopShell.InspectShortcut(path);}catch{continue;}
-                if(DesktopShell.SamePath(link.Target,DesktopShell.Executable)||DesktopShell.SamePath(link.Target,DesktopShell.Uninstaller))WindowsIconCheck.CheckShortcut(path,output,index++);
+                if(DesktopShell.SamePath(link.Target,DesktopShell.Executable)||DesktopShell.SamePath(link.Target,DesktopShell.Uninstaller)) {
+                    try { renders.Add(WindowsIconCheck.CheckShortcut(path,output,index++)); }
+                    catch(Exception error) { errors.Add(new{shortcut=path,error=error.ToString()}); }
+                }
             }
+            bool passed=System.Text.Json.JsonSerializer.SerializeToElement(installed).GetProperty("passed").GetBoolean()&&errors.Count==0;
+            File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{passed,installed,shortcutRenders=renders,errors},new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
+            Environment.ExitCode=passed?0:1;
             return;
         }
         if(args.Length==2 && args[0]=="--appearance-check") { AppearanceCheck.Run(args[1]); return; }
