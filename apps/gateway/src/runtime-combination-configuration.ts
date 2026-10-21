@@ -10,6 +10,7 @@ import {ensurePrivateDirectory,readPrivateFileSync,writePrivateFileExclusive} fr
 import {verifyUpgradeRuntime} from "./upgrade-runtime-manifest.js";
 import {loadRuntimeEnvFile} from "./runtime-env.js";
 import {loadConfig} from "./config.js";
+import {settingsRegistry,validateSetting} from "./settings-registry.js";
 import type {CurrentBootstrapEvidence} from "./runtime-combination-restore.js";
 const hash=(value:string)=>createHash("sha256").update(value).digest("hex");
 function bootstrap(selected:RuntimeSelectionIntent,source:CurrentBootstrapEvidence){
@@ -19,14 +20,15 @@ function bootstrap(selected:RuntimeSelectionIntent,source:CurrentBootstrapEviden
 }
 function validateSettings(home:string,previous:RuntimeSelectionIntent,path:string){
  const old=loadRuntimeEnvFile(previous.combination.env.path),next=loadRuntimeEnvFile(path);if(!old||!next)throw Error("Configuration file missing");
- const allowed=new Set(["OCTO_PORT","OCTO_SESSION_SCAN","OCTO_URL"]);
+ const allowed=new Set(["OCTO_URL",...settingsRegistry.map(field=>field.key)]);
+ for(const key of allowed)if(key!=="OCTO_URL"&&old[key]!==next[key])validateSetting(key,next[key]??null);
  for(const key of new Set([...Object.keys(old),...Object.keys(next)]))if(!allowed.has(key)&&old[key]!==next[key])throw Error("Configuration update exceeds captured settings scope");
- if(old.OCTO_URL!==next.OCTO_URL){if(!old.OCTO_URL||!next.OCTO_URL)throw Error("Configured endpoint identity changed");const before=new URL(old.OCTO_URL),after=new URL(next.OCTO_URL);before.port=after.port;const port=after.port||(after.protocol==="https:"?"443":after.protocol==="http:"?"80":"");if(before.href!==after.href||port!==(next.OCTO_PORT??""))throw Error("Configured endpoint identity changed");}
+ if(old.OCTO_URL!==next.OCTO_URL){if(!old.OCTO_URL||!next.OCTO_URL)throw Error("Configured endpoint identity changed");const before=new URL(old.OCTO_URL),after=new URL(next.OCTO_URL);before.port=after.port;const port=after.port||(after.protocol==="https:"?"443":after.protocol==="http:"?"80":"");if(before.href!==after.href||port!==(next.OCTO_PORT??"8787"))throw Error("Configured endpoint identity changed");}
  const config=loadConfig({...next,OCTO_DB_PATH:next.OCTO_DB_PATH??join(home,"data","gateway.sqlite"),OCTO_EVENT_LOG:next.OCTO_EVENT_LOG??join(home,"logs","events.jsonl")},home,{envFile:path});
  if(config.databasePath!==previous.combination.data.database||config.eventLogPath!==previous.combination.data.events||config.databasePath+".attachments"!==previous.combination.data.attachments)throw Error("Configuration data location changed");
 }
 /** Internal installer operation. Home + actual data writer leases are required;
- * only existing port/session-scan settings may change. No target is executed. */
+ * only registered node settings may change. No target is executed. */
 export function stageConfigurationRuntimeCombination(home:string,expectedSelectionId:string,content:string,source:CurrentBootstrapEvidence){
  const maintenance=acquireHomeMaintenanceLease(home);let combinations:RuntimeCombinationJournal|undefined,writer:RuntimeWriterLease|undefined;
  try{

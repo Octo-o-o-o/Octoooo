@@ -24,9 +24,10 @@ struct PanelIdentity: Codable {
     private var closed = false
     private var escapeMonitor: Any?
     private var openFullPanel: (() -> Void)?
+    private var openSettings: (() -> Void)?
     var onClose: (() -> Void)?
-    init(host: GatewayHost, focused: Bool = false, openFullPanel: (() -> Void)? = nil) throws {
-        self.focused = focused; self.openFullPanel = openFullPanel
+    init(host: GatewayHost, focused: Bool = false, openFullPanel: (() -> Void)? = nil, openSettings: (() -> Void)? = nil) throws {
+        self.focused = focused; self.openFullPanel = openFullPanel; self.openSettings = openSettings
         guard let description = host.description, let origin = URL(string: description.url), origin.host == "127.0.0.1", host.available else {
             throw DesktopFailure(message: "本机网关尚未通过实例核验。")
         }
@@ -48,6 +49,7 @@ struct PanelIdentity: Codable {
         ownerToken = host.ownerToken
         configuration.userContentController.add(self, name: "anyviaIdentity")
         configuration.userContentController.add(self, name: "anyviaReset")
+        configuration.userContentController.add(self, name: "anyviaSettings")
         configuration.userContentController.add(self, name: "anyviaPreference")
         try updateBootstrap()
         webView.navigationDelegate = self; webView.uiDelegate = self
@@ -83,7 +85,8 @@ struct PanelIdentity: Codable {
           let credential = \(try literal(ownerToken));
           Object.defineProperty(window, '__ANYVIA_DESKTOP_BRIDGE__', {value: Object.freeze({
             takeOwnerToken: () => { const value = credential; credential = ''; return value; },
-            reset: () => window.webkit.messageHandlers.anyviaReset.postMessage({action:'reset'})
+            reset: () => window.webkit.messageHandlers.anyviaReset.postMessage({action:'reset'}),
+            openSettings: () => window.webkit.messageHandlers.anyviaSettings.postMessage({action:'settings'})
           })});
           const identityKey = 'anyvia.device.v1:' + location.origin;
           localStorage.setItem(identityKey, JSON.stringify({id: \(try literal(identity.id)), token: \(try literal(identity.token as Any? ?? NSNull()))}));
@@ -115,10 +118,11 @@ struct PanelIdentity: Codable {
         return url.scheme == "http" && url.host == origin.host && url.port == origin.port && url.path == "/owner" && url.user == nil && url.password == nil
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard !closed, ["anyviaIdentity", "anyviaReset", "anyviaPreference"].contains(message.name), message.frameInfo.isMainFrame, trusted(message.frameInfo.request.url), trusted(webView.url),
+        guard !closed, ["anyviaIdentity", "anyviaReset", "anyviaPreference", "anyviaSettings"].contains(message.name), message.frameInfo.isMainFrame, trusted(message.frameInfo.request.url), trusted(webView.url),
               message.frameInfo.securityOrigin.protocol == "http", message.frameInfo.securityOrigin.host == "127.0.0.1",
               message.frameInfo.securityOrigin.port == origin.port,
               let body = message.body as? [String: Any] else { return }
+        if message.name == "anyviaSettings" { guard Set(body.keys) == ["action"], body["action"] as? String == "settings" else { return }; openSettings?(); return }
         var nextIdentity = identity
         if message.name == "anyviaPreference" {
             guard Set(body.keys) == ["key", "value"], let key = body["key"] as? String, Self.preferenceKeys.contains(key) else { return }
@@ -203,6 +207,7 @@ struct PanelIdentity: Codable {
         webView.stopLoading(); webView.configuration.userContentController.removeAllUserScripts()
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaIdentity")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaReset")
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaSettings")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "anyviaPreference")
         window.close(); webView.loadHTMLString("", baseURL: nil)
         onClose?()

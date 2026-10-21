@@ -227,7 +227,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
     assertBackupRuntimeSeparation(config.personalBackup,[config.databasePath,config.databasePath+'.attachments',config.eventLogPath,config.providerInventoryPath,settings.envFile,settings.resourcesRoot,...(settings.configFile?[settings.configFile]:[])]);
     personalBackupWitness=new BackupRestrictionWitness(store.database,join(config.personalBackup.root,'restrictions'));
     personalBackupWitness.initialize();const witness=personalBackupWitness;
-    personalBackup=new PersonalCloudBackup(config.personalBackup,{boundary:()=>{witness.initialize();return witness.boundary();},snapshot:async root=>{
+    personalBackup=new PersonalCloudBackup(config.personalBackup,{acceptRestore:(phrase,expected)=>personal.acceptRestoredVault(phrase,expected,id=>witness.establishRestoredBaseline(id)),boundary:()=>{witness.initialize();return witness.boundary();},snapshot:async root=>{
       const result=await createBackup({DOTENV_CONFIG_PATH:settings.envFile,OCTO_DB_PATH:config.databasePath,OCTO_EVENT_LOG:config.eventLogPath,OCTO_DEVICES_PATH:config.providerInventoryPath,OCTO_BACKUP_DIR:root,OCTO_BACKUP_KEEP:'365'},settings.resourcesRoot);
       return {directory:result.backup,dataSnapshotAt:result.dataSnapshotAt};
     }});

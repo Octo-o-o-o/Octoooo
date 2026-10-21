@@ -20,12 +20,13 @@ export class PersonalAttention {
  constructor(private db:Database.Database,private vault:PersonalVault,private human:HumanReader,private obligations:ObligationReader){
   if(!vault.usesDatabase(db)||!human.usesDatabase(db)||!obligations.usesDatabase(db))throw new Error('Attention requires the authoritative database');
  }
+ private policyObjectId(spaceId:string):string {const runtime=this.vault.recoveryRuntimeId();return `attention-policy:${spaceId}${runtime?":"+runtime:""}`;}
  policy(spaceId:string):PersonalAttentionPolicy {
   this.vault.attachmentScope(spaceId);
   const row=this.db.prepare('SELECT revision,object_id,quarantined FROM personal_attention_policies WHERE space_id=?').get(spaceId) as {revision:number;object_id:string;quarantined:number}|undefined;
   if(!row)return {spaceId,revision:0,rule:defaultAttentionRule(),updatedAt:null,quarantined:false};
   const object=this.vault.readCaseObject<StoredPolicy>(spaceId,row.object_id),p=object?.value;
-  if(!p||object!.revision!==row.revision||p.revision!==row.revision||p.spaceId!==spaceId||row.object_id!==`attention-policy:${spaceId}`)fail('提醒规则正文身份损坏',422);
+  if(!p||object!.revision!==row.revision||p.revision!==row.revision||p.spaceId!==spaceId||row.object_id!==this.policyObjectId(spaceId))fail('提醒规则正文身份损坏',422);
   if(!/^[a-f0-9]{64}$/.test(p.indexKey))fail('提醒索引身份损坏',422);validateAttentionRule(p.rule);return {spaceId:p.spaceId,revision:p.revision,rule:p.rule,updatedAt:p.updatedAt,quarantined:!!row.quarantined};
  }
  savePolicy(spaceId:string,revision:number,input:unknown,expected:PersonalWriteBoundary):PersonalAttentionPolicy {
@@ -37,9 +38,9 @@ export class PersonalAttention {
    // A disabled rule grants nothing. It remains available during clock rollback and restoration.
    if(rule.enabled&&(wall<time||this.vault.status().restoreQuarantined))fail('当前时钟或恢复隔离不允许启用提醒');
    const value:PersonalAttentionPolicy={spaceId,revision:revision+1,rule,updatedAt:time,quarantined:previous.quarantined};
-   const indexKey=previous.revision===0?randomBytes(32).toString('hex'):this.vault.readCaseObject<StoredPolicy>(spaceId,`attention-policy:${spaceId}`)!.value.indexKey;
-   this.vault.writeCaseObject(spaceId,`attention-policy:${spaceId}`,value.revision,{...value,indexKey});
-   this.db.prepare('INSERT INTO personal_attention_policies(space_id,revision,object_id) VALUES(?,?,?) ON CONFLICT(space_id) DO UPDATE SET revision=excluded.revision').run(spaceId,value.revision,`attention-policy:${spaceId}`);
+   const indexKey=previous.revision===0?randomBytes(32).toString('hex'):this.vault.readCaseObject<StoredPolicy>(spaceId,this.policyObjectId(spaceId))!.value.indexKey;
+   this.vault.writeCaseObject(spaceId,this.policyObjectId(spaceId),value.revision,{...value,indexKey});
+   this.db.prepare('INSERT INTO personal_attention_policies(space_id,revision,object_id) VALUES(?,?,?) ON CONFLICT(space_id) DO UPDATE SET revision=excluded.revision').run(spaceId,value.revision,this.policyObjectId(spaceId));
    this.db.prepare('UPDATE personal_attention_queue SET next_at=0 WHERE space_id=?').run(spaceId);
    this.audit('attention.rule_saved',spaceId,value.revision,time);return value;
   }).immediate());
@@ -61,7 +62,7 @@ export class PersonalAttention {
   const facts=this.source(ref,time);if(!facts)return null;
   const policy=this.policy(ref.space_id);let id:string;
   if(policy.revision===0)id=createHash('sha256').update(JSON.stringify(['attention-disabled-v1',ref.kind,ref.source_id])).digest('hex');
-  else{const key=Buffer.from(this.vault.readCaseObject<StoredPolicy>(ref.space_id,`attention-policy:${ref.space_id}`)!.value.indexKey,'hex');try{id=createHmac('sha256',key).update(JSON.stringify(['attention-item-v1',ref.kind,ref.source_id,facts.semantic])).digest('hex');}finally{key.fill(0);}}
+  else{const key=Buffer.from(this.vault.readCaseObject<StoredPolicy>(ref.space_id,this.policyObjectId(ref.space_id))!.value.indexKey,'hex');try{id=createHmac('sha256',key).update(JSON.stringify(['attention-item-v1',ref.kind,ref.source_id,facts.semantic])).digest('hex');}finally{key.fill(0);}}
   const decision=decideAttention(policy.rule,facts,time,wall>=time,!!ref.quarantined||policy.quarantined||this.vault.status().restoreQuarantined);
   const admitted=this.db.prepare('SELECT admitted_at FROM personal_attention_admissions WHERE id=?').get(id) as {admitted_at:number}|undefined;
   let admittedAt=admitted?.admitted_at??null;

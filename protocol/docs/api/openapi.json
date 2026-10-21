@@ -4926,10 +4926,15 @@
           "personal_dispatches",
           "personal_vault_clock",
           "personal_human_state",
-          "personal_auth_gc_sequence"
+          "personal_auth_gc_sequence",
+          "personal_restored_grants",
+          "personal_recovery_runtimes",
+          "personal_recovery_attention",
+          "personal_attention_policies",
+          "personal_backup_witness_stamp"
         ],
         "x-side-effects": [
-          "Owner-only local transaction; no external network execution"
+          "Owner-only local transaction; explicit restored-vault takeover verifies recovery phrase and boundary, starts a new target runtime and independent restriction witness baseline. Source freshness remains unknown; old authorizations stay quarantined. No external execution."
         ],
         "responses": {
           "2XX": {
@@ -8905,7 +8910,7 @@
           "personal_audit"
         ],
         "x-side-effects": [
-          "Encrypted Owner checkpoint only; exact original authority boundary and revision CAS. Reads actual persisted trial identity without sending, default-agent selection, memory grants, backup claims or fabricated readiness."
+          "Encrypted Owner checkpoint with boundary and revision CAS; finish_local records local setup independently of optional Agent trial completion. Recovery uses target runtime scoped checkpoints. No send or fabricated readiness."
         ],
         "responses": {
           "2XX": {

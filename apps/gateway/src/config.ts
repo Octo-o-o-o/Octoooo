@@ -1,4 +1,5 @@
 import {parseSaydoModelConfiguration,type SaydoModelConfiguration} from './gateway/personal-saydo-model-config.js';
+import {settingInteger} from './settings-registry.js';
 import type { DesktopTls } from "./desktop-tls.js";
 import {parseBackupConfiguration} from './backup-cloud/config.js';
 import type {BackupConfiguration} from './backup-cloud/types.js';
@@ -383,8 +384,8 @@ export function loadConfig(
     personalMacOpenClaw:parseMacOpenClawProfile(env.ANYVIA_OPENCLAW_MAC_SCOPE_FILE),
     personalClaudeProfiles:parseOwnedClaudeProfiles(env.ANYVIA_CLAUDE_CONNECTIONS_FILE),
     personalMcp: parsePersonalMcp(env),
-    pairingTtlMs: 10 * 60 * 1000,
-    maxBodyBytes: 32 * 1024,
+    pairingTtlMs: settingInteger(env,"OCTO_PAIRING_TTL_MS"),
+    maxBodyBytes: settingInteger(env,"OCTO_MAX_BODY_BYTES"),
     callback,
     ntfy: optionalNtfyConfig(env, callback),
     nativePush: nativePushConfig(env),

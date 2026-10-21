@@ -264,6 +264,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
             loginMessage = loginEnabled ? "登录后打开 App；是否启动网关沿用上次选择。" : "如系统要求批准，请在系统设置的登录项中确认。"
         } catch { loginEnabled = SMAppService.mainApp.status == .enabled; loginMessage = "未能更改登录项。请先把 App 放入 Applications，再在系统设置中检查。" }
     }
+    func reportOperationError(_ error: Error) { let alert=NSAlert();alert.messageText="操作未完成";alert.informativeText=error.localizedDescription;alert.runModal() }
     func fail(_ error: Error) { phase = .failed; message = error.localizedDescription; onUnavailable?() }
     func beginMonitoring() {
         guard monitor == nil else { return }
@@ -311,7 +312,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
         async let stdout: Data = Task.detached { output.fileHandleForReading.readDataToEndOfFile() }.value
         async let stderr: Data = Task.detached { errors.fileHandleForReading.readDataToEndOfFile() }.value
         do {
-            if let body { let bytes = try JSONSerialization.data(withJSONObject: body); guard bytes.count <= 8192 else { throw DesktopFailure(message: "本机恢复请求过大。") }; try input.fileHandleForWriting.write(contentsOf: bytes) }
+            if let body { let bytes = try JSONSerialization.data(withJSONObject: body); guard bytes.count <= (command.hasPrefix("settings-") ? 65536 : 16384) else { throw DesktopFailure(message: "本机恢复请求过大。") }; try input.fileHandleForWriting.write(contentsOf: bytes) }
             try input.fileHandleForWriting.close()
             let deadline = Date().addingTimeInterval(1800)
             while child.isRunning {
@@ -320,14 +321,42 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
             }
             child.waitUntilExit()
             let data = await stdout, errorData = await stderr
-            guard data.count <= 8192, errorData.count <= 8192 else { throw DesktopFailure(message: "本机恢复结果超出允许大小。") }
+            guard data.count <= 65536, errorData.count <= 8192 else { throw DesktopFailure(message: "本机恢复结果超出允许大小。") }
             guard child.terminationStatus == 0 else { throw DesktopFailure(message: String((String(data: errorData, encoding: .utf8) ?? "恢复操作失败").prefix(400))) }
             return data
         } catch { try? input.fileHandleForWriting.close(); try await stopOwned(child); throw error }
     }
     func cancelRecovery() { restoreCancelled = true }
-    func restore(_ backup: URL) async {
+    func backupFile(_ body: [String: Any]) async throws -> Data {
+        guard !busy && recovery == nil else { throw DesktopFailure(message: "已有维护任务，请先处理。") }
+        busy = true; restoreCancelled = false; defer { busy = false }
+        _ = try await tool("init")
+        return try await maintenanceTool("backup-file", body)
+    }
+    func tailscaleAccess(_ body: [String: Any]) async throws -> Data { guard !busy && recovery == nil else { throw DesktopFailure(message: "已有维护任务。") }; busy = true; restoreCancelled = false; defer { busy = false }; return try await maintenanceTool("tailscale-access", body) }
+    func settingsTransfer(_ body: [String: Any]) async throws -> Data {
+        guard !busy && recovery == nil else { throw DesktopFailure(message: "已有维护任务。") }; busy = true; restoreCancelled = false; defer { busy = false }; return try await maintenanceTool("settings-transfer", body)
+    }
+    func settingsPreview(_ body: [String: Any]) async throws -> Data {
+        guard !busy && recovery == nil else { throw DesktopFailure(message: "已有维护任务。") }
+        busy = true; restoreCancelled = false; defer { busy = false }
+        return try await maintenanceTool("settings-preview", body)
+    }
+    func applyNodeSettings(_ body: [String: Any], imported: Bool = false) async throws {
+        guard !busy && recovery == nil && phase != .external else { throw DesktopFailure(message: "请先停止外部实例或完成维护任务。") }
+        let restart = ownsProcess
+        busy = true; restoreCancelled = false
+        do {
+            if restart { await stop() }
+            guard !ownsProcess else { throw DesktopFailure(message: "原进程尚未退出。") }
+            _ = try await maintenanceTool(imported ? "settings-import-apply" : "settings-apply", body)
+            try await readDescription(); busy = false
+            if restart { await start(); guard ownsProcess && available else { throw DesktopFailure(message: "配置已保存，但节点未能重新启动。请核对端口和日志后重试启动。") } }
+        } catch { busy = false; throw error }
+    }
+    func restore(_ backup: URL, databaseHash: String) async {
         if !FileManager.default.fileExists(atPath: home.appendingPathComponent("gateway.env").path) { await start() }
+        else if !ownsProcess { let ready = await probe(); if !ready { await start() } }
         guard !busy else { return }; busy = true; restoreCancelled = false
         defer { busy = false }
         do {
@@ -335,7 +364,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
             try acquireLock(); let pid = original.processIdentifier
             ownerToken = ""; onUnavailable?(); localUnlockBroker?.close(); localUnlockBroker = nil
             try await stopOwned(original); if process === original { process = nil }
-            let result = try await maintenanceTool("restore-begin", ["backupDirectory": backup.standardizedFileURL.path, "expectedInstance": originalDescription.instance, "originalProcessId": pid, "originalExitObserved": true])
+            let result = try await maintenanceTool("restore-begin", ["backupDirectory": backup.standardizedFileURL.path, "expectedBackupDatabaseHash": databaseHash, "expectedInstance": originalDescription.instance, "originalProcessId": pid, "originalExitObserved": true])
             recovery = try JSONDecoder().decode(RestoreJob.self, from: result)
             try await continueRecovery()
         } catch { ownerToken = ""; if let child = process { do { try await stopOwned(child); if process === child { process = nil } } catch { fail(error) } }; try? await readRecovery(); fail(error) }

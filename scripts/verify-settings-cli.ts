@@ -1,0 +1,21 @@
+/** Run against a platform-built installer entry, using fresh synthetic homes. */
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {resolve,join} from 'node:path';
+const [entryArg,homeArg]=process.argv.slice(2);if(!entryArg||!homeArg)throw Error('Usage: <installer-entry> <new-fixture-home>');
+const entry=resolve(entryArg),home=resolve(homeArg);
+const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('OCTO_')&&!key.startsWith('DOTENV_')&&key!=='ANYVIA_HOME'));
+const call=(command:string,input?:unknown)=>JSON.parse(execFileSync(process.execPath,[entry,command,'--home',home],{input:input?JSON.stringify(input):undefined,env,encoding:'utf8',timeout:30000}));
+call('init');const initial=call('settings-read');assert(initial.settings.length>40);
+const update={expectedRevision:initial.revision,updates:{OCTO_PORT:'19878',OCTO_ASSISTANT_LLM_MODEL:'portable-fixture'}};
+const preview=call('settings-preview',update);assert(preview.requiresRestart);call('settings-apply',update);
+const applied=call('settings-read');assert.notEqual(applied.revision,initial.revision);assert.equal(applied.settings.find((v:{key:string})=>v.key==='OCTO_PORT').value,'19878');
+assert.throws(()=>call('settings-apply',update));
+const path=join(home,'fixture.avs'),phrase='public synthetic cli archive phrase';
+call('settings-transfer',{action:'export',path,phrase,confirmation:phrase,keys:['OCTO_ASSISTANT_LLM_MODEL']});
+call('settings-apply',{expectedRevision:applied.revision,updates:{OCTO_PORT:null,OCTO_ASSISTANT_LLM_MODEL:'target'}});
+const merged=call('settings-transfer',{action:'preview',path,phrase,keys:['OCTO_ASSISTANT_LLM_MODEL'],mode:'merge'});assert.equal(merged.changes.length,0);
+const replaced=call('settings-transfer',{action:'preview',path,phrase,keys:['OCTO_ASSISTANT_LLM_MODEL'],mode:'replace'});assert.equal(replaced.changes.length,1);
+call('settings-import-apply',{action:'apply',path,phrase,keys:['OCTO_ASSISTANT_LLM_MODEL'],mode:'replace',confirmedCredentials:[],expectedRevision:replaced.revision,archiveSha256:replaced.archiveSha256});
+const final=call('settings-read');assert.equal(final.settings.find((v:{key:string})=>v.key==='OCTO_PORT').value,'8787');assert.equal(final.settings.find((v:{key:string})=>v.key==='OCTO_ASSISTANT_LLM_MODEL').value,'portable-fixture');
+console.log(JSON.stringify({platform:process.platform,fields:final.settings.length,previewApplyCAS:true,portReset:true,selectiveMergeReplace:true}));

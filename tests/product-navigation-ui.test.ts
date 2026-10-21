@@ -11,6 +11,15 @@ const engine=resolveBrowserEngine(), cleanup:Array<()=>Promise<void>>=[];
 const evidenceRoot=resolve(process.env.ANYVIA_NAVIGATION_EVIDENCE_ROOT??"test-results/product-navigation",engine,Date.now()+"-"+crypto.randomUUID());mkdirSync(evidenceRoot,{recursive:true});
 writeFileSync(resolve(evidenceRoot,"engine.json"),JSON.stringify({engine,configuredEngine:process.env.OCTO_BROWSER_ENGINE},null,2));
 let observed:Page|null=null;
+
+it("settings hub reuses existing backup and connection pages without offering browser filesystem access",async()=>{
+ const {page}=await fixture("#o-settings");
+ const hub=page.getByRole("region",{name:"配置中心"});await hub.waitFor();
+ expect(await hub.getByRole("button",{name:"打开本机配置、备份与连接设置"}).count()).toBe(0);
+ expect(await hub.innerText()).toContain("Linux 的 settings-read");
+ await hub.getByRole("button",{name:"Agent 与 API 连接",exact:true}).click();await selected(page,"connections");
+ await page.goBack();await hub.waitFor();await hub.getByRole("button",{name:"备份与恢复",exact:true}).click();await selected(page,"backup");
+});
 afterEach(async({task})=>{try{if(observed&&!observed.isClosed()){const dir=resolve(evidenceRoot,task.name.match(/T07\.\d+/)?.[0]??"unknown");mkdirSync(dir,{recursive:true});writeFileSync(resolve(dir,"body.txt"),await observed.locator("body").innerText());await observed.screenshot({path:resolve(dir,"final.png")});}}finally{observed=null;for(const close of cleanup.splice(0).reverse())await close();}});
 async function fixture(hash="",hideHuman=false){
  const root=process.env.ANYVIA_NAVIGATION_CANDIDATE_DIST??resolve("apps/web/dist/owner");

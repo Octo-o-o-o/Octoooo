@@ -84,7 +84,7 @@
                         "gemini-cli-acp",
                         "cursor-cli-acp",
                         "hermes-acp",
-          "grok-build-acp",
+                        "grok-build-acp",
                         "chatgpt-dot-plugin",
                         "grok-team-bot-mcp",
                         "meta-muse-connector",
@@ -194,6 +194,13 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
+            },
+            "localCompletedAt": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
             }
           }
         },

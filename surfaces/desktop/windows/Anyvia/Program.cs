@@ -62,12 +62,13 @@ public sealed class DesktopContext : ApplicationContext
         setup.StartGateway.Click+=async(_,_)=>await Run(async()=>{ await host.Initialize(); await host.Tool("configure",null,"--port",setup.Port.Value.ToString()); await host.Initialize(); await host.Start(); });
         setup.StopGateway.Click+=async(_,_)=>await Run(async()=>{await ClosePanels();await host.Stop();});
         setup.OpenPanel.Click+=async(_,_)=>await OpenPanel();
-        setup.RestoreBackup.Click += async (_, _) => {
-            using var picker = new FolderBrowserDialog { Description = "选择包含 manifest.json 的 Anyvia 备份目录", UseDescriptionForTitle = true, ShowNewFolderButton = false };
-            if (picker.ShowDialog(setup) != DialogResult.OK) return;
-            if (MessageBox.Show(setup, "将核验所选备份，停止此 App 拥有的网关，并准备独立副本。原资料目录保留。恢复后旧授权将隔离，资料仍需独立口令解锁；不会自动重放外部操作。继续？", "从备份恢复", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
-            await Run(async () => { await ClosePanels(); await host.Restore(picker.SelectedPath); });
-        };
+        setup.NodeSettings.Click += async (_, _) => await Run(async () => { await host.Initialize(); using var document = System.Text.Json.JsonDocument.Parse(await host.Tool("settings-read")); using var form = new NodeSettingsForm(host, document.RootElement, async input => { await ClosePanels(); await host.ApplyNodeSettings(input); setup.Port.Value=new Uri(host.Origin).Port; }); form.ShowDialog(setup); });
+        setup.TailscaleSettings.Click += async (_,_) => await Run(async () => { await host.Initialize();using var data=System.Text.Json.JsonDocument.Parse(await host.Tool("tailscale-access", "{\"action\":\"preview\"}"));var result=data.RootElement;if(!result.GetProperty("supported").GetBoolean()){MessageBox.Show(setup,result.GetProperty("message").GetString(),"Tailscale");return;}if(MessageBox.Show(setup,"向 tailnet 开放完整网关远程管理入口（仍需 Owner/Source/设备凭据）："+result.GetProperty("url").GetString()+"\n不会开启 Funnel。继续？","Tailscale 接入",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;await host.Tool("tailscale-access",System.Text.Json.JsonSerializer.Serialize(new{action="apply",expected=result.GetProperty("expected").GetString()})); });
+        setup.ExportSettings.Click += async (_,_) => await Run(() => SettingsFiles.Export(host,setup));
+        setup.ImportSettings.Click += async (_,_) => await Run(async () => { var input=await SettingsFiles.Import(host,setup);if(input is null)return;await ClosePanels();await host.ApplyNodeSettings(input,true);setup.Port.Value=new Uri(host.Origin).Port; });
+        setup.CreateBackup.Click += async (_, _) => await Run(() => BackupFiles.Export(host, setup));
+        setup.RestoreBackup.Click += async (_, _) => await Run(async () => { var source = await BackupFiles.Import(host, setup); if (source is null) return; await ClosePanels(); await host.Restore(source.Value.Directory, source.Value.DatabaseHash); });
+        setup.RestoreLegacy.Click += async (_, _) => await Run(async () => { var source = await BackupFiles.Import(host, setup, true); if (source is null) return; await ClosePanels(); await host.Restore(source.Value.Directory, source.Value.DatabaseHash); });
         setup.ResumeRecovery.Click += async (_, _) => await Run(async()=>{await ClosePanels();await host.ResumeRecovery();});
         setup.RollbackRecovery.Click += async (_, _) => { if (MessageBox.Show(setup, "仅允许尚未尝试启动恢复实例的任务回退。原配置将重新选中，恢复副本仍保留；不会自动启动原实例。继续？", "核对恢复任务", MessageBoxButtons.OKCancel) == DialogResult.OK) await Run(host.RollbackRecoveryBeforeStart); };
         setup.CancelRecovery.Click += (_, _) => host.CancelRecovery();
@@ -128,7 +129,7 @@ public sealed class DesktopContext : ApplicationContext
         if(!host.Ready || !await host.Probe())throw new InvalidOperationException("请先启动并验证本机网关");
         if(intentPanel is not null) { await intentPanel.CloseAndDrain(); intentPanel = null; }
         if(panel is not null && (panel.IsDisposed || panel.IsClosingPanel)) { await panel.CloseAndDrain(); panel = null; }
-        if(panel is null || panel.IsDisposed)panel=new OwnerPanel(host);panel.Show();panel.Activate();
+        if(panel is null || panel.IsDisposed)panel=new OwnerPanel(host, openSettings: () => { setup.Show(); setup.Activate(); });panel.Show();panel.Activate();
     });
     private async Task OpenIntent()=>await Run(async()=>{
         await panelDrain;
@@ -137,7 +138,7 @@ public sealed class DesktopContext : ApplicationContext
         if(panel is not null && !panel.IsDisposed && !panel.IsClosingPanel) { panel.Show(); panel.Activate(); return; }
         if(panel is not null) { await panel.CloseAndDrain(); panel = null; }
         if(intentPanel is not null && (intentPanel.IsDisposed || intentPanel.IsClosingPanel)) { await intentPanel.CloseAndDrain(); intentPanel = null; }
-        if(intentPanel is null || intentPanel.IsDisposed)intentPanel=new OwnerPanel(host,true,()=>setup.BeginInvoke(async()=>await OpenPanel()));
+        if(intentPanel is null || intentPanel.IsDisposed)intentPanel=new OwnerPanel(host,true,()=>setup.BeginInvoke(async()=>await OpenPanel()),()=>{ setup.Show();setup.Activate(); });
         intentPanel.Show();intentPanel.Activate();
     });
     protected override void Dispose(bool disposing){if(disposing){SystemEvents.UserPreferenceChanged-=themeChanged;intentHotKey?.Dispose();intentPanel?.Dispose();timer.Dispose();tray.Dispose();trayIcon.Dispose();setup.Dispose();host.Dispose();}base.Dispose(disposing);}
