@@ -13,6 +13,9 @@
 #include "mini_display.h"
 #include "mini_protocol.h"
 #include "mini_voice.h"
+#include "mini_status.h"
+#include "mbedtls/base64.h"
+#include "src/draw/snapshot/lv_snapshot.h"
 
 #define FRAME_LEASE_US (15LL * 1000000LL)
 static uint8_t *pixels;
@@ -32,6 +35,11 @@ static void volume_tick(lv_timer_t *timer) {
         lv_obj_set_y(volume_bars[i],278-height/2);
     }
 }
+static void status_tick(lv_timer_t *timer) {
+    (void)timer;
+    const lv_area_t area={329,58,381,110};
+    lv_obj_invalidate_area(lv_screen_active(),&area);
+}
 static lv_image_dsc_t descriptor;
 static SemaphoreHandle_t tx;
 static bool long_press, voice_gesture;
@@ -45,6 +53,40 @@ static bool emit(const char *line) {
         xSemaphoreGive(tx);
     }
     return ok;
+}
+/* Explicit USB diagnostic flag 0080h captures the accepted frame and native
+ * overlay. No storage and no action permission; bounded by its original lease. */
+static __attribute__((noinline)) void snapshot(uint32_t seq, uint32_t epoch, uint64_t deadline_ms) {
+    bsp_display_lock(-1);
+    lv_draw_buf_t *buf=NULL;
+    if (!atomic_load(&private_mode) && atomic_load(&privacy_epoch)==epoch)
+        buf=lv_snapshot_take(lv_screen_active(),LV_COLOR_FORMAT_RGB565);
+    bsp_display_unlock();
+    if (!buf || !buf->data) { if(buf)lv_draw_buf_destroy(buf);return; }
+    char line[680],encoded[513];uint8_t chunk[384];size_t used=0,total=0,index=0;uint32_t crc=mini_crc32_init();
+    snprintf(line,sizeof(line),"ANYVIA {\"type\":\"snapshot_begin\",\"seq\":%lu,\"width\":%u,\"height\":%u,\"format\":\"rle565\"}\n",(unsigned long)seq,(unsigned)buf->header.w,(unsigned)buf->header.h);
+    bool ok=emit(line);
+    const size_t count=(size_t)buf->header.w*buf->header.h;
+    while(ok && index<count) {
+        const size_t y=index/buf->header.w,x=index%buf->header.w;
+        const uint8_t *p=buf->data+y*buf->header.stride+x*2;
+        const uint16_t color=p[0]|((uint16_t)p[1]<<8);unsigned run=1;
+        while(run<255 && index+run<count) {
+            size_t yy=(index+run)/buf->header.w,xx=(index+run)%buf->header.w;
+            const uint8_t *q=buf->data+yy*buf->header.stride+xx*2;
+            if((q[0]|((uint16_t)q[1]<<8))!=color)break;
+            ++run;
+        }
+        chunk[used++]=run;chunk[used++]=(uint8_t)color;chunk[used++]=(uint8_t)(color>>8);index+=run;
+        if(used==sizeof(chunk) || index==count) {
+            if((uint64_t)(esp_timer_get_time()/1000)>=deadline_ms || atomic_load(&private_mode) || atomic_load(&privacy_epoch)!=epoch){ok=false;break;}
+            size_t n=0;mbedtls_base64_encode((unsigned char *)encoded,sizeof(encoded),&n,chunk,used);encoded[n]=0;
+            snprintf(line,sizeof(line),"ANYVIA {\"type\":\"snapshot_chunk\",\"seq\":%lu,\"offset\":%u,\"data\":\"%s\"}\n",(unsigned long)seq,(unsigned)total,encoded);
+            crc=mini_crc32_update(crc,chunk,used);total+=used;used=0;ok=emit(line);
+        }
+    }
+    lv_draw_buf_destroy(buf);
+    snprintf(line,sizeof(line),"ANYVIA {\"type\":\"snapshot_end\",\"seq\":%lu,\"complete\":%s,\"bytes\":%u,\"crc32\":%lu}\n",(unsigned long)seq,ok?"true":"false",(unsigned)total,(unsigned long)mini_crc32_final(crc));emit(line);
 }
 /* Caller holds LVGL lock. Also clears pixel RAM so a later redraw cannot restore private text. */
 static void clear_screen(const char *text) {
@@ -91,6 +133,7 @@ void app_main(void) {
     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
     const bool microphone = mini_voice_init(emit);
     if (!mini_display_start()) { emit("ANYVIA {\"type\":\"error\",\"code\":\"display_init\"}\n"); return; }
+    if (!mini_status_start()) { emit("ANYVIA {\"type\":\"error\",\"code\":\"status_init\"}\n"); return; }
     bsp_display_lock(-1);
     lv_obj_t *screen = lv_screen_active();
     lv_obj_set_style_bg_color(screen, lv_color_hex(0x202320), 0);
@@ -113,15 +156,20 @@ void app_main(void) {
         lv_obj_add_flag(volume_bars[i],LV_OBJ_FLAG_HIDDEN);
     }
     lv_timer_create(volume_tick,50,NULL);
+    lv_timer_create(status_tick,1000,NULL);
+    lv_obj_add_event_cb(screen,mini_status_draw,LV_EVENT_DRAW_POST,NULL);
     lv_obj_add_flag(screen, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(screen, touch, LV_EVENT_ALL, NULL);
     clear_screen("ANYVIA\n\nConnect your companion\nHold to hide");
     mini_display_brightness_set(25); bsp_display_unlock();
     mini_parser_t parser; mini_parser_init(&parser, incoming, MINI_PAYLOAD_BYTES);
-    uint8_t buffer[4096]; int64_t frame_deadline = 0, last_ready = 0; uint32_t last_sequence = 0; bool have_frame = false;
+    /* Keep the USB receive buffer out of the long-lived main stack, including
+     * the display initialization and diagnostic snapshot call depth. */
+    static uint8_t buffer[4096]; int64_t frame_deadline = 0, last_ready = 0; uint32_t last_sequence = 0; bool have_frame = false;
     while (true) {
         int64_t now = esp_timer_get_time();
         if (now - last_ready > 1000000) {
-            char ready[240]; snprintf(ready, sizeof(ready), "ANYVIA {\"type\":\"ready\",\"firmware\":\"anyvia-round-175c-v2\",\"microphone\":%s,\"private\":%s,\"width\":466,\"height\":466,\"epoch\":%u,\"uptime_ms\":%lld}\n", microphone ? "true" : "false", atomic_load(&private_mode) ? "true" : "false", atomic_load(&privacy_epoch), (long long)(now / 1000));
+            mini_status_t status;mini_status_copy(&status);
+            char ready[640]; snprintf(ready, sizeof(ready), "ANYVIA {\"type\":\"ready\",\"firmware\":\"anyvia-round-175c-v2\",\"microphone\":%s,\"private\":%s,\"width\":466,\"height\":466,\"epoch\":%u,\"uptime_ms\":%lld,\"status\":{\"pmic_known\":%s,\"battery_present\":%s,\"battery_known\":%s,\"battery_percent\":%u,\"charging\":%s,\"usb_connected\":%s,\"gateway_known\":%s,\"gateway_ok\":%s,\"drawn\":%lu}}\n", microphone ? "true" : "false", atomic_load(&private_mode) ? "true" : "false", atomic_load(&privacy_epoch), (long long)(now / 1000),status.pmic_known?"true":"false",status.battery_present?"true":"false",status.battery_known?"true":"false",status.battery_percent,status.charging?"true":"false",status.usb_connected?"true":"false",status.gateway_known?"true":"false",status.gateway_ok?"true":"false",(unsigned long)status.drawn);
             emit(ready); last_ready = now;
         }
         if (have_frame && now >= frame_deadline) {
@@ -150,12 +198,14 @@ void app_main(void) {
                     const int64_t limit = esp_timer_get_time() + FRAME_LEASE_US;
                     frame_deadline = parser.header.deadline_ms < (uint64_t)(limit / 1000) ? (int64_t)parser.header.deadline_ms * 1000 : limit;
                     have_frame = true;
+                    mini_status_frame(parser.header.flags,(uint64_t)(frame_deadline/1000));
                     mini_voice_frame(parser.header.flags, atomic_load(&privacy_epoch), (uint32_t)(frame_deadline/1000), seq);
                 }
                 bsp_display_unlock();
             }
             memset(incoming, 0, MINI_PAYLOAD_BYTES);
             char ack[128]; snprintf(ack, sizeof(ack), "ANYVIA {\"type\":\"frame\",\"seq\":%lu,\"accepted\":%s}\n", (unsigned long)seq, accepted ? "true" : "false"); emit(ack);
+            if(accepted && (parser.header.flags & 0x80)) snapshot(seq,parser.header.privacy_epoch,parser.header.deadline_ms);
         }
     }
 }

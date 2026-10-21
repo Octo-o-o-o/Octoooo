@@ -43,6 +43,7 @@ def validate(value):
         x,y,w,h=(item[k] for k in ('x','y','w','h'))
         if w<140 or h<32 or w>350 or h>120: raise ValueError('Invalid size')
         if any((px-233)**2+(py-233)**2>213**2 for px in (x,x+w) for py in (y,y+h)): raise ValueError('Outside safe circle')
+        if x<381 and x+w>329 and y<110 and y+h>58: raise ValueError('Device status area is reserved')
     for a,b in zip(items,items[1:]):
         if a['x']<b['x']+b['w'] and b['x']<a['x']+a['w'] and a['y']<b['y']+b['h'] and b['y']<a['y']+a['h']: raise ValueError('Components overlap')
     return deepcopy(value)

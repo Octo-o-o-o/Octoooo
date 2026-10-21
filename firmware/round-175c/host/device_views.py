@@ -2,11 +2,19 @@
 from __future__ import annotations
 import time
 import uuid
+from urllib.error import HTTPError
 from companion import Image, ImageDraw, ImageFont, INK, PAPER, COPPER, wrapped, STATES
 
 
 def read_views(gateway):
-    summary=gateway.pages()
+    personal_locked=False
+    try:summary=gateway.pages()
+    except HTTPError as error:
+        error.close()
+        if error.code!=423:raise
+        # Vault lock affects personal summaries; independently authorized
+        # reminders and quota remain readable through their own endpoints.
+        summary=[];personal_locked=True
     activities=gateway.request('/v1/activities').get('activities')
     quota=gateway.request('/v1/quota').get('quota')
     if not isinstance(activities,list) or len(activities)>256 or not isinstance(quota,dict):
@@ -18,7 +26,7 @@ def read_views(gateway):
         if str(uuid.UUID(identity))!=identity or not isinstance(item.get('title'),str) or not isinstance(item.get('body'),str):
             raise ValueError('Invalid reminder')
         reminders.append({'id':identity,'title':item['title'],'body':item['body']})
-    return {'summary':summary,'attention':reminders,'quota':quota,'checked':time.monotonic()}
+    return {'summary':summary,'personal_locked':personal_locked,'attention':reminders,'quota':quota,'checked':time.monotonic()}
 
 
 def content_pages(view, snapshot, font):
@@ -54,8 +62,11 @@ def render_view(font_path,view,snapshot,page=0):
     try:pages=content_pages(view,snapshot,body) if fresh else []
     except ValueError:pages=[];fresh=False
     page=max(0,min(page,len(pages)-1));entry=pages[page] if pages else None
-    draw.text((233,72),{1:'个人事项摘要',2:'HITL · 待处理提醒',3:'用量'}[view],font=body,fill=COPPER,anchor='mm')
-    lines=entry['lines'] if entry else wrapped('暂无共享摘要' if view==1 and fresh else '当前没有未读提醒' if view==2 and fresh else '等待用量采样' if fresh else '连接或许可不可用\n旧内容已清除',body,290)
+    title={1:'个人事项摘要',2:'HITL · 待处理提醒',3:'用量'}[view]
+    title_font=body
+    if draw.textbbox((0,0),title,font=title_font)[2]>230: title_font=ImageFont.truetype(str(font_path),23)
+    draw.text((205,72),title,font=title_font,fill=COPPER,anchor='mm')
+    lines=entry['lines'] if entry else wrapped('请在可信设备解锁\n再查看个人摘要' if view==1 and fresh and snapshot.get('personal_locked') else '暂无共享摘要' if view==1 and fresh else '当前没有未读提醒' if view==2 and fresh else '等待用量采样' if fresh else '连接或许可不可用\n旧内容已清除',body,290)
     for i,line in enumerate(lines):draw.text((233,132+i*31),line,font=body,fill=PAPER,anchor='mm')
     caption=entry['caption'] if entry else '在本机授权后自动更新'
     draw.text((233,291),caption,font=small,fill=COPPER,anchor='mm')

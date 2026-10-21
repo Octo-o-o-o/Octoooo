@@ -80,6 +80,7 @@ int xTaskCreate(void (*)(void *), const char *, unsigned, void *, unsigned, void
 #include "octo_device_status.c"
 static uint16_t registers[256];
 static int fail_reg = -1, wifi_result, task_ok = pdPASS, bus_ok = 1;
+static int ap_rssi = -54;
 static TickType_t now;
 i2c_master_bus_handle_t bsp_i2c_get_handle(void) { return bus_ok ? (void *)1 : NULL; }
 esp_err_t i2c_master_bus_add_device(i2c_master_bus_handle_t b, const i2c_device_config_t *c, i2c_master_dev_handle_t *h) {
@@ -90,7 +91,7 @@ esp_err_t i2c_master_transmit_receive(i2c_master_dev_handle_t h, const uint8_t *
     if (*r == fail_reg) return 99;
     out[0] = registers[*r] >> 8; out[1] = registers[*r]; return ESP_OK;
 }
-esp_err_t esp_wifi_sta_get_ap_info(wifi_ap_record_t *ap) { ap->rssi = -54; return wifi_result; }
+esp_err_t esp_wifi_sta_get_ap_info(wifi_ap_record_t *ap) { ap->rssi = ap_rssi; return wifi_result; }
 TickType_t xTaskGetTickCount(void) { return now; }
 void vTaskDelay(TickType_t ticks) { (void)ticks; }
 int xTaskCreate(void (*f)(void *), const char *n, unsigned s, void *p, unsigned priority, void *handle) {
@@ -105,14 +106,23 @@ int main(void) {
     registers[0xfe] = 0x5449; registers[0xff] = 0x2260; registers[0] = 0x4127;
     registers[2] = 6400; /* 8V -> 87% estimate */
     s = read_sample(); assert(s.battery_known && s.battery_percent == 87 && !s.charging);
+    assert(s.battery_mv == 8000 && s.battery_current_ma == 0);
     assert(s.wifi_known && s.wifi_connected && octo_device_status_wifi_bars(&s) == 3);
     s.wifi_rssi = -55; assert(octo_device_status_wifi_bars(&s) == 3);
     s.wifi_rssi = -56; assert(octo_device_status_wifi_bars(&s) == 2);
     s.wifi_rssi = -67; assert(octo_device_status_wifi_bars(&s) == 2);
     s.wifi_rssi = -68; assert(octo_device_status_wifi_bars(&s) == 1);
-    registers[1] = (uint16_t)-101; s = read_sample(); assert(s.charging);
+    s.wifi_rssi = 0; assert(octo_device_status_wifi_bars(&s) == 0);
+    s.wifi_rssi = -128; assert(octo_device_status_wifi_bars(&s) == 0);
+    ap_rssi = 0;
+    s = read_sample(); assert(s.wifi_connected && s.wifi_rssi == 0 && !octo_device_status_wifi_bars(&s));
+    ap_rssi = 1;
+    s = read_sample(); assert(s.wifi_connected && !octo_device_status_wifi_bars(&s));
+    ap_rssi = -128; s = read_sample(); assert(s.wifi_connected && !octo_device_status_wifi_bars(&s));
+    ap_rssi = -54;
+    registers[1] = (uint16_t)-101; s = read_sample(); assert(s.charging && s.battery_current_ma == 50);
     registers[1] = (uint16_t)-100; s = read_sample(); assert(!s.charging);
-    registers[1] = 300; s = read_sample(); assert(!s.charging);
+    registers[1] = 300; s = read_sample(); assert(!s.charging && s.battery_current_ma == -150);
     registers[2] = 4800; s = read_sample(); assert(s.battery_known && s.battery_percent == 0);
     registers[2] = 6800; s = read_sample(); assert(s.battery_known && s.battery_percent == 100);
     registers[2] = 0; s = read_sample(); assert(!s.battery_known && !s.charging);
@@ -136,6 +146,14 @@ int main(void) {
     octo_device_status_copy(&s); assert(s.battery_known); /* tick wrap */
     s_monitor = NULL; bus_ok = 0; s = read_sample(); assert(!s.battery_known && s.wifi_connected);
     bus_ok = 1; s = read_sample(); assert(s.battery_known);
+    octo_device_status_wifi_link(false);
+    octo_device_status_copy(&s); assert(s.wifi_known && !s.wifi_connected && !s.wifi_rssi);
+    wifi_result = 99; s = read_sample(); assert(s.wifi_known && !s.wifi_connected);
+    octo_device_status_wifi_link(true);
+    octo_device_status_copy(&s); assert(s.wifi_known && s.wifi_connected && !s.wifi_rssi);
+    wifi_result = ESP_OK; s = read_sample(); assert(s.wifi_connected && s.wifi_rssi == -54);
+    now += 15000; octo_device_status_copy(&s);
+    assert(!s.battery_known && s.wifi_known && s.wifi_connected && !s.wifi_rssi);
     puts("PASS: production sampler, I2C failures/recovery, signed charge current, RSSI, stale data, tick wrap");
 }
 ''')

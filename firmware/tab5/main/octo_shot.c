@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdatomic.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -20,8 +21,28 @@
 #include "octo_assistant_ui.h"
 #include "octo_assistant_types.h"
 #include "octo_sd.h"
+#include "octo_device_status.h"
 
 static const char *TAG = "octo_shot";
+static atomic_bool s_wifi_test_running;
+
+/* USB diagnostic: interrupt only this device, then restore normal STA startup.
+ * No credentials, router settings, NVS, or Wi-Fi configuration are changed. */
+static void wifi_test_task(void *arg)
+{
+    (void)arg;
+    const esp_err_t stopped = esp_wifi_stop();
+    printf("OCTO_WIFI_TEST stopped_rc=%d restore_in_ms=20000\n", (int)stopped);
+    fflush(stdout);
+    if (stopped == ESP_OK) {
+        vTaskDelay(pdMS_TO_TICKS(20000));
+        const esp_err_t started = esp_wifi_start();
+        printf("OCTO_WIFI_TEST restored_rc=%d\n", (int)started);
+        fflush(stdout);
+    }
+    atomic_store(&s_wifi_test_running, false);
+    vTaskDelete(NULL);
+}
 
 #define SHOT_WIDTH 1280
 #define SHOT_HEIGHT 720
@@ -310,6 +331,28 @@ static void handle_line(char *line)
     size_t length = strlen(line);
     while (length > 0 && (line[length - 1] == ' ' || line[length - 1] == '\t')) {
         line[--length] = 0;
+    }
+    if (strcmp(line, "octo status") == 0) {
+        octo_device_status_t status;
+        octo_device_status_copy(&status);
+        printf("OCTO_STATUS battery_known=%u battery_percent=%u battery_mv=%u battery_current_ma=%d charging=%u wifi_known=%u wifi_connected=%u wifi_rssi=%d wifi_bars=%u\n",
+               status.battery_known, status.battery_percent, status.battery_mv,
+               status.battery_current_ma, status.charging, status.wifi_known,
+               status.wifi_connected, status.wifi_rssi, octo_device_status_wifi_bars(&status));
+        fflush(stdout);
+        return;
+    }
+    if (strcmp(line, "octo wifi test") == 0) {
+        if (atomic_exchange(&s_wifi_test_running, true)) {
+            printf("OCTO_WIFI_TEST busy\n");
+        } else if (xTaskCreate(wifi_test_task, "wifi_test", 4096, NULL, 3, NULL) != pdPASS) {
+            atomic_store(&s_wifi_test_running, false);
+            printf("OCTO_WIFI_TEST start_failed\n");
+        } else {
+            printf("OCTO_WIFI_TEST started\n");
+        }
+        fflush(stdout);
+        return;
     }
     if (strcmp(line, "octo memory") == 0) {
         printf("OCTO_MEMORY internal_free=%u internal_largest=%u dma_free=%u dma_largest=%u psram_free=%u\n",

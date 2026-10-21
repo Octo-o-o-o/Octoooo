@@ -64,6 +64,10 @@ CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
 # Keep concurrent authenticated WSS and HTTP reads within the internal RAM budget.
 CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+# P4 AES DMA descriptors/alignment buffers require scarce internal DMA RAM.
+# Software AES keeps concurrent WSS + authenticated HTTP reads independent of
+# LCD/audio DMA fragmentation. Certificate verification remains enabled.
+# CONFIG_MBEDTLS_HARDWARE_AES is not set
 
 # UI font steps: large CJK bitmaps need 32-bit glyph index
 CONFIG_LV_FONT_FMT_TXT_LARGE=y

@@ -16,6 +16,7 @@ static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 static octo_device_status_t s_sample;
 static TickType_t s_sample_at;
 static bool s_sampled, s_started;
+static bool s_wifi_link_known, s_wifi_link_connected;
 
 static bool read_register(uint8_t reg, uint16_t *value)
 {
@@ -53,6 +54,8 @@ static void read_battery(octo_device_status_t *sample)
     if (percent < 0) percent = 0;
     if (percent > 100) percent = 100;
     sample->battery_known = true;
+    sample->battery_mv = (uint16_t)mv;
+    sample->battery_current_ma = -(int16_t)shunt / 2;
     sample->battery_percent = (uint8_t)percent;
     /* M5Unified documents negative shunt current as charging on Tab5.
      * Require >50mA into the pack; USB presence alone is not charging. */
@@ -63,12 +66,17 @@ static void sample_status(void)
 {
     octo_device_status_t sample = {0};
     read_battery(&sample);
-    wifi_ap_record_t ap;
+    wifi_ap_record_t ap = {0};
     const esp_err_t result = esp_wifi_sta_get_ap_info(&ap);
     sample.wifi_known = result == ESP_OK || result == ESP_ERR_WIFI_NOT_CONNECT ||
                         result == ESP_ERR_WIFI_NOT_STARTED || result == ESP_ERR_WIFI_NOT_INIT;
     sample.wifi_connected = result == ESP_OK;
-    if (sample.wifi_connected) sample.wifi_rssi = ap.rssi;
+    if (sample.wifi_connected) {
+        /* The required ESP-Hosted patch preserves RSSI from the AP response.
+         * Missing/invalid RSSI means unknown strength, never full signal. */
+        const int rssi = ap.rssi;
+        if (rssi < 0 && rssi >= -127) sample.wifi_rssi = (int8_t)rssi;
+    }
     portENTER_CRITICAL(&s_lock);
     s_sample = sample;
     s_sample_at = xTaskGetTickCount();
@@ -100,6 +108,22 @@ void octo_device_status_copy(octo_device_status_t *out)
     portENTER_CRITICAL(&s_lock);
     *out = s_sample;
     const bool fresh = s_sampled && xTaskGetTickCount() - s_sample_at < pdMS_TO_TICKS(STALE_MS);
+    const bool link_known = s_wifi_link_known, link_connected = s_wifi_link_connected;
     portEXIT_CRITICAL(&s_lock);
     if (!fresh) memset(out, 0, sizeof(*out));
+    if (link_known) {
+        out->wifi_known = true;
+        out->wifi_connected = link_connected;
+        if (!link_connected) out->wifi_rssi = 0;
+    }
+}
+
+void octo_device_status_wifi_link(bool connected)
+{
+    portENTER_CRITICAL(&s_lock);
+    s_wifi_link_known = true;
+    s_wifi_link_connected = connected;
+    /* Do not carry pre-disconnect signal into a newly connected link. */
+    s_sample.wifi_rssi = 0;
+    portEXIT_CRITICAL(&s_lock);
 }

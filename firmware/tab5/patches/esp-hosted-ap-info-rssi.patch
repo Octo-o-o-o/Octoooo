@@ -1,0 +1,30 @@
+--- a/firmware/tab5/managed_components/espressif__esp_hosted/host/features/eh_host_feat_rpc_ext_v2/include/eh_host_feat_rpc_ext_v2_types.h
++++ b/firmware/tab5/managed_components/espressif__esp_hosted/host/features/eh_host_feat_rpc_ext_v2/include/eh_host_feat_rpc_ext_v2_types.h
+@@ -58,6 +58,7 @@
+     uint32_t ssid_len;
+     uint8_t  password[EH_RPC_PASSWORD_LEN + 1];
+     uint32_t channel;
++    int32_t  rssi;                 /* STA get_ap_info response, dBm */
+     int32_t  authmode;
+     uint8_t  pmf_capable;
+     uint8_t  pmf_required;
+--- a/firmware/tab5/managed_components/espressif__esp_hosted/host/features/eh_host_feat_wifi/src/eh_host_feat_wifi_v2_resp_evt.c
++++ b/firmware/tab5/managed_components/espressif__esp_hosted/host/features/eh_host_feat_wifi/src/eh_host_feat_wifi_v2_resp_evt.c
+@@ -253,6 +253,7 @@
+             EH_RPC_COPY_BIN(c->u.wifi_cfg.bssid, EH_RPC_MAC_LEN,  &ap->bssid);
+             c->u.wifi_cfg.bssid_set = true;
+             c->u.wifi_cfg.channel   = ap->primary;
++            c->u.wifi_cfg.rssi      = ap->rssi;
+             c->u.wifi_cfg.authmode  = ap->authmode;
+         }
+         return 0;
+--- a/firmware/tab5/managed_components/espressif__esp_hosted/host/features/eh_host_feat_wifi/src/eh_host_wifi.c
++++ b/firmware/tab5/managed_components/espressif__esp_hosted/host/features/eh_host_feat_wifi/src/eh_host_wifi.c
+@@ -394,6 +394,7 @@
+         memcpy(out->bssid, r->u.wifi_cfg.bssid, 6);
+         memcpy(out->ssid, r->u.wifi_cfg.ssid, sizeof(out->ssid));
+         out->primary  = (uint8_t)r->u.wifi_cfg.channel;
++        out->rssi     = (int8_t)r->u.wifi_cfg.rssi;
+         out->authmode = (wifi_auth_mode_t)r->u.wifi_cfg.authmode;
+     }
+     eh_rpc_ctrl_cmd_free(r);
