@@ -1,6 +1,6 @@
 # 多设备执行候选：使用与验证
 
-本指南对应整合main及2026-10-17本地未提交候选。以[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-17-wal-停顿与固定只读组持锁复验)为准：四拓扑完整11000 tasks／220000 ACK和五窗口、两浏览器各11000原生Paint覆盖齐全，但四组本地SLO均FAIL；旧主库PASS和单浏览器诊断阈值满足不覆盖正式FAIL。固定只读组持锁修复已验证一个局部因果点，旧WAL长停顿与新ticket积压过期仍需继续收敛。13项本地required不等于产品验收；Actions预算和真实跨设备／Provider／云账号／OS服务／签名／长稳分别保留。日用Agent、真实账号、生产或收费资源须对应独立授权。
+本轮基于 main a486527a55188cb7c5e98c7d1e3fdb5c9a70b741 的未提交候选（2026-10-19）。四拓扑各完成11000原任务、220000持久事件/ACK；两浏览器各11000原cohort native Paint齐全，两同步组全表收敛通过。主库组本地通过（工具总体仍为PARTIAL）；同步组五窗口延迟达标但3条提交前到达的心跳错误保留FAIL；单浏览器稳态3、组合组四窗口超标，完整SLO尚未完成。完整错误计数、原请求关联、诊断边界与大任务backfill已修复；完整门禁和合成provider不等于完整交付。 见[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-19-补充实施证据修复与完整范围复验)。真实设备/provider/IaaS/公网/长稳/签名与远端Actions分列；未提交、推送、部署或修改日用实例。
 
 ## 独立本地安装
 
@@ -87,3 +87,27 @@ pnpm test:multi-device --output /absolute/new/evidence --seed 20261013 --timeout
 2026-10-15 历史复验：固定图只读往返修复和 47 个真实 PG 向量通过；该轮两浏览器仍 FAIL，组合覆盖不足。该轮数值不作为本轮结论，原始结果仍保留在[执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-15-同步提交与准入分离对照及只读往返修复)。
 
 2026-10-16 历史轮次（E3）：三项局部性能试验经完整负载反证后撤回；保留等待分项诊断、同 PG 时钟测试参照及撤权观测收尾修正。当前四组均 11000 tasks／220000 ACK，两浏览器各 11000 原生 Paint，组合故障／重连／撤权／同步全表收敛已覆盖，但仅同步组本地 SLO 通过，普通主库故障及两浏览器仍 FAIL。完整公共 gate、94 Node／47 PG 等本地检查通过；Actions 预算及真实外部验收独立记录。详细逐窗口结果见[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-16-浏览器等待分解与完整负载复验)。本轮没有提交、推送、部署或修改日用服务。
+
+## 2026-10-19 原请求、调度与当前本地流程
+
+提交前固定client_request_id、tenant与本轮输入；超时、断开或COMMIT_UNKNOWN时保留原值。用授权范围内的任务详情/原ID映射只读核对，继续显示原失败、耗时与费用风险。迟到提交不能抹去原超时，不创建新ID重发create、append或云资源操作。native unknown仍保留session、checkout、fence与费用预留；lookup=null不是未执行证明。
+
+大任务等待满五分钟后，按当前批准池、账号、能力、grant、deadline与依赖判断其能否在空闲节点运行，再保护backfill。当前资源/checkout占用不能把该任务漏出保护集合；未老化、超容量、已过期或未批准的目标不阻塞小任务。实际placement仍由原子资源/预算/checkout事务决定。
+
+实际Git patch产出和上传之间插入的tracked/untracked人工修改已验证保留。没有所有写者共同的原子排他协议时只交付patch；共享原目录的硬无损并发要求明确拒绝。产物按有界分块与原摘要保存，不自动解压到工作区。对象写成但DB失败时不可见，原upload可恢复为唯一artifact，过期孤儿单独清理。
+
+本轮macOS test-key Host包、唯一当前用户服务实际安装、零TCP listener、drain、升级/卸载保留数据已测；Apple core、Android构建/测试/lint与实际Linux内核边界各有本地证据。桌面DMG先前因官方Node校验文件TLS下载失败阻断；10-19续作通过现有代理和正常HTTPS校验重建，新本地ad-hoc包的32项隔离安装走查通过。Windows/Linux系统服务、正式签名仍需对应专用宿主与授权。
+
+复现/证据读取见[运维指南](multi-device-cloud-operations.md#2026-10-19-负载证据与有界诊断)。完整A01–A31子场景、当前制品绑定与限制均链接在[同一执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-19-补充实施证据修复与完整范围复验)；测试数量不代表真实外部条件通过。
+
+## 2026-10-19 本地续作终态
+
+当前已修复排队WSS心跳在撤销后校验时的无上下文错误；只凭原事务确认的新epoch退休旧连接，不续租、不重发effect。缺失节点、未来epoch与未知错误仍失败。两非浏览器正式拓扑控制错误0；各11000原任务和220000持久ACK齐，但SLO仍超标。两浏览器提前终止，未执行的后续窗口仍NOT_RUN；完整本地目标未完成。
+
+新本地DMG已从官网校验Node包，并完成只读挂载、复制、脱离挂载、无Node PATH启动和删除应用保留状态的32项走查。仅本地ad-hoc签名；正式签名、公证和发布未执行。原资源和阈值保持，没有提交、推送、部署或修改日用实例。
+
+当前证据、实际制品和逐窗口失败见[执行记录](review/2026-10-12-multi-device-cloud-execution.md#local-continuation-20261019)。旧日期的通过与旧完整Paint不覆盖当前失败。
+
+### 2026-10-19 当前本地状态
+
+心跳退休和可信本地桌面构建保持通过；新增局部修复减少调度租约往返并移除Hub跨租户投递屏障。当前冻结候选四拓扑仍FAIL，两浏览器在首稳态后因覆盖不足退出；这些改进尚不构成完整SLO交付。完整14项本地门、当前桌面包32项隔离验证通过，未更新日用安装、未提交/推送/部署。[本轮证据与限制](/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46/REPORT.md)。

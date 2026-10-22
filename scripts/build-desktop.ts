@@ -5,29 +5,18 @@ import { pathToFileURL } from "node:url";
 import { sqliteBinding } from "./native-runtime.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildInstaller } from "./build-installer.js";
+import { desktopNodeRuntime } from "./desktop-node-runtime.js";
 
 export async function buildDesktop(): Promise<{ app: string; dmg: string; directory: string }> {
   if (process.platform !== "darwin" || !["arm64", "x64"].includes(process.arch)) throw new Error("Desktop build requires macOS arm64/x64");
   const identity = process.env.ANYVIA_SIGN_IDENTITY;
   if (identity && !identity.startsWith("Developer ID Application:")) throw new Error("Use an explicit Developer ID Application identity");
-  const version = "22.23.2";
-  const archive = `node-v${version}-darwin-${process.arch}.tar.gz`;
-  const cache = resolve("artifacts/node-runtime-cache"); mkdirSync(cache, { recursive: true });
-  const base = `https://nodejs.org/dist/v${version}/`;
-  const hashes = await fetch(base + "SHASUMS256.txt", { signal: AbortSignal.timeout(60000) });
-  if (!hashes.ok) throw new Error("Unable to fetch official Node checksums");
-  const checksum = (await hashes.text()).split("\n").find((line) => line.endsWith(`  ${archive}`))?.split(/\s+/u)[0];
-  if (!checksum || !/^[a-f0-9]{64}$/u.test(checksum)) throw new Error("Official Node checksum missing");
-  const archivePath = join(cache, archive);
-  if (!existsSync(archivePath)) {
-    const response = await fetch(base + archive, { signal: AbortSignal.timeout(120000) });
-    if (!response.ok) throw new Error("Unable to download official Node runtime");
-    writeFileSync(archivePath, Buffer.from(await response.arrayBuffer()));
-  }
-  if (createHash("sha256").update(readFileSync(archivePath)).digest("hex") !== checksum) throw new Error("Node runtime checksum mismatch; cached archive retained for inspection");
+  const cache = resolve("artifacts/node-runtime-cache");
+  const runtime = await desktopNodeRuntime(cache, process.arch);
+  const { version, path: archivePath, sha256: checksum } = runtime;
   const installer = await buildInstaller();
   const directory = installer.directory;
   const staging = join(directory, "desktop"); mkdirSync(staging);
@@ -88,7 +77,7 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
   const dmg = join(directory, `Anyvia-0.1.0-${identity ? "signed" : "local"}-${process.arch}.dmg`);
   execFileSync("hdiutil", ["create", "-volname", "Anyvia", "-srcfolder", staging, "-ov", "-format", "UDZO", dmg], { timeout: 120000, stdio: "pipe" });
   if (identity) execFileSync("codesign", ["--force", "--timestamp", "--sign", identity, dmg], { stdio: "pipe" });
-  writeFileSync(join(directory, "desktop-build.json"), JSON.stringify({ app, dmg, privateDescriptorsSHA256, nodeVersion: version, nodeArchiveSha256: checksum, dmgSha256: createHash("sha256").update(readFileSync(dmg)).digest("hex"), platform: process.platform, architecture: process.arch, adHocSigned: !identity, developerIDSigned: Boolean(identity), signingIdentity: identity ?? null, notarized: false, published: false }, null, 2));
+  writeFileSync(join(directory, "desktop-build.json"), JSON.stringify({ app, dmg, privateDescriptorsSHA256, nodeVersion: version, nodeArchiveSha256: checksum, nodeChecksumsSource: runtime.checksums, dmgSha256: createHash("sha256").update(readFileSync(dmg)).digest("hex"), platform: process.platform, architecture: process.arch, adHocSigned: !identity, developerIDSigned: Boolean(identity), signingIdentity: identity ?? null, notarized: false, published: false }, null, 2));
   return { app, dmg, directory };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(JSON.stringify(await buildDesktop()));

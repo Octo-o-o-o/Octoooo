@@ -16,7 +16,7 @@ const api = (method, path) => new Promise((resolve, reject) => {
 const name = process.argv[2];
 if (!/^anyvia-md-load-[a-f0-9]{12}$/.test(name)) process.exit(2);
 process.on("message", value => {
-  if (!value || !Number.isSafeInteger(value.id) || !["pause", "unpause", "stats", "logs", "pause-for"].includes(value.kind)) return;
+  if (!value || !Number.isSafeInteger(value.id) || !["pause", "unpause", "stats", "native", "logs", "pause-for"].includes(value.kind)) return;
   if (value.kind === "pause-for") {
     if (value.duration_ms !== 500) { process.send?.({ id: value.id, error: "FAULT_DURATION_INVALID" }); return; }
     void (async () => {
@@ -36,6 +36,12 @@ process.on("message", value => {
     }
     if (value.kind === "stats") {
       execFile("docker", ["stats", "--no-stream", "--format", "{{json .}}", name], { timeout: 8000 }, (error, stdout) => { let stats; try { stats = JSON.parse(stdout.trim()); } catch { error ??= new Error("invalid stats"); } process.send?.({ id: value.id, error: error ? "STATS_UNAVAILABLE" : null, stats: error ? null : stats }); }); return;
+    }
+    if (value.kind === "native") {
+      // Fixed, read-only Linux counters in this exact labelled synthetic PG.
+      // No SQL, environment, command lines or arbitrary shell input is read.
+      const script = 'for file in /proc/uptime /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.current; do printf "FILE %s\\n" "$file"; cat "$file" || exit 1; done; for dir in /proc/[0-9]*; do IFS= read -r stat < "$dir/stat" 2>/dev/null || continue; case "$stat" in *"(postgres)"*) IFS= read -r sched < "$dir/schedstat" 2>/dev/null || sched=unavailable; printf "BACKEND %s | %s | %s\\n" "${dir##*/}" "$stat" "$sched";; esac; done';
+      execFile("docker", ["exec", name, "sh", "-c", script], { timeout: 8000, maxBuffer: 256 * 1024 }, (error, stdout) => process.send?.({ id: value.id, error: error ? "NATIVE_COUNTERS_UNAVAILABLE" : null, stats: error ? null : { native: stdout } })); return;
     }
     execFile("docker", [value.kind, name], { timeout: 10000 }, error => process.send?.({ id: value.id, error: error ? "FAULT_CONTROL_FAILED" : null }));
   });

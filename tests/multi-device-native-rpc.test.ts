@@ -21,7 +21,10 @@ test("same-read native response/notifications retain the result and terminal evi
     const ticket = verifyTicket(append.ticket, new Map([["key-a", f.signing.publicKey]]));
     const terminal = new Promise<NativeEvidence>((resolve, reject) => { const timer = setTimeout(() => reject(new Error("Same-read terminal notification missing")), 2000); connector.onEvidence = (_, evidence) => { clearTimeout(timer); resolve(evidence); }; });
     const accepted = await (await connector.prepare(ticket)).writeNow(ticket, append.payload); expect(accepted.phase).toBe("native_accepted"); const completed = await terminal; expect(completed.result).toBe("同一读取里的合成结果。"); expect(completed.outcome).toBe("completed");
+    expect(await connector.query({ ...ticket, effect_id: randomUUID(), binding_digest: hostDigest("same-session-different-effect") })).toBeNull();
     await connector.close(); connector = new NativeRpcConnector(config); expect(await connector.query(ticket)).toEqual(completed);
     await expect(connector.query({ ...ticket, binding_digest: hostDigest("other-binding") })).rejects.toMatchObject({ code: "TARGET_CHANGED" });
+    await connector.close(); connector = new NativeRpcConnector({ ...config, control_scope: { tenant_id: "tenant-a", actor_id: "alice", space_ids: ["default"] } });
+    await expect(connector.query({ ...ticket, tenant_id: "tenant-b" })).rejects.toMatchObject({ code: "AUTH_REVOKED" });
   } finally { await connector.close(); await f.close(); rmSync(home, { recursive: true, force: true }); }
 });

@@ -8,8 +8,8 @@ $vs = & 'C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe' -
 if (!$vs) { throw 'Visual Studio C++ build tools required' }
 $vc = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
 $source = Join-Path $root 'surfaces/desktop/windows/native/private_fs.cc'
-$headers = Join-Path $tools 'node-v22.23.2/include/node'
-$lib = Join-Path $tools 'node.lib'
+$headers = Join-Path $tools 'node-v22.23.4/include/node'
+$lib = Join-Path $tools 'node-v22.23.4-win-x64.lib'
 $binary = Join-Path $out 'anyvia-private-fs.node'
 $obj = Join-Path $out 'private_fs.obj'
 # Paths are build-controlled, never user document input.

@@ -5,6 +5,7 @@ import { ExecutionUnit, increment, member } from "../domain/transaction.js";
 import { emptyResources, resources } from "../domain/policy.js";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
+export interface HeartbeatRetirement { node: string; epoch: string; current_epoch: string; reason: "revoked" | "replaced"; revoked_at: number | null; decided_at: number }
 export class HostDirectory {
   constructor(private readonly database: ExecutionDatabase) {}
   private run<T>(scope: TxScope, reads: ReadSet[], apply: (unit: ExecutionUnit) => T): Promise<T> { return this.database.transact(scope, { reads: [{ name: "tenant", table: "tenants", where: { id: scope.tenant } }, { name: "member", table: "memberships", where: { id: scope.actor } }, ...(scope.device ? [{ name: "device", table: "devices", where: { id: scope.device } } as ReadSet] : []), ...reads], apply: (rows, time) => { const unit = new ExecutionUnit(rows, scope, time); return { result: apply(unit), writes: unit.writes }; } }); }
@@ -40,12 +41,25 @@ export class HostDirectory {
     });
   }
   heartbeat(scope: TxScope, nodeId: string, epoch: string, stats?: HostStats): Promise<void> { if (stats) decodeHostStats(stats); return this.run(scope, [{ name: "node", table: "nodes", where: { id: nodeId } }], unit => { const node = unit.one("node"); if (node.revoked_at !== null || node.connection_epoch !== epoch) throw new HostError("FENCE_STALE"); unit.update("nodes", node, { last_seen_at: unit.time, lease_until: unit.time + HOST_LIMITS.staleMs, ...(stats ? { reported_stats: stats, stats_received_at: unit.time } : {}) }); }); }
-  heartbeatMany(scope: TxScope, observations: Array<{ node: string; epoch: string; stats?: HostStats }>): Promise<string[]> {
+  async heartbeatMany(scope: TxScope, observations: Array<{ node: string; epoch: string; stats?: HostStats }>): Promise<string[]> { return (await this.heartbeatBatch(scope, observations)).accepted; }
+  heartbeatBatch(scope: TxScope, observations: Array<{ node: string; epoch: string; stats?: HostStats }>): Promise<{ accepted: string[]; retired: HeartbeatRetirement[] }> {
     if (!scope.service || scope.device || scope.session || observations.length > 512 || new Set(observations.map(value => value.node)).size !== observations.length) throw new HostError("AUTH_REVOKED"); observations.forEach(value => { identifier(value.node); decimal(value.epoch); if (value.stats) decodeHostStats(value.stats); });
     return this.database.transact(scope, { reads: [{ name: "nodes", table: "nodes", ids: observations.map(value => value.node) }], apply: (rows, time) => {
-      const accepted: string[] = [], unit = new ExecutionUnit(rows, scope, time);
-      for (const observation of observations) { const node = unit.list("nodes").find(row => row.id === observation.node); if (!node || node.revoked_at !== null || node.connection_epoch !== observation.epoch) continue; accepted.push(node.id); unit.update("nodes", node, { last_seen_at: time, lease_until: time + HOST_LIMITS.staleMs, ...(observation.stats ? { reported_stats: observation.stats, stats_received_at: time } : {}) }); }
-      return { result: accepted, writes: unit.writes };
+      const accepted: string[] = [], retired: HeartbeatRetirement[] = [], unit = new ExecutionUnit(rows, scope, time);
+      for (const observation of observations) {
+        const node = unit.list("nodes").find(row => row.id === observation.node);
+        if (!node) continue;
+        // A previously authenticated connection can be superseded while its
+        // heartbeat waits in the Hub queue. Return the authoritative witness
+        // only after this original transaction commits. It grants no lease and
+        // cannot excuse a missing node, a future epoch or an unproved error.
+        if (BigInt(String(node.connection_epoch)) > BigInt(observation.epoch)) {
+          retired.push({ node: node.id, epoch: observation.epoch, current_epoch: String(node.connection_epoch), reason: node.revoked_at === null ? "replaced" : "revoked", revoked_at: node.revoked_at as number | null, decided_at: time }); continue;
+        }
+        if (node.revoked_at !== null || node.connection_epoch !== observation.epoch) continue;
+        accepted.push(node.id); unit.update("nodes", node, { last_seen_at: time, lease_until: time + HOST_LIMITS.staleMs, ...(observation.stats ? { reported_stats: observation.stats, stats_received_at: time } : {}) });
+      }
+      return { result: { accepted, retired }, writes: unit.writes };
     } });
   }
   revoke(scope: TxScope, nodeId: string): Promise<void> { return this.run(scope, [{ name: "node", table: "nodes", where: { id: nodeId } }], unit => { const actor = member(unit, true); const node = unit.one("node"); if (node.owner_id !== actor.id && actor.role !== "owner") throw new HostError("AUTH_REVOKED"); unit.update("nodes", node, { revoked_at: unit.time, generation: increment(String(node.generation)), connection_epoch: increment(String(node.connection_epoch)), draining: true }); }); }

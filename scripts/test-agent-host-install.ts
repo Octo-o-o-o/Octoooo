@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, resolve, isAbsolute } from "node:path";
 import { createHash, generateKeyPairSync } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { loopFixture } from "../tests/multi-device-loop-fixture.js";
 import { installHost, readInstallation, registerService, unregisterService, upgradeHost } from "../apps/agent-host/src/installer.js";
@@ -15,6 +15,15 @@ async function main() {
   try {
     const signing = generateKeyPairSync("ed25519").privateKey; const candidate = buildAgentHost(join(output,"package-one"), undefined, signing); execFileSync(process.execPath,[join(candidate.output,"package/dist/main.js"),"--help"],{cwd:output,env:{PATH:process.env.PATH,HOME:home},stdio:"pipe",timeout:10000}); checks.push("standalone.runtime-closure.no-repository-imports");
     const installed = await installHost({root,package:join(candidate.output,"package"),manifest:candidate.manifest,trusted_root:candidate.trusted_test_key,runtime_home:home,config,node:process.execPath,allow_local_test_signature:true}); await registerService(installed); registered=true; const status=await waitControl(); assert.equal(status.unresolved,0); assert(existsSync(join(home,"journal.sqlite"))); const drained=await hostControl(home,"node-a","drain"); assert.equal(drained.draining,true); checks.push("actual.current-user.service.install.run.drain");
+    if (process.platform === "darwin") {
+      const lock = readFileSync(join(home, "writer.lock"), "utf8"), pid = (JSON.parse(lock) as { pid: number }).pid;
+      assert(Number.isSafeInteger(pid) && pid > 1); process.kill(pid, 0);
+      const listeners = spawnSync("/usr/sbin/lsof", ["-a", "-p", String(pid), "-nP", "-iTCP", "-sTCP:LISTEN", "-Fn"], { encoding: "utf8", timeout: 10000 });
+      assert(!listeners.error); assert([0, 1].includes(listeners.status!)); assert.equal(listeners.stderr, ""); assert.equal(listeners.stdout.trim(), "");
+      assert.equal(readFileSync(join(home, "writer.lock"), "utf8"), lock); await waitControl();
+      writeFileSync(join(output, "host-listeners.json"), JSON.stringify({ pid, scope: "exact owned running service, unchanged writer boot lock, healthy before/after", tcp_listeners: [], control: "private Unix socket", status: "PASS" }, null, 2));
+      checks.push("actual.owned-host.has-no-TCP-listener");
+    }
     const second = buildAgentHost(join(output,"package-two"),"0.1.1-local.1", signing); await upgradeHost(root,{package:join(second.output,"package"),manifest:second.manifest,trusted_root:second.trusted_test_key,allow_local_test_signature:true}); registered=false; assert(existsSync(join(home,"journal.sqlite"))); await registerService(readInstallation(root)); registered=true; await waitControl(); checks.push("upgrade.same-schema.preserves-ledger"); await unregisterService(readInstallation(root)); registered=false; assert(existsSync(join(home,"journal.sqlite"))); assert(existsSync(config)); assert(!existsSync(join(home,"writer.lock"))); checks.push("uninstall.exact-owned-service.preserves-data"); writeFileSync(join(output,"results.json"),JSON.stringify({status:"PASS",seed,os:process.platform,arch:process.arch,checks,platform_signing:"NOT_RUN",signature:"local-test-key",other_os:"NOT_RUN"},null,2)); process.stdout.write(JSON.stringify({status:"PASS",checks:checks.length,output})+"\n");
   } finally { if(registered) await unregisterService(readInstallation(root)); await f.close(); }
 }

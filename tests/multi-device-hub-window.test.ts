@@ -73,19 +73,19 @@ test("A06 cross-hub Host clock cannot extend challenge freshness; expired respon
 test("A08 fleet heartbeat witnesses use bounded concurrent original transactions and retain every queued result", async () => {
   const f = await loopFixture(); await f.scheduler.stop(); await f.transport.stop();
   let release!: () => void; const barrier = new Promise<void>(resolve => { release = resolve; });
-  const directory = f.server["deps"].directory, original = directory.heartbeatMany.bind(directory);
+  const directory = f.server["deps"].directory, original = directory.heartbeatBatch.bind(directory);
   let active = 0, peak = 0, committed = 0;
   try {
     const tenants = Array.from({ length: 20 }, (_, index) => `heartbeat-qos-${index}`);
     for (const tenant of tenants) { f.raw.prepare("INSERT INTO collaboration_tenant_guard(tenant_id,authority_id,quarantined) VALUES(?,'authority-a',0)").run(tenant); await seedExecution(f.database,tenant,fixtureTime-1000); }
-    directory.heartbeatMany = async (scope, items) => { active++; peak=Math.max(peak,active); try { await barrier; const result=await original(scope,items); committed++; return result; } finally { active--; } };
+    directory.heartbeatBatch = async (scope, items) => { active++; peak=Math.max(peak,active); try { await barrier; const result=await original(scope,items); committed++; return result; } finally { active--; } };
     const work = Promise.all(tenants.map(tenant => f.server["queuedHeartbeat"]({ tenant, node: "node-a", generation: "1", certificateThumbprint: "synthetic-certified-witness" },"0")));
     void work.catch(()=>{});
     await expect.poll(()=>active,{timeout:3000}).toBe(4);expect(peak).toBe(4);expect(committed).toBe(0);
     release();await work;expect(committed).toBe(20);expect(peak).toBe(4);
     for (const tenant of tenants) expect(JSON.parse((f.raw.prepare("SELECT data FROM collaboration_nodes WHERE tenant_id=? AND id='node-a'").get(tenant) as {data:string}).data).last_seen_at).toBe(fixtureTime);
     expect(f.raw.prepare("SELECT count(*) AS n FROM collaboration_effects").get()).toEqual({n:0});
-  } finally { release(); directory.heartbeatMany=original; await f.close(); }
+  } finally { release(); directory.heartbeatBatch=original; await f.close(); }
 },10000);
 
 test("A06 a late local prepare response cannot revive expiry, close the healthy Host or match another tenant", async () => {

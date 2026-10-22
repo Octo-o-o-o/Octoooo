@@ -11,7 +11,7 @@ final class ProjectVoiceLiveUITests: XCTestCase {
         app.launchArguments = ["--endpoint", endpoint]
         app.launch()
         app.buttons["page-menu"].tap()
-        app.collectionViews.buttons.matching(NSPredicate(format: "label == %@", "设置")).firstMatch.tap()
+        app.sheets["切换页面"].buttons["设置"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["pairing-code"].waitForExistence(timeout: 30))
         FileHandle.standardOutput.write(Data("ANYVIA_PAIR_CODE=\(app.staticTexts["pairing-code"].label)\n".utf8))
         XCTAssertTrue(app.staticTexts["已同步 · 设备授权范围"].waitForExistence(timeout: 120))

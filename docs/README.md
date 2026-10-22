@@ -14,7 +14,7 @@
 
 [记忆检索门禁续作（10-18）](implementation/2026-10-18-memory-retrieval-continuation.md)：已用真实TLS反例定位旧Host测试ACK竞态，在原30秒内等待完成与回执确认；不改生产协议。冻结来源结论不变时，仅修审计仍只覆盖1个直接支持任务/家族，不能满足P1需求收益门槛。本轮gate为2603通过/59跳过，旧失败保留；[独立复评](review/2026-10-18-memory-retrieval-continuation-review.md)无阻塞，P1仍未启动。
 
-多设备Agent／云端历史候选已整合main，本轮未提交（2026-10-17）。最新四拓扑各11000 tasks／220000 ACK、五窗口齐，两浏览器各11000原生Paint，但四组本地SLO均FAIL，旧主库PASS不覆盖新FAIL。固定只读组的客户端响应持锁点经四对同步PG控制修复；旧WAL长停顿与新ticket积压过期分列，完整负载收益仍不稳定。13项本地required通过不抵扣SLO。见[最新执行证据与未完成项](review/2026-10-12-multi-device-cloud-execution.md#2026-10-17-wal-停顿与固定只读组持锁复验)、[使用指南](multi-device-cloud-usage.md)、[运维与恢复](multi-device-cloud-operations.md)。Actions预算及真实外部条件单列；未提交、推送、部署、修改日用实例或使用真实付费资源，尚未完整验收。
+当前未提交候选（2026-10-19续作，main a486527a）：排队心跳与撤销的竞态已修复，新本地DMG完成32项隔离安装验证；14项本地required通过。最新同候选四拓扑仍全部FAIL：两非浏览器各11000任务/220000 ACK、控制错误0但SLO失败；两浏览器分别在7000/4000任务后缺终局覆盖，后续窗口NOT_RUN。两项仅局部改善的性能试验均撤回，PG kernel恢复原字节；SLO主导根因未闭合，未完成本次本地目标。见[当前执行记录](review/2026-10-12-multi-device-cloud-execution.md#local-continuation-20261019)、[使用指南](multi-device-cloud-usage.md)、[运维与恢复](multi-device-cloud-operations.md)。无提交、推送、部署、日用实例修改或真实付费资源。
 
 本地整合与磁盘清理后的[一个续作 Prompt](plan/2026-10-13-multi-device-cloud-CONTINUE.md)及[最新清理/整合事实](review/2026-10-13-local-consolidation/README.md)。
 
@@ -77,3 +77,9 @@
 2026-10-15 历史复验：四对同库控制区分同步提交与准入，固定图只读原路径减为一次 SQL 往返。该轮普通／同步 SLO 通过及组合缺覆盖均为当时事实；当前结果已由文首 10-16 复验更新，原证据仍见[同一执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-15-同步提交与准入分离对照及只读往返修复)。
 
 2026-10-16 历史轮次（E3）：三项局部性能试验经完整负载反证后撤回；保留等待分项诊断、同 PG 时钟测试参照及撤权观测收尾修正。当前四组均 11000 tasks／220000 ACK，两浏览器各 11000 原生 Paint，组合故障／重连／撤权／同步全表收敛已覆盖，但仅同步组本地 SLO 通过，普通主库故障及两浏览器仍 FAIL。完整公共 gate、94 Node／47 PG 等本地检查通过；Actions 预算及真实外部验收独立记录。详细逐窗口结果见[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-16-浏览器等待分解与完整负载复验)。本轮没有提交、推送、部署或修改日用服务。
+
+### 2026-10-19 等待链续作
+
+原请求等待链新增独立单位/组/PID、实际准入、socket/解析、scheduler/Hub时序。保留调度租约有界批次和Hub按租户串行合并两项局部修复；当前同候选四拓扑仍FAIL，不能宣称SLO主导根因已经闭合。14项必需本地门和新桌面隔离32项通过。原始结果、限制及恢复证据见[本轮报告](/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46/REPORT.md)。
+
+最新本地容量／等待链、三项性能候选撤回及桌面固定摘要构建结论，见 [多设备执行记录](review/2026-10-12-multi-device-cloud-execution.md) 的“2026-10-19 整链容量预算与逐请求等待链”。四拓扑 SLO 仍未通过。

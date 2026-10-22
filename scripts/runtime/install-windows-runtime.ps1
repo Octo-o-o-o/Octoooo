@@ -47,7 +47,7 @@ function Get-ProjectFileSHA256([string]$Path) {
     } finally { $stream.Dispose() }
 }
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT -or -not [Environment]::Is64BitProcess) { throw 'Windows x64 runtime required' }
-$policyBytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'windows-x64-node22-ipc2.json'))
+$policyBytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'windows-x64-node22.23.4-ipc2.json'))
 $policy = [Text.Encoding]::UTF8.GetString($policyBytes) | ConvertFrom-Json
 $sources = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'runtime-sources.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($policy.schema -ne 1 -or $policy.version -ne $sources.node.version -or $policy.source_sha256 -ne $sources.node.source_sha256 -or $policy.patch_sha256 -ne $sources.node.patch_sha256 -or $policy.child_process_sha256 -ne $sources.node.patched_child_process_sha256) { throw 'Project runtime source policy mismatch' }

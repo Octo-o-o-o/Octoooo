@@ -1,5 +1,18 @@
 import { writeFileSync } from "node:fs";
 import type { Pool, PoolClient } from "pg";
+import type { LoadRequest } from "./multi-device-load-evidence.js";
+
+/** Original-ID lookup only. Never submit a replacement or consume an effect. */
+export async function lookupLoadRequests(pool: Pool, requests: readonly LoadRequest[]) {
+  if (requests.length > 50000) throw new Error("Original request lookup bound exceeded");
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN READ ONLY; SET LOCAL statement_timeout='10000'");
+    const rows = (await client.query("WITH original AS (SELECT * FROM jsonb_to_recordset($1::jsonb) AS r(tenant text,client_request_id text)) SELECT t.tenant_id AS tenant,t.client_request_id,t.id,t.state FROM original r JOIN collaboration.tasks t ON t.tenant_id=r.tenant AND t.client_request_id=r.client_request_id AND t.actor_id='alice' ORDER BY t.tenant_id,t.client_request_id", [JSON.stringify(requests.map(({ tenant, client_request_id }) => ({ tenant, client_request_id })))])).rows as Array<{ tenant: string; client_request_id: string; id: string; state: string }>;
+    await client.query("COMMIT"); return rows;
+  } catch (error) { await client.query("ROLLBACK").catch(() => {}); throw error; }
+  finally { client.release(); }
+}
 
 /** After traffic and Gateway shutdown only; no workload, authority or verdict changes. */
 export async function recordLoadTerminalState(pool: Pool, output: string, accepted: Array<{ tenant: string; id: string }>): Promise<void> {

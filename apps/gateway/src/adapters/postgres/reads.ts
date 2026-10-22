@@ -17,8 +17,10 @@ export function inlinePostgresReads(query: { sql: string; values: unknown[] }): 
 
 /** A complete dependency graph is read in one statement on the already borrowed
  * transaction connection. Each source retains the same ordering/truncation and
- * reference bound as the synchronous SQLite adapter. No authorization is cached. */
-export function postgresReads(tenant: string, reads: ReadSet[]): { sql: string; values: unknown[] } {
+ * reference bound as the synchronous SQLite adapter. No authorization is cached.
+ * specializeMetadata is used only by the explicit plan-control diagnostic;
+ * production callers retain the original parameterized query and auto plans. */
+export function postgresReads(tenant: string, reads: ReadSet[], specializeMetadata = false): { sql: string; values: unknown[] } {
   identifier(tenant); if (new Set(reads.map(read => read.name)).size !== reads.length) throw new HostError("INVALID_REQUEST");
   const values: unknown[] = [tenant], definitions: string[] = [], outputs: string[] = [], resolved = new Map<string, { name: string; limit: number }>();
   const parameter = (value: unknown) => { values.push(value); return `$${values.length}`; }, pending = [...reads];
@@ -40,12 +42,12 @@ export function postgresReads(tenant: string, reads: ReadSet[]): { sql: string; 
       }
       const references = read.ids !== undefined || read.idsFrom !== undefined;
       if (references) { definitions.push(`${name}_refs AS MATERIALIZED (SELECT DISTINCT value FROM (${referenceQueries.length ? referenceQueries.join(" UNION ALL ") : "SELECT NULL::text AS value WHERE false"}) gathered LIMIT 4097)`); conditions.push(`${idColumn} IN (SELECT value FROM ${name}_refs)`); }
-      for (const [column, value] of Object.entries(read.where ?? {})) conditions.push(value === null ? `${column} IS NULL` : `${column}=${parameter(value)}`);
+      for (const [column, value] of Object.entries(read.where ?? {})) conditions.push(value === null ? `${column} IS NULL` : `${column}=${specializeMetadata && ["state", "operation", "direction"].includes(column) && typeof value === "string" && value.length <= 128 ? postgresParameterLiteral(value) : parameter(value)}`);
       for (const [column, value] of Object.entries(read.after ?? {})) conditions.push(`${column}>${parameter(value)}`);
       for (const [column, value] of Object.entries(read.before ?? {})) conditions.push(`${column}<${parameter(value)}`);
       if (read.seek) conditions.push(`(created_at,id)<(${parameter(read.seek.at)}::bigint,${parameter(read.seek.id)}::text)`);
       const ordering = order === "position" ? "CAST(position AS BIGINT),id" : order === "created_at" ? `created_at ${read.descending ? "DESC" : "ASC"},id ${read.descending ? "DESC" : "ASC"}` : `${order},id`;
-      definitions.push(`${name} AS MATERIALIZED (SELECT data,row_number() OVER(ORDER BY ${ordering}) AS read_order FROM ${executionTableName(read.table)} WHERE ${conditions.join(" AND ")} ORDER BY ${ordering} LIMIT ${parameter(limit + 1)})`);
+      definitions.push(`${name} AS MATERIALIZED (SELECT data,row_number() OVER(ORDER BY ${ordering}) AS read_order FROM ${executionTableName(read.table)} WHERE ${conditions.join(" AND ")} ORDER BY ${ordering} LIMIT ${specializeMetadata ? limit + 1 : parameter(limit + 1)})`);
       const label = parameter(read.name);
       outputs.push(`SELECT ${label}::text AS read_name,data,read_order,NULL::text[] AS reference_ids FROM ${name}`);
       outputs.push(`SELECT ${label}::text AS read_name,NULL::text AS data,-1::bigint AS read_order,${references ? `ARRAY(SELECT value FROM ${name}_refs)` : "NULL::text[]"} AS reference_ids`);

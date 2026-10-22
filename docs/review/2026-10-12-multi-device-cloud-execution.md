@@ -1,6 +1,6 @@
 # 多设备 Agent / 云端实施记录
 
-当前状态（2026-10-17）：保护整合 main 7fd9c37e 与原21项未提交工作。最新四拓扑均完成五窗口、11000 tasks／220000 ACK，两浏览器各11000原生Paint，但四组本地SLO均FAIL，旧主库PASS不覆盖新FAIL。保留固定只读组在同一次原SQL中完成只读COMMIT和共享解锁的最小修复；四对真实同步PG证实客户端响应持锁点，完整负载收益尚不稳定。旧WAL长停顿与新组合ticket积压过期分别保留；13项本地required通过不抵扣SLO失败。详见[本轮记录](#2026-10-17-wal-停顿与固定只读组持锁复验)。Actions预算独立；未提交、推送、部署、修改日用实例或使用真实付费资源，仅作者本地自检，尚未完整交付。
+当前状态（2026-10-19 完整上下文成本复核）：SLO仍FAIL。本轮metadata发送、锁后收批、同预算Linux位置三候选均未过原门槛短窗，全部撤回；未晋级本轮正式四拓扑。PG kernel按本轮开工字节恢复。保留有界成本/全槽位等待观测、短窗口入口和全部失败证据，详见末节。没有提交、推送、部署或修改日用实例。
 
 候选：`/Users/wangyixiao/.codex/worktrees/multi-device-agent-cloud-20261012/Octoooo`，基准 HEAD `f7196890767e3fe377f2c90d6053d22583e8281c`。
 仓外证据：`/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261012/implementation-20261012T082042`。
@@ -930,3 +930,138 @@ resource-final.json按确切ID／名称核本轮23份加旧424份，共447份PG�
 本轮保留固定只读组的一个已证实持锁点修复；**完整负载尚无稳定修复，最新四组FAIL均未关闭**。旧WAL长停顿的物理I/O与调度分解、同步故障恢复后积压、两浏览器稳态的CPU／ClientRead／advisory／WAL等待主导关系仍需继续定位；不能用没有重现长停顿或后来终局齐全宣布间歇问题根除。没有增加ticket有效期、延长drain、降低样本数、关闭耐久或重试至绿。
 
 Actions预算单列：沿用已有预算阻断，本轮未触发Actions、调整额度或消费真实付费资源。真实三OS／跨设备／两个Provider／公网／IAM／旧writer排除／正式签名公证／区域恢复／72小时及月度仍NOT_RUN／BLOCKED。普通施工在当前会话完成；无独立reviewer，不提交、推送、部署或修改日用实例。当前HEAD／缓存origin一致不等于实时核验远端main，整体仍未完整验收。
+
+## 2026-10-19 补充实施：证据修复与完整范围复验
+
+从 /Users/wangyixiao/WorkSpace/Octoooo 的main a486527a55188cb7c5e98c7d1e3fdb5c9a70b741开始，仅原补充Prompt文档未跟踪，SHA保全。没有回退整合main、检索专项或lockfile，没有commit/push/merge/deploy、远端Actions、全局安装、真实账号或收费资源。本轮唯一0700仓外证据根：
+
+`/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261018/supplement-20261018T154909Z-c9f7de`
+
+### 实施与原链约束
+
+完整错误总数/code/unknown/overflow与有限样例分离；原tenant/node/帧到达时间分类。offered前固定原请求ID，IPC贯通原身份、稳定超时码及同ID只读核对。迟到提交保留失败/延迟；子进程失联、缺端点、溢出和核对不完整都FAIL。所有profile显式排除正式验收，--formal在创建资源前拒绝。分析器保留SHA及PARTIAL/FAIL，终局Paint绑定同冻结cohort，缺Mark/重复/trace loss失败，不强制补Paint或延长排空。真实TLS超时已提交后只查原ID，POST仍1次；>200条expected后的异常、丢IPC/worker SIGKILL都有行为反例。ACK顺序回归保留。
+
+A16在原资源预留及实际scheduler复现：当前占用节点被eligibleNodes提前滤掉，已老化大任务被漏判，12小任务继续backfill。只在老化保护判定忽略瞬时资源/checkout占用，批准池、grant、账号、能力、依赖、期限仍检查；placement原子事务不变。修改前失败保留，修复后SQLite/实际PG五场景通过，not-aged/over-capacity/expired/unapproved-pool不阻塞小任务。另验hot/cold长slot与持续高优先级下的一分钟老化。
+
+补齐pending、L3前后、received、native accepted撤权边界：旧证据仍可核，无新effect，预算/checkout风险不误释。透明重试capability拒绝；429/402合成native失败保unknown cost，只写1次。部分帧缺失/过期/冲突/乱序、null lookup不重放、同名session不跨tenant/effect取证均有当前向量。A20实际Git patch上传间人工编辑保留；压缩媒体拒绝或作为有界opaque字节保存，不展开工作区。A21 compose后DB失败不发布，同upload恢复仅一个artifact，孤儿清理不删已提交对象。A28实际旧归档应用当前删除水位，完整水位清正文/密文、缺水位隔离，新grant不复活旧正文。
+
+### 有界机制对照与尚未闭合的主导关系
+
+s2-plan-control-v2/results.json：实际scheduler两种SQL图，四对倒序交叉，100tenant/100万历史；auto p95 14.27–20.33ms，force_generic_plan 95.35–126.01ms，plans2064→64/96但执行明显变慢，拒绝生产采用。第一对照仅每tenant一节点，范围明确。s2-specialization-control补100节点/tenant，只改固定metadata常量/limit自动规划；plans2064→384，但原p95 87.82–97.65ms、替代84.72–103.15ms，无稳定收益，亦拒绝。生产默认仍原SQL。局部控制没有原offered曲线，不作性能通过。
+
+组合完整诊断22000原effect均在到期前到Host检查；最慢原effect f0c5bf99-96d7-4ed1-bb62-52393f0f9a1b的issue→授权返回762ms、返回→首poll3044ms、poll→apply3273ms、apply→返回84ms、Host23ms，总7186ms，余2814ms。原client_request_id/tenant/task及同机壁钟端点在final-dominance-assessment.json。逐原call admission/pool/SQL/WAL完整分段仍unknown；父performance.now与子hrtime不混减，最终列表扫描不是实时receipt端点。
+
+诊断native474样本、2 unavailable，四GW slow-call明细均溢出，所以诊断FAIL。全区间PG CPU约7.10核，无throttle/OOM增量；非原子采样不是物理瞬时峰值。WAL sync累计174.87s、write17.76s覆盖多backend/全区间，Host FULL journal p95约4.41ms，不能相加或直接归因于最慢请求。observer收集p95约563ms、最大空档1402ms；与后续profile-off漂移不构成配对成本证明。
+
+E8原过期effect 359d9307-831b-4f1e-bcfd-341427b3b453、缺9ACK与未跑故障仍是历史FAIL，没有重签/加长ticket。本轮未再过期不证明间歇风险根除。CPU/调度、ClientRead/权威等待、WAL和同步等待并存，尚无唯一主导因果或稳定全负载修复；A16等5分钟才生效，短窗口变化不能归给它。停止无新信息的同类重跑；下一有效观测须把原call ID绑定admission/SQL完成/COMMIT返回/Hub等待，并在不丢明细、同限额下配对observer成本，不恢复已被历史完整负载反证的盲目并行/超时/资源调大。
+
+### 最终同候选四拓扑
+
+冻结source_fingerprint为2880900c895c167e1c50d41a760ee3a3863b249b731d97e508133cbefbcf6d20，9220源文件/2066构建文件；四组before/after SHA相同，profile全关。--formal固定100tenant/10000TLS-WSS/100万历史/100TPS/20事件、四GW各pool32、PG17.11耐久on及真实同步standby。后续测试、安装验收脚本、help文案和文档变化的影响绑定见final-candidate-binding.json，未宣称整个最终工作树字节与该历史冻结SHA相同。
+
+每格为L1 p95 / placement p95 / receipt p95 / nativePaint p95，ms；p99、总量及更强max门槛留在原JSON。
+
+| 拓扑 | 预热 | 稳态1 | 稳态2 | 稳态3 | 故障 | 结论 |
+| --- | --- | --- | --- | --- | --- | --- |
+| final-browser-full | 236.06 / 836.82 / 1035.13 / 1523.15 | 180.32 / 753.02 / 900.73 / 1359.88 | 112.39 / 410.18 / 385.8 / 1137.07 | 383.59 / 2539.02 / 1978.37 / 2088.77 | 289.89 / 966.75 / 1103.88 / 1470.41 | 稳态3超标且1条unexpected，FAIL |
+| final-sync-browser-full | 286.86 / 998.55 / 1461.07 / 1770.13 | 408.85 / 1299.73 / 2339.25 / 2517.74 | 452.54 / 1702.64 / 2594.65 / 2591.18 | 516.3 / 2160.4 / 3046.97 / 2914.93 | 431.37 / 1305.14 / 1535.6 / 1881.46 | 4窗超标且2条unexpected，FAIL |
+| final-sync-full | 139.22 / 536.44 / 526.58 | 191.91 / 683.25 / 742.93 | 57.09 / 234.92 / 181.61 | 65.03 / 253.18 / 192.58 | 162.99 / 434.34 / 365.71 | 延迟5窗PASS，3条unexpected，FAIL |
+| final-primary-full | 73.48 / 322.81 / 223.52 | 43.1 / 179.08 / 134.72 | 43.64 / 190.71 / 146.27 | 35.71 / 159.04 / 109.67 | 142.22 / 494.44 / 316.67 | 本地PASS/总体PARTIAL |
+
+四组各11000/11000原ID一对一核对，pending/unknown/overflow均0，220000事件/ACK。两浏览器各11000原cohort Paint，traceCompleted=true且无缺/重复Mark或trace loss。两sync组所有原表/guard/clockfloor SHA收敛。各组100重连/100撤权p95及max满足75s/2s；实际PG暂停见各database-fault-timing.json。同步组虽延迟达标，原帧先于撤权COMMIT的错误不能按晚callback洗成expected，仍FAIL。
+
+### 当前门禁、制品、完整矩阵与未完成项
+
+最终13项本地required及Host/安装器见closing-required-checks-results.json，先前final-required13项亦通过。最后新增向量后再次完整gate和专项，数量以实际回执为准：Node2638 PASS/59 SKIP、tooling311、smoke1、native9、Chromium171 PASS/4 SKIP及本地E2E；专项132 Node/57实际PG。63项skip逐测试解释见current-skip-explanations.json：1GiB资源原测试另行通过，59项依赖真实Windows或Windows+SayDo源码，3项需固定授权SayDo外部fixture；原gate的SKIP不改写为PASS。资源测试1024分块、2048保留frame lease和下载摘要通过，lease不等于实际OS fd数。
+
+当前macOS test-key Host运行闭包/唯一服务5项（含确切PID零TCP监听）及Gateway新tar私有prefix安装验证分别通过。Apple core44项；Android core/三应用assemble/三lint有186实际执行tasks；Linux display与实际UID/cgroup/Landlock/namespace+broker通过，源码/合同/制品按影响绑定。容器不代验systemd或Windows服务。DMG在官方Node SHASUMS256.txt TLS下载ECONNRESET；Node/curl/IPv4及替代只读路由未取得可信文件，本地无可用代理。桌面BLOCKED；不关TLS校验、假造checksum或用旧DMG代验，正式签名/公证/发布未授权。
+
+acceptance-map.json逐A01–A31保留完整输入/期望、74子场景、实现SHA、当前命名测试/runner、输入/实得及条件，不按有文件/历史PASS验收。最终资源、原工作保全、源码/合同/lockfile/制品SHA见resource-final.json、final-candidate-binding.json、source-final.json和artifact-final.json。旧失败、对照、原ID和关闭journal原件保留，未全局prune或重建历史数据库。
+
+仍未完成：浏览器完整SLO与同步组提交前心跳错误边界的因果定位；真实三OS两两跨机/第二provider/审批、公网NAT/企业代理、VM/GPU/完整带宽/IAM止费/incarnation、独立不可回退authority/旧非参与writer排除、区域灾难、真实72小时/月度、Windows/Linux系统服务、可信桌面构建和正式签名/公证/发布。Actions沿用先前预算阻断，当前未查/触发/扩额。无独立reviewer，本轮为作者本地验证；不称完整本地交付或全部验收通过。
+
+<a id="local-continuation-20261019"></a>
+
+## 2026-10-19 本地续作：心跳与桌面闭合，SLO仍失败
+
+**本次本地目标未全部完成。** 保护原dirty与未跟踪Prompt，main/HEAD a486527a55188cb7c5e98c7d1e3fdb5c9a70b741保持，无commit/push/deploy/日用实例修改/全局安装/真实付费资源。证据根：`/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/local-fix-20261019T005358Z-06152a`，总报告`REPORT.md`，机器总览`current-validation.json`。本轮为作者本地验证，无独立reviewer。
+
+### 保留修复与被撤回的试验
+
+实际数据库屏障复现：撤销前到达的WSS心跳，在100ms合并/四worker排队后读取已撤销节点，旧实现省略该节点，Hub报无上下文FENCE_STALE。现`heartbeatBatch`从同一原事务返回accepted/retired，只有当前epoch严格大于旧已认证连接epoch才可关闭旧socket。保留原帧到达、当前epoch、撤销/决策/确认时间；不续租、不创effect、不把未知异常改expected。缺失节点、未来epoch、跨tenant和无证明异常仍拒绝。最终两非浏览器组有14个有效退休证明，其中1帧先于撤销COMMIT返回；两组控制错误均0。见`heartbeat-before-tests.json`、`heartbeat-after-fixed-tests.json`、`heartbeat-final-proof.json`。
+
+诊断新增声明4租户的逐单位/group/原request/PID/SQL区间绑定，其他请求仍全量直方图；调度器复用request ID时用独立unit_id避免覆写，真实PG8单位负例通过。新的诊断明细没有overflow，PG wait观察没有unavailable；因过期/覆盖失败，诊断仍FAIL。原请求f854540e-a539-472d-8256-9f1c4661eedb的本地排队约1754ms，PG PID142再等约1337ms，blocking_pids指向另一GW的PID118；该持有者混合组含6个Host投递读取，客户端往返形成放大链。尚未闭合全局唯一主导因果。
+
+500ms屏障下，分开读写组使跨GW写入509.68→13.02ms，依赖图完成使510.24→3.16ms；后者曾通过61项真实PG安全/事务回归。但完整负载未稳定改善，**两项产品性能改动均撤回**，PG kernel SHA与本轮开工相同。`rejected-performance.patch`和`rejected-experiment-source`保留实现，原失败和对照不覆写。恢复原批次后单因素对照retained-batch-browser完成11000任务/220000ACK/11000Paint、0控制错误，仍五窗超标；不能拿它覆盖最终候选失败。
+
+### 同候选四拓扑与当前门禁
+
+冻结源SHA为`4ac1ec7242512b047049379bbbc8a8fa6ebc0f8a0de71c266fae712c1f8f6f84`（9222源文件/2066构建文件），四组before/after全部一致，所有profile关闭。后续说明文档单独绑定，运行代码/构建不变。保持100租户/10000TLS-WSS/百万历史/100TPS/20事件、四GW总pool128、PG17.11与原耐久配置，预热10秒+3×30秒稳态+10秒故障、10秒票据/5秒prepare/原排空限制与全部原SLO。每格为L1/placement/receipt/可用时nativePaint p95，ms；p99、原样本及完整阈值见`kept-final-four-summary.json`。
+
+| 拓扑 | 预热 | 稳态1 | 稳态2 | 稳态3 | 故障 | 结果 |
+| --- | --- | --- | --- | --- | --- | --- |
+| kept-final-browser-full | 360.69 / 1366.06 / 2139.02 / 2353.11 | 1097.46 / 10621.26 / 5193.86 / 4975.21 | 2843.29 / 39582.96 / 10206.86 / 9673.78 | NOT_RUN | NOT_RUN | FAIL |
+| kept-final-sync-browser-full | 906.99 / 8898.95 / 5939.66 / 6102.41 | 4209.66 / 54202.38 / 14451.54 / 13667.84 | NOT_RUN | NOT_RUN | NOT_RUN | FAIL |
+| kept-final-sync-full | 585.73 / 1967.06 / 2933.53 | 1004.4 / 7065.21 / 3915.5 | 628.51 / 3978.82 / 3082.62 | 622.47 / 4178.7 / 3536.54 | 320.6 / 956.67 / 1085.3 | FAIL |
+| kept-final-primary-full | 618.93 / 4078.12 / 4873.48 | 1312.11 / 11161.69 / 4493.96 | 628.4 / 4765.36 / 3216.37 | 1669.27 / 8636.67 / 4686.58 | 555.19 / 2411.57 / 2012.16 | FAIL |
+
+非浏览器两组各11000任务、220000事件/ACK，100 reconnect/revoke及同步全表收敛有原回执，但SLO失败。浏览器分别7000任务/139971 ACK和4000任务/79174 ACK后终局缺样，后续未执行窗口、故障/重连/撤销/组合收敛明确NOT_RUN。浏览器2条effect过期和3条UNKNOWN_ERROR、组合12条effect过期均保留FAIL；不删outlier或补造Paint，不重放原副作用。
+
+最终14项required全部通过（`kept-final-required-checks-results.json`）：完整gate含Node2640通过/59跳过、tooling311、smoke1、native9、Chromium171通过/4跳过及E2E；当前实际PG58项通过。先前npm网络失败保留，现有代理取得公开输入后按原断言验证，最终包消费者用任务缓存离线通过；锁文件、版本、超时和断言未改。跳过项仍单列，不冒充性能或外部验收。
+
+桌面阻断已解除：通过既有127.0.0.1:7897代理和正常HTTPS取得Node官网校验清单，匹配缓存Node22.23.2 tar的实际SHA，使用本机支持的--use-env-proxy。最终新DMG`artifacts/architecture-delivery-n1Qp3q/Anyvia-0.1.0-local-arm64.dmg`通过32项隔离走查（只读挂载/复制/detach/无Node PATH启动/删应用保留状态）；官网校验、DMG实际SHA、元数据和走查见`desktop-final.json`。仅本地ad-hoc，正式签名/公证/发布未执行。
+
+Docker仍18vCPU/16743587840字节；开工/收尾14容器、48卷、7网络的ID集合一致。本任务42份精确恢复记录对应资源均实际消失。15个已关闭journal共3470745600字节，quick_check和完整SHA均已核，原件保留。未清理其他任务或恢复资产。见`resource-preservation.json`、`journal-final.json`。
+
+SLO主导因果及稳定修复仍未完成。下一有效证据需将同一原单位/PID的准入、权威持有者、server CPU/调度、WAL flush和客户端返回间隙分开，并配对观察器成本/宿主压力；不继续同类无新增信息的重跑。真实三OS/第二provider/公网/IaaS/不可回退authority/72小时/月度/正式发布等仍未由本轮执行；Actions先前预算阻断、本轮未查询或触发。不能称完整本地交付。
+
+## 2026-10-19 等待链续作：两条放大路径已修，SLO仍未闭合
+
+本轮证据根`/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46`，主分支/HEAD保持`a486527a55188cb7c5e98c7d1e3fdb5c9a70b741`，先保存38项dirty/未跟踪文件再修改。运行候选源指纹`1d35643b215586a3629fdd2c58f923531431c145af2d97b5e7badaaf71646955`（9226源文件/2066构建文件）；四组前后与完整门后运行源/制品一致，说明文档收尾另绑定。未提交、推送、部署、扩大资源或修改日用实例。
+
+逐请求细节只采声明4租户，160+40条原请求、199条绑定提交unit，1条原unknown未猜配；全量错误/原ID/SLO计数不抽样。基线该cohort提交返回→reserve请求p95约61.8秒；scheduler实际所有权等待p95约1851ms，局部租约排队p95达28。真实PG四副本100租户对照，在50ms响应间隙下原400次续租2670ms，修复后28次wire约224ms。每原提示RLS/guard/8秒租期/local fsync均保留，2个槽不增。丢COMMIT响应弃连接、隔离tenant只拒绝自己、关闭排空和34单位两槽容量检查通过。完整配对诊断所有权等待p95降至476ms，但L1/覆盖仍失败，不把局部改善写成全部SLO修复。
+
+旧Hub全局Promise屏障使慢租户阻止另一租户新唤醒；屏障回归修复前FAIL。改为每租户一个pump并合并重叠全扫/唤醒；修复后跨租户进展及40重复wake不重叠/不丢失通过，原ACK/重传/撤销/迟prepare等24项相关回归通过。该改动保留原fresh windows/poll授权，沿用唤醒路径的四单位读取批次；不能将其外推为完整负载必过。
+
+| 同候选正式拓扑 | offered/accepted | durable/ACK | 五窗口状态 | 结论 |
+| --- | --- | --- | --- | --- |
+| 普通浏览器 | 4000/4000 | 78558/78558 | FAIL、FAIL、NOT_RUN、NOT_RUN、NOT_RUN | FAIL，23原effect过期，82未终局 |
+| 同步浏览器 | 4000/4000 | 79960/79960 | FAIL、FAIL、NOT_RUN、NOT_RUN、NOT_RUN | FAIL，2未终局/缺Paint，0控制错误 |
+| 同步非浏览器 | 11000/11000 | 220000/220000 | 五窗FAIL | FAIL；原ID、100重连/撤销及同步收敛完成仍不抵扣时延 |
+| 普通非浏览器 | 11000/11000 | 220000/220000 | PASS、FAIL、FAIL、FAIL、FAIL | FAIL；原ID与恢复计数完成 |
+
+五窗p95/p99/样本见`formal-four-summary.json`，不以snapshot failure中的lookup NOT_RUN掩盖收尾完成的原ID查询。同步浏览器后续故障/重连/撤销/全表收敛未执行。完整gate Node2642 PASS/59 SKIP、tooling311、smoke1、native9、Chromium171 PASS/4 SKIP及E2E通过，实际PG58项通过；14必需门全exit0。当前ad-hoc桌面DMG隔离32项通过，正式签名/公证/发布未执行。
+
+仍缺主导根因闭合：完整压力下observer p95约354ms、最慢4.14秒；PID关联CPU/runqueue/WAL状态、server-end到client间隙仍不能作互斥精确时间分解，原ACK/HTTP客户端解码/Paint的单请求全链终点也有明确unknown。旧失败和本轮两诊断/四正式完整保留，不再同类盲跑。Docker18vCPU/16743587840B、14容器/48卷/7网络ID集合完全相同；本轮22份PG恢复对象实际消失，6份journal共887267328B已关闭、quick_check/SHA完成。真实外部/Actions预算边界继续单列，不继承为本轮PASS。
+
+[完整报告与下一种有效实验](/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46/REPORT.md)。
+
+## 2026-10-19 整链容量预算与逐请求等待链
+
+本轮授权范围是原阈值／资源下的容量分析、关键等待、最小修复与同候选四拓扑，另修桌面构建。主证据根：/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/capacity-20261019T052611Z-d0a4a0。详细结果见该目录 REPORT.md 与 capacity-and-chain-proof.json；全部属于作者本地施工／诊断，未获得独立验收 GREEN。
+
+原每任务至少13权威单元，20 events为三个native apply批次，不能算成20独立COMMIT。80权威槽仅覆盖1300单元/s时，平均摊销占用须≤61.54ms；加100页每秒授权读则约57.14ms，尚未计心跳／重试。400个Hub周期快照/s、200个scheduler轻量快照/s等还竞争PG资源。这是筛查预算，非硬件绝对上限。
+
+基线1000原ID完整；声明四租户40个原任务的L1→reservation调用p95约9.09s，reservation自身p95约1.61s，不用两分布相减。1100对相邻同组同PID的server间隙均值37.39ms／p95 95.49ms，而客户端receive→next-dispatch均值0.40ms／p95 1ms。唯一SQL comment ID采样把原调用与PID重用分开，44个匹配样本涉及39个调用；10条真实advisory blocker链中6条持有者为idle in transaction／ClientRead，同时存在WAL／同步复制／active CPU状态。只证明这些实际等待链，偏向长尾的采样不当作全局耗时占比。
+
+50TPS同步＋100浏览器准备p95仍8.53s；同50TPS保留授权HTTP投影、去掉Chromium后2.88s，仍超1s。发流量至最后L1区间的宿主压缩／解压约1977／1860与456／434MiB/s；并行他项目测试未被停止。不能只归罪浏览器／硬件，也没有证明所有保持语义的实现都无法在原资源达标。相同arm64 Node22.23.2原事务的四对host／VM位置对照没有稳定收益，未为此跑全量；先前x64比较作废保留。
+
+业务写／COMMIT合并与已知waiting省一次扫描在完整上下文中均未改善，撤回。集合INSERT局部CPU下降、60PG向量通过、预热1000完整且准备p95约6.48s，但同fd47f94425d37b262fbf45a35fce91f79d8c81eb13079f7a4e37a3e750d9b1be源指纹／2066编译文件的四正式组均FAIL，也撤回。主库／同步各11000任务220000ACK齐全，最大窗口准备p95约13.51／20.50s；两浏览器各4000任务，原快照ACK70044／66935，关停核对666／933未完成；后续三窗口NOT_RUN，不能用终局补齐掩盖延迟。
+
+两浏览器failure.json的lookup NOT_RUN是第一失败时刻；最终original-request-evidence.json已核原4000ID，不能称全数数据库缺失。旧失败关停Paint cohort为空，原文件保留；用保存的原marks／Paint和4000ID离线复算，回调3334／3067、真正native对应3194／2914，仍FAIL。未来失败关停发送原cohort，新诊断缺标记／采样失败均不能作为完整观测。
+
+当前只保留证据采集和桌面构建修复：desktop-node22.json固定本轮核对的官方arm64／x64摘要，已缓存归档逐字节核验且无需联网；缺失才下载，错误摘要不回退。包消费者初次空缓存失败留存，复用已验证scoped缓存后通过。最终源码／当前制品／适用门禁在证据根的safety-final.json和desktop-final.json绑定。PG kernel／scheduler按开工字节恢复，PG回归仅将就绪检查改为显式TCP，断言未修改，没有给原实现重复跑无信息四组。完整SLO仍FAIL，具体后续结构必须同时证明原批次密度、提交、权威锁及unknown不重放条件，不能再以微观PASS直接采纳。
+
+本轮最终完整门禁：Node2646通过／59跳过、tooling311、smoke1、native9、Chromium171／4跳过及E2E通过；原63个skip仍单列。14项适用门禁及附加installer通过，原PG58向量在conformance和显式TCP就绪复验通过。附加PG运行曾Connection terminated unexpectedly，首个失败保留；官方缓存镜像entrypoint确认临时初始化服务仅监听Unix socket，fixture健康检查现改为127.0.0.1 TCP，超时与断言不变，不能反推首个连接中断的唯一原因。最终桌面制品另冻并完成32项隔离走查；这些通过不抵扣SLO FAIL或真实外部／签名发布未验。
+
+### 2026-10-19 完整上下文固定成本、全槽位等待与短窗否决
+
+本轮证据根：`/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/control-budget-20261019T090710Z-de04da`。完整报告在`REPORT.md`，机器结果在`outcome.json`；均保留输入/源码身份和原失败，不把诊断完成当SLO通过。
+
+同一原100tenant/10000TLS-WSS/百万历史/100浏览器/同步PG/4Gateway/pool128上下文，业务前后各30秒控制面，原100TPS/1000任务短窗和原排空。完整边界测得控制面主库1.80–1.92核，权威6.24–8.50/80槽；发流量主库7.97核、权威76.14/80、metadata31.04/32。不是单请求互斥分解或资源绝对下界。第一轮只覆盖Gateway0的边界单列PARTIAL；修复四副本广播并检查文件后才取得完整统计。
+
+仅加原SQL注释ID的全借用槽位观察得到业务段17848条后端状态、3000条严格slot/调用匹配；其中1399条authority/ClientRead、866条advisory。匹配仍偏长调用，剩余unknown，不能当全局耗时百分比。观察查询自身CPU括号约0.381s，wall p95约407ms；未完成同等宿主压力下整负载观察开关对照。主库容器发流量8.24核中，已识别Gateway后台按原生计数估算约7.95核，非原观察查询独自解释；CPU/调度/返回/WAL/同步的唯一主导因果仍未闭合。
+
+三个新候选小对照各有机制证据，两个内核候选分别通过原PG58向量；原门槛短窗分别prepare p95 22.35/20.40/33.02s。metadata候选13原任务未完成/9过期；锁后收批1000完成/20000ACK/1000Paint无控制错误但延迟失败，实际2651个late group；Linux同预算位置42未完成/20过期。全部撤回，PG kernel SHA保持本轮开工6cb5c4e…，不恢复既往失败优化。Linux首轮0业务的映射origin初始化失败也保留；原会话/CSRF投影小检查通过后仅补一次有效短窗。临时VM入口及私有origin更改从工作区撤下，源码/制品身份留在rejected-vm-placement。
+
+本轮四拓扑NOT_RUN，因为无候选过原短窗；历史四拓扑FAIL不变，不给恢复原内核重复跑四组。保留--control-cost-profile/--population-cost-profile诊断与--short-window筛选，原完整上下文/阈值不变，新标志均由--formal在创建资源前拒绝；单窗通过不替代原五窗。最终源码检查、journal保留和实际资源回收见证据根对应回执；不冒充SLO修复完成或硬件绝对无解。无提交/推送/部署/日用实例操作/全局安装/扩额。

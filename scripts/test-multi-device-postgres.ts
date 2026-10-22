@@ -1,10 +1,12 @@
+import { assertOriginalBoundedBackfill, backfillScenarios } from "../tests/multi-device-backfill-fixture.js";
 import { SchedulerCoordinator } from "../apps/gateway/src/modules/execution/application/scheduler-coordinator.js";
 import { hostDigest } from "../protocol/src/host-ticket.js";
 import { HostPrepareQueue } from "../apps/gateway/src/adapters/host-transport/prepare-queue.js";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { LoadWaitComponents } from "./multi-device-load-components.js";
 import { resolve, join } from "node:path";
 import assert from "node:assert/strict";
 import { Pool } from "pg";
@@ -31,7 +33,7 @@ async function main(): Promise<void> {
   const timeout = setTimeout(() => { void resources.close().catch(() => {}); }, seconds * 1000);
   try {
     await resources.prepare(); resources.launching();
-    await exec("docker", ["run", "--detach", "--rm", "--name", name, "--label", label, "--env-file", envFile, ...resources.mountArgs(), "--publish", "127.0.0.1::5432", "--health-cmd", "pg_isready -U postgres -d anyvia_test", "--health-interval", "1s", "--health-timeout", "2s", "--health-retries", "30", "postgres:17.11-alpine"], { timeout: 30000 }); await resources.capture();
+    await exec("docker", ["run", "--detach", "--rm", "--name", name, "--label", label, "--env-file", envFile, ...resources.mountArgs(), "--publish", "127.0.0.1::5432", "--health-cmd", "pg_isready -h 127.0.0.1 -U postgres -d anyvia_test", "--health-interval", "1s", "--health-timeout", "2s", "--health-retries", "30", "postgres:17.11-alpine"], { timeout: 30000 }); await resources.capture();
     const deadline = Date.now() + 30000;
     for (;;) { const state = await exec("docker", ["inspect", name, "--format", "{{.State.Health.Status}}"], { timeout: 5000 }); if (state.stdout.trim() === "healthy") break; if (Date.now() > deadline) throw new Error("PostgreSQL did not become healthy"); await new Promise(resolve => setTimeout(resolve, 1000)); }
     const port = (await exec("docker", ["port", name, "5432/tcp"], { timeout: 5000 })).stdout.trim().split(":").at(-1)!;
@@ -42,6 +44,16 @@ async function main(): Promise<void> {
     app = new Pool({ ...connection, user: "anyvia_app" }); const database = new PostgresExecutionDatabase(app, false); await database.verifyRuntime(); await seedExecution(database); await seedExecution(database, "tenant-b"); results.push({ id: "A14.runtime-role-version", status: "PASS" });
     const f = await executionFixture(); const cloud = new ExecutionTransactions(database, new ScopedPayloadEncryption(f.keys), f.signer);
     try {
+      for (const scenario of backfillScenarios) {
+        const tenant = `backfill-${scenario}`, keys = new ScopedKeyring();
+        await admin.query("INSERT INTO collaboration.tenant_guard(tenant_id,authority_id,quarantined) VALUES($1,'authority-a',0)", [tenant]);
+        await seedExecution(database, tenant);
+        keys.unlock({ id: "backfill-key", tenant, owner: "alice", vault: "private:alice", authorizationGeneration: "1", key: randomBytes(32) });
+        try {
+          await assertOriginalBoundedBackfill(database, new ExecutionTransactions(database, new ScopedPayloadEncryption(keys), f.signer), tenant, scenario);
+          results.push({ id: `A16.actual-pg-original-reservation-bounded-backfill-${scenario}`, status: "PASS" });
+        } finally { keys.close(); }
+      }
       const resourceFields = ["cpu_millis", "memory_bytes", "gpu_slots", "processes", "disk_bytes", "bandwidth_bytes"];
       const boundClient = await app.connect(); let rejectedBounds = 0, compatibleBounds = 0;
       try {
@@ -202,12 +214,15 @@ async function main(): Promise<void> {
         assert.equal(hint, 1); assert.equal(admissionPool.waitingCount, 0);
         await blockers.query("SELECT pg_advisory_unlock_all()"); assert.deepEqual(await work, admissionTenants);
         await blockers.query("BEGIN; LOCK TABLE collaboration.scheduler_workers IN ACCESS EXCLUSIVE MODE");
-        const renewals = Promise.all(admissionTenants.map(tenant => admissionDb.schedulerLease.touch(tenant, "lease-slot-worker", Date.now())));
+        // More than two bounded 16-unit batches must still use exactly the
+        // original two lease slots while leaving reconciliation capacity free.
+        const renewalCount = 34;
+        const renewals = Promise.all(Array.from({ length: renewalCount }, (_, index) => admissionDb.schedulerLease.touch(admissionTenants[index % admissionTenants.length]!, `lease-slot-worker-${index}`, Date.now())));
         let blockedLeases = 0; const leaseDeadline = Date.now() + 3000;
         while (blockedLeases < 2 && Date.now() < leaseDeadline) { blockedLeases = Number((await admin.query("SELECT count(*) AS n FROM pg_stat_activity WHERE usename='anyvia_app' AND wait_event_type='Lock' AND query LIKE '%INSERT INTO collaboration.scheduler_workers%'")).rows[0].n); if (blockedLeases < 2) await new Promise(resolve => setTimeout(resolve, 20)); }
         assert.equal(blockedLeases, 2); assert.equal(admissionPool.waitingCount, 0);
         const whileRenewing = await admissionDb.transact({ ...fixtureScope(), actor: "scheduler", device: null, service: true }, { readOnly: true, metadataOnly: true, reads: [{ name: "nodes", table: "nodes", where: { id: "node-a" } }], apply: rows => ({ result: rows.get("nodes")!.length, writes: [] }) }); assert.equal(whileRenewing, 1);
-        await blockers.query("COMMIT"); assert.equal((await renewals).length, 6);
+        await blockers.query("COMMIT"); assert.equal((await renewals).length, renewalCount);
         for (const tenant of admissionTenants) await blockers.query("SELECT pg_advisory_lock(hashtextextended($1,0))", ["anyvia.execution:" + tenant]);
         const draining = Promise.all(admissionTenants.map(tenant => admissionDb.transact({ ...fixtureScope(tenant), observedAt: Date.now() }, { reads: [], apply: () => ({ result: tenant, writes: [] }) })));
         let closed = false; const close = admissionDb.close().then(() => { closed = true; });
@@ -466,6 +481,19 @@ async function main(): Promise<void> {
         assert.equal((await admin.query("SELECT revision FROM collaboration.nodes WHERE tenant_id=$1 AND id='node-a'", [clockTenant])).rows[0].revision, (BigInt(row.revision) + 1n).toString());
         results.push({ id: "A06.A14.fixed-read-group-lost-response-keeps-each-original-ID-and-discards-connection", status: "PASS" });
       } finally { releaseGroup(); await Promise.allSettled([...groupReads, ...(groupWriter ? [groupWriter] : [])]); await fixedGroupDb.close(); await admin.query("DROP POLICY IF EXISTS probe_fixed_group_snapshot ON collaboration.nodes; DROP FUNCTION IF EXISTS collaboration.probe_fixed_group_snapshot()"); }
+
+      const observerPool = new Pool({ ...connection, user: "anyvia_app", max: 2 }), components = new LoadWaitComponents([clockTenant]);
+      const observerDb = new PostgresExecutionDatabase(observerPool, false, Date.now, (label, phases) => components.measure(label, phases));
+      try {
+        components.install(observerDb); components.start();
+        const observations = await Promise.all(Array.from({ length: 8 }, () => observerDb.transact({ ...clockScope, requestId: "reused-original-scheduler-request" }, { readOnly: true, reads: [{ name: "node", table: "nodes", ids: ["node-a"] }], apply: rows => ({ result: rows.get("node")![0]!.id, writes: [] }) })));
+        assert.deepEqual(observations, Array(8).fill("node-a"));
+        const path = join(output, "diagnostic-unit-identity-proof.json"); components.stop(path);
+        const proof = JSON.parse(readFileSync(path, "utf8")) as { overflow: boolean; slow_call_overflow: boolean; units: Array<{ unit_id: string; request: string; returned_at?: number }> };
+        assert.equal(proof.overflow, false); assert.equal(proof.slow_call_overflow, false); assert.equal(proof.units.length, 8); assert.equal(new Set(proof.units.map(unit => unit.unit_id)).size, 8);
+        assert(proof.units.every(unit => unit.request === "reused-original-scheduler-request" && typeof unit.returned_at === "number"));
+        results.push({ id: "A14.diagnostic-unit-IDs-preserve-reused-original-request-without-overwriting-evidence", status: "PASS" });
+      } finally { await observerDb.close(); }
 
       const batchMeasures: Array<{ group_size?: number; pipeline_read?: number }> = [], groupedClock = new PostgresExecutionDatabase(app, false, Date.now, (_, phases) => batchMeasures.push(phases));
       const batchKeys = new ScopedKeyring(); batchKeys.unlock({ id: "batch-test-key", tenant: clockTenant, owner: "alice", vault: "private:alice", authorizationGeneration: "1", key: randomBytes(32) });

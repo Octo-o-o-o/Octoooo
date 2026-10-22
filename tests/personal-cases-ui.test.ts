@@ -107,19 +107,28 @@ it("UPGRADE.T03.423 rejected amendment preserves complete local draft and requir
 });
 
 it("UPGRADE.T03.424 older polling network failure cannot clear a newer Case editing session",{timeout:60000},async()=>{
- const {page}=await reviewFixture();let held:Route|null=null,release!:()=>void;
+ const {page}=await reviewFixture();let held:Route|null=null,release!:()=>void,settled=false,reads=0;
+ await page.getByLabel("事项原话").fill("慢轮询期间保留的当前草稿");
  const barrier=new Promise<void>(resolve=>{release=resolve;});let armed=true;
  await page.route("**/v3/owner/personal/vault",async route=>{
-  if(armed&&route.request().method()==="GET"){armed=false;held=route;timeline.push({at:Date.now(),event:"held-vault",enabled:await page.getByLabel("事项原话").isEnabled()});await barrier;await route.abort("failed");}else await route.continue();
+  if(route.request().method()==="GET")reads++;
+  if(armed&&route.request().method()==="GET"){armed=false;held=route;timeline.push({at:Date.now(),event:"held-vault",enabled:await page.getByLabel("事项原话").isEnabled()});await barrier;try{await route.abort("failed");}finally{settled=true;}}else await route.continue();
  });
  try {
  // Real interval time; no fake clock or invented HTTP response.
  await expect.poll(()=>held!==null,{timeout:12000}).toBe(true);
- // Arm before the superseding poll actually aborts the older request.
- const failed=page.waitForEvent("requestfailed",{predicate:r=>r.url().endsWith("/vault")});
- const newer=page.waitForResponse(r=>r.url().endsWith("/spaces")&&r.request().method()==="GET");await newer;
+ // A second periodic tick must leave the slow predecessor alone (15s deadline).
+ const since=Date.now();await expect.poll(()=>Date.now()-since,{timeout:10000,interval:100}).toBeGreaterThanOrEqual(8500);
+ expect(reads).toBe(1);
+ expect(await page.getByLabel("事项原话").inputValue()).toBe("慢轮询期间保留的当前草稿");
+ // A real Owner lock supersedes that request and starts a new editing lifetime.
+ // Periodic polls intentionally do not supersede their own slow predecessors.
+ await page.getByRole("button",{name:"锁定",exact:true}).click();
+ await page.getByLabel("Owner Token",{exact:true}).fill(owner);
+ await page.getByRole("button",{name:"解锁",exact:true}).click();
+ await page.getByRole("button",{name:"我的事项",exact:true}).click();
  await page.getByLabel("事项原话").fill("新轮询后的草稿不能被旧失败擦除");
- release();await failed;
+ release();await expect.poll(()=>settled).toBe(true);
  // A real UI action provides a DOM turn after the rejected request's catch.
  await page.getByRole("button",{name:"添加期待",exact:true}).click();
  expect(await page.getByLabel("事项原话").inputValue()).toBe("新轮询后的草稿不能被旧失败擦除");

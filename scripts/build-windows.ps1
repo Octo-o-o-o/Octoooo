@@ -2,14 +2,14 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 & "$PSScriptRoot/prepare-windows-tools.ps1"
 $tools = (Resolve-Path artifacts/windows-tools).Path
-$env:PATH = "$tools/node/node-v22.23.2-win-x64;" + $env:PATH
+$env:PATH = "$tools/node/node-v22.23.4-win-x64;" + $env:PATH
 & pnpm build:packages
 if($LASTEXITCODE -ne 0){throw 'Workspace package build failed'}
 & "$PSScriptRoot/build-windows-native.ps1"
 & "$PSScriptRoot/runtime/install-windows-runtime.ps1" -Destination (Join-Path (Get-Location) 'artifacts/windows-project-runtime') | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Project runtime verification failed' }
 $stage = Join-Path (Get-Location) ('artifacts/windows-stage-' + [guid]::NewGuid().ToString('N'))
-& "$tools/node/node-v22.23.2-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts --stage $stage
+& "$tools/node/node-v22.23.4-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts --stage $stage
 if($LASTEXITCODE -ne 0){throw 'Windows gateway stage failed'}
 & "$PSScriptRoot/build-windows-brand.ps1"
 & "$tools/dotnet/dotnet.exe" publish surfaces/desktop/windows/Anyvia/Anyvia.csproj -c Release -o $stage --self-contained true -p:RestoreLockedMode=true
@@ -27,9 +27,9 @@ Copy-Item "$tools/dotnet/LICENSE.txt" "$stage/DOTNET-LICENSE.txt"
 Copy-Item "$tools/dotnet/ThirdPartyNotices.txt" "$stage/DOTNET-THIRD-PARTY-NOTICES.txt"
 Copy-Item surfaces/desktop/windows/dependencies.json "$stage/windows-dependencies.json"
 Copy-Item surfaces/desktop/windows/README.md "$stage/WINDOWS-README.md"
-& "$tools/node/node-v22.23.2-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage
+& "$tools/node/node-v22.23.4-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage
 if($LASTEXITCODE -ne 0){throw 'Final Windows stage manifest failed'}
-& "$tools/node/node-v22.23.2-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage --check
+& "$tools/node/node-v22.23.4-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage --check
 if($LASTEXITCODE -ne 0){throw 'Final Windows stage changed'}
 # An unsigned candidate is intentional without publisher credentials. Do not
 # replace official Microsoft/Node signatures or manufacture a signing identity.

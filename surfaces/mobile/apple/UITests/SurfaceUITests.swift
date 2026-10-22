@@ -4,8 +4,10 @@ final class SurfaceUITests: XCTestCase {
     @MainActor private func navigate(_ title: String, in app: XCUIApplication) {
         let menu = app.buttons["page-menu"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10)); menu.tap()
-        let item = app.collectionViews.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
+        let item = app.sheets["切换页面"].buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 5)); item.tap()
+        let selected=expectation(for:NSPredicate(format:"label == %@","切换页面，当前"+title),evaluatedWith:menu)
+        wait(for:[selected],timeout:5)
     }
     @MainActor private func expandVoice(in app: XCUIApplication) {
         let expand = app.buttons["voice-expand"]

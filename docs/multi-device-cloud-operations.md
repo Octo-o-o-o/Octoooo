@@ -1,6 +1,6 @@
 # 多设备执行候选：运维与恢复
 
-当前main候选未提交、未发布（2026-10-17）。最新四拓扑各11000 tasks／220000 ACK、五窗口齐，两浏览器各11000原生Paint，四组本地SLO均FAIL。保留固定只读组在原SQL完成COMMIT／共享解锁的局部持锁修复，原安全、准入、票据和耐久门槛保持；旧WAL长停顿与新ticket积压过期分别保留，尚无完整负载稳定收益。见[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-17-wal-停顿与固定只读组持锁复验)及[使用指南](multi-device-cloud-usage.md)。13项本地required不能抵扣SLO；旧PASS不覆盖新FAIL。Actions预算、真实切权／生产HA／云IAM／签名／跨设备继续独立记录。
+本轮基于 main a486527a55188cb7c5e98c7d1e3fdb5c9a70b741 的未提交候选（2026-10-19）。四拓扑各完成11000原任务、220000持久事件/ACK；两浏览器各11000原cohort native Paint齐全，两同步组全表收敛通过。主库组本地通过（工具总体仍为PARTIAL）；同步组五窗口延迟达标但3条提交前到达的心跳错误保留FAIL；单浏览器稳态3、组合组四窗口超标，完整SLO尚未完成。完整错误计数、原请求关联、诊断边界与大任务backfill已修复；完整门禁和合成provider不等于完整交付。 见[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-19-补充实施证据修复与完整范围复验)。原ticket10秒、prepare5秒、排空、RLS、时钟与耐久门槛保持；旧E8过期失败仍保留。
 
 ## 运行边界与数据库
 
@@ -126,3 +126,57 @@ Host通过hello/welcome协商的统计包含实际RSS、CPU、journal大小、�
 原生夹具准备：`python3 scripts/prepare-opencode-tests.py`；`python3 scripts/prepare-openclaw-tests.py`。按项目锁定版本和独立供应链校验准备，仅供合成本机模型入口。OpenClaw 2026.9.9 用固定 Node26 夹具，项目仍为 Node22；固定树有 5 个审计漏洞（2 moderate/3 high），不擅自更新，不将夹具验证当安全漏洞已修复。
 
 2026-10-16 历史轮次（E3）：三项局部性能试验经完整负载反证后撤回；保留等待分项诊断、同 PG 时钟测试参照及撤权观测收尾修正。当前四组均 11000 tasks／220000 ACK，两浏览器各 11000 原生 Paint，组合故障／重连／撤权／同步全表收敛已覆盖，但仅同步组本地 SLO 通过，普通主库故障及两浏览器仍 FAIL。完整公共 gate、94 Node／47 PG 等本地检查通过；Actions 预算及真实外部验收独立记录。详细逐窗口结果见[最新执行记录](review/2026-10-12-multi-device-cloud-execution.md#2026-10-16-浏览器等待分解与完整负载复验)。本轮没有提交、推送、部署或修改日用服务。
+
+## 2026-10-19 负载证据与有界诊断
+
+以下为单浏览器组；另三组分别去掉browser flag、加synchronous flag，每组串行使用全新绝对输出目录。先完成对应源码构建和环境allowlist隔离，不读取日用.env/provider凭据。
+
+```sh
+pnpm exec tsx scripts/test-multi-device-load.ts --output /absolute/new/browser-evidence --seed 20261013 --timeout-seconds 900 --mode full --steady-seconds 30 --replicas 4 --pool-connections 128 --warmup-seconds 10 --formal --browser-paint
+pnpm exec tsx scripts/analyze-multi-device-load.ts --input /absolute/existing/load-evidence --output /absolute/new/load-analysis
+```
+
+完整错误总数/code/unknown/overflow独立于前200个示例。撤权expected只按原tenant/node/原帧到达时间对照已提交撤权；晚到callback不能把提交前帧改成expected。无法识别code、丢IPC、子进程退出、观察溢出、缺窗口/端点样本都失败。original-request-evidence.json保留offered前原ID、计划/实际到达、窗口/seq、稳定错误、耗时与只读DB核对，不含正文或签名票据。迟到提交保留unknown/超时，不重放副作用。
+
+一起核对results.json、error-evidence.json、original-request-evidence.json、五窗口、environment.json和browser-paint-proof.json。分析器保存输入SHA；正式本地PASS仍对应总体PARTIAL。浏览器必须同一冻结原cohort、traceCompleted、无缺/重复Mark及trace loss。最终任务列表扫描不是实时receipt端点，HTTP-only或强制额外Paint不能代验。
+
+wait-profile、sql-profile、resource-profile、native-profile、profile和surface-http-diagnostic全部是诊断。--formal在创建资源前拒绝这些开关；只有cohort与观察完整才可DIAGNOSTIC_COMPLETE，缺样/溢出仍FAIL。native-profile对本任务PG做500ms非重叠、限量Linux计数读取，包含Docker子进程成本；内部非原子。相邻比值不是物理瞬时CPU峰值，各backend/WAL累计等待不能相加成某条请求耗时。
+
+```sh
+pnpm exec tsx scripts/test-multi-device-plan-control.ts --output /absolute/new/plan-control --seed 20261013 --timeout-seconds 600
+pnpm exec tsx scripts/test-multi-device-plan-control.ts --output /absolute/new/constant-control --seed 20261013 --timeout-seconds 600 --specialization-control
+```
+
+两入口仅对实际scheduler只读SQL做四对倒序交叉，没有Host/native/IaaS副作用，不代替完整流量。当前两方案均拒绝生产采用：generic plan明显变慢，固定metadata常量没有稳定p95收益；生产仍使用原auto planning。
+
+中断后先读输出目录recovery.json与原runner终态，按确切ID核容器/卷/网络与所有权，不重复启动未知终态、不全局prune或重建旧数据库。journal压缩前须确认关闭、quick_check、行数、完整SHA和解压回验；本轮保留关闭journal原件。Actions仍为先前预算阻断、当前未重新查询，未触发或扩额。
+
+## 2026-10-19 心跳退休证明、逐单位诊断与桌面复验
+
+心跳批次保留原帧到达时间；原事务返回accepted及retired权威证明。仅当前epoch严格大于旧已认证epoch时，Hub关闭旧连接并记录`gateway-<replica>-retirements.json`，包含tenant/node、原epoch、当前epoch、原帧到达、撤销业务时间、决策及确认时间。它不是expected错误分类，不建立租约或新授权。原tenant/node/COMMIT边界错误规则、未知码、>200示例后的异常与overflow失败条件不变；撤销前到达且没有权威退休证明的错误仍FAIL。
+
+`--wait-profile`只对声明的4个租户保存逐单位明细，其余仍记录全量直方图，正式负载和错误计数不抽样。每个单位有独立unit_id，同时保留原request ID；调度器复用request ID不会覆盖旧单位。SQL区间关联group/unit和PG PID；group开销不能伪归给一个单位。观察器代码保留原SQL、事务、guard、COMMIT和错误；任何profile仍不能提供正式验收。
+
+两项局部锁等待改进（读写分组、依赖只读图完成）均未获稳定完整SLO收益，已撤回。原PG kernel和批处理方式保持。最新四组仍FAIL，两浏览器后续窗口NOT_RUN；不得继续相同无新信息的重跑或以更改门槛/资源交付通过。
+
+桌面构建的官网校验文件可经已存在的本地代理取得。先在任务allowlist环境核对代理可用性，只为该命令设置代理；本次实际入口如下，Node仍正常校验TLS和官方SHA，未改全局代理：
+
+```sh
+HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 NO_PROXY=127.0.0.1,localhost node --use-env-proxy --import tsx scripts/test-desktop.ts
+```
+
+最终新DMG与32项walkthrough、Node官网校验和实际DMG SHA共同绑定；仅本地ad-hoc，不代表Developer ID、公证、发布或日用安装。最新候选与资源回执见[执行记录](review/2026-10-12-multi-device-cloud-execution.md#local-continuation-20261019)。
+
+### 2026-10-19 等待链与同候选复验
+
+诊断仍只通过显式`--wait-profile`启用，正式`--formal`继续在创建资源前拒绝全部profile。`gateway-*-components.json`保留声明的50–53号租户所有SQL调用、原request/独立unit/group、实际slot边界、PID、socket字节/解析/ReadyForQuery；`gateway-*-path.json`记录原HTTP scope、scheduler所有权/操作、Hub唤醒与每租户pump，`gateway-*-chain.json`将原提交/授权与unit关联。PG观察仅由测试admin读取实际backend schedstat及等待/阻塞，不给产品角色额外权限，不保存SQL正文/票据/内容。
+
+调度租约最多16个原提示共享一次local fsync COMMIT，保留每次RLS/隔离检查/服务器时钟/8秒租期与2个租约槽；它不写业务表或授予执行权。Hub每租户至多一个pump，重叠全扫描/唤醒合并，原windows/poll授权与ACK/重传保留。
+
+本轮200条声明原请求中199条可绑定到原提交单位，1条原unknown保留未猜配。观察成本在完整压力下p95达到约354ms，不能以小型对照成本替代它；采样占用不能算精确单请求CPU/WAL时间，原HTTP客户端解码/ACK/Paint终点仍不是完整单条记录。当前四拓扑全部FAIL，后续原窗口未执行须NOT_RUN。参见[本轮报告](/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46/REPORT.md)和同目录`formal-four-summary.json`、`critical-blocker-chain.json`、`request-chain-summary.json`。没有扩pool/限额、延长票据或排空、削减cohort或重放effect。
+
+### 有界容量诊断
+
+在原完整负载argv（保留output／seed／timeout等参数）末尾增加 `--wait-profile --capacity-profile`，只执行原10秒预热cohort，不能作为四拓扑验收；输出包括逐原ID端点、声明租户的SQL/PID/CPU/调度计数，以及最多每200ms观察四条超过200ms调用的targeted-waits.json。只在自有PG建立读取自身PID计数的探针，使用已有管理连接池，不改变生产权限／资源。SQL唯一comment只用于该显式诊断；仅call_id_matched=true的样本能归给原调用，blocker的last_call_id可能指已返回但仍持锁的语句。采样占用不是精确时长或全局比例，observer_ms包含排队／返回／调度。extended protocol只有标识与等待证据，没有伪造CPU分项。缺样／溢出／采集失败如实失败。
+
+失败时first failure、最终原ID lookup、native trace和关停cohort分别保留；原失败Paint不因离线重核变成通过。正式`--formal`拒绝capacity／wait等诊断标志。当前容量与三项撤回候选结论见执行记录2026-10-19“整链容量预算与逐请求等待链”；没有因SLO失败放宽票据、准备期限或降低输入。
