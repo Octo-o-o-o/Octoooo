@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {agentProfileCommand} from "./agent-profile-editor.js";
+import {agentProfileCommand,agentProfileKinds} from "./agent-profile-editor.js";
 import {backupScheduleCommand,startBackupScheduler} from "./backup-schedule.js";
 import {runLinuxManagedService,linuxManagedControl,linuxServiceUnit} from "./linux-managed-service.js";
 import {startTailscaleTlsProxy} from "./tailscale-tls-proxy.js";
@@ -39,7 +39,7 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const command = args.shift() ?? "start";
   if (["help", "--help", "-h"].includes(command)) {
-    console.log("Anyvia Gateway: anyvia [start|init|status|probe|describe|configure|owner-token|cli] [--home <directory>] [arguments]\nconfigure --port <1-65535> --session-scan <true|false>（停止后设置）\nstart 自动初始化并以前台方式运行；Ctrl+C 停止。默认数据目录 ~/.anyvia。\nbackup-file：stdin JSON 导出/检查加密资料包（export/import）；backup-file-cleanup：清理已完成暂存（id）。\nsettings-read：参数清单；settings-preview/settings-apply：stdin JSON 预览/应用，绑定 revision。\nsettings-transfer：stdin JSON 导出/预览选择性配置包；settings-import-apply：按已预览 digest/revision 应用。\ntailscale-access：stdin JSON 预览/启停本节点的 tailnet 入口；不迁移登录身份。\nowner-token 显式显示管理密钥；请仅在自己的终端运行。\nanyvia cli send hello：向本机网关发送一条消息。");
+    console.log("Anyvia Gateway: anyvia [start|init|status|probe|describe|configure|owner-token|cli] [--home <directory>] [arguments]\nconfigure --port <1-65535> --session-scan <true|false>（停止后设置）\nstart 自动初始化并以前台方式运行；Ctrl+C 停止。默认数据目录 ~/.anyvia。\nbackup-file：stdin JSON 导出/检查加密资料包（export/import）；backup-file-cleanup：清理已完成暂存（id）。\nsettings-read：参数清单；settings-preview/settings-apply：stdin JSON 预览/应用，绑定 revision。\nsettings-transfer：stdin JSON 导出/预览选择性配置包；settings-import-apply：按已预览 digest/revision 应用。\ntailscale-access：stdin JSON 预览/启停本节点的 tailnet 入口；不迁移登录身份。\nagent-profile：stdin JSON 逐字段读取/暂存 Agent 配置；通过 settings-apply 应用。\nbackup-schedule：stdin JSON 读取/保存/运行自动备份策略和本机口令托管。\nmanaged-unit/managed-start/managed-control：Linux 用户服务定义、监督启动与恢复切换。\nowner-token 显式显示管理密钥；请仅在自己的终端运行。\nanyvia cli send hello：向本机网关发送一条消息。");
     return;
   }
   if (!["agent-profile", "backup-schedule", "managed-start", "managed-control", "managed-unit", "start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state", "desktop-tls", "upgrade-status", "upgrade-observe", "upgrade-adopt-current", "restore-status", "restore-begin", "restore-prepare", "restore-verify", "restore-rollback", "backup-file", "backup-file-cleanup", "tailscale-access", "settings-read", "settings-preview", "settings-apply", "settings-transfer", "settings-import-apply"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
@@ -127,7 +127,11 @@ async function main(): Promise<void> {
     OCTO_EVENT_LOG: saved.OCTO_EVENT_LOG ?? join(home, "logs", "events.jsonl"),
     OCTO_DEVICES_PATH: saved.OCTO_DEVICES_PATH ?? join(root, "devices.yaml"),
   };
-  const config = loadConfig(env, home, { envFile,resourcesRoot:root });
+  // Local configuration repair must remain available when an existing profile
+  // fails its parser. Apply/stage still validate the complete proposed settings.
+  const repairCommand = ["agent-profile", "init", "describe", "probe", "status", "configure", "settings-read", "settings-preview", "settings-apply", "settings-import-apply", "desktop-state", "desktop-tls"].includes(command);
+  const profileKeys = new Set(agentProfileKinds.map(kind => kind.key));
+  const config = loadConfig(repairCommand ? Object.fromEntries(Object.entries(env).filter(([key]) => !profileKeys.has(key))) : env, home, { envFile,resourcesRoot:root });
   config.personalBackup ??= localBackupConfiguration(home);
   if(command==="agent-profile"||command==="backup-schedule"||command==="backup-file"||command==="settings-transfer"||command==="backup-file-cleanup"||command==="tailscale-access"){
     const chunks:Buffer[]=[];let size=0;

@@ -31,7 +31,8 @@ import ServiceManagement
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in Task { @MainActor in self?.rebuildMenu() } }
         showSetup()
         Task {
-            if walkthrough { await DesktopWalkthrough.run(self, arguments: arguments) }
+            if arguments.contains("--settings-walkthrough") { await SettingsWalkthrough.run(self, arguments: arguments) }
+            else if walkthrough { await DesktopWalkthrough.run(self, arguments: arguments) }
             else { await host.prepare() }
         }
     }

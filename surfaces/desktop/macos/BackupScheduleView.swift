@@ -31,7 +31,7 @@ struct BackupScheduleView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("自动备份与口令托管").font(.title2)
-            Text("网关运行且登录钥匙串可用时自动备份。离线后重新运行会补做一次；锁定时失败并稍后重试。口令不随备份迁移，请另存文件口令和原资料库口令。").font(.caption)
+            Text("网关运行且登录钥匙串可用时自动备份。离线后重新运行会补做一次；锁定时失败并稍后重试。口令不随备份迁移，请另存文件口令和原资料库口令。").font(.caption).fixedSize(horizontal: false, vertical: true)
             Toggle("启用无人值守备份", isOn: $enabled)
             Stepper("间隔：\(hours) 小时", value: $hours, in: 1...720)
             Stepper("保留：\(keep) 个备份", value: $keep, in: 1...365)
@@ -39,7 +39,7 @@ struct BackupScheduleView: View {
             Button("选择目录…") { let panel = NSOpenPanel(); panel.canChooseFiles = false; panel.canChooseDirectories = true; if panel.runModal() == .OK { directory = panel.url?.standardizedFileURL.path ?? directory } }
             SecureField("新文件口令（至少 12 字符；留空保留现有）", text: $phrase)
             SecureField("再次输入新口令", text: $confirmation)
-            Text(status).font(.caption).textSelection(.enabled)
+            Text(status).font(.caption).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
             HStack { Button("保存") { action("save") }; Button("立即备份并验证") { action("run") }; Button("移除已停用的托管口令") { action("forget") } }
             Button("关闭") { phrase = ""; confirmation = ""; dismiss() }

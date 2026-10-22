@@ -46,6 +46,9 @@ struct AgentProfilesView: View {
                     if !array.isEmpty { Button("删除最后一项") { var next = array; next.removeLast(); set(entry.path) { _ in next } } }
                 }
             } else if let object = entry.value as? [String: Any] {
+                if entry.path.last == "grok", let nested = (kind["nestedOptional"] as? [String: [String: Any]])?["grok"] {
+                    Button(object["proxy"] == nil ? "添加 Grok 本机代理（请核对端口）" : "移除 Grok 本机代理") { var next = object; if next["proxy"] == nil { next["proxy"] = nested["proxy"] } else { next.removeValue(forKey: "proxy") }; set(entry.path) { _ in next } }
+                }
                 if let optional = kind["optional"] as? [String: Any], object["root"] != nil {
                     HStack { ForEach(optional.keys.sorted(), id: \.self) { name in Button(object[name] == nil ? "添加 \(name)" : "移除 \(name)") { var next = object; if next[name] == nil { next[name] = optional[name] } else { next.removeValue(forKey: name) }; set(entry.path) { _ in next } } } }
                 }
@@ -59,11 +62,11 @@ struct AgentProfilesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Agent profile 编辑器").font(.title2)
-            Text("逐字段配置本机路径和运行参数，保存后沿用运行时校验并重启。登录、工具授权及真实隔离验证继续在原连接页面完成。OpenClaw 密钥留空保持。").font(.caption)
+            Text("逐字段配置本机路径和运行参数，保存后沿用运行时校验并重启。登录、工具授权及真实隔离验证继续在原连接页面完成。OpenClaw 密钥留空保持。").font(.caption).fixedSize(horizontal: false, vertical: true)
             Picker("Agent 类型", selection: $key) { ForEach(kinds.compactMap { $0["key"] as? String }, id: \.self) { item in Text(kinds.first { $0["key"] as? String == item }?["label"] as? String ?? item).tag(item) } }
             ScrollView { VStack(alignment: .leading, spacing: 10) { ForEach(rows) { entry in row(entry) } } }
             if !error.isEmpty { Text(error).foregroundStyle(.red) }
-            HStack { Button("关闭") { dismiss() }; Button("验证、保存并重启") { confirm = true } }
+            HStack { Button("按类型模板重建表单") { document = kind["template"] ?? [String: Any](); error = "已重建未保存表单，请填写实际值后验证保存。" }; Button("关闭") { dismiss() }; Button("验证、保存并重启") { confirm = true } }
         }.padding(24).frame(width: 700, height: 640).disabled(busy).interactiveDismissDisabled(busy)
         .task { do { _ = try await host.tool("init"); let data = try await host.localConfiguration("agent-profile", ["action": "list"]); let result = try JSONSerialization.jsonObject(with: data) as! [String: Any]; kinds = (result["kinds"] as? [[String: Any]] ?? []).filter { $0["available"] as? Bool == true }; key = kinds.first?["key"] as? String ?? "" } catch { self.error = error.localizedDescription } }
         .onChange(of: key) { _ in Task { busy = true; defer { busy = false }; do { try await load() } catch { self.error = error.localizedDescription } } }

@@ -1,7 +1,9 @@
 /** Run against a platform-built installer entry, using fresh synthetic homes. */
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {writePrivateFileExclusive} from '../apps/gateway/src/private-fs.js';
 const [entryArg,homeArg]=process.argv.slice(2);if(!entryArg||!homeArg)throw Error('Usage: <installer-entry> <new-fixture-home>');
 const entry=resolve(entryArg),home=resolve(homeArg);
 const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('OCTO_')&&!key.startsWith('DOTENV_')&&key!=='ANYVIA_HOME'));
@@ -18,4 +20,12 @@ const merged=call('settings-transfer',{action:'preview',path,phrase,keys:['OCTO_
 const replaced=call('settings-transfer',{action:'preview',path,phrase,keys:['OCTO_ASSISTANT_LLM_MODEL'],mode:'replace'});assert.equal(replaced.changes.length,1);
 call('settings-import-apply',{action:'apply',path,phrase,keys:['OCTO_ASSISTANT_LLM_MODEL'],mode:'replace',confirmedCredentials:[],expectedRevision:replaced.revision,archiveSha256:replaced.archiveSha256});
 const final=call('settings-read');assert.equal(final.settings.find((v:{key:string})=>v.key==='OCTO_PORT').value,'8787');assert.equal(final.settings.find((v:{key:string})=>v.key==='OCTO_ASSISTANT_LLM_MODEL').value,'portable-fixture');
-console.log(JSON.stringify({platform:process.platform,fields:final.settings.length,previewApplyCAS:true,portReset:true,selectiveMergeReplace:true}));
+const envFile=join(home,'gateway.env'),original=readFileSync(envFile,'utf8'),broken=join(home,'broken-profile.json');
+writePrivateFileExclusive(broken,JSON.stringify({unexpected:true}));
+writeFileSync(envFile,original+'\nANYVIA_OPENCODE_CONNECTION_FILE='+broken+'\n');
+const profile=call('agent-profile',{action:'read',key:'ANYVIA_OPENCODE_CONNECTION_FILE'});
+assert.equal(profile.document.unexpected,true);
+const document=structuredClone(profile.kind.template);document.root=home;document.executable=process.execPath;document.hostId='repair-fixture';
+const repaired=call('agent-profile',{action:'stage',key:'ANYVIA_OPENCODE_CONNECTION_FILE',expectedRevision:profile.revision,document});
+call('settings-apply',repaired);assert.equal(call('agent-profile',{action:'read',key:'ANYVIA_OPENCODE_CONNECTION_FILE'}).document.hostId,'repair-fixture');
+console.log(JSON.stringify({profileRepair:true,platform:process.platform,fields:final.settings.length,previewApplyCAS:true,portReset:true,selectiveMergeReplace:true}));

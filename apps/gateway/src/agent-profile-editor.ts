@@ -1,4 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
+import {unlinkSync} from 'node:fs';
 import {join} from 'node:path';
 import {parse} from 'dotenv';
 import {ensurePrivateDirectory,readPrivateFileSync,writePrivateFileExclusive} from './private-fs.js';
@@ -14,7 +15,7 @@ const basic={root:path,executable:path,hostId:'replace-me',maxRuntimes:1};
 export const agentProfileKinds=[
  {key:'ANYVIA_CODEX_CONNECTIONS_FILE',label:'Codex',template:{...basic,binaryVersion:'codex-cli 0.0.0',binarySHA256:'',schemaDigest:''}},
  {key:'ANYVIA_CLAUDE_CONNECTIONS_FILE',label:'Claude',template:[{id:'replace-me',...basic}]},
- {key:'ANYVIA_ACP_CONNECTIONS_FILE',label:'ACP / Gemini / Cursor / Hermes / Grok',template:[{id:'replace-me',provider:'generic-acp',...basic,args:[],version:'replace-me',files:[{path,sha256:''}]}],optional:{grok:{credentialFile:path,maxOutputTokens:1024}}},
+ {key:'ANYVIA_ACP_CONNECTIONS_FILE',label:'ACP / Gemini / Cursor / Hermes / Grok',template:[{id:'replace-me',provider:'generic-acp',...basic,args:[],version:'replace-me',files:[{path,sha256:''}]}],optional:{grok:{credentialFile:path,maxOutputTokens:1024}},nestedOptional:{grok:{proxy:'http://127.0.0.1:8080'}}},
  {key:'ANYVIA_OPENCODE_CONNECTION_FILE',label:'OpenCode',template:basic},
  {key:'ANYVIA_OPENCLAW_CONNECTION_FILE',label:'OpenClaw',template:{url:'wss://replace-me.invalid',hostId:'replace-me',token:'',bindingKey:''}},
  {key:'ANYVIA_CONTROLLED_CODEX_FILE',label:'受管 Codex · Linux',platform:'linux',template:{root:path,codex:path,bridge:path,hostId:'replace-me'}},
@@ -53,7 +54,7 @@ export function agentProfileCommand(home:string,envFile:string,resourcesRoot:str
   const directory=join(home,'agent-profiles');ensurePrivateDirectory(directory);const candidate=join(directory,randomUUID()+'.json');
   writePrivateFileExclusive(candidate,JSON.stringify(next));
   // Reuse all actual runtime parsers, including platform/shape restrictions.
-  loadConfig({...env,[kind.key]:candidate,OCTO_DB_PATH:env.OCTO_DB_PATH??join(home,'data/gateway.sqlite'),OCTO_EVENT_LOG:env.OCTO_EVENT_LOG??join(home,'logs/events.jsonl'),OCTO_DEVICES_PATH:env.OCTO_DEVICES_PATH??join(resourcesRoot,'devices.yaml')},home,{envFile,resourcesRoot});
+  try{loadConfig({...env,[kind.key]:candidate,OCTO_DB_PATH:env.OCTO_DB_PATH??join(home,'data/gateway.sqlite'),OCTO_EVENT_LOG:env.OCTO_EVENT_LOG??join(home,'logs/events.jsonl'),OCTO_DEVICES_PATH:env.OCTO_DEVICES_PATH??join(resourcesRoot,'devices.yaml')},home,{envFile,resourcesRoot});}catch(error){unlinkSync(candidate);throw error;}
   return {expectedRevision:settingsRevision(content),updates:{[kind.key]:candidate}};
  }finally{lease.close();}
 }
