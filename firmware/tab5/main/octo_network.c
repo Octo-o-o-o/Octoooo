@@ -4,6 +4,7 @@
 #include "../../shared/personal_summary.h"
 #include "presentation_avatar_esp.h"
 #include "octo_network.h"
+#include "octo_device_status.h"
 #include "octo_page.h"
 
 #include <ctype.h>
@@ -1234,12 +1235,19 @@ static void wifi_event_handler(void *argument, esp_event_base_t base, int32_t ev
     (void)argument;
     (void)event_data;
     if (base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
+        octo_device_status_wifi_link(false);
         esp_wifi_connect();
+    } else if (base == WIFI_EVENT && event_id == WIFI_EVENT_STA_CONNECTED) {
+        octo_device_status_wifi_link(true);
+    } else if (base == WIFI_EVENT && event_id == WIFI_EVENT_STA_STOP) {
+        octo_device_status_wifi_link(false);
     } else if (base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
+        octo_device_status_wifi_link(false);
         xEventGroupClearBits(s_wifi_events, OCTO_WIFI_CONNECTED_BIT);
         octo_ui_set_status("Wi-Fi 断开，正在重连", false);
         esp_wifi_connect();
     } else if (base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
+        octo_device_status_wifi_link(true);
         xEventGroupSetBits(s_wifi_events, OCTO_WIFI_CONNECTED_BIT);
         start_sntp_once();
         octo_ui_set_status("Wi-Fi 已连接，正在连接网关", false);

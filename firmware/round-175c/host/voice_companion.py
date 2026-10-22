@@ -110,7 +110,7 @@ def submit(gateway, request, project, journal, device):
 def render_voice(font_path, project, phase, text, page=0, reminder_count=0):
     image=Image.new('RGB',(466,466),INK); draw=ImageDraw.Draw(image)
     small=ImageFont.truetype(str(font_path),19); body=ImageFont.truetype(str(font_path),28)
-    for i,line in enumerate(wrapped(project or '本机 Agent',small,300)[:2]): draw.text((233,57+i*25),line,font=small,fill=COPPER,anchor='mm')
+    for i,line in enumerate(wrapped(project or '本机 Agent',small,210)[:2]): draw.text((215,57+i*25),line,font=small,fill=COPPER,anchor='mm')
     titles={'ready':'按住下方按钮说话','recording':'正在录音 · 松开结束','uploading':'正在读取麦克风录音','transcribing':'正在转写','draft':'核对文字后确认发送','submitting':'等待 Agent 回复','reply':'Agent 回复','error':'暂时未完成','checking':'正在核对原请求','unknown':'原请求仍需核对'}
     draw.text((233,116),titles.get(phase,phase),font=small,fill=COPPER,anchor='mm')
     lines=wrapped(text,body,300); pages=max(1,(len(lines)+4)//5); page=min(page,pages-1)
@@ -157,7 +157,7 @@ def main():
     threading.Thread(target=reader,daemon=True).start()
     project=None; checked=0.; epoch=0; uptime=0; ready=False; hidden=False
     phase='ready'; text='先说一句测试话语'; page=0; pages=1; recording=None; captured=None
-    sequence=int(time.time())&0xffffffff; last_frame=0.; next_catalog=0.; draft_sequences=set()
+    sequence=int(time.time())&0xffffffff; last_frame=0.; next_catalog=0.; draft_sequences=set();last_status_log=0.
     work=None; work_kind=''; catalog_work=None; generation=0; work_generation=0
     last_interaction=time.monotonic(); ambient_path=args.identity.with_suffix('.ambient.json')
     view=('voice','personal','attention','usage','ambient').index(args.view); views={}; views_work=None; next_views=0.; read_id=None; view_sequences={};read_work=None
@@ -185,6 +185,10 @@ def main():
                 if not isinstance(kind,str): continue
                 if kind=='firmware_audio':log('firmware_audio',message=event.get('message',''));continue
                 if kind=='ready' and event.get('firmware')=='anyvia-round-175c-v2':
+                    if isinstance(event.get('status'),dict) and now-last_status_log>=30:
+                        fields=('pmic_known','battery_present','battery_known','battery_percent','charging','usb_connected','gateway_known','gateway_ok','drawn')
+                        log('device_status',**{key:event['status'][key] for key in fields if type(event['status'].get(key)) in (bool,int)})
+                        last_status_log=now
                     if epoch and epoch!=event.get('epoch'): invalidate()
                     epoch=event.get('epoch',0);uptime=event.get('uptime_ms',0)
                     if type(event.get('private')) is bool: hidden=event['private']
@@ -292,6 +296,10 @@ def main():
                 if len(view_sequences)>8:view_sequences.clear()
 
                 if journal.exists() and phase!='unknown': flags=0
+                # USB link metadata is separate from action permission and uses
+                # only a fresh successful authenticated device projection.
+                flags |= 0x20
+                if views and now-views.get('checked',0)<12: flags |= 0x40
                 sequence=(sequence+1)&0xffffffff
                 packet=bytearray(frame(image,sequence,epoch,uptime+8000));struct.pack_into('<H',packet,6,flags);struct.pack_into('<I',packet,len(packet)-4,zlib.crc32(packet[:-4])&0xffffffff)
                 port.write(packet);last_frame=now
@@ -301,7 +309,7 @@ def main():
                     if len(draft_sequences)>8: draft_sequences.remove(min(draft_sequences))
                 if args.evidence:
                     args.evidence.mkdir(parents=True,exist_ok=True);image.save(args.evidence/'round-current.png')
-                    report.update(phase=phase,view=view,frameSequence=sequence,epoch=epoch,summaryRevisions=[item['revision'] for item in views.get('summary',[])],reminderCount=len(views.get('attention',[])),quotaAccounts=len(views.get('quota',{}).get('accounts',[])))
+                    report.update(phase=phase,view=view,frameSequence=sequence,epoch=epoch,gatewayOk=bool(flags&0x40),summaryRevisions=[item['revision'] for item in views.get('summary',[])],reminderCount=len(views.get('attention',[])),quotaAccounts=len(views.get('quota',{}).get('accounts',[])))
                     (args.evidence/'round-current.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
             time.sleep(.01)
       finally:

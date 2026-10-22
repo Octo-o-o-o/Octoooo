@@ -1,6 +1,7 @@
 import sys,time,uuid
 from pathlib import Path
 import unittest
+from urllib.error import HTTPError
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'host'))
 from device_views import content_pages,read_views
 
@@ -24,4 +25,15 @@ class Views(unittest.TestCase):
                 return {'activities':[]} if path=='/v1/activities' else {'quota':{'accounts':[]}}
         gateway=Gateway();snapshot=read_views(gateway)
         self.assertEqual(gateway.calls,['/v1/activities','/v1/quota']);self.assertEqual(snapshot['attention'],[])
+    def test_locked_vault_preserves_independently_authorized_feeds(self):
+        class Gateway:
+            def pages(self):raise HTTPError('https://node/catalog',423,'Locked',None,None)
+            def request(self,path):return {'activities':[]} if path=='/v1/activities' else {'quota':{'accounts':[{'provider':'test'}]}}
+        snapshot=read_views(Gateway())
+        self.assertTrue(snapshot['personal_locked']);self.assertEqual(snapshot['summary'],[])
+        self.assertEqual(len(snapshot['quota']['accounts']),1)
+    def test_device_authentication_failure_is_not_hidden(self):
+        class Gateway:
+            def pages(self):raise HTTPError('https://node/catalog',401,'Unauthorized',None,None)
+        with self.assertRaises(HTTPError):read_views(Gateway())
 if __name__=='__main__':unittest.main()

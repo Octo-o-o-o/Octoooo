@@ -1,4 +1,9 @@
-#define AppVersion "0.1.0"
+#ifndef AppVersion
+  #define AppVersion "0.1.3"
+#endif
+#ifndef ShellIconFile
+  #error ShellIconFile must name the content-addressed shell ICO in the stage icons directory
+#endif
 #ifndef Stage
   #error Stage must name the complete runtime directory
 #endif
@@ -19,7 +24,7 @@ Compression=lzma2/fast
 SolidCompression=no
 WizardStyle=modern
 SetupIconFile=Anyvia\Assets\anyvia.ico
-UninstallDisplayIcon={app}\Anyvia.exe
+UninstallDisplayIcon={app}\icons\{#ShellIconFile}
 CloseApplications=no
 RestartApplications=no
 [Tasks]
@@ -27,12 +32,20 @@ Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb"
 [Icons]
-Name: "{group}\Anyvia"; Filename: "{app}\Anyvia.exe"
-Name: "{group}\Uninstall Anyvia"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Anyvia"; Filename: "{app}\Anyvia.exe"; Tasks: desktopicon
+Name: "{group}\Anyvia"; Filename: "{app}\Anyvia.exe"; WorkingDir: "{app}"; IconFilename: "{app}\icons\{#ShellIconFile}"; AppUserModelID: "Anyvia.Desktop"; Check: NewShortcut(ExpandConstant('{group}\Anyvia.lnk'))
+Name: "{group}\Uninstall Anyvia"; Filename: "{uninstallexe}"; IconFilename: "{app}\icons\{#ShellIconFile}"; Check: NewShortcut(ExpandConstant('{group}\Uninstall Anyvia.lnk'))
+Name: "{autodesktop}\Anyvia"; Filename: "{app}\Anyvia.exe"; WorkingDir: "{app}"; IconFilename: "{app}\icons\{#ShellIconFile}"; AppUserModelID: "Anyvia.Desktop"; Tasks: desktopicon; Check: NewShortcut(ExpandConstant('{autodesktop}\Anyvia.lnk'))
 [Run]
+Filename: "{app}\Anyvia.exe"; Parameters: "--refresh-shell"; Flags: runhidden waituntilterminated
 Filename: "{app}\Anyvia.exe"; Description: "Open Anyvia"; Flags: nowait postinstall skipifsilent
 [Code]
+function NewShortcut(const ShortcutPath: String): Boolean;
+begin
+  // Existing launch fields are user data. The post-install native helper
+  // updates only owned links' icon/identity, preserving all launch fields.
+  Result := not FileExists(ShortcutPath);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var Saved: String;
 begin

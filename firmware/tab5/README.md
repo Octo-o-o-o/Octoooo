@@ -2,7 +2,9 @@
 
 ## 当前界面（2026-10-20）
 
-完整 UI 源码已新增右上角电量／Wi-Fi 融合标识，覆盖待机、布局编辑、语音、子页与配对；外圈表示电量，中心表示信号强弱，区分低电、充电、断网及未知。每 5 秒后台读取 INA226 与实际 RSSI，15 秒过期；电量采用 2S 电池电压估算，不改充电／电源控制。构建和原生渲染已通过，**尚未刷入设备**，数据来源、估算边界与产物见[实施记录](../../docs/implementation/2026-10-20-tab5-device-status.md)。全局默认展示要求见[电池设备状态标识规范](../../docs/brand/design-translation.md#电池设备状态标识统一规范2026-10-20)。
+网关服务已恢复，并刷入 `tab5-sync-status-20261020` 验证设备认证、分页快照、提醒及用量。真机发现 P4 硬件 AES 在显示／音频 DMA 内存碎片下导致 TLS 握手失败；默认改用软件 AES，证书校验保留。主动重连和六页读取未再出现 TLS 分配失败。最新制品与双设备验收见[网关恢复与圆屏记录](../../docs/implementation/2026-10-20-gateway-round-status-live.md)。
+
+右上角电量／Wi-Fi 融合标识已刷入并完成真机检查，覆盖待机、布局编辑、业务页；外圈表示电量，中心表示信号强弱，区分低电、充电、断网及未知。每 5 秒后台读取 INA226 与真实 RSSI，15 秒过期；连接状态同时跟随实际网络事件，电量采用 2S 电池电压估算，不改充电控制。已修复 ESP-Hosted 的 RSSI 遗漏，断网与自动恢复通过；Wi-Fi 连通与网关业务状态分开。当前版本、14 张真机截图及验证边界见[真机验收记录](../../docs/implementation/2026-10-20-tab5-device-status-live.md)。全局要求见[电池设备状态标识规范](../../docs/brand/design-translation.md#电池设备状态标识统一规范2026-10-20)。
 
 新增可切换的中文「控制台」风格，简约界面与原待机布局保留。入口为设置 → 显示与阅读 → 界面风格，配色独立。当前安装、截图与验收见 [中文控制台记录](../../docs/implementation/2026-10-20-console-style.md)。
 
@@ -45,6 +47,8 @@ idf.py --version
 
 ## 构建追溯 manifest
 
+除原有 SDIO 补丁外，`esp-hosted-ap-info-rssi.patch` 是必需补丁，在 P4 host 的 AP 信息响应中保留 RSSI。`apply-hosted-patches.py` 按基线检查并幂等应用，缺失或基线漂移时停止；不需要为此刷写 C6。
+
 ESP-Hosted 的 RX/TX 分配修复保存在 `patches/`：RX 按实际帧长、TX 按 SDIO 块向上
 对齐分配，保留外部 DMA 内存优先策略与原队列大小；被拒绝的超长 zero-copy TX 也释放所有权。
 第十七轮核对组件自带校验清单的 3160 个文件，仅该 SDIO 文件不同；逆向移除两个补丁后
@@ -52,6 +56,8 @@ ESP-Hosted 的 RX/TX 分配修复保存在 `patches/`：RX 按实际帧长、TX 
 缺失或基线不匹配时停止。不要删除已有 `managed_components` 来处理补丁失败。
 可用 `python3 firmware/tab5/tests/test_hosted_tx_ownership.py` 从仓库根运行实际 TX 分支的
 宿主 ASan/UBSan 所有权回归；这不替代 SDIO 真机测试。
+
+USB 串口 `octo status` 只读输出缓存电量、电压、充电电流和 Wi-Fi 信号；电流正值表示充电。`octo wifi test` 是本机临时断网验收，停止 Wi-Fi 后约 20 秒自动重新启动，不改任何持久网络配置。
 
 USB 串口诊断命令：`octo memory`、`octo tasks`、`octo ps`、`octo c6`（只读 RPC 版本查询，
 失败时显示 unknown）。第十七轮连接的 C6 返回 1.4.1；启动 TLV 中的 0.0.0 不能替代此结果。

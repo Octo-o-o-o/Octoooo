@@ -76,7 +76,7 @@ static inline void octo_status_indicator_draw(lv_event_t *event, const octo_devi
         line.p1 = (lv_point_precise_t){cx - 12, cy - 13};
         line.p2 = (lv_point_precise_t){cx + 12, cy + 10};
         lv_draw_line(layer, &line);
-    } else if (!status->wifi_known) {
+    } else if (!status->wifi_known || (status->wifi_connected && bars == 0)) {
         line.p1 = (lv_point_precise_t){cx - 5, cy + 13};
         line.p2 = (lv_point_precise_t){cx + 5, cy + 13};
         lv_draw_line(layer, &line);

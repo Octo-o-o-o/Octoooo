@@ -32,7 +32,7 @@ internal sealed class GatewaySetupForm : Form
 
         var header = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 2, Margin = new(0, 0, 0, 20) };
         header.ColumnStyles.Add(new(SizeType.Absolute, 64)); header.ColumnStyles.Add(new(SizeType.Percent, 100));
-        brand = new PictureBox { Image = DesktopStyle.AppIcon.ToBitmap(), Size = new(52, 52), SizeMode = PictureBoxSizeMode.Zoom, Margin = new(0, 4, 12, 0), TabStop = false };
+        brand = new PictureBox { Image = DesktopStyle.CreateBrandImage(), Size = new(52, 52), SizeMode = PictureBoxSizeMode.Zoom, Margin = new(0, 4, 12, 0), TabStop = false };
         var heading = Stack(); heading.BackColor = DesktopStyle.Paper;
         heading.Controls.Add(DesktopStyle.Label("Anyvia", 25, true));
         heading.Controls.Add(DesktopStyle.Label("本机网关 · 连接你的设备与事项", 11, muted: true));
@@ -64,8 +64,7 @@ internal sealed class GatewaySetupForm : Form
         footer.Margin = new(0, 0, 0, 8); body.Controls.Add(Wrap(footer));
         scroll.ClientSizeChanged += (_, _) => FitContent();
         Shown += (_, _) => FitContent();
-        float scale = DeviceDpi / 96f;
-        Scale(new SizeF(scale, scale));
+        DesktopStyle.CompleteLayout(this);
         FitContent();
     }
 
@@ -103,7 +102,7 @@ internal sealed class GatewaySetupForm : Form
         status.Text = host.Status;
         status.ForeColor = host.Ready ? DesktopStyle.Accent : DesktopStyle.Ink;
         address.Text = host.Origin.Length > 0 ? host.Origin : "初始化后可连接本机网关。";
-        StartGateway.Text = host.Ready ? "网关运行中" : host.OwnerToken.Length == 0 ? "初始化并启动" : "启动网关";
+        StartGateway.Text = busy ? "正在处理…" : host.Ready ? "网关运行中" : host.OwnerToken.Length == 0 ? "初始化并启动" : "启动网关";
         StartGateway.Enabled = !busy && !host.Ready && host.Recovery is null;
         StopGateway.Enabled = !busy && host.Ready;
         OpenPanel.Enabled = !busy && host.Ready;

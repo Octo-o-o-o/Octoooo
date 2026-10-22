@@ -7,7 +7,27 @@ internal static class Program
 {
     [STAThread] static void Main(string[] args)
     {
+        DesktopShell.InitializeProcess();
         ApplicationConfiguration.Initialize();
+        if(args.Length==3 && args[0]=="--icon-check") { WindowsIconCheck.Run(args[1],args[2]); return; }
+        if(args.Length==1 && args[0]=="--refresh-shell") { var result=DesktopShell.RefreshInstalledShortcuts(); Environment.ExitCode=System.Text.Json.JsonSerializer.SerializeToElement(result).GetProperty("passed").GetBoolean()?0:1; return; }
+        if(args.Length==2 && args[0]=="--shell-check") {
+            var installed=DesktopShell.InspectInstalled();
+            var renders=new List<object>();var errors=new List<object>();
+            string output=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!,"shortcut-renders");Directory.CreateDirectory(output);
+            int index=0;foreach(var path in DesktopShell.ShortcutPaths()) {
+                DesktopShell.Shortcut? link;try{link=DesktopShell.InspectShortcut(path);}catch{continue;}
+                if(DesktopShell.SamePath(link.Target,DesktopShell.Executable)||DesktopShell.SamePath(link.Target,DesktopShell.Uninstaller)) {
+                    try { renders.Add(WindowsIconCheck.CheckShortcut(path,output,index++)); }
+                    catch(Exception error) { errors.Add(new{shortcut=path,error=error.ToString()}); }
+                }
+            }
+            bool passed=System.Text.Json.JsonSerializer.SerializeToElement(installed).GetProperty("passed").GetBoolean()&&errors.Count==0;
+            File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{passed,installed,shortcutRenders=renders,errors},new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
+            Environment.ExitCode=passed?0:1;
+            return;
+        }
+        if(args.Length==2 && args[0]=="--appearance-check") { AppearanceCheck.Run(args[1]); return; }
         foreach(System.Collections.DictionaryEntry pair in Environment.GetEnvironmentVariables())
             if(((string)pair.Key).StartsWith("WEBVIEW2_",StringComparison.OrdinalIgnoreCase))Environment.SetEnvironmentVariable((string)pair.Key,null);
         if(args.Length==3 && args[0]=="--walkthrough") { Walkthrough.Run(args[1],args[2]); return; }
@@ -25,6 +45,8 @@ public sealed class DesktopContext : ApplicationContext
 {
     private readonly GatewayHost host;
     private readonly NotifyIcon tray;
+    private Icon trayIcon;
+    private readonly UserPreferenceChangedEventHandler themeChanged;
     private readonly GatewaySetupForm setup;
     private OwnerPanel? panel;
     private OwnerPanel? intentPanel;
@@ -53,9 +75,9 @@ public sealed class DesktopContext : ApplicationContext
         using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))login.Checked=Equals(key?.GetValue("Anyvia"),LoginCommand());
         login.CheckedChanged+=(_,_)=>{using var key=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"); if(login.Checked)key.SetValue("Anyvia",LoginCommand());else if(Equals(key.GetValue("Anyvia"),LoginCommand()))key.DeleteValue("Anyvia",false);};
         setup.FormClosing+=(_,e)=>{if(!exiting){e.Cancel=true;setup.Hide();}};
-        var menu=new ContextMenuStrip();
+        var menu=new ContextMenuStrip { Font = DesktopStyle.UiFont };
         menu.Items.Add("接续当前事项",null,async(_,_)=>await OpenIntent());
-        var shortcut = new ToolStripMenuItem("启用快捷入口 Ctrl+Alt+Space");
+        var shortcut = new ToolStripMenuItem("快捷入口 Ctrl+Alt+Space");
         shortcut.Click += (_,_) => {
             if (intentHotKey is not null) { intentHotKey.Dispose(); intentHotKey = null; shortcut.Checked = false; return; }
             intentHotKey = new IntentHotKey(() => setup.BeginInvoke(async () => await OpenIntent()));
@@ -65,10 +87,16 @@ public sealed class DesktopContext : ApplicationContext
         menu.Items.Add(shortcut);
         menu.Items.Add("打开完整面板",null,async(_,_)=>await OpenPanel());
         menu.Items.Add("网关与设置",null,(_,_)=>{setup.Show();setup.Activate();});
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("启动 / 重试",null,async(_,_)=>await Run(host.Start));
         menu.Items.Add("停止",null,async(_,_)=>await Run(async()=>{await ClosePanels();await host.Stop();}));
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("退出 Anyvia",null,async(_,_)=>await Run(async()=>{host.CancelRecovery();await ClosePanels();await host.Stop(false);await panelDrain;exiting=true;tray!.Visible=false;timer.Stop();setup.Close();ExitThread();}));
-        tray=new NotifyIcon{Icon=DesktopStyle.AppIcon,Text="Anyvia · 尚未初始化",ContextMenuStrip=menu,Visible=true};
+        trayIcon=DesktopStyle.CreateTrayIcon();
+        tray=new NotifyIcon{Icon=trayIcon,Text="Anyvia · 尚未初始化",ContextMenuStrip=menu,Visible=true};
+        themeChanged=(_,_)=>{if(!setup.IsDisposed && setup.IsHandleCreated)setup.BeginInvoke(()=>{if(!exiting)RefreshTrayIcon();});};
+        SystemEvents.UserPreferenceChanged+=themeChanged;
+        setup.DpiChanged+=(_,_)=>RefreshTrayIcon();
         tray.MouseClick+=async(_,e)=>{if(e.Button==MouseButtons.Left){if(host.Ready)await OpenPanel();else {setup.Show();setup.Activate();}}};
         host.Changed+=Refresh;
         host.Unavailable += () => { _ = ClosePanels(); };
@@ -77,6 +105,7 @@ public sealed class DesktopContext : ApplicationContext
         setup.Show();
     }
     private string LoginCommand()=>"\""+Environment.ProcessPath+"\" --home \""+host.Home+"\"";
+    private void RefreshTrayIcon(){var previous=trayIcon;trayIcon=DesktopStyle.CreateTrayIcon();tray.Icon=trayIcon;previous.Dispose();}
     private Task ClosePanels()
     {
         var full = panel; var intent = intentPanel; panel = null; intentPanel = null;
@@ -111,5 +140,5 @@ public sealed class DesktopContext : ApplicationContext
         if(intentPanel is null || intentPanel.IsDisposed)intentPanel=new OwnerPanel(host,true,()=>setup.BeginInvoke(async()=>await OpenPanel()));
         intentPanel.Show();intentPanel.Activate();
     });
-    protected override void Dispose(bool disposing){if(disposing){intentHotKey?.Dispose();intentPanel?.Dispose();timer.Dispose();tray.Dispose();setup.Dispose();host.Dispose();}base.Dispose(disposing);}
+    protected override void Dispose(bool disposing){if(disposing){SystemEvents.UserPreferenceChanged-=themeChanged;intentHotKey?.Dispose();intentPanel?.Dispose();timer.Dispose();tray.Dispose();trayIcon.Dispose();setup.Dispose();host.Dispose();}base.Dispose(disposing);}
 }

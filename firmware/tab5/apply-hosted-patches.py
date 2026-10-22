@@ -6,7 +6,8 @@ import sys
 
 root = Path(__file__).resolve().parents[2]
 patches = sorted((Path(__file__).resolve().parent / 'patches').glob('*.patch'))
-required = {'esp-hosted-rx-frame-allocation.patch', 'esp-hosted-tx-buffer-allocation.patch'}
+required = {'esp-hosted-rx-frame-allocation.patch', 'esp-hosted-tx-buffer-allocation.patch',
+            'esp-hosted-ap-info-rssi.patch'}
 missing = required - {patch.name for patch in patches}
 if missing:
     sys.exit('Missing required ESP-Hosted patches: ' + ', '.join(sorted(missing)))

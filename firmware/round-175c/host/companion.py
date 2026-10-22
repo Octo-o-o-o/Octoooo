@@ -108,7 +108,7 @@ def pages_for(items, font):
 def render(font_path, page=None, position=0, count=0, status="等待授权", detail="请在本人端共享事项摘要"):
     image = Image.new("RGB", (SIZE, SIZE), INK); draw = ImageDraw.Draw(image)
     small = ImageFont.truetype(str(font_path), 20); large = ImageFont.truetype(str(font_path), 34)
-    draw.text((233, 66), "ANYVIA / 现在", font=small, fill=COPPER, anchor="mm")
+    draw.text((205, 66), "ANYVIA / 现在", font=small, fill=COPPER, anchor="mm")
     if page:
         lines = page["lines"]
         draw.text((233, 112), STATES[page["state"]], font=small, fill=COPPER, anchor="mm")
@@ -153,6 +153,7 @@ def main():
     with connection as port:
         pages, index, sequence, next_poll, last_frame = [], 0, int(time.time()) & 0xffffffff, 0., 0.
         hidden, dirty, line, ready = False, True, bytearray(), False
+        gateway_ok = False
         device_epoch, device_uptime = 0, 0
         reported_ready, reported_acceptance = False, None
         while True:
@@ -186,11 +187,13 @@ def main():
             if now >= next_poll:
                 try:
                     updated = pages_for(gateway.pages(), font)
+                    gateway_ok = True
                     # Preserve a fixed case/page if it still exists; never carry text across identity changes.
                     current = pages[index] if pages else None
                     index = next((i for i, p in enumerate(updated) if current and p["caseId"] == current["caseId"] and p["part"] == current["part"]), 0)
                     pages = updated; status, detail = "等待授权", "请在本人端共享事项摘要"
                 except Exception:
+                    gateway_ok = False
                     pages = []; index = 0; status, detail = "连接或许可不可用", "旧内容已清除，请回可信设备核对"
                 dirty = True; next_poll = time.monotonic() + 3
             if pages and pages[index]["expiresAt"] <= time.time() * 1000:
@@ -203,7 +206,9 @@ def main():
                 remaining = min(15000, int(pages[index]["expiresAt"] - time.time() * 1000)) if pages else 15000
                 if remaining <= 0:
                     pages = []; dirty = True; status, detail = "读取许可已到期", "请回可信设备继续"; continue
-                packet = frame(image, sequence, device_epoch, device_uptime + remaining)
+                packet = bytearray(frame(image, sequence, device_epoch, device_uptime + remaining))
+                struct.pack_into('<H',packet,6,0x20 | (0x40 if gateway_ok else 0))
+                struct.pack_into('<I',packet,len(packet)-4,zlib.crc32(packet[:-4])&0xffffffff)
                 if pages and pages[index]["expiresAt"] <= time.time() * 1000:
                     pages = []; dirty = True; status, detail = "读取许可已到期", "请回可信设备继续"; continue
                 port.write(packet); dirty = False; last_frame = time.monotonic()

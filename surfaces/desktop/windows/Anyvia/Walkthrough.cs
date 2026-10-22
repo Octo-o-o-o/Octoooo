@@ -45,6 +45,7 @@ internal static class Walkthrough
                     panel=new OwnerPanel(host);panel.Show();
                     for(int i=0;i<120;i++){await Task.Delay(250);if(panel.Loaded && (await Eval("String(!!document.querySelector('[data-nav=device]'))")).Contains("true"))break;}
                     Require(panel.Loaded,"Panel did not load: "+(panel.LoadError ?? "navigation incomplete"));
+                    Require(panel.ClientSize.Width >= 1150 * panel.DeviceDpi / 96f,"Owner panel initial width lost monitor DPI scaling");
                     await Task.Delay(1500);
                     Require((await Eval("String(window.__ANYVIA_DESKTOP__===true && sessionStorage.getItem('octoooo.ownerToken')===null && localStorage.getItem('octoooo.ownerToken')===null && window.__ANYVIA_DESKTOP_BRIDGE__.takeOwnerToken()==='')")).Contains("true"),"Owner bootstrap missing");
                 });
