@@ -25,6 +25,11 @@ export async function buildDelivery(parent = resolve("artifacts")): Promise<stri
   for (const name of ["desktop-bootstrap.mjs", "desktop-channel.mjs", "managed-desktop-host.mjs", "private-channel.mjs"]) cpSync(join("apps/gateway/src/desktop", name), join(gateway, "runtime", name));
   for (const name of ["decode-pack.mjs", "inspect-pack.mjs", "avatar-limits.mjs"]) cpSync(join("apps/gateway/src/avatars", name), join(gateway, "runtime", name));
   if (process.platform === "win32") for (const name of ["anyvia-private-fs.node", "anyvia-decoder.exe"]) cpSync(`artifacts/windows-native/${name}`, join(gateway, "runtime", name));
+  if(process.platform==="darwin") {
+    const helper=join(gateway,"runtime/anyvia-backup-keychain");
+    execFileSync("xcrun",["swiftc","-O","surfaces/desktop/macos/native/BackupKeychain.swift","-framework","Security","-o",helper],{stdio:"pipe"});
+    execFileSync("codesign",["--force","--sign",process.env.ANYVIA_SIGN_IDENTITY??"-","--identifier","org.anyvia.backup-keychain",helper],{stdio:"pipe"});
+  }
   cpSync("docs/contracts", join(gateway, "docs/contracts"), { recursive: true });
   cpSync("devices.yaml", join(gateway, "devices.yaml"));
   const connector = join(root, "connector");

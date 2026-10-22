@@ -226,8 +226,12 @@ export async function personalHttp(method: string, url: URL, context: {
   }
   const body = requireObject(await context.readJson());
   if (path === "vault") {
-    assertOnlyKeys(body, ["action", "passphrase"]);
+    assertOnlyKeys(body, body.action==="accept-restore"?["action","passphrase","expected"]:["action", "passphrase"]);
     if (body.action === "lock") context.reply(200, vault.lock());
+    else if(body.action==="accept-restore"){
+      if(!context.backup)throw new HttpError(503,"请先配置本机备份与恢复服务");
+      context.reply(200,await context.backup.acceptRestore(requireText(body.passphrase,"passphrase",1024),parsePersonalWriteBoundary(body.expected)));
+    }
     else if (body.action === "initialize" || body.action === "unlock") {
       const passphrase = requireText(body.passphrase, "passphrase", 1024);
       context.reply(200, body.action === "initialize" ? await vault.initialize(passphrase) : await vault.unlock(passphrase));

@@ -45,6 +45,19 @@ function derive(passphrase: string, salt: string): Promise<Buffer> {
     { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (error, key) => error ? reject(error) : resolve(key)));
 }
 
+/** Offline preflight on an authenticated snapshot. Does not migrate, unlock a
+ * running vault, or change its generation. Secrets never enter the receipt. */
+export async function verifySnapshotRecoveryPhrase(db:Database.Database,passphrase:string):Promise<boolean>{
+  if(!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_vault'").get())return false;
+  const row=db.prepare("SELECT * FROM personal_vault WHERE singleton=1").get() as (VaultRow&{active_key_id?:string})|undefined;
+  if(!row)return false;
+  let wrapping:Buffer|undefined,clear:Buffer|undefined;
+  try{wrapping=await derive(passphrase,row.salt);const keyId=row.active_key_id??"vault-v1";
+    clear=rotationOpen(wrapping,JSON.parse(row.wrapped_key),keyId==="vault-v1"?`${row.node_id}:owner:vault-v1`:JSON.stringify(["anyvia-personal-root-v2",row.node_id,row.owner_id,keyId]),32);
+    if(clear.length!==32)throw Error("invalid key");return true;
+  }catch{throw new ClientError("资料库口令不正确；尚未切换当前资料",422);}finally{wrapping?.fill(0);clear?.fill(0);}
+}
+
 /** Single gateway-owned vault. No key is persisted outside an authenticated recovery envelope. */
 export class PersonalVault {
   private key: Buffer | null = null;
@@ -200,6 +213,41 @@ export class PersonalVault {
       if (error instanceof ClientError) throw error;
       throw new ClientError("口令错误或资料库损坏", 422);
     } finally { wrapping?.fill(0); clear?.fill(0); }
+  }
+  /** Explicit Owner takeover, after independently verifying the source secret.
+   * The encrypted node identity stays unchanged; only new authority is enabled.
+   * Every old row quarantine and the restored-grant denylist remain intact. */
+  async acceptRestoredVault(passphrase:string,expected:PersonalWriteBoundary,establishWitness:(runtimeId:string)=>void):Promise<PersonalVaultStatus>{
+    const initial=this.db.transaction(()=>{this.assertOwnerWriteBoundary(expected);return this.requireUnlocked();})(),attempt=this.attemptGeneration;
+    if(!initial.row.restore_quarantined)throw new ClientError("资料库不在恢复隔离中",409);
+    if(this.now()<this.nextUnlockAt)throw new ClientError("请稍后重试恢复确认",429);
+    this.nextUnlockAt=this.now()+1000;
+    let wrapping:Buffer|undefined,clear:Buffer|undefined;
+    try{
+      wrapping=await derive(passphrase,initial.row.salt);
+      clear=rotationOpen(wrapping,JSON.parse(initial.row.wrapped_key),initial.row.active_key_id==="vault-v1"?`${initial.row.node_id}:owner:vault-v1`:JSON.stringify(["anyvia-personal-root-v2",initial.row.node_id,initial.row.owner_id,initial.row.active_key_id]),32);
+      if(attempt!==this.attemptGeneration||this.disposed||!this.key||clear.length!==this.key.length||!timingSafeEqual(clear,this.key))throw Error("changed");
+    }catch{throw new ClientError("恢复口令错误或确认已失效",422);}finally{wrapping?.fill(0);clear?.fill(0);}
+    return this.withObservedTime(time=>this.db.transaction(()=>{
+      this.assertOwnerWriteBoundary(expected);const {row}=this.requireUnlocked();
+      const runtime=this.db.prepare("SELECT id FROM personal_recovery_runtimes WHERE current=1 AND state='staged'").get() as {id:string}|undefined;
+      if(!row.restore_quarantined||!runtime)throw new ClientError("恢复准备身份缺失，请重新准备备份",409);
+      if(this.db.prepare("SELECT 1 FROM personal_objects o WHERE kind='dispatch_grant' AND NOT EXISTS (SELECT 1 FROM personal_restored_grants r WHERE r.grant_id=o.id)").get())throw new ClientError("旧出站授权隔离不完整",409);
+      establishWitness(runtime.id);
+      this.db.prepare("INSERT INTO personal_recovery_attention SELECT ?,space_id,revision,object_id FROM personal_attention_policies").run(runtime.id);
+      this.db.exec("DELETE FROM personal_attention_policies");
+      this.db.prepare("UPDATE personal_recovery_runtimes SET state='active',activated_at=? WHERE id=? AND state='staged'").run(time,runtime.id);
+      this.db.exec("UPDATE personal_vault SET restore_quarantined=0,authority_epoch=authority_epoch+1,vault_generation=vault_generation+1 WHERE singleton=1");
+      this.audit("vault.restore_accepted_source_freshness_unknown",runtime.id,1);
+      return this.status();
+    }).immediate());
+  }
+  /** Scope new singleton configuration away from source-machine history. */
+  recoveryRuntimeId():string|null {
+    // While a new target is staged, retain the source's most recent namespace
+    // for historical reads. Activation selects the new namespace atomically.
+    const row=this.db.prepare("SELECT id FROM personal_recovery_runtimes WHERE state='active' ORDER BY current DESC,rowid DESC LIMIT 1").get() as {id:string}|undefined;
+    return row?.id??null;
   }
   /** Additional recovery-secret factor for one in-flight credential enrollment. Never unlocks or returns key material. */
   async verifyRecoveryConfirmation(passphrase:string,expected:PersonalWriteBoundary):Promise<void>{

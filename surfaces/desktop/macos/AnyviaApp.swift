@@ -31,7 +31,8 @@ import ServiceManagement
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in Task { @MainActor in self?.rebuildMenu() } }
         showSetup()
         Task {
-            if walkthrough { await DesktopWalkthrough.run(self, arguments: arguments) }
+            if arguments.contains("--settings-walkthrough") { await SettingsWalkthrough.run(self, arguments: arguments) }
+            else if walkthrough { await DesktopWalkthrough.run(self, arguments: arguments) }
             else { await host.prepare() }
         }
     }
@@ -86,7 +87,7 @@ import ServiceManagement
         Task {
             guard await host.probe() else { host.fail(DesktopFailure(message: "网关身份或就绪状态已变化，请重新连接。")); return }
             intentPanel?.close(); intentPanel = nil
-            do { if panel == nil { panel = try OwnerPanel(host: host) }; panel?.show() }
+            do { if panel == nil { panel = try OwnerPanel(host: host, openSettings: { [weak self] in self?.showSetup() }) }; panel?.show() }
             catch { host.fail(error) }
         }
     }
@@ -103,7 +104,7 @@ import ServiceManagement
             if let panel { panel.show(); return }
             do {
                 if intentPanel == nil {
-                    intentPanel = try OwnerPanel(host: host, focused: true, openFullPanel: { [weak self] in self?.openPanel() })
+                    intentPanel = try OwnerPanel(host: host, focused: true, openFullPanel: { [weak self] in self?.openPanel() }, openSettings: { [weak self] in self?.showSetup() })
                     intentPanel?.onClose = { [weak self] in self?.intentPanel = nil }
                 }
                 intentPanel?.show()
@@ -113,20 +114,41 @@ import ServiceManagement
 }
 
 struct SetupView: View {
+    @State private var agentProfiles = false
+    @State private var backupSchedule = false
+    @State private var nodeSettings = false
     @ObservedObject var host: GatewayHost
     var openPanel: () -> Void
     let blue = Color(red: 0.24, green: 0.49, blue: 0.82)
     private func restorePhase(_ phase: String) -> String {
         switch phase { case "preparing": return "准备副本"; case "prepared": return "副本已核验"; case "selected": return "已选择副本"; case "started": return "等待新实例核验"; case "blocked": return "需要处理"; default: return "尚未确认" }
     }
-    @MainActor private func chooseRestore() {
-        let picker = NSOpenPanel(); picker.canChooseDirectories = true; picker.canChooseFiles = false; picker.allowsMultipleSelection = false
-        picker.title = "选择 Anyvia 备份目录"; picker.prompt = "选择备份"
-        guard picker.runModal() == .OK, let directory = picker.url else { return }
-        let alert = NSAlert(); alert.messageText = "用所选备份准备独立恢复副本？"
-        alert.informativeText = "此 App 会停止自己启动的网关并关闭本人面板。原目录保留；恢复后仍须独立恢复口令，旧授权、设备和外部作业不会自动恢复。"
-        alert.addButton(withTitle: "确认恢复"); alert.addButton(withTitle: "取消")
-        if alert.runModal() == .alertFirstButtonReturn { Task { await host.restore(directory) } }
+    @MainActor private func backupSecrets(export: Bool, legacy: Bool = false) -> (String, String)? {
+        let alert = NSAlert(); alert.messageText = export ? "设置独立备份文件口令" : "验证恢复口令"
+        alert.informativeText = export ? "至少 12 个字符。请独立保管；遗失后无法解密。下方再次输入同一口令。" : legacy ? "输入资料库口令。验证完成前不会停止当前节点。" : "第一项为备份文件口令，第二项为资料库口令。验证完成前不会停止当前节点。"
+        let first = NSSecureTextField(frame: NSRect(x: 0, y: 42, width: 340, height: 24)), second = NSSecureTextField(frame: NSRect(x: 0, y: 4, width: 340, height: 24))
+        let fields = NSView(frame: NSRect(x: 0, y: 0, width: 340, height: 72)); fields.addSubview(first); if !legacy { fields.addSubview(second) }
+        alert.accessoryView = fields; alert.addButton(withTitle: export ? "创建备份" : "验证"); alert.addButton(withTitle: "取消")
+        defer { first.stringValue = ""; second.stringValue = "" }
+        guard alert.runModal() == .alertFirstButtonReturn, first.stringValue.count >= 12, !export || first.stringValue == second.stringValue else { return nil }
+        return (first.stringValue, second.stringValue)
+    }
+    @MainActor private func chooseBackup() {
+        let picker = NSSavePanel(); picker.title = "保存 Anyvia 加密备份"; picker.nameFieldStringValue = "Anyvia-\(Int(Date().timeIntervalSince1970)).avb"
+        guard picker.runModal() == .OK, let target = picker.url, !FileManager.default.fileExists(atPath: target.path), let secrets = backupSecrets(export: true) else { return }
+        Task { do { _ = try await host.backupFile(["action": "export", "path": target.standardizedFileURL.path, "phrase": secrets.0, "confirmation": secrets.1]); let alert = NSAlert(); alert.messageText = "备份已保存并完成解密完整性校验"; alert.informativeText = "恢复仍需要原资料库口令。"; alert.runModal() } catch { host.reportOperationError(error) } }
+    }
+    @MainActor private func chooseRestore(legacy: Bool = false) {
+        let picker = NSOpenPanel(); picker.canChooseDirectories = legacy; picker.canChooseFiles = !legacy; picker.allowsMultipleSelection = false
+        picker.title = legacy ? "选择旧版 Anyvia 备份目录" : "选择 Anyvia 加密备份文件 (.avb)"
+        guard picker.runModal() == .OK, let selected = picker.url, let secrets = backupSecrets(export: false, legacy: legacy) else { return }
+        Task { do {
+            var body: [String: Any] = ["action": legacy ? "inspect" : "import", "path": selected.standardizedFileURL.path, "vaultPhrase": legacy ? secrets.0 : secrets.1]; if !legacy { body["phrase"] = secrets.0 }
+            let data = try await host.backupFile(body)
+            guard let result = try JSONSerialization.jsonObject(with: data) as? [String: Any], let source = result["activationSourceDirectory"] as? String, let hash = result["databaseSha256"] as? String else { throw DesktopFailure(message: "恢复验证结果不完整。") }
+            let alert = NSAlert(); alert.messageText = "口令与备份已验证，继续恢复？"; alert.informativeText = "停止此 App 拥有的网关，在新目录恢复。原资料保留，旧授权隔离。"; alert.addButton(withTitle: "确认恢复"); alert.addButton(withTitle: "取消")
+            if alert.runModal() == .alertFirstButtonReturn { await host.restore(URL(fileURLWithPath: source), databaseHash: hash) }
+        } catch { host.reportOperationError(error) } }
     }
     @MainActor private func confirmRollback() {
         let alert = NSAlert(); alert.messageText = "回到原配置？"; alert.informativeText = "只允许新实例尚未启动的恢复任务回退。恢复副本保留，不自动启动原实例。"
@@ -175,7 +197,16 @@ struct SetupView: View {
             }.disabled(host.busy || host.phase == .stopping || host.recovery != nil)
             Divider()
             VStack(alignment: .leading, spacing: 9) {
-                Text("从备份恢复").font(.headline)
+                Button("备份所选参数…") { Task { do { try await SettingsFiles.export(host) } catch { host.reportOperationError(error) } } }.disabled(host.busy)
+                Button("恢复所选参数…") { Task { do { try await SettingsFiles.restore(host) } catch { host.reportOperationError(error) } } }.disabled(host.busy)
+                Button("Tailscale 接入…") { Task { do { try await SettingsFiles.tailscale(host) } catch { host.reportOperationError(error) } } }.disabled(host.busy || host.recovery != nil)
+                Button("Agent profiles…") { agentProfiles = true }.disabled(host.busy || host.recovery != nil)
+                Button("自动备份与口令托管…") { backupSchedule = true }.disabled(host.busy || host.recovery != nil)
+                Button("节点参数…") { nodeSettings = true }.disabled(host.busy || host.recovery != nil)
+                    .sheet(isPresented: $agentProfiles) { AgentProfilesView(host: host) }
+        .sheet(isPresented: $backupSchedule) { BackupScheduleView(host: host) }
+        .sheet(isPresented: $nodeSettings) { NodeSettingsView(host: host) }
+                Text("备份与恢复").font(.headline)
                 Text("选择本机可访问的备份目录。原资料保留，新实例须独立恢复口令；旧授权与作业保持隔离，不会自动重发。").font(.system(size: 12)).foregroundStyle(.secondary)
                 if let recovery = host.recovery {
                     Text("有未完成的恢复任务，请核对后继续。当前阶段：" + restorePhase(recovery.phase)).font(.caption)
@@ -183,7 +214,7 @@ struct SetupView: View {
                         Button("核对并继续恢复") { Task { await host.resumeRecovery() } }.disabled(host.busy)
                         Button("回到启动前的原配置") { confirmRollback() }.disabled(host.busy || !["preparing", "prepared", "selected"].contains(recovery.phase))
                     }
-                } else { Button("选择备份并恢复…") { chooseRestore() }.disabled(host.busy || host.phase == .external) }
+                } else { HStack { Button("备份到文件…") { chooseBackup() }.disabled(host.busy || !host.available); Button("从加密文件恢复…") { chooseRestore() }; Button("恢复旧版目录…") { chooseRestore(legacy: true) } }.disabled(host.busy || host.phase == .external) }
                 if host.busy { Button("暂停恢复并保留现场") { host.cancelRecovery() } }
             }
             Divider()

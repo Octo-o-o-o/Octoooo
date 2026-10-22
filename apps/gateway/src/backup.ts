@@ -117,6 +117,9 @@ function validateJsonl(path: string): number {
 }
 
 export interface BackupIoOptions {
+  temporaryTracker?: PrivateCreationTracker;
+  verificationRoot?: string;
+  onRename?: (from: string, to: string) => void;
   exclusiveWrite?: {
     writeSync?: PrivateWriteSync;
     fsyncSync?: (fd: number) => void;
@@ -138,11 +141,11 @@ function withCopiedSqlite<T>(
   let operationError: unknown;
   let value: T | undefined;
   try {
-    const tempDirectory = mkdtempSync(join(tmpdir(), "octoooo-verify-sqlite-"));
+    const tempDirectory = mkdtempSync(join(options.verificationRoot ?? tmpdir(), "octoooo-verify-sqlite-"));
     tracker.recordDirectory(tempDirectory, lstatSync(tempDirectory));
     chmodSync(tempDirectory, 0o700);
     const copied = join(tempDirectory, "octoooo.sqlite");
-    copyRegularFileNoFollow(path, copied, options.sqliteCopy ?? {});
+    copyRegularFileNoFollow(path, copied, { ...options.sqliteCopy, ...(options.temporaryTracker ? {tracker:options.temporaryTracker} : {}) });
     finalizeNewPrivateFile(copied);
     const database = new Database(copied, { readonly: true, fileMustExist: true });
     try {
@@ -383,7 +386,7 @@ export async function createBackup(
     throw new Error("备份目标已存在");
   }
   const tracker = new PrivateCreationTracker(options.ownedCleanup ?? {});
-  const exclusiveWrite = options.exclusiveWrite ?? {};
+  const exclusiveWrite = {...options.exclusiveWrite,...(options.temporaryTracker ? {tracker:options.temporaryTracker} : {})};
   let pinnedDatabase: Database.Database | undefined;
   let attachmentPin: AttachmentBackupPin | undefined;
 
@@ -446,7 +449,7 @@ export async function createBackup(
       finalizeNewPrivateFile(copied);
       files[relative] = fileEvidence(copied);
     }
-    if (attachmentPin) copyAttachmentFiles(attachmentPin, `${databasePath}.attachments`, join(partial, "attachments"), tracker);
+    if (attachmentPin) copyAttachmentFiles(attachmentPin, `${databasePath}.attachments`, join(partial, "attachments"), options.temporaryTracker ?? tracker);
 
     const manifest = {
       schema_version: "1.0.0",
@@ -465,6 +468,7 @@ export async function createBackup(
     writePrivateFileExclusive(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, exclusiveWrite);
     const verified = verifyBackup(partial, options);
     inspectPersistentPath(destination);
+    options.onRename?.(partial,destination);
     renameSync(partial, destination);
 
     const backups = readdirSync(backupRoot, { withFileTypes: true })
@@ -578,9 +582,18 @@ export function prepareRestore(directory: string, destination: string, expectedR
     const expectedEvents = restoreManifest.files?.["events.jsonl"], copiedEvents = fileEvidence(restoredEvents);
     if (!expectedEvents || expectedEvents.bytes !== copiedEvents.bytes || expectedEvents.sha256 !== copiedEvents.sha256) throw new Error("实际恢复事件与备份清单不一致");
     writePrivateFileExclusive(join(output, "restore.json"), JSON.stringify({
+      version: 2,
       created_at: new Date().toISOString(), revoked_devices: revokedDevices,
       requires_pairing: true, requires_native_reconciliation: true, quarantined,
       database_sha256: restoredDatabaseEvidence.sha256,
+      source_database_sha256: copiedDatabase.sha256,
+      source_manifest_sha256: fileEvidence(join(resolve(directory), "manifest.json")).sha256,
+      files: {
+        "octoooo.sqlite": restoredDatabaseEvidence,
+        "events.jsonl": copiedEvents,
+        ...Object.fromEntries((restoreManifest.attachments ? attachmentFiles(restoreManifest.attachments) : []).map(file =>
+          [`octoooo.sqlite.attachments/${file.relativePath}`, {bytes: file.byteLength, sha256: file.sha256}])),
+      },
     }, null, 2) + "\n");
     return { status: "prepared", directory: output, revoked_devices: revokedDevices };
   } catch (error) {

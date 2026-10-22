@@ -1,4 +1,4 @@
-interface DesktopBridge { takeOwnerToken(): string; reset(): void }
+interface DesktopBridge { takeOwnerToken(): string; reset(): void; openSettings?(): void }
 declare global { interface Window { __ANYVIA_DESKTOP_BRIDGE__?: DesktopBridge } }
 /** Native bootstrap is injected only after instance verification into the exact Owner main frame. */
 export function desktopBridge(): DesktopBridge | undefined {

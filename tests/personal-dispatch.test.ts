@@ -48,6 +48,22 @@ async function fixture(patch: Partial<DispatchGrantInput> = {}, onDisk = false) 
 }
 
 describe("personal durable dispatch foundation",()=>{
+  it("restoring cannot launder an old generic grant through a new intent after takeover",async()=>{
+    const f=await fixture();
+    const base={...f.grantInput};delete base.dataBinding;delete base.caseBinding;
+    const payload={instruction:"synthetic local operation"};
+    const input={...base,recordIds:[],parameterDigest:dispatchEffectDigest(payload)};
+    const old=f.service.createGrant(input);
+    quarantinePersonalWork(f.db);
+    // Model the eventual takeover gate lifting, with all per-object quarantines retained.
+    f.db.exec("UPDATE personal_vault SET restore_quarantined=0,authority_epoch=authority_epoch+1");
+    const request={...f.input("after-takeover"),grantId:old.id,recordRevisions:{},payload};
+    expect(()=>f.service.enqueue(request)).toThrow("永久隔离");
+    const fresh=f.service.createGrant(input);
+    expect(f.service.enqueue({...request,grantId:fresh.id}).state).toBe("pending");
+    quarantinePersonalWork(f.db);
+    expect(f.db.prepare("SELECT grant_id FROM personal_restored_grants WHERE grant_id=?").get(old.id)).toEqual({grant_id:old.id});
+  });
   it("SayDo combined delivery checks every original grant and writes once",async()=>{
     const f=await fixture();
     const consume=(id:string)=>{f.service.enqueue(f.input(id));const permit=f.service.admit(id,f.host).permit!;const consumed=f.service.consumePermit(id,f.host,permit.token);return {id,host:f.host,binding:consumed.binding};};

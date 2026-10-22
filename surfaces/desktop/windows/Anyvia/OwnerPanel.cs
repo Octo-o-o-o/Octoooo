@@ -10,6 +10,7 @@ public sealed class OwnerPanel : Form
     public static readonly HashSet<string> PreferenceKeys = ["octoooo.skin", "octoooo.eink", "octoooo.fontStep", "octoooo.deviceLabel", "octoooo.deskWidgets", "octoooo.pages"];
     private readonly GatewayHost host;
     private readonly bool focused;
+    private readonly Action? openSettings;
     private string HomeUrl => host.Origin + "/owner" + (focused ? "?experience=focus" : "");
     private readonly WebView2 view = new() { Dock = DockStyle.Fill };
     private string? bootstrap;
@@ -52,10 +53,10 @@ public sealed class OwnerPanel : Form
         core.Navigate(host.Origin+"/owner");await Task.Delay(1200);
     }
     public async Task CapturePanel(string path) { using var output=File.Create(path); await view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,output); }
-    public OwnerPanel(GatewayHost host, bool focused = false, Action? openFullPanel = null)
+    public OwnerPanel(GatewayHost host, bool focused = false, Action? openFullPanel = null, Action? openSettings = null)
     {
         DesktopStyle.Apply(this);
-        this.host = host; this.focused = focused;
+        this.host = host; this.focused = focused; this.openSettings = openSettings;
         Text = focused ? "Anyvia · 现在" : "Anyvia · 完整面板";
         Width = focused ? 520 : 1200; Height = focused ? 740 : 820; MinimumSize = focused ? new(400, 560) : new(920,650);
         Controls.Add(view);
@@ -162,6 +163,7 @@ public sealed class OwnerPanel : Form
                     if (!preferenceDrain) { preferenceDrain = true; persistence = PersistPreferencesAfter(persistence); }
                     return;
                 }
+                if (!closingPreferences && message.EnumerateObject().Count() == 1 && message.TryGetProperty("kind", out var operation) && operation.GetString() == "settings") { openSettings?.Invoke(); return; }
                 persistence = PersistAfter(persistence,message);
             } catch { /* Ignore malformed/untrusted bridge input. */ }
         };
@@ -230,7 +232,8 @@ public sealed class OwnerPanel : Form
           const send=value=>window.chrome.webview.postMessage(value);
           Object.defineProperty(window,'__ANYVIA_DESKTOP_BRIDGE__',{value:Object.freeze({
             takeOwnerToken:()=>{const value=credential;credential='';return value;},
-            reset:()=>send({kind:'reset'})
+            reset:()=>send({kind:'reset'}),
+            openSettings:()=>send({kind:'settings'})
           })});
           const identityKey='anyvia.device.v1:'+location.origin;
           localStorage.setItem(identityKey,JSON.stringify({id:{{{{Json(host.State.id)}}}},token:{{{{Json(host.State.token)}}}}}));
