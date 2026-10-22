@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+import {agentProfileCommand} from "./agent-profile-editor.js";
+import {backupScheduleCommand,startBackupScheduler} from "./backup-schedule.js";
+import {runLinuxManagedService,linuxManagedControl,linuxServiceUnit} from "./linux-managed-service.js";
+import {startTailscaleTlsProxy} from "./tailscale-tls-proxy.js";
 import {tailscaleAccess} from "./tailscale-access.js";
 import {settingsTransfer,importedSettingsUpdate} from "./settings-transfer.js";
 import { compatibilityResourceUrl } from "./entrypoint.js";
@@ -38,19 +42,19 @@ async function main(): Promise<void> {
     console.log("Anyvia Gateway: anyvia [start|init|status|probe|describe|configure|owner-token|cli] [--home <directory>] [arguments]\nconfigure --port <1-65535> --session-scan <true|false>（停止后设置）\nstart 自动初始化并以前台方式运行；Ctrl+C 停止。默认数据目录 ~/.anyvia。\nbackup-file：stdin JSON 导出/检查加密资料包（export/import）；backup-file-cleanup：清理已完成暂存（id）。\nsettings-read：参数清单；settings-preview/settings-apply：stdin JSON 预览/应用，绑定 revision。\nsettings-transfer：stdin JSON 导出/预览选择性配置包；settings-import-apply：按已预览 digest/revision 应用。\ntailscale-access：stdin JSON 预览/启停本节点的 tailnet 入口；不迁移登录身份。\nowner-token 显式显示管理密钥；请仅在自己的终端运行。\nanyvia cli send hello：向本机网关发送一条消息。");
     return;
   }
-  if (!["start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state", "desktop-tls", "upgrade-status", "upgrade-observe", "upgrade-adopt-current", "restore-status", "restore-begin", "restore-prepare", "restore-verify", "restore-rollback", "backup-file", "backup-file-cleanup", "tailscale-access", "settings-read", "settings-preview", "settings-apply", "settings-transfer", "settings-import-apply"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
+  if (!["agent-profile", "backup-schedule", "managed-start", "managed-control", "managed-unit", "start", "init", "status", "probe", "describe", "configure", "owner-token", "cli", "desktop-state", "desktop-tls", "upgrade-status", "upgrade-observe", "upgrade-adopt-current", "restore-status", "restore-begin", "restore-prepare", "restore-verify", "restore-rollback", "backup-file", "backup-file-cleanup", "tailscale-access", "settings-read", "settings-preview", "settings-apply", "settings-transfer", "settings-import-apply"].includes(command)) throw new Error("未知命令；运行 anyvia --help");
   let requestedHome: string | undefined;
   if (args[0] === "--home") {
     args.shift(); requestedHome = args.shift();
     if (!requestedHome || requestedHome.startsWith("--")) throw new Error("--home 缺少目录");
   }
   let restoreOperation: string | undefined;
-  if (["start", "describe", "owner-token", "restore-status"].includes(command) && args[0] === "--restore-operation") {
+  if (["start", "describe", "owner-token", "restore-status", "probe"].includes(command) && args[0] === "--restore-operation") {
     args.shift(); restoreOperation = args.shift();
     if (!restoreOperation || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/u.test(restoreOperation)) throw new Error("恢复任务标识无效");
   }
   let maintenanceInput: unknown;
-  if (command === "restore-prepare") {
+  if (command === "restore-prepare" && args.length > 0) {
     if (args.length !== 4 || args[0] !== "--operation" || args[2] !== "--revision" || !/^[0-9]+$/u.test(args[3]!)) throw new Error("恢复准备参数无效");
     maintenanceInput = { id: args[1], revision: Number(args[3]) }; args.length = 0;
   }
@@ -62,6 +66,9 @@ async function main(): Promise<void> {
   if (!runtime || runtime.platform !== process.platform || runtime.arch !== process.arch || runtime.abi !== process.versions.modules) {
     throw new Error("安装包与当前 OS/CPU/Node ABI 不匹配；请使用匹配的安装包及 Node 22。");
   }
+  if(command==="managed-unit"){console.log(linuxServiceUnit(home,fileURLToPath(import.meta.url)));return;}
+  if(command==="managed-start"){await runLinuxManagedService(home,fileURLToPath(import.meta.url));return;}
+  if(command==="managed-control"){let input="";for await(const chunk of process.stdin){input+=String(chunk);if(Buffer.byteLength(input)>8192)throw Error("受管请求过大");}console.log(JSON.stringify(await linuxManagedControl(home,JSON.parse(input))));return;}
   if (command === "upgrade-status") {
     console.log(JSON.stringify({pending:pendingManagedUpgrade(home)})); return;
   }
@@ -122,10 +129,10 @@ async function main(): Promise<void> {
   };
   const config = loadConfig(env, home, { envFile,resourcesRoot:root });
   config.personalBackup ??= localBackupConfiguration(home);
-  if(command==="backup-file"||command==="settings-transfer"||command==="backup-file-cleanup"||command==="tailscale-access"){
+  if(command==="agent-profile"||command==="backup-schedule"||command==="backup-file"||command==="settings-transfer"||command==="backup-file-cleanup"||command==="tailscale-access"){
     const chunks:Buffer[]=[];let size=0;
     for await(const chunk of process.stdin){const bytes=Buffer.from(chunk as Uint8Array);size+=bytes.length;if(size>65536)throw Error("备份文件请求过大");chunks.push(bytes);}
-    const bytes=Buffer.concat(chunks);try{console.log(JSON.stringify(await (command==="tailscale-access"?tailscaleAccess(home,saved,JSON.parse(bytes.toString("utf8"))):command==="backup-file-cleanup"?cleanupBackupFile(home,JSON.parse(bytes.toString("utf8")).id):command==="backup-file"?backupFileCommand(home,config,JSON.parse(bytes.toString("utf8"))):settingsTransfer(readPrivateFileSync(envFile),JSON.parse(bytes.toString("utf8"))))));}finally{bytes.fill(0);for(const part of chunks)part.fill(0);}return;
+    const bytes=Buffer.concat(chunks);try{console.log(JSON.stringify(await (command==="agent-profile"?agentProfileCommand(home,envFile,root,JSON.parse(bytes.toString("utf8"))):command==="backup-schedule"?backupScheduleCommand(home,config,JSON.parse(bytes.toString("utf8"))):command==="tailscale-access"?tailscaleAccess(home,saved,JSON.parse(bytes.toString("utf8"))):command==="backup-file-cleanup"?cleanupBackupFile(home,JSON.parse(bytes.toString("utf8")).id):command==="backup-file"?backupFileCommand(home,config,JSON.parse(bytes.toString("utf8"))):settingsTransfer(readPrivateFileSync(envFile),JSON.parse(bytes.toString("utf8"))))));}finally{bytes.fill(0);for(const part of chunks)part.fill(0);}return;
   }
   config.desktopTls = loadDesktopTls(home);
   if (command === "desktop-tls") {
@@ -250,14 +257,19 @@ async function main(): Promise<void> {
   }
   const gateway = new Gateway(config, { localProtectionHost });
   const address = await gateway.start();
+  let proxy: Awaited<ReturnType<typeof startTailscaleTlsProxy>> | undefined;
+  try { if(config.desktopTls && Number(saved.ANYVIA_TAILSCALE_PROXY_PORT ?? 0)) proxy = await startTailscaleTlsProxy(Number(saved.ANYVIA_TAILSCALE_PROXY_PORT), config.port, config.desktopTls); }
+  catch(error) { await gateway.stop(); throw error; }
+  const scheduler = startBackupScheduler(home,config);
+  const stop = async () => { await scheduler.close(); await proxy?.close(); await gateway.stop(); };
   console.log(JSON.stringify({ event: "gateway.started", ...address, owner: `${address.url}/owner`, home, config: envFile }));
   for (const signal of ["SIGTERM", "SIGINT"] as const) process.once(signal, () => {
-    void gateway.stop().then(() => process.exit(0), () => process.exit(1));
+    void stop().then(() => process.exit(0), () => process.exit(1));
   });
   const parent = Number(process.env.ANYVIA_DESKTOP_PARENT_PID);
   if (Number.isInteger(parent) && parent > 1 && parent === process.ppid) {
     const watchdog = setInterval(() => {
-      if (process.ppid !== parent) { clearInterval(watchdog); void gateway.stop().then(() => process.exit(0), () => process.exit(1)); }
+      if (process.ppid !== parent) { clearInterval(watchdog); void stop().then(() => process.exit(0), () => process.exit(1)); }
     }, 1000);
     watchdog.unref();
   }

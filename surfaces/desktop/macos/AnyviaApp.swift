@@ -113,6 +113,8 @@ import ServiceManagement
 }
 
 struct SetupView: View {
+    @State private var agentProfiles = false
+    @State private var backupSchedule = false
     @State private var nodeSettings = false
     @ObservedObject var host: GatewayHost
     var openPanel: () -> Void
@@ -197,8 +199,12 @@ struct SetupView: View {
                 Button("备份所选参数…") { Task { do { try await SettingsFiles.export(host) } catch { host.reportOperationError(error) } } }.disabled(host.busy)
                 Button("恢复所选参数…") { Task { do { try await SettingsFiles.restore(host) } catch { host.reportOperationError(error) } } }.disabled(host.busy)
                 Button("Tailscale 接入…") { Task { do { try await SettingsFiles.tailscale(host) } catch { host.reportOperationError(error) } } }.disabled(host.busy || host.recovery != nil)
+                Button("Agent profiles…") { agentProfiles = true }.disabled(host.busy || host.recovery != nil)
+                Button("自动备份与口令托管…") { backupSchedule = true }.disabled(host.busy || host.recovery != nil)
                 Button("节点参数…") { nodeSettings = true }.disabled(host.busy || host.recovery != nil)
-                    .sheet(isPresented: $nodeSettings) { NodeSettingsView(host: host) }
+                    .sheet(isPresented: $agentProfiles) { AgentProfilesView(host: host) }
+        .sheet(isPresented: $backupSchedule) { BackupScheduleView(host: host) }
+        .sheet(isPresented: $nodeSettings) { NodeSettingsView(host: host) }
                 Text("备份与恢复").font(.headline)
                 Text("选择本机可访问的备份目录。原资料保留，新实例须独立恢复口令；旧授权与作业保持隔离，不会自动重发。").font(.system(size: 12)).foregroundStyle(.secondary)
                 if let recovery = host.recovery {

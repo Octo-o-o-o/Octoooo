@@ -62,8 +62,17 @@ public sealed class DesktopContext : ApplicationContext
         setup.StartGateway.Click+=async(_,_)=>await Run(async()=>{ await host.Initialize(); await host.Tool("configure",null,"--port",setup.Port.Value.ToString()); await host.Initialize(); await host.Start(); });
         setup.StopGateway.Click+=async(_,_)=>await Run(async()=>{await ClosePanels();await host.Stop();});
         setup.OpenPanel.Click+=async(_,_)=>await OpenPanel();
+        setup.AgentProfiles.Click += async (_, _) => await Run(async () => { await host.Initialize(); using var form = new AgentProfilesForm(host, async input => { await ClosePanels(); await host.ApplyNodeSettings(input); }); form.ShowDialog(setup); });
+        setup.BackupSchedule.Click += async (_, _) => await Run(async () => { await host.Initialize(); using var form = new BackupScheduleForm(host); form.ShowDialog(setup); });
         setup.NodeSettings.Click += async (_, _) => await Run(async () => { await host.Initialize(); using var document = System.Text.Json.JsonDocument.Parse(await host.Tool("settings-read")); using var form = new NodeSettingsForm(host, document.RootElement, async input => { await ClosePanels(); await host.ApplyNodeSettings(input); setup.Port.Value=new Uri(host.Origin).Port; }); form.ShowDialog(setup); });
-        setup.TailscaleSettings.Click += async (_,_) => await Run(async () => { await host.Initialize();using var data=System.Text.Json.JsonDocument.Parse(await host.Tool("tailscale-access", "{\"action\":\"preview\"}"));var result=data.RootElement;if(!result.GetProperty("supported").GetBoolean()){MessageBox.Show(setup,result.GetProperty("message").GetString(),"Tailscale");return;}if(MessageBox.Show(setup,"向 tailnet 开放完整网关远程管理入口（仍需 Owner/Source/设备凭据）："+result.GetProperty("url").GetString()+"\n不会开启 Funnel。继续？","Tailscale 接入",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;await host.Tool("tailscale-access",System.Text.Json.JsonSerializer.Serialize(new{action="apply",expected=result.GetProperty("expected").GetString()})); });
+        setup.TailscaleSettings.Click += async (_,_) => await Run(async () => {
+            await host.Initialize(); using var data=System.Text.Json.JsonDocument.Parse(await host.Tool("tailscale-access", "{\"action\":\"preview\"}")); var result=data.RootElement;
+            if(!result.GetProperty("supported").GetBoolean()){MessageBox.Show(setup,result.GetProperty("message").GetString(),"Tailscale");return;}
+            bool owned=result.GetProperty("owned").GetBoolean();
+            var answer=MessageBox.Show(setup,"向 tailnet 开放完整网关（仍需 Owner/Source/设备凭据）："+result.GetProperty("url").GetString()+"\n不会开启 Funnel。"+(owned?"是：更新映射；否：停止此映射；取消：保持。":"确认启用？"),"Tailscale 接入",owned?MessageBoxButtons.YesNoCancel:MessageBoxButtons.OKCancel);
+            if(answer==DialogResult.Cancel)return;
+            await host.Tool("tailscale-access",System.Text.Json.JsonSerializer.Serialize(new{action=answer==DialogResult.No?"disable":"apply",expected=result.GetProperty("expected").GetString()}));
+        });
         setup.ExportSettings.Click += async (_,_) => await Run(() => SettingsFiles.Export(host,setup));
         setup.ImportSettings.Click += async (_,_) => await Run(async () => { var input=await SettingsFiles.Import(host,setup);if(input is null)return;await ClosePanels();await host.ApplyNodeSettings(input,true);setup.Port.Value=new Uri(host.Origin).Port; });
         setup.CreateBackup.Click += async (_, _) => await Run(() => BackupFiles.Export(host, setup));

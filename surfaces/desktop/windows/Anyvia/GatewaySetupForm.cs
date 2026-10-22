@@ -7,6 +7,8 @@ internal sealed class GatewaySetupForm : Form
     public Button StopGateway { get; } = new BrandButton("停止网关");
     public Button OpenPanel { get; } = new BrandButton("打开完整面板");
     public Button TailscaleSettings { get; } = new BrandButton("Tailscale 接入…");
+    public Button AgentProfiles { get; } = new BrandButton("Agent profiles…");
+    public Button BackupSchedule { get; } = new BrandButton("自动备份与口令托管…");
     public Button NodeSettings { get; } = new BrandButton("节点参数…");
     public Button RestoreBackup { get; } = new BrandButton("从备份恢复…");
     public Button CreateBackup { get; } = new BrandButton("备份到文件…");
@@ -56,14 +58,14 @@ internal sealed class GatewaySetupForm : Form
         gateway.Controls.Add(Wrap(DesktopStyle.Label("首次连接可查看事项、标为已读及测试回发。默认不扫描会话，不启用语音或模型。", muted: true)));
 
         var preferences = Section("本机设置");
-        preferences.Controls.Add(Actions(NodeSettings, TailscaleSettings));
+        preferences.Controls.Add(Actions(NodeSettings, AgentProfiles, TailscaleSettings));
         preferences.Controls.Add(DesktopStyle.Label("数据目录", 9, muted: true));
         var directory = DesktopStyle.Label(home); directory.AutoEllipsis = false;
         preferences.Controls.Add(Wrap(directory)); preferences.Controls.Add(LoginStartup);
 
         var recovery = Section("备份与恢复");
         recovery.Controls.Add(Wrap(recoveryNote)); recovery.Controls.Add(Actions(CreateBackup, RestoreBackup, RestoreLegacy));
-        recovery.Controls.Add(Actions(ExportSettings, ImportSettings));
+        recovery.Controls.Add(Actions(ExportSettings, ImportSettings, BackupSchedule));
         recoveryActions = Actions(ResumeRecovery, RollbackRecovery, CancelRecovery);
         recovery.Controls.Add(recoveryActions);
         recovery.Controls.Add(Wrap(DesktopStyle.Label("恢复中断时会保留任务记录与两份资料。已尝试启动的恢复实例需先核对，再继续恢复或保留现场修复。", 9, muted: true)));
@@ -115,6 +117,7 @@ internal sealed class GatewaySetupForm : Form
         StopGateway.Enabled = !busy && host.Ready;
         OpenPanel.Enabled = !busy && host.Ready;
         TailscaleSettings.Enabled = !busy && host.Recovery is null;
+        AgentProfiles.Enabled = BackupSchedule.Enabled = !busy && host.Recovery is null;
         NodeSettings.Enabled = !busy && host.Recovery is null;
         Port.Enabled = !busy && !host.Ready && host.Recovery is null;
         RestoreBackup.Enabled = !busy && host.Recovery is null;

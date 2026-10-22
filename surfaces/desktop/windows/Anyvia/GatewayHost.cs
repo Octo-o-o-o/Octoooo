@@ -59,7 +59,7 @@ public sealed class GatewayHost : IDisposable
         var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
         if (input is not null) await process.StandardInput.WriteAsync(input);
         process.StandardInput.Close();
-        try { await process.WaitForExitAsync().WaitAsync(command == "backup-file" ? TimeSpan.FromMinutes(16) : command == "tailscale-access" ? TimeSpan.FromSeconds(75) : TimeSpan.FromSeconds(20)); }
+        try { await process.WaitForExitAsync().WaitAsync(command is "backup-file" or "backup-schedule" ? TimeSpan.FromMinutes(16) : command == "tailscale-access" ? TimeSpan.FromSeconds(75) : TimeSpan.FromSeconds(20)); }
         catch { ToolDiagnostic?.Invoke(command, process.HasExited ? "wait-failed-exited" : "wait-failed-running", timing.ElapsedMilliseconds, process.HasExited ? process.ExitCode : null); if (!process.HasExited) process.Kill(true); throw; }
         ToolDiagnostic?.Invoke(command, "exited", timing.ElapsedMilliseconds, process.ExitCode);
         var result = await stdout; var error = await stderr;

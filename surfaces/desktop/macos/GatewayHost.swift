@@ -312,7 +312,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
         async let stdout: Data = Task.detached { output.fileHandleForReading.readDataToEndOfFile() }.value
         async let stderr: Data = Task.detached { errors.fileHandleForReading.readDataToEndOfFile() }.value
         do {
-            if let body { let bytes = try JSONSerialization.data(withJSONObject: body); guard bytes.count <= (command.hasPrefix("settings-") ? 65536 : 16384) else { throw DesktopFailure(message: "本机恢复请求过大。") }; try input.fileHandleForWriting.write(contentsOf: bytes) }
+            if let body { let bytes = try JSONSerialization.data(withJSONObject: body); guard bytes.count <= ((command.hasPrefix("settings-") || command == "agent-profile") ? 65536 : 16384) else { throw DesktopFailure(message: "本机恢复请求过大。") }; try input.fileHandleForWriting.write(contentsOf: bytes) }
             try input.fileHandleForWriting.close()
             let deadline = Date().addingTimeInterval(1800)
             while child.isRunning {
@@ -332,6 +332,11 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
         busy = true; restoreCancelled = false; defer { busy = false }
         _ = try await tool("init")
         return try await maintenanceTool("backup-file", body)
+    }
+    func localConfiguration(_ command: String, _ body: [String: Any]) async throws -> Data {
+        guard ["agent-profile", "backup-schedule"].contains(command), !busy, recovery == nil else { throw DesktopFailure(message: "已有维护任务或命令无效。") }
+        busy = true; restoreCancelled = false; defer { busy = false }
+        return try await maintenanceTool(command, body)
     }
     func tailscaleAccess(_ body: [String: Any]) async throws -> Data { guard !busy && recovery == nil else { throw DesktopFailure(message: "已有维护任务。") }; busy = true; restoreCancelled = false; defer { busy = false }; return try await maintenanceTool("tailscale-access", body) }
     func settingsTransfer(_ body: [String: Any]) async throws -> Data {

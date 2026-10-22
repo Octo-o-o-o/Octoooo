@@ -29,13 +29,13 @@ export async function tailscaleAccess(home:string,env:Record<string,string|undef
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Tailscale 请求无效');const body=input as Record<string,unknown>;
  if(!['preview','apply','disable'].includes(String(body.action))||Object.keys(body).some(k=>!['action','expected'].includes(k)))throw Error('Tailscale 请求无效');
  const port=Number(env.ANYVIA_TAILSCALE_HTTPS_PORT??443);if(!Number.isInteger(port)||port<1||port>65535)throw Error('Tailscale HTTPS 端口无效');
- const target=`http://127.0.0.1:${Number(env.OCTO_PORT??8787)}`;
- // Native desktop TLS uses a private certificate. Do not disable TLS validation
- // in the proxy; require the explicit HTTP loopback gateway deployment instead.
  const desktopTls=existsSync(join(home,"windows-instance-tls.json"));
+ const proxyPort=Number(env.ANYVIA_TAILSCALE_PROXY_PORT??0);
+ const target=`http://127.0.0.1:${desktopTls?proxyPort:Number(env.OCTO_PORT??8787)}`;
+ // Desktop TLS reaches Serve through the explicitly configured pinned proxy.
  const lease=acquireHomeMaintenanceLease(home);
  try{const path=executable(),status=JSON.parse(await run(path,['status','--json'])) as Status,serve=JSON.parse(await run(path,['serve','status','--json'])||'{}') as Serve;
-  if(desktopTls){if(body.action!=="preview")throw Error("本机专用 TLS 节点暂不支持自动 Serve");return {supported:false,status:status.BackendState??"unknown",message:"Tailscale 已检测；本机专用 TLS 不允许降低证书校验。请使用远程节点入口或 SSH 隧道连接。节点登录和密钥不会导出。"};}
+  if(desktopTls&&(!Number.isInteger(proxyPort)||proxyPort<1||proxyPort>65535)){if(body.action!=="preview")throw Error("请先配置并启动 Tailscale 本机转接端口");return {supported:false,status:status.BackendState??"unknown",message:"请在节点参数配置独立的 Tailscale 本机转接端口并重启。转接器固定验证此安装的 TLS 证书，不改变系统信任。"};}
   const receipt=join(home,`tailscale-anyvia-${digest(status.Self?.ID).slice(0,16)}-${port}.json`),owned=existsSync(receipt)?JSON.parse(readPrivateFileSync(receipt)) as {node:string;port:number;target:string}:null;
   const plan=tailscalePlan(status,serve,port,target,owned),expected=digest({plan,serve,owner:env.OCTO_OWNER_TOKEN??'',intent:env.ANYVIA_TAILSCALE_HTTPS_PORT??'443'});
   if(body.action==='preview'){let ready=true;try{await verifyGateway(target,env);}catch{ready=false;}return {...plan,expected,supported:true,ready,scope:'full-gateway-with-existing-owner-source-device-auth'};}if(body.expected!==expected)throw Error('Tailscale 或节点配置已变化，请重新预览');

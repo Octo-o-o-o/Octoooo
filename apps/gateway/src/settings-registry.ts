@@ -9,6 +9,7 @@ const flag=(key:string,label:string,group:string,value=false,portable=false)=>fi
  * registry. Instance tokens, maintenance proofs and gate overrides are absent. */
 export const settingsRegistry:readonly SettingDefinition[]=[
  integer("ANYVIA_TAILSCALE_HTTPS_PORT","Tailscale HTTPS 入口端口（恢复后需单独启用）","network",443,1,65535,true),
+ integer("ANYVIA_TAILSCALE_PROXY_PORT","Tailscale 本机 TLS 转接端口（0 为关闭，Windows 接入时设置独立端口）","network",0,0,65535,false),
  integer("OCTO_PORT","本机端口","network",8787,1,65535,false),
  field("OCTO_WEB_ORIGINS","允许的 HTTPS 页面来源（逗号分隔）","network","text"),
  integer("OCTO_PAIRING_TTL_MS","设备配对有效期（毫秒）","devices",600000,60000,600000),
