@@ -15,7 +15,7 @@ call "$vs/VC/Auxiliary/Build/vcvars64.bat"
 if errorlevel 1 exit /b 1
 set "CC=$clang"
 set "PATH=$($runtime.FullName)/lib/windows;%PATH%"
-"$root/artifacts/windows-tools/node/node-v22.23.2-win-x64/node.exe" "$test"
+"$root/artifacts/windows-tools/node/node-v22.23.4-win-x64/node.exe" "$test"
 "@ | Set-Content -LiteralPath $batch -Encoding ascii
 & $batch
 if ($LASTEXITCODE -ne 0) { throw 'Independent architecture package gate failed' }

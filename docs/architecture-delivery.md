@@ -38,7 +38,7 @@ pnpm build:desktop
 python3 scripts/r6-isolated.py pnpm test:desktop
 ```
 
-构建下载官方 Node 22.23.2 并校验官方 SHA256；将 runtime/Web/SQLite 放入 App，生成 ad-hoc 签名 DMG 与 `desktop-build.json`（明确标注未公证/未公开发布）。走查实际挂载只读 DMG、复制到含空格临时安装路径、卸载磁盘后以无用户 Node 的 PATH 启动原生 App，操作 WKWebView、真实临时网关及合成消息，测试身份撤销/重置、重启、冲突和卸载保留数据。CI 增加 macOS 桌面构建/走查；本地通过不代表远端 CI 已通过。
+构建下载官方 Node 22.23.4 并校验官方 SHA256；将 runtime/Web/SQLite 放入 App，生成 ad-hoc 签名 DMG 与 `desktop-build.json`（明确标注未公证/未公开发布）。走查实际挂载只读 DMG、复制到含空格临时安装路径、卸载磁盘后以无用户 Node 的 PATH 启动原生 App，操作 WKWebView、真实临时网关及合成消息，测试身份撤销/重置、重启、冲突和卸载保留数据。CI 增加 macOS 桌面构建/走查；本地通过不代表远端 CI 已通过。
 
 ### 早期本地候选的验证与当时发布缺口
 

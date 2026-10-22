@@ -25,7 +25,7 @@ async function restoreMaintenanceCommandUnderLease(command:string,home:string,ro
  try{
   if(command==="restore-begin"){
    if(source){const combinations=new RuntimeCombinationJournal(home);try{combinations.selectedForVerification();}finally{combinations.close();}}
-   const fields=["backupDirectory","expectedInstance","originalProcessId","originalExitObserved"];
+   const fields=["backupDirectory","expectedInstance","originalProcessId","originalExitObserved","expectedBackupDatabaseHash"];
    if(Object.keys(body).some(key=>!fields.includes(key))||typeof body.backupDirectory!=="string"||typeof body.expectedInstance!=="string"||typeof body.originalProcessId!=="number"||body.originalExitObserved!==true)throw Error("需要原本机监督器明确记录退出的子进程");
    const config=configAt(home,root,journal.selectedEnv());if(digest(config.ownerToken)!==body.expectedInstance)throw Error("原实例凭据身份已变化");
    // This checks participating writers in addition to the native exit proof.

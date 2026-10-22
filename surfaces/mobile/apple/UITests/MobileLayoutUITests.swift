@@ -1,15 +1,89 @@
 import XCTest
+import Network
+// Accessed only on the silent listener's serial queue, including cleanup.
+private final class SilentConnections: @unchecked Sendable { var values=[NWConnection]() }
 final class MobileLayoutUITests: XCTestCase {
  @MainActor private func navigate(_ title: String, in app: XCUIApplication) {
   let trigger=app.buttons["page-menu"]
   XCTAssertTrue(trigger.isHittable);trigger.tap()
-  let item=app.collectionViews.buttons.matching(NSPredicate(format:"label == %@",title)).firstMatch
-  XCTAssertTrue(item.waitForExistence(timeout:5));XCTAssertTrue(item.isHittable);item.tap()
+  let item=app.sheets["切换页面"].buttons.matching(NSPredicate(format:"label == %@",title)).firstMatch
+  XCTAssertTrue(item.waitForExistence(timeout:5));XCTAssertTrue(item.isHittable)
+  item.tap()
   let selected=NSPredicate(format:"label == %@", "切换页面，当前" + title)
   expectation(for:selected,evaluatedWith:trigger);waitForExpectations(timeout:5)
 
  }
  override func setUp() { continueAfterFailure = false }
+ @MainActor func testPhysicalLiveGatewaySyncAndReadSurvivesRelaunch() throws {
+  let env=ProcessInfo.processInfo.environment
+  guard env["ANYVIA_PHYSICAL_BUSINESS"] == "1",
+        let id=env["ANYVIA_PHYSICAL_ACTIVITY_ID"],UUID(uuidString:id) != nil,
+        let body=env["ANYVIA_PHYSICAL_ACTIVITY_BODY"],!body.isEmpty else {
+   throw XCTSkip("Requires an explicitly selected physical device and a dedicated live-gateway activity")
+  }
+  let app=XCUIApplication();app.launchArguments=[];app.launch()
+  func connected() {
+   navigate("设置",in:app)
+   let status=app.descendants(matching:.any).matching(identifier:"connection-status").firstMatch
+   let synced=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label CONTAINS %@","已同步"),object:status)
+   XCTAssertEqual(XCTWaiter.wait(for:[synced],timeout:45),.completed)
+  }
+  connected();navigate("事项",in:app)
+  let row=app.buttons["activity-"+id]
+  XCTAssertTrue(row.waitForExistence(timeout:30));row.tap()
+  XCTAssertTrue(app.staticTexts[body].waitForExistence(timeout:10))
+  let read=app.buttons["mark-read"]
+  XCTAssertTrue(read.isEnabled);read.tap()
+  let committed=XCTNSPredicateExpectation(predicate:NSPredicate(format:"enabled == false"),object:read)
+  XCTAssertEqual(XCTWaiter.wait(for:[committed],timeout:15),.completed)
+  let first=XCTAttachment(screenshot:XCUIScreen.main.screenshot());first.name="physical-live-read-committed";first.lifetime = .keepAlways;add(first)
+  app.terminate();app.launch();connected();navigate("事项",in:app)
+  app.buttons["inbox-历史"].tap()
+  XCTAssertTrue(row.waitForExistence(timeout:30));row.tap()
+  XCTAssertTrue(app.staticTexts[body].waitForExistence(timeout:10));XCTAssertFalse(read.isEnabled)
+  let restored=XCTAttachment(screenshot:XCUIScreen.main.screenshot());restored.name="physical-live-read-after-relaunch";restored.lifetime = .keepAlways;add(restored)
+ }
+ @MainActor func testPhysicalLiveProjectPreservesConversationContext() throws {
+  let env=ProcessInfo.processInfo.environment
+  guard env["ANYVIA_PHYSICAL_BUSINESS"] == "1",
+        let code=env["ANYVIA_PHYSICAL_CONTEXT_CODE"],!code.isEmpty,
+        let projectName=env["ANYVIA_PHYSICAL_PROJECT_NAME"],!projectName.isEmpty else {
+   throw XCTSkip("Requires an explicitly selected physical device and a dedicated live project grant")
+  }
+  let app=XCUIApplication();app.launchArguments=[];app.launch();navigate("设置",in:app)
+  let status=app.descendants(matching:.any).matching(identifier:"connection-status").firstMatch
+  XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"label CONTAINS %@","已同步"),object:status)],timeout:45),.completed)
+  app.buttons["voice-fab"].firstMatch.tap();app.buttons["voice-expand"].tap();app.buttons["voice-target"].tap()
+  let project=app.buttons.matching(identifier:"project-choice").matching(NSPredicate(format:"label CONTAINS %@",projectName)).firstMatch
+  XCTAssertTrue(project.waitForExistence(timeout:30));project.tap()
+  XCTAssertFalse(app.staticTexts["project-pending-retained"].exists,"Keep any pre-existing unresolved request; do not overwrite or resend it")
+  let completed=app.staticTexts.matching(identifier:"原生轮次已结束")
+  XCTAssertEqual(completed.count,0,"Begin a fresh conversation instead of continuing an existing task")
+  let field=app.textFields["project-question"]
+  func send(_ text:String) {
+   XCTAssertTrue(field.waitForExistence(timeout:10));field.tap();field.typeText(text)
+   let hide=app.buttons["隐藏键盘"].firstMatch;if hide.exists {hide.tap()}
+   let submit=app.buttons["project-send"];XCTAssertTrue(submit.isEnabled);XCTAssertTrue(submit.isHittable);submit.tap()
+   XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout:15))
+  }
+  send("Remember device code "+code+". Reply READY. Do not use tools or access files.")
+  let first=XCTNSPredicateExpectation(predicate:NSPredicate { _,_ in MainActor.assumeIsolated {completed.count==1} },object:nil)
+  XCTAssertEqual(XCTWaiter.wait(for:[first],timeout:180),.completed)
+  send("Reply with the device code followed by GATEWAY_ROUNDTRIP_OK, with a space. Do not use tools or access files.")
+  let second=XCTNSPredicateExpectation(predicate:NSPredicate { _,_ in MainActor.assumeIsolated {completed.count==2} },object:nil)
+  XCTAssertEqual(XCTWaiter.wait(for:[second],timeout:180),.completed)
+  let reply=app.staticTexts.matching(NSPredicate(format:"label CONTAINS %@ AND label CONTAINS %@",code,"GATEWAY_ROUNDTRIP_OK")).firstMatch
+  XCTAssertTrue(reply.waitForExistence(timeout:15))
+  let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="physical-live-native-project-context";shot.lifetime = .keepAlways;add(shot)
+ }
+ @MainActor func testConsumptionMenuCanReachSettings() {
+  let app=XCUIApplication()
+  for state in ["long-content","no-permission"] {
+   app.launchArguments=["--scenario",state,"--tab","consumption"];app.launch()
+   for _ in 0..<3 {navigate("设置",in:app);navigate("消耗",in:app)}
+   app.terminate()
+  }
+ }
  @MainActor func testFocusHomeKeepsVoiceExplicitAndOldPagesReachable() {
   let app=XCUIApplication()
   app.launchArguments=["--scenario","empty","--tab","standby"]
@@ -19,7 +93,7 @@ final class MobileLayoutUITests: XCTestCase {
   }
   XCTAssertTrue(app.buttons["page-menu"].waitForExistence(timeout:10))
   app.buttons["page-menu"].tap()
-  app.buttons["体验当前意图首页"].tap()
+  app.sheets["切换页面"].buttons["体验当前意图首页"].firstMatch.tap()
   XCTAssertTrue(app.descendants(matching:.any)["focus-home"].waitForExistence(timeout:10))
   XCTAssertFalse(app.buttons["page-menu"].exists)
   let microphone=app.buttons.matching(NSPredicate(format:"label == %@","开始本机语音草稿")).firstMatch
@@ -95,9 +169,9 @@ final class MobileLayoutUITests: XCTestCase {
   XCTAssertGreaterThanOrEqual(voice.frame.height,44)
   XCTAssertEqual(voice.frame.midX,app.frame.midX,accuracy:4)
   app.buttons["page-menu"].tap()
-  XCTAssertTrue(app.buttons["navigate-settings"].waitForExistence(timeout:5))
+  XCTAssertTrue(app.sheets["切换页面"].buttons["设置"].firstMatch.waitForExistence(timeout:5))
   let menu=XCTAttachment(screenshot:XCUIScreen.main.screenshot());menu.name="bottom-page-menu";menu.lifetime = .keepAlways;add(menu)
-  app.buttons["首页"].firstMatch.tap()
+  app.sheets["切换页面"].buttons["首页"].firstMatch.tap()
   XCTAssertTrue(voice.isHittable)
   let standby=XCTAttachment(screenshot:XCUIScreen.main.screenshot());standby.name="bottom-standby";standby.lifetime = .keepAlways;add(standby)
   voice.tap();XCTAssertTrue(app.buttons["voice-cancel"].waitForExistence(timeout:5))
@@ -110,7 +184,7 @@ final class MobileLayoutUITests: XCTestCase {
   XCTAssertTrue(voice.waitForExistence(timeout:5))
   navigate("事项",in:app)
   // Rotation coverage lives in testSubpagesAndLandscape, independently of keyboard dismissal.
-  app.buttons["page-menu"].tap();app.buttons["navigation-text-input"].tap()
+  app.buttons["page-menu"].tap();app.sheets["切换页面"].buttons["文字输入"].firstMatch.tap()
   XCTAssertTrue(app.textFields["voice-text"].waitForExistence(timeout:5) || app.textViews["voice-text"].exists)
   app.buttons["voice-cancel"].tap()
  }
@@ -169,8 +243,20 @@ final class MobileLayoutUITests: XCTestCase {
   let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="reply-copy-pasted";shot.lifetime = .keepAlways;add(shot)
  }
 
- @MainActor func testSilentGatewayTimesOutAndHomeIsNamed() {
-  let app=XCUIApplication();app.launchArguments=["--mock-gateway","--endpoint","http://127.0.0.1:19761","--tab","standby"];app.launch()
+ @MainActor func testSilentGatewayTimesOutAndHomeIsNamed() async throws {
+  let queue=DispatchQueue(label:"anyvia.ui.silent-gateway")
+  let parameters=NWParameters.tcp
+  parameters.requiredLocalEndpoint = .hostPort(host:"127.0.0.1",port:.any)
+  let listener=try NWListener(using:parameters)
+  let ready=expectation(description:"Silent TCP listener is accepting connections")
+  let connections=SilentConnections()
+  listener.newConnectionHandler={ connection in connections.values.append(connection);connection.start(queue:queue) }
+  listener.stateUpdateHandler={ state in if case .ready=state {ready.fulfill()} }
+  listener.start(queue:queue)
+  defer {queue.sync {listener.cancel();connections.values.forEach {$0.cancel()}}}
+  await fulfillment(of:[ready],timeout:5)
+  let port=try XCTUnwrap(listener.port)
+  let app=XCUIApplication();app.launchArguments=["--mock-gateway","--endpoint","http://127.0.0.1:\(port.rawValue)","--tab","standby"];app.launch()
   XCTAssertTrue(app.staticTexts["正在连接网关"].firstMatch.waitForExistence(timeout:5))
   XCTAssertTrue(app.otherElements["connection-panel-failed"].waitForExistence(timeout:15))
   XCTAssertTrue(app.buttons["state-primary-action"].isHittable)

@@ -126,6 +126,9 @@ export const personalObjects = [
   { table: "personal_local_unlock", content: "metadata_only", restore: "quarantine" },
   { table: "personal_vault", content: "wrapped_key", restore: "quarantine" },
   { table: "personal_objects", content: "encrypted", restore: "retain" },
+  { table: "personal_restored_grants", content: "metadata_only", restore: "retain" },
+  { table: "personal_recovery_runtimes", content: "metadata_only", restore: "retain" },
+  { table: "personal_recovery_attention", content: "encrypted_reference", restore: "retain" },
   { table: "personal_sources", content: "keyed_digest", restore: "retain" },
   { table: "personal_restrictions", content: "metadata_only", restore: "retain" },
   { table: "personal_audit", content: "metadata_only", restore: "retain" },
@@ -142,7 +145,14 @@ export const personalObjects = [
   { table: "personal_attachment_state", content: "metadata_only", restore: "retain" },
 ] as const;
 
+function migrateRecoveryMetadata(db:Database.Database):void {
+  db.exec("CREATE TABLE IF NOT EXISTS personal_restored_grants(grant_id TEXT PRIMARY KEY)");
+  db.exec(`CREATE TABLE IF NOT EXISTS personal_recovery_runtimes(id TEXT PRIMARY KEY,current INTEGER NOT NULL,state TEXT NOT NULL,created_at INTEGER NOT NULL,activated_at INTEGER);
+    CREATE UNIQUE INDEX IF NOT EXISTS personal_recovery_current ON personal_recovery_runtimes(current) WHERE current=1;
+    CREATE TABLE IF NOT EXISTS personal_recovery_attention(runtime_id TEXT NOT NULL,space_id TEXT NOT NULL,revision INTEGER NOT NULL,object_id TEXT NOT NULL,PRIMARY KEY(runtime_id,space_id));`);
+}
 export function migratePersonalSchema(db: Database.Database): void {
+  migrateRecoveryMetadata(db);
   db.exec(`CREATE TABLE IF NOT EXISTS personal_local_os_registration(singleton INTEGER PRIMARY KEY CHECK(singleton=1),registration_id TEXT,revision INTEGER NOT NULL,enabled INTEGER NOT NULL CHECK(enabled IN(0,1)),envelope TEXT,node_id TEXT);
       INSERT INTO personal_local_os_registration VALUES(1,NULL,0,0,NULL,NULL) ON CONFLICT DO NOTHING;
       CREATE TABLE IF NOT EXISTS personal_local_os_materials(registration_id TEXT PRIMARY KEY,node_id TEXT NOT NULL,owner_id TEXT NOT NULL,provider TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN('prepared','active','revoked','cleanup_unknown','removed')),created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);`);
@@ -532,6 +542,16 @@ export function quarantinePersonalWork(db: Database.Database): Record<string, nu
   const changes: Record<string, number> = {};
   changes.anyvia_upgrade_write_watermark=detachRestoredUpgradeWatermark(db);
   const exists = (table: string) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table);
+  if(exists("personal_vault"))migrateRecoveryMetadata(db);
+  // Encrypted grants predate authority epochs. A new intent must never give an
+  // old grant the target's current epoch. Keep this denylist across restorations.
+  if (exists("personal_objects")) {
+    db.exec("CREATE TABLE IF NOT EXISTS personal_restored_grants(grant_id TEXT PRIMARY KEY)");
+    changes.personal_restored_grants = db.prepare("INSERT OR IGNORE INTO personal_restored_grants SELECT id FROM personal_objects WHERE kind='dispatch_grant'").run().changes;
+  }
+  if (exists("personal_recovery_runtimes")) {
+    db.exec("UPDATE personal_recovery_runtimes SET current=0; INSERT INTO personal_recovery_runtimes VALUES(lower(hex(randomblob(16))),1,'staged',CAST(strftime('%s','now') AS INTEGER)*1000,NULL)");
+  }
   if(exists("personal_openclaw_invocations"))changes.personal_openclaw_invocations=db.prepare("UPDATE personal_openclaw_invocations SET quarantined=1").run().changes;
   for(const table of ["personal_saydo_event_mappings","personal_saydo_event_receipts","personal_saydo_business_jobs"])if(exists(table))changes[table]=db.prepare(`UPDATE ${table} SET quarantined=1`).run().changes;
   if(exists("personal_opencode_invocations"))changes.personal_opencode_invocations=db.prepare("UPDATE personal_opencode_invocations SET quarantined=1").run().changes;

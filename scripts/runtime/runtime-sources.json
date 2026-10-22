@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "node": {
-    "base": "v22.23.2",
-    "source_url": "https://nodejs.org/dist/v22.23.2/node-v22.23.2.tar.xz",
-    "source_sha256": "bbe768df8d5815d7fa76124052985332452e0a4742d39f32027550d1aab8f6fb",
-    "patch": "node-v22.23.2-ipc-close.patch",
+    "base": "v22.23.4",
+    "source_url": "https://nodejs.org/dist/v22.23.4/node-v22.23.4.tar.xz",
+    "source_sha256": "7b9adc82d612d0a2a863d96c46de2292552e250cee51956ebbe0146c42aacae9",
+    "patch": "node-v22.23.4-ipc-close.patch",
     "patch_sha256": "bc26c36029d929564b7545074bcdf85d23fd74678a8177b4ca5f205d2fa19033",
     "patched_child_process_sha256": "dc3c74b9ab1569a7248d4a0fb96ffb91ce9885c4a83c3d8a2430530f6e2ffd4d",
-    "version": "v22.23.2-anyvia-ipc2",
+    "version": "v22.23.4-anyvia-ipc2",
     "signature": "local build, no vendor Authenticode signature",
     "build": {
       "python": "3.13.16",
@@ -19,21 +19,27 @@
         "release",
         "vs2022",
         "nonpm",
-        "nocorepack"
+        "nocorepack",
+        "cctest",
+        "binlog"
       ],
       "environment": {
         "DISTTYPE": "custom",
         "CUSTOMTAG": "anyvia-ipc2",
-        "CL": "/utf-8",
         "_LINK_": "/LTCG"
+      },
+      "msbuild_args": "/m:4 /p:MultiProcMaxCount=4 /p:CL_MPCount=4 /p:ForceImportBeforeCppTargets=<absolute-input-directory>/node-v22.23.4-msvc-utf8.props",
+      "encoding_props": {
+        "path": "node-v22.23.4-msvc-utf8.props",
+        "sha256": "ebd98354a94f89d942c8c328899252bd167b26fb59ff7c808b17ddcdc3faa755"
       }
     },
     "delivery": {
-      "archive": "windows-x64-node22-ipc2.zip",
-      "archive_sha256": "a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b",
-      "policy": "windows-x64-node22-ipc2.json",
-      "policy_sha256": "c1036ba08e839623ff605d1fdf5d7240c941ae9a916e49be776e2ff2a27c232c",
-      "node_sha256": "fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1",
+      "archive": "windows-x64-node22.23.4-ipc2.zip",
+      "archive_sha256": "911479f26d7c8d3df4f7641e69d01fb742a835066b99f541dd0d11f213150440",
+      "policy": "windows-x64-node22.23.4-ipc2.json",
+      "policy_sha256": "3d7ce39356baabc395cd673fe6515642425a45cf5ace7ea825d5861dcd682cfb",
+      "node_sha256": "924eca1bd91574420acda41a00121d480d3da5547e28ab289ac0ed81e51b0d9c",
       "kind": "unsigned-project-runtime; verified source, patch and exact binary; not vendor Node"
     }
   },

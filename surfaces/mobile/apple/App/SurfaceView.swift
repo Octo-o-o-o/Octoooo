@@ -29,6 +29,7 @@ struct SurfaceView: View {
     @State private var entryInboxVisible=false
     @State private var idleTick = 0
     @State private var voiceKeyboard = false
+    @State private var pageMenuShown = false
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var colorContrast
@@ -256,23 +257,7 @@ struct SurfaceView: View {
 
     private var bottomNavigation: some View {
         HStack(spacing: 12) {
-            Menu {
-                Button("体验当前意图首页") { focusExperience = true; tab = .standby }
-                Section("切换页面") {
-                    ForEach(visibleTabs.filter { $0 != .settings }, id: \.self) { item in
-                        Button { leaveStandby(item) } label: {
-                            Label(item.title, systemImage: tab == item ? "checkmark" : item.symbol)
-                        }.accessibilityIdentifier("navigate-" + item.rawValue)
-                    }
-                }
-                Button { leaveStandby(.settings) } label: {
-                    Label("设置", systemImage: tab == .settings ? "checkmark" : "gearshape")
-                }.accessibilityIdentifier("navigate-settings")
-                Divider()
-                Button { voiceKeyboard = true; voice = true } label: {
-                    Label("文字输入", systemImage: "keyboard")
-                }.accessibilityIdentifier("navigation-text-input")
-            } label: {
+            Button { pageMenuShown = true } label: {
                 HStack(spacing: 6) {
                     Text(tab.title).lineLimit(1)
                     Image(systemName: "chevron.up").font(.caption.weight(.semibold))
@@ -282,7 +267,20 @@ struct SurfaceView: View {
                 .background(dockStrongContrast ? dockFill : .clear, in: Capsule())
                 .shadow(color: dockPhotographic ? .black.opacity(0.4) : .clear, radius: 4, y: 1)
             }
-            .menuOrder(.fixed)
+            .confirmationDialog("切换页面", isPresented: $pageMenuShown, titleVisibility: .visible) {
+                Button("体验当前意图首页") { focusExperience = true; tab = .standby }
+                ForEach(visibleTabs.filter { $0 != .settings }, id: \.self) { item in
+                    Button(item.title) { leaveStandby(item) }
+                        .accessibilityIdentifier("navigate-" + item.rawValue)
+                }
+                Button("设置") { leaveStandby(.settings) }
+                    .accessibilityIdentifier("navigate-settings")
+                Button("文字输入") { voiceKeyboard = true; voice = true }
+                    .accessibilityIdentifier("navigation-text-input")
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("当前页面：" + tab.title)
+            }
             .accessibilityLabel("切换页面，当前" + tab.title)
             .accessibilityHint("展开用量、事项、首页和设置等页面")
             .accessibilityIdentifier("page-menu")

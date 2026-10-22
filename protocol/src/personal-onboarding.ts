@@ -8,7 +8,7 @@ export interface PersonalOnboardingProgress {
  dataLocationAcknowledged:boolean;recoveryPhraseAcknowledged:boolean;
  target:OnboardingTarget|null;trialId:string|null;paused:boolean;
  deferred:Array<"import"|"memory"|"notifications"|"backup"|"default_agent">;
- finishedAt:number|null;updatedAt:number;
+ localCompletedAt?:number|null;finishedAt:number|null;updatedAt:number;
 }
 export interface PersonalOnboardingEvidence {
  state:"not_selected"|"not_connected"|"authentication_required"|"tool_isolation_unverified"|"trial_required"|"available"|"unavailable"|"blocked_external"|"quarantined";
@@ -19,7 +19,7 @@ export type PersonalOnboardingChange =
  {kind:"step";step:OnboardingStep}|{kind:"acknowledge_data";dataLocation:true;recoveryPhrase:true}|
  {kind:"target";provider:OnboardingProvider;connectionId:string|null;connectionRevision:number|null}|
  {kind:"trial";trialId:string}|{kind:"pause";paused:boolean}|
- {kind:"defer";tasks:PersonalOnboardingProgress["deferred"]}|{kind:"finish"};
+ {kind:"defer";tasks:PersonalOnboardingProgress["deferred"]}|{kind:"finish"}|{kind:"finish_local"};
 
 export interface PersonalOnboardingTrialChoice {id:string;modelId:string;expiresAt:number;dispatchState:string|null;sourceState:string|null;hasAcceptedReceipt:boolean}
 export interface PersonalOnboardingTrials {trials:PersonalOnboardingTrialChoice[];nextCursor:string|null;progressRevision:number}

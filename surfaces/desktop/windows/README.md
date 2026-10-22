@@ -1,6 +1,6 @@
 # Anyvia Windows candidate
 
-Windows 11 x64, per-user installation, .NET 10 self-contained WinForms + Microsoft Fixed Version WebView2. Node 22.23.2 and ABI 127 better-sqlite3 are bundled. All application paths are absolute; no user Node/.NET/npm/Git is needed at runtime. Build tools: Visual Studio 2022 C++ x64, PowerShell 7, Python 3 and pnpm 11.20.0. Run `pnpm install --frozen-lockfile`, `pwsh -File scripts/build-windows.ps1`, then `pwsh -File scripts/test-windows.ps1`.
+Windows 11 x64, per-user installation, .NET 10 self-contained WinForms + Microsoft Fixed Version WebView2. Node 22.23.4 and ABI 127 better-sqlite3 are bundled. All application paths are absolute; no user Node/.NET/npm/Git is needed at runtime. Build tools: Visual Studio 2022 C++ x64, PowerShell 7, Python 3 and pnpm 11.20.0. Run `pnpm install --frozen-lockfile`, `pwsh -File scripts/build-windows.ps1`, then `pwsh -File scripts/test-windows.ps1`.
 
 Data defaults to `%LOCALAPPDATA%\Anyvia`; explicit `ANYVIA_HOME` or `--home` selects another instance. Install/uninstall never removes it. Login startup is explicit and removable. Source/owner secrets are separate. Only the app's suspended-then-job-assigned gateway is stopped. Matching external gateways remain externally owned. No agent hooks, scans, external listening or paid models are enabled by setup.
 

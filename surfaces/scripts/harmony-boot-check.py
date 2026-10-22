@@ -63,7 +63,7 @@ try:
   if b'successfully'not in result.stdout.lower():raise RuntimeError('Contract test HAP install failed')
   result=record([hdc,'-t',target,'shell','aa','test','-b','org.octoooo.r6.harmony','-m','entry_test','-s','unittest','OpenHarmonyTestRunner','-s','timeout','60000'],'contract-tests',100)
   (out/'contract-output.txt').write_bytes(result.stdout+result.stderr)
-  if b'Tests run: 5, Failure: 0, Error: 0, Pass: 5, Ignore: 0' not in result.stdout or b'TestFinished-ResultCode: 0' not in result.stdout:raise AssertionError('Native contract tests not passed')
+  if b'Tests run: 8, Failure: 0, Error: 0, Pass: 8, Ignore: 0' not in result.stdout or b'TestFinished-ResultCode: 0' not in result.stdout:raise AssertionError('Native contract tests not passed')
  record([hdc,'-t',target,'shell','uitest','uiInput','keyEvent','Home'],'wake-home')
  time.sleep(2)
  record([hdc,'-t',target,'shell','snapshot_display','-f','/data/local/tmp/octoooo-before.jpeg'],'before-screen')

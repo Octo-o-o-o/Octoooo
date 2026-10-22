@@ -15,6 +15,21 @@ export class BackupRestrictionWitness {
 
  private node(){return this.db.prepare('SELECT node_id,authority_epoch,vault_generation,restriction_sequence,restore_quarantined FROM personal_vault WHERE singleton=1').get() as {node_id:string;authority_epoch:number;vault_generation:number;restriction_sequence:number;restore_quarantined:number}|undefined;}
  private records(){return this.db.prepare('SELECT sequence,kind,object_id,authority_epoch,created_at FROM personal_restrictions ORDER BY sequence').all() as Restriction[];}
+ /** Called only inside the explicit phrase-verified takeover transaction.
+  * This is a new target baseline, never evidence of the source's latest state.
+  * External writes precede the DB commit: interruption remains fail closed. */
+ establishRestoredBaseline(runtimeId:string):void {
+  const node=this.node(),runtime=this.db.prepare("SELECT id FROM personal_recovery_runtimes WHERE current=1 AND state='staged'").get() as {id:string}|undefined;
+  if(!this.db.inTransaction||!node?.restore_quarantined||runtime?.id!==runtimeId)throw new BackupFailure('identity','需要已验证的恢复接管事务');
+  const stamp='restored:'+runtimeId,prior=this.db.prepare('SELECT stamp,node_id FROM personal_backup_witness_stamp').get(),events=this.records(),now=Date.now();
+  if((events.at(-1)?.sequence??0)!==node.restriction_sequence)throw new BackupFailure('identity','恢复限制记录不完整');
+  const old=this.journal.read<Witness>('restriction-witness','current');
+  if(old&&old.value.stamp!==stamp)this.journal.write('restriction-witness-history',old.value.stamp,old.value);
+  this.journal.write('restriction-witness-baseline',stamp,{nodeId:node.node_id,runtimeId,sequence:node.restriction_sequence,observedAt:now,source:'explicit-restored-target-baseline',sourceFreshness:'unknown',sourceStamp:prior??null});
+  this.journal.write('restriction-witness','current',{stamp,nodeId:node.node_id,baselineAt:now,observedAt:now,events});
+  this.db.prepare('INSERT INTO personal_backup_witness_stamp VALUES(1,?,?) ON CONFLICT(singleton) DO UPDATE SET stamp=excluded.stamp,node_id=excluded.node_id').run(stamp,node.node_id);
+  this.allowLazyBaseline=false;
+ }
  private current(allowBaseline:boolean,excludeLast=false):Witness {const node=this.node();if(!node)throw new BackupFailure('identity','资料库尚未初始化，独立限制日志尚未建立');const stamp=this.db.prepare('SELECT stamp,node_id FROM personal_backup_witness_stamp WHERE singleton=1').get() as {stamp:string;node_id:string}|undefined,stored=this.journal.read<Witness>('restriction-witness','current');if(!stamp){if(stored||!allowBaseline||node.restore_quarantined)throw new BackupFailure('identity','独立限制日志缺失或恢复身份隔离，不能自动标记为最新');const all=this.records(),events=excludeLast?all.slice(0,-1):all,now=Date.now(),value={stamp:randomUUID(),nodeId:node.node_id,baselineAt:now,observedAt:now,events};if((events.at(-1)?.sequence??0)!==node.restriction_sequence)throw new BackupFailure('identity','初始限制日志与当前权限水位不一致');this.db.transaction(()=>{this.db.prepare('INSERT INTO personal_backup_witness_stamp VALUES(1,?,?)').run(value.stamp,node.node_id);this.journal.write('restriction-witness','current',value,0);this.journal.write('restriction-witness-baseline',value.stamp,{nodeId:node.node_id,sequence:node.restriction_sequence,observedAt:now,source:'explicit-feature-enable-live-database'});}).immediate();return value;}
   if(!stored||stored.value.stamp!==stamp.stamp||stored.value.nodeId!==node.node_id||stamp.node_id!==node.node_id)throw new BackupFailure('identity','独立限制日志丢失或不属于此节点；不能用备份库重建新鲜水位');return stored.value;
  }

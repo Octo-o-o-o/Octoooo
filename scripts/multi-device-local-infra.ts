@@ -24,7 +24,7 @@ export async function localPostgres(output: string, maximumSeconds: number, pool
   let sequence = 0; const pending = new Map<number, { resolve(value: Record<string, string> | null): void; reject(error: Error): void; timer: NodeJS.Timeout }>();
   worker.on("message", (value: { id: number; error: string | null; stats?: Record<string, string> }) => { const request = pending.get(value.id); if (!request) return; pending.delete(value.id); clearTimeout(request.timer); if (value.error) request.reject(new Error(value.error)); else request.resolve(value.stats ?? null); });
   worker.on("exit", () => { for (const request of pending.values()) { clearTimeout(request.timer); request.reject(new Error("Infrastructure controller stopped")); } pending.clear(); });
-  const control = (kind: "pause" | "unpause" | "stats" | "logs" | "pause-for") => new Promise<Record<string, string> | null>((resolve, reject) => { const id = ++sequence, timer = setTimeout(() => { pending.delete(id); reject(new Error("Infrastructure controller deadline")); }, 25000); pending.set(id, { resolve, reject, timer }); worker.send({ id, kind, ...(kind === "pause-for" ? { duration_ms: 500 } : {}) }); });
+  const control = (kind: "pause" | "unpause" | "stats" | "native" | "logs" | "pause-for") => new Promise<Record<string, string> | null>((resolve, reject) => { const id = ++sequence, timer = setTimeout(() => { pending.delete(id); reject(new Error("Infrastructure controller deadline")); }, 25000); pending.set(id, { resolve, reject, timer }); worker.send({ id, kind, ...(kind === "pause-for" ? { duration_ms: 500 } : {}) }); });
   const fault = async (kind: "pause" | "unpause") => { await control(kind); };
   const timeout = setTimeout(() => { void resources.close().catch(() => {}); void replica?.resource.close().catch(() => {}); }, maximumSeconds * 1000);
   const close = async () => { clearTimeout(timeout); if (worker.connected) { try { const logs = await control("logs"); if (logs?.log) writeFileSync(join(output, "postgres-runtime.log"), logs.log.replaceAll(password, "[redacted]"), { mode: 0o600, flag: "wx" }); } catch { /* Exact resource cleanup still proceeds. */ } worker.disconnect(); } await app?.end(); await admin?.end(); await replica?.closeStandby(); await resources.close(); await replica?.closeNetwork(); };
@@ -43,7 +43,7 @@ export async function localPostgres(output: string, maximumSeconds: number, pool
     app = new Pool({ ...connection, user: "anyvia_app" }); app.on("error", () => {});
     await replica?.start(admin, env, connection);
     const stats = async () => await control("stats");
-    return { name, label, admin, app, close, fault, stats, replica, pauseFor: async () => await control("pause-for") };
+    return { name, label, admin, app, close, fault, stats, nativeStats: async () => await control("native"), replica, pauseFor: async () => await control("pause-for") };
   } catch (error) { await close(); throw error; }
 }
 

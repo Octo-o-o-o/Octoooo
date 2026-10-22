@@ -1,6 +1,7 @@
 import { chromium, type Browser } from "playwright";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { proveNativeLoadPaint } from "./multi-device-load-paint-proof.js";
 
 const path = process.argv[2]!;
 if (!path || statSync(path).mode & 0o077) throw new Error("Private browser load configuration required");
@@ -89,7 +90,7 @@ async function main() {
   // Keep a fixed memory bound for the entire 100-tab run. The default trace
   // buffer can fill before the final fault window; lost marks cannot prove Paint.
   await tracing.send("Tracing.start", { traceConfig: { recordMode: "recordUntilFull", traceBufferSizeInKb: traceBufferKiB, includedCategories: ["devtools.timeline", "blink.user_timing"] }, transferMode: "ReportEvents", bufferUsageReportingInterval: 1000 });
-  const stop = async () => {
+  const stop = async (cohort: string[] = []) => {
     if (stopping) return; stopping = true;
     clearInterval(timer);
     // All traffic and paint observations have ended. Quiesce page polling before
@@ -101,16 +102,12 @@ async function main() {
     // callbacks can still arrive while the product pages are being quiesced.
     const finalSamples = samples.slice();
     writeFileSync(join(dirname(path), "browser-runtime.json"), JSON.stringify({ initial_projections: initialProjections, runtime, samples: finalSamples, sample_boundary: "after all product pages frozen and native tracingComplete" }, null, 2), { mode: 0o600 });
-    const byFrame = new Map<string, number[]>();
-    for (const paint of paints) { const key = `${paint.frame}:${paint.pid}`, times = byFrame.get(key) ?? []; times.push(paint.at); byFrame.set(key, times); }
-    for (const times of byFrame.values()) times.sort((a, b) => a - b);
-    const missing = finalSamples.filter(sample => { const mark = marks.get(sample.task); if (!mark?.start || !mark.end) return true; const times = byFrame.get(`${sample.frame}:${mark.pid}`) ?? []; let low = 0, high = times.length; while (low < high) { const mid = (low + high) >>> 1; if (times[mid]! < mark.start) low = mid + 1; else high = mid; } return times[low] === undefined || times[low]! > mark.end; }).map(sample => sample.task);
-    const complete = !missing.length && !traceOverflow && traceCompleted && !traceDataLoss;
-    writeFileSync(join(dirname(path), "browser-paint-proof.json"), JSON.stringify({ status: complete ? "PASS" : "FAIL", samples: finalSamples.length, missing_native_paint: missing, trace_overflow: traceOverflow, trace_completed: traceCompleted, trace_data_loss: traceDataLoss, trace_buffer_kib: traceBufferKiB, trace_buffer_peak: traceBufferPeak, trace_buffer_reports: traceBufferReports, browser: browser!.version(), viewport: { width: 1280, height: 900 }, tenants: config.tenants.length, active_product_tabs: pages.length, profiles: pages.length, session: "independent synthetic owner context per tenant; independently authorized real product requests", foreground: "headless Chrome focus emulation; actual Paint still required for every sample", tls: "exact local server SPKI pin; no general certificate-error bypass", endpoint: "actual compiled product completed row scrolled into viewport; native Chrome Paint between DOM observation and second animation frame; callback IPC upper bound", marks: Object.fromEntries(marks), paints }, null, 2), { mode: 0o600 });
+    const proof = proveNativeLoadPaint(cohort, finalSamples, marks, paints, { overflow: traceOverflow, completed: traceCompleted, dataLoss: traceDataLoss }), missing = proof.missing_native_paint, complete = proof.complete;
+    writeFileSync(join(dirname(path), "browser-paint-proof.json"), JSON.stringify({ status: complete ? "PASS" : "FAIL", samples: finalSamples.length, cohort_proof: proof, missing_native_paint: missing, trace_overflow: traceOverflow, trace_completed: traceCompleted, trace_data_loss: traceDataLoss, trace_buffer_kib: traceBufferKiB, trace_buffer_peak: traceBufferPeak, trace_buffer_reports: traceBufferReports, browser: browser!.version(), viewport: { width: 1280, height: 900 }, tenants: config.tenants.length, active_product_tabs: pages.length, profiles: pages.length, session: "independent synthetic owner context per tenant; independently authorized real product requests", foreground: "headless Chrome focus emulation; actual Paint still required for every sample", tls: "exact local server SPKI pin; no general certificate-error bypass", endpoint: "actual compiled product completed row scrolled into viewport; native Chrome Paint between DOM observation and second animation frame; callback IPC upper bound", marks: Object.fromEntries(marks), paints }, null, 2), { mode: 0o600 });
     await browser!.close(); process.send?.({ type: "stopped", ok: complete, samples: finalSamples.length }); process.disconnect?.();
   };
   const failedStop = (error: unknown) => { const value = error as Error; writeFileSync(join(dirname(path), "browser-stop-failure.json"), JSON.stringify({ status: "FAIL", name: value.name, diagnostic: value.message.replace(/[A-Za-z0-9+/_=-]{32,}/g, "[redacted]").slice(0, 240) }), { mode: 0o600 }); };
-  process.on("message", value => { if ((value as { kind: string }).kind === "stop") void stop().catch(error => { failedStop(error); process.send?.({ type: "stopped", ok: false }); process.exit(1); }); });
+  process.on("message", value => { const command = value as { kind: string; cohort?: string[] }; if (command.kind === "stop") void stop(command.cohort).catch(error => { failedStop(error); process.send?.({ type: "stopped", ok: false }); process.exit(1); }); });
   process.once("SIGTERM", () => { void stop().catch(failedStop).finally(() => process.exit(0)); });
   process.once("disconnect", () => { if (!stopping) void browser?.close().finally(() => process.exit(0)); });
   process.send?.({ type: "ready", browser: browser.version() });

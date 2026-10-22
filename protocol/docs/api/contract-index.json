@@ -1390,6 +1390,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1414,6 +1416,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1644,7 +1648,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-backup:1",
       "schema": "../contracts/owner/personal-backup.schema.json",
-      "sha256": "70768a9f2a6986707ff3837e42d495e46967d7ebf00e425ac1aee6fe8fd6bc85",
+      "sha256": "41c27078f5ac6b31fbe7e8d6856b6c8c98a7aa5f9bbefe9576f8b7c41cd9a364",
       "consumers": [
         "apps/gateway/src/backup-cloud/owner-http.ts",
         "apps/web/src/owner/personal-backup.tsx"
@@ -1851,6 +1855,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1875,6 +1881,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1897,6 +1905,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1919,6 +1929,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1944,6 +1956,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1968,6 +1982,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -1992,6 +2008,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2016,6 +2034,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2040,6 +2060,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2064,6 +2086,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2088,6 +2112,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2112,6 +2138,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2136,6 +2164,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2161,6 +2191,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2185,6 +2217,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2209,6 +2243,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2233,6 +2269,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2257,6 +2295,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2281,6 +2321,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2305,6 +2347,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2329,6 +2373,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2471,6 +2517,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2495,6 +2543,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2519,6 +2569,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2544,6 +2596,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2568,6 +2622,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2590,6 +2646,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2612,6 +2670,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2636,6 +2696,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2660,6 +2722,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2684,6 +2748,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2783,6 +2849,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2808,6 +2876,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2832,6 +2902,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2856,6 +2928,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2880,6 +2954,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2904,6 +2980,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2928,6 +3006,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2952,6 +3032,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -2977,6 +3059,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3121,6 +3205,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3145,6 +3231,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3169,6 +3257,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3193,6 +3283,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3217,6 +3309,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3242,6 +3336,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3282,7 +3378,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-onboarding:1",
       "schema": "../contracts/owner/personal-onboarding.schema.json",
-      "sha256": "6f7b56dc55c8b8bf46bb611d9ba89b650a4ca6124d4071812da7a7ce5521ff01",
+      "sha256": "2b0f219910341b59851b522a05c7656b39769ade493bb3b2116d14c70bb23a85",
       "consumers": [
         "apps/gateway/src/gateway/personal-http.ts",
         "apps/web/src/owner/client.ts",
@@ -3343,6 +3439,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3368,6 +3466,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3466,6 +3566,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3490,6 +3592,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3538,6 +3642,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3584,6 +3690,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3608,6 +3716,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
@@ -3632,6 +3742,8 @@
       "inlineFixtureTests": [
         "tests/personal-vault.test.ts",
         "tests/personal-vault-gateway.test.ts",
+        "tests/personal-restore-http.test.ts",
+        "tests/personal-restore-takeover.test.ts",
         "tests/personal-vault-ui.test.ts"
       ],
       "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",

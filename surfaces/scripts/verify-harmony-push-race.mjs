@@ -6,18 +6,18 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const core=process.env.OCTOOOO_CORE_CANDIDATE ?? path.resolve(root,'../Octoooo-r6-20260912-01a095b3');
+const core=process.env.OCTOOOO_CORE_CANDIDATE ?? path.dirname(root);
 const ts=createRequire(path.join(core,'package.json'))('typescript');
 const source=fs.readFileSync(process.argv[2] ?? path.join(root,'mobile/harmonyos/entry/src/main/ets/model/SurfaceClient.ets'),'utf8').replace(/^import .*;\s*$/gm,'');
 const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 const calls=[];let releasePost;let postPending=true;
 const postDone=new Promise(resolve=>{releasePost=resolve;});
-const context={exports:{},url:{URL},http:{RequestMethod:{POST:'POST',DELETE:'DELETE'},createHttp(){const request={destroyed:false,async request(url,options){calls.push({url,options,request});if(options.method==='POST'&&postPending)await postDone;assert.equal(request.destroyed,false,'background cancelled push request');return {responseCode:200};},destroy(){request.destroyed=true;}};return request;}},clearInterval(){},setInterval(){return 1;}};
+const context={exports:{},url:{URL},http:{RequestMethod:{POST:'POST',DELETE:'DELETE'},createHttp(){const request={destroyed:false,async request(url,options){calls.push({url,options,request});if(options.method==='POST'&&postPending)await postDone;assert.equal(request.destroyed,false,'background cancelled push request');return {responseCode:200};},destroy(){request.destroyed=true;}};return request;}},setTimeout,clearTimeout,clearInterval(){},setInterval(){return 1;}};
 vm.runInNewContext(compiled,context);
 const Client=context.exports.SurfaceClient;
 const client=Object.create(Client.prototype);
 const first={endpoint:'https://old.example',deviceId:'old-device',token:'SYNTHETIC_OLD'};
-Object.assign(client,{state:new context.exports.SurfaceState(),readOnly:false,credentials:first,endpoint:first.endpoint,generation:1,pushEnabled:true,pushToken:'',pushTail:Promise.resolve(),requests:[],timer:-1,socket:null,cache:{invalidate(){}},changed(){},refresh(){}});
+Object.assign(client,{state:new context.exports.SurfaceState(),readOnly:false,credentials:first,endpoint:first.endpoint,generation:1,pushEnabled:true,pushToken:'',pushTail:Promise.resolve(),requests:[],timer:-1,socket:null,voiceRound:null,cache:{invalidate(){}},changed(){},refresh(){}});
 client.state.mock=false;client.state.connected=true;
 const post=client.registerPush('SYNTHETIC_APNS_OR_HARMONY_TOKEN');
 for(let i=0;i<10&&calls.length===0;i++)await Promise.resolve();
@@ -35,6 +35,7 @@ client.handle({type:'auth.ok',device:{scopes:['activity:view']}},client.generati
 await client.pushTail;
 assert.equal(calls.at(-1).options.method,'DELETE');
 assert.equal(calls.at(-1).options.header['x-octo-device-id'],'new-device');
+client.stop();
 console.log(JSON.stringify({status:'PASS',source:'actual SurfaceClient.ets transpiled with OS/HTTP stubs',cases:['pending POST -> disable -> background -> DELETE original binding','late disabled token rejected','auth.ok retries disabled DELETE'],realProvider:false}));
 
 // Execute the actual settings handler: local disconnect precedes both provider and Core waits.

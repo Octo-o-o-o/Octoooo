@@ -208,6 +208,11 @@ export class PersonalDispatch {
     if (intent.binding.hostId !== host.hostId || intent.binding.connectionId !== host.connectionId) fail("出站宿主身份不匹配");
   }
   private grant(id: string) {
+    if (this.db.prepare("SELECT 1 FROM personal_restored_grants WHERE grant_id=?").get(id)) return fail("恢复前的出站授权已永久隔离，请重新授权");
+    return this.historicalGrant(id);
+  }
+  /** Receipt accounting may inspect historical scope; it never issues a permit. */
+  private historicalGrant(id: string) {
     const result = this.vault.readServiceObject<DispatchGrant>("dispatch_grant", id);
     if (!result) throw new ClientError("出站授权不存在", 404);
     return result;
@@ -495,7 +500,7 @@ export class PersonalDispatch {
       }
       if (!["admitted","unknown"].includes(row.state) || !item.value.reservation) return fail("当前意图没有可核对的受理记录");
       const budget = this.budget(item.value.binding.grantId), value = budget.value, reservation = item.value.reservation;
-      const settledGrant=this.grant(item.value.binding.grantId).value;if(settledGrant.mandateBinding){if(!this.mandates)throw new ClientError("委托共享对账服务未接通",422);this.mandates.settle(settledGrant.mandateBinding,settledGrant,id,receipt,now);}
+      const settledGrant=this.historicalGrant(item.value.binding.grantId).value;if(settledGrant.mandateBinding){if(!this.mandates)throw new ClientError("委托共享对账服务未接通",422);this.mandates.settle(settledGrant.mandateBinding,settledGrant,id,receipt,now);}
       value.callsReserved -= reservation.calls; value.costReservedMicros -= reservation.costMicros;
       if (receipt.outcome !== "not_executed") { value.callsSettled++; value.costSettledMicros += receipt.actualCostMicros; }
       if (Object.values(value).some(n => !integer(n))) return fail("额度账本不一致");

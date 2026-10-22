@@ -8,15 +8,15 @@
 
 重建步骤：
 
-1. 在全新隔离目录下载清单中的官方源代码压缩包，验证 SHA256；解压为 `node-v22.23.2`。
-2. 仅在该隔离源目录将 `lib/internal/child_process.js` 换行规范为 LF，再执行 `git apply <本目录绝对路径>/node-v22.23.2-ipc-close.patch`。校验补丁后文件的 LF 字节 SHA256 与清单一致；不要编辑构建过程中输入。
-3. 准备独立的 Python 3.13.16、NASM 2.16.03 和 VS2022 BuildTools。进入源目录，在该构建子进程设置清单中的四个环境变量，然后执行清单中的完整 vcbuild 命令，检查真实退出码。保留 cctest 编译，使用完整 LTCG 链接。
-4. 固定 `Release/node.exe` 副本并记录 SHA256、版本及 Authenticode 状态。版本必须如实含 `anyvia-ipc2`。执行上游 child-process 套件，以及仓库原始进程所有权测试。补充未 ACK Socket EOF、队列回调恰一次、调用方 Socket 真实双向传输、主动断开后 EOF、JSON/advanced 与 ignore/pipe 组合，沿用原五秒关闭截止时间。
+1. 在全新隔离目录下载清单中的官方源代码压缩包，验证 SHA256；解压为 `node-v22.23.4`。
+2. 仅在该隔离源目录将 `lib/internal/child_process.js` 换行规范为 LF，再执行 `git apply <本目录绝对路径>/node-v22.23.4-ipc-close.patch`。校验补丁后文件的 LF 字节 SHA256 与清单一致；不要编辑构建过程中输入。
+3. 准备独立的 Python 3.13.16、NASM 2.16.03 和 VS2022 BuildTools。进入源目录，在该构建子进程设置清单中的 `DISTTYPE`、`CUSTOMTAG`、`_LINK_`，清空全局 `CL`。使用固定的 `node-v22.23.4-msvc-utf8.props`，经 `ForceImportBeforeCppTargets` 仅对 Node/libnode/cctest 设置 UTF-8；ICU/V8 保留各自参数。按清单限制四个编译并发，再执行完整 vcbuild 命令并检查真实退出码。保留 cctest 编译，使用完整 LTCG 链接。
+4. 固定实际 `out/Release/node.exe` 副本并记录 SHA256、版本及 Authenticode 状态。版本必须如实含 `anyvia-ipc2`。执行上游 child-process 套件，以及仓库原始进程所有权测试。补充未 ACK Socket EOF、队列回调恰一次、调用方 Socket 真实双向传输、主动断开后 EOF、JSON/advanced 与 ignore/pipe 组合，沿用原五秒关闭截止时间。
 5. 依赖补丁仅把编译目标和特性比较转换为基础数值版本，不修改 process.version 或隐藏运行时来源。当前项目候选固定携带下述已验二进制，源码、CI 与产品各自使用实际运行时，不以宿主 PATH 的通过代替产品验收。
 
 此候选是本机构建，未经供应商签名。用户已选择需要一次用户确认的未签名 Windows 候选安装方式。现有官方 Windows 构建工具的供应商签名及精确版本校验继续保留；产品自带的是具有独立来源和摘要链的项目构建运行时，不冒充官方签名版，也不修改系统 Node。
 
-`windows-x64-node22-ipc2.zip` 为固定 Git 资产，36,896,129 字节，SHA256 `a48f154ccd1c4be750b79b95737b3e65884833bf84b8e79bcaeaea1ce900844b`。它包含真实修复版 Node（SHA256 `fbed59a9307c2a37f2c2336d3673c7a36c9fbfa961a2a38d5686d59a28e58bb1`）、固定官方 22.23.2 ZIP 内完整 npm 树及许可证，共 1,970 个文件。官方 ZIP 摘要为 `1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97`；npm 字节保持原样。它提供 npm，不再假定 `nonpm` 编译产物邻近机器已有 npm。
+`windows-x64-node22.23.4-ipc2.zip` 为当前固定 Git 资产，38,279,579 字节，SHA256 `911479f26d7c8d3df4f7641e69d01fb742a835066b99f541dd0d11f213150440`。它包含真实修复版 Node（SHA256 `924eca1bd91574420acda41a00121d480d3da5547e28ab289ac0ed81e51b0d9c`）、固定官方 22.23.4 ZIP 内完整 npm 树及许可证，共 1,966 个文件。官方 ZIP 摘要为 `cbc74b5e0982c9dbb41525fd8fb5dcd32fbee237863f7829072f4639a1ce5f20`；npm 字节保持原样。旧 `windows-x64-node22-ipc2.zip` 与对应策略、补丁保留作历史恢复输入，当前安装器不回退选择它。
 
 `runtime-sources.json` 的 delivery 字段绑定归档、策略和二进制摘要；`install-windows-runtime.ps1` 在执行前验证该链、完整归档、全部文件及版本/ABI。归档原读句柄在解包期间拒绝修改与替换；拒绝重解析路径、ZIP 路径逃逸、重复成员、非普通文件、未知或缺失文件。已有目标只校验，不覆盖；拒绝不由当前用户拥有、未保护 DACL 或允许其他身份访问的缓存。新目标以当前用户和 SYSTEM 的私有 DACL 创建，先完整验明，再同卷 rename。执行版本/ABI/execPath/nlink 探针期间重新校验并保持 exe 读锁；探针不继承 NODE_OPTIONS/NODE_PATH，退出后恢复调用环境。任何来源升级都必须更新真实来源和制品证据，重跑原 IPC 负例，不添加未修复 Node 回退。
 
@@ -28,7 +28,7 @@ $env:PATH = "$PWD/artifacts/windows-project-runtime;" + $env:PATH
 node --version
 ```
 
-以上 PATH 只作用于当前终端；应显示真实版本 `v22.23.2-anyvia-ipc2`。托管 CI 配置选择同一固定资产，但本地通过不冒称远端 job 已跑。源码 main 与未签名候选都不代表正式 Release；本轮没有部署安装网站或发布 npm。
+以上 PATH 只作用于当前终端；应显示真实版本 `v22.23.4-anyvia-ipc2`。托管 CI 配置选择同一固定资产，但本地通过不冒称远端 job 已跑。源码 main 与未签名候选都不代表正式 Release；本轮没有部署安装网站或发布 npm。
 
 ## WebKit Windows Blob 音频
 
@@ -50,3 +50,7 @@ Windows 构建使用原生 MSWin32 Perl 5.42.2，并通过 `PERL_EXECUTABLE` 显
 `r6-isolated.py` 在 Windows 子环境选择已验证项目运行时；`build-windows.ps1` 仍用通过供应商签名验证的官方 Node 作为构建宿主，并先准备独立产品运行时。`build-windows.ts` 校验其精确二进制与真实版本后，把它复制为安装根的 `node.exe`，再校验暂存字节并保存项目运行时策略。GatewayHost 使用该安装根的实际 exe。安装后的原 IPC、父子清理及无开发 PATH 验收均必须针对该制品；仅安装成功不能认定 IPC 修复带入。
 
 Windows 持久 WebKit profile 的 CacheStorage 记录名包含多层摘要与 UUID。测试根较长时会超过未扩展 Windows 文件 API 的 259 字符路径边界，出现真实 `Failed writing data to the file system`。使用本次拥有的短私有 profile 目录，并在执行前核对 DACL；设置原测试已支持的 `ANYVIA_DRAFT_PROFILE_ROOT`，保留相同冷启动、离线、密文与无 API 请求断言。此环境修复不修改 LongPathsEnabled、浏览器模拟或测试期限。
+
+macOS 桌面使用 `desktop-node22.json` 固定 Node 22.23.4 的 arm64／x64 官方归档摘要，来源为该版本的 SHASUMS256.txt。构建每次校验实际归档；已有正确归档时可断网构建，缺失时只下载固定版本，摘要不符保留原件并拒绝继续。升级版本须同时核验官方摘要并更新该清单，不读取日用 Node 或跳过校验。
+
+2026-10-22 第一轮先将日用 Mac 三项后台服务切到固定的官方 22.23.4。用户随后追加安装包授权，Mac 原业务 App 已完成内置 Node 更新、原 Developer ID 签名、Apple 公证及 32 项实际 DMG 走查，并部署到 Applications；网关随后恢复使用新内置 Node。Windows 22.23.4 定制运行时保留原 IPC 补丁、完整 npm 树及私有 DACL 校验，编译和制品来源核验完成，安装部署按备份设置任务先完成的顺序执行。原测试失败、平台 skip 与本机 PowerShell 环境阻塞分别保留，不把它们汇总成全仓全绿。执行结果见 [运行时更新记录](../../docs/review/2026-10-22-node-security-runtime-update.md)。

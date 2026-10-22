@@ -59,7 +59,7 @@ public sealed class GatewayHost : IDisposable
         var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
         if (input is not null) await process.StandardInput.WriteAsync(input);
         process.StandardInput.Close();
-        try { await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(20)); }
+        try { await process.WaitForExitAsync().WaitAsync(command is "backup-file" or "backup-schedule" ? TimeSpan.FromMinutes(16) : command == "tailscale-access" ? TimeSpan.FromSeconds(75) : TimeSpan.FromSeconds(20)); }
         catch { ToolDiagnostic?.Invoke(command, process.HasExited ? "wait-failed-exited" : "wait-failed-running", timing.ElapsedMilliseconds, process.HasExited ? process.ExitCode : null); if (!process.HasExited) process.Kill(true); throw; }
         ToolDiagnostic?.Invoke(command, "exited", timing.ElapsedMilliseconds, process.ExitCode);
         var result = await stdout; var error = await stderr;
@@ -92,7 +92,7 @@ public sealed class GatewayHost : IDisposable
         var fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(OwnerToken)));
         if (State.instance != fingerprint) State = new() { instance = fingerprint, id = "web-desktop-" + Guid.NewGuid().ToString() };
         await SaveState();
-        Status = "已停止"; Changed?.Invoke();
+        Ready = await Probe(); Status = Ready ? (owned is null ? "已连接外部节点" : "运行中") : "已停止"; Changed?.Invoke();
     }
     public async Task SaveState()
     {
@@ -168,11 +168,21 @@ public sealed class GatewayHost : IDisposable
         Recovery = value.ValueKind == JsonValueKind.Null ? null : value.Deserialize<RestoreJob>();
     }
     public void CancelRecovery() => restoreCancellation?.Cancel();
-    public async Task Restore(string backupDirectory)
+    public async Task ApplyNodeSettings(string input, bool imported = false)
+    {
+        if (Ready && owned is null) throw new InvalidOperationException("外部启动的节点请由原启动方式停止后修改。");
+        bool restart = Ready;
+        if (restart) await Stop();
+        await Tool(imported ? "settings-import-apply" : "settings-apply", input);
+        await Initialize();
+        if (restart) await Start();
+    }
+    public async Task Restore(string backupDirectory, string expectedBackupDatabaseHash)
     {
         // A first-use restore still starts an app-owned empty instance, giving
         // us a real original process handle; an external instance is never stopped.
         if (!File.Exists(Path.Combine(Home, "gateway.env"))) { await Initialize(); await Start(); }
+        else if (owned is null && !await Probe()) await Start();
         await operations.WaitAsync();
         try {
             if (Recovery is not null) throw new InvalidOperationException("已有未完成恢复，请先核对该任务");
@@ -181,7 +191,7 @@ public sealed class GatewayHost : IDisposable
             Ready = false; Unavailable?.Invoke(); OwnerToken = ""; State.token = null;
             Status = "正在确认原网关退出；原资料保留"; Changed?.Invoke();
             owned.StopAndVerify(); owned.Dispose(); owned = null;
-            var result = await Tool("restore-begin", JsonSerializer.Serialize(new {backupDirectory = Path.GetFullPath(backupDirectory), expectedInstance = instance, originalProcessId = pid, originalExitObserved = true}));
+            var result = await Tool("restore-begin", JsonSerializer.Serialize(new {backupDirectory = Path.GetFullPath(backupDirectory), expectedInstance = instance, originalProcessId = pid, originalExitObserved = true, expectedBackupDatabaseHash}));
             Recovery = JsonSerializer.Deserialize<RestoreJob>(result) ?? throw new InvalidOperationException("缺少恢复任务");
             Status = "已记录恢复任务；即将准备独立副本"; Changed?.Invoke();
             await ContinueRecovery();

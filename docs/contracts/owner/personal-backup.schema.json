@@ -442,6 +442,12 @@
               },
               "restrictionVerified": {
                 "type": "boolean"
+              },
+              "activationSourceDirectory": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -459,7 +465,8 @@
               "restrictionObservedAt",
               "preparedDirectory",
               "failure",
-              "restrictionVerified"
+              "restrictionVerified",
+              "activationSourceDirectory"
             ]
           },
           "maxItems": 100
@@ -623,6 +630,12 @@
         },
         "restrictionVerified": {
           "type": "boolean"
+        },
+        "activationSourceDirectory": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -640,7 +653,8 @@
         "restrictionObservedAt",
         "preparedDirectory",
         "failure",
-        "restrictionVerified"
+        "restrictionVerified",
+        "activationSourceDirectory"
       ]
     },
     "manifest": {

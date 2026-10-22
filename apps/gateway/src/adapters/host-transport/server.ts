@@ -8,7 +8,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { HOST_LIMITS, HostError, decodeHostStats, type HostStats, parseHostBytes, type ExecutionTicket, type HostHandshake, type Receipt, type TaskSubmission, type NativeApproval, type ResourceVector } from "@anyvia/contracts/host";
 import type { ExecutionTransactions } from "../../modules/execution/application/transactions.js";
 import { auditedDecision } from "../../modules/execution/application/audited-decision.js";
-import type { HostDirectory } from "../../modules/execution/application/host-directory.js";
+import type { HostDirectory, HeartbeatRetirement } from "../../modules/execution/application/host-directory.js";
 import type { CollaborationService } from "../../modules/execution/application/collaboration.js";
 import type { TxScope } from "../../modules/execution/ports/database.js";
 import type { HostDeliveryReader } from "./delivery.js";
@@ -39,7 +39,8 @@ export interface ExecutionServerDependencies {
   staticResponse?(request: IncomingMessage, response: ServerResponse): Promise<boolean>;
   now?: () => number;
   schedule?(tenant: string): void;
-  controlFailure?(code: string, context?: { superseded_socket: boolean; kind: string; tenant: string; node: string }): void;
+  controlFailure?(code: string, context?: { superseded_socket: boolean; kind: string; tenant: string; node: string; observed_at: number }): void;
+  controlRetirement?(witness: HeartbeatRetirement & { tenant: string; kind: "heartbeat"; observed_at: number; confirmed_at: number }): void;
   prepareQueue?: HostPrepareQueue;
 }
 export const EXECUTION_HTTP_OPERATIONS = executionRoutes.map(route => ({ method: route[0], path: route[1], actor: route[3], effect: route[2] }));
@@ -53,6 +54,9 @@ export class ExecutionServer {
   private readonly preparing = new Map<string, { resolve(value: { attempt_id: string; binding_digest: string; prepared_at: number }): void; reject(error: Error): void; tenant: string; node: string; epoch: string; draft: ExecutionTicket; timer: NodeJS.Timeout }>();
   private readonly retiredPrepares = new Map<string, { tenant: string; node: string; epoch: string; draft: ExecutionTicket; until: number }>();
   private polling = false;
+  private stopping = false;
+  private readonly pumpingTenants = new Map<string, Promise<void>>();
+  private readonly tenantScans = new Set<string>();
   private readonly forwardedPrepares = new Map<string, number>();
   private readonly nodeWakeups = new Map<string, Set<string>>();
   private readonly remotePrepareWaiters = new Map<string, Set<() => void>>();
@@ -74,10 +78,10 @@ export class ExecutionServer {
   wake(tenant: string, node: string | null): void { if (!node) return; for (const waiter of this.remotePrepareWaiters.get(`${tenant}:${node}`) ?? []) waiter(); const nodes = this.nodeWakeups.get(tenant) ?? new Set<string>(); nodes.add(node); this.nodeWakeups.set(tenant, nodes); void this.pump(); }
   private heartbeatTimer: NodeJS.Timeout | undefined;
   private heartbeatDrain: Promise<void> | undefined;
-  private readonly heartbeatQueue = new Map<string, Map<string, { epoch: string; stats?: HostStats; waiters: Array<{ resolve(): void; reject(error: Error): void }> }>>();
-  private queuedHeartbeat(identity: CertifiedNode, epoch: string, stats?: unknown): Promise<void> {
+  private readonly heartbeatQueue = new Map<string, Map<string, { epoch: string; stats?: HostStats; waiters: Array<{ resolve(retirement?: HeartbeatRetirement): void; reject(error: Error): void }> }>>();
+  private queuedHeartbeat(identity: CertifiedNode, epoch: string, stats?: unknown): Promise<HeartbeatRetirement | undefined> {
     const parsed = stats === undefined ? undefined : decodeHostStats(stats);
-    return new Promise((resolve, reject) => { const group = this.heartbeatQueue.get(identity.tenant) ?? new Map<string, { epoch: string; stats?: HostStats; waiters: Array<{ resolve(): void; reject(error: Error): void }> }>(); this.heartbeatQueue.set(identity.tenant, group); const old = group.get(identity.node); if (old && old.epoch !== epoch) { old.waiters.forEach(waiter => waiter.reject(new HostError("FENCE_STALE"))); group.delete(identity.node); } const entry = group.get(identity.node) ?? { epoch, waiters: [] }; if (entry.waiters.length >= 16 || group.size >= 512 && !group.has(identity.node)) { reject(new HostError("CAPACITY_EXHAUSTED")); return; } if (parsed) entry.stats = parsed; entry.waiters.push({ resolve, reject }); group.set(identity.node, entry); if (!this.heartbeatTimer) this.heartbeatTimer = setTimeout(() => { this.heartbeatTimer = undefined; void this.flushHeartbeats(); }, 100); });
+    return new Promise((resolve, reject) => { const group = this.heartbeatQueue.get(identity.tenant) ?? new Map<string, { epoch: string; stats?: HostStats; waiters: Array<{ resolve(retirement?: HeartbeatRetirement): void; reject(error: Error): void }> }>(); this.heartbeatQueue.set(identity.tenant, group); const old = group.get(identity.node); if (old && old.epoch !== epoch) { old.waiters.forEach(waiter => waiter.reject(new HostError("FENCE_STALE"))); group.delete(identity.node); } const entry = group.get(identity.node) ?? { epoch, waiters: [] }; if (entry.waiters.length >= 16 || group.size >= 512 && !group.has(identity.node)) { reject(new HostError("CAPACITY_EXHAUSTED")); return; } if (parsed) entry.stats = parsed; entry.waiters.push({ resolve, reject }); group.set(identity.node, entry); if (!this.heartbeatTimer) this.heartbeatTimer = setTimeout(() => { this.heartbeatTimer = undefined; void this.flushHeartbeats(); }, 100); });
   }
   private flushHeartbeats(): Promise<void> {
     return this.heartbeatDrain ??= (async () => {
@@ -89,7 +93,7 @@ export class ExecutionServer {
         for (;;) {
           const next = this.heartbeatQueue.entries().next().value; if (!next) return;
           const [tenant, group] = next; this.heartbeatQueue.delete(tenant);
-          try { const accepted = new Set(await this.deps.directory.heartbeatMany(this.scope(tenant, "hub-heartbeat-witness", null, true), [...group].map(([node, row]) => ({ node, epoch: row.epoch, ...(row.stats ? { stats: row.stats } : {}) })))); for (const [node, row] of group) row.waiters.forEach(waiter => accepted.has(node) ? waiter.resolve() : waiter.reject(new HostError("FENCE_STALE"))); }
+          try { const result = await this.deps.directory.heartbeatBatch(this.scope(tenant, "hub-heartbeat-witness", null, true), [...group].map(([node, row]) => ({ node, epoch: row.epoch, ...(row.stats ? { stats: row.stats } : {}) }))); const accepted = new Set(result.accepted), retired = new Map(result.retired.map(witness => [witness.node, witness])); for (const [node, row] of group) row.waiters.forEach(waiter => accepted.has(node) ? waiter.resolve() : retired.has(node) ? waiter.resolve(retired.get(node)) : waiter.reject(new HostError("FENCE_STALE"))); }
           catch (error) { for (const row of group.values()) row.waiters.forEach(waiter => waiter.reject(error instanceof Error ? error : new HostError("AUTH_REVOKED"))); }
         }
       };
@@ -240,20 +244,21 @@ export class ExecutionServer {
   }
   private attach(socket: WebSocket, identity: CertifiedNode): void {
     const assembler = new HostFrameAssembler();
-    let active: { epoch: string; stream: string; cursor: string } | null = null; let serial = Promise.resolve(); let frameKind = "handshake";
-    socket.on("message", data => { serial = serial.then(async () => {
+    let active: { epoch: string; stream: string; cursor: string } | null = null; let serial = Promise.resolve(); let frameKind = "handshake", retired = false;
+    socket.on("message", data => { const observedAt = (this.deps.now ?? Date.now)(); serial = serial.then(async () => {
+      if (retired) return;
       const assembled = assembler.accept(Buffer.from(data.toString()), (this.deps.now ?? Date.now)()); if (assembled === null) return; const value = assembled as Record<string, unknown>;
       frameKind = String(value.kind ?? "handshake");
       if (!active) { const hello = value as unknown as HostHandshake; const welcome = await this.deps.directory.connect(this.scope(identity.tenant, identity.node, null, true), identity, hello, this.hub); this.closeNode(identity.tenant, identity.node); active = { epoch: welcome.connection_epoch, stream: welcome.stream_id, cursor: hello.cursor }; this.connections.set(`${identity.tenant}:${identity.node}`, { socket, identity, ...active }); socket.send(JSON.stringify({ kind: "welcome", ...welcome })); return; }
       if (value.connection_epoch !== active.epoch) throw new HostError("FENCE_STALE");
-      if (value.kind === "heartbeat") await this.queuedHeartbeat(identity, active.epoch, value.stats);
+      if (value.kind === "heartbeat") { const witness = await this.queuedHeartbeat(identity, active.epoch, value.stats); if (witness) { retired = true; this.deps.controlRetirement?.({ ...witness, tenant: identity.tenant, kind: "heartbeat", observed_at: observedAt, confirmed_at: (this.deps.now ?? Date.now)() }); socket.close(4403, "authorization_changed"); } }
       else if (value.kind === "ack") { await this.deps.delivery.acknowledge(this.scope(identity.tenant, identity.node, null, true), identity.node, active.epoch, active.stream, String(value.seq)); if (BigInt(String(value.seq)) > BigInt(active.cursor)) active.cursor = String(value.seq); const connection = this.connections.get(`${identity.tenant}:${identity.node}`); if (connection?.socket === socket) { connection.cursor = active.cursor; const sent = this.sentWindows.get(`${identity.tenant}:${identity.node}`); if (sent?.epoch === active.epoch && BigInt(active.cursor) >= BigInt(sent.sequence)) this.sentWindows.delete(`${identity.tenant}:${identity.node}`); } }
       else if (value.kind === "prepare.result") await this.recordPreparation(identity,active.epoch,String(value.request_id),value.result as { attempt_id: string; binding_digest: string; prepared_at: number });
       else if (value.kind === "receipt") { const receipt = value.receipt as Receipt; const actor = await this.deps.resolveEffectActor(identity.tenant, receipt.effect_id); await this.deps.transactions.applyNativeEvidence(this.scope(identity.tenant, actor, null, true), receipt, identity.node); if (receipt.phase === "terminal") (this.deps.receiptWake ?? this.deps.schedule)?.(identity.tenant); socket.send(JSON.stringify({ kind: "receipt.ack", journal_seq: receipt.journal_seq })); }
       else if (value.kind === "receipt.batch") { const receipts = value.receipts as Receipt[]; if (!Array.isArray(receipts) || !receipts.length || receipts.length > 16) throw new HostError("INVALID_REQUEST"); const actor = await this.deps.resolveEffectActor(identity.tenant, receipts[0]!.effect_id); await this.deps.transactions.applyNativeEvidence(this.scope(identity.tenant, actor, null, true), receipts, identity.node); if (receipts.at(-1)!.phase === "terminal") (this.deps.receiptWake ?? this.deps.schedule)?.(identity.tenant); socket.send(JSON.stringify({ kind: "receipt.acks", journal_seqs: receipts.map(receipt => receipt.journal_seq) })); }
       else if (value.kind === "approval.cleared") { const actor = await this.deps.resolveEffectActor(identity.tenant, String(value.effect_id)); await this.deps.transactions.clearNativeApproval(this.scope(identity.tenant, actor, null, true), String(value.task_id), value.cleared as Parameters<ExecutionTransactions["clearNativeApproval"]>[2], identity.node, String(value.effect_id)); socket.send(JSON.stringify({ kind: "approval.ack", id: "clear:" + (value.cleared as { id: string; request_revision: string }).id + ":" + (value.cleared as { request_revision: string }).request_revision })); }
       else if (value.kind === "approval") { const native = value.approval as NativeApproval; const actor = await this.deps.resolveEffectActor(identity.tenant, String(value.effect_id)); await this.deps.transactions.recordNativeApproval(this.scope(identity.tenant, actor, null, true), String(value.task_id), native, identity.node); socket.send(JSON.stringify({ kind: "approval.ack", id: native.id })); }
-    }).catch(error => { const current = this.connections.get(`${identity.tenant}:${identity.node}`); this.deps.controlFailure?.(error instanceof HostError ? error.code : typeof error?.code === "string" ? error.code : error instanceof Error ? error.name : "CONTROL_FAILURE", { superseded_socket: !!active && !!current && current.socket !== socket && current.epoch !== active.epoch, kind: frameKind, tenant: identity.tenant, node: identity.node }); socket.close(4403, "control_rejected"); }); });
+    }).catch(error => { const current = this.connections.get(`${identity.tenant}:${identity.node}`); this.deps.controlFailure?.(error instanceof HostError ? error.code : typeof error?.code === "string" ? error.code : error instanceof Error ? error.name : "CONTROL_FAILURE", { superseded_socket: !!active && !!current && current.socket !== socket && current.epoch !== active.epoch, kind: frameKind, tenant: identity.tenant, node: identity.node, observed_at: observedAt }); socket.close(4403, "control_rejected"); }); });
     socket.on("close", () => { const id = `${identity.tenant}:${identity.node}`; if (this.connections.get(id)?.socket === socket) { this.connections.delete(id); this.sentWindows.delete(id); } });
   }
   async requestPrepare(tenant: string, node: string, draft: unknown): Promise<{ attempt_id: string; binding_digest: string; prepared_at: number }> {
@@ -273,57 +278,73 @@ export class ExecutionServer {
   }
   hasLocalNode(tenant: string, node: string): boolean { return this.connections.get(`${tenant}:${node}`)?.socket.readyState === WebSocket.OPEN || this.pollConnections.has(`${tenant}:${node}`); }
   private async pump(): Promise<void> {
-    if (this.polling) return; this.polling = true;
+    if (this.polling || this.stopping) return;
+    this.polling = true;
+    const work: Promise<void>[] = [];
     try {
-      const awakened = [...this.nodeWakeups]; this.nodeWakeups.clear();
-      await Promise.allSettled(awakened.map(async ([tenant, nodes]) => {
-        const connections = [...nodes].map(node => this.connections.get(`${tenant}:${node}`)).filter((connection): connection is NonNullable<typeof connection> => !!connection);
-        for (let offset = 0; offset < connections.length; offset += 512) {
-          const group = connections.slice(offset, offset + 512);
-          const windows = await this.deps.delivery.windows(this.scope(tenant, "hub-lease-monitor", null, true), group.map(c => ({ node: c.identity.node, epoch: c.epoch, stream: c.stream, cursor: this.deliveryCursor(c) })), !!this.deps.prepareQueue);
-          // Match the existing four-unit read batch without adding pump lanes.
-          // One slow node must not serialize every ready node in this tenant.
-          for (let first = 0; first < group.length; first += 4) {
-            await Promise.allSettled(group.slice(first, first + 4).map(async (connection, index) => {
-              const window = windows[first + index]!;
-              if (!window.active) { connection.socket.close(4403, "authorization_changed"); return; }
-              if (connection.socket.bufferedAmount > HOST_LIMITS.bufferBytes) return;
-              for (const prepare of window.prepares) {
-                if (this.forwardedPrepares.has(prepare.id)) continue;
-                this.forwardedPrepares.set(prepare.id, Number(prepare.expires_at));
-                for (const frame of hostFrames({ kind: "prepare", request_id: prepare.id, connection_epoch: connection.epoch, draft: prepare.draft }, randomUUID())) connection.socket.send(frame);
-              }
-              if (!window.pending) return;
-              try {
-                const frames = await this.deps.delivery.poll(this.scope(tenant, connection.identity.node, null, true), connection.identity.node, connection.epoch, connection.stream, this.deliveryCursor(connection)); this.sent(connection, frames);
-                for (const frame of frames) for (const part of hostFrames(frame, randomUUID())) connection.socket.send(part);
-              } catch { connection.socket.close(4403, "authorization_changed"); }
-            }));
-          }
-        }
-      }));
-      const fullScan = performance.now() >= this.nextConnectionScan; if (fullScan) this.nextConnectionScan = performance.now() + 1000;
-      if (this.deps.prepareQueue) {
-        for (const [id, expires] of this.forwardedPrepares) if (expires <= (this.deps.now ?? Date.now)()) this.forwardedPrepares.delete(id);
-        const hosts = new Map<string, string[]>(); for (const value of [...this.connections.values(), ...this.pollConnections.values()]) { if (this.connections.has(`${value.identity.tenant}:${value.identity.node}`) || !fullScan && !awakened.some(([tenant, nodes]) => tenant === value.identity.tenant && nodes.has(value.identity.node))) continue; const nodes = hosts.get(value.identity.tenant) ?? []; nodes.push(value.identity.node); hosts.set(value.identity.tenant, nodes); }
-        await Promise.allSettled([...hosts].map(async ([tenant, nodes]) => { for (let offset = 0; offset < nodes.length; offset += 512) for (const row of await this.deps.prepareQueue!.pending(tenant, nodes.slice(offset, offset + 512))) { if (this.forwardedPrepares.has(row.id)) continue; const connection = this.connections.get(`${tenant}:${row.node_id}`), poll = this.pollConnections.get(`${tenant}:${row.node_id}`), epoch = connection?.epoch ?? poll?.epoch; if (!epoch || epoch !== row.epoch || connection && connection.socket.bufferedAmount > HOST_LIMITS.bufferBytes || poll && poll.prepares.length >= HOST_LIMITS.inflight) continue; this.forwardedPrepares.set(row.id, Number(row.expires_at)); const command = { kind: "prepare" as const, request_id: row.id, connection_epoch: epoch, draft: row.draft }; if (connection) for (const frame of hostFrames(command, randomUUID())) connection.socket.send(frame); else { poll!.prepares.push(command); poll!.wake?.(); } } }));
+      const fullScan = performance.now() >= this.nextConnectionScan;
+      if (fullScan) {
+        this.nextConnectionScan = performance.now() + 1000;
+        for (const connection of [...this.connections.values(), ...this.pollConnections.values()]) this.tenantScans.add(connection.identity.tenant);
       }
-      if (!fullScan) return;
-      const tenants = new Map<string, Array<{ socket: WebSocket; identity: CertifiedNode; epoch: string; stream: string; cursor: string }>>();
-      for (const connection of this.connections.values()) { const group = tenants.get(connection.identity.tenant) ?? []; group.push(connection); tenants.set(connection.identity.tenant, group); }
-      await Promise.allSettled([...tenants].map(async ([tenant, connections]) => {
-        for (let offset = 0; offset < connections.length; offset += 512) { const group = connections.slice(offset, offset + 512); let windows: Awaited<ReturnType<HostDeliveryReader["windows"]>>;
-          try { windows = await this.deps.delivery.windows(this.scope(tenant, "hub-lease-monitor", null, true), group.map(c => ({ node: c.identity.node, epoch: c.epoch, stream: c.stream, cursor: this.deliveryCursor(c) })), !!this.deps.prepareQueue); } catch { for (const connection of group) connection.socket.close(1013, "authority_unavailable"); continue; }
-          await Promise.allSettled(group.map(async (c, index) => { const window = windows[index]!; if (!window.active) { c.socket.close(4403, "authorization_changed"); return; }
-            for (const prepare of window.prepares) { if (this.forwardedPrepares.has(prepare.id) || c.socket.bufferedAmount > HOST_LIMITS.bufferBytes) continue; this.forwardedPrepares.set(prepare.id, Number(prepare.expires_at)); for (const frame of hostFrames({ kind: "prepare", request_id: prepare.id, connection_epoch: c.epoch, draft: prepare.draft }, randomUUID())) c.socket.send(frame); }
-            if (!window.pending || c.socket.bufferedAmount > HOST_LIMITS.bufferBytes) return; try { const frames = await this.deps.delivery.poll(this.scope(tenant, c.identity.node, null, true), c.identity.node, c.epoch, c.stream, this.deliveryCursor(c)); this.sent(c, frames); for (const frame of frames) for (const part of hostFrames(frame, randomUUID())) c.socket.send(part); } catch { c.socket.close(4403, "authorization_changed"); } }));
-        }
-      }));
- await Promise.allSettled([...this.pollConnections.values()].map(async c => { if (!c.wake) return; try { const frames = await this.deps.delivery.poll(this.scope(c.identity.tenant, c.identity.node, null, true), c.identity.node, c.epoch, c.stream, c.cursor); if (frames.length) c.wake(); } catch { c.wake?.(); } })); } finally { this.polling = false; }
+      for (const [id, expires] of this.forwardedPrepares) if (expires <= (this.deps.now ?? Date.now)()) this.forwardedPrepares.delete(id);
+      for (const tenant of new Set([...this.nodeWakeups.keys(), ...this.tenantScans])) {
+        if (this.pumpingTenants.has(tenant)) continue;
+        const nodes = this.nodeWakeups.get(tenant) ?? new Set<string>(); this.nodeWakeups.delete(tenant);
+        const scan = this.tenantScans.delete(tenant);
+        const pending = this.pumpTenant(tenant, nodes, scan).finally(() => {
+          this.pumpingTenants.delete(tenant);
+          // Retain wakes arriving during this tenant's original reads. A slow
+          // different tenant cannot hold them behind a fleet-wide barrier.
+          if (!this.stopping && (this.nodeWakeups.has(tenant) || this.tenantScans.has(tenant))) queueMicrotask(() => { void this.pump(); });
+        });
+        this.pumpingTenants.set(tenant, pending); work.push(pending);
+      }
+    } finally { this.polling = false; }
+    await Promise.allSettled(work);
+  }
+  private async pumpTenant(tenant: string, nodes: Set<string>, fullScan: boolean): Promise<void> {
+    const connections = fullScan ? [...this.connections.values()].filter(value => value.identity.tenant === tenant) : [...nodes].map(node => this.connections.get(`${tenant}:${node}`)).filter((connection): connection is NonNullable<typeof connection> => !!connection);
+    for (let offset = 0; offset < connections.length; offset += 512) {
+      const group = connections.slice(offset, offset + 512); let windows: Awaited<ReturnType<HostDeliveryReader["windows"]>>;
+      try { windows = await this.deps.delivery.windows(this.scope(tenant, "hub-lease-monitor", null, true), group.map(connection => ({ node: connection.identity.node, epoch: connection.epoch, stream: connection.stream, cursor: this.deliveryCursor(connection) })), !!this.deps.prepareQueue); }
+      catch { for (const connection of group) connection.socket.close(1013, "authority_unavailable"); continue; }
+      for (let first = 0; first < group.length; first += 4) {
+        await Promise.allSettled(group.slice(first, first + 4).map(async (connection, index) => {
+          const window = windows[first + index]!;
+          if (!window.active) { connection.socket.close(4403, "authorization_changed"); return; }
+          if (connection.socket.bufferedAmount > HOST_LIMITS.bufferBytes) return;
+          for (const prepare of window.prepares) {
+            if (this.forwardedPrepares.has(prepare.id)) continue;
+            this.forwardedPrepares.set(prepare.id, Number(prepare.expires_at));
+            for (const frame of hostFrames({ kind: "prepare", request_id: prepare.id, connection_epoch: connection.epoch, draft: prepare.draft }, randomUUID())) connection.socket.send(frame);
+          }
+          if (!window.pending) return;
+          try {
+            const frames = await this.deps.delivery.poll(this.scope(tenant, connection.identity.node, null, true), connection.identity.node, connection.epoch, connection.stream, this.deliveryCursor(connection)); this.sent(connection, frames);
+            for (const frame of frames) for (const part of hostFrames(frame, randomUUID())) connection.socket.send(part);
+          } catch { connection.socket.close(4403, "authorization_changed"); }
+        }));
+      }
+    }
+    const polls = [...this.pollConnections.values()].filter(value => value.identity.tenant === tenant && (fullScan || nodes.has(value.identity.node)));
+    if (this.deps.prepareQueue) for (let offset = 0; offset < polls.length; offset += 512) {
+      for (const row of await this.deps.prepareQueue.pending(tenant, polls.slice(offset, offset + 512).map(value => value.identity.node))) {
+        const poll = this.pollConnections.get(`${tenant}:${row.node_id}`);
+        if (this.forwardedPrepares.has(row.id) || !poll || poll.epoch !== row.epoch || poll.prepares.length >= HOST_LIMITS.inflight) continue;
+        const command = { kind: "prepare" as const, request_id: row.id, connection_epoch: poll.epoch, draft: row.draft };
+        this.forwardedPrepares.set(row.id, Number(row.expires_at)); poll.prepares.push(command); poll.wake?.();
+      }
+    }
+    if (fullScan) await Promise.allSettled(polls.map(async connection => {
+      if (!connection.wake) return;
+      try { const frames = await this.deps.delivery.poll(this.scope(tenant, connection.identity.node, null, true), connection.identity.node, connection.epoch, connection.stream, connection.cursor); if (frames.length) connection.wake(); }
+      catch { connection.wake?.(); }
+    }));
   }
   closeNode(tenant: string, node: string): void { const id = `${tenant}:${node}`; this.sentWindows.delete(id); const old = this.connections.get(id); if (old) { this.connections.delete(id); old.socket.close(4403, "connection_replaced"); } const poll = this.pollConnections.get(id); if (poll) { poll.wake?.(); this.pollConnections.delete(id); } }
   private json(response: ServerResponse, status: number, value: unknown): void { if (response.destroyed || response.writableEnded) return; response.writeHead(status, { "content-type": "application/json; charset=utf-8" }); response.end(JSON.stringify(value)); }
-  async stop(): Promise<void> { clearInterval(this.timer); clearTimeout(this.heartbeatTimer); await this.flushHeartbeats(); clearTimeout(this.heartbeatTimer); for (const poll of this.pollConnections.values()) poll.wake?.(); this.pollConnections.clear(); for (const value of this.preparing.values()) { clearTimeout(value.timer); value.reject(new HostError("NODE_UNAVAILABLE")); } this.preparing.clear(); this.retiredPrepares.clear(); for (const c of this.connections.values()) c.socket.close(1001); this.connections.clear(); this.sentWindows.clear(); await new Promise<void>(resolve => this.server.close(() => resolve())); }
+  async stop(): Promise<void> { this.stopping = true; this.nodeWakeups.clear(); this.tenantScans.clear(); clearInterval(this.timer); clearTimeout(this.heartbeatTimer); await this.flushHeartbeats(); clearTimeout(this.heartbeatTimer); for (const poll of this.pollConnections.values()) poll.wake?.(); this.pollConnections.clear(); for (const value of this.preparing.values()) { clearTimeout(value.timer); value.reject(new HostError("NODE_UNAVAILABLE")); } this.preparing.clear(); this.retiredPrepares.clear(); await Promise.allSettled(this.pumpingTenants.values()); for (const c of this.connections.values()) c.socket.close(1001); this.connections.clear(); this.sentWindows.clear(); await new Promise<void>(resolve => this.server.close(() => resolve())); }
 }
 function cookie(request: IncomingMessage, name: string): string { const fields = String(request.headers.cookie ?? "").split(";").map(v => v.trim()).filter(v => v.startsWith(`${name}=`)); if (fields.length !== 1) throw new HostError("AUTH_REVOKED"); return fields[0]!.slice(name.length + 1); }
 async function body(request: IncomingMessage): Promise<unknown> { if (!String(request.headers["content-type"] ?? "").startsWith("application/json")) throw new HostError("INVALID_REQUEST"); const chunks: Buffer[] = []; let size = 0; for await (const piece of request) { const chunk = Buffer.from(piece); size += chunk.length; if (size > HOST_LIMITS.messageBytes) throw new HostError("CAPACITY_EXHAUSTED"); chunks.push(chunk); } return parseHostBytes(Buffer.concat(chunks)); }

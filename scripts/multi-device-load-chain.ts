@@ -18,15 +18,18 @@ const rejectionRows = (rows: ReadonlyMap<string, StoredEntity[]>) => Object.from
 
 /** Only --wait-profile. Original apply/SQL/COMMIT/order and errors remain authoritative. */
 export class LoadChainEvidence {
+  constructor(private readonly unitId?: (plan: object) => string | undefined) {}
   private readonly polls = new WeakMap<TxScope, PollTime>();
   private readonly entries: Array<Record<string, unknown>> = [];
   private overflow = false;
-  private record(row: Record<string, unknown>): void { if (this.entries.length < 50000) this.entries.push(row); else this.overflow = true; }
+  get complete(): boolean { return !this.overflow; }
+  private record(row: Record<string, unknown>): void { if (this.entries.length < 100000) this.entries.push(row); else this.overflow = true; }
   install(database: ExecutionDatabase): void {
     const original = database.transact.bind(database);
     database.transact = async <T>(scope: TxScope, plan: TransactionPlan<T>): Promise<T> => {
       if (plan.apply.constructor.name === "AsyncFunction") return original(scope, plan);
       const requested = Date.now(), poll = this.polls.get(scope), created: Array<TicketTime & { effect: string; applied_at: number; business_clock: number }> = [];
+      const submitted: Array<{ task: string; client_request_id: string; applied_at: number; business_clock: number }> = [];
       const observed: TransactionPlan<T> = { ...plan, apply: (rows, time) => {
         const appliedAt = Date.now();
         if (poll) {
@@ -38,18 +41,21 @@ export class LoadChainEvidence {
         catch (error) {
           // Original rows and code only. A diagnostic failure must never mask
           // the original rejection or retain payloads, credentials or tickets.
-          try { this.record({ phase: "original-apply-rejection", tenant: scope.tenant, actor: scope.actor, request: scope.requestId, requested_at: requested, applied_at: appliedAt, business_clock: time, code: String((error as { code?: string }).code ?? "error"), rows: rejectionRows(rows) }); } catch { /* Observation cannot decide the transaction. */ }
+          try { this.record({ phase: "original-apply-rejection", tenant: scope.tenant, actor: scope.actor, request: scope.requestId, unit_id: this.unitId?.(observed), requested_at: requested, applied_at: appliedAt, business_clock: time, code: String((error as { code?: string }).code ?? "error"), rows: rejectionRows(rows) }); } catch { /* Observation cannot decide the transaction. */ }
           throw error;
         }
         for (const write of Array.isArray(result?.writes) ? result.writes : []) if (write.table === "effects" && write.expectedRevision === null) { const timing = ticketTime(write.value.ticket); if (timing) created.push({ ...timing, effect: write.value.id, applied_at: appliedAt, business_clock: time }); }
+        for (const write of Array.isArray(result?.writes) ? result.writes : []) if (write.table === "tasks" && write.expectedRevision === null && typeof write.value.client_request_id === "string") submitted.push({ task: write.value.id, client_request_id: write.value.client_request_id, applied_at: appliedAt, business_clock: time });
         return result;
       } };
       try {
         const result = await original(scope, observed), returned = Date.now();
-        for (const effect of created) this.record({ phase: "authorization-return", tenant: scope.tenant, request: scope.requestId, requested_at: requested, returned_at: returned, outcome: "committed", ...effect });
+        for (const effect of created) this.record({ phase: "authorization-return", tenant: scope.tenant, request: scope.requestId, unit_id: this.unitId?.(observed), requested_at: requested, returned_at: returned, outcome: "committed", ...effect });
+        for (const task of submitted) this.record({ phase: "submission-return", tenant: scope.tenant, request: scope.requestId, unit_id: this.unitId?.(observed), requested_at: requested, returned_at: returned, outcome: "committed", ...task });
         return result;
       } catch (error) {
-        for (const effect of created) this.record({ phase: "authorization-return", tenant: scope.tenant, request: scope.requestId, requested_at: requested, returned_at: Date.now(), outcome: "rejected-or-unknown", code: String((error as { code?: string }).code ?? "error"), ...effect });
+        for (const effect of created) this.record({ phase: "authorization-return", tenant: scope.tenant, request: scope.requestId, unit_id: this.unitId?.(observed), requested_at: requested, returned_at: Date.now(), outcome: "rejected-or-unknown", code: String((error as { code?: string }).code ?? "error"), ...effect });
+        for (const task of submitted) this.record({ phase: "submission-return", tenant: scope.tenant, request: scope.requestId, requested_at: requested, returned_at: Date.now(), outcome: "rejected-or-unknown", ...task });
         throw error;
       }
     };

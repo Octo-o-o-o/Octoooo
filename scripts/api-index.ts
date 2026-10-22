@@ -158,7 +158,7 @@ function contractLinks(root: string, path: string): Json {
       : path.includes("dispatch") ? ["tests/personal-dispatch.test.ts", "tests/personal-dispatch-gateway.test.ts"]
       : path.includes("export") ? ["tests/personal-export.test.ts", "tests/personal-export-gateway.test.ts", "tests/personal-export-ui.test.ts", "tests/personal-vault-ui.test.ts"]
       : path.includes("import") ? ["tests/personal-import.test.ts", "tests/personal-import-gateway.test.ts", "tests/personal-import-review.test.ts", "tests/personal-import-ui.test.ts"]
-      : ["tests/personal-vault.test.ts", "tests/personal-vault-gateway.test.ts", "tests/personal-vault-ui.test.ts"];
+      : ["tests/personal-vault.test.ts", "tests/personal-vault-gateway.test.ts", "tests/personal-restore-http.test.ts", "tests/personal-restore-takeover.test.ts", "tests/personal-vault-ui.test.ts"];
   } else if (path.startsWith("owner/")) {
     consumers = ["apps/web/src/owner/client.ts", "apps/web/src/owner/responses.ts"];
     tests = ["tests/owner-response-contracts.test.ts", "tests/web-products.test.ts"];

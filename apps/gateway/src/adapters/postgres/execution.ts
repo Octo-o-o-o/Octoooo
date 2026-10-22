@@ -11,6 +11,7 @@ import { postgresParameterLiteral } from "./reads.js";
 
 export const POSTGRES_RELEASE = "17.11";
 interface PendingUnit { scope: TxScope; plan: TransactionPlan<unknown>; queuedAt: number; resolve(value: unknown): void; reject(error: unknown): void }
+interface LeaseTouch { tenant: string; worker: string; observedAt: number; resolve(value: { time: number; peers: string[] }): void; reject(error: unknown): void }
 interface WakeHint { tenant: string; node: string | null; tasks?: StoredEntity[] }
 interface AheadRead { sql: string; savepoint?: string; opened(results: Array<{ rows: Array<Record<string, unknown>> }>): void; failed(error: unknown): void }
 class ReadGraphMismatch extends Error {}
@@ -28,6 +29,8 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
   private interactiveBurst = 0;
   private metadataActive = 0;
   private readonly metadataWaiters: Array<() => void> = [];
+  private readonly leaseTouches: LeaseTouch[] = [];
+  private leaseTouchDrain: Promise<void> | undefined;
   private leaseActive = 0;
   private readonly leaseWaiters: Array<() => void> = [];
   private notificationClient: PoolClient | undefined;
@@ -86,29 +89,22 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
   readonly schedulerLease = {
     touch: async (tenant: string, worker: string, observedAt: number): Promise<{ time: number; peers: string[] }> => {
       identifier(tenant); identifier(worker); if (!Number.isSafeInteger(observedAt) || observedAt < 0) throw new HostError("INVALID_REQUEST");
-      return this.withLeaseSlot(async () => {
-      const client = await this.pool.connect(); let broken = false;
-      const literal = (value: string) => `'${value.replaceAll("'", "''")}'`;
-      try {
-        // This lease is only a scan hint. It cannot touch original-chain tables,
-        // clock floors, grants or budgets, and cannot establish execution rights.
-        // Keep local fsync; missing replica hints are rebuilt by later scans.
-        // Reuse only this SQL plan, never a lease result or authority. Every
-        // execution sets its own RLS tenant, rechecks quarantine and the server
-        // clock, renews the row and commits with the original local fsync.
-        const prepare = preparedSchedulerLeases.has(client) ? "" : `PREPARE anyvia_scheduler_lease(text,text,bigint) AS WITH clock AS MATERIALIZED (SELECT GREATEST($3::bigint,(extract(epoch FROM clock_timestamp())*1000)::bigint) AS at), allowed AS MATERIALIZED (SELECT clock.at FROM clock JOIN collaboration.tenant_guard g ON g.tenant_id=$1::text AND g.quarantined=0), renewed AS (INSERT INTO collaboration.scheduler_workers(tenant_id,id,revision,created_at,expires_at,data) SELECT $1::text,$2::text,1,at,at+8000,jsonb_build_object('id',$2::text,'revision','1','expires_at',at+8000)::text FROM allowed ON CONFLICT(tenant_id,id) DO UPDATE SET revision=collaboration.scheduler_workers.revision+1,expires_at=EXCLUDED.expires_at,data=jsonb_build_object('id',$2::text,'revision',(collaboration.scheduler_workers.revision+1)::text,'expires_at',EXCLUDED.expires_at)::text RETURNING id,expires_at) SELECT id FROM renewed UNION ALL SELECT id FROM collaboration.scheduler_workers WHERE tenant_id=$1::text AND id<>$2::text AND expires_at>(SELECT at FROM allowed) LIMIT 65; `;
-        const result = await client.query(`BEGIN; SET LOCAL statement_timeout='10000'; SET LOCAL synchronous_commit='local'; SELECT set_config('anyvia.tenant',${literal(tenant)},true),set_config('anyvia.actor','scheduler-coordinator',true); ${prepare}EXECUTE anyvia_scheduler_lease(${literal(tenant)},${literal(worker)},${observedAt}); COMMIT`) as unknown as Array<{ rows: Array<{ id: string }> }>;
-        preparedSchedulerLeases.add(client);
-        const peers = result.at(-2)!.rows.map(row => row.id); if (!peers.includes(worker)) throw new HostError("RESTORE_QUARANTINED"); if (peers.length > 64) throw new HostError("CAPACITY_EXHAUSTED"); return { time: observedAt, peers };
-      } catch (error) {
-        // PREPARE survives a later transaction error. If this cold call did
-        // not finish, discard its connection rather than reuse an untracked
-        // server plan and fail every later renewal with a duplicate name.
-        if (!preparedSchedulerLeases.has(client)) broken = true;
-        try { await client.query("ROLLBACK"); } catch { broken = true; } throw error;
-      }
-      finally { client.release(broken); }
-      });
+      if (this.closing) return Promise.reject(new HostError("AUTH_REVOKED"));
+      if (this.leaseTouches.length >= 8192) return Promise.reject(new HostError("CAPACITY_EXHAUSTED"));
+      const result = new Promise<{ time: number; peers: string[] }>((resolve, reject) => this.leaseTouches.push({ tenant, worker, observedAt, resolve, reject }));
+      this.leaseTouchDrain ??= Promise.resolve().then(async () => {
+        const drain = async () => {
+          while (this.leaseTouches.length) await this.withLeaseSlot(async () => {
+            // These are scan hints, never original-chain authority. Batching
+            // keeps the same two slots and each original RLS/guard/clock/8s
+            // renewal, but avoids one wire/fsync round trip per tenant.
+            const batch = this.leaseTouches.splice(0, 16);
+            if (batch.length) await this.touchLeaseBatch(batch);
+          });
+        };
+        await Promise.all([drain(), drain()]);
+      }).finally(() => { this.leaseTouchDrain = undefined; });
+      return result;
     },
     release: async (tenant: string, worker: string): Promise<void> => {
       identifier(tenant); identifier(worker); return this.withLeaseSlot(async () => { const client = await this.pool.connect(); let broken = false; const literal = (value: string) => `'${value.replaceAll("'", "''")}'`;
@@ -117,6 +113,36 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
       });
     }
   };
+  private async touchLeaseBatch(batch: LeaseTouch[]): Promise<void> {
+    // Stable row order also bounds lock-order risk if callers concurrently
+    // renew overlapping worker/tenant hints. Results retain their own waiter.
+    batch.sort((a, b) => a.tenant.localeCompare(b.tenant) || a.worker.localeCompare(b.worker));
+    let client: PoolClient | undefined, broken = false;
+    try {
+      client = await this.pool.connect();
+      const literal = postgresParameterLiteral, cold = !preparedSchedulerLeases.has(client);
+      const prepare = preparedSchedulerLeases.has(client) ? "" : `PREPARE anyvia_scheduler_lease(text,text,bigint) AS WITH clock AS MATERIALIZED (SELECT GREATEST($3::bigint,(extract(epoch FROM clock_timestamp())*1000)::bigint) AS at), allowed AS MATERIALIZED (SELECT clock.at FROM clock JOIN collaboration.tenant_guard g ON g.tenant_id=$1::text AND g.quarantined=0), renewed AS (INSERT INTO collaboration.scheduler_workers(tenant_id,id,revision,created_at,expires_at,data) SELECT $1::text,$2::text,1,at,at+8000,jsonb_build_object('id',$2::text,'revision','1','expires_at',at+8000)::text FROM allowed ON CONFLICT(tenant_id,id) DO UPDATE SET revision=collaboration.scheduler_workers.revision+1,expires_at=EXCLUDED.expires_at,data=jsonb_build_object('id',$2::text,'revision',(collaboration.scheduler_workers.revision+1)::text,'expires_at',EXCLUDED.expires_at)::text RETURNING id,expires_at) SELECT id FROM renewed UNION ALL SELECT id FROM collaboration.scheduler_workers WHERE tenant_id=$1::text AND id<>$2::text AND expires_at>(SELECT at FROM allowed) LIMIT 65; `;
+      const sql = batch.map(unit => `SELECT set_config('anyvia.tenant',${literal(unit.tenant)},true),set_config('anyvia.actor','scheduler-coordinator',true); EXECUTE anyvia_scheduler_lease(${literal(unit.tenant)},${literal(unit.worker)},${unit.observedAt})`).join("; ");
+      const results = await client.query(`BEGIN; SET LOCAL statement_timeout='10000'; SET LOCAL synchronous_commit='local'; ${prepare}${sql}; COMMIT`) as unknown as Array<{ rows: Array<{ id: string }> }>;
+      preparedSchedulerLeases.add(client);
+      // No hint result escapes before the original local durable COMMIT.
+      // A quarantined tenant has no self row and rejects only its own caller.
+      for (const [index, unit] of batch.entries()) {
+        const peers = results[3 + Number(cold) + index * 2 + 1]!.rows.map(row => row.id);
+        if (!peers.includes(unit.worker)) unit.reject(new HostError("RESTORE_QUARANTINED"));
+        else if (peers.length > 64) unit.reject(new HostError("CAPACITY_EXHAUSTED"));
+        else unit.resolve({ time: unit.observedAt, peers });
+      }
+    } catch (error) {
+      // PREPARE can survive a later failure. Never reuse an untracked plan or
+      // retry a renewal after losing its COMMIT response.
+      if (client) {
+        broken = true;
+        try { await client.query("ROLLBACK"); } catch { broken = true; }
+      }
+      for (const unit of batch) unit.reject(error);
+    } finally { client?.release(broken); }
+  }
   constructor(readonly pool: Pool, private readonly requireSynchronousReplica = true, private readonly wallClock?: () => number, private readonly measure?: (label: string, phases: Record<string, number>) => void) { pool.on("error", () => { /* Idle socket failure cannot print connection credentials; each transaction still checks its own outcome. */ }); }
   async verifyRuntime(): Promise<void> {
     const c = await this.pool.connect();
@@ -606,7 +632,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
     // Drain admitted units before ending the pool. A queued unit may not own a
     // connection yet; pool.end alone cannot prove that its original COMMIT has
     // finished. New callers fail closed while existing results settle normally.
-    while (this.waitingAuthoritative || this.metadataActive || this.leaseActive || this.drainingUnits.size) await new Promise(resolve => setTimeout(resolve, 10));
+    while (this.waitingAuthoritative || this.metadataActive || this.leaseActive || this.leaseTouchDrain || this.drainingUnits.size) await new Promise(resolve => setTimeout(resolve, 10));
     await this.wakeDrain; await this.pool.end();
   }
 }

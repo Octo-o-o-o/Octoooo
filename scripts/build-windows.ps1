@@ -4,14 +4,14 @@ $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).versi
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Windows installer requires a numeric release version' }
 & "$PSScriptRoot/prepare-windows-tools.ps1"
 $tools = (Resolve-Path artifacts/windows-tools).Path
-$env:PATH = "$tools/node/node-v22.23.2-win-x64;" + $env:PATH
+$env:PATH = "$tools/node/node-v22.23.4-win-x64;" + $env:PATH
 & pnpm build:packages
 if($LASTEXITCODE -ne 0){throw 'Workspace package build failed'}
 & "$PSScriptRoot/build-windows-native.ps1"
 & "$PSScriptRoot/runtime/install-windows-runtime.ps1" -Destination (Join-Path (Get-Location) 'artifacts/windows-project-runtime') | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Project runtime verification failed' }
 $stage = Join-Path (Get-Location) ('artifacts/windows-stage-' + [guid]::NewGuid().ToString('N'))
-& "$tools/node/node-v22.23.2-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts --stage $stage
+& "$tools/node/node-v22.23.4-win-x64/node.exe" node_modules/tsx/dist/cli.mjs scripts/build-windows.ts --stage $stage
 if($LASTEXITCODE -ne 0){throw 'Windows gateway stage failed'}
 & "$PSScriptRoot/build-windows-brand.ps1"
 & "$tools/dotnet/dotnet.exe" publish surfaces/desktop/windows/Anyvia/Anyvia.csproj -c Release -o $stage --self-contained true -p:RestoreLockedMode=true "-p:Version=$version"
@@ -33,9 +33,9 @@ $shellIcon = 'anyvia-shell-' + (Get-FileHash -LiteralPath surfaces/desktop/windo
 New-Item -ItemType Directory -Path (Join-Path $stage 'icons') -Force | Out-Null
 Copy-Item -LiteralPath surfaces/desktop/windows/Anyvia/Assets/anyvia.ico -Destination (Join-Path $stage "icons/$shellIcon")
 Copy-Item -LiteralPath surfaces/desktop/windows/Anyvia/Assets/windows-brand.json -Destination (Join-Path $stage 'WINDOWS-BRAND.json')
-& "$tools/node/node-v22.23.2-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage
+& "$tools/node/node-v22.23.4-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage
 if($LASTEXITCODE -ne 0){throw 'Final Windows stage manifest failed'}
-& "$tools/node/node-v22.23.2-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage --check
+& "$tools/node/node-v22.23.4-win-x64/node.exe" scripts/windows-stage-manifest.mjs $stage --check
 if($LASTEXITCODE -ne 0){throw 'Final Windows stage changed'}
 # An unsigned candidate is intentional without publisher credentials. Do not
 # replace official Microsoft/Node signatures or manufacture a signing identity.

@@ -23,7 +23,7 @@ def main():
     if os.name != "nt":
         raise SystemExit("This source profile is Windows-specific; use the recorded platform's locked runtime.")
     installations = pathlib.Path(os.environ["APPDATA"]) / "fnm/node-versions"
-    node = pathlib.Path(args.node) if args.node else installations / "v22.23.2/installation/node.exe"
+    node = pathlib.Path(args.node) if args.node else installations / "v22.23.4/installation/node.exe"
     pnpm = pathlib.Path(args.pnpm) if args.pnpm else installations / "v24.21.0/installation/node_modules/corepack/dist/pnpm.js"
     for executable in (node, pnpm):
         if not executable.is_file():
@@ -44,8 +44,8 @@ def main():
     env["PATH"] = os.pathsep.join((str(node.parent), str(git_usr), env.get("PATH", "")))
     env.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(ROOT / ".playwright-browsers"))
     env["CI"] = "true"
-    if subprocess.check_output([str(node), "--version"], env=env, text=True).strip() != "v22.23.2":
-        raise SystemExit("Wrong Node source profile; expected 22.23.2.")
+    if subprocess.check_output([str(node), "--version"], env=env, text=True).strip() != "v22.23.4":
+        raise SystemExit("Wrong Node source profile; expected 22.23.4.")
     if subprocess.check_output([str(node), str(pnpm), "--version"], env=env, text=True).strip() != "11.20.0":
         raise SystemExit("Wrong pnpm source profile; expected 11.20.0.")
     if args.check in ("full", "native"):

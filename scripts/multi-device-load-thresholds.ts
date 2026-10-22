@@ -12,7 +12,9 @@ export function classifyCommittedRevocations(diagnostics: LoadDiagnostic[], comm
 
 /** Every original window, including offered-traffic warmup, must pass on its
  * own. Aggregate or later-window success cannot erase an earlier failure. */
+export function loadWindowWithinSlo(timings: LoadWindowTimings, browserPaint: boolean): boolean {
+  return (timings.l1?.p95_ms ?? Infinity) <= 300 && (timings.l1?.p99_ms ?? Infinity) <= 1000 && (timings.placement?.p95_ms ?? Infinity) <= 1000 && (timings.receipt?.p95_ms ?? Infinity) <= 2000 && (!browserPaint || (timings.browser_paint?.p95_ms ?? Infinity) <= 2000);
+}
 export function loadWindowsWithinSlo(warmup: LoadWindowTimings, measured: readonly LoadWindowTimings[], browserPaint: boolean): boolean {
-  const pass = (timings: LoadWindowTimings) => (timings.l1?.p95_ms ?? Infinity) <= 300 && (timings.l1?.p99_ms ?? Infinity) <= 1000 && (timings.placement?.p95_ms ?? Infinity) <= 1000 && (timings.receipt?.p95_ms ?? Infinity) <= 2000 && (!browserPaint || (timings.browser_paint?.p95_ms ?? Infinity) <= 2000);
-  return measured.length === 4 && pass(warmup) && measured.every(pass);
+  return measured.length === 4 && loadWindowWithinSlo(warmup, browserPaint) && measured.every(timings => loadWindowWithinSlo(timings, browserPaint));
 }

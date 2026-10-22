@@ -11,8 +11,9 @@ import { fixtureScope, submission } from "./multi-device-fixture.js";
 import { NativeRpcConnector } from "../apps/agent-host/src/native-rpc.js";
 import { WorkspaceConnector } from "../apps/agent-host/src/workspace-connector.js";
 
-test("A20 workspace prerequisite is an original PersonalDispatch; real Git checkout and patch preserve the source", async () => {
+test("A20 workspace prerequisite is an original PersonalDispatch; real Git checkout and patch preserve concurrent source edits", async () => {
   let checkout = "", source = "", sourceHead = "", sourceDiff = "";
+  let concurrentEdit = false;
   const git = realpathSync(execFileSync(process.platform === "win32" ? "where.exe" : "which", ["git"], { encoding: "utf8" }).trim().split(/\r?\n/)[0]!), digest = (file: string) => "sha256:" + createHash("sha256").update(readFileSync(file)).digest("hex");
   const f = await loopFixture(undefined, false, false, (home, db) => {
     const root = realpathSync(home), parent = join(root, "checkouts"), privateHome = join(root, "workspace-home"); mkdirSync(parent, { mode: 0o700 }); mkdirSync(privateHome, { mode: 0o700 });
@@ -21,7 +22,13 @@ test("A20 workspace prerequisite is an original PersonalDispatch; real Git check
       const row = JSON.parse((db.raw.prepare(`SELECT data FROM collaboration_${table} WHERE id=?`).get(id) as { data: string }).data); db.raw.prepare(`UPDATE collaboration_${table} SET data=? WHERE id=?`).run(JSON.stringify({ ...row, ...patch }), id);
     }
     const grant = JSON.parse((db.raw.prepare("SELECT data FROM collaboration_grants WHERE id='grant-a'").get() as { data: string }).data); db.raw.prepare("INSERT INTO collaboration_grants(tenant_id,id,revision,created_at,data,actor_id,space_id,scope) VALUES('tenant-a','workspace-grant',1,1,?,'alice','default','workspace:checkout-a')").run(JSON.stringify({ ...grant, id: "workspace-grant", scope: "workspace:checkout-a", operations: ["workspace.write"], resources: ["checkout-a"] }));
-    const workspace = new WorkspaceConnector({ root_id: "root-a", repository_id: "repository-a", checkout_id: "checkout-a", repository: source, checkout_parent: parent, checkout, commit: sourceHead, home: privateHome, git_executable: git, git_digest: digest(git) }, (ticket, path, id) => f.transport.uploadArtifact(ticket, path, id));
+    const workspace = new WorkspaceConnector({ root_id: "root-a", repository_id: "repository-a", checkout_id: "checkout-a", repository: source, checkout_parent: parent, checkout, commit: sourceHead, home: privateHome, git_executable: git, git_digest: digest(git) }, (ticket, path, id) => {
+      // The patch was prepared, and its artifact write has not committed yet.
+      // A concurrent editor changes the original source at this exact boundary.
+      writeFileSync(join(source, "existing-user-work.txt"), "retained user work\nconcurrent edit");
+      writeFileSync(join(source, "README.md"), "concurrent tracked-file edit"); concurrentEdit = true;
+      return f.transport.uploadArtifact(ticket, path, id);
+    });
     let native: NativeRpcConnector | undefined;
     const composite: ExecutionConnector & { onEvidence: ((ticket: ExecutionTicket, evidence: NativeEvidence) => void) | undefined; onApproval: ((ticket: ExecutionTicket, approval: NativeApproval) => void) | undefined } = {
       id: "workspace-native-fixture", capabilities: { ...workspace.capabilities, approvals: true, operations: ["checkout_create", "patch_export", "create", "append", "resume", "cancel"] }, onEvidence: undefined, onApproval: undefined,
@@ -40,7 +47,7 @@ test("A20 workspace prerequisite is an original PersonalDispatch; real Git check
     writeFileSync(join(checkout, "README.md"), readFileSync(join(checkout, "README.md"), "utf8") + "\nSYNTHETIC WORKSPACE PATCH\n");
     expect((await post(task.id, { request_id: randomUUID(), checkout_id: "checkout-a", operation: "patch_export" })).status).toBe(202);
     await expect.poll(async () => (await f.transactions.taskDetail(fixtureScope(), task.id)).task.artifacts.length, { timeout: 20000 }).toBe(1);
-    expect(execFileSync(git, ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim()).toBe(sourceHead); expect(execFileSync(git, ["-C", source, "diff", "--name-only", sourceHead, "--", "README.md"], { encoding: "utf8" })).toBe(sourceDiff); expect(readFileSync(join(source, "existing-user-work.txt"), "utf8")).toBe("retained user work");
+    expect(execFileSync(git, ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim()).toBe(sourceHead); expect(execFileSync(git, ["-C", source, "diff", "--name-only", sourceHead, "--", "README.md"], { encoding: "utf8" })).toBe(sourceDiff); expect(concurrentEdit).toBe(true); expect(readFileSync(join(source, "existing-user-work.txt"), "utf8")).toBe("retained user work\nconcurrent edit"); expect(readFileSync(join(source, "README.md"), "utf8")).toBe("concurrent tracked-file edit");
     const operations = f.raw.prepare("SELECT operation,target_kind,personal_dispatch_id FROM collaboration_effects ORDER BY created_at,id").all() as Array<{ operation: string; target_kind: string; personal_dispatch_id: string | null }>;
     expect(operations.filter(row => row.target_kind === "workspace").map(row => row.operation).sort()).toEqual(["checkout_create", "patch_export"]); expect(operations.filter(row => row.target_kind === "workspace").every(row => row.personal_dispatch_id)).toBe(true);
   } finally { await f.close(); }

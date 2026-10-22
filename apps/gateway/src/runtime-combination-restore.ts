@@ -10,6 +10,7 @@ import {verifyUpgradeRuntime} from "./upgrade-runtime-manifest.js";
 import {hashRegularFileNoFollow,readPrivateFileSync} from "./private-fs.js";
 import {loadRuntimeEnvFile} from "./runtime-env.js";
 import {loadConfig} from "./config.js";
+import {verifyPreparedRestoreReceipt} from "./prepared-restore-receipt.js";
 const hash=(value:string)=>createHash("sha256").update(value).digest("hex");
 export interface CurrentBootstrapEvidence {root:string;manifestSha256:string;manifestPath?:string;}
 function config(home:string,path:string){const saved=loadRuntimeEnvFile(path);if(!saved)throw Error("Selected configuration missing");return loadConfig({...saved,OCTO_DB_PATH:saved.OCTO_DB_PATH??join(home,"data","gateway.sqlite"),OCTO_EVENT_LOG:saved.OCTO_EVENT_LOG??join(home,"logs","events.jsonl")},home,{envFile:path});}
@@ -61,6 +62,7 @@ export function commitRestoredRuntimeCombination(home:string,intentId:string,int
   const link=restore.selectionLink(op.id);if(link.intentId!==intent.id||link.digest!==intent.digest||link.operationRevision!==op.revision)throw Error("Original selection linkage changed");
   staged=RuntimeWriterLease.acquire(next.databasePath)??undefined;if(!staged)throw Error("Restored data has no persistent lease");
   if(hashRegularFileNoFollow(next.databasePath).sha256!==op.preparedDatabaseHash)throw Error("Restored data changed before combination publication");
+  verifyPreparedRestoreReceipt(dirname(next.databasePath),loadRuntimeEnvFile(op.candidateEnv)?.OCTO_RESTORE_RECEIPT_SHA256);
   staged.assertCurrent();lease.assertCurrent();return combinations.commitLinked(intent.id,intentRevision,link.digest);
  }finally{try{staged?.close();}finally{try{controller?.close();}finally{try{restore?.close();}finally{try{combinations?.close();}finally{if(!maintenance)lease.close();}}}}}
 }
