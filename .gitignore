@@ -1,5 +1,6 @@
 # 私有层：owner 真实环境信息与边界映射，永不入库/公开快照
 docs/private/
+/runtime-private/
 *.local.md
 *.local.yaml
 *.local.json
