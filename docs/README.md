@@ -2,7 +2,7 @@
 
 > 2026-10-25 收拢公开投影：个人路径、实机地址及已知运行身份使用占位名。原始字节与原有哈希记录保留在同机受限恢复包；本投影不改变历史验收结论。继续执行前读取本机 `artifacts/local-consolidation-20261025/runtime-map.private.json`，禁止把占位名当真实授权对象。
 
-[gate25 与原连接只读链收口（10-25）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-gate25-readonly-closeout.md) · [唯一续做 Prompt：一次有界真实任务](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-ONE-BOUNDED-TASK-CONTINUE.md)：完整 gate25 通过；同原目录 Mac 升级、原封禁入账、新 child 原授权/Host补签及真实Native目录/邀请核验已发生，但本机批准返回INVITE_EXPIRED，signed probe/激活未运行。整体仍实施中，本人后续步骤集中列明。
+[两仓保全、整合与恢复（10-25）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-consolidation-and-recovery.md) · [gate25 与只读链收口](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-gate25-readonly-closeout.md) · [唯一续做 Prompt：一次有界真实任务](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-ONE-BOUNDED-TASK-CONTINUE.md)：在途源码已推保全分支，私有状态同机保全并验证恢复后清理冗余；main合并保留门禁阻断。Gateway/Host及Native窗口已正常停止。原只读链仍阻断于INVITE_EXPIRED，signed probe/激活未运行，整体仍实施中。
 
 [原控制意图、Source13 与 Plan lease（10-24，实施中）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-24-owner-controls-and-plan-lease.md)：SDK37 完整门禁结果、SDK38 durable 控制与恢复、SDK39 严格历史兼容；失败记录、软件夹具和真实联合未验状态分别保留。
 
@@ -116,6 +116,6 @@
 
 ### 2026-10-19 等待链续作
 
-原请求等待链新增独立单位/组/PID、实际准入、socket/解析、scheduler/Hub时序。保留调度租约有界批次和Hub按租户串行合并两项局部修复；当前同候选四拓扑仍FAIL，不能宣称SLO主导根因已经闭合。14项必需本地门和新桌面隔离32项通过。原始结果、限制及恢复证据见[本轮报告](/Users/LOCAL_USER/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46/REPORT.md)。
+原请求等待链新增独立单位/组/PID、实际准入、socket/解析、scheduler/Hub时序。保留调度租约有界批次和Hub按租户串行合并两项局部修复；当前同候选四拓扑仍FAIL，不能宣称SLO主导根因已经闭合。14项必需本地门和新桌面隔离32项通过。原始本轮报告是原机证据：`/Users/LOCAL_USER/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46/REPORT.md`，按本机恢复映射解析；公开导航不把个人机器路径当可移植链接。
 
 最新本地容量／等待链、三项性能候选撤回及桌面固定摘要构建结论，见 [多设备执行记录](review/2026-10-12-multi-device-cloud-execution.md) 的“2026-10-19 整链容量预算与逐请求等待链”。四拓扑 SLO 仍未通过。

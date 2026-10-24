@@ -1,144 +1,127 @@
-# 新会话续做 Prompt：只完成一次有界真实任务
+# 唯一续做 Prompt：恢复原连接，再完成一次有界真实任务
 
-> 2026-10-25 收拢公开投影：个人路径、实机地址及已知运行身份使用占位名。原始字节与原有哈希记录保留在同机受限恢复包；本投影不改变历史验收结论。继续执行前读取本机 `artifacts/local-consolidation-20261025/runtime-map.private.json`，禁止把占位名当真实授权对象。
-
-以下正文直接复制到新的 Anyvia 项目会话。这是唯一最新续做入口；旧完整接入 Prompt 和历史调查用于合同背景，不恢复本轮暂停的全面扩面。
+以下正文复制到新的 **Anyvia 项目会话**。本文件替代此前的完整接入 Prompt；历史合同及失败证据继续有效。本轮保全/整合不等于联调验收。
 
 ---
 
-继续 `C:\WorkSpace\Octoooo` 中 Anyvia↔OctoDesk 的原接入，**本会话目标是让普通 Anyvia Owner 发出一次有界真实任务，经原授权、真实 Host、Native 原 Agent/模型，回到同一原生 task/run 的终态和实际结果。** 先查询并补完下面的原连接只读断点；不重新研究整套方案、不另造 helper 路径、不扩展 SDK45/Source17/全套产品能力。只补这一次真实任务确实需要的最小生产接线。若硬条件无法满足，完成所有独立前置工程，交付精确阻断及集中本人步骤，不能伪造执行。
+继续 `C:\WorkSpace\Octoooo` 中 Anyvia↔OctoDesk 的原接入。本会话只完成一次可核验的有界真实任务：普通 Owner UI → 原授权 → 原 Host → Native 原 Agent/model → 同一原生 task/run 的终态、实际结果与用量。先恢复下面的原只读连接；仅补该闭环确实需要的最小生产接线，不扩 SDK45/Source17 或全面接入，不另造 helper 旅程，不重新研究整套方案。所有必要独立准备完成后，集中安排本人步骤。
+
+## 先核实保全后的工作入口
+
+2026-10-25 两仓暂停联调，执行了同机恢复保全和 GitHub 保全分支推送。**不能从 main 当成已整合的接入源码继续。**
+
+- Anyvia 实施入口：`codex/preserve-anyvia-primary-20261025`。实现基点 `2ffbf443b0d02588aa0e2e8ca00ad84746a6098d`；本文件及收拢记录的后续文档提交在同一分支上。先核本机 HEAD、远端精确 SHA 与 `artifacts/local-consolidation-20261025/final-manifest.json`，再捕获新 baseline。
+- Anyvia `main` 原基点为 `a65fa427a30db2ee1cbe73aeccf8351178062de1`。PR9 只增加 `/runtime-private/` 忽略；其 GitHub Actions 因预算阻止而**未启动**，不当作代码检查通过，不绕过门禁合并。
+- 其他 Windows/Mac 候选各自推到 `codex/preserve-anyvia-*-20261025`，不是已合并或可以直接叠加的成果。精确 SHA、源快照与差异见收拢记录。源代码、原 index/stash/reflog、私有配置、数据库和必要证据已分别保全；不能把 GitHub 分支当成私有状态备份。
+- Native 实施候选 `codex/preserve-anyvia-native-r439-20261025@96cd4c2bacadf566ed26166863ab51a49909d464`；Native 主仓保全候选 `codex/preserve-primary-working-20261025@30533b9f8b2e020d81dd1ee410654b053b0635af`；其他平台源码 overlay `codex/preserve-other-platform-candidates-20261025@7fab0dc254366a9db2dbe30286265db7f8ad9755`。均不是 Native main 的接入验收。其他 Native 候选与当前主线以其最终收拢回执为准，不混用。
 
 先读本机适用 `C:\WorkSpace\AGENTS.md`、本仓 `AGENTS.md` / `AGENTS.local.md` / `CONTRIBUTING.md` / `docs/architecture-development.md` / `docs/architecture-delivery.md`，再读：
 
-1. `docs/implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-gate25-readonly-closeout.md`、本文件、`acceptance-ledger.json`。这份 10-25 收口事实优先于 10-23 的旧缺口快照。
-2. 同目录 `2026-10-24-owner-controls-and-plan-lease.md`、`2026-10-24-host-recovery-and-results.md`、`2026-10-23-pairing-completion.md`、`review-closure.md`；原 `2026-10-23-handoff-gap-audit.md` / Source10 / namespace 文档保留历史语义。
-3. `docs/plan/2026-10-22-octodesk-full-integration/{00-INTEGRATION-CONTRACT.md,01-PROTOCOL-RESEARCH.md,10-ANYVIA-PLAN.md}` 及本次实际修改涉及的 peer 合同；不要把全量最终验收分母缩掉。
-4. 最新完整 baseline `artifacts/anyvia-octodesk-integration/baseline/2026-10-25-gate25-readonly-closeout-2/baseline-manifest.json`，及下文列出的真实 gate / Mac / peer 证据。`closeout-1`是收口后收到下述Native到期展示缺口前的完整快照，保留不覆盖。缺项先只读寻找，不发明合同或把旧结果当当前。
+1. 同目录 `2026-10-25-consolidation-and-recovery.md`、`2026-10-25-gate25-readonly-closeout.md`、本文件、`acceptance-ledger.json`。
+2. 同目录 `2026-10-24-owner-controls-and-plan-lease.md`、`2026-10-24-host-recovery-and-results.md`、`2026-10-23-pairing-completion.md`、`review-closure.md`。10-23 的 gap audit / Source10 / namespace 文件是历史背景，不能覆盖 10-25 的实际断点。
+3. `docs/plan/2026-10-22-octodesk-full-integration/{00-INTEGRATION-CONTRACT.md,01-PROTOCOL-RESEARCH.md,10-ANYVIA-PLAN.md}` 及实际修改涉及的 peer 合同。
+4. `artifacts/local-consolidation-20261025/` 的最终 manifest / baseline / 恢复及清理回执，以及下面列出的 gate、SDK、Mac、peer 证据。缺项先只读寻找；需要恢复时按受限恢复包的 `RECOVERY.md` 在新 staging 目录校验，不能覆盖原数据库、profile 或 key。
 
-HEAD/main 仍应为 `a65fa427a30db2ee1cbe73aeccf8351178062de1`，大量在途 dirty 全部保留，暂存区原为空；先重新核实并捕获新 baseline。不得 reset / clean / stash / checkout 工作树、覆盖候选或批量提交他人改动。**只写 Anyvia，绝不修改 Native worktree、DB、key、账号或预算库。** 不跨机共享 node_modules、live DB、native 输出。必要协作的 Native 当前聊天 `NATIVE_CHAT_ID`（原旧聊天已交接，不要求复活）；provider 聊天 `PROVIDER_CHAT_ID`。用户此前已授权本任务必要协调，可向当前 Native 聊天发送具体文件/构建窗口信息。不要自动创建其他用户聊天。
+真实机器路径、身份和聊天 ID 的本机权威映射为 **`artifacts/local-consolidation-20261025/runtime-map.private.json`**，受限恢复包也有一份。公开文档中的 `LOCAL_USER`、`CHILD_INVITE_ID`、`NATIVE_CHAT_ID` 等均为占位名，**不得作为真实授权对象**。原字节及历史 SHA 保留在同机受限归档；公开投影不改变原协议/验收结果。不要把该映射、凭据或私有归档上传 GitHub。
 
-## 已有确定结果，不重做或升级为联合通过
+只写 Anyvia。用户已明确授权必要的两仓协调：从本机映射取当前 `NATIVE_CHAT_ID`（续做会话 `01a16907…`），用会话工具查询状态并发送具体窗口/文件/最小修复请求；由它在自己的 OctoDesk 仓库实施。不需要用户再去 OctoDesk 项目获取另一份 Prompt。不要自动创建新用户聊天，不要求已交接旧 Native 聊天复活，不在本会话写其源码/DB/key/账号/额度库。provider 聊天取 `PROVIDER_CHAT_ID`，保留其私有 Gateway/ingress/tunnel。
 
-本仓固定 Node `22.23.4-anyvia-ipc2`（`scripts/r6-isolated.py` 选取）/ pnpm `11.20.0`。Mac 本机 Node `22.23.4`。SDK / native binary 分别锁版，不全仓升级。
+禁止 reset / stash / clean / checkout 原工作树，禁止批量覆盖或提交其他候选。两份 Anyvia、五份 Native 的旧 managed worktree 曾被 app 拒绝跨任务归属操作，仍保留；不绕过该限制。没有必要不要恢复已清理的旧导出；其源码和证据均有可验证恢复副本。不同机器不共享 node_modules、live DB、native build 输出。
 
-gate25 于 **2026-10-24 22:58:59–23:54:13+08** 完整 exit0 / `sourceDrift=[]`，管理员审计 `7f4aedae4faf494aa7930f8926df0bae`、未超时、stderr 空。Node 556 文件 / 3557 PASS，原有 15 文件 / 30 skip；tooling333、smoke7、native C10、Chromium199、test-inbox E2E PASS。门禁期间未改源码。后续仅收口文档/证据，不能说文档更新后的新 baseline 另跑过 full gate。
+## 已有证据与版本
 
-下文 B = `artifacts/anyvia-octodesk-integration/baseline/2026-10-23T14-08-21.948Z/`：
+项目 Node `22.23.4-anyvia-ipc2` 由 `scripts/r6-isolated.py` 选择，pnpm `11.20.0`；Mac 使用原 Node22.23.4。SDK / Native binary 分别锁版，不全仓升级。
 
-- `B/sdk44-pairing-recovery-gate25-validation.json` SHA `29bb7555a6cf4fd94694792c2c3fd347ab005072802f1610884444cc4b8e98c2`。
-- gate25 log SHA `f25eaef4b151be0e5ac4ddad695b96f96785bc8d52746d014512e161ba2bc162`，receipt SHA `5de9992932e7dcf24f8b03c5afab09fbbafabe09029b1db29078f162a0570434`。完整其他 hash 见收口记录。
-- Mac 原目录升级的精确 6204 源文件已与 gate25 候选匹配；源码 archive `B/sdk44-source16-pairing-recovery-runtime-2.tar.gz` SHA `730a71b19fef3b7cb9a353b54053fdbeb3a83d1a602a66d4b4af7edc4aaeb52d`，manifest SHA `8236cba4c1f884ea81658ea94dd5f183aedb3c9b2b26bfa796ffff061a11ee66`。Mac 正常 frozen install / build / types / 5 文件25项分别 exit0，无漂移；公开 intake 在 `B/mbp-sdk44-pairing-recovery-build-2/intake.json`，SHA `974a180df57a21056eb0489f342502f0ac00a1cc139840b058fcfe0566816b1f`。
-- 冻结 SDK44 `artifacts/anyvia-octodesk-integration/contract/1.24.0-sdk44-candidate.1/manifest.json` SHA `656fdbdbf4d9cdb77b8036779d5b0e224214e8bc2cc9857c54bd99782815e630`，tar SHA `88bdae36242e32d7902b2da6561af2c6d12535ac301a83881502a5f3d1494b15`，wire1.24 / 66 schemas /104 ops；Native 已正常独立消费。SDK31/42/43/44 不覆盖；实际 N−1 为 SDK42/wire1.23。没有封 SDK45。
+gate25 于 **2026-10-24 22:58:59–23:54:13+08** 完整 exit0、`sourceDrift=[]`；管理员审计 `7f4aedae4faf494aa7930f8926df0bae`。Node3557 PASS / 原有30 skip，tooling333、smoke7、native C10、Chromium199、test-inbox E2E PASS。保全后的文档/公开投影没有另跑 full gate；gate25 也不代表全部外部消费者、多引擎或真实联合验收。
 
-保留 gate41 FAIL、gate44 混合源码中断、管理员 wrapper 失败和全部既有完整 SLO FAIL。Native 普通 build 仍 **FAIL40**（22个既有 chunk 增长及18个新 chunk 未批准预算，不能一概说成数值超标），不改阈值或绕检查。组件 PASS、诊断 App、正式安装、真实服务、联合、长稳分列。
+令 B = `artifacts/anyvia-octodesk-integration/baseline/2026-10-23T14-08-21.948Z/`：
 
-## 原运行实例与已发生的恢复
+- gate25 validation `B/sdk44-pairing-recovery-gate25-validation.json` SHA `29bb7555a6cf4fd94694792c2c3fd347ab005072802f1610884444cc4b8e98c2`；log SHA `f25eaef4b151be0e5ac4ddad695b96f96785bc8d52746d014512e161ba2bc162`。
+- Mac 的6204源文件曾与 gate25 候选匹配，正常 frozen install / build / types / 5文件25项分别 exit0。其 intake `B/mbp-sdk44-pairing-recovery-build-2/intake.json` SHA `974a180df57a21056eb0489f342502f0ac00a1cc139840b058fcfe0566816b1f`。
+- SDK44 `artifacts/anyvia-octodesk-integration/contract/1.24.0-sdk44-candidate.1/manifest.json` SHA `656fdbdbf4d9cdb77b8036779d5b0e224214e8bc2cc9857c54bd99782815e630`，tar SHA `88bdae36242e32d7902b2da6561af2c6d12535ac301a83881502a5f3d1494b15`。wire1.24 /66 schemas /104 ops，Native 已正常独立消费；实际 N−1 为 SDK42/wire1.23。SDK31/42/43/44 冻结产物不覆盖。
+- Source17/SDK45 是未接受草稿，单独保全状态及分支见 `source17-draft-publication.json` 与收拢记录。没有封 SDK45，不把草稿覆盖到当前源码或假定通过安装/兼容。下一任务不扩面应用它。
 
-远程前读 `C:\Users\LOCAL_USER\Documents\MachineInterconnect\机器互联与远程CLI记忆.md` 及其引用指南，保留 strict host checking / 原钥匙。MacBook Pro `mbp-lan` / `MBP_LAN_HOST`、Mini `mini-lan` / `RECOVERY_LAN_HOST`；Mini Recovery `https://RECOVERY_LAN_HOST:18445`。不碰 provider 私有 Gateway / ingress / tunnel。旧 PID17916/19432/59228 若确需处理必须核启动时间，不盲停。
+保留 gate41 FAIL、gate44 混合源码中断、管理员 wrapper 失败、全部历史 full SLO FAIL。Native 普通生产 build 仍 FAIL40（22个既有 chunk 增长、18个新 chunk 未批准预算）；不改阈值，不把组件通过、诊断 App、构建、安装、真机、模型、联合或长稳相互冒充。
 
-Anyvia Mac 当前代码：
+## 服务与私有状态：已正常停止，原锚点保留
+
+远程前读本机 MachineInterconnect 的 `机器互联与远程CLI记忆.md` 及引用指南，保留原钥匙及 strict host checking。实机地址取本机映射，Mini Recovery 原端口18445。旧 PID17916/19432/59228 必须核启动时间，不能盲停。
+
+Anyvia Mac 当前完整可用代码目录仍为：
 `/Users/LOCAL_USER/WorkSpace/Anyvia-integration-20261024-sdk44-pairing-recovery-r1`
 
-原私有 home（旧名字正确，不能新建替代）：
+原私有 home（旧名字正确）仍原路径、原 dev/inode 和内容保留：
 `/Users/LOCAL_USER/WorkSpace/Anyvia-integration-20261023-sdk32/artifacts/anyvia-octodesk-integration/ordinary-gateway-sdk32`
-及同级 `ordinary-host-sdk32`。
+及同级 `ordinary-host-sdk32`。旧 sdk32 源导出已薄化为这些锚点及 `devices.yaml`，不再是开发 clone；不要在该旧根执行构建或创建新 home。固定 Node/Host launcher 所在 `.anyvia-runtime-20261023-sdk32` 保留。
 
-原 Gateway66905 / Host69546 已核启动信息后正常停止、同机停机备份三库并验证 integrity。新 Gateway **63159 / 2026-10-24 23:56:40**，新 Host **63526 / 回执23:57:05**，均为前台 SSH，无守护。Root unified exec 会话分别11997 /82755；它们是旧聊天句柄，续做时用实际 PID/启动时间/argv 查询，不能假定仍有效。原 key/证书/Host ID/env/config 和 personal_objects 密文字节保留，实际 Source16、OwnerHTTP200。公开 startup receipts 在 B 的 Mac build intake 目录；备份/私钥/私有日志留 Mac，不复制。
+Anyvia Gateway63159（2026-10-24 23:56:40）、Host63526（23:57:05）已在核 PID/启动信息后**正常停止**，同机冷备141文件实际解包/hash一致，25个 SQLite 用项目 Node/SQLite quick_check通过。内存解密会话已失效；不要沿用旧 SSH exec 句柄、UV 或浏览器状态。原 key/证书/Host ID/env/密文均保留；恢复口令解锁未作为保全测试代填。
 
-用户随后亲自使用原凭据解锁并完成系统 UV；Owner 原身份链接已刷新，Recovery **水位11**。原敏感命令认证器 **MBP-Test** 已登记。不要再创建资料库、登记认证器或重批 Host。正常重启会再次清空内存解密密钥；非必要不重启 Gateway，必要升级先完成所有独立准备再集中让本人解锁。
+Native 原 r439 / schema178 / SDK44 的 PID61136 同样已由 Native 正常停止。其14个原 profile 和原 workspace保留物理路径/inode/DB hash；其他旧源码/构建输出已归档后薄化。不能引用已清理目录里的旧 public-health 路径为当前活证据；本仓 peer intake 是历史公开副本。重开时由 Native 会话使用同原 schema178/profile/key/account/fence 正常启动，**不重跑177→178一次性 wrapper，不复用旧 attempt 名**。
 
-恢复修复已进入 gate25：Vault generation 前进后，同原身份/authority/restriction 的历史父记录可导入签名负事实，当前边界保存新恢复元数据；不能把历史授权当执行权。嵌套 Execution 当前身份读取问题已修。原授权/未知 child/唯一 child/双签与最终 Original 检查均保留。相关限定5文件37PASS、Owner Chromium11PASS，早期 FAIL 保留。
+原 Native profile锚点仍是 `/Users/LOCAL_USER/WorkSpace/OctoDesk-anyvia-native-20261022/artifacts/anyvia-native-build/followup-20261023-2120/gui-diagnostic-sdk30-r2/owned-fresh-user-data`；原 workspace仍是该旧根下 `artifacts/anyvia-joint-workspace`。由 Native 会话核最新恢复映射和原对象；本会话只使用产品公开locator，不读其 DB/token/key。
 
-## 当前精确断点：新 child 已补签，Native 原批准返回 INVITE_EXPIRED
+Mini 独立 Recovery candidate9 **保持运行**，另有同机 SQLite 在线一致性恢复备份，4816文件真实解包/hash和 quick_check通过；没有改变水位或轮换凭据。Anyvia 原水位最后为11。原执行 Passkey及敏感命令认证器 `MBP-Test` 已登记，不重新登记、创建身份或重批 Host。
 
-普通浏览器 `http://localhost:18790/owner#o-connections` 已在“继续已有配对”查询原记录，再成功导入原 Host 核验的 Native 签名封禁文件：
-`B/host-disposition-b28075-r439-1.json` SHA `fc0121d551834dc5e74cbed59d6be50c2721db5e0a094c72d7d9f4b74da48d4e`。
+## 精确断点：只读 child 在 Native 批准时已过期
 
-**原封禁已入账，随后本人已明确确认新只读范围并完成系统验证。** 普通 Owner UI 于00:16真实创建唯一 child **CHILD_INVITE_ID**，grant **READONLY_GRANT_ID**；Owner文件 `B/owner-setup-302e381b-gate25-1.json` SHA `7d5c369fe1b91149049e05fafa4f546d47b05fb7c9bbc3345e43ade80d2ae60b`。同 connection/target/Native/Host 均保留，新 grant到期 **2026-10-25 01:16:08**，invite到期 **00:26:11**。原Host产品mode1真实exit0补签，`B/host-invite-302e381b-gate25-1.json` SHA `c27c1919c8b00f1a410cb254d51178969700256ba9660fa72ae0238b2bbd4b4b`。
+Owner 已导入原 Host 核验的父邀请签名封禁：`B/host-disposition-b28075-r439-1.json` SHA `fc0121d551834dc5e74cbed59d6be50c2721db5e0a094c72d7d9f4b74da48d4e`。本人随后明确确认同范围只读授权；普通 UI于00:16创建唯一 `CHILD_INVITE_ID`（302e381b…）、`READONLY_GRANT_ID`，原 Host mode1 已真实 exit0补签。
 
-Native随后真实打开原目录选择、本人已选目录，fresh public manifest全部解析字段与原Host已验manifest相等（JSON键序导致rawSHA不同如实保留），原canonical digest仍 `sha256:e1b9f792f1016151cdbc4bc761d336baa41d7ac9d782385531557a33e3d0ea73`。Native原UI核验同invite成功。本人后来回复“Native已批准，Owner已验证”，Owner原UV确已刷新，但实际Native原UI于 **00:27:38** 查询到 **INVITE_EXPIRED**：批准/connection/acceptedPairingOperations/本机ownerConfirmations/providerAttempts 全0，无有效签名approval。不能以本人操作答复代替真实回执，也不能把晚导出与晚批准混为一谈。
+- Owner文件 `B/owner-setup-302e381b-gate25-1.json` SHA `7d5c369fe1b91149049e05fafa4f546d47b05fb7c9bbc3345e43ade80d2ae60b`。
+- Host邀请 `B/host-invite-302e381b-gate25-1.json` SHA `c27c1919c8b00f1a410cb254d51178969700256ba9660fa72ae0238b2bbd4b4b`。
+- 同一 connection `b8ddf223…`、workspace `93f39751…`；完整 IDs 从本机映射及签名文件核对。Host指纹 `sha256:95b123d6859f00d7fcce7a9e5b24b88cbb3a19a2ecc25d1409905dc544a23a81`，Native指纹 `sha256:ef7718f2e1af53e1ce4cf73a08667d5df23954d05a67ae3f807dca35363a5bd5`。
+- 原 invite 在2026-10-25 **00:26:11** 到期，grant在 **01:16:08** 到期，当前均不能执行。Native fresh picker/manifest/verify曾成功，canonical digest `sha256:e1b9f792f1016151cdbc4bc761d336baa41d7ac9d782385531557a33e3d0ea73`。
+- 本人回复“Native已批准，Owner已验证”后，实际 Native 原 UI于00:27:38返回 **INVITE_EXPIRED**。批准、connection、acceptedPairingOperations、ownerConfirmation、providerAttempts均0，没有有效签名 approval。不能用操作答复代替真实回执。Host mode2随后 Ctrl-C退出1，未生成 approval/profile/credential/probe。
 
-本轮已按明确阻断收口：**BLOCKED_NATIVE_APPROVAL_INVITE_EXPIRED**，signed probe / activation均NOT_RUN、任务/模型0。原Host mode2停在approval路径输入，随后Ctrl-C退出1，无approval/profile/credential/probe生成。Gateway63159与setup-only Host63526仍按原前台方式运行；没有fence新child、重发/延期/新operation。Native原UI有“恢复上次配对结果”的pending UUID，必须先查同一记录，不能当不存在。**下一步先恢复这个302e child的原结果；若确无批准，必须由Native原产品出具其签名封禁负事实，再按现有唯一child链恢复。不能再次从已关联child的b28075父记录造旁支。** 原grant在01:16:08前仍可能active；按原scope/state处理，不为绕门禁改DB或偷偷撤销。
+收口状态仍 **BLOCKED_NATIVE_APPROVAL_INVITE_EXPIRED**；signed probe / activation NOT_RUN、真实任务/模型0。公开8payload已逐SHA摄入 `peer/native-linked-readonly-r439-final-v1/`，manifest SHA `410c95634a3e5b54c176feb30e52eb1d73d64753e11cbde5b2f0c7a9bc540df0`，intake SHA `f496158e956a8d898966121ec497fbb399210ee91ad04c0f581f13654c56962f`。这不是批准或 signed socket probe。所有旧 UV/fresh picker context 已过期。
 
-完整8payload公开证据已本仓逐SHA摄入 `artifacts/anyvia-octodesk-integration/peer/native-linked-readonly-r439-final-v1/`；manifest SHA `410c95634a3e5b54c176feb30e52eb1d73d64753e11cbde5b2f0c7a9bc540df0`，本仓intake SHA `f496158e956a8d898966121ec497fbb399210ee91ad04c0f581f13654c56962f`。包含真实目录、原picker和verify结果、到期/本人答复后两份metadata、原签invite和source/index保全。它们不是signed approval或signed socket probe。5分钟Owner UV及fresh目录上下文 **NATIVE_SELECTION_CONTEXT_ID / 00:30:52到期** 均不得当作下一会话仍有效。
+**先查询同302e child及 Native 原 pending UUID 的结果。** 尚无该 child 的签名负事实；若确无有效批准，由 Native 原产品出具该 child 的签名封禁文件，Host核验、Owner导入后，才能沿原唯一 child 恢复链进入下一授权。不能再次从已关联 child 的 b28075 父记录造旁支，不能新 operation 绕 unknown，不能延期 invite/grant。晚导入已批准回执时，必须核签名 approvedAt 确在原有效期内，且当前原 grant/身份/Recovery有效。
 
-**下一次本人窗口前的最小UX修复（Native聊天报告，Root尚未独立复核/未修）：** NativePairingPreview已有 `expiresAt`（Native `core/contracts/integration.ts:56`），但原 `AnyviaIntegrationSection.tsx:230` 仅显示 `maxGrantExpiresAt` 为“此邀请最多可授权至…”，233–235的批准按钮没有短邀请到期解释/禁用，实际提交由后端拒绝。页面可显示01:16授权上限，而真正批准截止是00:26。请让Native当前聊天在自己仓库用既有 `expiresAt` 清楚显示**邀请批准截止**、到期后解释禁用及保留原恢复入口，补实际UI验证，再安排下一组本人操作。保持原后端拒绝、5分钟UV、10分钟context和1小时grant，不延期、不改合同来掩盖此缺口。本轮仅记录，未实施或声称通过。
+## 下一本人窗口前先做的最小工程
 
-以下 ID 必须保留并与实际记录核对：
+Native 曾报告实际 UX 缺口：preview已有 `expiresAt`，但 `AnyviaIntegrationSection.tsx` 当时只显示 `maxGrantExpiresAt` 的1小时上限，批准按钮未解释/禁用10分钟邀请过期。让当前 Native 会话先核最新源，再以现有字段清楚显示邀请批准截止、过期原因和原结果恢复入口，保持后端原拒绝及全部TTL。补实际 UI验证；本轮保全没有实施该修复。不得先反复索取5分钟UV再排障。
 
-| 对象 | 原 ID / 指纹 |
-| --- | --- |
-| 原 setup / invite | `PARENT_INVITE_ID` |
-| 已到期的唯一 child / grant | `CHILD_INVITE_ID` / `READONLY_GRANT_ID` |
-| connection | `CONNECTION_ID` |
-| target/workspace | `WORKSPACE_ID` |
-| Native | `NATIVE_INSTANCE_ID` / `sha256:ef7718f2e1af53e1ce4cf73a08667d5df23954d05a67ae3f807dca35363a5bd5` |
-| Host | `HOST_ID` / `sha256:95b123d6859f00d7fcce7a9e5b24b88cbb3a19a2ecc25d1409905dc544a23a81` |
-| 原 checkout / profile | `CHECKOUT_ID` / `PROFILE_ID` |
-| 原 grant / operation | `PARENT_GRANT_ID` / `PARENT_OPERATION_ID` |
-| Native signed fence | `PARENT_SIGNED_FENCE_ID` revision1 |
-| owner / device | `OWNER_ID` / `DEVICE_ID` |
+现成只读链必须继续用普通 UI及 Host 产品 wizard：
 
-当前只读模板仅 `connection.probe/health/discovery/modelRoute`、`operation.get`、`task.get/list`、`usage.get`，1小时 /16次 /费用0，模型接收者空、没有任务或 Source 执行权限。**只读恢复不能扩大范围；不得用它直接执行下一阶段任务。** 旧 invite/grant 不延期、不重放；只有验证过的 Native 封禁事实才能走现有唯一 child 恢复。已批准回执晚于 invite 到期导入的情况仍须检验签名 approvedAt 在原有效期内，且当前原 grant /身份/Recovery 有效。
+1. 恢复/核同 child原结果与签名负事实，保持同 connection/target/Native/Host。每个跨库步骤先持久 intent→幂等调用→查询原证据→confirmed，unknown只查询。
+2. 原 launcher `.anyvia-runtime-20261023-sdk32/mbp-host-sdk44-pairing-cli-2.py` SHA `5930d850dd52e4401a4755e1916d57d2fceaa21a3f06ff42d4f84f80a9bb37ad`。前台 `ssh -tt` 调实际 `connect-octodesk <原Hosthome>`，不把 config 路径当 home。mode1输入正式 Owner文件、当前 Native**严格8字段health包**及独立全指纹；外层 health/handshake封套首轮被拒的失败保留，不放宽 decoder。
+3. 所有文件、当前 health、Host TTY、Native 原窗口准备完，才创建10分钟 invite；完整 Host补签邀请就绪后 Native才触发 fresh OS picker。本人连续完成原workspace选择→指纹/范围核对→Native原批准。picker会清除旧UI invite，不能倒置或边排障边耗TTL。
+4. Host mode2读取同 invite的 Native approval及原 profile公开locator，生成私有 profile和公开 gateway-approval。先由 Owner 原对象导入完成文件，等待本机探测，再让 Host产品执行真实 signed probe入账；之后目录approve / activateProfile / Original intents.register。待验证 profile或仅已接受回执不能显示执行成功。
+5. 真实激活后，常驻 setup-only Host需用原生成配置正常前台重启。保持 Gateway运行；新启动 Gateway须先完成独立准备，再集中本人原解锁。从普通 Owner观察同 Native IDs、原 operation/task/usage。
 
-## 完成真实只读链的现成产品路径
+原只读模板仅 `connection.probe/health/discovery/modelRoute`、`operation.get`、`task.get/list`、`usage.get`，1小时/16次/费用0，模型接收者空，没有 task或Source执行权限。只读恢复不能扩大权限，也不能用它直接执行真实任务。
 
-使用实际普通 UI 和 Host 产品 wizard，不写裸 API/DB/socket helper 代替用户旅程。
+## 一次真实任务：硬护栏和待核的最终 provider 边界
 
-1. 先恢复同302e child及Native原pending UUID的结果；有有效签名approvedAt在原invite有效期内的approval才可直接继续。已观察到INVITE_EXPIRED/全部0但尚未创建该child的signed disposition；若仍无批准，由Native原产品完成确切负事实，Owner导入原Host核验文件后才能沿唯一恢复链进入下一child。新授权具体范围与原身份有效后再提交，记录原operation；任何未知只查同一对象。不要自动再问旧的已收到的范围确认；后续真正新grant依工具规则在具体范围就绪时一次确认。
-2. 原 Mac 现成的 Host launcher：`/Users/LOCAL_USER/WorkSpace/.anyvia-runtime-20261023-sdk32/mbp-host-sdk44-pairing-cli-2.py`，SHA `5930d850dd52e4401a4755e1916d57d2fceaa21a3f06ff42d4f84f80a9bb37ad`。本仓 B 有同字节副本，已经实际成功使用。用 `ssh -tt mbp-lan python3 <该路径>` 的前台 TTY 调实际 `connect-octodesk <原Hosthome>`，mode1输入新 Owner公开文件、实际Native的**严格8字段health数据包**及独立全指纹。首轮误用带health/handshake的外层封套被decoder拒绝、exit1保留；不得改decoder放宽。原r439严格packet在 Mac runtime目录 `native-health-r439-host-input-1.json`，SHA `cfcc4cd59bcfd783bd69664d498df51a86cb8afa7ffba244a6e67a77769de346`。重开Native窗口后重新核当前health，不沿用过期状态。不要把 config 文件路径当 home。保留同 connection/target/Native ID，记录新 childinviteID 和文件 SHA。
-3. 创建新的10分钟invite前先把正式文件、严格health packet、Host TTY和Native原窗口准备完，并安排本人可以连续完成目录选择/指纹确认/本机批准这一组操作。Native当前聊天收到**完整Host补签邀请**之后才触发fresh OS picker；本人选择原workspace后立即从原对象导出目录、核canonical digest，再导入新邀请（picker会清除此前UI invite，所以不能倒置），在同一组本人操作中及时完成原批准并导出签名文件。不能再次边排障边消耗TTL，也不延长TTL或跳过原确认。
-4. 原 Host wizard mode2 输入同 childinviteID、实际 Native 公共 approval、原 Native data/profile 目录；产品 discover 只读 `cli-control.handshake.json`。它保存私有 profile、输出公开 `gateway-approval.json`。在 wizard 的 probe 提示处等待，先用原 Owner child记录导入公开完成文件，UI 显示等待本机探测后再输入 `probe`，由产品执行真实 signed probe并入账。然后 Owner 原对象继续批准/activateProfile/Original intents.register，各跨库步骤持久 intent→幂等调用→查询证据→confirmed。
-5. 当前常驻 Host 是 setup-only，不会自动热载新 profile。真正激活后只正常停止原 Host、核 PID启动信息、用生成的原私有 config前台重启 Host；保持 Gateway运行。不得把未验证 profile或已接受回执显示为成功。再从普通Owner执行同 Native ID只读观察，记录原operation/task/usage原回执，严格16次上限和0模型调用。任一步未知只查询原对象。
+只读完成后，为同连接准备最小任务权限的正式原授权及 Native原批准。实际 Agent、云端 DeepSeek flash model、cloud account和tenant从原 Native对象及本机映射重新核对；模型已存在，不再笼统要求用户新增 API Key，不造 Memory-only profile或替代模型。
 
-Native 实际 r439 public health：
-`/Users/LOCAL_USER/WorkSpace/OctoDesk-anyvia-native-20261022/artifacts/anyvia-native-build/followup-20261023-2120/native-joint-pairing-r439-sdk44-capture-metadata-r1/public-health.json`
-SHA `802ba840144d449cacd02011b9e1439f4cfdf13388635eca67f2260c44a7551d`，931bytes。本仓独立摄入 `artifacts/anyvia-octodesk-integration/peer/native-health-r439-v1/`；当前 metadata 在 `peer/native-current-state-r439-v1/`，不把观察器当 signed probe。
+选原隔离 workspace内一个可核验的小任务，固定 prompt、单一 Agent/model，**默认只允许1个模型尝试，不自动重试/回退**。请求的 token/费用上界须由最终body、原设置和正式授权证明。若必须增加尝试，先停在具体范围，不自行扩展。终态、文本或真实文件结果、披露、用量与账本分别取原证据，不造文件产物。
 
-Native 原 data/profile 目录（SDK30旧名正确，不重建）：
-`/Users/LOCAL_USER/WorkSpace/OctoDesk-anyvia-native-20261022/artifacts/anyvia-native-build/followup-20261023-2120/gui-diagnostic-sdk30-r2/owned-fresh-user-data`
-只有产品读取公开 locator 获准，不读取 Native DB / token / key。
+全接入两仓/联合/soak合计硬上限仍是 **128次模型尝试、1,000,000 input+output+thinking tokens**，重试计入、unknown继续占用，使用同一 durable额度账本。最终provider边界证据成立前禁止调用。禁止真实收件人、购物、无界调用、擅装守护；凭据只用既有安全入口，不进仓库/日志/聊天。
 
-Native 原目录选择路径：
-`/Users/LOCAL_USER/WorkSpace/OctoDesk-anyvia-native-20261022/artifacts/anyvia-joint-workspace`
+先向 Native会话核这几项，由其在自己仓库完成最小必要部分：
 
-最后 Native 窗口 r439 / schema178 / SDK44 / PID61136，boot `NATIVE_BOOT_ID`，保留到 **2026-10-25 03:53:06+08**。过期后让当前 Native 聊天正常收集终态并开唯一新窗口，仍用原 schema178/profile/key/account/fence，**不能重跑一次性的177→178 wrapper / prepare-native-joint-window-m178.py 或旧 attempt 名**。真实 picker/DB 变化可能令旧静态 continuity runner FAIL，保留失败并另录真实结果，不放松断言。
+- `owner-anyvia-20261022-128-1000000` campaign旧 principal为 vault主体，实际模型是 cloud account；最后 reserved0 / reservations0。需要 Native原用户明确确认的 UnusedOwner主体迁移，不能改表/悄悄重绑，unknown不退款重试。
+- 本地 `nativeExecutionModelFetch` 的 `{url,method,body}` 与 SQLite permit已有实现，但 cloud Organization route、ProxyEngine、`server/api/proxy.ts` 的 effective prompt/Memory/attachments→fallback→`server/agents/native-executor.ts` 最终 `chat.completions.create` 及 SDK retry/fallback 的同账本/Source/recipient接线仍需核。客户端估计、静态codec不是最终请求边界证明。
+- Native14/hardBudget保持默认拒绝，不能降 optional/unsupported。现有只读 grant不能直接执行任务；若权限升级原产品路径不足，只补最小原授权/reapproval，不另造 authority。
+- DeepSeek接收方原条款审查警告需核真实recipient/Source与最终body。它不等于模型不存在，也不能因页面显示模型就跳过准入。离线 deepseek-recipe0.2.0七例只属参考，providerApiParity/productionBinding未建立；peer报告不等于本仓摄入复核。
 
-## 一次真实任务的必要护栏与已知阻断
+共享合同/包/导出面若改动，须正常生成→独立安装→当前/N−1向量→peer兼容→新私有候选及完整适用门禁，不覆盖SDK44。完整gate期间不改源或交错重建共享输出。普通内部修复同样完成适用测试与必要独立复核；保全分支不代表 merge接受。
 
-只读完成后，准备一份最小任务范围的正式原授权及 Native 原批准，使用实际已有 Agent **NATIVE_AGENT_ID**、云端 DeepSeek flash model **NATIVE_MODEL_ID**；必须从原 Native对象重新核对，不造 Memory-only profile或替代模型。实际 account `acct:octodesk-cloud|default-org|NATIVE_ACCOUNT_ID`，tenant `TENANT_ID`。模型真实存在，不能再笼统要求本人新增API key。
+## 本人步骤只在准备好后集中安排
 
-单次任务选隔离 workspace 内可核验的小任务，固定 prompt、单一 Agent/model、**默认只允许1个模型尝试，不自动重试/回退**；token和费用上界须由实际最终请求/原设置与正式授权证明，不能凭估计替代。若最小任务仍需要更多尝试，先停在具体范围审批，不自行扩展。任务执行、终态、结果披露与账本分别取原证据；没有文件产物就如实记录实际文本结果，不造打开产物记录。
+1. 如页面锁定：原 Owner Token登录、原恢复口令解锁。文件全部就绪才刷新系统本人验证，并留在连接页；不重新登记凭据、建资料库或重批Host。
+2. 原302e只读确认事实保留，不重复审批过期记录。真正下一 child/grant与任务范围在原结果恢复后具体列明，依工具要求一次确认；不从只读确认推导任务授权。
+3. 完整 Host邀请就绪，Native会话统一引导本人在原窗口用⌘⇧G选映射中的原 workspace，再核指纹/范围并完成原批准；其他聊天不重复催选。
+4. 若仍需UnusedOwner campaign主体迁移，由本人在原Native设置明确确认；最小任务次数/token/费用范围就绪后一起确认。
 
-全接入两仓 /联合 /soak共享硬上限仍为 **128次模型尝试、1,000,000 input+output+thinking tokens**；重试计数、unknown继续占用，必须同一 durable 额度账本。在最终provider边界证据成立前禁止调用。真实收件人、购物、无界调用和擅装守护均禁止。凭据只从既有安全配置入口读取，不进仓库/日志/聊天。
+恢复口令、新认证凭据及系统生物/安全密钥须本人操作，不索取秘密。等待本人时继续所有不依赖它的最小工程。当前保全收拢不要求用户现在重新解锁或刷新UV。
 
-已知下一阶段硬缺口（必须找当前 Native 聊天核实并由其在自己的范围完成，本会话不写其仓库）：
+## 交付与全量边界
 
-- Native campaign `owner-anyvia-20261022-128-1000000` 旧 principal 仍为 `vault:68544d21…`，实际cloud account如上；上一原观察 reserved0、reservations0。需要原 Native 用户明确确认的 UnusedOwner 主体迁移，不能直接改表或悄悄重绑；旧 unknown不能退款后重试。
-- Native本地 `nativeExecutionModelFetch` 已产生实际 `{url,method,body}` 并与同SQLite permit关联，但 cloud Organization route、ProxyEngine、server/api/proxy.ts 的 effective prompt/Memory/attachments→fallback→`server/agents/native-executor.ts` 最终 `chat.completions.create` 及 SDK retry/fallback 尚未完成同账本/Source/recipient许可接线。客户端 token估计或静态codec测试不是最后 body/重试边界证明。保持 Native14/hardBudget默认拒绝，不能降 optional/unsupported过门禁。
-- 只读 grant没有任务/model/Source权限。若现有同 connection权限升级的产品路径不足，仅补齐最小原授权/reapproval机制；不得旁路再造一个authority或用恢复API扩大scope。
-- Native原UI还有实际DeepSeek接收方仅登记于平台身份目录、组织/桌面保护标准条款审查未完成的警告。它不等于模型不存在，也没有让本轮readonly调用模型；后续任务必须核当前真实recipient/Source批准和最终body，不能因为cloud模型已显示就跳过该准入。
-- 已有 deepseek-recipe0.2.0 离线7例仅4encode/3deny参考，providerApiParity未建立、productionBinding未实现，首轮aliasFAIL保留。peer报告公开 manifest `C:/WorkSpace/OctoDesk/artifacts/anyvia-octodesk-integration/native-deepseek-reference-v1/manifest.json` SHA `15ebc968cede4668b393f35f8a185a1fc7cea73df494794be57c77c92bf76bc7` 尚未本仓摄入，不能引用成已独立核验。
+交付这一次真实任务的证据矩阵：普通UI→原intent→Host→同Native对象→最终provider额度/许可→原run/task→终态结果/实际用量，保留每个unknown与查询结果。若硬条件不满足，给精确阻断与已完成的独立工程，不假造调用或时长。
 
-共享协议/包/导出面有改动必须正常生成→独立安装→当前/N−1向量→peer兼容→新私有候选及完整required gates；不覆盖SDK44。稳定完整gate期间不改源或交错重建。只需产品内部修复也要适用测试/独立复核与必要完整门禁；不重复无关研究或通过缩分母节省成本。
+整体仍 **IN_PROGRESS**；全部30项完整 J01–J22/P01–P08仍NOT_RUN，真实Native工作/模型调用0，72h未开始。不得写 IMPLEMENTED_PENDING_JOINT_ACCEPTANCE / INTEGRATION_ACCEPTED。一次任务成功也不关闭未完整运行的J/P。
 
-## 本人步骤集中安排
-
-先完成所有可独立的文件、构建、校验和确切范围，随后按实际需要集中列这一组：
-
-1. 若当前页已锁：原OwnerToken登录、原恢复口令解锁；文件就绪时才刷新原系统本人验证并停留连接页，不重新登记任何凭据。
-2. 已收到的302e只读范围确认和本人原UV事实保留，不重复确认旧记录。后续真正新grant需要在具体范围就绪时按工具规则一次确认；任务权限同样须具体原授权，不能从只读确认推导。先完成原302e恢复/签名负事实，不索取过期invite批准。
-3. Host签名invite就绪后，在Native原窗口用⌘⇧G选择上面原workspace，再核指纹/范围并完成Native原批准。由Native聊天统一引导，其他聊天不重复催选。
-4. 真实任务前若仍需campaign主体迁移，在原Native设置中明确确认该同一未使用campaign迁移；费用/次数/token最小范围就绪后再确认原任务授权。
-
-新认证凭据、恢复口令及系统生物/安全密钥步骤必须本人操作；不索取秘密。由于工具要求必须本人确认的步骤不能自行代点，但等待时继续所有不依赖它的最小工程。不要反复先索取5分钟UV再排障，亦不把授权到期当作重建对象的理由。
-
-## 最终交付及全量边界
-
-交付这一次真实任务的可复核矩阵：普通UI→原intent→Host→同Native对象→最终provider额度/许可→原run/task→终态结果/实际用量；保留每个unknown及查询结果。最小任务成功也不关闭未完整运行的J项。工程做了什么、构建/安装/真机/模型/联合/长稳分别写。
-
-整体仍 `IN_PROGRESS`；全部30项完整J/P仍NOT_RUN，原生任务执行/模型调用目前0，72h未开始。不得写 `IMPLEMENTED_PENDING_JOINT_ACCEPTANCE` 或 `INTEGRATION_ACCEPTED`。
-
-全面后续仍有真实A2A HTTP/JSONRPC生产组合、Schedules完整UI/transfer/replay事件、Memory真实engine注入/forget旧context、Source原审批/持久nonce/lossless compiler、现代MCP Tasks/scopedMemory、14敏感动作双方证据、多平台安装恢复卸载、旧provider回归、3完整客户端/2Native节点/每workspace20启用schedules/8排队运行任务/SLO/可恢复真实72h。**Schedules worker已接普通runtime，A2A credential prepare/list/revoke及Memory部分源/registry/relay也已接，不要重复把它们说成全缺。** SDK45/Source17仅在 B 的 `sdk45-source-lifecycle-draft/` ignored草稿，未应用/封包/安装；本次不扩面处理它。保持所有全量要求，先把这一次真实闭环做成。
+全面后续仍有真实 A2A HTTP/JSONRPC生产组合、Schedules完整UI/transfer/replay、Memory真实engine注入及遗忘旧context、Source原审批/durable nonce/lossless compiler、现代MCP Tasks/scopedMemory、14敏感动作双方证据、跨平台安装恢复卸载、旧provider回归和3完整客户端/2Native节点/每workspace20启用schedules/8排队运行任务/SLO/可恢复真实72h。Schedules worker已接普通runtime，A2A credential prepare/list/revoke及Memory部分source/registry/relay也已接，不能重复说成全缺。保持全量分母，当前只完成上述一次真实闭环。
 
 ---
