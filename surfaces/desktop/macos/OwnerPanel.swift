@@ -197,6 +197,25 @@ struct PanelIdentity: Codable {
         let picker = NSSavePanel(); picker.nameFieldStringValue = URL(fileURLWithPath: suggestedFilename).lastPathComponent
         picker.beginSheetModal(for: window) { response in completionHandler(response == .OK ? picker.url : nil) }
     }
+    private var pendingConsent: String?
+    func openDeviceAuthorization() { pendingConsent = "o-devices"; if !webView.isLoading { navigatePendingConsent() } }
+    func showForDeviceAuthorization() {
+        if window.isMiniaturized { window.deminiaturize(nil) }; window.makeKeyAndOrderFront(nil)
+        if #available(macOS 14.0, *) { NSApp.activate() } else { NSApp.activate(ignoringOtherApps: true) }
+        if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
+    }
+    func openCurrentMatter() { pendingConsent = "o-now"; if !webView.isLoading { navigatePendingConsent() } }
+    func openMcpConsent(_ id: String) {
+        guard UUID(uuidString: id) != nil, !closed else { return }
+        pendingConsent = "mcp-consent=" + id
+        if !webView.isLoading { navigatePendingConsent() }
+    }
+    private func navigatePendingConsent() {
+        guard let id = pendingConsent, trusted(webView.url), !closed else { return }
+        pendingConsent = nil
+        webView.evaluateJavaScript("location.hash = '\(id)';" + (id == "o-devices" ? "window.dispatchEvent(new Event('anyvia:device-authorization'))" : ""))
+    }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { navigatePendingConsent() }
     func show() { window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
     @objc private func openFull() { let action = openFullPanel; close(); action?() }
     func windowDidResignKey(_ notification: Notification) { if focused { close() } }

@@ -1,4 +1,5 @@
 import {parseSaydoModelConfiguration,type SaydoModelConfiguration} from './gateway/personal-saydo-model-config.js';
+import {productWebhookDnsMode, type ProductWebhookDnsMode} from './adapters/product-webhook-dns.js';
 import {settingInteger} from './settings-registry.js';
 import type { DesktopTls } from "./desktop-tls.js";
 import {parseBackupConfiguration} from './backup-cloud/config.js';
@@ -44,6 +45,7 @@ import type { NtfyConfig } from "./adapters/ntfy.js";
 import type { AssistantLlmConfig } from "./assistant-llm.js";
 
 export interface GatewayConfig {
+  personalExecutionHome?:string;
   desktopTls?: DesktopTls | undefined;
   personalSaydoModel?:SaydoModelConfiguration|undefined;
   personalBackup?:BackupConfiguration|undefined;
@@ -60,6 +62,7 @@ export interface GatewayConfig {
   personalConnections?:OwnedCodexConnectionConfiguration|undefined;
   personalControlledCodex?:ControlledLinuxConfiguration|undefined;
   personalMcp?:McpIdentityConfiguration|undefined;
+  productWebhookDns?:ProductWebhookDnsMode;
   sourceDeliveries?: SourceDeliveryConfig | undefined;
   externalConnectors?: ExternalConnectors | undefined;
   externalSources?: ExternalSources | undefined;
@@ -366,6 +369,7 @@ export function loadConfig(
     host,
     port,
     databasePath,
+    personalExecutionHome:databasePath+'.execution',
     eventLogPath,
     providerInventoryPath,
     sourceToken,
@@ -384,6 +388,7 @@ export function loadConfig(
     personalMacOpenClaw:parseMacOpenClawProfile(env.ANYVIA_OPENCLAW_MAC_SCOPE_FILE),
     personalClaudeProfiles:parseOwnedClaudeProfiles(env.ANYVIA_CLAUDE_CONNECTIONS_FILE),
     personalMcp: parsePersonalMcp(env),
+    productWebhookDns: productWebhookDnsMode(env.OCTO_PRODUCT_WEBHOOK_DNS),
     pairingTtlMs: settingInteger(env,"OCTO_PAIRING_TTL_MS"),
     maxBodyBytes: settingInteger(env,"OCTO_MAX_BODY_BYTES"),
     callback,

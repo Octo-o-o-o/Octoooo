@@ -57,7 +57,12 @@ export function useOwnerNavigation(pages: Page[], initial: string, authenticated
     selected.current = id; setView(id);
     const origin = document.activeElement;
     requestAnimationFrame(() => {
-      if ((document.activeElement === origin || document.activeElement === document.body) && !document.querySelector("dialog[open]")) document.getElementById("main")?.focus();
+      if ((document.activeElement === origin || document.activeElement === document.body) && !document.querySelector("dialog[open]")) {
+        const main=document.getElementById("main");main?.focus({preventScroll:true});
+        // Keep the desktop header visible; on a stacked layout bring the
+        // selected content past the navigation without centering a tall main.
+        if(innerWidth>=960)window.scrollTo(0,0);else main?.scrollIntoView({block:"start"});
+      }
     });
   };
   const hide = (id: string, hidden: boolean) => {

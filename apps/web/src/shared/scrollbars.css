@@ -1,0 +1,5 @@
+/* Product surfaces scroll without a permanent rail or reserved gutter. Keep
+   overflow behavior intact so wheel, touch, keyboard and focus still work. */
+* { scrollbar-width: none; scrollbar-gutter: auto; }
+*::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
+*::-webkit-scrollbar-track { background: transparent; }

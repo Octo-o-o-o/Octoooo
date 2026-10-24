@@ -8,7 +8,7 @@ P0/P1 合同候选及 P2 中立控制端口均已于 2026-09-27 整合到 main�
 
 `pnpm build:packages`构建三个公共包；`pnpm --filter @anyvia/gateway build`独立构建Gateway；`pnpm --filter @anyvia/web build`输出独立React Device/Owner候选；默认静态服务与本地安装候选使用这两个React制品，仓外Web服务器通过`ANYVIA_WEB_PRODUCT=device|owner`选择产品。旧制品回归显式设置legacy根目录，并且不能替代React验收。`pnpm test:workspace-packages`打包并在无仓库cwd下用npm `--prefer-offline`消费client/connector-api及其contracts依赖。`pnpm check:boundaries`检查真实import图、exports、manifest及core禁边；负例纳入tests。
 
-编译CLI采用TS7.0.2，解析工具的兼容API别名保留`@typescript/typescript6@6.0.2`。当前锁定Node22.23.2，Node24+SQLite12原生崩溃及SQLite13最低版本兼容限制详见执行记录；未缩小原Node>=22.13支持范围。
+编译CLI采用TS7.0.2，解析工具的兼容API别名保留`@typescript/typescript6@6.0.2`。开发 Node 版本以根目录 `.node-version` 为准，包管理器以 `package.json#packageManager` 为准；Node24+SQLite12原生崩溃及SQLite13最低版本兼容限制详见执行记录；未缩小原Node>=22.13支持范围。PowerShell 与本机前置条件见 [Windows 开发](development-windows.md)，候选、失败归属和复验规则见 [贡献指南](../CONTRIBUTING.md#candidate-and-merge-completion)。
 
 ## 公共最小入口
 

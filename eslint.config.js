@@ -65,6 +65,14 @@ export default tseslint.config(
   },
   ...tseslint.configs.recommended,
   {
+    files: ["apps/gateway/src/modules/execution/application/scheduler-coordinator.ts"],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": "error",
+    },
+  },
+  {
     files: ["design-demos/2026-10-11-website/**/*.cjs"],
     languageOptions: {
       sourceType: "commonjs",

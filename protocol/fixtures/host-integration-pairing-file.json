@@ -1,0 +1,299 @@
+{
+  "format": "anyvia.public-test-host-pairing-vectors/1",
+  "time": 1900000000000,
+  "proposal": {
+    "format": "anyvia.host.integration-pairing-proposal/1",
+    "body": {
+      "format": "anyvia.integration.pairing/1",
+      "contractVersion": "1.24.0",
+      "schemaDigest": "sha256:94f24a6a6708a925a3298b6818d0610faf0aa6db6c1f5ade33b44a6f6088f958",
+      "fixturesDigest": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+      "inviteId": "golden-invite",
+      "connectionId": "fixture-connectionId",
+      "connectionEpoch": "1",
+      "tenantId": "fixture-tenantId",
+      "actorId": "fixture-actorId",
+      "deviceId": "fixture-deviceId",
+      "hostId": "fixture-hostId",
+      "hostPublicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAoJql9HpnWYAv+VX43C0qFKXJnSO+l/hkEn/5ODRVpPA=\n-----END PUBLIC KEY-----\n",
+      "hostFingerprint": "sha256:744f36cca67eb1912cb282e08e86bd2fe0d09004a28cf6e7c6bd56cdd6bf65aa",
+      "gatewayIssuers": [
+        {
+          "kid": "PUBLIC-pairing-file-gateway",
+          "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAiEuIV/TqoWE8YVBNs01L6vNGUXoOMd483dTZtCAdnQs=\n-----END PUBLIC KEY-----\n",
+          "fingerprint": "sha256:aae257fc4d984235acb8289097669ef4391af74323316633d65ab02d1ef2eb25"
+        }
+      ],
+      "grantRef": "original-personal-grant",
+      "authorityEpoch": "1",
+      "octodeskInstanceId": "fixture-octodeskInstanceId",
+      "instanceFingerprint": "sha256:a0eeb73021282c175d03ac1addddefd35f1cd4d20e442aff2bc1d9affd0e5ddd",
+      "workspaces": [
+        {
+          "id": "fixture-id",
+          "canonicalIdentity": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+          "agentId": "fixture-agentId",
+          "accountId": "fixture-accountId",
+          "modelId": "fixture-modelId"
+        }
+      ],
+      "namespaces": [],
+      "operations": [
+        "connection.discovery",
+        "task.create"
+      ],
+      "receivers": [
+        "native-engine"
+      ],
+      "purposes": [
+        "user-request"
+      ],
+      "maxGrantExpiresAt": 1900003600000,
+      "expiresAt": 1900000060000,
+      "nonce": "golden-nonce",
+      "strongAuthRef": "original-strong-auth-session"
+    },
+    "gatewayProof": "ZjfLb3la2dOzbI9ZORjfrVe3xT94u-TUpotTOwqax50D6ZwLxOcKC_kBeYHNVdkbZvIcn8LtC4sOWKj4jw9zBg"
+  },
+  "file": {
+    "format": "anyvia.host.integration-pairing-file/1",
+    "proposal": {
+      "format": "anyvia.host.integration-pairing-proposal/1",
+      "body": {
+        "format": "anyvia.integration.pairing/1",
+        "contractVersion": "1.24.0",
+        "schemaDigest": "sha256:94f24a6a6708a925a3298b6818d0610faf0aa6db6c1f5ade33b44a6f6088f958",
+        "fixturesDigest": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+        "inviteId": "golden-invite",
+        "connectionId": "fixture-connectionId",
+        "connectionEpoch": "1",
+        "tenantId": "fixture-tenantId",
+        "actorId": "fixture-actorId",
+        "deviceId": "fixture-deviceId",
+        "hostId": "fixture-hostId",
+        "hostPublicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAoJql9HpnWYAv+VX43C0qFKXJnSO+l/hkEn/5ODRVpPA=\n-----END PUBLIC KEY-----\n",
+        "hostFingerprint": "sha256:744f36cca67eb1912cb282e08e86bd2fe0d09004a28cf6e7c6bd56cdd6bf65aa",
+        "gatewayIssuers": [
+          {
+            "kid": "PUBLIC-pairing-file-gateway",
+            "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAiEuIV/TqoWE8YVBNs01L6vNGUXoOMd483dTZtCAdnQs=\n-----END PUBLIC KEY-----\n",
+            "fingerprint": "sha256:aae257fc4d984235acb8289097669ef4391af74323316633d65ab02d1ef2eb25"
+          }
+        ],
+        "grantRef": "original-personal-grant",
+        "authorityEpoch": "1",
+        "octodeskInstanceId": "fixture-octodeskInstanceId",
+        "instanceFingerprint": "sha256:a0eeb73021282c175d03ac1addddefd35f1cd4d20e442aff2bc1d9affd0e5ddd",
+        "workspaces": [
+          {
+            "id": "fixture-id",
+            "canonicalIdentity": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+            "agentId": "fixture-agentId",
+            "accountId": "fixture-accountId",
+            "modelId": "fixture-modelId"
+          }
+        ],
+        "namespaces": [],
+        "operations": [
+          "connection.discovery",
+          "task.create"
+        ],
+        "receivers": [
+          "native-engine"
+        ],
+        "purposes": [
+          "user-request"
+        ],
+        "maxGrantExpiresAt": 1900003600000,
+        "expiresAt": 1900000060000,
+        "nonce": "golden-nonce",
+        "strongAuthRef": "original-strong-auth-session"
+      },
+      "gatewayProof": "ZjfLb3la2dOzbI9ZORjfrVe3xT94u-TUpotTOwqax50D6ZwLxOcKC_kBeYHNVdkbZvIcn8LtC4sOWKj4jw9zBg"
+    },
+    "placement": {
+      "connectionId": "fixture-connectionId",
+      "checkoutId": "PUBLIC-actual-pairing-checkout",
+      "profileId": "PUBLIC-actual-pairing-profile",
+      "spaceId": "default",
+      "connectorRevision": "PUBLIC-native-build",
+      "nodeGeneration": "1",
+      "resourceFence": "0",
+      "authorityId": "PUBLIC-actual-authority"
+    },
+    "issuerKid": "PUBLIC-pairing-file-gateway",
+    "proof": "RMKlretEGQQSKyp3OeD9tTaPSX49ON2-bbLlG_hZz7RwNTDY1z-gUdGPzfoON1GMfmIoQ93qhfkAbfttDAaJAQ"
+  },
+  "invite": {
+    "format": "anyvia.integration.pairing/1",
+    "contractVersion": "1.24.0",
+    "schemaDigest": "sha256:94f24a6a6708a925a3298b6818d0610faf0aa6db6c1f5ade33b44a6f6088f958",
+    "fixturesDigest": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+    "inviteId": "golden-invite",
+    "connectionId": "fixture-connectionId",
+    "connectionEpoch": "1",
+    "tenantId": "fixture-tenantId",
+    "actorId": "fixture-actorId",
+    "deviceId": "fixture-deviceId",
+    "hostId": "fixture-hostId",
+    "hostPublicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAoJql9HpnWYAv+VX43C0qFKXJnSO+l/hkEn/5ODRVpPA=\n-----END PUBLIC KEY-----\n",
+    "hostFingerprint": "sha256:744f36cca67eb1912cb282e08e86bd2fe0d09004a28cf6e7c6bd56cdd6bf65aa",
+    "gatewayIssuers": [
+      {
+        "kid": "PUBLIC-pairing-file-gateway",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAiEuIV/TqoWE8YVBNs01L6vNGUXoOMd483dTZtCAdnQs=\n-----END PUBLIC KEY-----\n",
+        "fingerprint": "sha256:aae257fc4d984235acb8289097669ef4391af74323316633d65ab02d1ef2eb25"
+      }
+    ],
+    "grantRef": "original-personal-grant",
+    "authorityEpoch": "1",
+    "octodeskInstanceId": "fixture-octodeskInstanceId",
+    "instanceFingerprint": "sha256:a0eeb73021282c175d03ac1addddefd35f1cd4d20e442aff2bc1d9affd0e5ddd",
+    "workspaces": [
+      {
+        "id": "fixture-id",
+        "canonicalIdentity": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+        "agentId": "fixture-agentId",
+        "accountId": "fixture-accountId",
+        "modelId": "fixture-modelId"
+      }
+    ],
+    "namespaces": [],
+    "operations": [
+      "connection.discovery",
+      "task.create"
+    ],
+    "receivers": [
+      "native-engine"
+    ],
+    "purposes": [
+      "user-request"
+    ],
+    "maxGrantExpiresAt": 1900003600000,
+    "expiresAt": 1900000060000,
+    "nonce": "golden-nonce",
+    "strongAuthRef": "original-strong-auth-session",
+    "gatewayProof": "ZjfLb3la2dOzbI9ZORjfrVe3xT94u-TUpotTOwqax50D6ZwLxOcKC_kBeYHNVdkbZvIcn8LtC4sOWKj4jw9zBg",
+    "hostProof": "dDTfwNZeo-puoW3DEV5_qrx_2s8_38TS7GIR0q3G_hDdSkw2U5rbt2A4W9_hyZChPU9aHzojQRJfXA_VkBE-Cw"
+  },
+  "dispositionFile": {
+    "format": "anyvia.host.integration-pairing-disposition/1",
+    "invite": {
+      "format": "anyvia.integration.pairing/1",
+      "contractVersion": "1.24.0",
+      "schemaDigest": "sha256:94f24a6a6708a925a3298b6818d0610faf0aa6db6c1f5ade33b44a6f6088f958",
+      "fixturesDigest": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+      "inviteId": "golden-invite",
+      "connectionId": "fixture-connectionId",
+      "connectionEpoch": "1",
+      "tenantId": "fixture-tenantId",
+      "actorId": "fixture-actorId",
+      "deviceId": "fixture-deviceId",
+      "hostId": "fixture-hostId",
+      "hostPublicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAoJql9HpnWYAv+VX43C0qFKXJnSO+l/hkEn/5ODRVpPA=\n-----END PUBLIC KEY-----\n",
+      "hostFingerprint": "sha256:744f36cca67eb1912cb282e08e86bd2fe0d09004a28cf6e7c6bd56cdd6bf65aa",
+      "gatewayIssuers": [
+        {
+          "kid": "PUBLIC-pairing-file-gateway",
+          "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAiEuIV/TqoWE8YVBNs01L6vNGUXoOMd483dTZtCAdnQs=\n-----END PUBLIC KEY-----\n",
+          "fingerprint": "sha256:aae257fc4d984235acb8289097669ef4391af74323316633d65ab02d1ef2eb25"
+        }
+      ],
+      "grantRef": "original-personal-grant",
+      "authorityEpoch": "1",
+      "octodeskInstanceId": "fixture-octodeskInstanceId",
+      "instanceFingerprint": "sha256:a0eeb73021282c175d03ac1addddefd35f1cd4d20e442aff2bc1d9affd0e5ddd",
+      "workspaces": [
+        {
+          "id": "fixture-id",
+          "canonicalIdentity": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+          "agentId": "fixture-agentId",
+          "accountId": "fixture-accountId",
+          "modelId": "fixture-modelId"
+        }
+      ],
+      "namespaces": [],
+      "operations": [
+        "connection.discovery",
+        "task.create"
+      ],
+      "receivers": [
+        "native-engine"
+      ],
+      "purposes": [
+        "user-request"
+      ],
+      "maxGrantExpiresAt": 1900003600000,
+      "expiresAt": 1900000060000,
+      "nonce": "golden-nonce",
+      "strongAuthRef": "original-strong-auth-session",
+      "gatewayProof": "ZjfLb3la2dOzbI9ZORjfrVe3xT94u-TUpotTOwqax50D6ZwLxOcKC_kBeYHNVdkbZvIcn8LtC4sOWKj4jw9zBg",
+      "hostProof": "dDTfwNZeo-puoW3DEV5_qrx_2s8_38TS7GIR0q3G_hDdSkw2U5rbt2A4W9_hyZChPU9aHzojQRJfXA_VkBE-Cw"
+    },
+    "disposition": {
+      "format": "anyvia.integration.pairing-disposition/1",
+      "contractVersion": "1.24.0",
+      "schemaDigest": "sha256:94f24a6a6708a925a3298b6818d0610faf0aa6db6c1f5ade33b44a6f6088f958",
+      "fixturesDigest": "sha256:9aaf47c9e1c6f77c60b581043e69896358efc98108a23b1d4a2d5ddbbfa91c36",
+      "status": "not_approved_fenced",
+      "inviteId": "golden-invite",
+      "inviteDigest": "sha256:239e3461e60f7327a4a12b88fff05f8cba1b516da9ee963a1d74f4fb2fe08d49",
+      "connectionId": "fixture-connectionId",
+      "connectionEpoch": "1",
+      "tenantId": "fixture-tenantId",
+      "actorId": "fixture-actorId",
+      "deviceId": "fixture-deviceId",
+      "hostId": "fixture-hostId",
+      "hostFingerprint": "sha256:744f36cca67eb1912cb282e08e86bd2fe0d09004a28cf6e7c6bd56cdd6bf65aa",
+      "grantRef": "original-personal-grant",
+      "authorityEpoch": "1",
+      "octodeskInstanceId": "fixture-octodeskInstanceId",
+      "instanceFingerprint": "sha256:a0eeb73021282c175d03ac1addddefd35f1cd4d20e442aff2bc1d9affd0e5ddd",
+      "inviteExpiresAt": 1900000060000,
+      "maxGrantExpiresAt": 1900003600000,
+      "fenceId": "PUBLIC/native/host-file-fence",
+      "fenceRevision": "1",
+      "fencedAt": 1900000060001,
+      "reason": "invite_expired",
+      "nativeManifestDigest": "sha256:2edfb7cc151ba04f94a5697196db5decc16be82561534d9fc8d7f248020feaa8",
+      "proof": "JJimLAGu23pkKrA73-ZZro-6qAFf6BER_HzMhvqBj06Bg_qJS1XfnMRXH6RHLKLXwnU8g95_hvpbHzfi6nGsBA"
+    },
+    "publicManifest": {
+      "protocolVersion": "anyvia.integration/1",
+      "contractVersion": "1.24.0",
+      "schemaDigest": "sha256:94f24a6a6708a925a3298b6818d0610faf0aa6db6c1f5ade33b44a6f6088f958",
+      "fixturesDigest": "sha256:4134102313b5166dcf01aa69219f639857212c3c326b45649db178dc134238eb",
+      "minContractVersion": "1.24.0",
+      "maxContractVersion": "1.24.0",
+      "provider": "octodesk",
+      "providerBuild": "REFERENCE_PEER_NO_NATIVE_EXECUTION",
+      "instanceId": "fixture-octodeskInstanceId",
+      "instanceFingerprint": "sha256:a0eeb73021282c175d03ac1addddefd35f1cd4d20e442aff2bc1d9affd0e5ddd",
+      "bootId": "golden-boot",
+      "revision": "1",
+      "capabilities": {
+        "observe": [
+          "task.get"
+        ],
+        "execute": [],
+        "native_resume": false,
+        "plan_resume": false,
+        "safe_checkpoint_continuation": false,
+        "queued_append": false,
+        "steer": false,
+        "hardBudget": "unavailable",
+        "context": "unavailable",
+        "approvals": []
+      },
+      "workspaces": [],
+      "namespaces": [],
+      "extensionUris": [
+        "https://anyvia.octoooo.com/spec/integration/1/extensions/durable-control/v1",
+        "https://anyvia.octoooo.com/spec/integration/1/extensions/execution-control/v1",
+        "https://anyvia.octoooo.com/spec/integration/1/extensions/schedules/v1",
+        "https://anyvia.octoooo.com/spec/integration/1/extensions/memory-provenance/v1",
+        "https://anyvia.octoooo.com/spec/integration/1/extensions/event-recovery/v1"
+      ]
+    }
+  }
+}

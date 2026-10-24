@@ -21,8 +21,9 @@ public sealed class RestoreJob
     public int revision { get; set; }
     public string phase { get; set; } = "";
 }
-public sealed class GatewayHost : IDisposable
+public sealed class GatewayHost : IDisposable, ITrayHost
 {
+    Task<TraySummary> ITrayHost.ReadTraySummary() => TrayTransport.Read(this);
     public string Home { get; }
     public string Root => AppContext.BaseDirectory;
     public string Node => Path.Combine(Root, "node.exe");
@@ -33,7 +34,13 @@ public sealed class GatewayHost : IDisposable
     public string TlsSha256 { get; private set; } = "";
     public PanelState State { get; private set; } = new();
     public int? OwnedPid => owned?.Pid;
-    public bool Ready { get; private set; }
+    private bool ready;
+    public long StateGeneration { get; private set; }
+    public bool Ready { get => ready; private set { ready = value; StateGeneration++; } }
+    public bool GatewayWarning { get; private set; }
+    public bool ConnectionLost { get; private set; }
+    public void MarkConnectionLost() { ConnectionLost = true; GatewayWarning = true; Ready = false; Status = "连接已中断，请检查网关"; Unavailable?.Invoke(); Changed?.Invoke(); }
+    public void MarkConnectionRestored() { ConnectionLost = false; GatewayWarning = false; Ready = true; Status = owned is null ? "已连接外部节点" : "运行中"; Changed?.Invoke(); }
     private JobProcess? owned;
     private JobProcess? maintenance;
     private CancellationTokenSource? restoreCancellation;
@@ -44,13 +51,23 @@ public sealed class GatewayHost : IDisposable
     public event Action? Changed;
     public event Action<string, string, long, int?>? ToolDiagnostic;
     public GatewayHost(string home) { Home = Path.GetFullPath(home); }
+    // Read only the existing appearance before the first visible native frame.
+    public async Task ReadAppearance()
+    {
+        using var document=JsonDocument.Parse(await Tool("desktop-state"));
+        if(document.RootElement.TryGetProperty("preferences",out var preferences)&&preferences.ValueKind==JsonValueKind.Object)
+            foreach(var item in preferences.EnumerateObject())if(OwnerPanel.PreferenceKeys.Contains(item.Name)&&item.Value.ValueKind==JsonValueKind.String)State.preferences[item.Name]=item.Value.GetString()!;
+    }
     public static Dictionary<string, string> CleanEnvironment() => Environment.GetEnvironmentVariables()
         .Cast<System.Collections.DictionaryEntry>().Where(x =>
             !new[] { "OCTO_", "DOTENV_", "NODE_", "ANYVIA_", "WEBVIEW2_" }.Any(p => ((string)x.Key).StartsWith(p, StringComparison.OrdinalIgnoreCase)))
         .ToDictionary(x => (string)x.Key, x => (string)x.Value!, StringComparer.OrdinalIgnoreCase);
     public async Task<string> Tool(string command, string? input = null, params string[] arguments)
     {
-        var start = new ProcessStartInfo(Node) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, WorkingDirectory = Root };
+        // Node's JSON protocol is UTF-8 regardless of the Windows console code
+        // page. Explicit encodings also keep Chinese settings/paths lossless.
+        var utf8 = new UTF8Encoding(false, true);
+        var start = new ProcessStartInfo(Node) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, StandardOutputEncoding = utf8, StandardErrorEncoding = utf8, StandardInputEncoding = utf8, WorkingDirectory = Root };
         start.Environment.Clear(); foreach (var pair in CleanEnvironment()) start.Environment[pair.Key] = pair.Value;
         foreach (var arg in new[] { Installer, command, "--home", Home }.Concat(arguments)) start.ArgumentList.Add(arg);
         var timing = Stopwatch.StartNew();
@@ -69,30 +86,34 @@ public sealed class GatewayHost : IDisposable
     }
     public async Task Initialize()
     {
-        await ReadRecovery();
-        if (Recovery is not null) { Ready = false; OwnerToken = ""; Status = "恢复尚未完成，请核对并继续或安全回退"; Changed?.Invoke(); return; }
-        await Tool("init");
-        using (var tls = JsonDocument.Parse(await Tool("desktop-tls"))) {
-            if (!tls.RootElement.GetProperty("installed").GetBoolean()) {
-                using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-                var request = new CertificateRequest("CN=Anyvia-" + Guid.NewGuid().ToString("N"), key, HashAlgorithmName.SHA256);
-                var names = new SubjectAlternativeNameBuilder(); names.AddIpAddress(System.Net.IPAddress.Loopback); names.AddDnsName("localhost");
-                request.CertificateExtensions.Add(names.Build());
-                request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, true));
-                request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, true));
-                request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new("1.3.6.1.5.5.7.3.1") }, true));
-                using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddYears(5));
-                await Tool("desktop-tls", JsonSerializer.Serialize(new { cert = certificate.ExportCertificatePem(), key = key.ExportPkcs8PrivateKeyPem() }));
+        StateGeneration++;
+        try {
+            ConnectionLost = false; GatewayWarning = false;
+            await ReadRecovery();
+            if (Recovery is not null) { Ready = false; OwnerToken = ""; Status = "恢复尚未完成，请核对并继续或安全回退"; Changed?.Invoke(); return; }
+            await Tool("init");
+            using (var tls = JsonDocument.Parse(await Tool("desktop-tls"))) {
+                if (!tls.RootElement.GetProperty("installed").GetBoolean()) {
+                    using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+                    var request = new CertificateRequest("CN=Anyvia-" + Guid.NewGuid().ToString("N"), key, HashAlgorithmName.SHA256);
+                    var names = new SubjectAlternativeNameBuilder(); names.AddIpAddress(System.Net.IPAddress.Loopback); names.AddDnsName("localhost");
+                    request.CertificateExtensions.Add(names.Build());
+                    request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, true));
+                    request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, true));
+                    request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new("1.3.6.1.5.5.7.3.1") }, true));
+                    using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddYears(5));
+                    await Tool("desktop-tls", JsonSerializer.Serialize(new { cert = certificate.ExportCertificatePem(), key = key.ExportPkcs8PrivateKeyPem() }));
+                }
             }
-        }
-        using var description = JsonDocument.Parse(await Tool("describe"));
-        SelectDescription(description.RootElement);
-        OwnerToken = await Tool("owner-token");
-        State = JsonSerializer.Deserialize<PanelState>(await Tool("desktop-state"))!;
-        var fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(OwnerToken)));
-        if (State.instance != fingerprint) State = new() { instance = fingerprint, id = "web-desktop-" + Guid.NewGuid().ToString() };
-        await SaveState();
-        Ready = await Probe(); Status = Ready ? (owned is null ? "已连接外部节点" : "运行中") : "已停止"; Changed?.Invoke();
+            using var description = JsonDocument.Parse(await Tool("describe"));
+            SelectDescription(description.RootElement);
+            OwnerToken = await Tool("owner-token");
+            State = JsonSerializer.Deserialize<PanelState>(await Tool("desktop-state"))!;
+            var fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(OwnerToken)));
+            if (State.instance != fingerprint) State = new() { instance = fingerprint, id = "web-desktop-" + Guid.NewGuid().ToString() };
+            await SaveState();
+            Ready = await Probe(); Status = Ready ? (owned is null ? "已连接外部节点" : "运行中") : "已停止"; Changed?.Invoke();
+        } catch(Exception e) { GatewayWarning = true; Ready = false; Status = "故障：" + e.Message; Changed?.Invoke(); throw; }
     }
     public async Task SaveState()
     {
@@ -146,7 +167,7 @@ public sealed class GatewayHost : IDisposable
     {
         await operations.WaitAsync();
         try {
-            Status = "正在启动"; Changed?.Invoke();
+            ConnectionLost = false; GatewayWarning = false; StateGeneration++; Status = "正在启动"; Changed?.Invoke();
             if (OwnerToken.Length == 0) await Initialize();
             if (Recovery is not null) throw new InvalidOperationException("请先处理未完成的恢复任务");
             if (await Probe()) { Ready = true; Status = owned is null ? "已连接外部实例（只连接）" : "运行中"; State.run = true; await SaveState(); return; }
@@ -158,7 +179,7 @@ public sealed class GatewayHost : IDisposable
                 await Task.Delay(200);
             }
             throw new InvalidOperationException("网关启动超时");
-        } catch (Exception e) { owned?.Dispose(); owned = null; Ready = false; Status = "故障：" + e.Message; throw; }
+        } catch (Exception e) { GatewayWarning = true; owned?.Dispose(); owned = null; Ready = false; Status = "故障：" + e.Message; throw; }
         finally { operations.Release(); Changed?.Invoke(); }
     }
     private async Task ReadRecovery(string? id = null)
@@ -248,10 +269,11 @@ public sealed class GatewayHost : IDisposable
     public async Task Stop(bool remember = true)
     {
         await operations.WaitAsync();
-        try { Ready = false; Unavailable?.Invoke(); Status = "正在停止"; Changed?.Invoke(); owned?.StopAndVerify(); owned?.Dispose(); owned = null; Status = Recovery is null ? "已停止" : "恢复尚未完成，原资料与副本保留"; if (remember && Recovery is null && State.instance.Length > 0) { State.run = false; await SaveState(); } }
+        try { ConnectionLost = false; GatewayWarning = false; Ready = false; Unavailable?.Invoke(); Status = "正在停止"; Changed?.Invoke(); owned?.StopAndVerify(); owned?.Dispose(); owned = null; Status = Recovery is null ? "已停止" : "恢复尚未完成，原资料与副本保留"; if (remember && Recovery is null && State.instance.Length > 0) { State.run = false; await SaveState(); } }
+        catch(Exception e) { GatewayWarning = true; Status = "故障：" + e.Message; throw; }
         finally { operations.Release(); Changed?.Invoke(); }
     }
-    public void CheckChild() { if (restoreCancellation is not null) return; if (owned?.Exited == true) { Ready = false; Unavailable?.Invoke(); owned.Dispose(); owned = null; Status = "故障：网关意外退出，可以停止或重试"; Changed?.Invoke(); } }
+    public void CheckChild() { if (restoreCancellation is not null) return; if (owned?.Exited == true) { GatewayWarning = true; ConnectionLost = false; Ready = false; Unavailable?.Invoke(); owned.Dispose(); owned = null; Status = "故障：网关意外退出，可以停止或重试"; Changed?.Invoke(); } }
     public void Dispose() { CancelRecovery(); maintenance?.Dispose(); maintenance = null; owned?.Dispose(); owned = null; }
 }
 

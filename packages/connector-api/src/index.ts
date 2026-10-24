@@ -121,3 +121,4 @@ export function matchesSession(connector: ControlConnector, session: SessionStat
     && ref.host === connector.target.host && ref.instance === connector.target.instance && ref.target === connector.target.target
     && connector.matches(session, expected);
 }
+export type { IntegrationOperationHandle, IntegrationConnector, IntegrationConnectionBinding, ProviderGuarantees } from './integration.js';

@@ -25,10 +25,49 @@ async function fixture() {
   return {db,vault,cases,c,record,data,dispatch,identities,boundary,input,processor,disclosure,compile,advance:(ms:number)=>{now+=ms;},close:()=>{vault.dispose();db.close();}};
 }
 
+it('does not accept Native opaque identity labels from the ordinary provider registry',async()=>{const f=await fixture();try{
+  for(const name of ['recipient','octodesk-memory:PUBLIC-impostor']){
+    const principal={...f.identities.get('recipient')!,id:name,providerId:'octodesk',locality:'remote' as const,audience:'octodesk-integration-memory',installationId:'native/实例',sessionId:'native/接收方'};
+    f.identities.set(name,principal);
+    expect(()=>f.data.create(f.input('recipient_disclosure',{principalId:name,...(name.startsWith('octodesk-memory:')?{integrationUse:'model_send' as const}:{})}),f.boundary())).toThrow('可信资料主体身份未就绪');
+  }
+}finally{f.close();}});
 it("UPGRADE.T04.600 processor-read never substitutes for recipient-disclosure",async()=>{const f=await fixture();try{
   expect(()=>f.data.compile(f.compile({disclosureGrantId:f.processor.id}),f.boundary())).toThrow();
   expect(()=>f.data.compile(f.compile({processorGrantId:f.disclosure.id}),f.boundary())).toThrow();
   expect(f.db.prepare("SELECT count(*) AS n FROM personal_data_contexts").get()).toEqual({n:0});
+}finally{f.close();}});
+it('OctoDesk host transfer and model send need different original DataAccess rights; legacy grants and packet claims cannot promote either',async()=>{const f=await fixture();try{
+  expect(()=>f.data.compile(f.compile({integrationUse:'host_transfer'}),f.boundary())).toThrow('用途未单独授权');
+  const host={...f.identities.get('recipient')!,id:'octodesk-memory:PUBLIC-host'},model={...host,id:'octodesk-memory:PUBLIC-model',audience:'PUBLIC-native-model'};f.identities.set(host.id,host);f.identities.set(model.id,model);
+  expect(()=>f.data.create(f.input('recipient_disclosure',{principalId:host.id}),f.boundary())).toThrow('明确单项');
+  const hostGrant=f.data.create(f.input('recipient_disclosure',{principalId:host.id,integrationUse:'host_transfer'}),f.boundary()),modelGrant=f.data.create(f.input('recipient_disclosure',{principalId:model.id,integrationUse:'model_send'}),f.boundary());
+  expect(()=>f.data.compile(f.compile({recipientId:host.id,disclosureGrantId:hostGrant.id}),f.boundary())).toThrow('用途未单独授权');
+  expect(()=>f.data.compile(f.compile({recipientId:host.id,disclosureGrantId:hostGrant.id,integrationUse:'model_send'}),f.boundary())).toThrow('用途未单独授权');
+  const h=f.data.compile(f.compile({recipientId:host.id,disclosureGrantId:hostGrant.id,integrationUse:'host_transfer'}),f.boundary()),m=f.data.compile(f.compile({recipientId:model.id,disclosureGrantId:modelGrant.id,integrationUse:'model_send'}),f.boundary());
+  const read=(id:string,use:'host_transfer'|'model_send',recipient:DataPrincipal)=>f.vault.withObservedTime(time=>f.db.transaction(()=>f.data.integrationContextForCompiler('unified',id,use,recipient,f.boundary(),time)).immediate());
+  expect(read(h.id,'host_transfer',host).payload.records[0]!.values).toEqual({semanticKey:'public-label'});expect(read(m.id,'model_send',model).integrationUse).toBe('model_send');
+  expect(()=>read(h.id,'model_send',model)).toThrow();expect(()=>f.data.enqueue(f.dispatch,'unified',h.id,f.boundary())).toThrow('原生编译');
+  expect(f.db.prepare('SELECT count(*) n FROM personal_dispatches').get()).toEqual({n:0});
+  f.identities.set(host.id,{...host,revision:2});expect(()=>read(h.id,'host_transfer',host)).toThrow('接收方');
+  f.data.revoke('unified',modelGrant.id,modelGrant.revision,f.boundary());expect(()=>read(m.id,'model_send',model)).toThrow();
+}finally{f.close();}});
+it('query-only integration metadata never compiles private text and does not alter legacy disclosure behavior',async()=>{const f=await fixture();try{
+  const recipient={...f.identities.get('recipient')!,id:'octodesk-memory:PUBLIC-query'};f.identities.set(recipient.id,recipient);
+  expect(()=>f.data.create(f.input('recipient_disclosure',{principalId:recipient.id,integrationUse:'query',fields:['text']}),f.boundary())).toThrow('具体用途');
+  const grant=f.data.create(f.input('recipient_disclosure',{principalId:recipient.id,integrationUse:'query'}),f.boundary());
+  const receipt=f.data.compile(f.compile({disclosureGrantId:grant.id,recipientId:recipient.id,integrationUse:'query'}),f.boundary());
+  const c=f.data.readContextForOwner('unified',receipt.id).context;expect(c.integrationUse).toBe('query');expect(c.payload.integrationUse).toBe('query');expect(JSON.stringify(c)).not.toContain('PRIVATE calendar text');
+  const legacy=f.data.compile(f.compile(),f.boundary());expect(f.data.enqueue(f.dispatch,'unified',legacy.id,f.boundary())).toMatchObject({state:'pending'});
+}finally{f.close();}});
+it('query refuses case prose even with empty record selection and preserves the original case requirements',async()=>{const f=await fixture();try{
+  const recipient={...f.identities.get('recipient')!,id:'octodesk-memory:PUBLIC-case-query'};f.identities.set(recipient.id,recipient);
+  const caseRequirements={revision:f.c.revision,fields:['hardConstraints','currentStatement'] as ['hardConstraints','currentStatement']},subject={caseRequirements,recordRevisions:{},fields:[]};
+  expect(()=>f.data.create(f.input('recipient_disclosure',{...subject,principalId:recipient.id,integrationUse:'query'}),f.boundary())).toThrow('具体用途');
+  const processor=f.data.create(f.input('processor_read',subject),f.boundary());
+  expect(()=>f.data.compile(f.compile({...subject,processorGrantId:processor.id,recipientId:recipient.id,integrationUse:'query'}),f.boundary())).toThrow('未裁剪硬限制');
+  expect(f.db.prepare('SELECT count(*) n FROM personal_data_contexts').get()).toEqual({n:0});expect(f.db.prepare('SELECT count(*) n FROM personal_dispatches').get()).toEqual({n:0});
+  expect(f.cases.get('unified',f.c.id).rawStatement).toBe('Public bounded data delivery');
 }finally{f.close();}});
 it("UPGRADE.T04.601 field/purpose/record-revision/recipient are independently enforced",async()=>{const f=await fixture();try{
   for(const patch of [{fields:["text"]},{processingPurpose:"ungranted"},{recordRevisions:{[f.record.id]:1}},{recipientId:"other"},{expiresAt:f.processor.expiresAt+1}] as Partial<DataCompileInput>[])

@@ -1,0 +1,60 @@
+{
+  "format": "anyvia.original-schema-migrators/1",
+  "sourceVersion": 6,
+  "useVersion": 4,
+  "meaning": "Exact reviewed public schema migrators only; not the complete old product, live database or physical crash proof",
+  "sourceScopeSha256": "9c0810b56aa6882457c482ff7e95f2912ec425e4ca98cc9a7c009a294c705286",
+  "esbuildVersion": "0.28.2",
+  "node": "v22.23.4-anyvia-ipc2",
+  "relocation": "Only three original local import targets relocated to captured .mjs files",
+  "files": [
+    {
+      "path": "source6-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-recovery-source-schema.ts",
+      "bytes": 7481,
+      "sha256": "bd0e26329fe89ece3795b3c79712065d35f3c5327250dd5bbf7a371f72290227"
+    },
+    {
+      "path": "source6.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-recovery-source-schema.ts",
+      "bytes": 7042,
+      "sha256": "ae36274839b19de9b794ec0845394ef6368a01510f1c93d5c3e684f268694ef9"
+    },
+    {
+      "path": "exchange6-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-exchange-schema.ts",
+      "bytes": 1305,
+      "sha256": "62963ee33bd3835c7cd6492e1e88172121f6f852ae3dbe9bb413adfa0c1d18fb"
+    },
+    {
+      "path": "exchange6.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-exchange-schema.ts",
+      "bytes": 1037,
+      "sha256": "3d2b46485560df98cded77b62f5e73b163d54bc7459cc5182116025bf954bee8"
+    },
+    {
+      "path": "private5-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-private-schema.ts",
+      "bytes": 1308,
+      "sha256": "6d4f99ac2617e68d293a45b104ec6889fd81b9fc4ea3407a0d3a3e1074473f22"
+    },
+    {
+      "path": "private5.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-private-schema.ts",
+      "bytes": 1029,
+      "sha256": "febc6c4b64a94f6596588a660fa9441fa05ca4d0f78d3d6df97393c933a6a939"
+    },
+    {
+      "path": "schema-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-use-schema.ts",
+      "bytes": 5653,
+      "sha256": "ad5b7175b694a6c9571f732d740658e53236110e39223c0be2a09ae1edbdd893"
+    },
+    {
+      "path": "schema.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-use-schema.ts",
+      "bytes": 5240,
+      "sha256": "e67ff13470b0e868ed05312fa17a004ef6316bb0c6b132e0f134877e8a43db17"
+    }
+  ]
+}

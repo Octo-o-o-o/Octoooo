@@ -1,5 +1,8 @@
 import type {PersonalDataDispatchBinding} from '../../modules/shared/provider-media-dispatch.js';
 import type {PersonalDeviceInputBinding} from "../../modules/shared/personal-device-input-types.js";
+import type {PersonalIntegrationScope,PersonalIntegrationGrantBinding} from '../../modules/shared/personal-integration-scope.js';
+import {integrationAllowsNamespaceTarget} from '@anyvia/contracts/integration';
+import {integrationDigest,integrationNamespaceSetDigest} from '@anyvia/contracts/integration-digest';
 import type { MandateBinding } from "./mandate-types.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type Database from "better-sqlite3";
@@ -20,6 +23,8 @@ export interface AcpInvocationParticipant {
  commitEnqueue(grant:DispatchGrant,input:DispatchInput,time:number):void;
 }
 export interface DispatchGrantInput {
+  integrationScope?:PersonalIntegrationScope;
+  integrationBinding?:PersonalIntegrationGrantBinding;
   deviceInputBinding?:PersonalDeviceInputBinding;
   acpInvocationBinding?:{invocationId:string};
   claudeInvocationBinding?:{invocationId:string};
@@ -222,9 +227,44 @@ export class PersonalDispatch {
     if (!result) return fail("额度账本缺失，停止出站");
     return result;
   }
+  /** Only current original grants may authorize new work. Historical access is
+   * kept private for reconciliation after revocation. */
+  inspectGrant(id:string):DispatchGrant{this.authority();return structuredClone(this.grant(id).value);}
+  /** Technical cross-store reference only. No permit, reservation, payload
+   * release or independently usable Execution grant is created here. */
+  integrationReference(id:string,host:DispatchHost,grantId:string,parameterDigest:string,checkOriginal:()=>void){
+    if(typeof checkOriginal!=='function'||checkOriginal.constructor.name==='AsyncFunction')throw new ClientError('原集成核验必须同步执行',422);
+    return this.vault.withObservedTime(()=>{const now=this.time();return this.db.transaction(()=>{
+      const result:unknown=checkOriginal();if(result&&typeof(result as {then?:unknown}).then==='function')throw new ClientError('原集成核验必须同步执行',422);
+      const row=this.row(id),item=this.intent(row);this.host(item.value,host);
+      const grant=this.validate(item.value,now),binding=grant.integrationBinding;
+      if(row.state!=='pending'||!binding||item.value.binding.grantId!==grantId||item.value.binding.parameterDigest!==parameterDigest)throw new ClientError('原 Personal 集成意图不匹配',409);
+      return{grantId:grant.id,grantRevision:String(grant.revision),scopeGrantId:binding.scopeGrantId,scopeGrantRevision:String(binding.scopeGrantRevision),...(binding.namespaceTarget?{namespaceTarget:structuredClone(binding.namespaceTarget)}:{})};
+    }).immediate();},this.now);
+  }
+  private integrationParent(grant:DispatchGrantInput,now:number,payload?:unknown):DispatchGrant|undefined{
+    const binding=grant.integrationBinding;if(!binding)return;
+    if(!keysOnly(binding,['scopeGrantId','scopeGrantRevision','operation','workspaceId','namespaceTarget','tenantId','actorId','deviceId','instanceId','connectionEpoch','authorityEpoch'])||!identifier(binding.scopeGrantId)||!integer(binding.scopeGrantRevision,1)||grant.integrationScope)throw new ClientError('集成原授权绑定无效',422);
+    const parent=this.grant(binding.scopeGrantId).value,scope=parent.integrationScope;
+    const targetAllowed=scope&&(binding.workspaceId===null?!!scope.namespaceTarget&&integrationAllowsNamespaceTarget(binding.operation)&&integrationDigest(scope.namespaceTarget)===integrationDigest(binding.namespaceTarget??null):!scope.namespaceTarget&&!binding.namespaceTarget&&scope.workspaces.some(w=>w.id===binding.workspaceId));
+    if(!scope||!targetAllowed||!parent.active||parent.revision!==binding.scopeGrantRevision||parent.expiresAt<=now||grant.expiresAt>parent.expiresAt||parent.hostId!==grant.hostId||parent.connectionId!==grant.connectionId||parent.spaceId!==grant.spaceId||!scope.operations.includes(binding.operation)||scope.tenantId!==binding.tenantId||scope.actorId!==binding.actorId||scope.deviceId!==binding.deviceId||scope.instanceId!==binding.instanceId||scope.connectionEpoch!==binding.connectionEpoch||scope.authorityEpoch!==binding.authorityEpoch)throw new ClientError('原 Personal 集成授权已失效',409);
+    this.vault.assertOwnerWriteBoundary(scope.expected);
+    if(payload!==undefined){const c=payload as Record<string,unknown>;if(c.protocolVersion!=='anyvia.integration/1'||c.operation!==binding.operation||c.workspaceId!==binding.workspaceId||c.tenantId!==binding.tenantId||c.actorId!==binding.actorId||c.deviceId!==binding.deviceId||c.octodeskInstanceId!==binding.instanceId||c.connectionEpoch!==binding.connectionEpoch||c.authorityEpoch!==binding.authorityEpoch||c.connectionId!==parent.connectionId||c.hostId!==parent.hostId)throw new ClientError('集成实际命令与原授权不符',409);}
+    return parent;
+  }
   createOwnerGrant(input: DispatchGrantInput, expected: PersonalWriteBoundary): DispatchGrant {
     if(expected===undefined)throw new ClientError("缺少原始出站边界",400);
     return this.vault.withObservedTime(() => this.createGrantAt(input, expected), this.now);
+  }
+  /** Internal Original setup transaction: the granting object and its
+   * encrypted technical saga reference commit together. Callbacks may only
+   * prepare/write local metadata, never perform an external operation. */
+  createOwnerGrantAtomic(prepare:()=>DispatchGrantInput,expected:PersonalWriteBoundary,committed:(grant:DispatchGrant)=>void):DispatchGrant {
+    if(expected===undefined||typeof prepare!=='function'||prepare.constructor.name==='AsyncFunction'||typeof committed!=='function'||committed.constructor.name==='AsyncFunction')throw new ClientError('原授权元数据必须同步提交',422);
+    return this.vault.withObservedTime(()=>{const time=this.time();return this.db.transaction(()=>{
+      this.vault.assertOwnerWriteBoundary(expected);const input=prepare();if(input instanceof Promise){void input.catch(()=>{});throw new ClientError('原授权准备必须同步',422);}const grant=this.createGrantAt(input,expected,time),result:unknown=committed(structuredClone(grant));
+      if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new ClientError('原授权元数据必须同步提交',422);}return grant;
+    }).immediate();},this.now);
   }
   enqueueOwner(input: DispatchInput, expected: PersonalWriteBoundary): DispatchView {
     if(expected===undefined)throw new ClientError("缺少原始出站边界",400);
@@ -238,22 +278,46 @@ export class PersonalDispatch {
     if(expected===undefined)throw new ClientError("缺少原始出站边界",400);
     return this.vault.withObservedTime(() => this.cancelAt(id, revision, expected), this.now);
   }
+  /** Trusted restriction-only boundary. An admitted or unknown dispatch can
+   * never be settled by a timeout, empty query or local cancellation. */
+  cancelPendingOwnerAtomic(id:string,expected:PersonalWriteBoundary,check:(view:DispatchView,time:number)=>void,committed:(view:DispatchView,time:number)=>void):DispatchView{
+    if(expected===undefined||typeof check!=='function'||check.constructor.name==='AsyncFunction'||typeof committed!=='function'||committed.constructor.name==='AsyncFunction')throw new ClientError('原取消核验必须同步',422);
+    return this.vault.withObservedTime(()=>{const time=this.time(true);return this.db.transaction(()=>{
+      this.authority();this.vault.assertOwnerWriteBoundary(expected);const row=this.row(id);this.intent(row);
+      if(!['pending','cancelled'].includes(row.state))throw new ClientError('已受理的原意图不能以本地取消结算',409);
+      const verify:unknown=check({id:row.id,state:row.state,revision:row.revision},time);
+      if(verify!==undefined){if(verify instanceof Promise)void verify.catch(()=>{});throw new ClientError('原取消核验必须同步',422);}
+      const view=row.state==='pending'?this.transition(row,'cancelled',time):{id:row.id,state:row.state,revision:row.revision};
+      const result:unknown=committed(structuredClone(view),time);
+      if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new ClientError('原取消记账必须同步',422);}return view;
+    }).immediate();},this.now);
+  }
   /** Trusted internal compiler/connector path. Owner HTTP uses createOwnerGrant. */
   createEnqueueAtomic(prepare:()=>{grant:DispatchGrantInput;intent:Omit<DispatchInput,"grantId"|"grantRevision">},committed?:(view:DispatchView)=>void):DispatchView{
-    return this.vault.withObservedTime(()=>{const now=this.time();return this.db.transaction(()=>{const value=prepare();
+    return this.vault.withObservedTime(()=>{const now=this.time();return this.db.transaction(()=>this.createEnqueuePrepared(prepare(),now,committed)).immediate();},this.now);
+  }
+  /** Internal bounded batch: projections written by prepare share the existing Dispatch transaction and durable clock floor. */
+  createEnqueueBatchAtomic(prepare:()=>Array<{grant:DispatchGrantInput;intent:Omit<DispatchInput,"grantId"|"grantRevision">}>):DispatchView[]{
+    return this.vault.withObservedTime(()=>{const now=this.time();return this.db.transaction(()=>{
+      const values=prepare();
+      if(!Array.isArray(values)||values.length>16)throw new ClientError('出站批次必须同步且有界',422);
+      return values.map(value=>this.createEnqueuePrepared(value,now));
+    }).immediate();},this.now);
+  }
+  private createEnqueuePrepared(value:{grant:DispatchGrantInput;intent:Omit<DispatchInput,"grantId"|"grantRevision">},now:number,committed?:(view:DispatchView)=>void):DispatchView{
       const existing=this.db.prepare("SELECT id,object_id,state,revision FROM personal_dispatches WHERE id=?").get(value.intent.id) as DispatchRow|undefined;
       if(existing){const intent=this.intent(existing).value,grant=this.grant(intent.input.grantId).value;const {id:grantId,revision:grantRevision,active,...scope}=grant;
         if(!active||dispatchEffectDigest(scope)!==dispatchEffectDigest(value.grant))return fail("原意图的资料授权范围已变化");
         this.validate(intent,now);
         return this.enqueueAt({...value.intent,grantId,grantRevision},undefined,now);
       }
-      const grant=this.createGrantAt(value.grant,undefined,now),view=this.enqueueAt({...value.intent,grantId:grant.id,grantRevision:grant.revision},undefined,now);committed?.(view);return view;}).immediate();},this.now);
+      const grant=this.createGrantAt(value.grant,undefined,now),view=this.enqueueAt({...value.intent,grantId:grant.id,grantRevision:grant.revision},undefined,now);committed?.(view);return view;
   }
   createGrant(input: DispatchGrantInput): DispatchGrant {
     return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
   }
   private createGrantAt(input: DispatchGrantInput, expected?: PersonalWriteBoundary, now = this.time()): DispatchGrant {
-    if (!input || !keysOnly(input,["hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding","deviceInputBinding","acpInvocationBinding","claudeInvocationBinding","opencodeInvocationBinding","openclawInvocationBinding"]) ||
+    if (!input || !keysOnly(input,["integrationScope","integrationBinding","hostId","connectionId","sessionId","nativeRequestId","spaceId","purpose","recordIds","parameterDigest","expiresAt","maxCalls","maxCostMicros","costUnit","caseBinding","mandateBinding","humanBinding","dataBinding","connectionTrialBinding","deviceInputBinding","acpInvocationBinding","claudeInvocationBinding","opencodeInvocationBinding","openclawInvocationBinding"]) ||
       ![input.hostId,input.connectionId,input.sessionId,input.spaceId].every(identifier) ||
       (input.nativeRequestId !== null && !identifier(input.nativeRequestId)) ||
       typeof input.purpose !== "string" || !input.purpose || input.purpose.length > 100 ||
@@ -265,6 +329,10 @@ export class PersonalDispatch {
     return this.db.transaction(() => {
       if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
       this.authority();
+      if(input.integrationScope){const scope=input.integrationScope;this.vault.assertOwnerWriteBoundary(scope.expected);
+        const native=scope.namespaceTarget,targetAllowed=native?!scope.workspaces.length&&native.kind==='native_memory_namespace_set'&&identifier(native.targetId)&&keysOnly(native,['kind','targetId','namespaceSetDigest'])&&native.namespaceSetDigest===integrationNamespaceSetDigest(scope.namespaces.filter(n=>n.ownerSystem==='octodesk'))&&scope.operations.every(integrationAllowsNamespaceTarget):scope.workspaces.length>0;
+        if(scope.format!=='anyvia.personal.integration-scope/1'||input.integrationBinding||input.parameterDigest!==dispatchEffectDigest(scope)||scope.hostId!==input.hostId||scope.connectionId!==input.connectionId||scope.personalSpaceId!==input.spaceId||scope.independentWorkExpiresAt!==input.expiresAt||!scope.operations.length||!targetAllowed||scope.activatedStrongAuthAt>now||scope.activatedStrongAuthAt+300000<=now||input.recordIds.length||input.dataBinding)throw new ClientError('原 Personal 集成授权描述无效',422);}
+      this.integrationParent(input,now);
       this.validateData(input,now);
       this.validateDeviceInput(input,now);this.validateAcp(input,now);this.validateClaude(input,now);this.validateOpenCode(input,now);this.validateOpenClaw(input,now);this.validateConnectionTrial(input,now);
       if (input.caseBinding !== undefined) {
@@ -349,6 +417,8 @@ export class PersonalDispatch {
   }
   private validate(intent: Intent, now: number): DispatchGrant {
     const status = this.authority(), b = intent.binding, grant = this.grant(b.grantId).value;
+    if(grant.integrationScope)throw new ClientError('集成范围授权只可经原 Personal 命令编译消费',422);
+    this.integrationParent(grant,now,intent.input.payload);
     if (intent.payloadErased || b.authorityEpoch !== status.authorityEpoch || b.vaultGeneration !== status.vaultGeneration ||
       b.restrictionSequence !== status.restrictionSequence || b.expiresAt <= now || !grant.active || grant.expiresAt <= now ||
       grant.revision !== b.grantRevision || grant.hostId !== b.hostId || grant.connectionId !== b.connectionId ||
@@ -388,6 +458,8 @@ export class PersonalDispatch {
       if (item.value.binding.expiresAt <= now) return {view:this.transition(row,"cancelled",now),permit:null};
       const grant = this.validate(item.value,now), budget = this.budget(grant.id), value = budget.value;
       const reserve = item.value.input.maxCostMicros;
+      const parent=this.integrationParent(grant,now,item.value.input.payload);
+      if(parent){const budget=this.budget(parent.id),b=budget.value;if(b.callsReserved+b.callsSettled>=parent.maxCalls||b.costReservedMicros+b.costSettledMicros>parent.maxCostMicros-reserve)fail('原 Personal 集成共享额度不足');b.callsReserved++;b.costReservedMicros+=reserve;this.vault.writeServiceObject('dispatch_budget',`budget:${parent.id}`,budget.revision+1,b);}
       if (value.callsReserved + value.callsSettled >= grant.maxCalls || value.costReservedMicros + value.costSettledMicros > grant.maxCostMicros - reserve) return fail("出站额度不足");
       if(grant.mandateBinding){if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.reserve(grant.mandateBinding,grant,id,reserve,now);}
       if(grant.dataBinding)this.dataAccess!.reserve(grant.dataBinding.contextId,grant,id,now);
@@ -501,6 +573,7 @@ export class PersonalDispatch {
       if (!["admitted","unknown"].includes(row.state) || !item.value.reservation) return fail("当前意图没有可核对的受理记录");
       const budget = this.budget(item.value.binding.grantId), value = budget.value, reservation = item.value.reservation;
       const settledGrant=this.historicalGrant(item.value.binding.grantId).value;if(settledGrant.mandateBinding){if(!this.mandates)throw new ClientError("委托共享对账服务未接通",422);this.mandates.settle(settledGrant.mandateBinding,settledGrant,id,receipt,now);}
+      if(settledGrant.integrationBinding){const budget=this.budget(settledGrant.integrationBinding.scopeGrantId),b=budget.value;b.callsReserved-=reservation.calls;b.costReservedMicros-=reservation.costMicros;if(receipt.outcome!=='not_executed'){b.callsSettled++;b.costSettledMicros+=receipt.actualCostMicros;}if(Object.values(b).some(n=>!integer(n)))fail('原 Personal 集成共享额度账本不一致');this.vault.writeServiceObject('dispatch_budget',`budget:${settledGrant.integrationBinding.scopeGrantId}`,budget.revision+1,b);}
       value.callsReserved -= reservation.calls; value.costReservedMicros -= reservation.costMicros;
       if (receipt.outcome !== "not_executed") { value.callsSettled++; value.costSettledMicros += receipt.actualCostMicros; }
       if (Object.values(value).some(n => !integer(n))) return fail("额度账本不一致");

@@ -7645,6 +7645,36 @@
       ]
     },
     {
+      "id": "execution.pairStatus",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/pairing/status",
+      "actor": "original_enrollment_key_proof",
+      "useCase": "execution.pairStatus",
+      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "original-key authenticated read of the existing enrollment chain; no new enrollment or approval"
+      ]
+    },
+    {
+      "id": "execution.pairRenew",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/pairing/renew",
+      "actor": "same_key_expired_unapproved_original",
+      "useCase": "execution.pairRenew",
+      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
       "id": "execution.pairApprove",
       "transport": "HTTP",
       "method": "POST",
@@ -8365,6 +8395,258 @@
       "sideEffects": [
         "atomic original-chain metadata transaction"
       ]
+    },
+    {
+      "id": "http.personal.trayStatus",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v3/owner/personal/tray-status",
+      "actor": "owner",
+      "useCase": "personal.trayStatus",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-workspace-pending.ts",
+      "handler": "apps/gateway/src/gateway/personal-tray-status.ts",
+      "writes": [
+        "personal_vault_clock high-water observation only"
+      ],
+      "sideEffects": [
+        "authorized read/projection"
+      ]
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/pairing-attention",
+      "actor": "owner static token",
+      "useCase": "identity.attention",
+      "authority": "apps/gateway/src/adapters/sqlite/pairing-attention.ts",
+      "writes": [],
+      "sideEffects": [
+        "reminder preference only; no credential or grant changes"
+      ],
+      "id": "PAIRING-ATTENTION-1",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/pairings/:code/ignore",
+      "actor": "owner static token",
+      "useCase": "identity.ignore",
+      "authority": "apps/gateway/src/adapters/sqlite/pairing-attention.ts",
+      "writes": [
+        "device_pairing_attention"
+      ],
+      "sideEffects": [
+        "reminder preference only; no credential or grant changes"
+      ],
+      "id": "PAIRING-ATTENTION-2",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/pairing-attention/clear-ignored",
+      "actor": "owner static token",
+      "useCase": "identity.clearIgnored",
+      "authority": "apps/gateway/src/adapters/sqlite/pairing-attention.ts",
+      "writes": [
+        "device_pairing_attention"
+      ],
+      "sideEffects": [
+        "reminder preference only; no credential or grant changes"
+      ],
+      "id": "PAIRING-ATTENTION-3",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/identity-http.ts"
+    },
+    {
+      "id": "execution.integrationOffers",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/host/integration/offers",
+      "actor": "host_certificate_original_personal_permit",
+      "useCase": "execution.integrationOffers",
+      "authority": "apps/gateway/src/modules/execution/application/integration-transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.effects",
+        "collaboration.personal_dispatches"
+      ],
+      "sideEffects": [
+        "original Execution effect / original Personal final-admission boundary"
+      ]
+    },
+    {
+      "id": "execution.integrationQueries",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/host/integration/queries",
+      "actor": "host_certificate_original_operations",
+      "useCase": "execution.integrationQueries",
+      "authority": "apps/gateway/src/modules/execution/application/integration-transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "authorized read/projection"
+      ]
+    },
+    {
+      "id": "execution.integrationReceipt",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/integration/receipt",
+      "actor": "host_certificate_effect",
+      "useCase": "execution.integrationReceipt",
+      "authority": "apps/gateway/src/modules/execution/application/integration-transactions.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.receipts",
+        "collaboration.effects",
+        "collaboration.tasks",
+        "collaboration.personal_dispatches",
+        "collaboration.grants",
+        "collaboration.audit"
+      ],
+      "sideEffects": [
+        "original Execution effect / original Personal final-admission boundary"
+      ]
+    },
+    {
+      "writes": [
+        "clock high-water observation"
+      ],
+      "sideEffects": [
+        "No model execution or independent permission grant"
+      ],
+      "transport": "HTTP",
+      "useCase": "personal.executionStatus",
+      "handler": "apps/gateway/src/gateway/personal-execution-http.ts",
+      "entry": "/v3/owner/personal/execution",
+      "method": "GET",
+      "authority": "apps/gateway/src/gateway/personal-execution.ts",
+      "actor": "Owner surface plus independent original execution Passkey UV for strong actions",
+      "id": "http.personal.executionStatus"
+    },
+    {
+      "writes": [
+        "original execution devices/identities/pairings/auth_sessions",
+        "original encrypted Personal Owner-execution identity link"
+      ],
+      "sideEffects": [
+        "No model execution or independent permission grant"
+      ],
+      "transport": "HTTP",
+      "useCase": "personal.executionSetup",
+      "handler": "apps/gateway/src/gateway/personal-execution-http.ts",
+      "entry": "/v3/owner/personal/execution",
+      "method": "POST",
+      "authority": "apps/gateway/src/gateway/personal-execution.ts",
+      "actor": "Owner surface plus independent original execution Passkey UV for strong actions",
+      "id": "http.personal.executionSetup"
+    },
+    {
+      "id": "execution.integrationStrongAuthentication",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/integration/strong-authentication",
+      "actor": "host_certificate_current_original_operation_uv",
+      "useCase": "execution.integrationStrongAuthentication",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-integration-operation-auth.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "personal.objects",
+        "personal.audit"
+      ],
+      "sideEffects": [
+        "Persist exact Native challenge and Original consumed WebAuthn proof/status response before transport; no Native execution acknowledgement"
+      ]
+    },
+    {
+      "id": "execution.integrationMemorySource",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/integration/memory-source",
+      "actor": "host_certificate_current_original_source_permit",
+      "useCase": "execution.integrationMemorySource",
+      "authority": "apps/gateway/src/adapters/sqlite/personal-integration-memory-source-authorizer.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "personal.objects",
+        "personal.data_budget",
+        "personal.data_contexts",
+        "personal.data_receipts",
+        "personal.audit",
+        "personal.dispatches",
+        "personal.dispatch_budget",
+        "collaboration.effects",
+        "collaboration.personal_dispatches"
+      ],
+      "sideEffects": [
+        "Original Personal data use reservation/signing journal, same-ID Native policy query via original Personal saga and sole Execution effect; Source metadata response only, never engine use"
+      ]
+    },
+    {
+      "id": "execution.integrationHello",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/integration/hello",
+      "actor": "host_certificate_current_profile",
+      "useCase": "execution.integrationHello",
+      "authority": "apps/gateway/src/modules/execution/application/integration-host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "Host2 negotiation metadata; no invocation grant"
+      ]
+    },
+    {
+      "id": "execution.integrationProbeChallenge",
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/v1/execution/host/integration/probe/challenge",
+      "actor": "host_certificate_current_profile",
+      "useCase": "execution.integrationProbeChallenge",
+      "authority": "apps/gateway/src/modules/execution/application/integration-host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "Current approved Host profile challenge; no invocation grant"
+      ]
+    },
+    {
+      "id": "execution.integrationProbeReport",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/host/integration/probe",
+      "actor": "host_certificate_current_profile",
+      "useCase": "execution.integrationProbeReport",
+      "authority": "apps/gateway/src/modules/execution/application/integration-host-directory.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.nodes"
+      ],
+      "sideEffects": [
+        "Authenticated Native capability observation; original strong-owner approval still required"
+      ]
+    },
+    {
+      "transport": "HTTP",
+      "method": "GET",
+      "entry": "/ui-palette.css",
+      "actor": "public",
+      "useCase": "static.asset",
+      "authority": "apps/gateway/src/gateway/static.ts",
+      "writes": [],
+      "sideEffects": [
+        "public response"
+      ],
+      "id": "E195",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts",
+      "handler": "apps/gateway/src/gateway/static.ts"
     }
   ]
 }

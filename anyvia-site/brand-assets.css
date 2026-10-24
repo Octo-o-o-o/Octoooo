@@ -1,0 +1,7 @@
+/* Approved A variants. Do not recolor or invert the copper component. */
+.anyvia-site-mark{display:inline-flex;width:32px;height:32px;flex:0 0 32px;align-items:center;justify-content:center;vertical-align:middle}
+.anyvia-site-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:none!important}
+.anyvia-site-mark .mark-reverse{display:none}
+html[data-theme="dark"] .anyvia-site-mark .mark-color{display:none}
+html[data-theme="dark"] .anyvia-site-mark .mark-reverse{display:block}
+html[data-theme="dark"] .folio-vector{filter:none}

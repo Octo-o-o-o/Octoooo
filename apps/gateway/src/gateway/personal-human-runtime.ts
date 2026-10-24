@@ -28,11 +28,18 @@ export class PersonalHumanRuntime {
  nativeStatus:PersonalNativeStatus|null=null;
  attachNativeStatus(service:PersonalNativeStatus){if(this.nativeStatus)throw new Error("Native status already attached");this.nativeStatus=service;}
  readonly maintenance:PersonalAuthMaintenance;
- readonly webAuthn:PersonalWebAuthn|null;
+ private authentication:PersonalWebAuthn|null=null;
+ get webAuthn(){return this.authentication;}
  readonly requests:PersonalHumanRequests;readonly decisions:PersonalHumanDecisions;readonly sessions:PersonalDecisionSessions;readonly broker:PersonalHumanBroker;private worker:HumanResponseWorker|undefined;
- constructor(private db:Database.Database,vault:PersonalVault,cases:{onDeleted(listener:(spaceId:string,id:string)=>void):()=>void},runtime:ManagedHumanRuntime,ownerCredentialDigest:()=>string,webAuthnConfig?:PersonalWebAuthnConfig,operationTargets?:OperationTargetResolver){
+ constructor(private db:Database.Database,private vault:PersonalVault,cases:{onDeleted(listener:(spaceId:string,id:string)=>void):()=>void},runtime:ManagedHumanRuntime,ownerCredentialDigest:()=>string,webAuthnConfig?:PersonalWebAuthnConfig,private operationTargets?:OperationTargetResolver){
   this.maintenance=new PersonalAuthMaintenance(db,vault);
-  this.requests=new PersonalHumanRequests(db,vault);this.sessions=new PersonalDecisionSessions(db,vault,ownerCredentialDigest,{verify:(proof,ch,effect)=>{if(!this.webAuthn)throw new ClientError("本节点尚未配置加强认证",422);this.webAuthn.verify(proof,ch,effect);}});this.broker=new PersonalHumanBroker(db,vault,this.requests,runtime,cases);this.decisions=new PersonalHumanDecisions(db,vault,this.requests,this.sessions,this.broker);this.webAuthn=webAuthnConfig?new PersonalWebAuthn(db,vault,this.sessions,this.decisions,webAuthnConfig,operationTargets):null;
+  this.requests=new PersonalHumanRequests(db,vault);this.sessions=new PersonalDecisionSessions(db,vault,ownerCredentialDigest,{verify:(proof,ch,effect)=>{if(!this.webAuthn)throw new ClientError("本节点尚未配置加强认证",422);this.webAuthn.verify(proof,ch,effect);}});this.broker=new PersonalHumanBroker(db,vault,this.requests,runtime,cases);this.decisions=new PersonalHumanDecisions(db,vault,this.requests,this.sessions,this.broker);if(webAuthnConfig)this.configureWebAuthn(webAuthnConfig);
+ }
+ /** Gateway supplies its actual configured origin after listen; never derive
+  * an RP or trust forwarded headers from an individual browser request. */
+ configureWebAuthn(config:PersonalWebAuthnConfig){
+  if(this.authentication){if(this.authentication.config.origin!==config.origin||this.authentication.config.rpId!==config.rpId)throw new ClientError("加强认证来源与已配置节点不同",409);return this.authentication;}
+  this.authentication=new PersonalWebAuthn(this.db,this.vault,this.sessions,this.decisions,structuredClone(config),this.operationTargets);return this.authentication;
  }
  start(dispatch:PersonalDispatch){if(this.worker)return;this.worker=new HumanResponseWorker(this.db,dispatch,this.requests,this.broker);this.worker.start();this.maintenance.start();this.nativeStatus?.start();}
  async dispose(){this.openclaw?.invocations.dispose();this.opencode?.invocations.dispose();this.claude?.invocations.dispose();this.maintenance.dispose();const statusStopped=this.nativeStatus?.dispose();this.broker.dispose();await Promise.all([statusStopped,this.worker?.dispose()]);this.worker=undefined;}

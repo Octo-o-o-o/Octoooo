@@ -8,4 +8,8 @@ if(args.includes("--refresh")){
  const checkedAt=Date.now(),validFrom=Math.floor(checkedAt/86400000)*86400000,version="anthropic-haiku-4.5-standard-global-"+new Date(validFrom).toISOString().slice(0,10);
  const next={...pinnedPriceEvidence,version,sourceSha256:createHash("sha256").update(text).digest("hex"),checkedAt,validFrom,expiresAt:validFrom+30*86400000};assertPinnedPriceEvidence(next,checkedAt,8*86400000);
  writeFileSync(resolve("apps/gateway/src/modules/shared/anthropic-price-evidence.json"),JSON.stringify(next,null,2)+"\n");console.log("Official pricing verified; source evidence renewed. Rebuild and revalidate before deployment.");
-}else{assertPinnedPriceEvidence(pinnedPriceEvidence,Date.now(),8*86400000);console.log("Pinned model price evidence covers the release acceptance window");}
+}else{
+ const now=Date.now();assertPinnedPriceEvidence(pinnedPriceEvidence,now,8*86400000);
+ console.log("Pinned model price evidence covers the release acceptance window; gate rejects from "+new Date(pinnedPriceEvidence.expiresAt-8*86400000).toISOString()+"; evidence expires "+new Date(pinnedPriceEvidence.expiresAt).toISOString());
+ if(pinnedPriceEvidence.expiresAt-now<=14*86400000)console.warn("Model price evidence is approaching the eight-day acceptance boundary. Review official evidence with pnpm refresh:model-prices, then rebuild and revalidate.");
+}

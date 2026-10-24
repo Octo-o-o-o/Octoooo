@@ -1,0 +1,99 @@
+{
+  "format": "anyvia.captured-migration-fixture/1",
+  "sourceVersion": 15,
+  "memoryUseVersion": 5,
+  "origin": "Actual normally compiled Source15 from SDK43 gate23, captured before Source16 source application. Complete original public module exports retained, dependencies external; no database, credentials or native output.",
+  "sourceGate": {
+    "exitCode": 0,
+    "logSha256": "0bbe8c8bf8b333efbc7e7e397358d0268487ba7ba230af71aaebc122d6192446",
+    "receiptSha256": "bfcf284b9ffeef4f7a8f7a9066f8db82b9431b2cf716ef34a7631840141c3087"
+  },
+  "files": [
+    {
+      "path": "source15.mjs",
+      "sha256": "63feda4541353959a17c92b6af78f57ec033406060093e35494a0dc9d5297c47"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-a2a-schema.js",
+      "sha256": "0922a23d988df17bdf519a2b88de8f58bc1549f4bc80875908adf602f213faf2"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js",
+      "sha256": "d51e2dd178cf9ad35530cf334e3d0537d94c980a26636e28b0bcb307c391f4ef"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-connection-schema.js",
+      "sha256": "f791924ba29cdb2f7c26cc74f7638d9f6b3e33fcd0ff12e0b200ee2cb2e26cca"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-identity-schema.js",
+      "sha256": "73353226e3c6fed4bd7321b73483f804e5456f05e23bad5fac8cf51973107e4f"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-exchange-schema.js",
+      "sha256": "bbeeb1b25c535d4ef6d57b1465392c5e96477ca372583009b6798d96b9f388df"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-binding.js",
+      "sha256": "1c50b271be3270a4f5e6bb8d60ae15ed4fc4cb18289159a2f3f3953761d44ca8"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-journal.js",
+      "sha256": "4e123582228c459d9c6ce0f92f540e9a22afe58fc3b3a42ae95b252c8f334404"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-schema.js",
+      "sha256": "13249db3910b4520f2404600a2897cc264f01b9ea83f428eeb4d979e3444bbc1"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-binding.js",
+      "sha256": "70f2ab906c26d49c7dd8b5c95d7fc5ee360a9512cf6a3306d68d56fc92855332"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-schema.js",
+      "sha256": "f5e48e306c15c4b6d2bec7a20df6ef099127d79b23b82629fd232567e2c88925"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-integrity.js",
+      "sha256": "094208e9359b197307c12bbe75be9c11cdbd1561288649d4b24fe63f9f9cf7ad"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+      "sha256": "1b539acad4d82f17ca696037e8ed8bfe9aeb520c4b36815f2f4c271942fa2c11"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-owner-control-schema.js",
+      "sha256": "96e9d9877e9c0d63f5cef0c6f18df980961e54c6fc979b1dfd585e71508cdb13"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-pairing-schema.js",
+      "sha256": "470a103ab25e2a235b013c83398c1ed1785e405072a7eaf9b2ab8324e5299a34"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-schedule-schema.js",
+      "sha256": "b796ddec60026d0dfe286a05c48467659fdd98ec0b3239af39863c714bd77c32"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-memory-owner-intent-schema.js",
+      "sha256": "0c3a784073ac97091fbc1259c427822fd4cc7e969839821540130d6e5e83c582"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-recovery-metadata.js",
+      "sha256": "57878defe4a2130281aaf01a467f335100c409400631e0fa645a3a01b27c0907"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js",
+      "sha256": "5131492573287d0d4a6f954bd5dc1efdfb191b33dd3db6804ce518d371909b4a"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-recovery-source.js",
+      "sha256": "f82e90008080003fdc71bb43ddf64645771914eaaa27d45d93321e525ebf5828"
+    }
+  ],
+  "virtualEntry": {
+    "source": "export {migratePersonalRecoverySource,personalRecoverySourceObjects} from './apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js';\nexport {SqlitePersonalRecoverySource} from './apps/gateway/dist/adapters/sqlite/personal-recovery-source.js';\nexport * as originalSourceModule0 from './apps/gateway/dist/adapters/sqlite/personal-integration-a2a-schema.js';\nexport * as originalSourceModule1 from './apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js';\nexport * as originalSourceModule2 from './apps/gateway/dist/adapters/sqlite/personal-integration-connection-schema.js';\nexport * as originalSourceModule3 from './apps/gateway/dist/adapters/sqlite/personal-integration-identity-schema.js';\nexport * as originalSourceModule4 from './apps/gateway/dist/adapters/sqlite/personal-integration-memory-exchange-schema.js';\nexport * as originalSourceModule5 from './apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-binding.js';\nexport * as originalSourceModule6 from './apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-journal.js';\nexport * as originalSourceModule7 from './apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-schema.js';\nexport * as originalSourceModule8 from './apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-binding.js';\nexport * as originalSourceModule9 from './apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-schema.js';\nexport * as originalSourceModule10 from './apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-integrity.js';\nexport * as originalSourceModule11 from './apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js';\nexport * as originalSourceModule12 from './apps/gateway/dist/adapters/sqlite/personal-integration-owner-control-schema.js';\nexport * as originalSourceModule13 from './apps/gateway/dist/adapters/sqlite/personal-integration-pairing-schema.js';\nexport * as originalSourceModule14 from './apps/gateway/dist/adapters/sqlite/personal-integration-schedule-schema.js';\nexport * as originalSourceModule15 from './apps/gateway/dist/adapters/sqlite/personal-memory-owner-intent-schema.js';\nexport * as originalSourceModule16 from './apps/gateway/dist/adapters/sqlite/personal-recovery-metadata.js';\nexport * as originalSourceModule17 from './apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js';\nexport * as originalSourceModule18 from './apps/gateway/dist/adapters/sqlite/personal-recovery-source.js';\n",
+    "sha256": "175a5b9a46f006c9bd0b3649461e8db97a0fbecd107f4469ade690e9e36f3698"
+  }
+}

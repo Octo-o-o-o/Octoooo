@@ -12,7 +12,7 @@ export interface OnboardingSource {
  inspect(target:OnboardingTarget|null,trialId:string|null,expected:PersonalWriteBoundary):PersonalOnboardingEvidence;
 }
 interface Stored {progress:PersonalOnboardingProgress;lastMutation:{id:string;digest:string}|null}
-const providers=new Set(["codex","generic-acp","gemini-cli-acp","cursor-cli-acp","hermes-acp","grok-build-acp","opencode-server","openclaw-gateway","claude-agent-sdk","saydo-local-pipe","chatgpt-dot-plugin","grok-team-bot-mcp","meta-muse-connector"]);
+const providers=new Set(["codex","generic-acp","gemini-cli-acp","cursor-cli-acp","hermes-acp","grok-build-acp","opencode-server","openclaw-gateway","claude-agent-sdk","saydo-local-pipe","chatgpt-dot-plugin","grok-personal-bot-mcp","grok-team-bot-mcp","meta-muse-connector","claude-duet-connector"]);
 const steps=new Set(["data","agent","trial","preferences"]),optional=new Set(["import","memory","notifications","backup","default_agent"]);
 const uuid=(value:unknown):value is string=>typeof value==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
 const keys=(v:object,want:string[])=>Object.keys(v).sort().join(",")===want.sort().join(",");
@@ -21,7 +21,7 @@ function validate(change:PersonalOnboardingChange):void {
  if(!change||typeof change!=="object"||Array.isArray(change))throw invalid();
  if(change.kind==="step"){if(!keys(change,["kind","step"])||!steps.has(change.step))throw invalid();}
  else if(change.kind==="acknowledge_data"){if(!keys(change,["kind","dataLocation","recoveryPhrase"])||change.dataLocation!==true||change.recoveryPhrase!==true)throw invalid();}
- else if(change.kind==="target"){if(!keys(change,["kind","provider","connectionId","connectionRevision"])||!providers.has(change.provider)||(change.connectionId===null?change.connectionRevision!==null:!uuid(change.connectionId)||!Number.isSafeInteger(change.connectionRevision)||change.connectionRevision!<1)||["chatgpt-dot-plugin","grok-team-bot-mcp","meta-muse-connector"].includes(change.provider)&&change.connectionId!==null)throw invalid();}
+ else if(change.kind==="target"){if(!keys(change,["kind","provider","connectionId","connectionRevision"])||!providers.has(change.provider)||(change.connectionId===null?change.connectionRevision!==null:!uuid(change.connectionId)||!Number.isSafeInteger(change.connectionRevision)||change.connectionRevision!<1)||["chatgpt-dot-plugin","grok-personal-bot-mcp","grok-team-bot-mcp","meta-muse-connector","claude-duet-connector"].includes(change.provider)&&change.connectionId!==null)throw invalid();}
  else if(change.kind==="trial"){if(!keys(change,["kind","trialId"])||!uuid(change.trialId))throw invalid();}
  else if(change.kind==="pause"){if(!keys(change,["kind","paused"])||typeof change.paused!=="boolean")throw invalid();}
  else if(change.kind==="defer"){if(!keys(change,["kind","tasks"])||!Array.isArray(change.tasks)||change.tasks.length>5||new Set(change.tasks).size!==change.tasks.length||change.tasks.some(task=>!optional.has(task)))throw invalid();}

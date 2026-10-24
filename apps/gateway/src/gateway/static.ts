@@ -46,6 +46,7 @@ export function staticFile(pathname: string, root = new URL("../../apps/web/dist
         name: "device-id.js",
         contentType: "text/javascript; charset=utf-8",
       },
+      "/ui-palette.css": {name:"ui-palette.css",contentType:"text/css; charset=utf-8"},
       "/styles.css": {
         name: "styles.css",
         contentType: "text/css; charset=utf-8",

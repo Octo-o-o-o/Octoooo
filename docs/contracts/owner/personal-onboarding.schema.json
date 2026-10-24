@@ -91,7 +91,9 @@
                         "opencode-server",
                         "openclaw-gateway",
                         "claude-agent-sdk",
-                        "saydo-local-pipe"
+                        "saydo-local-pipe",
+                        "grok-personal-bot-mcp",
+                        "claude-duet-connector"
                       ]
                     },
                     "connectionId": {

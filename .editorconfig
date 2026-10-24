@@ -1,0 +1,28 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+[*.{ts,tsx,js,mjs,json,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.{py,ps1,cs}]
+indent_style = space
+indent_size = 4
+
+# Frozen source evidence, historical documents, vendor inputs and generated
+# artifacts retain their bytes. This file never authorizes batch formatting.
+[{docs/plan/**,docs/review/**,docs/implementation/**,design-demos/**,artifacts/**,protocol/generated/**,protocol/docs/api/**,docs/contracts/**,web/client.js,**/*BrandAssets.generated.*,docs/brand/asset-manifest.json,examples/architecture/c-host/vendor/**,scripts/runtime/**}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+indent_style = unset
+indent_size = unset
+
+[*.{svg,pem,patch}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset

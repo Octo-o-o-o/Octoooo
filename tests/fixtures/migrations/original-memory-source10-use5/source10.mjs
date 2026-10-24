@@ -1,0 +1,327 @@
+// apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js
+import { HostError } from "@anyvia/contracts/host";
+var definitions = [
+  ["table", "personal_integration_memory_uses", `CREATE TABLE personal_integration_memory_uses(id TEXT PRIMARY KEY,request_digest TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL CHECK(revision>0))`],
+  ["table", "personal_integration_memory_reservations", `CREATE TABLE personal_integration_memory_reservations(use_id TEXT NOT NULL,context_id TEXT NOT NULL,grant_id TEXT NOT NULL,byte_length INTEGER NOT NULL CHECK(byte_length>0),PRIMARY KEY(use_id,context_id))`],
+  ["table", "personal_integration_memory_contexts", `CREATE TABLE personal_integration_memory_contexts(use_id TEXT NOT NULL,context_id TEXT NOT NULL,PRIMARY KEY(use_id,context_id))`],
+  ["index", "personal_integration_memory_context_lookup", `CREATE INDEX personal_integration_memory_context_lookup ON personal_integration_memory_contexts(context_id)`],
+  ["index", "personal_integration_memory_reservation_budget", `CREATE INDEX personal_integration_memory_reservation_budget ON personal_integration_memory_reservations(grant_id)`],
+  ["trigger", "personal_integration_memory_use_identity", `CREATE TRIGGER personal_integration_memory_use_identity BEFORE UPDATE ON personal_integration_memory_uses
+    WHEN NEW.id IS NOT OLD.id OR NEW.request_digest IS NOT OLD.request_digest OR NEW.object_id IS NOT OLD.object_id OR NEW.revision!=OLD.revision+1
+    BEGIN SELECT RAISE(ABORT,'Immutable Memory business use identity');END`],
+  ["trigger", "personal_integration_memory_use_retain", `CREATE TRIGGER personal_integration_memory_use_retain BEFORE DELETE ON personal_integration_memory_uses BEGIN SELECT RAISE(ABORT,'Memory use replay receipt required');END`],
+  ["trigger", "personal_integration_memory_reservation_immutable", `CREATE TRIGGER personal_integration_memory_reservation_immutable BEFORE UPDATE ON personal_integration_memory_reservations BEGIN SELECT RAISE(ABORT,'Immutable Memory original budget reservation');END`],
+  ["trigger", "personal_integration_memory_reservation_retain", `CREATE TRIGGER personal_integration_memory_reservation_retain BEFORE DELETE ON personal_integration_memory_reservations BEGIN SELECT RAISE(ABORT,'Memory original budget reservation required');END`],
+  ...["UPDATE", "DELETE"].map((action) => ["trigger", "personal_integration_memory_context_" + action.toLowerCase(), `CREATE TRIGGER personal_integration_memory_context_${action.toLowerCase()} BEFORE ${action} ON personal_integration_memory_contexts BEGIN SELECT RAISE(ABORT,'Memory source context lineage required');END`])
+];
+var normalize = (sql) => sql.replace(/\s+/g, "").replace(/;$/, "");
+function assertPersonalIntegrationMemoryUseSchema(db, version = 2) {
+  const rows = db.prepare("SELECT version FROM personal_integration_memory_use_version").all();
+  if (rows.length !== 1 || rows[0]?.version !== version)
+    throw new HostError("RESTORE_QUARANTINED");
+  for (const [type, name, sql] of [...definitions, ["table", "personal_integration_memory_use_version", `CREATE TABLE personal_integration_memory_use_version(version INTEGER PRIMARY KEY CHECK(version=${version}))`]]) {
+    const actual = db.prepare("SELECT sql FROM sqlite_master WHERE type=? AND name=?").get(type, name);
+    if (!actual || normalize(actual.sql) !== normalize(sql))
+      throw new HostError("RESTORE_QUARANTINED");
+  }
+}
+function migratePersonalIntegrationMemoryUses(db) {
+  db.transaction(() => {
+    const exists = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_integration_memory_use_version'").get();
+    if (exists) {
+      const rows = db.prepare("SELECT version FROM personal_integration_memory_use_version").all();
+      if (rows.length !== 1 || ![1, 2].includes(rows[0].version))
+        throw new HostError("RESTORE_QUARANTINED");
+      assertPersonalIntegrationMemoryUseSchema(db, rows[0].version);
+      if (rows[0].version === 2)
+        return;
+      db.exec("DROP TABLE personal_integration_memory_use_version;CREATE TABLE personal_integration_memory_use_version(version INTEGER PRIMARY KEY CHECK(version=2));INSERT INTO personal_integration_memory_use_version VALUES(2)");
+      return;
+    }
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name IN('personal_integration_memory_uses','personal_integration_memory_reservations','personal_integration_memory_contexts')").get())
+      throw new HostError("RESTORE_QUARANTINED");
+    db.exec("CREATE TABLE personal_integration_memory_use_version(version INTEGER PRIMARY KEY CHECK(version=2));INSERT INTO personal_integration_memory_use_version VALUES(2)");
+    for (const [, , sql] of definitions)
+      db.exec(sql);
+  }).immediate();
+}
+
+// apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-schema.js
+import { HostError as HostError2 } from "@anyvia/contracts/host";
+function migratePersonalPrivateMemoryUses(db) {
+  db.transaction(() => {
+    const versions = db.prepare("SELECT version FROM personal_recovery_source_versions ORDER BY version").all();
+    if (![4, 5].includes(versions.length) || versions.some((row, index) => row.version !== index + 1))
+      throw new HostError2("RESTORE_QUARANTINED");
+    if (versions.length === 5) {
+      assertPersonalIntegrationMemoryUseSchema(db, 3);
+      return;
+    }
+    assertPersonalIntegrationMemoryUseSchema(db, 2);
+    db.exec("DROP TABLE personal_integration_memory_use_version;CREATE TABLE personal_integration_memory_use_version(version INTEGER PRIMARY KEY CHECK(version=3));INSERT INTO personal_integration_memory_use_version VALUES(3)");
+    db.exec("INSERT INTO personal_recovery_source_versions VALUES(5,CAST(strftime('%s','now') AS INTEGER)*1000)");
+  }).immediate();
+}
+
+// apps/gateway/dist/adapters/sqlite/personal-integration-memory-exchange-schema.js
+import { HostError as HostError3 } from "@anyvia/contracts/host";
+function migratePersonalMemoryExchangeJournal(db) {
+  db.transaction(() => {
+    const versions = db.prepare("SELECT version FROM personal_recovery_source_versions ORDER BY version").all();
+    if (![5, 6, 7, 8, 9, 10].includes(versions.length) || versions.some((row, index) => row.version !== index + 1))
+      throw new HostError3("RESTORE_QUARANTINED");
+    if (versions.length >= 7) {
+      assertPersonalIntegrationMemoryUseSchema(db, 5);
+      return;
+    }
+    if (versions.length === 6) {
+      assertPersonalIntegrationMemoryUseSchema(db, 4);
+      return;
+    }
+    assertPersonalIntegrationMemoryUseSchema(db, 3);
+    db.exec("DROP TABLE personal_integration_memory_use_version;CREATE TABLE personal_integration_memory_use_version(version INTEGER PRIMARY KEY CHECK(version=4));INSERT INTO personal_integration_memory_use_version VALUES(4)");
+    db.exec("INSERT INTO personal_recovery_source_versions VALUES(6,CAST(strftime('%s','now') AS INTEGER)*1000)");
+  }).immediate();
+}
+
+// apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-schema.js
+import { HostError as HostError4 } from "@anyvia/contracts/host";
+function migratePersonalMemoryStatusJournal(db) {
+  db.transaction(() => {
+    const versions = db.prepare("SELECT version FROM personal_recovery_source_versions ORDER BY version").all();
+    if (![6, 7, 8, 9, 10].includes(versions.length) || versions.some((row, index) => row.version !== index + 1))
+      throw new HostError4("RESTORE_QUARANTINED");
+    if (versions.length >= 7) {
+      assertPersonalIntegrationMemoryUseSchema(db, 5);
+      return;
+    }
+    assertPersonalIntegrationMemoryUseSchema(db, 4);
+    db.exec("DROP TABLE personal_integration_memory_use_version;CREATE TABLE personal_integration_memory_use_version(version INTEGER PRIMARY KEY CHECK(version=5));INSERT INTO personal_integration_memory_use_version VALUES(5)");
+    db.exec("INSERT INTO personal_recovery_source_versions VALUES(7,CAST(strftime('%s','now') AS INTEGER)*1000)");
+  }).immediate();
+}
+
+// apps/gateway/dist/adapters/sqlite/personal-integration-identity-schema.js
+import { HostError as HostError5 } from "@anyvia/contracts/host";
+function migratePersonalIntegrationIdentityFences(db) {
+  db.transaction(() => {
+    const versions = db.prepare("SELECT version FROM personal_recovery_source_versions ORDER BY version").all();
+    if (![7, 8, 9, 10].includes(versions.length) || versions.some((row, index) => row.version !== index + 1))
+      throw new HostError5("RESTORE_QUARANTINED");
+    assertPersonalIntegrationMemoryUseSchema(db, 5);
+    if (versions.length >= 8)
+      return;
+    if (db.prepare("SELECT 1 FROM personal_objects WHERE kind='integration' AND id GLOB 'integration-memory-identity:*' LIMIT 1").get() || db.prepare("SELECT 1 FROM personal_recovery_metadata_events WHERE object_id GLOB 'integration-memory-identity:*' LIMIT 1").get())
+      throw new HostError5("RESTORE_QUARANTINED");
+    db.exec("INSERT INTO personal_recovery_source_versions VALUES(8,CAST(strftime('%s','now') AS INTEGER)*1000)");
+  }).immediate();
+}
+
+// apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js
+import { HostError as HostError6 } from "@anyvia/contracts/host";
+var definitions2 = [
+  ["table", "personal_integration_auth_version", "CREATE TABLE personal_integration_auth_version(version INTEGER PRIMARY KEY CHECK(version=1))"],
+  ["table", "personal_integration_auth_challenges", `CREATE TABLE personal_integration_auth_challenges(id TEXT PRIMARY KEY,operation_key TEXT NOT NULL UNIQUE,input_digest TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL CHECK(revision>0))`],
+  ["trigger", "personal_integration_auth_identity", `CREATE TRIGGER personal_integration_auth_identity BEFORE UPDATE ON personal_integration_auth_challenges WHEN NEW.id IS NOT OLD.id OR NEW.operation_key IS NOT OLD.operation_key OR NEW.input_digest IS NOT OLD.input_digest OR NEW.object_id IS NOT OLD.object_id OR NEW.revision!=OLD.revision+1 BEGIN SELECT RAISE(ABORT,'Immutable original integration authentication identity');END`],
+  ["trigger", "personal_integration_auth_retain", `CREATE TRIGGER personal_integration_auth_retain BEFORE DELETE ON personal_integration_auth_challenges BEGIN SELECT RAISE(ABORT,'Original integration authentication replay receipt required');END`]
+];
+var normalize2 = (value) => value.replace(/\s+/g, "").replace(/;$/, "");
+function assertPersonalIntegrationAuthSchema(db) {
+  const versions = db.prepare("SELECT version FROM personal_integration_auth_version").all();
+  if (versions.length !== 1 || versions[0]?.version !== 1)
+    throw new HostError6("RESTORE_QUARANTINED");
+  for (const [type, name, sql] of definitions2) {
+    const row = db.prepare("SELECT sql FROM sqlite_master WHERE type=? AND name=?").get(type, name);
+    if (!row || normalize2(row.sql) !== normalize2(sql))
+      throw new HostError6("RESTORE_QUARANTINED");
+  }
+}
+function assertPersonalIntegrationAuthIndex(db) {
+  assertPersonalIntegrationAuthSchema(db);
+  const rows = db.prepare("SELECT object_id,revision FROM personal_integration_auth_challenges ORDER BY object_id").all();
+  const objects = db.prepare("SELECT id,revision,state FROM personal_objects WHERE kind='integration' AND id GLOB 'integration-operation-auth:*' ORDER BY id").all();
+  if (rows.length !== objects.length || rows.some((row, i) => row.object_id !== objects[i].id || row.revision !== objects[i].revision || objects[i].state !== "active"))
+    throw new HostError6("RESTORE_QUARANTINED");
+}
+function migratePersonalIntegrationAuth(db) {
+  db.transaction(() => {
+    const versions = db.prepare("SELECT version FROM personal_recovery_source_versions ORDER BY version").all();
+    if (![8, 9, 10].includes(versions.length) || versions.some((v, i) => v.version !== i + 1))
+      throw new HostError6("RESTORE_QUARANTINED");
+    assertPersonalIntegrationMemoryUseSchema(db, 5);
+    if (versions.length >= 9) {
+      assertPersonalIntegrationAuthIndex(db);
+      return;
+    }
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE name IN('personal_integration_auth_version','personal_integration_auth_challenges','personal_integration_auth_identity','personal_integration_auth_retain')").get() || db.prepare("SELECT 1 FROM personal_objects WHERE kind='integration' AND (id GLOB 'integration-operation-auth:*' OR id GLOB 'integration-auth-credential:*') LIMIT 1").get() || db.prepare("SELECT 1 FROM personal_recovery_metadata_events WHERE object_id GLOB 'integration-operation-auth:*' OR object_id GLOB 'integration-auth-credential:*' LIMIT 1").get())
+      throw new HostError6("RESTORE_QUARANTINED");
+    for (const [, , sql] of definitions2)
+      db.exec(sql);
+    db.exec("INSERT INTO personal_integration_auth_version VALUES(1)");
+    db.exec("INSERT INTO personal_recovery_source_versions VALUES(9,CAST(strftime('%s','now') AS INTEGER)*1000)");
+    assertPersonalIntegrationAuthIndex(db);
+  }).immediate();
+}
+
+// apps/gateway/dist/adapters/sqlite/personal-integration-pairing-schema.js
+import { HostError as HostError7 } from "@anyvia/contracts/host";
+var definitions3 = [
+  ["table", "personal_integration_pairing_version", "CREATE TABLE personal_integration_pairing_version(version INTEGER PRIMARY KEY CHECK(version=1))"],
+  ["table", "personal_integration_pairing_setups", "CREATE TABLE personal_integration_pairing_setups(id TEXT PRIMARY KEY,operation_key TEXT NOT NULL UNIQUE,input_digest TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL CHECK(revision>0))"],
+  ["trigger", "personal_integration_pairing_identity", `CREATE TRIGGER personal_integration_pairing_identity BEFORE UPDATE ON personal_integration_pairing_setups WHEN NEW.id IS NOT OLD.id OR NEW.operation_key IS NOT OLD.operation_key OR NEW.input_digest IS NOT OLD.input_digest OR NEW.object_id IS NOT OLD.object_id OR NEW.revision!=OLD.revision+1 BEGIN SELECT RAISE(ABORT,'Immutable original integration pairing identity');END`],
+  ["trigger", "personal_integration_pairing_retain", `CREATE TRIGGER personal_integration_pairing_retain BEFORE DELETE ON personal_integration_pairing_setups BEGIN SELECT RAISE(ABORT,'Original pairing reconciliation receipt required');END`]
+];
+var normalize3 = (sql) => sql.replace(/\s+/g, "").replace(/;$/, "");
+function assertPersonalIntegrationPairingIndex(db) {
+  const versions = db.prepare("SELECT version FROM personal_integration_pairing_version").all();
+  if (versions.length !== 1 || versions[0]?.version !== 1)
+    throw new HostError7("RESTORE_QUARANTINED");
+  for (const [type, name, sql] of definitions3) {
+    const row = db.prepare("SELECT sql FROM sqlite_master WHERE type=? AND name=?").get(type, name);
+    if (!row || normalize3(row.sql) !== normalize3(sql))
+      throw new HostError7("RESTORE_QUARANTINED");
+  }
+  const rows = db.prepare("SELECT object_id,revision FROM personal_integration_pairing_setups ORDER BY object_id").all(), objects = db.prepare("SELECT id,revision,state FROM personal_objects WHERE kind='integration' AND id GLOB 'integration-pairing-setup:*' ORDER BY id").all();
+  if (rows.length !== objects.length || rows.some((row, index) => row.object_id !== objects[index].id || row.revision !== objects[index].revision || objects[index].state !== "active"))
+    throw new HostError7("RESTORE_QUARANTINED");
+}
+function migratePersonalIntegrationPairing(db) {
+  db.transaction(() => {
+    const versions = db.prepare("SELECT version FROM personal_recovery_source_versions ORDER BY version").all();
+    if (![9, 10].includes(versions.length) || versions.some((v, i) => v.version !== i + 1))
+      throw new HostError7("RESTORE_QUARANTINED");
+    assertPersonalIntegrationAuthIndex(db);
+    if (versions.length === 10) {
+      assertPersonalIntegrationPairingIndex(db);
+      return;
+    }
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE name IN('personal_integration_pairing_version','personal_integration_pairing_setups','personal_integration_pairing_identity','personal_integration_pairing_retain')").get() || db.prepare("SELECT 1 FROM personal_objects WHERE kind='integration' AND id GLOB 'integration-pairing-setup:*' LIMIT 1").get() || db.prepare("SELECT 1 FROM personal_recovery_metadata_events WHERE object_id GLOB 'integration-pairing-setup:*' LIMIT 1").get())
+      throw new HostError7("RESTORE_QUARANTINED");
+    for (const [, , sql] of definitions3)
+      db.exec(sql);
+    db.exec("INSERT INTO personal_integration_pairing_version VALUES(1)");
+    db.exec("INSERT INTO personal_recovery_source_versions VALUES(10,CAST(strftime('%s','now') AS INTEGER)*1000)");
+    assertPersonalIntegrationPairingIndex(db);
+  }).immediate();
+}
+
+// apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js
+var personalRecoverySourceObjects = [
+  { table: "personal_recovery_source_versions", content: "metadata_only", restore: "retain" },
+  { table: "personal_recovery_source_events", content: "metadata_only", restore: "retain" },
+  { table: "personal_recovery_source_outbox", content: "metadata_only", restore: "retain" },
+  { table: "personal_recovery_metadata_events", content: "metadata_only", restore: "retain" },
+  { table: "personal_recovery_metadata_state", content: "metadata_only", restore: "retain" }
+];
+function migratePersonalRecoverySource(db) {
+  db.transaction(() => {
+    db.exec("CREATE TABLE IF NOT EXISTS personal_recovery_source_versions(version INTEGER PRIMARY KEY,applied_at INTEGER NOT NULL)");
+    const versions = db.prepare("SELECT version FROM personal_recovery_source_versions ORDER BY version").all();
+    if (versions.some((row, index) => row.version !== index + 1 || row.version > 10))
+      throw Error("Unsupported Personal recovery source version; drain with the matching runtime");
+    if (versions.some((row) => row.version >= 3) && !db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_integration_memory_use_version'").get())
+      throw Error("Missing original Memory use replay schema");
+    if (versions.length >= 8) {
+      migratePersonalIntegrationAuth(db);
+      return;
+    }
+    if (versions.length === 7) {
+      migratePersonalIntegrationIdentityFences(db);
+      migratePersonalIntegrationAuth(db);
+      return;
+    }
+    if (versions.length === 6) {
+      assertPersonalIntegrationMemoryUseSchema(db, 4);
+      migratePersonalMemoryStatusJournal(db);
+      migratePersonalIntegrationIdentityFences(db);
+      migratePersonalIntegrationAuth(db);
+      return;
+    }
+    if (versions.length === 5) {
+      assertPersonalIntegrationMemoryUseSchema(db, 3);
+      migratePersonalMemoryExchangeJournal(db);
+      migratePersonalMemoryStatusJournal(db);
+      migratePersonalIntegrationIdentityFences(db);
+      migratePersonalIntegrationAuth(db);
+      return;
+    }
+    if (versions.some((row) => row.version === 4))
+      assertPersonalIntegrationMemoryUseSchema(db);
+    migratePersonalIntegrationMemoryUses(db);
+    if (!versions.length) {
+      db.exec(`CREATE TABLE personal_recovery_source_events(
+      sequence INTEGER PRIMARY KEY,node_id TEXT NOT NULL);
+    CREATE TABLE personal_recovery_source_outbox(
+      id TEXT PRIMARY KEY,restriction_sequence INTEGER NOT NULL UNIQUE CHECK(restriction_sequence>=0),
+      tenant_id TEXT NOT NULL,installation_id TEXT NOT NULL,authority_fingerprint TEXT NOT NULL,
+      value_json TEXT NOT NULL,payload_digest TEXT NOT NULL,
+      state TEXT NOT NULL CHECK(state IN('prepared','confirmed')),anchor_sequence TEXT,anchor_digest TEXT,
+      CHECK((state='prepared' AND anchor_sequence IS NULL AND anchor_digest IS NULL) OR
+        (state='confirmed' AND anchor_sequence IS NOT NULL AND anchor_digest IS NOT NULL)));
+    CREATE TRIGGER personal_recovery_source_capture AFTER INSERT ON personal_restrictions BEGIN
+      INSERT INTO personal_recovery_source_events(sequence,node_id)
+        SELECT NEW.sequence,node_id FROM personal_vault WHERE singleton=1;
+    END;`);
+      db.exec(`INSERT INTO personal_recovery_source_events(sequence,node_id)
+        SELECT r.sequence,v.node_id FROM personal_restrictions r CROSS JOIN personal_vault v WHERE v.singleton=1;
+      INSERT INTO personal_recovery_source_versions VALUES(1,CAST(strftime('%s','now') AS INTEGER)*1000);`);
+    }
+    if (!versions.some((row) => row.version === 2)) {
+      if (db.prepare("SELECT 1 FROM personal_objects WHERE kind='integration' AND (id GLOB 'integration-memory-receiver:*' OR id GLOB 'integration-memory-key:*') LIMIT 1").get())
+        throw Error("Unanchored integration metadata requires operator reconciliation");
+      db.exec(`CREATE TABLE personal_recovery_metadata_state(
+        singleton INTEGER PRIMARY KEY CHECK(singleton=1),sequence INTEGER NOT NULL CHECK(sequence>=0));
+      INSERT INTO personal_recovery_metadata_state VALUES(1,0);
+      CREATE TABLE personal_recovery_metadata_events(
+        sequence INTEGER PRIMARY KEY AUTOINCREMENT,node_id TEXT NOT NULL,
+        object_id TEXT NOT NULL,object_revision INTEGER NOT NULL CHECK(object_revision>0),
+        value_digest TEXT NOT NULL,created_at INTEGER NOT NULL,
+        UNIQUE(object_id,object_revision));
+      CREATE TRIGGER personal_recovery_metadata_capture AFTER INSERT ON personal_recovery_metadata_events BEGIN
+        UPDATE personal_recovery_metadata_state SET sequence=NEW.sequence WHERE singleton=1;
+      END;
+      CREATE TRIGGER personal_recovery_metadata_no_update BEFORE UPDATE ON personal_recovery_metadata_events BEGIN
+        SELECT RAISE(ABORT,'Immutable integration metadata event');
+      END;
+      CREATE TRIGGER personal_recovery_metadata_no_delete BEFORE DELETE ON personal_recovery_metadata_events BEGIN
+        SELECT RAISE(ABORT,'Immutable integration metadata event');
+      END;
+      ALTER TABLE personal_recovery_source_outbox RENAME TO personal_recovery_source_outbox_v1;
+      CREATE TABLE personal_recovery_source_outbox(
+        id TEXT PRIMARY KEY,source_kind TEXT NOT NULL CHECK(source_kind IN('binding','restriction','metadata')),
+        source_sequence INTEGER NOT NULL CHECK((source_kind='binding' AND source_sequence=0) OR (source_kind!='binding' AND source_sequence>0)),
+        tenant_id TEXT NOT NULL,installation_id TEXT NOT NULL,authority_fingerprint TEXT NOT NULL,
+        value_json TEXT NOT NULL,payload_digest TEXT NOT NULL,
+        state TEXT NOT NULL CHECK(state IN('prepared','confirmed')),anchor_sequence TEXT,anchor_digest TEXT,
+        UNIQUE(source_kind,source_sequence),
+        CHECK((state='prepared' AND anchor_sequence IS NULL AND anchor_digest IS NULL) OR
+          (state='confirmed' AND anchor_sequence IS NOT NULL AND anchor_digest IS NOT NULL)));
+      INSERT INTO personal_recovery_source_outbox
+        SELECT id,CASE WHEN restriction_sequence=0 THEN 'binding' ELSE 'restriction' END,restriction_sequence,
+          tenant_id,installation_id,authority_fingerprint,value_json,payload_digest,state,anchor_sequence,anchor_digest
+          FROM personal_recovery_source_outbox_v1;
+      DROP TABLE personal_recovery_source_outbox_v1;
+      INSERT INTO personal_recovery_source_versions VALUES(2,CAST(strftime('%s','now') AS INTEGER)*1000);`);
+    }
+    if (!versions.some((row) => row.version === 3)) {
+      if (db.prepare("SELECT 1 FROM personal_objects WHERE kind='integration' AND id GLOB 'integration-memory-use:*' LIMIT 1").get())
+        throw Error("Unanchored integration Memory use requires reconciliation");
+      db.exec("INSERT INTO personal_recovery_source_versions VALUES(3,CAST(strftime('%s','now') AS INTEGER)*1000)");
+    }
+    if (!versions.some((row) => row.version === 4)) {
+      if (db.prepare("SELECT 1 FROM personal_objects WHERE kind='integration' AND id GLOB 'integration-memory-source:*' LIMIT 1").get())
+        throw Error("Unanchored integration Memory source requires reconciliation");
+      db.exec("INSERT INTO personal_recovery_source_versions VALUES(4,CAST(strftime('%s','now') AS INTEGER)*1000)");
+    }
+    migratePersonalPrivateMemoryUses(db);
+    migratePersonalMemoryExchangeJournal(db);
+    migratePersonalMemoryStatusJournal(db);
+    migratePersonalIntegrationIdentityFences(db);
+    migratePersonalIntegrationAuth(db);
+  }).immediate();
+  migratePersonalIntegrationPairing(db);
+}
+export {
+  migratePersonalRecoverySource,
+  personalRecoverySourceObjects
+};

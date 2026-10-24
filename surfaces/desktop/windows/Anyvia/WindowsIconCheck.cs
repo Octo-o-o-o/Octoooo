@@ -23,7 +23,7 @@ internal static class WindowsIconCheck
     {
         using var bitmap = new Bitmap(size,size,PixelFormat.Format32bppArgb);
         var background=ColorTranslator.FromHtml(dark?"#202020":"#FFFFFF");
-        var primary=ColorTranslator.FromHtml(dark?"#F7F5F0":"#202320"); var copper=ColorTranslator.FromHtml(dark?"#D99270":"#B76546");
+        var primary=ColorTranslator.FromHtml(dark?"#F7F5F0":"#202320"); var copper=ColorTranslator.FromHtml("#B76546");
         using(var graphics=Graphics.FromImage(bitmap)) {
             graphics.Clear(background); var dc=graphics.GetHdc();
             try { if(!DrawIconEx(dc,0,0,handle,size,size,0,IntPtr.Zero,3))throw new InvalidDataException("DrawIconEx failed: "+name); }
@@ -42,7 +42,7 @@ internal static class WindowsIconCheck
         // loaders above. Resolved links must still draw both brand colors and
         // retain the three corners outside that standard Windows overlay.
         if(primaryPixels==0||accentPixels==0||!Near(bitmap.GetPixel(0,0),background)||!Near(bitmap.GetPixel(size-1,0),background)||!Near(bitmap.GetPixel(size-1,size-1),background)||
-            (!shortcutOverlay&&(Math.Abs((right-left+1)-size*(compact?0.92:0.80))>2.5||
+            (!shortcutOverlay&&(Math.Abs((right-left+1)-size*(!compact&&size>96?0.68:0.85))>2.5||
             Math.Abs((left+right)/2.0-(size-1)/2.0)>2||Math.Abs((top+bottom)/2.0-(size-1)/2.0)>2)))
             throw new InvalidDataException("Native icon role/palette/background mismatch: "+name+" ("+size+", width="+(right-left+1)+")");
         return new{name,size,primaryPixels,accentPixels,renderedWidth=right-left+1,geometryValidated=!shortcutOverlay,windowsShortcutOverlay=shortcutOverlay,passed=true};

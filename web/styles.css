@@ -1,3 +1,4 @@
+@import "./ui-palette.css";
 /* Octoooo Web Surface · 设计系统
  * 三套皮肤（console / paper / phosphor）通过 html[data-skin] 切换；
  * e-ink 低功耗模式通过 html[data-eink] 叠加，优先级最高。

@@ -28,6 +28,8 @@
     "@anyvia/contracts": "workspace:*",
     "@larksuiteoapi/node-sdk": "1.74.0",
     "@modelcontextprotocol/server": "2.3.1",
+    "@peculiar/x509": "2.1.0",
+    "reflect-metadata": "0.2.2",
     "@simplewebauthn/server": "14.0.3",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",

@@ -200,47 +200,14 @@ struct VoiceBlocks: View {
     }
 }
 
-/// anyvia-mark.svg 几何：主笔画（左斜 A）+ 铜色副笔画；深色主题用浅色主笔画。
+/// Approved Brand01 image sets preserve path geometry and reverse colors.
 struct AnyviaMark: View {
     var size: CGFloat = 24
     @Environment(\.colorScheme) private var colorScheme
-
-    private var primary: Color {
-        colorScheme == .dark ? Color(red: 0.93, green: 0.95, blue: 0.98) : Color(red: 0.13, green: 0.14, blue: 0.12)
-    }
-    private var copper: Color {
-        colorScheme == .dark ? Color(red: 0.85, green: 0.57, blue: 0.44) : Color(red: 0.72, green: 0.40, blue: 0.27)
-    }
-
+    private var role: String { size <= 24 ? "Micro" : size <= 32 ? "Small" : "Compact" }
     var body: some View {
-        Canvas { context, canvasSize in
-            let scale = min(canvasSize.width / 162.9, canvasSize.height / 124)
-            let transform = CGAffineTransform(scaleX: scale, y: scale).translatedBy(x: 12 * scale, y: 12 * scale)
-            var main = Path()
-            main.move(to: CGPoint(x: 3.27, y: 94.71))
-            main.addQuadCurve(to: CGPoint(x: 6.22, y: 100), control: CGPoint(x: 2.4, y: 98.2))
-            main.addLine(to: CGPoint(x: 40.27, y: 100))
-            main.addQuadCurve(to: CGPoint(x: 44.88, y: 97.43), control: CGPoint(x: 43.2, y: 100))
-            main.addLine(to: CGPoint(x: 88.15, y: 27.15))
-            main.addQuadCurve(to: CGPoint(x: 88.21, y: 24.07), control: CGPoint(x: 88.4, y: 25.6))
-            main.addLine(to: CGPoint(x: 77.55, y: 5.16))
-            main.addQuadCurve(to: CGPoint(x: 58.92, y: 4.79), control: CGPoint(x: 73.6, y: -1.2))
-            main.closeSubpath()
-            var accent = Path()
-            accent.move(to: CGPoint(x: 77.46, y: 52.01))
-            accent.addQuadCurve(to: CGPoint(x: 79.74, y: 48.16), control: CGPoint(x: 77.2, y: 49.9))
-            accent.addLine(to: CGPoint(x: 106.75, y: 48.16))
-            accent.addQuadCurve(to: CGPoint(x: 109.75, y: 49.88), control: CGPoint(x: 108.4, y: 48.16))
-            accent.addLine(to: CGPoint(x: 136.59, y: 96.1))
-            accent.addQuadCurve(to: CGPoint(x: 134.34, y: 100), control: CGPoint(x: 137.2, y: 98.6))
-            accent.addLine(to: CGPoint(x: 106.65, y: 100))
-            accent.addQuadCurve(to: CGPoint(x: 102.47, y: 97.53), control: CGPoint(x: 104.6, y: 100))
-            accent.closeSubpath()
-            context.fill(main.applying(transform), with: .color(primary))
-            context.fill(accent.applying(transform), with: .color(copper))
-        }
-        .frame(width: size * 1.314, height: size)
-        .accessibilityHidden(true)
+        Image("AnyviaMark" + role).resizable().aspectRatio(contentMode: .fit)
+            .frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 #endif

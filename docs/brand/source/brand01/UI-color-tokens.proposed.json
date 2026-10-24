@@ -1,0 +1,56 @@
+{
+  "status": "proposal-awaiting-owner-confirmation",
+  "logo": {
+    "ink": "#202320",
+    "tail": "#B76546",
+    "reverse": "#F7F5F0"
+  },
+  "light": {
+    "ink": "#202320",
+    "action": "#A65336",
+    "hover": "#91452D",
+    "pressed": "#7C3A26",
+    "onAction": "#FFFFFF",
+    "link": "#92482F",
+    "tint": "#F4E8E1",
+    "tintHover": "#EEDBD0",
+    "focus": "#A65336",
+    "canvas": "#F7F5F0",
+    "paper": "#FFFDFA",
+    "muted": "#5E625D",
+    "line": "#DCDED5",
+    "inset": "#F0EDE5",
+    "stage": "#EEECE6"
+  },
+  "dark": {
+    "ink": "#EDEEE6",
+    "action": "#D99A7C",
+    "hover": "#E5AD91",
+    "pressed": "#C98565",
+    "onAction": "#202320",
+    "link": "#E5AD91",
+    "tint": "#3B2B25",
+    "tintHover": "#4A3329",
+    "focus": "#D99A7C",
+    "canvas": "#171C18",
+    "paper": "#202821",
+    "muted": "#A5AFA1",
+    "line": "#41483F",
+    "inset": "#252E27",
+    "stage": "#111511"
+  },
+  "rollout": [
+    "Approve palette and visual density in demo",
+    "Update shared semantic tokens, role descriptions and generated projections",
+    "Update desktop runtime bridge, preset ramps, action and selection aliases",
+    "Adapt website, mobile native and admin bindings; preserve customer themes and semantic status colors",
+    "Run token/component/drift/type checks and real light/dark surface captures"
+  ],
+  "revision": "v2-paper-surfaces",
+  "references": [
+    "C:/WorkSpace/Octoooo/docs/brand/ui-layout.md",
+    "C:/WorkSpace/Octoooo/apps/web/src/shared/theme.css",
+    "C:/WorkSpace/Octoooo/surfaces/desktop/windows/Anyvia/DesktopStyle.cs",
+    "C:/WorkSpace/Octoooo/artifacts/windows-ui-refinement-20261022/walkthrough-final/same-window-full-web.png"
+  ]
+}

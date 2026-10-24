@@ -1,4 +1,5 @@
 import {timingSafeEqual} from "node:crypto";
+import type {ProductBridgeOwnerPort} from '../../modules/shared/product-bridge-port.js';
 import type Database from "better-sqlite3";
 import type {PersonalWriteBoundary} from "@anyvia/contracts/types";
 import type {PersonalDataAccess} from "./personal-data-access.js";
@@ -9,6 +10,8 @@ const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{
 interface Row{id:string;space_id:string;profile_id:string;installation_id:string;family_id:string;object_id:string;revision:number;epoch:number;state:string;quarantined:number}
 /** Saved product attribution is always unverified; actual data/action authorities remain existing domains. */
 export class PersonalProductConnections{
+ bridge:ProductBridgeOwnerPort|null=null;
+ authorized(spaceId:string,id:string,expected:PersonalWriteBoundary){this.boundary(expected);const current=this.get(spaceId,id);if(!this.view(current.value,expected,!!current.row.quarantined).localOAuth.available)throw new ClientError('产品授权连接不可用',409);return structuredClone(current.value);}
  constructor(private db:Database.Database,private vault:PersonalVault,private authority:ProductConnectionAuthority,private data?:PersonalDataAccess){if(!vault.usesDatabase(db)||!authority.usesDatabase(db)||data&&!data.usesDatabase(db))throw Error('Product connection requires authoritative same database');}
  usesDatabase(db:unknown){return db===this.db;}
  profiles(){return structuredClone(productProfiles);}

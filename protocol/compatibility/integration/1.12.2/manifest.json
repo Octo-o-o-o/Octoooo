@@ -1,0 +1,27 @@
+{
+  "format": "anyvia.integration.history-archive/1",
+  "contractVersion": "1.12.2",
+  "schemaDigest": "sha256:aac37aa2c4d57d9226fb8b53a5afe916fe91ab3126dc3f167c92cd288ce902ce",
+  "schemaHashes": {
+    "capabilities.schema.json": "44b0b5a065755e2ee48d7ee5dc3f7b2d39be21b64c2f6dbf5a60a526ef0f467c",
+    "command.schema.json": "eddd84614ce97561c9587dbfde686fda7e07c01badff9854d6a8434809e7cebd",
+    "event.schema.json": "8855bdbeaf451d173925e1d18c64ed1c57c8dab40bd59fe1984f2b50e5b3aa9d",
+    "host2.schema.json": "3aec073af548bc4c9bf295339dbd0f834ab8cec08ff64dae2351cc6f2e67cf82",
+    "ipc-response.schema.json": "3e524902d70764b07b2d53534fbeaa256527d559285e44ba261b4009951cad3b",
+    "ipc.schema.json": "ad51ac66fdaa495336769d6ae8ff2c5a069d399f27cf33738fe036d19edfd59b",
+    "memory-source-proof.schema.json": "9cdb5bbcd7ac8cee6b604044aa80fe561fcc5f1660864ebd04e102161a61f685",
+    "memory-source-registration.schema.json": "d3ac1657086bc2949172e98c681b141d966948909a9280da351aa5bc32b86db5",
+    "memory-source-status-request.schema.json": "d772ffd34b9b41095150cffdca6fc5187cb0e0a653e5bad0d679496114890c78",
+    "memory-source-status.schema.json": "6da22d328b3afd90cbb370227957552b4594e42981fac73cdba4b70e86251852",
+    "pairing-approval.schema.json": "53b17c2cf4102deceadc416495ca780ba7c8a4e1d960d9cbebf0a7eb701bcd77",
+    "pairing-invite.schema.json": "a7ba6054003fffe8eaf8a1378076b9369bcd88eab4512818d69480ef3d6cdcb1",
+    "receipt.schema.json": "18c7aec1d88c0be85de78c91204bb41e475c5b809474906e29dd016222a9f457",
+    "snapshot.schema.json": "f259ee6a296d9b758771dd625dfe0993ea50ed171245ac7e643844caececbc08",
+    "ticket2.schema.json": "201c9998748eb50660ecee27a261a6c3b5c59b5f00151194a0bc2a668140bf7b"
+  },
+  "sourceManifestSha256": "d119f700236472ff8d8980a6ec2c1c09e61389ffdc73ec345b53451e73892494",
+  "packageVersion": "0.1.0-local.20",
+  "tarballSha256": "662077b158451f5dda75ada6b832997dc8a4650299f167398d59930c9544f8bb",
+  "goldenSha256": "5043da8782e5c3f1e6cd7bd0de81919b13e1dbab2d48220ed86d12d65fbcbd96",
+  "policy": "ORIGINAL_STRICT_SCHEMA_RECEIPTS_QUERY_DRAIN_ONLY_NO_NEW_ADMISSION"
+}

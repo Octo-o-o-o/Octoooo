@@ -5,29 +5,49 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import tseslint from "typescript-eslint";
 
 const roots = ["protocol", "packages/client", "packages/connector-api", "apps/gateway", "apps/web", "apps/agent-host"];
+// Exact capabilities used by core modules. New builtins require boundary review;
+// prefixes would also admit filesystem/network subpaths and module loaders.
+const coreBuiltins = new Set(["node:crypto", "node:perf_hooks"]);
 const allowed: Record<string, readonly string[]> = {
   "@anyvia/agent-host": ["@anyvia/contracts", "@anyvia/connector-api"], "@anyvia/contracts": [], "@anyvia/client": ["@anyvia/contracts"], "@anyvia/connector-api": ["@anyvia/contracts"],
   "@anyvia/gateway": ["@anyvia/contracts", "@anyvia/client", "@anyvia/connector-api"], "@anyvia/web": ["@anyvia/client", "@anyvia/contracts"],
 };
-export function importSpecifiers(source: string, filePath: string): string[] {
+export function importDependencies(source: string, filePath: string): Array<{ specifier: string; typeOnly: boolean }> {
   const parse = tseslint.parser.parseForESLint as (source: string, options: { filePath: string; ecmaFeatures: { jsx: boolean } }) => { ast: unknown };
   const ast = parse(source, { filePath, ecmaFeatures: { jsx: filePath.endsWith(".tsx") } }).ast;
-  const imports: string[] = [];
+  const imports: Array<{ specifier: string; typeOnly: boolean }> = [];
   function visit(value: unknown): void {
     if (Array.isArray(value)) { value.forEach(visit); return; }
     if (!value || typeof value !== "object") return;
     const node = value as Record<string, unknown>;
+    if (node.type === "TSImportEqualsDeclaration") {
+      const reference = node.moduleReference as { type?: string; expression?: { value?: unknown } } | undefined;
+      if (reference?.type === "TSExternalModuleReference") {
+        assert.equal(typeof reference.expression?.value, "string", `Computed import forbidden: ${filePath}`);
+        imports.push({ specifier: reference.expression!.value as string, typeOnly: node.importKind === "type" });
+      }
+    }
     if (["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression", "TSImportType"].includes(String(node.type))) {
       const specifier = (node.source ?? node.argument) as { value?: unknown } | undefined;
-      if (specifier) { assert.equal(typeof specifier.value, "string", `Computed import forbidden: ${filePath}`); imports.push(specifier.value as string); }
+      if (specifier) {
+        assert.equal(typeof specifier.value, "string", `Computed import forbidden: ${filePath}`);
+        const members = node.specifiers as Array<{ importKind?: string; exportKind?: string }> | undefined;
+        const typeOnly = node.type === "TSImportType" || node.importKind === "type" || node.exportKind === "type"
+          || !!members?.length && members.every(member => member.importKind === "type" || member.exportKind === "type");
+        imports.push({ specifier: specifier.value as string, typeOnly });
+      }
     }
     if (node.type === "CallExpression" && (node.callee as { name?: string } | undefined)?.name === "require") {
       const specifier = (node.arguments as Array<{ value?: unknown }>)[0];
-      assert.equal(typeof specifier?.value, "string", `Computed require forbidden: ${filePath}`); imports.push(specifier!.value as string);
+      assert.equal(typeof specifier?.value, "string", `Computed require forbidden: ${filePath}`); imports.push({ specifier: specifier!.value as string, typeOnly: false });
     }
     for (const [key, child] of Object.entries(node)) if (!["tokens", "comments", "loc", "range", "parent"].includes(key)) visit(child);
   }
-  visit(ast); return [...new Set(imports)];
+  visit(ast); return imports;
+}
+
+export function importSpecifiers(source: string, filePath: string): string[] {
+  return [...new Set(importDependencies(source, filePath).map(edge => edge.specifier))];
 }
 
 export function assertAcyclic(edges: Map<string, Set<string>>): void {
@@ -42,7 +62,7 @@ export function assertAcyclic(edges: Map<string, Set<string>>): void {
   for (const node of edges.keys()) visit(node, []);
 }
 
-export function assertModuleEdge(source: string, specifier: string, destination?: string): void {
+export function assertModuleEdge(source: string, specifier: string, destination?: string, typeOnly = false): void {
   source = source.replaceAll("\\", "/");
   destination = destination?.replaceAll("\\", "/");
   if (!source.includes("/modules/")) return;
@@ -51,8 +71,10 @@ export function assertModuleEdge(source: string, specifier: string, destination?
     const layer = source.match(/\/(domain|application|ports)\//)?.[1];
     if (layer === "domain" || layer === "ports") assert(!destination?.includes("/application/"), `Inner layer imports application: ${source} -> ${specifier}`);
   } else {
-    assert(specifier.startsWith("node:") || (specifier === "@anyvia/contracts" || specifier.startsWith("@anyvia/contracts/")) || specifier === "@anyvia/connector-api", `Core imports infrastructure: ${source} -> ${specifier}`);
-    assert(!["node:http", "node:https", "node:sqlite", "node:fs", "node:child_process"].includes(specifier), `Core imports infrastructure: ${source} -> ${specifier}`);
+    // This public connector entry exports interfaces only. Erased imports are
+    // permitted; runtime/dynamic imports and other subpaths remain forbidden.
+    const connectorTypes = typeOnly && specifier === "@anyvia/connector-api/integration";
+    assert(coreBuiltins.has(specifier) || (specifier === "@anyvia/contracts" || specifier.startsWith("@anyvia/contracts/")) || specifier === "@anyvia/connector-api" || connectorTypes, `Core imports infrastructure: ${source} -> ${specifier}`);
   }
 }
 
@@ -75,9 +97,9 @@ export function checkWorkspaces(root: string): { packages: number; files: number
     for (const file of sourceFiles) {
       const source = readFileSync(file, "utf8"); count++;
       const moduleEdges = new Set<string>(); moduleGraph.set(file, moduleEdges);
-      for (const specifier of importSpecifiers(source, file)) {
+      for (const { specifier, typeOnly } of importDependencies(source, file)) {
         edgeCount++;
-        assertModuleEdge(file, specifier, specifier.startsWith(".") ? resolve(dirname(file), specifier) : undefined);
+        assertModuleEdge(file, specifier, specifier.startsWith(".") ? resolve(dirname(file), specifier) : undefined, typeOnly);
         if (specifier.startsWith(".")) {
           if (specifier.endsWith(".node")) continue; // Native addons are runtime assets, not source edges.
           const destination = resolve(dirname(file), specifier);

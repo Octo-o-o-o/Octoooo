@@ -1,6 +1,6 @@
 {
   "name": "@anyvia/contracts",
-  "version": "0.1.0-local.1",
+  "version": "0.1.0-local.44",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,6 +10,30 @@
     "generated"
   ],
   "exports": {
+    "./host-integration-pairing-file": {
+      "types": "./generated/node/host-integration-pairing-file.d.ts",
+      "node": "./generated/node/host-integration-pairing-file.js"
+    },
+    "./host-integration-pairing": {
+      "types": "./generated/node/host-integration-pairing.d.ts",
+      "node": "./generated/node/host-integration-pairing.js"
+    },
+    "./integration-memory-compiler": {
+      "types": "./generated/node/integration-memory-compiler.d.ts",
+      "node": "./generated/node/integration-memory-compiler.js"
+    },
+    "./host-enrollment": {
+      "types": "./generated/node/host-enrollment.d.ts",
+      "node": "./generated/node/host-enrollment.js"
+    },
+    "./host-bootstrap": {
+      "types": "./generated/node/host-bootstrap.d.ts",
+      "node": "./generated/node/host-bootstrap.js"
+    },
+    "./personal-execution": {
+      "types": "./generated/node/personal-execution.d.ts",
+      "default": "./generated/node/personal-execution.js"
+    },
     ".": {
       "types": "./generated/node/contracts.d.ts",
       "node": "./generated/node/contracts.js"
@@ -76,9 +100,65 @@
       "types": "./generated/node/opencode-control.d.ts",
       "node": "./generated/node/opencode-control.js"
     },
+    "./integration": {
+      "types": "./generated/node/integration.d.ts",
+      "default": "./generated/node/integration.js"
+    },
+    "./integration-digest": {
+      "types": "./generated/node/integration-digest.d.ts",
+      "node": "./generated/node/integration-digest.js"
+    },
+    "./integration-memory-source": {
+      "types": "./generated/node/integration-memory-source.d.ts",
+      "node": "./generated/node/integration-memory-source.js"
+    },
+    "./integration-memory-lifecycle": {
+      "types": "./generated/node/integration-memory-lifecycle.d.ts",
+      "node": "./generated/node/integration-memory-lifecycle.js"
+    },
+    "./integration-memory-source-transport": {
+      "types": "./generated/node/integration-memory-source-transport.d.ts",
+      "node": "./generated/node/integration-memory-source-transport.js"
+    },
+    "./integration-memory-private-exchange": {
+      "types": "./generated/node/integration-memory-private-exchange.d.ts",
+      "node": "./generated/node/integration-memory-private-exchange.js"
+    },
+    "./integration-model-catalog": {
+      "types": "./generated/node/integration-model-catalog.d.ts",
+      "node": "./generated/node/integration-model-catalog.js"
+    },
+    "./integration-memory-authority": {
+      "types": "./generated/node/integration-memory-authority.d.ts",
+      "node": "./generated/node/integration-memory-authority.js"
+    },
+    "./integration-memory-projection": {
+      "types": "./generated/node/integration-memory-projection.d.ts",
+      "node": "./generated/node/integration-memory-projection.js"
+    },
+    "./integration-history": {
+      "types": "./generated/node/integration-history.d.ts",
+      "node": "./generated/node/integration-history.js"
+    },
     "./host-runtime-policy": {
       "types": "./generated/node/host-runtime-policy.d.ts",
       "node": "./generated/node/host-runtime-policy.js"
+    },
+    "./integration-strong-auth": {
+      "types": "./generated/node/integration-strong-auth.d.ts",
+      "node": "./generated/node/integration-strong-auth.js"
+    },
+    "./integration-source-writers": {
+      "types": "./generated/node/integration-source-writers.d.ts",
+      "node": "./generated/node/integration-source-writers.js"
+    },
+    "./integration-pairing-disposition": {
+      "types": "./generated/node/integration-pairing-disposition.d.ts",
+      "node": "./generated/node/integration-pairing-disposition.js"
+    },
+    "./host-integration-pairing-disposition": {
+      "types": "./generated/node/host-integration-pairing-disposition.d.ts",
+      "node": "./generated/node/host-integration-pairing-disposition.js"
     }
   },
   "dependencies": {

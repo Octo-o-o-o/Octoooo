@@ -1,0 +1,5 @@
+import type {IntegrationBudget,IntegrationOperation,IntegrationWorkspace} from './integration.js';
+export interface PersonalA2ACredentialInput {id:string;clientId:string;name:string;connectionId:string;workspaceId:string;publicKey:{kty:'EC';crv:'P-256';x:string;y:string};operations:IntegrationOperation[];budget:IntegrationBudget;commandTtlMs:number;expiresAt:number}
+export interface PersonalA2ACredentialView {id:string;revision:number;policyRevision:string;clientId:string;credentialEpoch:string;connectionEpoch:string;name:string;jkt:string;connectionId:string;endpoint:string;workspace:IntegrationWorkspace;operations:IntegrationOperation[];budget:IntegrationBudget;commandTtlMs:number;expiresAt:number;state:'prepared'|'active'|'revoked'}
+export type PersonalA2AOwnerRequest={action:'a2a.prepare';input:PersonalA2ACredentialInput}|{action:'a2a.list';connectionId:string}|{action:'a2a.revoke';connectionId:string;id:string;expectedRevision:number};
+export type PersonalA2AOwnerResult={kind:'a2a_credentials';connectionId:string;items:PersonalA2ACredentialView[]}|{kind:'a2a_credential_prepared';credential:PersonalA2ACredentialView;token:string|null};

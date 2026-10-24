@@ -9,6 +9,9 @@ interface Entry { id: string; transport: string; method?: string; entry: string;
 type Json = Record<string, unknown>;
 const reference = (name: string) => ({ $ref: `../contracts/${name}.schema.json` });
 const responseContracts: Record<string, string> = {
+ 'execution.integrationMemorySource':'integration/memory-private-response',
+ 'personal.executionStatus':'owner/personal-execution','personal.executionSetup':'owner/personal-execution',
+ "personal.trayStatus":"owner/personal-tray-status",
  "execution.tasks":"host/tasks", "execution.submit":"host/task", "execution.cancel":"host/task", "execution.hostReceipt":"host/task", "execution.hostReceipts":"host/task",
  "personal.saydoBusiness":"owner/personal-saydo-business",
  "personal.backupRead":"owner/personal-backup","personal.backupWrite":"owner/personal-backup",
@@ -80,6 +83,9 @@ const responseContracts: Record<string, string> = {
   "routing.explain": "owner/routing",
   "identity.approve": "owner/approval",
   "identity.pending": "owner/pairings",
+  "identity.attention": "owner/pairing-attention",
+  "identity.ignore": "owner/pairing-attention",
+  "identity.clearIgnored": "owner/pairing-attention",
   "identity.devices": "owner/devices",
   "identity.revoke": "owner/revoke",
   "identity.rotate": "owner/rotate",
@@ -120,7 +126,11 @@ function files(root: string): string[] { return readdirSync(root, { withFileType
 
 function contractLinks(root: string, path: string): Json {
   let consumers: string[], tests: string[], fixtures: string[] = [];
-  if (path.startsWith("host/")) {
+  if(path==='owner/personal-execution.schema.json'){
+    consumers=['apps/gateway/src/gateway/personal-execution-http.ts','apps/gateway/src/gateway/personal-integration-owner-http.ts','apps/gateway/src/gateway/personal-execution.ts','apps/gateway/src/gateway/personal-execution-owner-database.ts','apps/web/src/owner/personal-execution.tsx','apps/web/src/owner/personal-execution-hosts.tsx','apps/web/src/owner/personal-integration-authenticators.tsx'];tests=['tests/integration-personal-execution.test.ts','tests/integration-execution-http.test.ts','tests/integration-personal-host-control.test.ts','tests/integration-personal-owner-database.test.ts','tests/integration-personal-runtime-composition.test.ts'];
+  }else if (path === "owner/personal-tray-status") {
+    consumers = ["apps/gateway/src/gateway/personal-tray-status.ts", "surfaces/desktop/windows/Anyvia/TrayState.cs", "surfaces/desktop/macos/TrayState.swift"]; tests = ["tests/personal-tray-status.test.ts"];
+  } else if (path.startsWith("host/")) {
     consumers = ["apps/gateway/src/adapters/host-transport/server.ts", "apps/agent-host/src/supervisor.ts", "packages/client/src/execution.ts", "protocol/src/host.ts"]; tests = ["tests/multi-device-execution.test.ts", "tests/multi-device-host.test.ts", "tests/multi-device-collaboration.test.ts"];
   } else if (path.startsWith("source-delivery/")) {
     consumers = ["apps/gateway/src/gateway/source-delivery-http.ts"];
@@ -199,6 +209,46 @@ function contractLinks(root: string, path: string): Json {
     consumers = path.includes("provider-inventory") ? ["apps/gateway/src/providers.ts"] : ["packages/client/src/client.ts", "apps/gateway/src/gateway/protocol.ts"];
     tests = ["tests/contracts.test.ts", "tests/architecture-package.test.ts"];
     fixtures = ["tests/fixtures/architecture/validation.json"];
+  } else if(path==='host-integration-pairing-file.schema.json'||path==='host-integration-pairing-proposal.schema.json'){
+    consumers=['protocol/src/host-integration-pairing.ts','protocol/src/host-integration-pairing-file.ts','apps/agent-host/src/integration-pairing-files.ts','apps/gateway/src/gateway/personal-execution.ts'];
+    tests=['tests/integration-pairing-file-contract.test.ts','tests/integration-pairing-proposal.test.ts'];fixtures=['protocol/fixtures/host-integration-pairing-file.json'];
+  } else if (path === 'host-enrollment.schema.json') {
+    consumers=['protocol/src/host-enrollment.ts','apps/gateway/src/adapters/host-transport/enrollment.ts','apps/agent-host/src/host-enrollment.ts'];
+    tests=['tests/integration-host-enrollment.test.ts','tests/integration-host-setup-golden.test.ts'];fixtures=['tests/fixtures/contracts/host-setup.json'];
+  } else if (path === 'host-bootstrap.schema.json') {
+    consumers=['protocol/src/host-bootstrap.ts','apps/gateway/src/gateway/personal-execution-pki.ts','apps/agent-host/src/host-setup.ts'];
+    tests=['tests/integration-host-bootstrap.test.ts','tests/integration-host-setup-golden.test.ts'];fixtures=['tests/fixtures/contracts/host-setup.json'];
+  } else if (path.startsWith('integration/')) {
+    consumers = ['protocol/src/integration.ts', 'protocol/src/integration-digest.ts', 'packages/connector-api/src/integration.ts'];
+    tests = ['tests/integration-contract.test.ts'];
+    fixtures = ['protocol/fixtures/integration/golden.json'];
+    if(path==='integration/pairing-disposition.schema.json'){
+      consumers.push('protocol/src/integration-pairing-disposition.ts','protocol/src/integration-history-runtime.ts');
+      tests.push('tests/integration-pairing-disposition.test.ts');fixtures.push('scripts/integration-pairing-disposition-fixtures.ts');
+    }
+    if(/^integration\/(source-writer|result-export|artifact-production|message-persistence)/.test(path)){
+      consumers.push('protocol/src/integration-source-writers.ts','protocol/src/integration-source-writers-types.ts','protocol/src/integration-memory-controller-types.ts','protocol/src/integration-memory-boundary-types.ts');
+      tests.push('tests/integration-source-writers.test.ts');fixtures.push('scripts/integration-source-writers-fixtures.ts');
+    }
+    if(path==='integration/model-route.schema.json'){consumers.push('protocol/src/integration-model-catalog.ts');tests.push('tests/integration-model-catalog.test.ts');}
+    if(path.startsWith('integration/memory-')){
+      const original=['memory-source-registration','memory-source-proof','memory-source-status-request','memory-source-status'].some(name=>path===`integration/${name}.schema.json`);
+      const transport=['memory-source-request','memory-source-response','memory-source-ack','memory-source-poll','memory-source-page','memory-cloud-processor'].some(name=>path===`integration/${name}.schema.json`);
+      const privateExchange=['memory-private-preflight','memory-authority-projection','memory-closed-snapshot','memory-compiler-projection','memory-private-preparation','memory-private-request','memory-private-response','memory-private-ack','memory-private-poll','memory-private-page'].some(name=>path===`integration/${name}.schema.json`);
+      if(['memory-authority-receipt','memory-authority-state'].some(name=>path===`integration/${name}.schema.json`)){consumers.push('protocol/src/integration-memory-authority.ts');tests.push('tests/integration-memory-authority.test.ts');}
+      if(path==='integration/memory-compiler-state.schema.json'){consumers.push('protocol/src/integration-memory-compiler.ts','apps/gateway/src/adapters/sqlite/personal-integration-memory-compiler-directory.ts');tests.push('tests/integration-memory-compiler.test.ts');}
+      consumers.push(original?'protocol/src/integration-memory-source.ts':transport?'protocol/src/integration-memory-source-transport.ts':privateExchange?'protocol/src/integration-memory-private-exchange.ts':'protocol/src/integration-memory-lifecycle.ts');
+      tests.push(original?'tests/integration-memory-source.test.ts':transport?'tests/integration-memory-source-transport.test.ts':privateExchange?'tests/integration-memory-private-exchange.test.ts':'tests/integration-memory-lifecycle.test.ts');
+      if(privateExchange){consumers.push('protocol/src/integration-memory-projection.ts');tests.push('tests/integration-memory-projection.test.ts');}
+      if(['memory-private-request','memory-private-response','memory-private-ack','memory-private-poll','memory-private-page'].some(name=>path===`integration/${name}.schema.json`)){
+        consumers.push('apps/agent-host/src/integration-private-source-transport.ts','apps/agent-host/src/integration-source-journal.ts','apps/agent-host/src/integration-source-relay.ts');
+        tests.push('tests/integration-memory-host-journal.test.ts','tests/integration-memory-host-relay.test.ts');
+      }
+      if(['memory-private-request','memory-private-response'].some(name=>path===`integration/${name}.schema.json`)){
+        consumers.push('apps/gateway/src/adapters/sqlite/personal-integration-memory-source-authorizer.ts','apps/gateway/src/gateway/personal-integration-memory-runtime.ts','apps/gateway/src/adapters/host-transport/server.ts');
+        tests.push('tests/integration-memory-source-link-fence.test.ts','tests/integration-memory-source-https.test.ts','tests/integration-memory-production-composition.test.ts');
+      }
+    }
   } else throw new Error(`Missing contract consumer/fixture map: ${path}`);
   for (const source of [...consumers, ...tests, ...fixtures]) assert(readFileSync(join(root, source)).length > 0, `Missing contract source: ${source}`);
   return { consumers, fixtureSources: fixtures.map(source => ({ source, sha256: createHash("sha256").update(readFileSync(join(root, source))).digest("hex") })),
@@ -234,6 +284,11 @@ export function apiDocuments(root: string): Record<string, Json> {
     }
     if (entry.useCase === "personal.uploadAttachment") operation.requestBody = { required: true, content: { "application/octet-stream": { schema: { type: "string", format: "binary" } } } };
     if (entry.useCase === "execution.hostReceipts") operation.requestBody = { required: true, content: { "application/json": { schema: reference("host/receipt-batch") } } };
+    if(entry.useCase==='execution.integrationMemorySource'){
+      operation.requestBody={required:true,content:{'application/json':{schema:reference('integration/memory-private-request')}}};
+      for(const name of ['X-Anyvia-Tenant','X-Anyvia-Node','X-Anyvia-Epoch'])parameters.push({name,in:'header',required:true,schema:{type:'string'}});
+      operation['x-original-authorization']='Host mTLS/current Host2 profile plus Native-signed request; original Personal recipient, DataAccess/use journal, Source key, current Native policy and independent Recovery head. Durable response before write; final synchronous original guard. No permission from Host certificate alone.';
+    }
     if(entry.useCase.startsWith("mcp.")){
       operation["x-protocol"]="OAuth 2.1 authorization-code/S256 or official MCP SDK JSON-RPC; never Owner DTO or generic protocol-version projection";
       if(entry.useCase==="mcp.token"||entry.useCase==="mcp.revoke")operation.requestBody={required:true,description:"Bounded form; exact grant-type fields and duplicate-parameter rejection are enforced by personal-mcp-oauth-http",content:{"application/x-www-form-urlencoded":{}}};

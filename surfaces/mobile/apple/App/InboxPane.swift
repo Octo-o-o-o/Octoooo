@@ -149,8 +149,8 @@ struct InboxPane<Accessories: View>: View {
             .font(.subheadline)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .foregroundStyle(selected ? Color.white : Color.primary)
-            .background(selected ? Color.accentColor : Color(uiColor: .tertiarySystemFill), in: Capsule())
+            .foregroundStyle(selected ? AnyviaTheme.onAccent : AnyviaTheme.ink)
+            .background(selected ? AnyviaTheme.accent : AnyviaTheme.inset, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier ?? "inbox-\(title)")
@@ -216,6 +216,7 @@ struct ActivityDetailView: View {
                     if !store.readonly && store.scopes.contains("activity:read") {
                         Button(item.value.missing("read_at") ? "标为已读" : "已读") { Task { await store.markRead(item) } }
                             .buttonStyle(.borderedProminent)
+                            .foregroundStyle(AnyviaTheme.onAccent)
                             .disabled(!item.value.missing("read_at"))
                             .accessibilityIdentifier("mark-read")
                         Button(item.value.text("status") == "dismissed" ? "已忽略" : "忽略此提醒") { Task { await store.dismiss(item) } }

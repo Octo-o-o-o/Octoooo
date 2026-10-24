@@ -31,9 +31,9 @@ export async function seedExecution(database: ExecutionDatabase, tenant = "tenan
   add("vaults", "private:alice", { owner_id: "alice", authority_id: "authority-a", generation: "1", locked: false });
   await database.transact({ ...fixtureScope(tenant, "alice", at), device: null, service: true }, { reads: [], apply: () => ({ result: undefined, writes }) });
 }
-export async function executionFixture(path = ":memory:") {
+export async function executionFixture(path = ":memory:",at=fixtureTime) {
   const raw = new Database(path); const database = new SqliteExecutionDatabase(raw, { migrate: true }); raw.prepare("INSERT INTO collaboration_tenant_guard(tenant_id,authority_id,quarantined) VALUES('tenant-a','authority-a',0)").run();
-  await seedExecution(database); const keys = new ScopedKeyring(); keys.unlock({ id: "key-1", tenant: "tenant-a", owner: "alice", vault: "private:alice", authorizationGeneration: "1", key: randomBytes(32) });
+  await seedExecution(database,'tenant-a',at); const keys = new ScopedKeyring(); keys.unlock({ id: "key-1", tenant: "tenant-a", owner: "alice", vault: "private:alice", authorizationGeneration: "1", key: randomBytes(32) });
   const signing = generateKeyPairSync("ed25519"); const signer = { digest: hostDigest, sign: (ticket: Parameters<typeof signTicket>[0]) => signTicket(ticket, "key-a", signing.privateKey) };
   const transactions = new ExecutionTransactions(database, new ScopedPayloadEncryption(keys), signer);
   return { raw, database, transactions, keys, signing, signer, close: async () => { keys.close(); await database.close(); } };

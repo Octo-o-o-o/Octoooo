@@ -1,0 +1,523 @@
+{
+  "version": 1,
+  "scope": "All current workflows and run commands registered; test categories checked separately. This does not prove hosted execution or every runtime skip.",
+  "commonInputs": [
+    ".node-version",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "patches/**",
+    "tsconfig*.json",
+    "packages/**",
+    "protocol/**",
+    "scripts/**",
+    "tests/**",
+    ".github/development-checks.json",
+    "eslint.config.js",
+    ".github/document-checks.json",
+    ".github/test-conditions.json",
+    ".github/secret-scan-exceptions.json"
+  ],
+  "workflows": [
+    {
+      "file": ".github/workflows/windows-desktop.yml",
+      "events": [
+        "push",
+        "pull_request"
+      ],
+      "filtered": true,
+      "inputs": [
+        "apps/agent-host/**",
+        "apps/gateway/**",
+        "apps/web/**",
+        "surfaces/desktop/windows/**",
+        "docs/brand/source/**"
+      ],
+      "jobs": [
+        {
+          "id": "windows-x64",
+          "platform": "windows-2025",
+          "prerequisites": [
+            "Windows native ACL/decoder modules",
+            "verified project runtime",
+            "built Web",
+            "Chromium"
+          ],
+          "commands": [
+            "pnpm install --frozen-lockfile",
+            "pnpm exec playwright install chromium",
+            "node scripts/build-brand-assets.mjs --windows --check",
+            "$runtimeDir = Join-Path $env:RUNNER_TEMP 'anyvia-node22-ipc2' & ./scripts/runtime/install-windows-runtime.ps1 -Destination $runtimeDir | Out-Null if ($LASTEXITCODE -ne 0) { throw 'Project runtime verification failed' } $runtimeDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append & \"$runtimeDir/node.exe\" --version if ($LASTEXITCODE -ne 0) { throw 'Project Node identity failed' }",
+            "python scripts/prepare-opencode-tests.py",
+            "pwsh -File scripts/build-windows.ps1",
+            "pnpm exec tsx scripts/test-windows-private-fs.ts",
+            "pnpm exec tsx scripts/test-windows-decoder.ts",
+            "pwsh -File scripts/test-windows.ps1",
+            "pwsh -File scripts/test-windows-gate.ps1",
+            "python scripts/r6-isolated.py pnpm test:browser",
+            "pwsh -File scripts/test-windows-architecture.ps1",
+            "pwsh -File scripts/test-windows-architecture.ps1 -Firmware",
+            "pnpm test:delivery"
+          ],
+          "conditions": {
+            "pnpm exec tsx scripts/test-windows-decoder.ts": "${{ !cancelled() && steps.windows-build.conclusion == 'success' }}",
+            "pwsh -File scripts/test-windows.ps1": "${{ !cancelled() && steps.windows-build.conclusion == 'success' }}",
+            "pwsh -File scripts/test-windows-gate.ps1": "${{ !cancelled() && steps.windows-build.conclusion == 'success' }}",
+            "python scripts/r6-isolated.py pnpm test:browser": "${{ !cancelled() && steps.windows-build.conclusion == 'success' }}",
+            "pwsh -File scripts/test-windows-architecture.ps1": "${{ !cancelled() && steps.windows-build.conclusion == 'success' }}",
+            "pwsh -File scripts/test-windows-architecture.ps1 -Firmware": "${{ !cancelled() && steps.windows-build.conclusion == 'success' }}",
+            "pnpm test:delivery": "${{ !cancelled() && steps.windows-build.conclusion == 'success' }}"
+          },
+          "ordered": [
+            "pnpm exec playwright install chromium",
+            "node scripts/build-brand-assets.mjs --windows --check",
+            "pwsh -File scripts/build-windows.ps1",
+            "python scripts/r6-isolated.py pnpm test:browser"
+          ],
+          "workingDirectories": {},
+          "nodeRuntime": true
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/public-checks.yml",
+      "events": [
+        "push",
+        "pull_request"
+      ],
+      "filtered": false,
+      "inputs": [],
+      "jobs": [
+        {
+          "id": "contracts-gateway-web",
+          "platform": "ubuntu-latest",
+          "prerequisites": [
+            "C11 compiler",
+            "decoder Docker image",
+            "Chromium",
+            "Firefox",
+            "WebKit"
+          ],
+          "commands": [
+            "pnpm install --frozen-lockfile",
+            "pnpm check:secrets --base \"$CANDIDATE_BASE\"",
+            "pnpm exec playwright install --with-deps chromium firefox webkit",
+            "python3 scripts/docker/build.py avatar-decoder --tag \"$ANYVIA_AVATAR_DECODER_IMAGE\"",
+            "python3 scripts/r6-isolated.py pnpm check:integration-generated",
+            "python3 scripts/r6-isolated.py pnpm gate:full",
+            "python3 scripts/r6-isolated.py pnpm exec vitest run --config vitest.browser.config.ts --project firefox --project webkit",
+            "python3 scripts/r6-isolated.py pnpm test:architecture-package",
+            "python3 scripts/r6-isolated.py pnpm test:delivery",
+            "python3 scripts/r6-isolated.py pnpm exec tsx scripts/test-workspace-packages.ts"
+          ],
+          "ordered": [
+            "pnpm exec playwright install --with-deps chromium firefox webkit",
+            "python3 scripts/r6-isolated.py pnpm gate:full",
+            "python3 scripts/r6-isolated.py pnpm exec vitest run --config vitest.browser.config.ts --project firefox --project webkit"
+          ],
+          "conditions": {
+            "pnpm check:secrets --base \"$CANDIDATE_BASE\"": "${{ github.event_name == 'pull_request' }}"
+          },
+          "workingDirectories": {},
+          "nodeRuntime": true
+        },
+        {
+          "id": "native-provider-macos",
+          "platform": "macos-26",
+          "prerequisites": [
+            "pinned Node/pnpm",
+            "declared fixtures"
+          ],
+          "commands": [
+            "pnpm install --frozen-lockfile",
+            "python3 scripts/prepare-opencode-tests.py",
+            "python3 scripts/prepare-openclaw-tests.py",
+            "pnpm build",
+            "python3 scripts/r6-isolated.py pnpm test",
+            "python3 scripts/r6-isolated.py pnpm test:smoke",
+            "python3 scripts/r6-isolated.py pnpm test:tooling",
+            "python3 scripts/r6-isolated.py pnpm test:native",
+            "pnpm exec playwright install chromium",
+            "python3 scripts/r6-isolated.py pnpm test:browser"
+          ],
+          "ordered": [],
+          "conditions": {},
+          "workingDirectories": {},
+          "nodeRuntime": true
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/multi-device-cloud.yml",
+      "events": [
+        "pull_request"
+      ],
+      "filtered": true,
+      "inputs": [
+        "apps/agent-host/**",
+        "apps/gateway/**"
+      ],
+      "jobs": [
+        {
+          "id": "local-conformance",
+          "platform": "ubuntu-latest",
+          "prerequisites": [
+            "PostgreSQL fixture",
+            "Docker"
+          ],
+          "commands": [
+            "pnpm install --frozen-lockfile",
+            "pnpm build:packages",
+            "pnpm test:multi-device --output \"$RUNNER_TEMP/anyvia-multi-device\" --seed 20261013 --timeout-seconds 900 --postgres",
+            "pnpm exec tsx scripts/test-multi-device-ha.ts --output \"$RUNNER_TEMP/anyvia-ha\" --seed 20261013 --timeout-seconds 300",
+            "pnpm exec tsx scripts/test-multi-device-migration.ts --output \"$RUNNER_TEMP/anyvia-migration\" --seed 20261013 --timeout-seconds 240",
+            "pnpm exec tsx scripts/test-multi-device-crash.ts --output \"$RUNNER_TEMP/anyvia-crash\" --seed 20261013 --timeout-seconds 240",
+            "pnpm exec tsx scripts/test-multi-device-resource-lifecycle.ts --output \"$RUNNER_TEMP/anyvia-resources\" --seed 20261013 --timeout-seconds 120",
+            "python3 scripts/docker/build.py linux-display-tests --tag anyvia-linux-display-tests:multi-device-kernel-ci",
+            "pnpm exec tsx scripts/test-multi-device-linux-worker.ts --output \"$RUNNER_TEMP/anyvia-linux-kernel\" --image anyvia-linux-display-tests:multi-device-kernel-ci --seed 20261013 --timeout-seconds 180"
+          ],
+          "ordered": [],
+          "conditions": {},
+          "workingDirectories": {},
+          "nodeRuntime": true
+        },
+        {
+          "id": "macos-host-lifecycle",
+          "platform": "macos-latest",
+          "prerequisites": [
+            "macOS launchd fixture"
+          ],
+          "commands": [
+            "pnpm install --frozen-lockfile",
+            "pnpm build:packages && pnpm --filter @anyvia/agent-host build",
+            "pnpm exec tsx scripts/test-agent-host-install.ts --output \"$RUNNER_TEMP/anyvia-host-install\" --seed 20261013 --timeout-seconds 300"
+          ],
+          "ordered": [],
+          "conditions": {},
+          "workingDirectories": {},
+          "nodeRuntime": true
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/native-android.yml",
+      "events": [
+        "push",
+        "pull_request"
+      ],
+      "filtered": true,
+      "commonInputs": false,
+      "inputs": [
+        "surfaces/mobile/android/**",
+        "surfaces/mobile/shared/**",
+        "docs/contracts/**",
+        "protocol/docs/contracts/**",
+        ".github/development-checks.json"
+      ],
+      "jobs": [
+        {
+          "id": "android",
+          "platform": "ubuntu-latest",
+          "prerequisites": [
+            "native platform toolchain and fixtures"
+          ],
+          "commands": [
+            "sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'",
+            "./gradlew --no-daemon :core:testDebugUnitTest :app:assembleCompanionDebug :app:assembleDisplayDebug :wear:assembleDebug :app:lintCompanionDebug :app:lintDisplayDebug :wear:lintDebug"
+          ],
+          "ordered": [],
+          "conditions": {},
+          "workingDirectories": {
+            "./gradlew --no-daemon :core:testDebugUnitTest :app:assembleCompanionDebug :app:assembleDisplayDebug :wear:assembleDebug :app:lintCompanionDebug :app:lintDisplayDebug :wear:lintDebug": "surfaces/mobile/android"
+          },
+          "nodeRuntime": false
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/native-apple.yml",
+      "events": [
+        "push",
+        "pull_request"
+      ],
+      "filtered": true,
+      "commonInputs": false,
+      "inputs": [
+        "surfaces/mobile/apple/**",
+        "surfaces/mobile/shared/**",
+        "docs/contracts/**",
+        "protocol/docs/contracts/**",
+        ".github/development-checks.json"
+      ],
+      "jobs": [
+        {
+          "id": "apple-core",
+          "platform": "macos-latest",
+          "prerequisites": [
+            "native platform toolchain and fixtures"
+          ],
+          "commands": [
+            "swift test"
+          ],
+          "ordered": [],
+          "conditions": {},
+          "workingDirectories": {
+            "swift test": "surfaces/mobile/apple"
+          },
+          "nodeRuntime": false
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/native-linux.yml",
+      "events": [
+        "push",
+        "pull_request"
+      ],
+      "filtered": true,
+      "commonInputs": false,
+      "inputs": [
+        "surfaces/linux/display/**",
+        "scripts/docker/**",
+        "docs/contracts/**",
+        "protocol/docs/contracts/**",
+        ".github/development-checks.json"
+      ],
+      "jobs": [
+        {
+          "id": "linux-display",
+          "platform": "ubuntu-latest",
+          "prerequisites": [
+            "native platform toolchain and fixtures"
+          ],
+          "commands": [
+            "python3 scripts/docker/build.py linux-display-tests --tag anyvia-linux-display-tests:latest",
+            "docker run --rm --mount type=bind,src=\"$GITHUB_WORKSPACE\",dst=/repo,readonly anyvia-linux-display-tests"
+          ],
+          "ordered": [],
+          "conditions": {},
+          "workingDirectories": {},
+          "nodeRuntime": false
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/package-candidates.yml",
+      "events": [
+        "workflow_dispatch"
+      ],
+      "filtered": false,
+      "commonInputs": true,
+      "inputs": [],
+      "jobs": [
+        {
+          "id": "gateway-installer",
+          "platform": "${{ matrix.os }}",
+          "prerequisites": [
+            "pinned Node/pnpm",
+            "declared fixtures"
+          ],
+          "commands": [
+            "pnpm install --frozen-lockfile",
+            "pnpm build:packages",
+            "pnpm exec playwright install --with-deps chromium",
+            "python3 scripts/r6-isolated.py pnpm test:installer"
+          ],
+          "ordered": [],
+          "conditions": {},
+          "workingDirectories": {},
+          "nodeRuntime": true,
+          "matrix": {
+            "os": [
+              "ubuntu-latest",
+              "macos-latest"
+            ]
+          }
+        },
+        {
+          "id": "macos-desktop",
+          "platform": "macos-latest",
+          "prerequisites": [
+            "pinned Node/pnpm",
+            "declared fixtures"
+          ],
+          "commands": [
+            "pnpm install --frozen-lockfile",
+            "pnpm build:packages",
+            "python3 scripts/r6-isolated.py pnpm test:desktop"
+          ],
+          "ordered": [],
+          "conditions": {},
+          "workingDirectories": {},
+          "nodeRuntime": true
+        }
+      ]
+    }
+  ],
+  "generators": [
+    {
+      "id": "windows-brand",
+      "authority": "docs/brand/source/brand01/manifest.json",
+      "outputs": [
+        "surfaces/desktop/windows/Anyvia/Assets/anyvia.ico",
+        "surfaces/desktop/windows/Anyvia/Assets/anyvia-tray-light.ico",
+        "surfaces/desktop/windows/Anyvia/Assets/anyvia-tray-dark.ico",
+        "surfaces/desktop/windows/Anyvia/Assets/anyvia-header.png",
+        "surfaces/desktop/windows/Anyvia/Assets/windows-brand.json"
+      ],
+      "generate": "node scripts/build-brand-assets.mjs --windows",
+      "check": "node scripts/build-brand-assets.mjs --windows --check",
+      "workflow": ".github/workflows/windows-desktop.yml",
+      "job": "windows-x64"
+    },
+    {
+      "id": "integration-schemas",
+      "authority": "scripts/integration-schema-authoring.mjs",
+      "inputs": [
+        "protocol/src/integration.ts",
+        ".node-version",
+        "protocol/src/integration-memory-source.ts",
+        "protocol/src/integration-domain.ts",
+        "protocol/src/integration-memory-boundary-types.ts",
+        "protocol/src/integration-memory-lifecycle.ts",
+        "protocol/src/integration-memory-source-transport.ts",
+        "protocol/src/integration-memory-projection.ts",
+        "protocol/src/integration-memory-private-exchange.ts",
+        "scripts/integration-memory-lifecycle-schema.mjs",
+        "scripts/integration-memory-source-transport-schema.mjs",
+        "scripts/integration-memory-private-schema.mjs",
+        "protocol/src/schema-runtime.ts",
+        "protocol/src/integration-model-catalog.ts",
+        "protocol/src/integration-memory-authority.ts"
+      ],
+      "outputs": [
+        "protocol/docs/contracts/integration/capabilities.schema.json",
+        "protocol/docs/contracts/integration/command.schema.json",
+        "protocol/docs/contracts/integration/event.schema.json",
+        "protocol/docs/contracts/integration/host2.schema.json",
+        "protocol/docs/contracts/integration/ipc-response.schema.json",
+        "protocol/docs/contracts/integration/ipc.schema.json",
+        "protocol/docs/contracts/integration/memory-authority-projection.schema.json",
+        "protocol/docs/contracts/integration/memory-authority-receipt.schema.json",
+        "protocol/docs/contracts/integration/memory-authority-registration.schema.json",
+        "protocol/docs/contracts/integration/memory-authority-state.schema.json",
+        "protocol/docs/contracts/integration/memory-authorization-status-request.schema.json",
+        "protocol/docs/contracts/integration/memory-authorization-status.schema.json",
+        "protocol/docs/contracts/integration/memory-closed-snapshot.schema.json",
+        "protocol/docs/contracts/integration/memory-cloud-processor.schema.json",
+        "protocol/docs/contracts/integration/memory-compilation.schema.json",
+        "protocol/docs/contracts/integration/memory-compiler-projection.schema.json",
+        "protocol/docs/contracts/integration/memory-compiler-registration.schema.json",
+        "protocol/docs/contracts/integration/memory-prepared-source-view.schema.json",
+        "protocol/docs/contracts/integration/memory-private-ack.schema.json",
+        "protocol/docs/contracts/integration/memory-private-page.schema.json",
+        "protocol/docs/contracts/integration/memory-private-poll.schema.json",
+        "protocol/docs/contracts/integration/memory-private-preflight.schema.json",
+        "protocol/docs/contracts/integration/memory-private-preparation.schema.json",
+        "protocol/docs/contracts/integration/memory-private-request.schema.json",
+        "protocol/docs/contracts/integration/memory-private-response.schema.json",
+        "protocol/docs/contracts/integration/memory-receiver.schema.json",
+        "protocol/docs/contracts/integration/memory-source-ack.schema.json",
+        "protocol/docs/contracts/integration/memory-source-page.schema.json",
+        "protocol/docs/contracts/integration/memory-source-poll.schema.json",
+        "protocol/docs/contracts/integration/memory-source-preflight.schema.json",
+        "protocol/docs/contracts/integration/memory-source-preparation.schema.json",
+        "protocol/docs/contracts/integration/memory-source-proof.schema.json",
+        "protocol/docs/contracts/integration/memory-source-registration.schema.json",
+        "protocol/docs/contracts/integration/memory-source-request.schema.json",
+        "protocol/docs/contracts/integration/memory-source-response.schema.json",
+        "protocol/docs/contracts/integration/memory-source-status-request.schema.json",
+        "protocol/docs/contracts/integration/memory-source-status.schema.json",
+        "protocol/docs/contracts/integration/memory-source-submission-authorization.schema.json",
+        "protocol/docs/contracts/integration/memory-source-use-proof.schema.json",
+        "protocol/docs/contracts/integration/memory-submission-permit.schema.json",
+        "protocol/docs/contracts/integration/model-route.schema.json",
+        "protocol/docs/contracts/integration/pairing-approval.schema.json",
+        "protocol/docs/contracts/integration/pairing-invite.schema.json",
+        "protocol/docs/contracts/integration/receipt.schema.json",
+        "protocol/docs/contracts/integration/snapshot.schema.json",
+        "protocol/docs/contracts/integration/ticket2.schema.json",
+        "docs/contracts/integration/capabilities.schema.json",
+        "docs/contracts/integration/command.schema.json",
+        "docs/contracts/integration/event.schema.json",
+        "docs/contracts/integration/host2.schema.json",
+        "docs/contracts/integration/ipc-response.schema.json",
+        "docs/contracts/integration/ipc.schema.json",
+        "docs/contracts/integration/memory-authority-projection.schema.json",
+        "docs/contracts/integration/memory-authority-receipt.schema.json",
+        "docs/contracts/integration/memory-authority-registration.schema.json",
+        "docs/contracts/integration/memory-authority-state.schema.json",
+        "docs/contracts/integration/memory-authorization-status-request.schema.json",
+        "docs/contracts/integration/memory-authorization-status.schema.json",
+        "docs/contracts/integration/memory-closed-snapshot.schema.json",
+        "docs/contracts/integration/memory-cloud-processor.schema.json",
+        "docs/contracts/integration/memory-compilation.schema.json",
+        "docs/contracts/integration/memory-compiler-projection.schema.json",
+        "docs/contracts/integration/memory-compiler-registration.schema.json",
+        "docs/contracts/integration/memory-prepared-source-view.schema.json",
+        "docs/contracts/integration/memory-private-ack.schema.json",
+        "docs/contracts/integration/memory-private-page.schema.json",
+        "docs/contracts/integration/memory-private-poll.schema.json",
+        "docs/contracts/integration/memory-private-preflight.schema.json",
+        "docs/contracts/integration/memory-private-preparation.schema.json",
+        "docs/contracts/integration/memory-private-request.schema.json",
+        "docs/contracts/integration/memory-private-response.schema.json",
+        "docs/contracts/integration/memory-receiver.schema.json",
+        "docs/contracts/integration/memory-source-ack.schema.json",
+        "docs/contracts/integration/memory-source-page.schema.json",
+        "docs/contracts/integration/memory-source-poll.schema.json",
+        "docs/contracts/integration/memory-source-preflight.schema.json",
+        "docs/contracts/integration/memory-source-preparation.schema.json",
+        "docs/contracts/integration/memory-source-proof.schema.json",
+        "docs/contracts/integration/memory-source-registration.schema.json",
+        "docs/contracts/integration/memory-source-request.schema.json",
+        "docs/contracts/integration/memory-source-response.schema.json",
+        "docs/contracts/integration/memory-source-status-request.schema.json",
+        "docs/contracts/integration/memory-source-status.schema.json",
+        "docs/contracts/integration/memory-source-submission-authorization.schema.json",
+        "docs/contracts/integration/memory-source-use-proof.schema.json",
+        "docs/contracts/integration/memory-submission-permit.schema.json",
+        "docs/contracts/integration/model-route.schema.json",
+        "docs/contracts/integration/pairing-approval.schema.json",
+        "docs/contracts/integration/pairing-invite.schema.json",
+        "docs/contracts/integration/receipt.schema.json",
+        "docs/contracts/integration/snapshot.schema.json",
+        "docs/contracts/integration/ticket2.schema.json"
+      ],
+      "generate": "node scripts/integration-schema-authoring.mjs",
+      "check": "python3 scripts/r6-isolated.py pnpm check:integration-generated",
+      "workflow": ".github/workflows/public-checks.yml",
+      "job": "contracts-gateway-web"
+    },
+    {
+      "id": "integration-golden-vectors",
+      "authority": "scripts/integration-fixtures.ts",
+      "inputs": [
+        "protocol/docs/contracts/integration/**",
+        "protocol/src/integration.ts",
+        "protocol/src/integration-digest.ts",
+        ".node-version",
+        "scripts/integration-memory-source-fixtures.ts",
+        "protocol/src/integration-memory-source.ts",
+        "protocol/src/integration-domain.ts",
+        "protocol/src/integration-memory-boundary-types.ts",
+        "protocol/src/integration-memory-lifecycle.ts",
+        "protocol/src/integration-memory-source-transport.ts",
+        "protocol/src/integration-memory-projection.ts",
+        "protocol/src/integration-memory-private-exchange.ts",
+        "scripts/integration-memory-lifecycle-fixtures.ts",
+        "scripts/integration-memory-source-transport-fixtures.ts",
+        "scripts/integration-memory-private-fixtures.ts",
+        "protocol/src/integration-model-catalog.ts",
+        "protocol/src/integration-memory-authority.ts"
+      ],
+      "outputs": [
+        "protocol/fixtures/integration/golden.json"
+      ],
+      "generate": "pnpm exec tsx scripts/integration-fixtures.ts",
+      "check": "python3 scripts/r6-isolated.py pnpm check:integration-generated",
+      "workflow": ".github/workflows/public-checks.yml",
+      "job": "contracts-gateway-web"
+    }
+  ]
+}

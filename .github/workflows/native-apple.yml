@@ -7,6 +7,7 @@ on:
       - 'surfaces/mobile/shared/**'
       - 'docs/contracts/**'
       - 'protocol/docs/contracts/**'
+      - '.github/development-checks.json'
       - '.github/workflows/native-apple.yml'
   pull_request:
     paths: *inputs

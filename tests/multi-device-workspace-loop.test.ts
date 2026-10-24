@@ -17,7 +17,16 @@ test("A20 workspace prerequisite is an original PersonalDispatch; real Git check
   const git = realpathSync(execFileSync(process.platform === "win32" ? "where.exe" : "which", ["git"], { encoding: "utf8" }).trim().split(/\r?\n/)[0]!), digest = (file: string) => "sha256:" + createHash("sha256").update(readFileSync(file)).digest("hex");
   const f = await loopFixture(undefined, false, false, (home, db) => {
     const root = realpathSync(home), parent = join(root, "checkouts"), privateHome = join(root, "workspace-home"); mkdirSync(parent, { mode: 0o700 }); mkdirSync(privateHome, { mode: 0o700 });
-    source = join(root, "source"); execFileSync(git, ["clone", "--shared", "--no-checkout", resolve("."), source], { stdio: "pipe", timeout: 20000 }); sourceHead = execFileSync(git, ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); checkout = join(parent, "isolated"); writeFileSync(join(source, "existing-user-work.txt"), "retained user work"); sourceDiff = execFileSync(git, ["-C", source, "diff", "--name-only", sourceHead, "--", "README.md"], { encoding: "utf8" });
+    // Exercise real Git operations without making the delivery deadline depend on
+    // the size of the developer's repository or its unrelated in-flight files.
+    const seed = join(root, "seed"), hooks = join(root, "empty-hooks");
+    mkdirSync(hooks, { mode: 0o700 });
+    execFileSync(git, ["-c", "init.templateDir=", "init", "--quiet", seed], { stdio: "pipe", timeout: 20000 });
+    writeFileSync(join(seed, "README.md"), "Synthetic workspace fixture\n");
+    writeFileSync(join(seed, "tracked.txt"), "Second tracked fixture file\n");
+    execFileSync(git, ["-C", seed, "add", "--force", "--", "README.md", "tracked.txt"], { stdio: "pipe", timeout: 20000 });
+    execFileSync(git, ["-C", seed, "-c", `core.hooksPath=${hooks}`, "-c", "user.name=Anyvia Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Synthetic workspace base"], { stdio: "pipe", timeout: 20000 });
+    source = join(root, "source"); execFileSync(git, ["clone", "--shared", "--no-checkout", seed, source], { stdio: "pipe", timeout: 20000 }); sourceHead = execFileSync(git, ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); checkout = join(parent, "isolated"); writeFileSync(join(source, "existing-user-work.txt"), "retained user work"); sourceDiff = execFileSync(git, ["-C", source, "diff", "--name-only", sourceHead, "--", "README.md"], { encoding: "utf8" });
     for (const [table, id, patch] of [["profiles", "profile-a", { workspace_prerequisite: true }], ["checkouts", "checkout-a", { provisioned: false, root_id: "root-a", repository_id: "repository-a", relative_path: "isolated", base_commit: sourceHead }]] as const) {
       const row = JSON.parse((db.raw.prepare(`SELECT data FROM collaboration_${table} WHERE id=?`).get(id) as { data: string }).data); db.raw.prepare(`UPDATE collaboration_${table} SET data=? WHERE id=?`).run(JSON.stringify({ ...row, ...patch }), id);
     }

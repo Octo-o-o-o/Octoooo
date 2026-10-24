@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:anyvia:schema:host-integration-pairing-proposal:1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "anyvia.host.integration-pairing-proposal/1"
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/format"
+        },
+        "contractVersion": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/contractVersion"
+        },
+        "schemaDigest": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/schemaDigest"
+        },
+        "fixturesDigest": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/fixturesDigest"
+        },
+        "inviteId": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/inviteId"
+        },
+        "connectionId": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/connectionId"
+        },
+        "connectionEpoch": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/connectionEpoch"
+        },
+        "tenantId": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/tenantId"
+        },
+        "actorId": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/actorId"
+        },
+        "deviceId": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/deviceId"
+        },
+        "hostId": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/hostId"
+        },
+        "hostPublicKey": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/hostPublicKey"
+        },
+        "hostFingerprint": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/hostFingerprint"
+        },
+        "gatewayIssuers": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/gatewayIssuers"
+        },
+        "grantRef": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/grantRef"
+        },
+        "authorityEpoch": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/authorityEpoch"
+        },
+        "octodeskInstanceId": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/octodeskInstanceId"
+        },
+        "instanceFingerprint": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/instanceFingerprint"
+        },
+        "workspaces": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/workspaces"
+        },
+        "namespaces": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/namespaces"
+        },
+        "operations": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/operations"
+        },
+        "expiresAt": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/expiresAt"
+        },
+        "nonce": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/nonce"
+        },
+        "strongAuthRef": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/strongAuthRef"
+        },
+        "receivers": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/receivers"
+        },
+        "purposes": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/purposes"
+        },
+        "maxGrantExpiresAt": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/maxGrantExpiresAt"
+        },
+        "namespaceTarget": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/namespaceTarget"
+        }
+      },
+      "required": [
+        "format",
+        "contractVersion",
+        "schemaDigest",
+        "fixturesDigest",
+        "inviteId",
+        "connectionId",
+        "connectionEpoch",
+        "tenantId",
+        "actorId",
+        "deviceId",
+        "hostId",
+        "hostPublicKey",
+        "hostFingerprint",
+        "gatewayIssuers",
+        "grantRef",
+        "authorityEpoch",
+        "octodeskInstanceId",
+        "instanceFingerprint",
+        "workspaces",
+        "namespaces",
+        "operations",
+        "expiresAt",
+        "nonce",
+        "strongAuthRef",
+        "receivers",
+        "purposes",
+        "maxGrantExpiresAt"
+      ],
+      "additionalProperties": false
+    },
+    "gatewayProof": {
+      "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/pairing-invite#/properties/gatewayProof"
+    }
+  },
+  "required": [
+    "format",
+    "body",
+    "gatewayProof"
+  ],
+  "additionalProperties": false
+}

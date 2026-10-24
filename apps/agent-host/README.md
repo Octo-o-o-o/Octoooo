@@ -1,6 +1,12 @@
 # Anyvia Agent Host
 
-独立出站 Host 使用 `anyvia.host/1`。Device、Owner 与 Host 凭据分开。需要 Node 22.13–22.x 和与 OS/CPU/Node ABI 匹配的原生 SQLite/Koffi 包。
+独立出站 Host 并行使用 `anyvia.host/1` 与集成 `anyvia.host/2`。Device、Owner 与 Host 凭据分开。需要 Node 22.13–22.x 和与 OS/CPU/Node ABI 匹配的原生 SQLite/Koffi 包。
+
+个人连接入口为 `anyvia-host connect /absolute/anyvia-host.anyvia-host`。先在普通 Gateway 的 Owner「连接」界面完成原强认证、独立 Recovery Authority 和 Owner→execution actor/device 显式链接，再选择本机可达地址启用监听并下载十分钟有效的连接文件。向导要求从该已登录页面另行复制完整 CA 指纹，在目标机器自己的私有目录生成密钥并显示配对码与本机公钥指纹；回 Owner 页核对并批准。用户无需编辑连接 JSON、模型密钥或安装 OpenSSL。连接文件只验证 Gateway 和公开身份，不授予执行权限。
+
+向导在首次请求前持久保存 operationId、完整固定输入及原有效期。断线、退出或 Gateway 重启后使用 `anyvia-host connect-home /absolute/private-home` 继续原申请；未知结果不能另换 operationId。原配对回执、密钥和日志不能为重试而删除。新 enrollment/2 与原 enrollment/1 路径并行，未知 format 拒绝；原路径仍需其既有 CSR。新路径通过签名证明持有同一本机密钥，由原审批记录签发 clientAuth 证书。
+
+成功后生成 `host-config.json`，`setup_only` profile 仅连接 Host。OctoDesk 的原生配对、实际能力、目标、Memory、行动预算及模型预算仍由后续原授权决定；没有 Native 配对的配置不能宣称可执行。向导保持前台，不注册后台服务。Owner 页的「恢复已保存的连接」复用原私有地址和证书设置，不选择新的地址。现有手动配置和维护入口继续保留。
 
 ```sh
 node /absolute/install/dist/main.js --help

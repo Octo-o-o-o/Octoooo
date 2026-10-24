@@ -7,14 +7,25 @@ namespace Anyvia;
 // Matches apps/web/src/owner/product-owner.css and docs/brand/README.md.
 internal static class DesktopStyle
 {
-    public static Color Paper => SystemInformation.HighContrast ? SystemColors.Window : ColorTranslator.FromHtml("#F7F5F0");
-    public static Color Panel => SystemInformation.HighContrast ? SystemColors.Window : ColorTranslator.FromHtml("#FFFDFA");
-    public static Color Ink => SystemInformation.HighContrast ? SystemColors.WindowText : ColorTranslator.FromHtml("#202320");
-    public static Color Muted => SystemInformation.HighContrast ? SystemColors.WindowText : ColorTranslator.FromHtml("#5E625D");
-    public static Color Border => SystemInformation.HighContrast ? SystemColors.WindowText : ColorTranslator.FromHtml("#DCDED5");
-    public static Color Accent => SystemInformation.HighContrast ? SystemColors.Highlight : ColorTranslator.FromHtml("#9E4F33");
-    public static Color Soft => SystemInformation.HighContrast ? SystemColors.Window : ColorTranslator.FromHtml("#F0EDE5");
-    public static Font UiFont { get; } = new("Microsoft YaHei UI", 10);
+    public static Color Paper => DesktopTheme.Palette.Canvas;
+    public static Color Panel => DesktopTheme.Palette.Surface;
+    public static Color Ink => DesktopTheme.Palette.Text;
+    public static Color Muted => DesktopTheme.Palette.Muted;
+    public static Color Border => DesktopTheme.Palette.Border;
+    public static Color ControlBorder => DesktopTheme.Palette.ControlBorder;
+    public static Color Accent => DesktopTheme.Palette.Action;
+    public static Color OnAccent => DesktopTheme.Palette.OnAction;
+    public static Color Hover => DesktopTheme.Palette.ActionHover;
+    public static Color Pressed => DesktopTheme.Palette.ActionPressed;
+    public static Color Focus => DesktopTheme.Palette.Focus;
+    public static Color Selection => DesktopTheme.Palette.Selection;
+    public static Color OnSelection => DesktopTheme.Palette.OnSelection;
+    public static Color Soft => DesktopTheme.Palette.Inset;
+    // 12pt = 16 logical CSS px; DPI scaling happens once in WinForms.
+    public const float BodySize = 12;
+    public const float CaptionSize = 10.5f;
+    public const float TitleSize = 18;
+    public static Font UiFont { get; } = new("Microsoft YaHei UI", BodySize);
     public static Icon AppIcon { get; } = LoadIcon("anyvia.ico", new(256, 256));
 
     internal static Icon LoadIcon(string name, Size size)
@@ -35,7 +46,12 @@ internal static class DesktopStyle
         return LoadIcon(light ? "anyvia-tray-light.ico" : "anyvia-tray-dark.ico", new(DesktopShell.TrayIconSize, DesktopShell.TrayIconSize));
     }
 
-    public static Image CreateBrandImage() { using var icon = LoadIcon("anyvia-tray-light.ico", new(256, 256)); return icon.ToBitmap(); }
+    public static Image CreateBrandImage() {
+        string resource = DesktopTheme.Monochrome ? "anyvia-header-mono.png" : Paper.GetBrightness() < 0.5f ? "anyvia-header-dark.png" : "anyvia-header.png";
+        using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("Anyvia.Assets." + resource)
+            ?? throw new InvalidOperationException("安装包缺少 Anyvia 品牌标志");
+        using var image = Image.FromStream(source); return new Bitmap(image);
+    }
 
     public static void Apply(Form form)
     {
@@ -46,7 +62,12 @@ internal static class DesktopStyle
         form.BackColor = Paper;
         form.ForeColor = Ink;
         form.Icon = AppIcon;
-        form.HandleCreated += (_, _) => DesktopShell.ConfigureWindow(form.Handle);
+        DesktopTheme.Register(form);
+        form.HandleCreated += (_, _) => { if (form.TopLevel) DesktopShell.ConfigureWindow(form.Handle); DesktopShell.ConfigureCaption(form); };
+        form.Activated += (_, _) => DesktopShell.ConfigureCaption(form, true);
+        form.Deactivate += (_, _) => DesktopShell.ConfigureCaption(form, false);
+        form.BackColorChanged += (_, _) => DesktopShell.ConfigureCaption(form);
+        form.SystemColorsChanged += (_, _) => DesktopShell.ConfigureCaption(form);
     }
 
     public static void CompleteLayout(Form form)
@@ -69,7 +90,7 @@ internal static class DesktopStyle
         return path;
     }
 
-    public static Label Label(string text, float size = 10, bool bold = false, bool muted = false) => new()
+    public static Label Label(string text, float size = BodySize, bool bold = false, bool muted = false) => new()
     {
         Text = text, AutoSize = true, ForeColor = muted ? Muted : Ink,
         Font = new Font(UiFont.FontFamily, size, bold ? FontStyle.Bold : FontStyle.Regular),
@@ -77,15 +98,49 @@ internal static class DesktopStyle
     };
 }
 
-internal sealed class BrandCard : Panel
+// TableLayoutPanel otherwise stretches its last automatic row into the old
+// height after wrapped text shrinks. Measure a stack from its controls, never
+// from the rows' previously allocated heights.
+internal sealed class ContentStack : TableLayoutPanel
+{
+    public ContentStack()
+    {
+        AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Dock = DockStyle.Top;
+        ColumnCount = 1; GrowStyle = TableLayoutPanelGrowStyle.AddRows; Margin = Padding.Empty;
+        ColumnStyles.Add(new(SizeType.Percent, 100)); BackColor = DesktopStyle.Paper;
+    }
+    public override Size GetPreferredSize(Size proposedSize)
+    {
+        if (!Visible) return base.GetPreferredSize(proposedSize);
+        int width = proposedSize.Width > 0 ? proposedSize.Width : Width;
+        int height = Padding.Vertical;
+        foreach (Control child in Controls) {
+            if (!child.Visible) continue;
+            int available = Math.Max(1, width - Padding.Horizontal - child.Margin.Horizontal);
+            height += (child.AutoSize ? child.GetPreferredSize(new(available, 0)).Height : Math.Max(child.Height, child.MinimumSize.Height)) + child.Margin.Vertical;
+        }
+        return new(Math.Max(1, width), Math.Max(MinimumSize.Height, height));
+    }
+}
+
+internal sealed class BrandCard : TableLayoutPanel
 {
     public BrandCard()
     {
         DoubleBuffered = true; ResizeRedraw = true;
         BackColor = DesktopStyle.Paper;
-        Padding = new(20); Margin = new(0, 0, 0, 16);
+        Padding = new(24); Margin = new(0, 0, 0, 16);
         AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        Dock = DockStyle.Fill;
+        Dock = DockStyle.Fill; ColumnCount = 1; RowCount = 1;
+        ColumnStyles.Add(new(SizeType.Percent, 100)); RowStyles.Add(new(SizeType.AutoSize));
+    }
+    public override Size GetPreferredSize(Size proposedSize)
+    {
+        if (!Visible) return base.GetPreferredSize(proposedSize);
+        int width = proposedSize.Width > 0 ? proposedSize.Width : Width;
+        int height = Padding.Vertical;
+        foreach (Control child in Controls) if (child.Visible) height += child.GetPreferredSize(new(Math.Max(1, width - Padding.Horizontal), 0)).Height + child.Margin.Vertical;
+        return new(Math.Max(1, width), height);
     }
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -104,10 +159,14 @@ internal sealed class BrandButton : Button
 {
     private bool hovered;
     private bool pressed;
-    private readonly bool primary;
+    private string? shortcutHint;
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public string? ShortcutHint { get => shortcutHint; set { if (shortcutHint == value) return; shortcutHint = value; Parent?.PerformLayout(this, nameof(ShortcutHint)); Invalidate(); } }
+    private Font HintFont() => new("Consolas", DesktopStyle.CaptionSize * Font.Size / DesktopStyle.BodySize);
+    public bool Primary { get; }
     public BrandButton(string text, bool primary = false)
     {
-        Text = text; this.primary = primary; AutoSize = true;
+        Text = text; Primary = primary; AutoSize = true;
         AutoSizeMode = AutoSizeMode.GrowAndShrink; DoubleBuffered = true; ResizeRedraw = true;
         MinimumSize = new(80, 44); Padding = new(16, 8, 16, 8); Margin = new(0, 0, 8, 8);
         FlatStyle = FlatStyle.Flat; FlatAppearance.BorderSize = 0;
@@ -118,7 +177,9 @@ internal sealed class BrandButton : Button
     {
         float scale = DeviceDpi / 96f;
         var text = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.SingleLine);
-        return new(Math.Max((int)(80 * scale), text.Width + (int)(32 * scale)),
+        int hint = 0;
+        if (!string.IsNullOrEmpty(ShortcutHint)) { using var hintFont = HintFont(); hint = TextRenderer.MeasureText(ShortcutHint, hintFont).Width + (int)(28 * scale); }
+        return new(Math.Max((int)(80 * scale), text.Width + (int)(32 * scale) + hint),
             Math.Max((int)(44 * scale), text.Height + (int)(16 * scale)));
     }
     protected override void OnMouseEnter(EventArgs e) { hovered = true; Invalidate(); base.OnMouseEnter(e); }
@@ -134,14 +195,22 @@ internal sealed class BrandButton : Button
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         if (Width < 2 || Height < 2) return;
         using var path = DesktopStyle.Rounded(new(1, 1, Width - 3, Height - 3), (int)(10 * DeviceDpi / 96f));
-        var background = !Enabled ? DesktopStyle.Soft : primary ? DesktopStyle.Accent : hovered ? DesktopStyle.Soft : DesktopStyle.Panel;
-        if (Enabled && (pressed || primary && hovered)) background = ControlPaint.Dark(background, pressed ? 0.12f : 0.05f);
-        var foreground = !Enabled ? DesktopStyle.Muted : primary ? SystemColors.HighlightText : DesktopStyle.Ink;
+        var background = !Enabled ? DesktopStyle.Soft : Primary ? pressed ? DesktopStyle.Pressed : hovered ? DesktopStyle.Hover : DesktopStyle.Accent : hovered || pressed ? DesktopStyle.Soft : DesktopStyle.Panel;
+        var foreground = !Enabled ? DesktopStyle.Muted : Primary ? DesktopStyle.OnAccent : DesktopStyle.Ink;
         using var fill = new SolidBrush(background);
-        using var stroke = new Pen(primary && Enabled ? DesktopStyle.Accent : DesktopStyle.Border);
+        using var stroke = new Pen(Primary && Enabled ? background : DesktopStyle.ControlBorder);
         e.Graphics.FillPath(fill, path); e.Graphics.DrawPath(stroke, path);
-        TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, foreground,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        if (string.IsNullOrEmpty(ShortcutHint)) TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, foreground,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | (ShowKeyboardCues ? 0 : TextFormatFlags.HidePrefix));
+        else {
+            float scale = DeviceDpi / 96f;
+            using var hintFont = HintFont(); int hintWidth = TextRenderer.MeasureText(ShortcutHint, hintFont).Width + (int)(16 * scale);
+            var hintBox = new Rectangle(Width - (int)(16 * scale) - hintWidth, (Height - (int)(28 * scale)) / 2, hintWidth, (int)(28 * scale));
+            using var hintPath = DesktopStyle.Rounded(hintBox, (int)(4 * scale)); e.Graphics.DrawPath(stroke, hintPath);
+            TextRenderer.DrawText(e.Graphics, ShortcutHint, hintFont, hintBox, Enabled ? DesktopStyle.Muted : foreground, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            var textBox = new Rectangle((int)(16 * scale), 0, hintBox.Left - (int)(28 * scale), Height);
+            TextRenderer.DrawText(e.Graphics, Text, Font, textBox, foreground, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        }
         if (Focused && ShowFocusCues)
         {
             var focus = ClientRectangle; focus.Inflate(-6, -6);

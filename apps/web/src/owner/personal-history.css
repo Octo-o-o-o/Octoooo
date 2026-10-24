@@ -1,5 +1,5 @@
 .personal-history { width: 100%; min-width: 0; box-sizing: border-box; }
-.personal-history-list { list-style: none; padding: 0; display: grid; gap: 12px; }
-.personal-history-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-block: 8px; border-bottom: 1px solid var(--border-strong); }
+.personal-history-list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+.personal-history-list li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding-block: var(--space-2); border-bottom: 1px solid var(--border-strong); }
 .personal-history-list span { overflow-wrap: anywhere; }
 .personal-history h2:focus { outline: 2px solid var(--personal-accent); outline-offset: 4px; }

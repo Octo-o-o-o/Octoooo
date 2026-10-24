@@ -10,3 +10,7 @@ allowBuilds:
   protobufjs: false
 patchedDependencies:
   tsx@4.23.12: patches/tsx@4.23.12.patch
+# GHSA-68fv-2mgg-jv7q: keep the compatible source-map parser patch explicit.
+# Remove after every parent resolution naturally selects a fixed version.
+overrides:
+  'source-map-js@<1.2.2': 1.2.2

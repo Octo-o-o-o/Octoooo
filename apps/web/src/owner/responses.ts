@@ -1,6 +1,11 @@
+import {personalA2AResponse} from './personal-a2a-response.js';
 import { validOwnerHttpContract, type OwnerHttpContract } from "@anyvia/contracts/browser/owner";
+import {personalMemoryResponse} from './personal-memory-response.js';
+import type {PersonalMemoryOwnerRequest,PersonalMemoryOwnerResult} from '@anyvia/contracts/personal-execution';
 
 export function ownerResponseContract(method: string, path: string): OwnerHttpContract | "consumption" | null {
+  if(['GET','POST'].includes(method)&&path==='/v3/owner/personal/execution')return 'personal-execution';
+  if ((method === "GET" && path === "/v1/pairing-attention") || (method === "POST" && (path === "/v1/pairing-attention/clear-ignored" || /^\/v1\/pairings\/[0-9]{6}\/ignore$/.test(path)))) return "pairing-attention";
   if(["GET","POST"].includes(method)&&path==="/v3/owner/personal/saydo-business")return "personal-saydo-business";
   if(["GET","POST"].includes(method)&&path==="/v3/owner/personal/backup")return "personal-backup";
   if(method==="POST"&&path==="/v3/owner/personal/followup")return "personal-followup";
@@ -123,10 +128,70 @@ export function ownerResponseContract(method: string, path: string): OwnerHttpCo
   return null;
 }
 
-export function validOwnerResponse(kind: OwnerHttpContract, path: string, value: unknown, input?: BodyInit | null): boolean {
+export function validOwnerResponse(kind: OwnerHttpContract, path: string, value: unknown, input?: BodyInit | null): boolean | Promise<boolean> {
   if (!validOwnerHttpContract(kind, value)) return false;
   const body = value as Record<string, unknown>;
   const segments = path.split("/");
+  if (kind === 'personal-product-connections' && typeof input === 'string') {
+    const request = JSON.parse(input) as Record<string, unknown>;
+    if (request.action === 'bridge-list') return Array.isArray(body.routes) && Array.isArray(body.requests);
+    if (request.action === 'bridge-configure') return body.id === request.id && body.connectionId === request.connectionId && body.target === String(request.target).trim() && typeof body.mode === 'string';
+    if (request.action === 'bridge-disable-route') return body.id === request.id && body.stopped === true && body.available === false;
+    if (request.action === 'bridge-ask') return body.id === request.id && body.routeId === request.routeId && body.expiresAt === request.expiresAt;
+    if (request.action === 'bridge-read' || request.action === 'bridge-stop') return body.id === request.id && typeof body.delivery === 'string' && (request.action !== 'bridge-stop' || body.stopped === true);
+  }
+  if(kind==='personal-execution'){
+    if(typeof input!=='string')return body.installed===true;
+    const request=JSON.parse(input) as Record<string,unknown>;
+    if(typeof request.action==='string'&&request.action.startsWith('integration.a2a.'))return personalA2AResponse(body,request);
+    if(typeof request.action==='string'&&request.action.startsWith('integration.memory.'))return personalMemoryResponse(body as unknown as PersonalMemoryOwnerResult,{...request,action:request.action.slice('integration.'.length)} as PersonalMemoryOwnerRequest);
+    if(request.action==='integration.pairing.list')return body.kind==='pairing_list'&&Array.isArray(body.items);
+    if(['integration.pairing.get','integration.pairing.resume','integration.pairing.import','integration.pairing.disposition.import'].includes(String(request.action)))return body.kind==='pairing_status'&&body.setupId===request.setupId&&body.executionAuthorized===false;
+    if(request.action==='integration.pairing.reprepare'){
+      const input=request.input as {operationId?:unknown;hostId?:unknown;manifest?:{instanceId?:unknown}}|undefined;
+      return !!input&&body.kind==='pairing_status'&&body.recoveryOf===request.setupId&&body.operationId===input.operationId&&body.hostId===input.hostId&&body.instanceId===input.manifest?.instanceId&&body.executionAuthorized===false;
+    }
+    if(request.action==='integration.pairing.prepare'){
+      const input=request.input as {operationId?:unknown;hostId?:unknown;manifest?:{instanceId?:unknown}}|undefined,file=body.file as {proposal?:{body?:{inviteId?:unknown;connectionId?:unknown;hostId?:unknown;octodeskInstanceId?:unknown}};placement?:{connectionId?:unknown}}|undefined,p=file?.proposal?.body;
+      return !!input&&body.kind==='pairing_prepared'&&body.state==='proposed'&&body.operationId===input.operationId&&body.hostId===input.hostId&&body.instanceId===input.manifest?.instanceId&&p?.inviteId===body.setupId&&p?.connectionId===body.connectionId&&p?.hostId===body.hostId&&p?.octodeskInstanceId===body.instanceId&&file?.placement?.connectionId===body.connectionId;
+    }
+    if(request.action==='integration.auth.prepare'||request.action==='integration.auth.renew'){
+      const draft=request.draft as Record<string,unknown>|undefined;return !!draft&&body.kind==='authentication_challenge'&&body.operationId===draft.operationId&&body.operation===draft.operation&&body.workspaceId===draft.workspaceId&&body.nativeObjectId===draft.objectId&&body.nativeRevision===draft.expectedRevision;
+    }
+    if(request.action==='integration.auth.confirm')return body.kind==='authentication_confirmed'&&body.challengeId===request.challengeId&&['verified','consumed'].includes(String(body.state));
+    if(request.action==='integration.command.submit')return body.kind==='operation'&&body.operationId===(request.draft as {operationId?:unknown}|undefined)?.operationId;
+    if(request.action==='integration.control.authenticate'||request.action==='integration.control.renewAuthentication')return body.kind==='authentication_challenge'&&body.operationId===request.id;
+    if(String(request.action).startsWith('integration.control.')){
+      const input=request.input as {draft?:{connectionId?:unknown;operationId?:unknown}}|undefined,connectionId=request.action==='integration.control.prepare'?input?.draft?.connectionId:request.connectionId,value=body.intent as {id?:unknown;connectionId?:unknown;operationId?:unknown}|null;
+      return body.kind==='control_intent'&&body.connectionId===connectionId&&(value===null?request.action==='integration.control.get':value?.connectionId===connectionId&&(!request.id||value.id===request.id)&&(!input?.draft?.operationId||value.operationId===input.draft.operationId));
+    }
+    if(request.action==='integration.operation.list')return body.kind==='operation_history'&&body.connectionId===request.connectionId;
+    if(request.action==='integration.operation.get')return body.kind==='operation'&&body.operationId===request.operationId;
+    if(request.action==='integration.operation.result'){
+      const receipt=body.receipt as {connectionId?:unknown;operationId?:unknown}|null;
+      return body.kind==='operation_result'&&body.operationId===request.operationId&&(receipt===null||receipt?.connectionId===request.connectionId&&receipt.operationId===request.operationId);
+    }
+    if(request.action==='registration.options')return typeof body.id==='string'&&!!body.options&&typeof body.options==='object'&&'user'in body.options;
+    if(request.action==='login.options')return typeof body.id==='string'&&!!body.options&&typeof body.options==='object'&&!('user'in body.options);
+    if(request.action==='registration.finish')return body.registered===true;
+    if(request.action==='login.finish'||request.action==='session')return body.authenticated===true;
+    if(request.action==='session.logout')return body.authenticated===false;
+    if(request.action==='session.rotate')return body.rotated===true;
+    if(request.action==='hosts.status')return Array.isArray(body.addresses)&&typeof body.state==='string'&&Object.hasOwn(body,'identity');
+    if(request.action==='hosts.list')return Array.isArray(body.nodes)&&Array.isArray(body.pending)&&typeof body.observedAt==='number';
+    if(request.action==='hosts.bootstrap')return body.fileName==='anyvia-host.anyvia-host'&&typeof body.bootstrap==='object'&&body.bootstrap!==null;
+    if(request.action==='hosts.restore')return typeof body.ticketPublicKey==='string'&&!!body.address;
+    if(request.action==='hosts.pairing.approve')return typeof body.node_id==='string';
+    if(request.action==='hosts.manage')return body.nodeId===request.nodeId&&body.operation===request.operation&&body.recorded===true;
+    if(request.action==='hosts.start'){const network=request.network as {bind?:unknown;port?:unknown}|undefined,address=body.address as {host?:unknown;port?:unknown}|undefined;return !!network&&!!address&&address.host===network.bind&&(network.port===0||address.port===network.port)&&typeof body.ticketPublicKey==='string';}
+    if(request.action==='recovery.connect')return body.configured===true;
+    if(request.action==='recovery.request'){
+      if(typeof body.requestId!=='string'||body.fileName!=='anyvia-recovery-request-'+body.requestId+'.anyvia-pair'||typeof body.content!=='string'||body.content.includes('PRIVATE KEY'))return false;
+      try{const publicRequest=JSON.parse(body.content) as Record<string,unknown>;return publicRequest.format==='anyvia.recovery.pair-request/1'&&publicRequest.requestId===body.requestId&&publicRequest.expiresAt===body.expiresAt;}catch{return false;}
+    }
+    const confirmed=request.confirmed as Record<string,unknown>|undefined;
+    return request.action==='identity.link'&&!!confirmed&&body.state==='active'&&body.tenantId===confirmed.tenantId&&body.actorId===confirmed.actorId&&body.deviceId===confirmed.deviceId&&body.revision===Number(confirmed.expectedRevision)+1;
+  }
   if(kind==="personal-saydo-business"){
     if(typeof input!=="string")return Array.isArray(body.jobs);
     const request=JSON.parse(input) as Record<string,unknown>;

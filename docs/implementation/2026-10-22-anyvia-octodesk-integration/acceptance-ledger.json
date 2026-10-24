@@ -1,0 +1,1344 @@
+{
+  "format": "anyvia.integration.acceptance/1",
+  "overall": "IN_PROGRESS",
+  "gates": [
+    {
+      "id": "J01",
+      "requirement": "干净个人安装，SQLite 引导，无 PG/手写密钥；同机及跨机完成配对、强认证、能力探测",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Gateway command/Host product composition and actual physical strong-authentication journey remain incomplete",
+        "Real Mini authority9 Source4/lifecycle component checks passed; pairing with the actual OctoDesk consumer is NOT_RUN",
+        "Original Source9 per-command UV, explicit old-key UV+Recovery enrollment and unchanged-ID unattempted-only reproof author components PASS; ordinary BFF/setup UI source composed, physical UV and signed Native assurance wire remain required. Native14 still reject. Full product/J-P/real Recovery/soak not passed; mandatory denominator unchanged.",
+        "Historical Source11 snapshot: Original completion import/list/query/resume and same-ID signed-proof/probe/activation saga authored; Source11 connection metadata anchor added with finite independent review. At that snapshot physical UV, real Native signed probe and clean-install journey were NOT_RUN and full gate was FAIL; legacy unanchored reconciliation remained unfinished. Current local gate25 and actual physical Owner recovery evidence are recorded separately below; real Native signed probe and full clean-install joint journey remain unaccepted."
+      ]
+    },
+    {
+      "id": "J02",
+      "requirement": "固定 workspace/Agent 发任务，OctoDesk 真实执行，Anyvia 收到相同原生 run 的终态与可打开产物",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J03",
+      "requirement": "同会话续问/排队/支持的 steer，双方取消；任务/会话/attempt 不串线",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J04",
+      "requirement": "流式阶段/真实步骤/未知分母/离线状态；双端并发观察收敛，无伪进度/CoT 泄漏",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J05",
+      "requirement": "同一操作超时重发、断电重启、DB 提交未知；每个副作用最多一个已确认原生提交；unknown 不重跑",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J06",
+      "requirement": "snapshot+cursor 恢复、乱序/重复/缺口/越界/过期 cursor；删除和撤权不复活",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J07",
+      "requirement": "once/cron/DST/时区修改/misfire/overlap/runNow/启停/编辑/删除、助手禁用、目录 grant 失效",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J08",
+      "requirement": "Anyvia 与 OctoDesk authority 各一条定时工作；跨端同时操作/切换 authority/重启不双触发",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J09",
+      "requirement": "有界可信事件触发、去抖、重复、因果回环/风暴、迟到/过期拒绝",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J10",
+      "requirement": "目标 loop 多轮真执行、可信完成条件、stepOnce、预算/空转耗尽、需要人，不以模型自报完成",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J11",
+      "requirement": "loop/plan 暂停→原生安全点→恢复，活动工具/不可中断副作用、环境变更、checkpoint/崩溃未知；人工暂停不自动唤醒",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted",
+        "Original Source9 per-command UV, explicit old-key UV+Recovery enrollment and unchanged-ID unattempted-only reproof author components PASS; ordinary BFF/setup UI source composed, physical UV and signed Native assurance wire remain required. Native14 still reject. Full product/J-P/real Recovery/soak not passed; mandatory denominator unchanged."
+      ]
+    },
+    {
+      "id": "J12",
+      "requirement": "审批本机/远端竞态、payload/revision 替换、撤权/超时/重放、强弱端权限、原生最终确认",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted",
+        "Original Source9 per-command UV, explicit old-key UV+Recovery enrollment and unchanged-ID unattempted-only reproof author components PASS; ordinary BFF/setup UI source composed, physical UV and signed Native assurance wire remain required. Native14 still reject. Full product/J-P/real Recovery/soak not passed; mandatory denominator unchanged."
+      ]
+    },
+    {
+      "id": "J13",
+      "requirement": "Anyvia→OctoDesk 与反方向的 Memory 查询、版本固定 packet、真实 engine 注入与逐项使用回执",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Native same-object engine injection and reverse scoped Memory journey NOT_RUN; cross-authority lineage projection requires a versioned contract correction",
+        "Original whole-case constraints still require a lossless controlled Memory/engine path; current text-only conversion is rejected as an interim guard",
+        "Source Authority registration, private multi-authority closure and signed Host outbox status require the next exact wire and actual Native producer",
+        "Gateway SourceAuthorizer/Host HTTPS and durable relay are composed and author-component tested; independent Source8 review, real Native original final engine writer, lossless command compiler and complete Memory product journeys remain incomplete"
+      ]
+    },
+    {
+      "id": "J14",
+      "requirement": "Memory 候选审核/拒绝 suppression/纠错/并发冲突，身份/组织/接收方隔离，无权限时零元数据泄漏",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Actual Native proposal/review/correction/suppression product journeys not composed or jointly run",
+        "Eight original DataAccess rights now represented in Owner DTO/schema/UI; this is component evidence only",
+        "Gateway SourceAuthorizer/Host HTTPS and durable relay are composed and author-component tested; independent Source8 review, real Native original final engine writer, lossless command compiler and complete Memory product journeys remain incomplete"
+      ]
+    },
+    {
+      "id": "J15",
+      "requirement": "Forget/revoke 跨端缓存、摘要/compact、派生 artifact、离线重连、旧备份恢复，不复活或继续发送",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Source4/Use2 mixed-rollback invariant independently reviewed; real Mini old-backup and offline/restart checks passed for public synthetic fixtures",
+        "Native engine old-context removal/rebuild, third-party disclosure accounting, Memory-derived caches/artifacts and offline reconnection remain unverified",
+        "Old Native context/provider continuation removal and complete original constraints have not been verified against the actual engine"
+      ]
+    },
+    {
+      "id": "J16",
+      "requirement": "文件/产物边界、哈希、分块中断、权限变化、路径穿越、只交 patch/人工变更保留",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J17",
+      "requirement": "节点睡眠/应用退出/锁定/账号切换/连接撤销/升级/drain；固定任务不偷换执行实例",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Real isolated Mini service stop releases owned AC power assertion and listener, restart retains signed head7; other application/node/account/drain journeys remain NOT_RUN"
+      ]
+    },
+    {
+      "id": "J18",
+      "requirement": "预算/用量/真实费用未知；声明硬保证但无证据时拒绝；断连后不默选付费兜底",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J19",
+      "requirement": "Web、Windows/macOS 桌面、移动完整交互端可走主旅程，受支持弱端状态与强认证交接正确；各目标平台分别构建/运行",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted",
+        "Original Source9 per-command UV, explicit old-key UV+Recovery enrollment and unchanged-ID unattempted-only reproof author components PASS; ordinary BFF/setup UI source composed, physical UV and signed Native assurance wire remain required. Native14 still reject. Full product/J-P/real Recovery/soak not passed; mandatory denominator unchanged."
+      ]
+    },
+    {
+      "id": "J20",
+      "requirement": "连续至少 72 小时混合真实运行覆盖 schedule/loop/重连/撤权/恢复；无重复副作用、丢终态、未授权读写；用户可见延迟实测",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted",
+        "Real Native route catalogue collector, three complete clients and actual mixed load are not ready; 72-hour observation has not started"
+      ]
+    },
+    {
+      "id": "J21",
+      "requirement": "旧版本/不兼容合同拒绝、N/N-1 兼容、迁移中断/恢复、完整安装制品、卸载保留账本与必要恢复信息",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "J22",
+      "requirement": "现有相关 required gates 及本次性能基线无回退；Anyvia 既有 full SLO FAIL 保留并定位是否阻碍本次目标负载，不改阈值/缩分母冒充通过",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "P01",
+      "requirement": "标准独立A2A客户端→实际Gateway binding→真实OctoDesk任务/事件/产物/取消；不支持必需扩展、错误版本/主体必须拒绝。",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "P02",
+      "requirement": "同一effect经A2A、MCP、UI或重启重发仅一个实际提交；schema/header/digest/revision差异拒绝。",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "P03",
+      "requirement": "现代MCP逐请求、discover、MRTR/Tasks get/update/cancel；取消ACK与原生未停分开；无Last-Event-ID依赖；legacy路径无权限漂移。",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "P04",
+      "requirement": "Codex pin与新版本schema双矩阵，stable/experimental严格分开；CLI升级后不可静默调用新增高权限接口。",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "P05",
+      "requirement": "Claude SDK/binary、ACP v1、Grok Build、OpenCode/OpenClaw现有会话/审批/取消/Memory工具回归；不支持能力明确拒绝。",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "P06",
+      "requirement": "Muse/Grok Bot/ChatGPT入站profile经过现代/legacy实际兼容与身份隔离验证；`installed`不显示`outbound-control-ready`，缺真实账号保持未验且不代用别的产品。",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "P07",
+      "requirement": "host/1旧节点、host/2新节点并存，drain/未知回执/证书轮换/回滚恢复，保证不丢原任务或扩大权限。",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted"
+      ]
+    },
+    {
+      "id": "P08",
+      "requirement": "schema/SDK/spec/executable独立版本manifest，N/N-1兼容及固定黄金向量；URI扩展有书面规范，任何新provider无需修改每个UI/账本核心即可接入其真实能力。",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "blockers": [
+        "Local engineering and real peer product path are still in progress; no joint result asserted",
+        "SDK25 finite actual-tar repair review and peer 610-test consumer passed; historical SDK23 N-1 evidence retained. Production Native remains 1.11.1; current Runtime, installable manifests and complete provider regression still require acceptance. Previous drafts are not published releases."
+      ]
+    }
+  ],
+  "authorization": {
+    "nodes": [
+      "current local OctoDesk",
+      "MacBook Pro OctoDesk"
+    ],
+    "modelRoute": "existing DeepSeek",
+    "userCostCap": null,
+    "jointMaxModelCalls": 128,
+    "jointMaxTokens": 1000000,
+    "retriesCountAgainstJointLimit": true,
+    "jointLimitAuthority": "codex://threads/01a16226-f05c-7653-a875-7e5a2cc3cd9e; direct userMessage 01a16655-aa42-7373-a2d6-761981e0554c, verified read-only 2026-10-23",
+    "finiteOperationalBudgetsRequired": true,
+    "recoveryFaultDomain": "Mac mini",
+    "observationWindow": "authorized now; start only after prerequisites verified",
+    "credentials": "not recorded"
+  },
+  "soak": {
+    "actualStartedAt": null,
+    "elapsedVerifiedHours": 0,
+    "status": "NOT_RUN",
+    "requiredHours": 72,
+    "minimumFullClients": 3,
+    "minimumOctoDeskNodes": 2,
+    "enabledSchedulesPerWorkspace": 20,
+    "queuedOrRunningTasks": 8,
+    "projectionP95Ms": 2000,
+    "receiptP95Ms": 1000,
+    "reachableReconnectMs": 10000
+  },
+  "retainedFailures": [
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/runtime1-01d38555/review-static-summary.json",
+      "description": "Two finite static Runtime P2s: failed first-enable config persisted, and queued Host mutation omitted Original-linked Execution authority ID/epoch. Author isolated TLS/SQLite regressions reproduced both (2 FAIL/9 PASS), later 30 author tests passed; expanded bootstrap/enrollment candidate still needs a new independent review. Original static review dynamic checks were NOT_RUN."
+    },
+    {
+      "status": "FAIL",
+      "source": "docs/review/2026-10-12-multi-device-cloud-execution.md",
+      "description": "Existing full four-topology SLO failures retained; new target-load impact not yet established"
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/typecheck-5.log",
+      "description": "Concurrent product-navigation UI test declaration errors; baseline typecheck had passed; no existing source overwritten"
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/source-case-repro-2.log",
+      "description": "Valid original whole-case conversion silently dropped constraints. Current guard rejects conversion; required lossless product path remains incomplete. Earlier compile fixture failure is invalid and excluded."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/static-checks-5-boundaries.log",
+      "description": "Actual dependency cycles retained. Later finite leaf review closes them; new 1.15 authoring requires fresh checks and cannot inherit SDK23 evidence."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/authority-fences-20261022T215042Z-fc1f18/review-summary.json",
+      "description": "Independent Owner fingerprint adoption P2 retained. Later finite review2 closes it; actual product Owner rotation/UV remains NOT_RUN."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/finite-followups-20261022T221615Z-1aab00/soak-model-routes/review-summary.json",
+      "description": "Two structural model-route/receiver P2s retained. Guard review2 closes finite scope; actual trusted Native catalogue collector and J20 remain incomplete."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-boundary-repro-4.log",
+      "description": "Valid 1.15 authoring reproduction: independently valid host_transfer and model_send proofs mixed into one actual model boundary. Actual useBoundaryDigest rejects it in later finite SDK24/25 checks; Native reader and final writer product composition remain incomplete."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/pw24-81e9fed0/review-summary.json",
+      "description": "Actual SDK24 tar independently reproduced Original Native permission revocation during the last readCurrent await returning eligibility from both helpers. Later SDK25 finite independent actual-tar review and peer 610-test consumer close this helper P2; original FAIL retained. No final writer bypass or Native acceptance asserted."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/host-enrollment-8-host-only-repro.log",
+      "description": "Valid isolated TLS/verified synthetic human session reproduced ordinary Host listener exposing budget API. Later hostOnly rejection and authored43 tests pass; new independent static Host review still open. Earlier repro7 used invalid cookie and is not defect evidence."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-private-sdk25-gap-v1/evidence/conformance-r1.log",
+      "description": "Actual frozen SDK25 with Native SQLite/operator-consumed SourceRegistry and post-approval receiver UUID rejects two legitimate requests (same transport and separate B) with AUTH_REVOKED. Wrong receiver predicate fails first; B workspace mismatch separately observed, not isolated dynamic branch coverage. Original FAIL immutable; new helper fix pending, no Native/model acceptance."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/host-enrollment-12-poll-race.log",
+      "description": "Valid author concurrent-certificate reproduction: both finish orders replaced the first committed certificate. Later13 two orders PASS; SDK26 finite static review CLOSED_STATIC. Physical/Native acceptance not asserted."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-29-clock-repro.log",
+      "description": "Two valid independent-clock response/ACK orderings were rejected before the bounded5s fix. Later SDK26 author50 tests/actual tar checks PASS and static review only. Expiry not extended; no joint time evidence claimed."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-registry-5-uuid-repro.log",
+      "description": "Isolated Original Personal receiver registry rejects a valid post-pairing UUID when scope selected its actual model ID. Later26 author tests PASS and finite CLOSED_STATIC. Complete Native SourceUse/B-A production chain remains incomplete."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/host-enrollment-11-gate.log",
+      "description": "Completed daily gate11:87 Windows EPERM fixture failures and30 skips; source changed during its later test phase. Admin26 reran all4 original files290 PASS/2 skips with all87 original names matched. This is prerequisite-specific retest evidence; full stable candidate gate and old full SLO remain unresolved."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-source-relay-3-async-repro.log",
+      "description": "Valid author reproduction: async private carrier finalCheck returned a rejected Promise but a response was written. synchronousFinalCheck rejects async/non-void callbacks before private write; finite carrier11 review CLOSED_STATIC. Generic callback/product/joint scopes not asserted."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/privatememory10-aed60fa7/review-summary.json",
+      "description": "42-file finite static Source5/Use3/signing/directory/carrier review found async private finalCheck P2. Later carrier11 closes only that carrier path. Source6/Use4 changes need a fresh independent review; all independent dynamic tests NOT_RUN."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source6-7-recovery-read-repro.log",
+      "description": "Valid author Original SQLite/PKI + synthetic Authority/DB faults: six known read/status failure paths retained a prior Memory observation (6 FAIL/1 PASS). Finite later repair static closure only; no Native bypass demonstrated."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source7-2-recovery-quarantine-repro.log",
+      "description": "Valid remaining read quarantine/credential-await race:3 FAIL,9 filtered cases NOT_RUN in this selected reproduction. Same P2 later CLOSED_STATIC; original log retained."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source7-4-tests.log",
+      "description": "New Source request identity fence exposed two old adapter fixtures reusing request IDs across distinct business inputs. Actual Native wire not run. Fixtures now use distinct IDs/digests while preserving original quota/use/recipient assertions; Source7 fixed finite62 PASS recorded separately."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source7-8-authorizer-tests.log",
+      "description": "Introduced SourceAuthorizer committing guard called original write-boundary assertion outside transaction:3 FAIL. Fixed by original observed-clock synchronous transaction; later3 author tests PASS, Native/Recovery ports synthetic."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-39-fixtures17.log",
+      "description": "pnpm verifyDepsBeforeRun=error rejected package metadata version drift; no workspace install/relink used as workaround. Existing exact TS7/tsx/vitest and runtime/manager/lock SHA recorded in direct existing-tool runner logs; actual independent artifact consumer uses normal isolated installation."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source7-21-baseline.log",
+      "description": "Author exporter failed ENOBUFS on a >32MiB binary diff; partial candidate retained. Streaming exclusive-file export with before/after source/index comparison subsequently captured complete baselines; no product acceptance."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source7-23-link-repro.log",
+      "description": "Valid Original encrypted link revoke/replace/Owner-fingerprint final-write counterexamples:3 FAIL. Finite author fix subsequently tested; independent reclosure remains pending."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-carrier-1-types.log",
+      "description": "Introduced optional Memory port undefined spread rejected by TypeScript; corrected explicit optional spread, current Root types passed."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-carrier-7-types.log",
+      "description": "New test hook returned Promise<null> rather than declared Promise<void>; fixture corrected, later Root types passed."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-carrier-12-actor-repro.log",
+      "description": "Valid actual Execution device revoke/generation/membership change during final identity await:3 FAIL with old HTTP200. Author final Execution identity transaction repair tested; not independent/Native acceptance."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-carrier-15-lint.log",
+      "description": "Extracted Source fixture retained unused verifier import; removed; latest complete relevant lint pending."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-carrier-17-tombstone-repro.log",
+      "description": "Valid durable Host journal late ACK/weaker tombstone demoted revoked history:1 FAIL. Fixed tombstone priority; current author5 journal tests PASS."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-2-rollback-repro.log",
+      "description": "Valid Original SQLite backup predating Owner link revocation was accepted against independent retained history:1 FAIL/4 filtered NOT_RUN. Source8 identity watermark repair in progress; no joint/remote bypass demonstrated."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-4-migration-tests.log",
+      "description": "New migration fixture attempted to create revision4 without preceding revisions and was rejected by the actual Original Vault:1 FAIL/1 PASS. Fixture now writes actual consecutive revisions; rerun pending at this snapshot."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-8-last-await-carrier-repro.log",
+      "description": "Valid author2 files5 FAIL/12 filtered NOT_RUN:3 actual Execution identity changes after the last read succeeded but before its Promise returned to TLS;2 offline first-carrier starvation cases. Original1.17 SDK29 golden wire, actual SQLite/TLS, synthetic Native/Source authority; independent engine/remote acceptance not asserted."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-62-types-pre-generation.log",
+      "description": "Expected transient Source1.18 versus still-running generatedSDK29/1.17 type mismatch before coordinated shared generation. Retained as FAIL, never counted full typecheck/gate PASS."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-64-full-lint30.log",
+      "description": "Full author lint found4 integration issues:control-character regex,2 unqualified Node structuredClone globals,inline import type. Fixed without suppressing rules or weakening validation; later full lint PASS snapshot recorded separately."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-1-repro.log",
+      "description": "3 valid author Original task final-writer FAIL after link revoke/Owner fingerprint change; synthetic session/Native/RA, actual Original Vault/Dispatch/link and Execution. No Native side effect."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-66-fixtures18.log",
+      "description": "First1.18 fixture generation FAIL: explicit schema-runtime list did not include new compiler-state. Fixed in source, regenerated; old FAIL retained."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-71-authority-compiler30.log",
+      "description": "First generated SDK30 component run4FAIL46PASS:3 actual missing Original TX wrappers in new generic check,1 test constructed non-null result with null resultDigest. Fixed; denominator not reduced."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-78-compiler-observer-repro.log",
+      "description": "2 valid author mutable returned compiler-state FAIL/3PASS:expiry extension and compiler-key substitution accepted by old guard; explicit synthetic Original observation ports only."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-3-last-receipt-await-repro.log",
+      "description": "4 valid author FAIL:actual Original link revoke/Owner fingerprint change after final actual Execution read before submit/operation full receipt return. No new effect/replay; Native receipt/session are fixture inputs."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-5-nonempty-strong-ref-repro.log",
+      "description": "1 valid author FAIL:arbitrary nonempty strongAuthRef permitted Original session.bind staging/sole Execution effect with no Original per-command WebAuthn proof. Native remote sensitive actions separately fail closed; exact end-to-end strong-auth implementation remains required."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-10-source9-first-migration.log",
+      "description": "Author11FAIL22PASS: explicit old fixture held empty future auth tables and old unknown9 became current9. Corrected only old fixture construction and unknown10; no production data/assertions removed."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-17-final-device-repro.log",
+      "description": "VALID author1FAIL6filteredNOT_RUN: actual Original Execution device revoked after offer still passed last synchronous Original identity guard."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-18-original-uv-device-boundaries.log",
+      "description": "VALID author cached outer TX time permitted expired UV;1FAIL40PASS retained."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-20-original-uv-device-refined.log",
+      "description": "2FAIL40PASS: valid cached-frame expiry and separate inconsistent fixture clock early-denial attribution both retained."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-21-original-uv-final-clock-fixed.log",
+      "description": "1FAIL41PASS: remaining inconsistent whole-fixture clock, not another production UV bypass."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-26-source9-owner-api-index.log",
+      "description": "Author schema-generation FAIL: new source schema CRLF; corrected source LF without weakening canonical hashing gate."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-30-types-owner-composition.log",
+      "description": "Author new Owner presentation type FAIL: internal generic operation string too wide; actual draft operation returned instead, schema unchanged."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-31-current-mutation-role-repro.log",
+      "description": "INVALID first author reproduction: query referenced nonexistent table, no product result from this run."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-32-current-mutation-role-valid-repro.log",
+      "description": "VALID author1FAIL: current actual Execution member downgraded to viewer after async mutation check but Original scope creation resolved and wrote actual grant."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/source9-original-uv-e4db40ae/review-summary.json",
+      "description": "Independent STATIC61files0drift: P2 final mutation mode omission found. DynamicNOT_RUN, ordinaryRuntime/physical/Native/J-P excluded."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-3-fixtures19.log",
+      "description": "Author fixture generator incorrectly assumed every new allOf was an operation branch; fixed branch selection and retained100 assertion."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-4-fixtures19-complete-operations.log",
+      "description": "Author strictAJV missing explicit array type in nullable conditional; fixed schema authoring, no strictness downgrade."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-6-fixtures19-strict-types.log",
+      "description": "Author strictRequired inline namespaceTarget declaration absent; corrected strict schema source."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-10-build31.log",
+      "description": "Author canonical helper callback type error, corrected explicit MemoryNamespace type."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-14-root-types31.log",
+      "description": "Author nullable workspace adaptations required;2 query/source and2 fixture invariants, fixed explicit branches."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-15-original-target31.log",
+      "description": "Author2FAIL14PASS: positive NativeMemory fixture recipient/purpose outside actual Original scope, correctly denied before staging; fixture corrected only."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-22-renewal-before-fix.log",
+      "description": "Author3FAIL: new explicit renewal absent; no product acceptance."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-23-renewal-component.log",
+      "description": "Author1FAIL10PASS: renewal worked but fixture retained stale request clock for Execution mutation. No clock gate weakened."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-24-renewal-current-request.log",
+      "description": "Author1FAIL10PASS: explicit fixture Host heartbeat expired during human reauth. Fixture refreshed actual node row, production staleness gate retained."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-26-auth-enrollment.log",
+      "description": "Author1FAIL26PASS: test attempted second Recovery confirmation inside original1s post-success throttle; fixture clock advanced, throttle retained."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-30-auth-root-types.log",
+      "description": "Author request union narrowing FAIL; distinct discriminated variants restored, no cast or broad response relaxation."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-35-enrollment-retention-valid-repro.log",
+      "description": "VALID author1FAIL: actual legitimate enrollment made original auth GC fail, retained before fix."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/auth-renewal-enrollment-7836b03f/review-summary.json",
+      "description": "Independent STATIC47items0drift P2 AUTH-ENROLLMENT-GC-KIND OPEN at that snapshot; dynamicNOT_RUN."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-41-original-pnpm-gate.log",
+      "description": "Original full gate failed at stale generated Web mirror after build/lint/types; failure retained."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-2-source10-first-migration.log",
+      "description": "Initial Source10 author6FAIL9PASS; actual old expected-version/ancestor handling failures retained."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-3-source10-migration-fixed.log",
+      "description": "Author2FAIL24PASS; source reader strict max9 and byte-equality timeout found; no timeout threshold change."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-9-opaque-native-reproduction.log",
+      "description": "Valid Original slash Namespace/purpose reproduction1FAIL, not an unsupported capability waiver."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-10-public-file-packages.log",
+      "description": "New canonical schema CRLF authoring failure; retained, only new authorities normalized to LF."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-11-public-file-packages-lf.log",
+      "description": "Missing new schema consumer/fixture source map; retained and filled with real public sources."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-13-public-file-packages-mapped.log",
+      "description": "Controlled package build rejected stale API index; retained and normal generator run."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-15-public-file-packages-indexed.log",
+      "description": "Controlled build rejected missing docs mirror; retained and normal --sync-mirrors used."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-18-opaque-file-fixed-tests.log",
+      "description": "Author1FAIL18PASS from wrong test-only Owner validator API assumption; product checks were not weakened."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-19-host-files-types-first.log",
+      "description": "Root types caught nonexistent test-only decodeOwnerHttpResponse; corrected to actual validOwnerHttpContract API."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-22-host-files-lifecycle-first.log",
+      "description": "New Host fixture3FAIL: bootstrap export wrapper passed instead of actual envelope; retained and fixture corrected."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-23-owner-host-typecheck-first.log",
+      "description": "Web ability string[] type failure retained; corrected typed request surface, server enum/permissions unchanged."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-24-unicode-opaque-reproduction.log",
+      "description": "Actual Original saga129 non-BMP namespace/purpose2FAIL; original schema accepts Unicode character count."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-28-owner-host-lint-first.log",
+      "description": "Unused import and control-regex lint2FAIL; fixed without disabling rules or weakening token validation."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-30-ops-symlink-diagnosis.log",
+      "description": "Ordinary selected ops fixture1FAIL EPERM creating symlink before the product assertion; not a permission bypass."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-31-admin-bridge-audit.json",
+      "description": "Elevated limited check wrapper failed from PowerShell5 NativeCommandError on normal stderr; tests result UNKNOWN, not product FAIL/PASS."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/pairing-original-2e915070/review-summary.json",
+      "description": "Independent finite static finding only: opaque token Host narrowing / remaining Unicode length mismatch. Initial/end hashes unchanged; dynamic NOT_RUN. Later author fix passed, latest independent closure still required."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/review/pairing-opaque-fix-e2ab2e58/review-summary.json",
+      "description": "Independent finite static finding only: opaque token Host narrowing / remaining Unicode length mismatch. Initial/end hashes unchanged; dynamic NOT_RUN. Later author fix passed, latest independent closure still required."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-23T14-08-21.948Z/completion-source11-gate-full-1-receipt.json",
+      "description": "Pinned pnpm preflight could not resolve normal manager after SDK32 version change; preserved before normal frozen installation/shim."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-23T14-08-21.948Z/completion-source11-gate-full-2-receipt.json",
+      "description": "Full build/lint/types passed; generated Web client drift failed before normal generation."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-23T14-08-21.948Z/completion-source11-gate-full-3-receipt.json",
+      "description": "Build/lint/types/Web passed; completion type dependency cycle failed; type-only port split subsequently authored."
+    },
+    {
+      "status": "FAIL",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-23T14-08-21.948Z/completion-source11-gate-full-4-receipt.json",
+      "description": "Stable-source full gate exited 1 with no source drift: Node 15 FAIL / 3251 PASS / 30 skipped, 5 failed files. API schema ID test, Source migration/count/identity fixture failures and one unchanged 20s startup deadline. Later suites not reached."
+    }
+  ],
+  "partialEvidence": [
+    {
+      "status": "PASS",
+      "source": "docs/implementation/2026-10-22-anyvia-octodesk-integration/review-closure.md",
+      "scope": "Contract 1.2.1 targeted independent review only"
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/integration-tests-7.log",
+      "scope": "Protocol socket / Execution SQLite / snapshot unit regressions only"
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/routes2-original-execution-20261022T223648Z-d9c76c/soak-model-routes2/review-summary.json",
+      "scope": "Finite guard only: 24 tests and 12 independent checks; real collector NOT_IMPLEMENTED"
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/routes2-original-execution-20261022T223648Z-d9c76c/original-execution/review-summary.json",
+      "scope": "Finite Original Personal reference and schema5 migration: 14 tests, 9 independent checks, actual schema4 module rejects schema5; Runtime/Native/PG/physical crashes NOT_RUN"
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-16-and-runtime-tests.log",
+      "scope": "Author component checks only: SDK25 23 helper tests and 6 Original Runtime/TLS lifecycle tests. Real Native reader/final writer/collector, physical UV and joint product journey NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/pw25-a7060f45/review-summary.json",
+      "scope": "Finite SDK25 helper P2 closure only: 14 actual-tar asynchronous cases, original reproduction now rejected, validator99/source23 and unchanged source/artifact/install file hashes. No Native product or joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/consumer-sdk25-evidence-v1/intake.json",
+      "scope": "46 public files verified; independent Mac install/610 consumer tests/validator99 exited 0. Native production remains 1.11.1, model calls zero."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/runtime-compose-13-browser-runtime.json",
+      "scope": "Owner Host setup software-WebAuthn browser checks only: Chromium2, Firefox1 plus existing skip1, WebKit1 plus existing skip1; actual isolated Gateway/SQLite, no physical UV or Native pairing. Runtime independent review remains open."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/host-enrollment-10-tests.log",
+      "scope": "Author only:13 files43 tests for Host CA-pinned bootstrap, fixed operation enrollment, ordinary hostOnly listener, actual SQLite old-schema5 module interruption/upgrade/rejection/archive. Types and controlled Web generation pass. Independent static enrollment concurrency finding remains unresolved; not real install/UV/Native acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-pairing-and-model-route-v2/intake.json",
+      "scope": "42 public Native pairing/model-route source/evidence files verified against manifest e489cd5496a6550a74eb85deb47523798668b0eba63a1616868294970657e6ae. Facts only; no model/Host calls or full joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/sdk26-b57e9f2e/review-summary.json",
+      "scope": "Independent STATIC SHAee74fe3d87fd05258f83ff89dbf71e7a72b2157744181901cb9680abc562ad1e:335 source/106 public artifact files/538 tar entries unchanged, actual1.16 candidate.2 exports/schema/history consistent; certificate concurrency CLOSED_STATIC. Independent dynamic/product NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-36-build-validate.log",
+      "scope": "Author actual SDK26 tar validator99 and receiver/plan/clock/N-1 compatibility vectors. Tar6ce0382b2ea24856af60ef96478867f60c000e6c272ca0164743583c2eb3bd89. Build35 timeout/partial candidate.1 retained; no Native execution acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/host-enrollment-20-process-crash.log",
+      "scope": "Author2 checks: actual child exits during receipt/certificate stage writes after server commit, original operation/certificate survive restart with1 pairing/0 effects; file identity/hardlink/same-parent/no-replace checks. Physical power failure NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/hostpublish24-2017f07e/review-summary.json",
+      "scope": "Independent STATIC SHAbdea3434a03ac7a2320ed7ab6e557b822b2a2ed4eef4f9af672be91a924a7214:24 unchanged files, partial-write P2 CLOSED_STATIC for reviewed window. Actual Windows PE8 NAPI imports/separate header and target runtime pins checked; POSIX/dynamic/physical/product NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/host-enrollment-26-full-admin-results.json",
+      "scope": "Author elevated4 original files290 PASS/2 skips and exact87 old failure names matched; explicit pinned pnpm child CLI, no security-setting or denominator change. Prior admin harness failures retained. Full final gate pending."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/memoryregistry9-560f1dc0/review-summary.json",
+      "scope": "Independent STATIC SHA2c1ed3c6a99ec5c82ed0bdc0cb940fb7250b809e91acec1a13ef87fe60e36be1:5 unchanged files, registry UUID/model P2 CLOSED_STATIC without DataAccess/quotas. Author26 tests separate; Native freshness/final B-A path/engine NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source6-3-tests.log",
+      "scope": "Author8 files35 tests only: Source6/Use4 interrupted migration, actual captured Source5 rejection, original encrypted/accounting/outbox byte preservation, scoped-authority dedup and old unscoped barrier, revocable original request cache. Root types4 PASS. First invalid challenge fixture FAIL retained; Source service/compiler/joint NOT_IMPLEMENTED."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/carrier11-async-fix/review-summary.json",
+      "scope": "Independent STATIC SHA f3e14634485735f2ca0a6096aa77745155dabc6f56882f93f296282721af2958:6 unchanged public files. Async finalCheck P2 CLOSED_STATIC for privateSourceRequests/privateSourceResponse only; author3 files4 tests separate. No generic callback, Native or product acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-sdk26-journal-v1/intake.json",
+      "scope": "Verified public intake only:72 files4338483 bytes, manifest147b728708f9c64d2d1d5f80a2523624111e48b61bd5d233853595e0e3ab19e0. Native r46 selected consumer/component facts include358 components,196 UI/executor and2 real SQLite/pairing metadata cases with synthetic Source policy, model0. No execution by Anyvia, no installed joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-registry-15-authority-tests.log",
+      "scope": "Author4 files17 tests: original strong Owner r3 Native-policy metadata approval, A source/B transport original DataAccess consent, preserved A source identity and fixed deadlines. Synthetic Native policy/identity ports; not fresh Native SourceUse/engine proof. New independent Source6/r3 static review pending."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/source6use4-e604f80a/review-summary.json",
+      "scope": "Historical finite static46 unchanged items, no new P1/P2; dynamic NOT_RUN. Subsequent SDK27/Source7 changes invalidate affected broader approval; not current Source service acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-49-tests27.log",
+      "scope": "Author currentSDK27 8 files83 tests,47 current schemas/99 commands. Native namespace identity+original memory_operation controller, strict Source1 negatives, actual1.16 N-1 archive. Real Native/UI/capture activation not asserted."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-51-tar27-validate.log",
+      "scope": "Author actual normally installed SDK27 tar validator99, exact artifact pins in manifest. No physical/native acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/sdk27-dd3721a8/review-summary.json",
+      "scope": "Finite STATIC793 unchanged items (26sources7deps172public588installedSDKfiles), no additional confirmed SDK P1/P2; Gateway-only Recovery P2 originally OPEN, separately repaired. Reviewer did not execute/install/import SDK; independent dynamic NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/recovery-observation-fix2-640e40e3/review-summary.json",
+      "scope": "Finite STATIC15 unchanged items closes same Recovery read/status P2 including initial quarantine/remote-await binding change. Independent dynamic NOT_RUN; only author isolated Original SQLite/PKI/synthetic ports, not complete Source/Native authority."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source7-6-tests-fixed.log",
+      "scope": "Author13 files62 PASS: Source7/Use5 status journal, captured Source6 downgrade rejection, interrupted/half/unknown migration, original encrypted/quota/outbox preservation, exact status dedup/revocation erasure, Recovery13 fault cases and related finite regression. No real remote/Native/joint result."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source7-9-authorizer-tests.log",
+      "scope": "Author3 component tests: actual Original Source refs/grants/contexts/key/quotas, persisted response/status and exact retry, Original revocation during await. Native identity/policy and independent Recovery are explicit synthetic ports. Production Source composition/HTTPS/compiler/real Native not covered."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-memory-original-facts-v2/intake.json",
+      "scope": "Read-only public intake35 files4134103 bytes; manifest b6a46e6a9cb2adbe150b5d9f407466d95200e433265518ce993a0bd0c10e4891. Corrected v2 distinguishes actual fresh GUI profile DB/keystore creation from copied credentials. Native r54 selected369 component/type evidence and Original facts only; no Anyvia execution, model0/joint0."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-52-boundary28.log",
+      "scope": "SDK28 removes lifecycle/projection type cycle through a leaf principal/namespace module; author actual import graph948 files4919 edges."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-55-tar28-validate.log",
+      "scope": "Actual SDK28 normal isolated install/tar validator99; manifest7c910d64..., tar7bce98ce..., wire1.17 schema/fixtures unchanged. Native later normal-installed same pin; no joint approval."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-57-components28.log",
+      "scope": "Author28 files170 PASS for finite SDK28/Source7 components; immutable prior snapshot, not all gates."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-60-tar29-validate.log",
+      "scope": "Actual SDK29 normal isolated install/tar validator99; manifest868b0516..., tarc4bfb6bc..., wire1.17. Source/Host HTTP indices and current README updated, no wire/domain change."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source7-22-baseline-stream.log",
+      "scope": "Streaming exporter complete1159-dirty baseline with retained staged layer; no reset/clean/install."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-carrier-19-baseline.log",
+      "scope": "Complete1173-dirty snapshot 2026-10-23T07-19-33.672Z, digest6c5276e143946aa915c52adf2d3ac31c122c7be4f5526db0820df774869c7c3e; HEADa65fa427... staged diff empty."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/composition29-18e10acb/result.json",
+      "scope": "12 actual pinned author build steps PASS including Client/Connector, Web device/owner/execution, Gateway, Host and legacy. No full pnpm gate claim; pnpm metadata guard FAIL retained. Not installed/signed/physical/joint."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-carrier-20-current-tests.log",
+      "scope": "Author14 files44 PASS: actual Source production composition/Original link fence/Execution identity/real TLS carrier, durable Host queue/relay and MCP4 scope regression. Native/policy/RA ports synthetic; no actual engine/model/joint result."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-3-tests.log",
+      "scope": "Author7 files32 PASS: Source8/Use5 link watermark rollback regression, current identity/Memory use/status/exchange migrations, source/recovery metadata. No physical remote/Native acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-5-types.log",
+      "scope": "Current author Root TypeScript noEmit PASS with Source8 production source. Does not stand for examples/Web or complete gate."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/source7use5-sdk28-c4c57b46/review-summary.json",
+      "scope": "Finite independent STATIC773 items stable, dynamic NOT_RUN; P2 SOURCE7-FINAL-ORIGINAL-LINK-FENCE found OPEN. Author live-link/Execution-identity and subsequent Source8 rollback repairs require their own finite independent re-review."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-sdk27-memory-v1/intake.json",
+      "scope": "Public Native SDK27/UI Memory intake81 files5551783 bytes. Actual renderer/preload/IPC/MemoryStore action IDs/revision/fence in isolated public fixture; no actual GUI registration/pairing/model/joint. Original body-budget build FAIL retained."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-compiler-original-v1/intake.json",
+      "scope": "Public Native compiler Original intake47 files4081667 bytes; normal SDK28 install/validator99, selected components/type evidence. Original compiler registry/key/operator facts are isolated-port evidence; no OS keystore/real operator/joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-6-migration-fixed.log",
+      "scope": "Author2 files9 PASS:captured Source7->current8 interrupted migration, old reader rejection, old encrypted link/revision retained and explicit strong relink, unknown/half/unanchored denial, Original revoke transaction rollback and durable same-revision pending Recovery intent after unknown ACK. Native/RA ports synthetic."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-7-lint.log",
+      "scope": "Author relevant23 source/test lint PASS; no whole-gate assertion."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-9-last-await-carrier-fixed.log",
+      "scope": "Author4 files25 PASS for Source HTTP last-await fix, actual Host journal/relay and directory; shared failures fatal and durable same-ID recovery. Synthetic Native/Source authority."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-10-final-guarantees.log",
+      "scope": "Author3 files22 PASS:real TLS final Execution recheck, missing/async/thenable guarantee denial, original sync SQLite reader rejects writes/Promises, offline carrier isolation and shared transport/journal failure propagation. Actual Native/model/remote NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/memory-source8-11-full-lint-fixed.log",
+      "scope": "Full author lint PASS for that captured candidate after4 actual findings repaired; subsequent compiler directory files need their own checks."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/source8-carrier-d61d3c97/review-summary.json",
+      "scope": "Independent finite STATIC793 items0 drift/dynamicNOT_RUN; old SOURCE7-FINAL-ORIGINAL-LINK-FENCE CLOSED_STATIC. Source8 identity companion/migration and SDK29 consistency checked; two new HTTP-return/carrier starvation P2 initially OPEN and retained."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/source8-final-fix-1a1f47d5/review-summary.json",
+      "scope": "Independent finite STATIC30 items0 drift/dynamicNOT_RUN; SOURCE8-HTTP-FINAL-EXECUTION-RETURN-WINDOW and SOURCE8-CARRIER-HEAD-OF-LINE-STARVATION CLOSED_STATIC; no new confirmed P1/P2. Source1.17 SDK29 boundary only, excludes1.18/Native engine/Recovery physical/product/J-P."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-61-archive17.log",
+      "scope": "Actual SDK29/1.17 tar schemas/golden captured byte-for-byte as immutable N-1 archive47schemas. Archive manifest6702e2154192fce402b1f8780c2a3fe16677e49bc48df673f7e77cba3879e8e9; no old decoder broadened."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-63-lint30.log",
+      "scope": "Author finite compilerGet1.18 codec/schema/fixture/test/build-helper lint PASS only. SDK30 tar not yet built; generation intentionally paused while separately authorized real OAuth process uses sharedSDK29."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-67-fixtures18-fixed.log",
+      "scope": "Author1.18 fixture generation PASS after explicit runtime compiler schema entry;100commands."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-69-build30.log",
+      "scope": "Controlled author protocol generation PASS230schemas640outputs, mirrors/shared fixtures matched; SDK30/1.18 not whole gate."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-70-types30.log",
+      "scope": "Root author types PASS with consistent generatedSDK30; examples/Web/full gate separate."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-72-authority-compiler30-fixed.log",
+      "scope": "Author10files64PASS for contract/compiler codecs, Original task auth and real TLS/SQLite final Source boundary; synthetic Native/RA/auth."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-73-pack30.log",
+      "scope": "Actual SDK30 tar normal isolated npm install/ci; no neighboring source import/shared node_modules.48schema/100commands, actual SDK29 N-1 alias."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-74-validator30.log",
+      "scope": "Actual normally installed tar validator100PASS_AUTHOR_WIRE_ONLY, Native/jointNOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-76-native-capture-intake.log",
+      "scope": "43 public Native r73 files5294423bytes verified from original manifest fd5622… into separate immutable Anyvia intake. Actual Native reservation facts, no DB/key/module/native output copied/imported."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/private-wire-77-full-lint30.log",
+      "scope": "Full author lint PASS snapshot before next sensitive command gate/domain work; no whole gate assertion."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-2-fixed-ports-logout.log",
+      "scope": "Author4files31PASS:missing/async/thenable final identity port rejection, after-auth-await mutation, observing-session logout preserves independently authorized delivery, Source8 identity migration."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-4-compiler-receipt-fixed.log",
+      "scope": "Author7files45PASS after observer stateDigest/original expiry and post-existing Original identity checks, including earlier Native-write guarantees. Current Original identity rechecked after analogous enqueue/advance/submit/outbox awaits."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-6-sensitive-default-denial.log",
+      "scope": "Author4files13PASS with required14-sensitive-operation exact Original strong-auth port default denial, before staging/effect/quota. This is only fail-closed guard, not implemented per-command UV/once-consumption/product flow."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-7-source8-archive.log",
+      "scope": "Actual Source8/Use5 six original schema migrators12files archived before future forward migration; manifest dc1af6c36c5e002be38648211247f96ac624f40299a3cda2eab4503c94b26e9c."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/composition30-e1498ad2/result.json",
+      "scope": "12 author sequential Client/Connector/Web3/Gateway/Host/private/legacy build steps PASS_AUTHOR_BUILD_ONLY; pnpm preflight FAIL retained, not full gate/physical/installed/joint. Released shared build window to separately authorized provider chat."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/sdk30-original-identity-57d3eefd/review-summary.json",
+      "scope": "Independent STATIC69hash0drift, two P2 initiallyOPEN retained; SDK30 tar hash-only, prior two tests snapshot differences documented. DynamicNOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/sdk30-final-fix-711a8ebf/review-summary.json",
+      "scope": "Independent STATIC23hash0drift; both SDK30-COMPILER-OBSERVER-MUTABLE-EXPIRY and SDK30-OPERATION-LAST-AWAIT-IDENTITY CLOSED_STATIC. No new confirmedP1/P2, dynamicNOT_RUN; strongAuthRef/Source compiler approval/nonce/Native/Recovery/UI/J-P excluded."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-11-source9-migration-fixed.log",
+      "scope": "Author9files33PASS: Source9/Use5 actual old-version migrators/unknown/partial migration boundaries; no real Mini restore claim."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-13-uv-fence-regression.log",
+      "scope": "Author3files19PASS: Original WebAuthn crypto/store/counter/revoke and source schema migration; software authenticator only."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-23-original-uv-consistent-clock.log",
+      "scope": "Author5files42PASS: actual Original proof consumption/rollbacks/Recovery unknown/staged retry/key revoke/device/final receipt/observer logout. Explicit software authenticator and synthetic Native/RA/session fixtures."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-28-source9-owner-api-index-lf.log",
+      "scope": "Controlled source Owner API index regeneration PASS after LF fix."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-29-source9-owner-contract-build.log",
+      "scope": "Controlled working-tree protocol build230schemas640outputs PASS; owner response additions, frozenSDK30 untouched. Not a newly frozen contract artifact."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-33-source9-owner-mutation-regression.log",
+      "scope": "Author9files48PASS: final mutation flag propagates to Original sync Execution role check; read mode remains available, ordinary actual Gateway auto WebAuthn origin and BFF rejects Owner-only sensitive requests."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-34-types-owner-mutation-fixed.log",
+      "scope": "Root author typecheck PASS with actual currently generated working-tree owner additions."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-35-web-types-uv-setup.log",
+      "scope": "Separate Web author typecheck PASS for actual new authenticator setup component. Browser/physical UV NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/identity-effect-27-native-sdk30-namespace-intake.log",
+      "scope": "75 Native public files + manifest,8872399bytes strictly byte verified; Native author/GUI/normal-build-FAIL are separate from actual Anyvia joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/source9-role-fix-553d941d/review-summary.json",
+      "scope": "Independent STATIC23files0drift: SOURCE9-INTERACTIVE-MUTATION-FINAL-ROLE CLOSED_STATIC. No new confirmedP1/P2. DynamicNOT_RUN, ordinaryRuntime/BFF/UI/physical/Native/J-P excluded."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-8-fixtures19-closed.log",
+      "scope": "Author strict schema vectors PASS: original100 plus33 Namespace/67 rejection variants, actual1.18 N-1 retained."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-12-build31-canonical-types.log",
+      "scope": "Author protocol build230schemas640outputs for frozenSDK31; runtime helper exported normally."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-16-root-types31-fixed.log",
+      "scope": "Author root types for SDK31 Namespace component PASS."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-17-original-target31-fixed.log",
+      "scope": "Author5files28PASS: typed Namespace Original reference/effect/ticket/Host and full4tuple canonical identity; synthetic peer facts only."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-18-pack31.log",
+      "scope": "Actual isolated normal npm install/ci for independent SDK31 artifact PASS, not product/joint."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-20-validator31.log",
+      "scope": "Normally installed SDK31 validator PASS, original100 and Namespace variants/actual previous tar; no real Native."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-21-native-memory-read-intake.log",
+      "scope": "Native public M15458files+manifest strictly byte verified; Native author claims/normalbuild20FAIL separate from our joint gates."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-25-renewal-live-host-fixture.log",
+      "scope": "Author2files11PASS: Original exact-ID renewal only unattempted; expired proof, attempted-but-noeffect and unchanged deadline/body tests. Explicit synthetic Host heartbeat."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-27-auth-enrollment-current-time.log",
+      "scope": "Author4files27PASS: renewal+exact retained-key freshUV/Recovery enrollment+legacy WebAuthn regression; software fixture, no physical/Native/realRA."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-28-api-auth-enrollment.log",
+      "scope": "Controlled Owner schema API index generation PASS, frozen SDK31 untouched."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-29-owner-auth-contract-build.log",
+      "scope": "Working-tree Owner types/schema controlled build230schemas691outputs PASS, frozen SDK31 independent snapshot retained."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-31-auth-web-types.log",
+      "scope": "Web author types PASS for explicit Original authenticator enrollment and renewal response handling."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-32-auth-full-lint.log",
+      "scope": "Author full lint PASS, no whole gate/physical/joint inference."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-33-owner-auth-discriminants-build.log",
+      "scope": "Controlled working-tree protocol build after strict discriminated request fix PASS."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-34-auth-root-types-fixed.log",
+      "scope": "Root author types PASS with actual current Owner contract generation."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/sdk31-namespace-a3b7f275/review-summary.json",
+      "scope": "Independent finite STATIC69TEXT+tarhash,70initial/end0drift,NO_NEW_FINDINGS_STATIC; strict Namespace and Original target binding only. Dynamic/Native/Source/physical/J-P NOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-37-actual-old-gc-archive.log",
+      "scope": "Actual independently hash-bound original GC4894a62 source archived/transpiled. First asynchronous capture refused source drift; recovered exact old bytes in separate file before successful r2. No active source rollback."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-38-enrollment-retention-fixed.log",
+      "scope": "Author5files29PASS: actual oldGC failed -> new bounded reader rebuild succeeds,7daygrace thenerase; unknown/malformed kinds remainfailed, credential/companion retained. No physical/joint."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-39-gc-root-types.log",
+      "scope": "Author roottypes PASS after narrow GC fix."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/auth-enrollment-gc-fix-cd96fcc6/review-summary.json",
+      "scope": "Independent STATIC16TEXT0drift: AUTH-ENROLLMENT-GC-KIND CLOSED_STATIC, no new confirmedP1/P2. Independent dynamicNOT_RUN, no Native/physical/J-P."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/offline-validation-ff2e8582/receipt.json",
+      "scope": "Normal pinned pnpm offline/frozen/ignore-scripts validation exit0, entire installed package/native manifest/link hashes unchanged,root/internal lock/modules.yaml unchanged, only stale protocol26 workspace-state updated31. No preflight bypass/reinstallation/update/scripts."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-42-native-sdk31-original-intake.log",
+      "scope": "Actual Native public64+manifest65files16165177bytes copied/hash verified. Native461components/actualGUIv156/build21budgetFAIL are peer evidence only, jointNOT_RUN."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-43-web-client-generation.log",
+      "scope": "Normal controlled build:web-client author generation passed; not a completed full gate."
+    },
+    {
+      "status": "UNKNOWN",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/namespace-44-interruption-receipt.json",
+      "scope": "Mixed source full gate interrupted after observed Windows Node failures; remaining checks NOT_RUN, only owned Vitest tree stopped."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-1-source9-archive.log",
+      "scope": "Actual Source9/Use5 seven migrator sources archived before Source10 edits; no Native DB/authority backfill."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-5-current-source-runtime-byte-equality.log",
+      "scope": "Author7files26PASS after actual current reader update and exact Buffer.equals whole-database comparison."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-6-original-setup-first.log",
+      "scope": "Author actual isolated Original/Execution saga + atomic/Host directory3files11PASS; Native/Recovery synthetic."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-16-public-file-packages-mirrors.log",
+      "scope": "Controlled generator author232schemas697outputs; original Native integration schema/fixture pins unchanged."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-20-opaque-file-fixed-tests.log",
+      "scope": "Author5files19PASS; finite Source10/pairing contract tests, not Native product acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-25-unicode-package-fix.log",
+      "scope": "Normal full workspace package build authorPASS after builder/public canonical Unicode length fix; new tar not sealed."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-32-host-recovery-unicode-tests.log",
+      "scope": "Author7files24PASS includes actual isolated TLS Host enrollment, local file interruption/retry, stable Native IDs, late approved receipt import and original opaque scope. Native/Recovery fixtures."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-33-host-recovery-types.log",
+      "scope": "Author completed root/examples/Web typecheck exit0; observed tool completion is bound in pairing-handoff-observed-results.json."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-34-host-recovery-lint-fixed.log",
+      "scope": "Author full eslint exit0; observed tool completion separately bound, no full gate/joint promotion."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-proposal-version-v1/intake.json",
+      "scope": "Public whitelist exact source/target byte intake only. Peer author/component/GUI facts and build22-26 budget FAIL remain separate; no live DB/key/dependency copy, no joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-ui-decision-receipts-v1/intake.json",
+      "scope": "Public whitelist exact source/target byte intake only. Peer author/component/GUI facts and build22-26 budget FAIL remain separate; no live DB/key/dependency copy, no joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-replication-bodyless-v1/intake.json",
+      "scope": "Public whitelist exact source/target byte intake only. Peer author/component/GUI facts and build22-26 budget FAIL remain separate; no live DB/key/dependency copy, no joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-endpoint-discovery-v1/intake.json",
+      "scope": "Public whitelist exact source/target byte intake only. Peer author/component/GUI facts and build22-26 budget FAIL remain separate; no live DB/key/dependency copy, no joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-memory-erasure-v1/intake.json",
+      "scope": "Public whitelist exact source/target byte intake only. Peer author/component/GUI facts and build22-26 budget FAIL remain separate; no live DB/key/dependency copy, no joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/pairing-handoff-observed-results.json",
+      "scope": "Author observed tool completion/exit codes + actual log hashes only. No independently executed result or joint status claimed."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-23T14-08-21.948Z/completion-source11-targeted-1-observed.json",
+      "scope": "Author observed 5 files / 35 PASS after bounded request and Native opaque fixes; not independent or joint acceptance."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/review/source11-anchor-3c529d7e/REPORT.md",
+      "scope": "Limited independent Source11 anchor review 13 PASS only; current file/candidate scope and not-run boundaries remain in report."
+    },
+    {
+      "status": "PASS",
+      "source": "artifacts/anyvia-octodesk-integration/baseline/2026-10-23T14-08-21.948Z/sdk44-pairing-recovery-gate25-validation.json",
+      "scope": "2026-10-24 frozen Source16/SDK44 gate25 completed exit0/sourceDrift[]: Node3557 with existing30 conditional skips, tooling333, smoke7, native10, Chromium199 and test-inbox e2e. Exact6204 Mac source files matched gate candidate; normal isolated Mac install/build/types/25 tests passed. No new SDK sealed. Local gate is not Native build, joint acceptance, SLO or72h; historical failures retained."
+    },
+    {
+      "status": "PASS",
+      "source": "docs/implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-gate25-readonly-closeout.md",
+      "scope": "2026-10-25 actual ordinary Owner physical UV/original identity refresh with Recovery watermark11; queried old record before importing the same Host-verified Native signed negative. Native signed negative is recorded with unchanged connection/target/Native/Host IDs. Human then confirmed same8/1h/16/$0 readonly scope; ordinary UI persisted linked child302e and original Host product countersigned it. Native approval/signed probe/activation/task/model success are not asserted; actual Native approval later returned INVITE_EXPIRED, separately retained below."
+    },
+    {
+      "status": "BLOCKED",
+      "source": "artifacts/anyvia-octodesk-integration/peer/native-linked-readonly-r439-final-v1/intake.json",
+      "scope": "2026-10-25 original Native fresh directory and invitation verification occurred; original approval submission returned INVITE_EXPIRED. Actual approvals/connections/acceptedPairingOperations/nativeOwnerConfirmations/providerAttempts0, no signed approval. Eight public payload hashes and full parsed manifest equality independently checked on Root; no DB/key/native-output copy. Same child302e and original pending UUID retained, no renewal/fence/new operation. Host approval wizard interrupted before file import; signed probe/activation NOT_RUN, tasks/models0/72h NOT_STARTED, overall IN_PROGRESS and all30 full J/P NOT_RUN."
+    }
+  ]
+}

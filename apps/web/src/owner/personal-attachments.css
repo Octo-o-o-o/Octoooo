@@ -1,8 +1,8 @@
-.personal-attachment-list { list-style: none; padding: 0; margin-block: 16px; }
-.personal-attachment-list li + li { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-strong); }
+.personal-attachment-list { list-style: none; padding: 0; margin-block: var(--space-4); }
+.personal-attachment-list li + li { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--border-strong); }
 .personal-attachments h3, .personal-attachments p { overflow-wrap: anywhere; }
-.product-shell .personal-page fieldset.personal-attachment-links { margin-block: 18px; padding: 16px; border: 1px solid var(--border-strong); border-radius: 12px; }
-.personal-attachment-links legend { padding-inline: 8px; }
+.product-shell .personal-page fieldset.personal-attachment-links { margin-block: var(--space-5); padding: var(--space-4); border: 1px solid var(--border-strong); border-radius: 12px; }
+.personal-attachment-links legend { padding-inline: var(--space-2); }
 .personal-attachment-record-choices { padding: 0; list-style: none; }
 .personal-attachment-record-choices button { width: 100%; white-space: normal; text-align: start; overflow-wrap: anywhere; }
 .personal-attachment-record-choices button[aria-pressed="true"] { outline: 2px solid var(--personal-accent); outline-offset: 2px; }

@@ -5,6 +5,11 @@ import ServiceManagement
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     var host: GatewayHost!
     var statusItem: NSStatusItem!
+    let attention = TrayState()
+    let pairingAttention = PairingAttention()
+    var presentingPairing = false
+    var nextPairingAttempt = Date.distantPast
+    var renderedTray: String?
     var setupWindow: NSWindow!
     var panel: OwnerPanel?
     var intentPanel: OwnerPanel?
@@ -21,14 +26,14 @@ import ServiceManagement
         host = GatewayHost(home: home, resources: Bundle.main.resourceURL!)
         host.onUnavailable = { [weak self] in self?.panel?.close(); self?.panel = nil; self?.intentPanel?.close(); self?.intentPanel = nil }
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "circle.hexagongrid.fill", accessibilityDescription: "Anyvia 网关")
+        statusItem.button?.image = AnyviaBrand.image(size: 20, monochrome: true)
         statusItem.button?.image?.isTemplate = true
         statusItem.button?.toolTip = "Anyvia 网关"
         setupWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 680, height: 720), styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
         setupWindow.title = "Anyvia · 本机网关"; setupWindow.isReleasedWhenClosed = false
         setupWindow.contentView = NSHostingView(rootView: SetupView(host: host, openPanel: { [weak self] in self?.openPanel() }))
         setupWindow.center(); installApplicationMenu(); rebuildMenu()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in Task { @MainActor in self?.rebuildMenu() } }
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in Task { @MainActor in guard let self, !self.terminating else { return }; await self.attention.poll(self.host); await self.pairingAttention.poll(self.host) { try await self.host.readOwnerSummary("/v1/pairing-attention", limit: 32768) }; if !self.terminating { self.rebuildMenu(); await self.presentPairing() } } }
         showSetup()
         Task {
             if arguments.contains("--settings-walkthrough") { await SettingsWalkthrough.run(self, arguments: arguments) }
@@ -40,7 +45,7 @@ import ServiceManagement
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showSetup(); return true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if terminating { return .terminateNow }
-        terminating = true
+        terminating = true; attention.dispose(); pairingAttention.dispose()
         intentHotKey?.stop(); intentHotKey = nil; intentPanel?.close(); intentPanel = nil
         timer?.invalidate(); panel?.close(); panel = nil
         if !host.ownsProcess && !host.hasMaintenance { return .terminateNow }
@@ -51,9 +56,29 @@ import ServiceManagement
     }
     func rebuildMenu() {
         guard let host else { return }
-        statusItem.button?.title = host.phase == .failed ? " !" : ""
+        attention.observeIdentity(host.ownerToken); pairingAttention.observe(host)
+        if !host.available { attention.invalidate(); if !host.connectionLost { attention.suspend() } }
+        let original = attention.badge(gatewayWarning: host.phase == .failed || host.recovery != nil || pairingAttention.failures >= 3 || !pairingAttention.complete)
+        let badge: TrayBadge = original == .none && pairingAttention.pendingCount > 0 ? .pending : original
+        let visual = "\(host.available)-\(badge.rawValue)"
+        if renderedTray != visual { statusItem.button?.image = TrayArtwork.image(running: host.available, badge: badge); renderedTray = visual }
+        statusItem.button?.title = ""
+        let summary = "Anyvia · " + host.title + " · 设备待授权 \(pairingAttention.pendingCount) · " + attention.detail
+        statusItem.button?.toolTip = summary
+        statusItem.button?.setAccessibilityLabel(summary)
         let menu = NSMenu()
-        let status = NSMenuItem(title: "Anyvia · " + host.title, action: nil, keyEquivalent: ""); status.isEnabled = false; menu.addItem(status)
+        let status = NSMenuItem(title: summary, action: nil, keyEquivalent: ""); status.isEnabled = false; menu.addItem(status)
+        let pending = NSMenuItem(title: "待处理事项（\(attention.pendingCount)\(attention.complete ? "" : "+")）", action: #selector(openIntent), keyEquivalent: ""); pending.target = self; pending.isEnabled = host.available; menu.addItem(pending)
+        if pairingAttention.pendingCount > 0 {
+            let devices = NSMenuItem(title: "设备待授权（\(pairingAttention.pendingCount)）", action: #selector(openDeviceAuthorization), keyEquivalent: "")
+            devices.target = self; devices.isEnabled = host.available; menu.addItem(devices)
+        }
+        if attention.mcpPendingCount > 0 {
+            let consent = NSMenuItem(title: "MCP 待授权（\(attention.mcpPendingCount)）", action: #selector(openMcpConsent), keyEquivalent: ""); consent.target = self; consent.isEnabled = host.available && attention.fresh; menu.addItem(consent)
+        }
+        if badge == .warning {
+            let warning = NSMenuItem(title: host.phase == .failed || host.recovery != nil ? "查看网关异常" : attention.failures >= 3 || pairingAttention.failures >= 3 ? "待处理同步异常 · 查看连接" : !pairingAttention.complete ? "设备授权摘要未完整 · 查看设备" : !attention.complete ? "摘要未完整 · 查看事项" : "查看事项异常", action: #selector(openTrayWarning), keyEquivalent: ""); warning.target = self; menu.addItem(warning)
+        }
         let open = NSMenuItem(title: "打开完整面板", action: #selector(openPanel), keyEquivalent: "o"); open.target = self; open.isEnabled = host.available; menu.addItem(open)
         let intent = NSMenuItem(title: "接续当前事项", action: #selector(openIntent), keyEquivalent: ""); intent.target = self; intent.isEnabled = host.available; menu.addItem(intent)
         let shortcut = NSMenuItem(title: "启用快捷入口 ⇧⌘空格", action: #selector(toggleIntentShortcut), keyEquivalent: ""); shortcut.target = self; shortcut.state = intentHotKey == nil ? .off : .on; menu.addItem(shortcut)
@@ -79,6 +104,33 @@ import ServiceManagement
         }
         editItem.submenu = edit; main.addItem(editItem); NSApp.mainMenu = main
     }
+    private func showDeviceAuthorization(requiredKeys: [String]? = nil) async throws -> Bool {
+        guard !terminating, !host.busy, NSApp.modalWindow == nil, setupWindow.attachedSheet == nil, panel?.window.attachedSheet == nil else { return false }
+        let generation = host.stateGeneration
+        guard await host.probe(), host.available, generation == host.stateGeneration else { return false }
+        if let requiredKeys, Set(requiredKeys).isDisjoint(with: pairingAttention.newKeys) { return false }
+        intentPanel?.close(); intentPanel = nil
+        if panel == nil { panel = try OwnerPanel(host: host, openSettings: { [weak self] in self?.showSetup() }) }
+        panel?.openDeviceAuthorization(); panel?.showForDeviceAuthorization(); return true
+    }
+    @objc func openDeviceAuthorization() { Task { do { _ = try await showDeviceAuthorization() } catch { host.reportOperationError(error) } } }
+    func presentPairing() async {
+        let keys = pairingAttention.newKeys
+        guard !keys.isEmpty, !presentingPairing, Date() >= nextPairingAttempt else { return }
+        presentingPairing = true; nextPairingAttempt = Date().addingTimeInterval(5)
+        defer { presentingPairing = false }
+        do { if try await showDeviceAuthorization(requiredKeys: keys) { pairingAttention.acknowledge(keys) } }
+        catch { /* Keep unread and retry without a modal error loop. */ }
+    }
+    @objc func openTrayWarning() { if host.available && pairingAttention.failures < 3 && !pairingAttention.complete { openDeviceAuthorization() } else if host.available && host.recovery == nil && attention.failures < 3 && pairingAttention.failures < 3 { openIntent() } else { showSetup() } }
+    @objc func openMcpConsent() {
+        guard let id = attention.mcpRequestId, attention.fresh else { return }
+        Task {
+            guard await host.probe() else { return }
+            do { intentPanel?.close(); intentPanel = nil; if panel == nil { panel = try OwnerPanel(host: host, openSettings: { [weak self] in self?.showSetup() }) }; panel?.show(); panel?.openMcpConsent(id) }
+            catch { host.fail(error) }
+        }
+    }
     @objc func showSetup() { setupWindow.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
     @objc func showData() { NSWorkspace.shared.open(host.home) }
     @objc func toggleGateway() { Task { if host.ownsProcess { await host.stop() } else { await host.start() } } }
@@ -101,7 +153,7 @@ import ServiceManagement
         Task {
             guard !terminating, await host.probe() else { return }
             // Avoid a second cached identity writer and preserve drafts in an open full panel.
-            if let panel { panel.show(); return }
+            if let panel { panel.show(); panel.openCurrentMatter(); return }
             do {
                 if intentPanel == nil {
                     intentPanel = try OwnerPanel(host: host, focused: true, openFullPanel: { [weak self] in self?.openPanel() }, openSettings: { [weak self] in self?.showSetup() })
@@ -114,12 +166,18 @@ import ServiceManagement
 }
 
 struct SetupView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var agentProfiles = false
     @State private var backupSchedule = false
     @State private var nodeSettings = false
     @ObservedObject var host: GatewayHost
     var openPanel: () -> Void
-    let blue = Color(red: 0.24, green: 0.49, blue: 0.82)
+    private func brandColor(_ role: String) -> Color {
+        let value = (colorScheme == .dark ? AnyviaUiColors.dark : AnyviaUiColors.light)[role]!
+        return Color(red: Double((value >> 16) & 255)/255, green: Double((value >> 8) & 255)/255, blue: Double(value & 255)/255)
+    }
+    private var brandAction: Color { brandColor("action") }
+    private var brandOnAction: Color { brandColor("onAction") }
     private func restorePhase(_ phase: String) -> String {
         switch phase { case "preparing": return "准备副本"; case "prepared": return "副本已核验"; case "selected": return "已选择副本"; case "started": return "等待新实例核验"; case "blocked": return "需要处理"; default: return "尚未确认" }
     }
@@ -159,7 +217,7 @@ struct SetupView: View {
     var body: some View {
         ScrollView { VStack(alignment: .leading, spacing: 22) {
             HStack(alignment: .top, spacing: 16) {
-                Image(systemName: "circle.hexagongrid.fill").font(.system(size: 42)).foregroundStyle(blue).padding(.top, 4)
+                Image(nsImage: AnyviaBrand.image(size: 48, dark: colorScheme == .dark)).resizable().frame(width: 48, height: 48).padding(.top, 4)
                 VStack(alignment: .leading, spacing: 7) {
                     Text("把 Agent 放到手边").font(.system(size: 27, weight: .semibold))
                     Text("Anyvia 在本机连接你的 Agent 与设备。日常留在菜单栏，需要时打开完整面板。").font(.system(size: 14)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -186,12 +244,12 @@ struct SetupView: View {
             }.disabled(host.available || host.busy || host.ownsProcess)
             HStack(spacing: 12) {
                 if host.available {
-                    Button("打开完整面板", action: openPanel).buttonStyle(.borderedProminent).tint(blue).keyboardShortcut(.defaultAction).accessibilityIdentifier("open-panel")
+                    Button("打开完整面板", action: openPanel).buttonStyle(.borderedProminent).tint(brandAction).foregroundStyle(brandOnAction).keyboardShortcut(.defaultAction).accessibilityIdentifier("open-panel")
                     if host.ownsProcess { Button("停止网关") { Task { await host.stop() } }.accessibilityIdentifier("stop-gateway") }
                 } else if host.ownsProcess {
-                    Button("停止故障实例") { Task { await host.stop() } }.buttonStyle(.borderedProminent)
+                    Button("停止故障实例") { Task { await host.stop() } }.buttonStyle(.borderedProminent).tint(brandAction).foregroundStyle(brandOnAction)
                 } else {
-                    Button(host.description == nil ? "初始化并启动" : "保存并启动 / 重试") { Task { await host.start() } }.buttonStyle(.borderedProminent).tint(blue).keyboardShortcut(.defaultAction).accessibilityIdentifier("start-gateway")
+                    Button(host.description == nil ? "初始化并启动" : "保存并启动 / 重试") { Task { await host.start() } }.buttonStyle(.borderedProminent).tint(brandAction).foregroundStyle(brandOnAction).keyboardShortcut(.defaultAction).accessibilityIdentifier("start-gateway")
                     Button("保存设置") { Task { await host.saveSettings() } }.accessibilityIdentifier("save-settings")
                 }
             }.disabled(host.busy || host.phase == .stopping || host.recovery != nil)
@@ -235,6 +293,11 @@ struct SetupView: View {
 
 @main enum AnyviaDesktopApp {
     @MainActor static func main() {
+        if CommandLine.arguments.count == 4 && CommandLine.arguments[1] == "--tray-check" {
+            do { try TrayCheck.run(CommandLine.arguments[2], CommandLine.arguments[3]) } catch { fputs("\(error)\n", stderr); exit(1) }
+            Task { do { try await TrayCheck.checkPolling(CommandLine.arguments[3]); exit(0) } catch { fputs("\(error)\n", stderr); exit(1) } }
+            NSApplication.shared.run(); return
+        }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let delegate = AppDelegate()

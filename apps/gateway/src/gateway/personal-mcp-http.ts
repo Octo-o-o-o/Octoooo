@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type {PersonalProductBridge} from '../adapters/sqlite/personal-product-bridge.js';
+import {registerProductMcp} from './personal-product-mcp.js';
 import type { McpIdentityPort } from "../modules/shared/mcp-identity.js";
 import type { PersonalMcpConsumer, McpDeliveryTicket } from "../adapters/sqlite/personal-mcp-consumer.js";
 
@@ -41,13 +43,13 @@ export class PersonalMcpHttpRuntime {
   private readonly inFlight = new Set<AbortController>();
   private readonly unsubscribe: () => void;
   private disposed = false;
-  constructor(private identity: McpIdentityPort, private consumer: PersonalMcpConsumer, private config: PersonalMcpHttpConfig) {
+  constructor(private identity: McpIdentityPort, private consumer: PersonalMcpConsumer, private config: PersonalMcpHttpConfig, private products?: PersonalProductBridge) {
     this.resource = new URL(config.resource);
     this.origins = new Set(config.allowedOrigins ?? []);
     if (this.origins.size > 32 || [...this.origins].some(value => new URL(value).origin !== value)) throw new Error("MCP origins must be exact configured origins");
     this.unsubscribe = identity.onInvalidated(() => { for (const controller of this.inFlight) controller.abort(); });
   }
-  dispose(): void { this.disposed = true; this.unsubscribe(); for (const controller of this.inFlight) controller.abort(); this.rates.clear(); }
+  dispose(): void { this.disposed = true; this.unsubscribe(); this.products?.dispose(); for (const controller of this.inFlight) controller.abort(); this.rates.clear(); }
   private reply(response: ServerResponse, status: number, error: string): void {
     response.statusCode = status; response.setHeader("Content-Type", "application/json");
     // Rejections must not leave an unbounded unread request occupying a keep-alive connection.
@@ -95,8 +97,10 @@ export class PersonalMcpHttpRuntime {
     const controller = new AbortController(); this.inFlight.add(controller); this.active.set(key, (this.active.get(key) ?? 0) + 1);
     const close = () => controller.abort(); response.once("close", close);
     const tickets:McpDeliveryTicket[]=[];
+    const productTickets:string[]=[];
     const handler = createMcpHandler(() => {
       const server = new McpServer({name: "anyvia-authorized-data", version: "1.0.0"});
+      if(this.products)registerProductMcp(server,this.products,this.identity,auth.handle,controller.signal,productTickets);
       server.registerTool("anyvia_take_authorized_context", {
         title: "领取用户已授权并排队的资料包",
         description: "One-time disclosure of an exact Owner-queued context. Requires separate processing and recipient grants. Does not search the vault or control an Agent. A failed/lost response cannot be retried to disclose again.",
@@ -139,6 +143,7 @@ export class PersonalMcpHttpRuntime {
       const bytes = Buffer.concat(chunks, length);
       if (controller.signal.aborted || response.destroyed) throw new Error("cancelled");
       this.consumer.beforeWrite(auth.handle,tickets);
+      this.products?.beforeWrite(auth.handle,productTickets);
       // No asynchronous step between this current-authority check and the local socket handoff.
       response.statusCode = result.status;
       response.setHeader("Content-Type", result.headers.get("content-type") ?? "application/json");
@@ -151,6 +156,7 @@ export class PersonalMcpHttpRuntime {
       }
     } finally {
       this.consumer.discard(tickets);
+      this.products?.discard(productTickets);
       response.off("close", close); this.inFlight.delete(controller);
       const remaining = (this.active.get(key) ?? 1) - 1; if (remaining) this.active.set(key, remaining); else this.active.delete(key);
       await handler.close();

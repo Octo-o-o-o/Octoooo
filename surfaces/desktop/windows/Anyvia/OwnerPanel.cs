@@ -11,8 +11,11 @@ public sealed class OwnerPanel : Form
     private readonly GatewayHost host;
     private readonly bool focused;
     private readonly Action? openSettings;
+    private readonly Action? openFullPanel;
     private string HomeUrl => host.Origin + "/owner" + (focused ? "?experience=focus" : "");
-    private readonly WebView2 view = new() { Dock = DockStyle.Fill };
+    private readonly WebView2 view = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = DesktopStyle.Paper, AccessibleName = "Anyvia 完整面板" };
+    private readonly Label loadingNote = new() { Dock = DockStyle.Fill, Text = "正在连接完整面板…", TextAlign = ContentAlignment.MiddleCenter, BackColor = DesktopStyle.Paper, ForeColor = DesktopStyle.Muted };
+    private Task? loading;
     private string? bootstrap;
     private Task persistence = Task.CompletedTask;
     private readonly Dictionary<string, JsonElement> pendingPreferences = [];
@@ -21,11 +24,30 @@ public sealed class OwnerPanel : Form
     private bool closeAllowed;
     private Task? closing;
     private bool failed;
+    private readonly TaskCompletionSource navigationReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public bool IsClosingPanel => closingPreferences;
+    internal string HeaderConnectionStatus { get; private set; } = "";
+    internal string? HeaderSearchKind { get; private set; }
+    public event Action? HeaderChanged;
+    public event Action<bool>? HeaderSearchClosed;
     public int BlockedNavigations { get; private set; }
     public string? LoadError { get; private set; }
     public Task<string> Evaluate(string script) => view.CoreWebView2.ExecuteScriptAsync(script);
     public bool Loaded => view.CoreWebView2 is not null && Trusted(view.CoreWebView2.Source);
+    public Task EnsureLoaded() => loading ??= LoadPanel();
+    public async Task OpenMcpConsent(string id) { if(!Guid.TryParseExact(id,"D",out _))return;await EnsureLoaded();if(!IsDisposed)view.CoreWebView2.Navigate(HomeUrl + "#mcp-consent=" + id); }
+    public async Task OpenDeviceAuthorization() {
+        await EnsureLoaded(); if (IsDisposed) return;
+        view.CoreWebView2.Navigate(HomeUrl + "#o-devices");
+        if (Trusted(view.CoreWebView2.Source)) await view.CoreWebView2.ExecuteScriptAsync("window.dispatchEvent(new Event('anyvia:device-authorization'))");
+    }
+    internal async Task OpenHeaderSearch()
+    {
+        if (IsDisposed || !Visible || HeaderSearchKind is null || !Loaded || closingPreferences) return;
+        await Evaluate("window.dispatchEvent(new Event('anyvia:open-search'))");
+        if (!IsDisposed && Visible && !closingPreferences) view.Focus();
+    }
+    public async Task OpenCurrentMatter() { await EnsureLoaded(); if (!IsDisposed) view.CoreWebView2.Navigate(HomeUrl + "#o-now"); }
     public async Task CloseAndDrain() {
         if (!IsDisposed) await BeginClose();
         await persistence;
@@ -53,24 +75,41 @@ public sealed class OwnerPanel : Form
         core.Navigate(host.Origin+"/owner");await Task.Delay(1200);
     }
     public async Task CapturePanel(string path) { using var output=File.Create(path); await view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,output); }
+    internal async Task<Bitmap?> CaptureTransitionFrame(bool waitForReady)
+    {
+        if (IsDisposed || !Visible || !waitForReady && !Loaded) return null;
+        try {
+            if (waitForReady) { await EnsureLoaded(); await navigationReady.Task.WaitAsync(TimeSpan.FromSeconds(3)); }
+            if (IsDisposed || !Visible || !Loaded || IsClosingPanel) return null;
+            async Task<Bitmap> Capture()
+            {
+                using var stream = new MemoryStream();
+                await view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, stream);
+                stream.Position = 0; using var image = new Bitmap(stream); return new(image);
+            }
+            var capture = Capture();
+            try { return await capture.WaitAsync(TimeSpan.FromMilliseconds(300)); }
+            catch (TimeoutException) { _ = DisposeLateFrame(capture); return null; }
+        } catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.ExternalException or TimeoutException or ObjectDisposedException or ArgumentException or IOException) { return null; }
+    }
+    private static async Task DisposeLateFrame(Task<Bitmap> capture)
+    {
+        try { (await capture).Dispose(); } catch { /* A closing WebView can reject a pending preview. */ }
+    }
     public OwnerPanel(GatewayHost host, bool focused = false, Action? openFullPanel = null, Action? openSettings = null)
     {
         DesktopStyle.Apply(this);
-        this.host = host; this.focused = focused; this.openSettings = openSettings;
+        this.host = host; this.focused = focused; this.openSettings = openSettings; this.openFullPanel = openFullPanel;
         Text = focused ? "Anyvia · 现在" : "Anyvia · 完整面板";
         Width = focused ? 520 : 1200; Height = focused ? 740 : 820; MinimumSize = focused ? new(400, 560) : new(920,650);
         Controls.Add(view);
+        Controls.Add(loadingNote); loadingNote.BringToFront();
         if (focused) {
-            var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new(12, 8, 12, 8), BackColor = DesktopStyle.Paper };
-            var full = new BrandButton("打开完整面板");
-            full.Click += (_,_) => { Close(); openFullPanel?.Invoke(); };
-            toolbar.Controls.Add(full);
-            Controls.Add(toolbar);
             KeyPreview = true;
             KeyDown += (_,e) => { if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); } };
             Deactivate += (_,_) => { if (!IsDisposed) Close(); };
         }
-        Shown += async (_,_) => { try { await LoadPanel(); } catch(Exception ex) { if (IsDisposed) return; LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
+        Shown += async (_,_) => { if (!TopLevel) return; try { await EnsureLoaded(); } catch(Exception ex) { if (IsDisposed) return; LoadError = ex.GetType().Name+": "+ex.Message; MessageBox.Show(this,ex.Message,"面板未打开"); Close(); } };
         FormClosing += (_,e) => { if (!closeAllowed) { e.Cancel = true; Hide(); _ = BeginClose(); } };
         FormClosed += (_,_) => view.Dispose();
         DesktopStyle.CompleteLayout(this);
@@ -115,14 +154,27 @@ public sealed class OwnerPanel : Form
         if (IsDisposed) return;
         var core = view.CoreWebView2;
         core.Settings.AreDevToolsEnabled = false;
-        core.Settings.AreDefaultContextMenusEnabled = false;
+        core.Settings.AreDefaultContextMenusEnabled = true;
         core.Settings.AreBrowserAcceleratorKeysEnabled = false;
         core.Settings.IsPasswordAutosaveEnabled = false;
         core.Settings.IsGeneralAutofillEnabled = false;
         core.Settings.AreHostObjectsAllowed = false;
+        // Keep standard editing commands without browser navigation, account,
+        // search-provider or developer entries in the application surface.
+        core.ContextMenuRequested += (_, e) => {
+            var allowed = new HashSet<string>(StringComparer.Ordinal) { "undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", "selectAll" };
+            for (int i = e.MenuItems.Count - 1; i >= 0; i--) if (!allowed.Contains(e.MenuItems[i].Name)) e.MenuItems.RemoveAt(i);
+            if (e.MenuItems.Count == 0) e.Handled = true;
+        };
+        core.NavigationCompleted += (_, e) => {
+            if (IsDisposed) return;
+            navigationReady.TrySetResult();
+            loadingNote.Visible = !e.IsSuccess && !Trusted(core.Source);
+            if (loadingNote.Visible) loadingNote.Text = "面板连接失败，请返回简洁面板检查网关后重试。";
+        };
         core.NavigationStarting += (_,e) => {
             if (failed || !Trusted(e.Uri)) { e.Cancel=true; BlockedNavigations++; return; }
-            if (!persistence.IsCompleted) { e.Cancel=true; _ = NavigateAfterSave(); }
+            if (!persistence.IsCompleted) { e.Cancel=true; _ = NavigateAfterSave(e.Uri); }
         };
         core.FrameNavigationStarting += (_,e) => { e.Cancel=true; BlockedNavigations++; };
         core.NewWindowRequested += (_,e) => { e.Handled=true; BlockedNavigations++; };
@@ -155,6 +207,27 @@ public sealed class OwnerPanel : Form
             try {
                 using var document = JsonDocument.Parse(e.WebMessageAsJson);
                 var message = document.RootElement.Clone();
+                if (focused && !closingPreferences && message.EnumerateObject().Count() == 1 && message.TryGetProperty("kind", out var fullKind) && fullKind.GetString() == "fullPanel") { Close(); openFullPanel?.Invoke(); return; }
+                if (!focused && !closingPreferences && message.TryGetProperty("kind", out var headerKind)) {
+                    if (headerKind.GetString() == "header") {
+                        if (message.EnumerateObject().Count() < 2 || message.EnumerateObject().Any(field => field.Name is not ("kind" or "status" or "search"))) return;
+                        string nextStatus = HeaderConnectionStatus; string? nextSearch = HeaderSearchKind;
+                        if (message.TryGetProperty("status", out var headerStatus)) {
+                            if (headerStatus.ValueKind != JsonValueKind.String || System.Text.Encoding.UTF8.GetByteCount(headerStatus.GetString()!) > 128 || headerStatus.GetString()!.Any(char.IsControl)) return;
+                            nextStatus = headerStatus.GetString()!;
+                        }
+                        if (message.TryGetProperty("search", out var search)) {
+                            if (search.ValueKind == JsonValueKind.False) nextSearch = null;
+                            else if (search.ValueKind == JsonValueKind.String && search.GetString() is "pages" or "device") nextSearch = search.GetString();
+                            else return;
+                        }
+                        HeaderConnectionStatus = nextStatus; HeaderSearchKind = nextSearch; HeaderChanged?.Invoke(); return;
+                    }
+                    if (headerKind.GetString() == "searchClosed") {
+                        if (message.EnumerateObject().Count() == 2 && message.TryGetProperty("returnFocus", out var focusReturn) && focusReturn.ValueKind is JsonValueKind.True or JsonValueKind.False) HeaderSearchClosed?.Invoke(focusReturn.GetBoolean());
+                        return;
+                    }
+                }
                 if (message.TryGetProperty("kind", out var kind) && kind.GetString() == "preference" && message.EnumerateObject().Count() == 3 &&
                     message.TryGetProperty("key", out var key) && key.ValueKind == JsonValueKind.String && PreferenceKeys.Contains(key.GetString()!) &&
                     message.TryGetProperty("value", out var value) && (value.ValueKind == JsonValueKind.Null || value.ValueKind == JsonValueKind.String && System.Text.Encoding.UTF8.GetByteCount(value.GetString()!) <= 8192)) {
@@ -171,7 +244,7 @@ public sealed class OwnerPanel : Form
         if (IsDisposed) return;
         core.Navigate(HomeUrl);
     }
-    private async Task NavigateAfterSave() { try { await persistence; if (!failed && !IsDisposed) view.CoreWebView2.Navigate(HomeUrl); } catch { } }
+    private async Task NavigateAfterSave(string target) { try { await persistence; if (!failed && !IsDisposed && !closingPreferences && Trusted(target)) view.CoreWebView2.Navigate(target); } catch { } }
     private async Task PersistPreferencesAfter(Task previous)
     {
         try {
@@ -185,6 +258,7 @@ public sealed class OwnerPanel : Form
                     if (value.ValueKind == JsonValueKind.Null) host.State.preferences.Remove(key);
                     else host.State.preferences[key] = value.GetString()!;
                 }
+                DesktopTheme.Select(host.State.preferences);
                 await host.SaveState();
                 if (!IsDisposed && !failed) await UpdateBootstrap();
             }
@@ -211,6 +285,7 @@ public sealed class OwnerPanel : Form
                 else if (value.ValueKind==JsonValueKind.String && System.Text.Encoding.UTF8.GetByteCount(value.GetString()!)<=8192) host.State.preferences[key]=value.GetString()!; else return;
             } else if(type=="reset" && message.EnumerateObject().Count()==1) { host.State.id="web-desktop-"+Guid.NewGuid(); host.State.token=null; }
             else return;
+            DesktopTheme.Select(host.State.preferences);
             await host.SaveState();
             if (IsDisposed) return;
             try { await UpdateBootstrap(); } catch when (IsDisposed) { return; }
@@ -233,7 +308,8 @@ public sealed class OwnerPanel : Form
           Object.defineProperty(window,'__ANYVIA_DESKTOP_BRIDGE__',{value:Object.freeze({
             takeOwnerToken:()=>{const value=credential;credential='';return value;},
             reset:()=>send({kind:'reset'}),
-            openSettings:()=>send({kind:'settings'})
+            openSettings:()=>send({kind:'settings'}),
+            ...({{{{Json(!focused)}}}} ? {updateHeader:value=>send({kind:'header',...value}),searchClosed:returnFocus=>send({kind:'searchClosed',returnFocus})} : {openFullPanel:()=>send({kind:'fullPanel'})})
           })});
           const identityKey='anyvia.device.v1:'+location.origin;
           localStorage.setItem(identityKey,JSON.stringify({id:{{{{Json(host.State.id)}}}},token:{{{{Json(host.State.token)}}}}}));

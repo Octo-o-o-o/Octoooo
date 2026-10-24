@@ -1,0 +1,910 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anyvia.octoooo.com/spec/integration/1.1/memory-source-registration",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "anyvia.integration.memory-source-registration/1"
+    },
+    "contractVersion": {
+      "const": "1.19.0"
+    },
+    "schemaDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "registrationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "issuerAuthorityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+          },
+          "publicKey": {
+            "type": "string",
+            "minLength": 80,
+            "maxLength": 4096,
+            "pattern": "^-----BEGIN PUBLIC KEY-----\\r?\\n[A-Za-z0-9+/=\\r\\n]+-----END PUBLIC KEY-----\\r?\\n?$"
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "notBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "notAfter": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kid",
+          "publicKey",
+          "fingerprint",
+          "notBefore",
+          "notAfter",
+          "revokedAt"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 8,
+      "minItems": 1
+    },
+    "sourceNamespaces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scope"
+      },
+      "maxItems": 128,
+      "minItems": 1
+    },
+    "targetRecipients": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/memoryRecipient"
+      },
+      "maxItems": 128,
+      "minItems": 1
+    },
+    "purposes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^[^\\s\\u0000-\\u001f]+$"
+      },
+      "maxItems": 32,
+      "minItems": 1
+    },
+    "processingLocations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^[^\\s\\u0000-\\u001f]+$"
+      },
+      "maxItems": 32,
+      "minItems": 1
+    },
+    "rights": {
+      "type": "object",
+      "properties": {
+        "processorRead": {
+          "const": true
+        },
+        "recipientDisclosure": {
+          "const": true
+        },
+        "hostTransfer": {
+          "type": "boolean"
+        },
+        "modelSend": {
+          "type": "boolean"
+        },
+        "captureProposal": {
+          "const": true
+        },
+        "reviewProposal": {
+          "type": "boolean"
+        },
+        "forgetPropagation": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "processorRead",
+        "recipientDisclosure",
+        "hostTransfer",
+        "modelSend",
+        "captureProposal",
+        "reviewProposal",
+        "forgetPropagation"
+      ],
+      "additionalProperties": false
+    },
+    "requiredRights": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "processorRead",
+          "recipientDisclosure",
+          "hostTransfer",
+          "modelSend",
+          "captureProposal",
+          "reviewProposal",
+          "forgetPropagation"
+        ]
+      },
+      "maxItems": 7,
+      "uniqueItems": true
+    },
+    "maximumProofLifetimeMs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300000
+    },
+    "maximumStatusLifetimeMs": {
+      "const": 30000
+    },
+    "statusEndpoint": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "format",
+    "contractVersion",
+    "schemaDigest",
+    "registrationId",
+    "revision",
+    "issuerAuthorityId",
+    "keys",
+    "sourceNamespaces",
+    "targetRecipients",
+    "purposes",
+    "processingLocations",
+    "rights",
+    "requiredRights",
+    "maximumProofLifetimeMs",
+    "maximumStatusLifetimeMs",
+    "statusEndpoint"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "properties": {
+        "ownerSystem": {
+          "enum": [
+            "anyvia",
+            "octodesk"
+          ]
+        },
+        "namespaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "ownerKind": {
+          "enum": [
+            "local_user",
+            "account_user",
+            "department",
+            "organization"
+          ]
+        },
+        "scopeLabel": {
+          "enum": [
+            "local",
+            "account",
+            "department",
+            "org"
+          ]
+        }
+      },
+      "required": [
+        "ownerSystem",
+        "namespaceId",
+        "ownerKind",
+        "scopeLabel"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scopeLabel": {
+                "const": "local"
+              }
+            },
+            "required": [
+              "scopeLabel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ownerKind": {
+                "const": "local_user"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeLabel": {
+                "const": "account"
+              }
+            },
+            "required": [
+              "scopeLabel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ownerKind": {
+                "const": "account_user"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeLabel": {
+                "const": "department"
+              }
+            },
+            "required": [
+              "scopeLabel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ownerKind": {
+                "const": "department"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeLabel": {
+                "const": "org"
+              }
+            },
+            "required": [
+              "scopeLabel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ownerKind": {
+                "const": "organization"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "ownerSystem": {
+          "enum": [
+            "anyvia",
+            "octodesk"
+          ]
+        },
+        "namespace": {
+          "$ref": "#/$defs/scope"
+        },
+        "recordId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "contentDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+          },
+          "maxItems": 100
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "processingLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "deletionEpoch": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        }
+      },
+      "required": [
+        "ownerSystem",
+        "namespace",
+        "recordId",
+        "revision",
+        "contentDigest",
+        "sourceRefs",
+        "classification",
+        "purpose",
+        "recipient",
+        "processingLocation",
+        "expiresAt",
+        "deletionEpoch"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ownerSystem": {
+                "const": "anyvia"
+              }
+            },
+            "required": [
+              "ownerSystem"
+            ]
+          },
+          "then": {
+            "properties": {
+              "namespace": {
+                "type": "object",
+                "properties": {
+                  "ownerSystem": {
+                    "const": "anyvia"
+                  }
+                },
+                "required": [
+                  "ownerSystem"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ownerSystem": {
+                "const": "octodesk"
+              }
+            },
+            "required": [
+              "ownerSystem"
+            ]
+          },
+          "then": {
+            "properties": {
+              "namespace": {
+                "type": "object",
+                "properties": {
+                  "ownerSystem": {
+                    "const": "octodesk"
+                  }
+                },
+                "required": [
+                  "ownerSystem"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "memoryTarget": {
+      "type": "object",
+      "properties": {
+        "serviceInstanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "namespace": {
+          "$ref": "#/$defs/scope"
+        },
+        "registeredRecipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "proposalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "proposalRevision": {
+          "const": "1"
+        },
+        "clientRequestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "preparedPayloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "proposalContentDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "sourceSetDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "serviceInstanceId",
+        "orgId",
+        "userId",
+        "namespace",
+        "registeredRecipientId",
+        "proposalId",
+        "proposalRevision",
+        "clientRequestId",
+        "preparedPayloadDigest",
+        "proposalContentDigest",
+        "sourceSetDigest"
+      ],
+      "additionalProperties": false
+    },
+    "memoryNativeSource": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "edgeDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "sourceId",
+        "edgeDigest"
+      ],
+      "additionalProperties": false
+    },
+    "memoryAuthorization": {
+      "type": "object",
+      "properties": {
+        "authorityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "grantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "evidenceDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "authorityId",
+        "grantId",
+        "revision",
+        "expiresAt",
+        "evidenceDigest"
+      ],
+      "additionalProperties": false
+    },
+    "memoryRecipient": {
+      "type": "object",
+      "properties": {
+        "serviceInstanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "namespace": {
+          "$ref": "#/$defs/scope"
+        },
+        "registeredRecipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        }
+      },
+      "required": [
+        "serviceInstanceId",
+        "orgId",
+        "userId",
+        "namespace",
+        "registeredRecipientId"
+      ],
+      "additionalProperties": false
+    },
+    "memoryRecovery": {
+      "type": "object",
+      "properties": {
+        "authorityFingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "sequence": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "recordsDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "observedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "complete": {
+          "const": true
+        }
+      },
+      "required": [
+        "authorityFingerprint",
+        "sequence",
+        "recordsDigest",
+        "observedAt",
+        "complete"
+      ],
+      "additionalProperties": false
+    },
+    "memoryWatermark": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "$ref": "#/$defs/scope"
+        },
+        "deletionEpoch": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "permissionEpoch": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "authorityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "authorityEpoch": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "observedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "evidenceDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "namespace",
+        "deletionEpoch",
+        "permissionEpoch",
+        "authorityId",
+        "authorityEpoch",
+        "observedAt",
+        "evidenceDigest"
+      ],
+      "additionalProperties": false
+    },
+    "memoryProof": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "anyvia.integration.memory-source-proof/1"
+        },
+        "contractVersion": {
+          "const": "1.19.0"
+        },
+        "schemaDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "proofId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "issuerAuthorityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "kid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "sourceRegistrationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "sourceRegistrationRevision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "target": {
+          "$ref": "#/$defs/memoryTarget"
+        },
+        "nativeSource": {
+          "$ref": "#/$defs/memoryNativeSource"
+        },
+        "source": {
+          "$ref": "#/$defs/record"
+        },
+        "sourceRefDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "sourceWatermark": {
+          "$ref": "#/$defs/memoryWatermark"
+        },
+        "recovery": {
+          "$ref": "#/$defs/memoryRecovery"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "processingLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "authorizations": {
+          "type": "object",
+          "properties": {
+            "processorRead": {
+              "$ref": "#/$defs/memoryAuthorization"
+            },
+            "recipientDisclosure": {
+              "$ref": "#/$defs/memoryAuthorization"
+            },
+            "hostTransfer": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/memoryAuthorization"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modelSend": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/memoryAuthorization"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "captureProposal": {
+              "$ref": "#/$defs/memoryAuthorization"
+            },
+            "reviewProposal": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/memoryAuthorization"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "forgetPropagation": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/memoryAuthorization"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "processorRead",
+            "recipientDisclosure",
+            "hostTransfer",
+            "modelSend",
+            "captureProposal",
+            "reviewProposal",
+            "forgetPropagation"
+          ],
+          "additionalProperties": false
+        },
+        "issuedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "required": [
+        "format",
+        "contractVersion",
+        "schemaDigest",
+        "proofId",
+        "revision",
+        "issuerAuthorityId",
+        "kid",
+        "sourceRegistrationId",
+        "sourceRegistrationRevision",
+        "target",
+        "nativeSource",
+        "source",
+        "sourceRefDigest",
+        "sourceWatermark",
+        "recovery",
+        "purpose",
+        "recipient",
+        "processingLocation",
+        "authorizations",
+        "issuedAt",
+        "expiresAt",
+        "signature"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

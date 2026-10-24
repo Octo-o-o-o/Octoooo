@@ -1,1 +1,50 @@
-{"schema":2,"source":"docs/brand/anyvia-mark.svg","transparent":true,"proportionAxis":"longest mark bound (width for Anyvia A)","shell":{"file":"anyvia.ico","fraction":0.8},"trayLight":{"file":"anyvia-tray-light.ico","fraction":0.92},"trayDark":{"file":"anyvia-tray-dark.ico","fraction":0.92},"sizes":[16,20,24,30,32,36,40,48,60,64,72,80,96,128,256]}
+{
+  "schema": 3,
+  "source": "docs/brand/source/brand01",
+  "masterSHA256": "b544df7bc2b37dd1f270178a3739ec028d89e2e2ffe2e7b9147b03d2049a6d75",
+  "transparent": true,
+  "geometry": "approved paths and viewBox unchanged",
+  "logo": {
+    "ink": "#202320",
+    "reverse": "#F7F5F0",
+    "copper": "#B76546"
+  },
+  "shell": {
+    "file": "anyvia.ico",
+    "roles": "micro <=24, small <=32, compact <=96, standard above"
+  },
+  "trayLight": {
+    "file": "anyvia-tray-light.ico",
+    "logicalRole": "micro"
+  },
+  "trayDark": {
+    "file": "anyvia-tray-dark.ico",
+    "logicalRole": "micro",
+    "copperUnchanged": true
+  },
+  "header": {
+    "file": "anyvia-header.png",
+    "darkFile": "anyvia-header-dark.png",
+    "monoFile": "anyvia-header-mono.png",
+    "logicalRole": "compact",
+    "logicalSize": 48,
+    "exportPixels": 256
+  },
+  "sizes": [
+    16,
+    20,
+    24,
+    30,
+    32,
+    36,
+    40,
+    48,
+    60,
+    64,
+    72,
+    80,
+    96,
+    128,
+    256
+  ]
+}

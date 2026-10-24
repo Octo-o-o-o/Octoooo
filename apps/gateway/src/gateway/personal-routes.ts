@@ -1,4 +1,7 @@
 export const personalHttpRoutes = [
+ {method:'GET',url:'/v3/owner/personal/execution',useCase:'personal.executionStatus'},
+ {method:'POST',url:'/v3/owner/personal/execution',useCase:'personal.executionSetup'},
+ {method:"GET",url:"/v3/owner/personal/tray-status",useCase:"personal.trayStatus"},
  {method:"GET",url:"/v3/owner/personal/saydo-business",useCase:"personal.saydoBusiness"},
  {method:"POST",url:"/v3/owner/personal/saydo-business",useCase:"personal.saydoBusiness"},
  {method:"GET",url:"/v3/owner/personal/backup",useCase:"personal.backupRead"},

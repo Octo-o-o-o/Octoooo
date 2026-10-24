@@ -1,0 +1,28 @@
+纸色表面修订 · v2 · 2026-10-22 · 仍待用户确认
+
+判断：上一版画布 #F6F6FA 的 B 通道比 R/G 高，呈轻微蓝紫；在偏暖的赭色与浅橙选中底旁边更明显。纯白卡片和外层偏绿灰演示底又增加了色温分离。
+
+本次参考的是 Anyvia 当前 light/dark，而非旧 paper/daylight 可选皮肤。依据：
+C:/WorkSpace/Octoooo/docs/brand/ui-layout.md
+C:/WorkSpace/Octoooo/apps/web/src/shared/theme.css
+C:/WorkSpace/Octoooo/surfaces/desktop/windows/Anyvia/DesktopStyle.cs
+C:/WorkSpace/Octoooo/artifacts/windows-ui-refinement-20261022/walkthrough-final/same-window-full-web.png
+
+本轮只读这些源文件和历史截图，不声称重新打开了已安装的 Anyvia 面板。
+
+推荐值（浅 / 深）：
+画布与页头/侧栏：#F7F5F0 / #171C18
+卡片与对话框：#FFFDFA / #202821
+输入区/表头/弱悬停：#F0EDE5 / #252E27
+正文：#202320 / #EDEEE6
+次级文字：#5E625D / #A5AFA1
+边界：#DCDED5 / #41483F
+
+画布、卡片、边界与文字和 Anyvia 当前基线一致；不把整张卡片涂成米黄，不用阴影代替层次。表单边界在正式实施时按可交互性补强对比，不能只用装饰分隔线当输入识别。正文/编辑画布应保持足够亮，照片与图表不要加暖色滤镜。
+
+品牌强调沿用本轮前一提案 #A65336 / #D99A7C，先让你单独比较底色改动。Anyvia 当前行动色则为 #9E4F33 / #D99270，demo另有参考档便于判断家族统一程度；该档只复用正常状态颜色，其 hover/pressed 仍是提案示例，不声称是 Anyvia 全量组件状态。
+
+按钮保持原有可读性配对，Logo仍固定 #202320 + #B76546。强选中与品牌轻选中区别保留，状态色不批量换成橙色。
+
+新版demo默认纸色；顶部可在纸色提案/上一版冷底/Anyvia色值参考之间切换，再切浅深色与桌面/官网/手机。官网场景为示意；旧evidence的官网实页覆盖层属于v1，不能当v2已实施证据。
+正式OctoDesk和Anyvia的UI token均未修改；已定稿Logo资产也未改。

@@ -1,0 +1,659 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anyvia.octoooo.com/spec/integration/1.1/strong-response",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "anyvia.integration.strong-response/1"
+        },
+        "contractVersion": {
+          "const": "1.24.0"
+        },
+        "schemaDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "issuerKid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "nativeChallengeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "nativeChallengeNonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "nativeBootId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "connectionEpoch": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "operationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "checkedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "issuedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "authorized": {
+          "const": false
+        },
+        "reasonCode": {
+          "enum": [
+            "not_authorized",
+            "reconciliation_required"
+          ]
+        }
+      },
+      "required": [
+        "format",
+        "contractVersion",
+        "schemaDigest",
+        "issuerKid",
+        "nativeChallengeId",
+        "nativeChallengeNonce",
+        "nativeBootId",
+        "requestDigest",
+        "connectionId",
+        "connectionEpoch",
+        "operationId",
+        "payloadDigest",
+        "checkedAt",
+        "issuedAt",
+        "expiresAt",
+        "signature",
+        "authorized",
+        "reasonCode"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "anyvia.integration.strong-response/1"
+        },
+        "contractVersion": {
+          "const": "1.24.0"
+        },
+        "schemaDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "issuerKid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "nativeChallengeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "nativeChallengeNonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "nativeBootId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "connectionEpoch": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "operationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "checkedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "issuedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "authorized": {
+          "const": true
+        },
+        "proof": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "anyvia.integration.strong-proof/1"
+            },
+            "contractVersion": {
+              "const": "1.24.0"
+            },
+            "schemaDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "proofId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            "issuerKid": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            "issuerChallengeId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            "issuerChallengeRevision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assurance": {
+              "const": "webauthn_uv"
+            },
+            "credentialId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            "verifiedAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "evidenceDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "binding": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "connectionEpoch": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "tenantId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "actorId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "hostId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "instanceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "instanceFingerprint": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "operationId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "operation": {
+                  "enum": [
+                    "connection.approve",
+                    "connection.rotate",
+                    "connection.revoke",
+                    "connection.drain",
+                    "session.bind",
+                    "plan.resume",
+                    "loop.resume",
+                    "loop.reviseBudgets",
+                    "schedule.catchUp",
+                    "memory.review",
+                    "memory.apply",
+                    "memory.correct",
+                    "memory.forget",
+                    "artifacts.patch"
+                  ]
+                },
+                "workspaceId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "objectId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expectedRevision": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "commandInputDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "commandDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "payloadDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "executionGrantRef": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "dispatchId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "scopeGrantId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                },
+                "scopeGrantRevision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "scopeDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "ownerLinkDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "ownerMappingDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "authorityEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "vaultGeneration": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "restrictionSequence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "connectionId",
+                "connectionEpoch",
+                "tenantId",
+                "actorId",
+                "deviceId",
+                "hostId",
+                "instanceId",
+                "instanceFingerprint",
+                "operationId",
+                "operation",
+                "workspaceId",
+                "objectId",
+                "expectedRevision",
+                "commandInputDigest",
+                "commandDigest",
+                "payloadDigest",
+                "executionGrantRef",
+                "dispatchId",
+                "scopeGrantId",
+                "scopeGrantRevision",
+                "scopeDigest",
+                "ownerLinkDigest",
+                "ownerMappingDigest",
+                "authorityEpoch",
+                "vaultGeneration",
+                "restrictionSequence"
+              ],
+              "additionalProperties": false
+            },
+            "recovery": {
+              "type": "object",
+              "properties": {
+                "authorityFingerprint": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "sequence": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "recordsDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "observedAt": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "complete": {
+                  "const": true
+                }
+              },
+              "required": [
+                "authorityFingerprint",
+                "sequence",
+                "recordsDigest",
+                "observedAt",
+                "complete"
+              ],
+              "additionalProperties": false
+            },
+            "issuedAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "expiresAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "signature": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{86}$"
+            }
+          },
+          "required": [
+            "format",
+            "contractVersion",
+            "schemaDigest",
+            "proofId",
+            "issuerKid",
+            "issuerChallengeId",
+            "issuerChallengeRevision",
+            "assurance",
+            "credentialId",
+            "verifiedAt",
+            "evidenceDigest",
+            "binding",
+            "recovery",
+            "issuedAt",
+            "expiresAt",
+            "signature"
+          ],
+          "additionalProperties": false
+        },
+        "proofDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "issuerState": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "fingerprint": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "revokedAt": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "enabled",
+            "fingerprint",
+            "revokedAt"
+          ],
+          "additionalProperties": false
+        },
+        "consumed": {
+          "type": "object",
+          "properties": {
+            "dispatchId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            "operationId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            "payloadDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "dispatchId",
+            "operationId",
+            "payloadDigest"
+          ],
+          "additionalProperties": false
+        },
+        "current": {
+          "type": "object",
+          "properties": {
+            "authorityEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "vaultGeneration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "restrictionSequence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "recovery": {
+              "type": "object",
+              "properties": {
+                "authorityFingerprint": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "sequence": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "recordsDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "observedAt": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "complete": {
+                  "const": true
+                }
+              },
+              "required": [
+                "authorityFingerprint",
+                "sequence",
+                "recordsDigest",
+                "observedAt",
+                "complete"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "authorityEpoch",
+            "vaultGeneration",
+            "restrictionSequence",
+            "recovery"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "contractVersion",
+        "schemaDigest",
+        "issuerKid",
+        "nativeChallengeId",
+        "nativeChallengeNonce",
+        "nativeBootId",
+        "requestDigest",
+        "connectionId",
+        "connectionEpoch",
+        "operationId",
+        "payloadDigest",
+        "checkedAt",
+        "issuedAt",
+        "expiresAt",
+        "signature",
+        "authorized",
+        "proof",
+        "proofDigest",
+        "issuerState",
+        "consumed",
+        "current"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -217,7 +217,7 @@ struct SurfaceView: View {
                 Button { stage.stop(); voiceKeyboard = false; voice = true } label: {
                     Label("向已授权会话说一句", systemImage: "mic.fill")
                         .font(.title3).frame(maxWidth: .infinity, minHeight: 64)
-                }.buttonStyle(.borderedProminent).accessibilityIdentifier("focus-session-voice")
+                }.buttonStyle(.borderedProminent).foregroundStyle(AnyviaTheme.onAccent).accessibilityIdentifier("focus-session-voice")
                 NavigationLink { detailPage("成果版本", requiresConnection: true) { PersonalArtifactsPane(store: store) } } label: {
                     Label("展开当前成果", systemImage: "doc.richtext")
                 }
@@ -834,8 +834,8 @@ private struct ConsumptionPane: View {
     private func sourceChip(_ label: String, _ id: String, _ selected: String) -> some View {
         Button(label) { source = id }
             .buttonStyle(.borderedProminent)
-            .tint(selected == id ? Color.accentColor : Color.primary.opacity(0.08))
-            .foregroundStyle(selected == id ? Color.white : Color.primary)
+            .tint(selected == id ? AnyviaTheme.accent : AnyviaTheme.inset)
+            .foregroundStyle(selected == id ? AnyviaTheme.onAccent : AnyviaTheme.ink)
             .accessibilityIdentifier("consumption-source-\(id)")
     }
     private func figure(_ label: String, _ value: String, _ identifier: String) -> some View {

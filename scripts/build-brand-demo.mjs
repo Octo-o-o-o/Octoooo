@@ -1,0 +1,12 @@
+import {createRequire} from 'node:module';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const require=createRequire(new URL('../apps/web/package.json',import.meta.url));
+const {build}=await import(pathToFileURL(require.resolve('vite')).href);
+const root=resolve(import.meta.dirname,'..'),folder=resolve(root,'design-demos/2026-10-22-brand01'),out=resolve(root,'artifacts/brand01-ui-20261022/demo');
+await build({configFile:false,root:folder,base:'./',publicDir:false,resolve:{alias:[{find:/^react$/,replacement:require.resolve('react')},{find:/^react\/jsx-runtime$/,replacement:require.resolve('react/jsx-runtime')},{find:/^react-dom\/client$/,replacement:require.resolve('react-dom/client')},{find:/^react-dom$/,replacement:require.resolve('react-dom')}]},build:{outDir:out,emptyOutDir:false,assetsInlineLimit:1024*1024,rollupOptions:{output:{inlineDynamicImports:true}}}});
+let html=readFileSync(resolve(out,'index.html'),'utf8');
+html=html.replace(/<script\b[^>]*src="\.\/([^"]+)"[^>]*><\/script>/g,(_,path)=>'<script type="module">'+readFileSync(resolve(out,path),'utf8').replace(/<\/script/gi,'<\\/script')+'</script>');
+html=html.replace(/<link\b[^>]*href="\.\/([^"]+\.css)"[^>]*>/g,(_,path)=>'<style>'+readFileSync(resolve(out,path),'utf8')+'</style>');
+writeFileSync(resolve(out,'demo.html'),html);console.log(JSON.stringify({demo:resolve(out,'demo.html'),selfContained:true,productionPaletteChanged:true,approval:'2026-10-22'}));

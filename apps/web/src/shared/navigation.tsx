@@ -1,19 +1,21 @@
 import { t } from "./i18n.js";
 import { useEffect, useRef, useState } from "react";
-import { Dialog } from "./dialog.js";
+import { SearchDialog } from "./search-dialog.js";
 import { usePreference } from "./preferences.js";
+import {useNativeSearch} from "./native-header.js";
 export interface Page { id: string; label: string; fixed?: boolean }
 interface Layout { order: string[]; hidden: string[] }
 function layout(raw: string): Layout {
   try { const value = JSON.parse(raw) as Partial<Layout>; const normalize = (items: string[]) => items.map(id => id === "sources" ? "source" : id); const strings = (items: unknown): items is string[] => Array.isArray(items) && items.every(item => typeof item === "string"); return { order: strings(value.order) ? normalize(value.order) : [], hidden: strings(value.hidden) ? normalize(value.hidden) : [] }; } catch { return { order: [], hidden: [] }; }
 }
-export function useNavigation(pages: Page[], initial: string, prefix = "") {
+export function useNavigation(pages: Page[], initial: string, prefix = "", active = true) {
+  const routing = useRef(active); routing.current = active;
   const [raw, save] = usePreference("octoooo.pages", "{}"), config = layout(raw);
   const ordered = [...new Set([...config.order, ...pages.map(page => page.id)])].flatMap(id => { const page = pages.find(page => page.id === id); return page ? [page] : []; });
   const visible = ordered.filter(page => page.fixed || !config.hidden.includes(page.id));
   const hash = () => location.hash.startsWith(`#${prefix}`) ? location.hash.slice(prefix.length + 1) : "";
   const [view, setView] = useState(() => pages.some(page => page.id === hash()) ? hash() : initial);
-  const go = (id: string) => { if (!visible.some(page => page.id === id)) return; setView(id); history.replaceState(null, "", `#${prefix}${id}`); const origin = document.activeElement; requestAnimationFrame(() => { if ((document.activeElement === origin || document.activeElement === document.body) && !document.querySelector("dialog[open]")) document.getElementById("main")?.focus(); }); };
+  const go = (id: string) => { if (!visible.some(page => page.id === id)) return; setView(id); if (!routing.current) return; history.replaceState(null, "", `#${prefix}${id}`); const origin = document.activeElement; requestAnimationFrame(() => { if (routing.current && (document.activeElement === origin || document.activeElement === document.body) && !document.querySelector("dialog[open]")) document.getElementById("main")?.focus(); }); };
   useEffect(() => { if (!visible.some(page => page.id === view)) setView(visible[0]?.id ?? initial); }, [raw, view, pages, initial]);
   useEffect(() => { const change = () => { const id = location.hash.startsWith(`#${prefix}`) ? location.hash.slice(prefix.length + 1) : ""; if (visible.some(page => page.id === id)) setView(id); }; window.addEventListener("hashchange", change); return () => window.removeEventListener("hashchange", change); }, [raw, pages]);
   const hide = (id: string, hidden: boolean) => { if (pages.find(page => page.id === id)?.fixed) return; save(JSON.stringify({ ...config, hidden: hidden ? [...new Set([...config.hidden, id])] : config.hidden.filter(item => item !== id) })); };
@@ -42,7 +44,10 @@ export function NavigationSettings({ state }: { state: NavigationState }) {
 }
 export function SearchPalette({ pages, select, activities = [], openActivity }: { pages: Page[]; select(id: string): void; activities?: Array<{ id: string; title: string; body: string }>; openActivity?(id: string): void }) {
   const [open, setOpen] = useState(false), [query, setQuery] = useState("");
-  useEffect(() => { const key = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setQuery(""); setOpen(value => !value); } }; document.addEventListener("keydown", key); return () => document.removeEventListener("keydown", key); }, []);
+  const native=useNativeSearch("device",()=>{if(open)close();else{setQuery("");setOpen(true);}});
+  const close=(selected=false)=>{setOpen(false);native.finish(selected);};
+  useEffect(() => { const key = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if(open)close();else{native.beginLocal();setQuery("");setOpen(true);} } }; const hide=()=>{if(document.hidden)close();}; document.addEventListener("keydown", key); document.addEventListener("visibilitychange",hide); return () => {document.removeEventListener("keydown", key);document.removeEventListener("visibilitychange",hide);}; }, [open]);
   const needle = query.trim().toLowerCase(), matches = needle ? activities.filter(row => `${row.title}\n${row.body}`.toLowerCase().includes(needle)).slice(0, 8) : [];
-  return <><button className="btn" onClick={() => { setQuery(""); setOpen(true); }}>{t("shared.navigation.message007")}</button>{open ? <Dialog title={t("shared.navigation.message008")} close={() => setOpen(false)}><label>{t("shared.navigation.message009")}<input data-autofocus aria-label={t("shared.navigation.message010")} value={query} onChange={event => setQuery(event.target.value)} /></label><ul>{pages.filter(page => !needle || page.label.toLowerCase().includes(needle)).map(page => <li key={`page:${page.id}`}><button className="btn" onClick={() => { setOpen(false); select(page.id); }}>{page.label}</button></li>)}{matches.map(row => <li key={`activity:${row.id}`}><button className="btn" onClick={() => { setOpen(false); openActivity?.(row.id); }}>{row.title}</button></li>)}</ul></Dialog> : null}</>;
+  const items=[...pages.filter(page=>!needle||page.label.toLowerCase().includes(needle)).map(page=>({id:`page:${page.id}`,label:page.label,select:()=>select(page.id)})),...matches.map(row=>({id:`activity:${row.id}`,label:row.title,select:()=>openActivity?.(row.id)}))];
+  return <>{!native.hosted?<button className="btn" aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="Control+k Meta+k" onClick={()=>{setQuery("");setOpen(true);}}>{t("shared.navigation.message007")}</button>:null}<SearchDialog open={open} title={t("shared.navigation.message008")} inputLabel={t("shared.navigation.message010")} query={query} onQuery={setQuery} items={items} close={close} restoreFocus={!native.fromHost.current}/></>;
 }

@@ -64,10 +64,10 @@ export async function testReactDelivery(directory: string, evidence: string, com
     await page.goto(deviceOrigin!); await page.getByRole("heading", { name: "配对此设备", exact: true }).waitFor();
     await consolePage.goto(ownerOrigin!); await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click();
     const onboardingMenu = consolePage.getByText("其他功能与当前空间", { exact: true });
-    await consolePage.getByText("更多功能与设置", { exact: true }).waitFor({ state: "attached" });
+    await consolePage.getByLabel("更多功能与设置", { exact: true }).waitFor({ state: "attached" });
     if (await onboardingMenu.isVisible()) await onboardingMenu.click();
     const devicesPage = consolePage.getByRole("button", { name: "配对与设备", exact: true });
-    if (!(await devicesPage.isVisible())) await consolePage.getByText("更多功能与设置", { exact: true }).click();
+    if (!(await devicesPage.isVisible())) await consolePage.getByLabel("更多功能与设置", { exact: true }).click();
     await devicesPage.click();
     await consolePage.getByRole("button", { name: "批准为 Web 设备", exact: true }).click();
     await page.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
@@ -109,6 +109,8 @@ export async function testReactDelivery(directory: string, evidence: string, com
     if (!passed && browser) {
       const page = browser.contexts()[0]?.pages()[0];
       if (page) { writeFileSync(join(evidence, "react-failure-ui.txt"), await page.locator("body").innerText()); await page.screenshot({ path: join(evidence, "react-failure-ui.png"), fullPage: true }); }
+      const ownerPage = browser.contexts()[0]?.pages()[1];
+      if (ownerPage) { writeFileSync(join(evidence, "react-failure-owner-ui.txt"), await ownerPage.locator("body").innerText()); await ownerPage.screenshot({ path: join(evidence, "react-failure-owner-ui.png"), fullPage: true }); }
     }
     await browser?.close(); await gateway?.stop();
     for (const socket of native.clients) socket.terminate(); await new Promise<void>(done => native.close(() => done()));

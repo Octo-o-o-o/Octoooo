@@ -1,0 +1,22 @@
+import {randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {integrationDigest,integrationNamespaceIdentities,integrationNamespaceSetDigest} from '../protocol/src/integration-digest.js';
+import {INTEGRATION_NAMESPACE_OPERATIONS,type IntegrationCommand,type IntegrationCapabilityManifest,type MemoryNamespace} from '../protocol/src/integration.js';
+import {IntegrationHostDirectory,type IntegrationProfileSelection} from '../apps/gateway/src/modules/execution/application/integration-host-directory.js';
+import type {ExecutionDatabase} from '../apps/gateway/src/modules/execution/ports/database.js';
+import {fixtureScope} from './multi-device-fixture.js';
+
+/** Actual Anyvia SQLite directory, SYNTHETIC Native namespace/key/manifest.
+ * There is no Native process/ACL/model or joint acceptance in this fixture. */
+export async function registerIntegrationNamespaceFixture(fixture:{database:ExecutionDatabase},native:{instanceFingerprint:string},time:number,namespaces:MemoryNamespace[]){
+  const vectors=JSON.parse(readFileSync(new URL('../protocol/fixtures/integration/golden.json',import.meta.url),'utf8'));
+  const scope=fixtureScope('tenant-a','alice',time),host={...scope,actor:'node-a',device:null,service:true},identity={node:'node-a',generation:'1',certificateThumbprint:'PUBLIC-domain-fixture-certificate'},directory=new IntegrationHostDirectory(fixture.database);
+  const manifest:IntegrationCapabilityManifest={...structuredClone(vectors.capabilities),instanceId:'octodesk-native',instanceFingerprint:native.instanceFingerprint,workspaces:[],namespaces,capabilities:{...vectors.capabilities.capabilities,execute:[...INTEGRATION_NAMESPACE_OPERATIONS]}};
+  const target={kind:'native_memory_namespace_set' as const,targetId:randomUUID(),namespaceSetDigest:integrationNamespaceSetDigest(namespaces)};
+  const selection:IntegrationProfileSelection={binding:{connectionId:vectors.receipt.connectionId,connectionEpoch:'1',tenantId:scope.tenant,actorId:scope.actor,deviceId:scope.device!,hostId:'node-a',instanceId:manifest.instanceId,instanceFingerprint:native.instanceFingerprint,authorityEpoch:'1',workspaceIdentities:{},namespaceIdentities:integrationNamespaceIdentities(namespaces),namespaceTarget:target},connectorRevision:'PUBLIC-namespace-connector',checkoutId:target.targetId,spaceId:'default',workspaceId:null};
+  await fixture.database.transact(scope,{reads:[{name:'node',table:'nodes',where:{id:'node-a'}},{name:'profile',table:'profiles',where:{id:'profile-a'}}],apply:rows=>({result:null,writes:[{table:'nodes',expectedRevision:rows.get('node')![0]!.revision,value:{...rows.get('node')![0]!,revision:'2',certificate_thumbprint:identity.certificateThumbprint,connection_epoch:'1',boot_id:'PUBLIC-domain-fixture-boot',connected_manifest_digest:integrationDigest('manifest-a')}},{table:'profiles',expectedRevision:rows.get('profile')![0]!.revision,value:{...rows.get('profile')![0]!,revision:'2',providers:['octodesk']}}]})});
+  const challenge=await directory.begin(scope,'node-a',selection,time),digest=integrationDigest({selection,manifest});await directory.record(host,identity,{nonce:challenge.nonce,selection,manifest,digest});await directory.approve(scope,'node-a',{digest,expectedInstanceRevision:null,expectedCheckoutRevision:null},time);
+  await directory.hello(host,identity,{protocol:'anyvia.host/2',encoding:'anyvia-json/1',connectionEpoch:'1',stream:{id:'PUBLIC-namespace-stream',epoch:'1',sequence:'0'},effectId:'PUBLIC-namespace-hello',ticket:null,kind:'hello',body:{tenantId:scope.tenant,hostId:'node-a',bootId:'PUBLIC-domain-fixture-boot',contractVersion:manifest.contractVersion,schemaDigest:manifest.schemaDigest,manifestDigest:integrationDigest('manifest-a'),protocols:['anyvia.host/1','anyvia.host/2']}});
+  const command:IntegrationCommand<'memory.get'>={...structuredClone(vectors.requests.find((c:IntegrationCommand)=>c.operation==='memory.get')),tenantId:scope.tenant,actorId:scope.actor,deviceId:scope.device!,hostId:host.actor,octodeskInstanceId:manifest.instanceId,workspaceId:null,deadline:time+60000};command.payload.record={...command.payload.record,ownerSystem:'octodesk',namespace:namespaces[0]!,recipient:'native-engine',purpose:'user-request'};
+  return{scope,host,directory,identity,selection,manifest,command,refs:{nodeId:host.actor,instanceId:manifest.instanceId,checkoutId:target.targetId,spaceId:'default',profileId:'profile-a',personalDispatchId:'personal-intent-a'}};
+}

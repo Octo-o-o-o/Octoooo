@@ -42,7 +42,7 @@ struct PersonalVoiceDraftPane: View {
     Label("开始本机语音草稿",systemImage:"mic.fill")
      .font(prominent ? .title3 : .body)
      .frame(maxWidth:prominent ? .infinity : nil,minHeight:prominent ? 64 : 44)
-   }.buttonStyle(.borderedProminent)
+   }.buttonStyle(.borderedProminent).foregroundStyle(AnyviaTheme.onAccent)
     .accessibilityIdentifier("personal-voice-start")
     .disabled(recording || store.personalInputBusy || store.personalInputHasRequest)
    if recording {Text(speech.liveTranscript).lineLimit(8);HStack{Button("结束并核对最终转写",action:finish).disabled(finishing);Button("取消本次语音",action:cancel)}}

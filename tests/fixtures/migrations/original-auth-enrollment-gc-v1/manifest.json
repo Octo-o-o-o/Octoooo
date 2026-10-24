@@ -1,0 +1,17 @@
+{
+  "format": "anyvia.original-auth-retention-reader/1",
+  "meaning": "Actual previous Original auth GC source before legitimate integration_enrollment recognition, for recovery regression only. Not a previous full product, DB or joint evidence.",
+  "sourcePath": "apps/gateway/src/adapters/sqlite/personal-auth-maintenance.ts",
+  "esbuildVersion": "0.28.2",
+  "node": "v22.23.4-anyvia-ipc2",
+  "files": [
+    {
+      "path": "source.txt",
+      "sha256": "4894a62c31ef6f80696ffa9fa062d962f754a611360d899431359ba3dabf02c3"
+    },
+    {
+      "path": "original.mjs",
+      "sha256": "1cc92b732ab5ea6ec6c49ac62d282ca2a099ce97918ebc166ef5576e81c45f68"
+    }
+  ]
+}

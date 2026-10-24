@@ -1,5 +1,13 @@
 /** Shared API names for Gateway, Surface SDK and generated documentation. */
 export const executionRoutes = [
+  ['POST', '/v1/execution/host/integration/strong-authentication', 'execution.integrationStrongAuthentication', 'host_certificate_current_original_operation_uv', ['personal.objects']],
+  ['POST', '/v1/execution/host/integration/memory-source', 'execution.integrationMemorySource', 'host_certificate_current_original_source_permit', ['effects', 'personal_dispatches']],
+  ['POST', '/v1/execution/host/integration/hello', 'execution.integrationHello', 'host_certificate_current_profile', ['nodes']],
+  ['GET', '/v1/execution/host/integration/probe/challenge', 'execution.integrationProbeChallenge', 'host_certificate_current_profile', []],
+  ['POST', '/v1/execution/host/integration/probe', 'execution.integrationProbeReport', 'host_certificate_current_profile', ['nodes']],
+  ['GET', '/v1/execution/host/integration/offers', 'execution.integrationOffers', 'host_certificate_original_personal_permit', ['effects', 'personal_dispatches']],
+  ['GET', '/v1/execution/host/integration/queries', 'execution.integrationQueries', 'host_certificate_original_operations', []],
+  ['POST', '/v1/execution/host/integration/receipt', 'execution.integrationReceipt', 'host_certificate_effect', ['receipts', 'effects', 'tasks', 'personal_dispatches', 'grants', 'audit']],
   ["POST", "/v1/execution/host/approval-cleared", "execution.approvalCleared", "host_certificate", ["approvals", "tasks", "streams", "events", "audit"]],
   ["POST", "/v1/execution/nodes/:id/probe", "execution.beginProbe", "human_strong_session_csrf", ["nodes"]],
   ["GET", "/v1/execution/host/probe/challenge", "execution.probeChallenge", "host_certificate", []],
@@ -53,6 +61,8 @@ export const executionRoutes = [
   ["POST", "/v1/execution/hosted/allocations", "execution.allocate", "human_strong_session_csrf", ["allocations", "cleanup_obligations", "personal_dispatches", "effects", "grants", "budgets", "audit"]],
   ["POST", "/v1/execution/pairing/start", "execution.pairStart", "enrollment_key_proof", ["pairings"]],
   ["POST", "/v1/execution/pairing/poll", "execution.pairPoll", "enrollment_key_proof", ["pairings", "nodes"]],
+  ["POST", "/v1/execution/pairing/status", "execution.pairStatus", "original_enrollment_key_proof", []],
+  ["POST", "/v1/execution/pairing/renew", "execution.pairRenew", "same_key_expired_unapproved_original", ["pairings"]],
   ["POST", "/v1/execution/pairing/approve", "execution.pairApprove", "human_strong_session_csrf", ["pairings", "nodes"]],
   ["POST", "/v1/execution/passkey/register/options", "execution.passkeyRegisterOptions", "one_use_device_bootstrap", ["pairings"]],
   ["POST", "/v1/execution/passkey/register/finish", "execution.passkeyRegisterFinish", "webauthn_uv_bootstrap", ["pairings", "devices", "identities"]],

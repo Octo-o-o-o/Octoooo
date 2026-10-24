@@ -1,15 +1,23 @@
 import { t } from "./i18n.js";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { usePreference } from "./preferences.js";
 import { gatewayEndpoint } from "./endpoint.js";
+import {nativeHeaderBridge} from "./native-header.js";
+import {desktopBridge} from "./desktop.js";
+import {BrandMark} from "./brand-mark.js";
 import "./theme.css";
 import "./shell.css";
 
-export function Shell({ title, status, children, navigation, tools, defaultSkin="light" }: { title: string; status: string; children: ReactNode; navigation?: ReactNode; tools?: ReactNode; defaultSkin?:"console"|"paper"|"phosphor"|"daylight"|"light"|"dark" }) {
+export function Shell({ title, status, statusIssue=false, children, navigation, tools, defaultSkin="light" }: { title: string; status: string; statusIssue?:boolean; children: ReactNode; navigation?: ReactNode; tools?: ReactNode; defaultSkin?:"console"|"paper"|"phosphor"|"daylight"|"light"|"dark" }) {
   const subtitle = title.trim();
+  const nativeHeader=nativeHeaderBridge();
+  const openFullPanel=nativeHeader?undefined:desktopBridge()?.openFullPanel;
+  const notice=statusIssue?status.replace(/\p{Cc}/gu," ").trim():"";
+  const nativeNotice=notice&&new TextEncoder().encode(notice).length>128?"连接异常，请在页面中查看详情":notice;
+  useLayoutEffect(()=>{if(nativeHeader){document.documentElement.dataset.nativeHeader="true";nativeHeader.updateHeader!({status:nativeNotice});}},[nativeHeader,nativeNotice]);
   const [skin] = usePreference("octoooo.skin", defaultSkin), [eink] = usePreference("octoooo.eink", "0"), [font] = usePreference("octoooo.fontStep", "0");
   useEffect(() => { document.documentElement.dataset.skin = ["console", "paper", "phosphor", "daylight", "light", "dark"].includes(skin) ? skin : defaultSkin; document.documentElement.dataset.eink = String(eink === "1"); document.documentElement.dataset.fontstep = ["-1", "0", "1", "2", "3"].includes(font) ? font : "0"; }, [skin, eink, font, defaultSkin]);
-  return <div className={`product-shell${navigation ? " has-navigation" : ""}`}><a className="skip-link" href="#main">{t("shared.shell.message001")}</a><header className="product-header"><a className="wordmark" href={location.pathname === "/owner" ? "/owner" : "/"}>Anyvia</a>{subtitle && subtitle.toLowerCase() !== "anyvia" ? <span>{subtitle}</span> : null}<p id="connection" role="status" aria-live="polite">{status}</p>{tools ? <div className="header-tools">{tools}</div> : null}</header>{navigation ? <nav aria-label={t("shared.shell.message002")} className="product-nav">{navigation}</nav> : null}<main id="main" tabIndex={-1}>{children}</main></div>;
+  return <div className={`product-shell${navigation ? " has-navigation" : ""}`}><a className="skip-link" href="#main">{t("shared.shell.message001")}</a>{!nativeHeader?<header className="product-header"><a className="wordmark" href={location.pathname === "/owner" ? "/owner" : "/"}><BrandMark size={32}/>Anyvia</a>{subtitle && subtitle.toLowerCase() !== "anyvia" ? <span>{subtitle}</span> : null}<p id="connection" hidden={!statusIssue} role="status" aria-live="polite">{status}</p>{tools||openFullPanel ? <div className="header-tools">{openFullPanel?<button className="btn" onClick={openFullPanel}>完整面板</button>:null}{tools}</div> : null}</header>:null}{navigation ? <nav aria-label={t("shared.shell.message002")} className="product-nav">{navigation}</nav> : null}<main id="main" tabIndex={-1}>{nativeHeader&&tools?<div className="desktop-page-tools">{tools}</div>:null}{children}</main></div>;
 }
 export function GatewayForm({ onConnect, initial = "" }: { onConnect(value: string): void; initial?: string }) {
   const [value, setValue] = useState(initial), [error, setError] = useState("");

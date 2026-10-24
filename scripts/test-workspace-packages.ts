@@ -47,6 +47,16 @@ assert.deepEqual(activityStatuses,['unread','read','dismissed']);
 import { ConnectorRegistry, ConnectorError, acceptedTurn } from '@anyvia/connector-api';
 import { SourceConnectors } from '@anyvia/connector-api/sources';
 import { HOST_PROTOCOL, decimal, decodeTarget } from '@anyvia/contracts/host';
+import { readFileSync } from 'node:fs';
+import { decodeIntegrationCommand } from '@anyvia/contracts/integration';
+import { decodeIntegrationHistoryCommand, integrationVersionForSchema } from '@anyvia/contracts/integration-history';
+// Exercise the installed tarball, including its own immutable schemas. A
+// source checkout or neighbouring repository cannot satisfy these imports.
+for(const version of ['1.11.1','1.12.1','1.12.2','1.13.0']){
+  const archived=JSON.parse(readFileSync(new URL('../docs/integration-history/'+version+'/golden.json',import.meta.resolve('@anyvia/contracts/integration-history')),'utf8'));
+  assert.equal(integrationVersionForSchema(archived.schemaDigest),version);
+  for(const command of archived.requests){assert.equal(decodeIntegrationHistoryCommand(command).contractVersion,version);assert.throws(()=>decodeIntegrationCommand(command));}
+}
 import { ExecutionClient, ExecutionSnapshotAssembler } from '@anyvia/client/execution';
 import { requireExecution } from '@anyvia/connector-api/execution';
 assert.equal(HOST_PROTOCOL,'anyvia.host/1');

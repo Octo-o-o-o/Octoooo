@@ -87,6 +87,8 @@ import { deviceHttpAllowed } from './device-ingress.js';
 import { isCanonicalLoopbackHost } from "./endpoint.js";
 import { EventJournal, type EventJournalHooks } from "./events.js";
 import { composePresentation, composeServices } from "./gateway/composition.js";
+import {PersonalExecutionRuntime} from './gateway/personal-execution.js';
+import {createHash} from 'node:crypto';
 import { applyCors } from "./gateway/origin.js";
 import { GatewayProtocolAdapter } from "./gateway/protocol-adapter.js";
 import { createTransport } from "./gateway/transport.js";
@@ -144,6 +146,7 @@ function gatewayStartFailure(
 }
 
 export class Gateway {
+  private personalExecution:PersonalExecutionRuntime|null=null;
   private personalRotation:PersonalKeyRotationJournal|null=null;
   private personalLocalUnlock: LocalUnlockService | null = null;
   private personalExport: PersonalExport | null = null;
@@ -329,6 +332,7 @@ export class Gateway {
         : new NtfyAdapter(config.ntfy, dependencies.fetch ?? fetch);
     const runtime = () => this;
     this.protocol = new GatewayProtocolAdapter({
+      get personalExecution(){return runtime().personalExecution;},
       get personal() { return runtime().personal; },
       get personalRotation() { return runtime().personalRotation; },
       get personalLocalUnlock() { return runtime().personalLocalUnlock; },
@@ -720,6 +724,11 @@ export class Gateway {
       if (this.stopped) return this.address();
       tracker = new PrivateCreationTracker();
       await this.initializePersistence(tracker);
+      if(this.config.personalExecutionHome&&this.personal&&this.personalDispatch&&this.personalData&&this.storeInternal){
+        const origin=this.config.personalWebAuthn?.origin??`${this.config.desktopTls?'https':'http'}://localhost:${this.address().port}`;
+        this.personalExecution=await PersonalExecutionRuntime.open(this.config.personalExecutionHome,origin,this.storeInternal.database,this.personal,this.personalDispatch,()=>createHash('sha256').update(this.config.ownerToken).digest('hex'),this.personalData);
+        if(this.personalHuman)this.personalExecution.attachHuman(this.personalHuman);
+      }
       if (this.stopped) return this.address();
       await this.workers.start("before-ready");
       if (this.stopped) return this.address();
@@ -845,6 +854,7 @@ export class Gateway {
     await this.cleanupStep(errors,async()=>{const human=this.personalHuman;this.personalHuman=null;await human?.dispose();});
     await this.cleanupStep(errors, () => { const exporter = this.personalExport; this.personalExport = null; exporter?.dispose(); });
     await this.cleanupStep(errors, async () => { const attachments = this.personalAttachments; this.personalAttachments = null; await attachments?.dispose(); });
+    await this.cleanupStep(errors,async()=>{await this.personalExecution?.close();this.personalExecution=null;});
     await this.cleanupStep(errors, () => {
       const personal = this.personal;
       this.personalProviderMedia?.dispose();this.personalProviderMedia=null;

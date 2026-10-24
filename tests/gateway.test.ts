@@ -774,6 +774,20 @@ describe("HTTP + WebSocket 网关", () => {
     expect(missing.status).toBe(404);
   });
 
+  it.each(["node", "fastify"] as const)("legacy PWA palette remains available through %s transport", async transport => {
+    const directory = mkdtempSync(join(tmpdir(), "octoooo-legacy-palette-"));
+    directories.push(directory);
+    const root = new URL("../apps/web/legacy/", import.meta.url);
+    const gateway = new Gateway(isolatedConfig(directory, { webRoot: root.href }), { transport });
+    gateways.push(gateway);
+    const address = await gateway.start();
+    const response = await fetch(`${address.url}/ui-palette.css`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/css");
+    expect(await response.text()).toBe(readFileSync(new URL("ui-palette.css", root), "utf8"));
+    expect((await fetch(`${address.url}/unknown-palette.css`)).status).toBe(404);
+  });
+
   it("WS 显式客户端错误仍返回原消息，非法 JSON 为消息格式错误", async () => {
     const directory = mkdtempSync(join(tmpdir(), "octoooo-gateway-client-error-"));
     directories.push(directory);

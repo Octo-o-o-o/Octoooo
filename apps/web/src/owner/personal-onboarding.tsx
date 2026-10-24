@@ -1,4 +1,5 @@
 import "./onboarding.css";
+import {t} from '../shared/i18n.js';
 import {useEffect,useRef,useState} from "react";
 import type {OnboardingProvider,PersonalConnectionList,PersonalOnboardingChange,PersonalOnboardingStatus,PersonalOnboardingTrials,PersonalVaultStatus,OnboardingStep} from "@anyvia/contracts/types";
 import type {OwnerClient} from "./client.js";
@@ -12,8 +13,8 @@ const providers:Array<{id:OnboardingProvider;name:string}>=[
  {id:"hermes-acp",name:"Hermes"},{id:"grok-build-acp",name:"Grok Build"},{id:"opencode-server",name:"OpenCode"},
  {id:"openclaw-gateway",name:"OpenClaw"},{id:"saydo-local-pipe",name:"SayDo"},
  {id:"generic-acp",name:"其他 ACP Agent"},
- {id:"chatgpt-dot-plugin",name:"ChatGPT dot"},{id:"grok-team-bot-mcp",name:"Grok Bot"},
- {id:"meta-muse-connector",name:"Meta Muse"}
+ {id:"chatgpt-dot-plugin",name:"ChatGPT dot"},{id:"grok-personal-bot-mcp",name:t('owner.productChat.personalGrok')},{id:"grok-team-bot-mcp",name:"Grok Team Bot"},
+ {id:"meta-muse-connector",name:"Meta Muse"},{id:"claude-duet-connector",name:"Claude Duet"}
 ];
 export function PersonalOnboarding({client,onOpen}:{client:OwnerClient;onOpen(page:string):void}){
  const workspace=usePersonalWorkspace(),vault=workspace?.status;

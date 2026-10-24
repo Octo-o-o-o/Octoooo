@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-tray-status:1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "nodeId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "availability": {
+      "enum": [
+        "ready",
+        "locked",
+        "setup"
+      ]
+    },
+    "pendingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "warningCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mcpPendingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mcpRequestId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9-]{36}$"
+    },
+    "complete": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "nodeId",
+    "availability",
+    "pendingCount",
+    "warningCount",
+    "mcpPendingCount",
+    "mcpRequestId",
+    "complete"
+  ]
+}
