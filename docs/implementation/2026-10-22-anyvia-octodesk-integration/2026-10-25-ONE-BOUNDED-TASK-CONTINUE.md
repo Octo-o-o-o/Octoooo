@@ -60,6 +60,8 @@ Native 原 r439 / schema178 / SDK44 的 PID61136 同样已由 Native 正常停�
 
 原 Native profile锚点仍是 `/Users/LOCAL_USER/WorkSpace/OctoDesk-anyvia-native-20261022/artifacts/anyvia-native-build/followup-20261023-2120/gui-diagnostic-sdk30-r2/owned-fresh-user-data`；原 workspace仍是该旧根下 `artifacts/anyvia-joint-workspace`。由 Native 会话核最新恢复映射和原对象；本会话只使用产品公开locator，不读其 DB/token/key。
 
+**Native旧根只有私有profile/workspace/evidence薄锚，没有`.git/scripts/node_modules/dist/dist-electron`，不能在旧根直接执行原pnpm/node启动命令。先按Native最终恢复映射准备独立源码checkout（96cd保全头）及同机依赖/可核对诊断构建，再从原profile路径消费；不覆盖、重建或迁移原profile。既有production FAIL40不得写成已通过。**
+
 Mini 独立 Recovery candidate9 **保持运行**，另有同机 SQLite 在线一致性恢复备份，4816文件真实解包/hash和 quick_check通过；没有改变水位或轮换凭据。Anyvia 原水位最后为11。原执行 Passkey及敏感命令认证器 `MBP-Test` 已登记，不重新登记、创建身份或重批 Host。
 
 ## 精确断点：只读 child 在 Native 批准时已过期
