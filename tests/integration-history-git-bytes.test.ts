@@ -20,6 +20,12 @@ function originalManifests(): Map<string, Buffer> {
   return result;
 }
 
+function originalMigrationFiles(): Map<string, Buffer> {
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))), GIT_OPTIONAL_LOCKS: "0" };
+  const names = execFileSync("git", ["--no-optional-locks", "-C", root, "ls-files", "-z", "--", "tests/fixtures/migrations"], { env, encoding: "utf8" }).split("\0").filter(Boolean);
+  return new Map(names.map(name => [name, readFileSync(join(root, name))]));
+}
+
 function stagedBytes(attributes: string, files: Map<string, Buffer>): { files: Map<string, Buffer>; whitespaceExit: number; whitespaceOutput: string } {
   const directory = mkdtempSync(join(tmpdir(), "anyvia-history-git-bytes-"));
   const absolute = resolve(directory);
@@ -37,7 +43,7 @@ function stagedBytes(attributes: string, files: Map<string, Buffer>): { files: M
       mkdirSync(resolve(directory, name, ".."), { recursive: true });
       writeFileSync(join(directory, name), bytes);
     }
-    git(["add", "--", ".gitattributes", archiveRoot]);
+    git(["add", "--", ".gitattributes", ...files.keys()]);
     const packed = git(["cat-file", "--batch"], Buffer.from([...files.keys()].map(name => `:${name}\n`).join("")));
     const result = new Map<string, Buffer>();
     let offset = 0;
@@ -61,13 +67,14 @@ function stagedBytes(attributes: string, files: Map<string, Buffer>): { files: M
 }
 
 describe("frozen integration archives survive normal Git staging", () => {
-  it("retains every original pinned manifest byte under the submitted Git attributes", () => {
-    const originals = originalManifests();
+  it("retains every original pinned manifest and captured migration byte under the submitted Git attributes", () => {
+    const originals = new Map([...originalManifests(), ...originalMigrationFiles()]);
     const staged = stagedBytes(readFileSync(join(root, ".gitattributes"), "utf8"), originals).files;
     expect(originals.size).toBeGreaterThan(0);
     for (const [name, bytes] of originals) expect(sha(staged.get(name)!), name).toBe(sha(bytes));
     expect(sha(staged.get(`${archiveRoot}/1.11.1/manifest.json`)!)).toBe("e3bc1712a8e20f730c4c18e9f89fd4c8d8e970d815ef4b206aede40a46f62eae");
     expect(sha(staged.get(`${archiveRoot}/1.12.1/manifest.json`)!)).toBe("c3d4bdaf9e3d9e6d83e1f0a314707896b42843c80a053f50f3e210d6541333b1");
+    expect(sha(staged.get("tests/fixtures/migrations/original-auth-enrollment-gc-v1/source.txt")!)).toBe("4894a62c31ef6f80696ffa9fa062d962f754a611360d899431359ba3dabf02c3");
   });
 
   it("detects the original CRLF-to-LF corruption when preservation is removed", () => {

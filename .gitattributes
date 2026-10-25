@@ -25,3 +25,6 @@ docs/review/2026-10-20-main-reconciliation/reviews/** -text whitespace=-blank-at
 
 # Immutable historical wire archives retain original hash-bound CRLF/LF bytes.
 protocol/compatibility/integration/** -text whitespace=cr-at-eol
+
+# The original auth collector source is also a byte-pinned recovery input.
+tests/fixtures/migrations/original-auth-enrollment-gc-v1/** -text whitespace=cr-at-eol

@@ -1,7 +1,7 @@
 import { test, expect,vi } from 'vitest';
 import { createHash, createPrivateKey, generateKeyPairSync, sign,X509Certificate } from 'node:crypto';
 import { canonicalHost } from '../protocol/src/host.js';
-import { mkdtempSync, writeFileSync, rmSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, copyFileSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { RecoveryAuthorityStore } from '../apps/gateway/src/recovery-authority/store.js';
@@ -32,6 +32,8 @@ test('production recovery authority uses real mTLS, fresh nonce, CAS, durable he
     await expect(anchor.read('tenant-a')).rejects.toMatchObject({ code: 'AUTH_REVOKED' });
     expect(store.client('tenant-a', fp, 'active', 1)).toBe(2);
     const backup = join(root, 'old.sqlite'); await store.db.backup(backup);
+    // A private restored copy must reach the independent rollback-witness check.
+    chmodSync(backup, 0o600);
     await anchor.append('tenant-a', 'second-delete', { deletionEpoch: '2' });
     anchor.close(); await server.stop(); store.close();
     store = new RecoveryAuthorityStore(databasePath, witness, keys.privateKey, keys.publicKey);
