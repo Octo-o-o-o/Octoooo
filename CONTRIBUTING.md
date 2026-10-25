@@ -60,6 +60,8 @@ macOS runs all Node, tooling and native suites after preparing its pinned offici
 
 New generators must register authoritative inputs, output files, generation and read-only check commands, environment requirements and trigger paths. CI must check submitted bytes before a build can regenerate them. The first registered brand check is Windows-only; full cross-platform raster reproducibility is still pending. Preserve existing contract/API/Web consistency checks and never hand-edit generated outputs.
 
+The text-based UI palette and brand entrypoint wiring use `pnpm check:ui-palette` before any build in the daily gate and their registered CI jobs. This check verifies the submitted palette outputs and asset-hash URLs without repairing them. Regenerate explicitly with `pnpm build:ui-palette` after approved input edits, then inspect and recheck the resulting bytes; this does not certify cross-platform raster reproducibility.
+
 ## Model-price evidence maintenance
 
 `pnpm check:model-prices` checks the pinned evidence locally; it does not contact the provider. Both daily and delivery checks require more than eight days of validity remaining, while runtime model admission also rejects expired evidence. The command reports the technical deadline and warns within fourteen days of expiry. This is a validity boundary, not an owner work deadline.

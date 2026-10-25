@@ -7,6 +7,30 @@ import type {ExecutionTable,StoredEntity} from '../apps/gateway/src/modules/exec
 import {integrationDigest,integrationBindingDigest,integrationPayloadDigest,signHost2Ticket} from '../protocol/src/integration-digest.js';
 import {executionFixture,fixtureTime} from './multi-device-fixture.js';
 import {registerIntegrationFixture} from './integration-directory-fixture.js';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import Database from 'better-sqlite3';
+import {exportExecution,importExecution,createMigrationSqlite} from '../apps/gateway/src/adapters/execution-migration.js';
+import {referencedIds} from '../apps/gateway/src/adapters/execution-reads.js';
+
+it('keeps Native opaque instances through original directory, enqueue, signed offer and quarantined archive import',async()=>{
+  for(const instanceId of ['native/local','原生/😀','😀'.repeat(128)]){
+    const directory=mkdtempSync(join(tmpdir(),'anyvia-native-opaque-flow-')),source=join(directory,'source.sqlite'),target=join(directory,'target.sqlite'),archive=join(directory,'archive'),fixture=await executionFixture(source);
+    try{
+      const {scope,host,command,refs}=await registerIntegrationFixture(fixture,{instanceId,instanceFingerprint:integrationDigest(['PUBLIC native opaque fixture',instanceId])});
+      command.payloadDigest=integrationPayloadDigest(command);
+      const transactions=new IntegrationExecutionTransactions(fixture.database,new ScopedPayloadEncryption(fixture.keys),{digest:integrationDigest,binding:integrationBindingDigest,sign:t=>signHost2Ticket(t,'key-a',fixture.signing.privateKey)});
+      const queued=await transactions.enqueue(scope,command,refs),offers=await transactions.offer(host,'node-a');
+      expect(offers).toHaveLength(1);expect(offers[0]).toMatchObject({effectId:queued.effectId});
+      await exportExecution({engine:'sqlite',path:source},[scope.tenant],archive);createMigrationSqlite(target);
+      await expect(importExecution({engine:'sqlite',path:target},archive)).resolves.toMatchObject({state:'quarantined'});
+      const restored=new Database(target);try{expect(restored.prepare("SELECT id FROM collaboration_instances WHERE id=?").get(instanceId)).toEqual({id:instanceId});expect(restored.prepare('SELECT quarantined FROM collaboration_tenant_guard').get()).toEqual({quarantined:1});}finally{restored.close();}
+      expect(()=>referencedIds({name:'host',table:'nodes',ids:[instanceId]},new Map())).toThrow('INVALID_REQUEST');
+      expect(()=>referencedIds({name:'hostForeignKey',table:'instances',ids:[instanceId],idsFrom:{read:'source',field:'id',column:'node_id'}},new Map([['source',[]]]))).toThrow('INVALID_REQUEST');
+    }finally{await fixture.close();rmSync(directory,{recursive:true,force:true});}
+  }
+});
 
 it('registers native workspace facts through the original owner and enrolled Host without changing Host1 or granting work',async()=>{
   const fixture=await executionFixture();try{

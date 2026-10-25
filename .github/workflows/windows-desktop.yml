@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths: &windows-paths
+      - "web/**"
+      - "anyvia-site/**"
+      - "docs/brand/ui-palette.json"
       - 'surfaces/desktop/windows/**'
       - 'apps/gateway/**'
       - 'apps/agent-host/**'
@@ -74,6 +77,7 @@ jobs:
           & "$runtimeDir/node.exe" --version
           if ($LASTEXITCODE -ne 0) { throw 'Project Node identity failed' }
       - run: python scripts/prepare-opencode-tests.py
+      - run: python scripts/r6-isolated.py pnpm check:ui-palette
       - id: windows-build
         run: pwsh -File scripts/build-windows.ps1
       - run: pnpm exec tsx scripts/test-windows-private-fs.ts

@@ -14,7 +14,7 @@ import type{ExecutionDatabase}from'../apps/gateway/src/modules/execution/ports/d
 import{seedExecution}from'./multi-device-fixture.js';import{registerIntegrationFixture}from'./integration-directory-fixture.js';
 
 it('migrates the actual preserved schema4 build atomically, retains its accounting and quarantines its original archive',async()=>{
-  const oldRoot=new URL('../artifacts/anyvia-octodesk-integration/compatibility/execution-schema4-build-20261022T165259Z/',import.meta.url),manifestBytes=readFileSync(new URL('manifest.json',oldRoot)),sha=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
+  const oldRoot=new URL('./fixtures/migrations/execution-schema4-retained/',import.meta.url),manifestBytes=readFileSync(new URL('manifest.json',oldRoot)),sha=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
   expect(sha(manifestBytes)).toBe('02d602ffefd73739e78cd99d0aa48fc06cffebfe68c67cb513c70a05a0458913');
   const manifest=JSON.parse(manifestBytes.toString()) as {files:Array<{path:string;sha256:string}>};for(const f of manifest.files)expect(sha(readFileSync(new URL(f.path,oldRoot)))).toBe(f.sha256);
   const require=createRequire(import.meta.url),oldSchema=require(fileURLToPath(new URL('adapters/execution-schema.js',oldRoot))),oldModule=require(fileURLToPath(new URL('adapters/sqlite/execution.js',oldRoot)));

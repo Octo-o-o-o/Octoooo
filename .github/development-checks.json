@@ -31,7 +31,10 @@
         "apps/gateway/**",
         "apps/web/**",
         "surfaces/desktop/windows/**",
-        "docs/brand/source/**"
+        "docs/brand/source/**",
+        "docs/brand/ui-palette.json",
+        "anyvia-site/**",
+        "web/**"
       ],
       "jobs": [
         {
@@ -49,6 +52,7 @@
             "node scripts/build-brand-assets.mjs --windows --check",
             "$runtimeDir = Join-Path $env:RUNNER_TEMP 'anyvia-node22-ipc2' & ./scripts/runtime/install-windows-runtime.ps1 -Destination $runtimeDir | Out-Null if ($LASTEXITCODE -ne 0) { throw 'Project runtime verification failed' } $runtimeDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append & \"$runtimeDir/node.exe\" --version if ($LASTEXITCODE -ne 0) { throw 'Project Node identity failed' }",
             "python scripts/prepare-opencode-tests.py",
+            "python scripts/r6-isolated.py pnpm check:ui-palette",
             "pwsh -File scripts/build-windows.ps1",
             "pnpm exec tsx scripts/test-windows-private-fs.ts",
             "pnpm exec tsx scripts/test-windows-decoder.ts",
@@ -71,6 +75,7 @@
           "ordered": [
             "pnpm exec playwright install chromium",
             "node scripts/build-brand-assets.mjs --windows --check",
+            "python scripts/r6-isolated.py pnpm check:ui-palette",
             "pwsh -File scripts/build-windows.ps1",
             "python scripts/r6-isolated.py pnpm test:browser"
           ],
@@ -104,6 +109,7 @@
             "pnpm exec playwright install --with-deps chromium firefox webkit",
             "python3 scripts/docker/build.py avatar-decoder --tag \"$ANYVIA_AVATAR_DECODER_IMAGE\"",
             "python3 scripts/r6-isolated.py pnpm check:integration-generated",
+            "python3 scripts/r6-isolated.py pnpm check:ui-palette",
             "python3 scripts/r6-isolated.py pnpm gate:full",
             "python3 scripts/r6-isolated.py pnpm exec vitest run --config vitest.browser.config.ts --project firefox --project webkit",
             "python3 scripts/r6-isolated.py pnpm test:architecture-package",
@@ -112,6 +118,7 @@
           ],
           "ordered": [
             "pnpm exec playwright install --with-deps chromium firefox webkit",
+            "python3 scripts/r6-isolated.py pnpm check:ui-palette",
             "python3 scripts/r6-isolated.py pnpm gate:full",
             "python3 scripts/r6-isolated.py pnpm exec vitest run --config vitest.browser.config.ts --project firefox --project webkit"
           ],
@@ -132,6 +139,7 @@
             "pnpm install --frozen-lockfile",
             "python3 scripts/prepare-opencode-tests.py",
             "python3 scripts/prepare-openclaw-tests.py",
+            "python3 scripts/r6-isolated.py pnpm check:ui-palette",
             "pnpm build",
             "python3 scripts/r6-isolated.py pnpm test",
             "python3 scripts/r6-isolated.py pnpm test:smoke",
@@ -140,7 +148,10 @@
             "pnpm exec playwright install chromium",
             "python3 scripts/r6-isolated.py pnpm test:browser"
           ],
-          "ordered": [],
+          "ordered": [
+            "python3 scripts/r6-isolated.py pnpm check:ui-palette",
+            "pnpm build"
+          ],
           "conditions": {},
           "workingDirectories": {},
           "nodeRuntime": true
@@ -518,6 +529,72 @@
       "check": "python3 scripts/r6-isolated.py pnpm check:integration-generated",
       "workflow": ".github/workflows/public-checks.yml",
       "job": "contracts-gateway-web"
+    },
+    {
+      "id": "ui-palette-and-brand-wiring",
+      "authority": "docs/brand/ui-palette.json",
+      "inputs": [
+        "docs/brand/ui-palette.json",
+        "scripts/build-ui-palette.mjs",
+        "scripts/wire-brand-entrypoints.mjs",
+        ".node-version",
+        "anyvia-site/assets/**",
+        "anyvia-site/ui-components.css",
+        "apps/web/public/favicon.svg",
+        "web/icons/**",
+        "apps/web/legacy/icons/**",
+        "anyvia-site/index.html",
+        "anyvia-site/guide.html",
+        "anyvia-site/404.html",
+        "web/manifest.webmanifest",
+        "apps/web/legacy/manifest.webmanifest",
+        "apps/web/owner/index.html",
+        "apps/web/device/index.html",
+        "apps/web/execution/index.html",
+        "web/sw.js",
+        "apps/web/legacy/sw.js"
+      ],
+      "outputs": [
+        "apps/web/src/shared/ui-palette.generated.css",
+        "web/ui-palette.css",
+        "apps/web/legacy/ui-palette.css",
+        "apps/web/src/shared/ui-palette-auto.generated.css",
+        "anyvia-site/ui-palette.generated.css",
+        "surfaces/desktop/windows/Anyvia/UiPalette.generated.cs",
+        "surfaces/mobile/apple/App/UiPalette.generated.swift",
+        "surfaces/desktop/macos/UiPalette.generated.swift",
+        "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/UiPalette.generated.kt",
+        "surfaces/mobile/harmonyos/entry/src/main/ets/UiPalette.generated.ets",
+        "surfaces/linux/display/src/ui/UiPalette.generated.h",
+        "firmware/tab5/main/ui_palette.generated.h",
+        "docs/brand/ui-palette-manifest.json",
+        "anyvia-site/index.html",
+        "anyvia-site/guide.html",
+        "anyvia-site/404.html",
+        "web/manifest.webmanifest",
+        "apps/web/legacy/manifest.webmanifest",
+        "apps/web/owner/index.html",
+        "apps/web/device/index.html",
+        "apps/web/execution/index.html",
+        "web/sw.js",
+        "apps/web/legacy/sw.js"
+      ],
+      "generate": "pnpm build:ui-palette",
+      "check": "python3 scripts/r6-isolated.py pnpm check:ui-palette",
+      "workflow": ".github/workflows/public-checks.yml",
+      "job": "contracts-gateway-web",
+      "scriptOrder": {
+        "entrypoints": [
+          "gate",
+          "gate:full"
+        ],
+        "checkScript": "check:ui-palette",
+        "generateScript": "build:ui-palette",
+        "checkCommands": [
+          "node scripts/build-ui-palette.mjs --check",
+          "node scripts/wire-brand-entrypoints.mjs --check"
+        ]
+      }
     }
   ]
 }

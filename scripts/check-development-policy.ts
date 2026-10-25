@@ -5,11 +5,15 @@ import { parse } from "yaml";
 
 interface JobPolicy { id: string; platform: string; commands: string[]; ordered: string[]; conditions?: Record<string, string>; nodeRuntime?: boolean; workingDirectories?: Record<string, string>; matrix?: Record<string, string[]> }
 export interface WorkflowPolicy { file: string; events: string[]; filtered: boolean; inputs: string[]; jobs: JobPolicy[]; commonInputs?: boolean }
+export interface GeneratorPolicy {
+  id: string; authority: string; outputs: string[]; check: string; workflow: string; job: string;
+  scriptOrder?: { entrypoints: string[]; checkScript: string; generateScript: string; checkCommands: string[] };
+}
 export interface DevelopmentPolicy {
   version: number;
   commonInputs: string[];
   workflows: WorkflowPolicy[];
-  generators: Array<{ id: string; authority: string; outputs: string[]; check: string; workflow: string; job: string }>;
+  generators: GeneratorPolicy[];
 }
 export interface Workflow {
   defaults?: { run?: { "working-directory"?: string } };
@@ -24,6 +28,25 @@ export interface Workflow {
   }>;
 }
 const normalize = (command: string) => command.replace(/\s+/g, " ").trim();
+
+/** Follow only literal pnpm script calls; no shell text is evaluated. */
+export function validateGeneratorScripts(generator: GeneratorPolicy, scripts: Record<string, string>): string[] {
+  const rule = generator.scriptOrder; if (!rule) return [];
+  const errors: string[] = [];
+  if (normalize(scripts[rule.checkScript] ?? "") !== rule.checkCommands.map(normalize).join(" && ")) errors.push(`${generator.id}: read-only check commands changed`);
+  const expand = (script: string, ancestors: string[]): string[] => {
+    if (!scripts[script] || ancestors.includes(script)) { errors.push(`${generator.id}: missing or cyclic script ${script}`); return []; }
+    return [script, ...scripts[script]!.split(/\s*&&\s*/u).flatMap(command => {
+      const called = /^pnpm(?: run)? ([\w:-]+)$/u.exec(command.trim())?.[1];
+      return called && scripts[called] ? expand(called, [...ancestors, script]) : [];
+    })];
+  };
+  for (const entrypoint of rule.entrypoints) {
+    const order = expand(entrypoint, []), check = order.indexOf(rule.checkScript), generate = order.indexOf(rule.generateScript);
+    if (check < 0 || generate < 0 || check >= generate) errors.push(`${generator.id}: ${entrypoint} must check submitted bytes before generation`);
+  }
+  return errors;
+}
 
 // Checks declared entrypoints, not the remote result, branch protection or every
 // conditional skip inside a test. Mutations of this policy require review too.
@@ -92,6 +115,8 @@ export function checkDevelopmentPolicy(root: string): string[] {
     for (const file of [generator.authority, ...generator.outputs]) {
       try { readFileSync(resolve(root, file)); } catch { errors.push(`${generator.id}: missing file ${file}`); }
     }
+    const scripts = (JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
+    errors.push(...validateGeneratorScripts(generator, scripts));
   }
   return errors;
 }

@@ -1,0 +1,29 @@
+{
+  "format": "anyvia.execution.old-build-fixture/1",
+  "purpose": "Actual pre-existing schema4 compiled adapter for old-runtime version-rejection checks, not a certified complete release",
+  "originalBuildRoot": "C:\\WorkSpace\\Octoooo\\apps\\gateway\\dist",
+  "buildSourceCommit": null,
+  "buildSourceDirtyManifest": null,
+  "nodeRuntimeSha256": "924eca1bd91574420acda41a00121d480d3da5547e28ab289ac0ed81e51b0d9c",
+  "externalPackages": "Current installed contracts only provide host helpers; SQLite and native dependencies are not copied",
+  "files": [
+    {
+      "path": "adapters/sqlite/execution.js",
+      "sha256": "2ef7e5e56ec8a747220c60c14352e0cf1646af489df4f80c80c20cb7d5ecc7c9",
+      "bytes": 11383,
+      "buildModifiedAt": "2026-10-22T16:52:59.282Z"
+    },
+    {
+      "path": "adapters/execution-schema.js",
+      "sha256": "c9ee468685879572df9544c3ec8d6b0489df9ff0469b52a44dc90537bdbf8f2d",
+      "bytes": 32354,
+      "buildModifiedAt": "2026-10-22T16:52:58.656Z"
+    },
+    {
+      "path": "adapters/execution-reads.js",
+      "sha256": "3d02238b8e17e313cd35a19e704a74a30d97e5ffb381a099a1af3fa3cdcd0473",
+      "bytes": 1318,
+      "buildModifiedAt": "2026-10-22T16:52:58.457Z"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+import { HostError, identifier } from "@anyvia/contracts/host";
+export function referencedIds(read, rows) {
+    if (!read.idsFrom && !read.ids)
+        return null;
+    const source = read.idsFrom ? (Array.isArray(read.idsFrom.read) ? read.idsFrom.read : [read.idsFrom.read]).flatMap(name => { const values = rows.get(name); if (!values)
+        throw new HostError("INVALID_REQUEST"); return values; }) : [];
+    const paths = read.idsFrom ? Array.isArray(read.idsFrom.field) ? read.idsFrom.field : [read.idsFrom.field] : [];
+    if (paths.some(path => !/^[a-z_]+(?:\.[a-z_]+)*$/.test(path)))
+        throw new HostError("INVALID_REQUEST");
+    function select(value, fields) { if (Array.isArray(value))
+        return value.flatMap(item => select(item, fields)); if (!fields.length)
+        return [value]; if (!value || typeof value !== "object")
+        return []; const [key, ...rest] = fields; return select(value[key], rest); }
+    const ids = [...new Set([...(read.ids ?? []), ...source.flatMap(row => paths.flatMap(path => select(row, path.split(".")))).filter((v) => typeof v === "string").map(v => `${read.idsFrom?.prefix ?? ""}${v}`)])];
+    if (ids.length > 4096)
+        throw new HostError("CAPACITY_EXHAUSTED");
+    ids.forEach(identifier);
+    return ids;
+}
+//# sourceMappingURL=execution-reads.js.map

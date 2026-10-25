@@ -1,14 +1,65 @@
 import { expect, it } from "vitest";
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { generateKeyPairSync } from "node:crypto";
+import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
-import { executionFixture, fixtureScope, submission } from "./multi-device-fixture.js";
+import { executionFixture, fixtureScope, fixtureTime, seedExecution, submission } from "./multi-device-fixture.js";
 import { exportExecution, importExecution, createMigrationSqlite } from "../apps/gateway/src/adapters/execution-migration.js";
 import { FileRecoveryAnchor } from "../apps/gateway/src/adapters/host-transport/recovery-anchor.js";
 import { SqliteExecutionDatabase } from "../apps/gateway/src/adapters/sqlite/execution.js";
 import { ExecutionRecovery } from "../apps/gateway/src/modules/execution/application/recovery.js";
+import type { ExecutionDatabase } from "../apps/gateway/src/modules/execution/ports/database.js";
+import { ScopedKeyring, ScopedPayloadEncryption } from "../apps/gateway/src/adapters/scoped-vault.js";
+import { IntegrationExecutionTransactions } from "../apps/gateway/src/modules/execution/application/integration-transactions.js";
+import { integrationDigest, integrationBindingDigest, integrationPayloadDigest, signHost2Ticket } from "../protocol/src/integration-digest.js";
+import { registerIntegrationFixture } from "./integration-directory-fixture.js";
+
+it("restores the actual old-main schema1 archive with legacy receipt accounting and quarantine intact", async () => {
+  const captured = new URL("./fixtures/migrations/execution-schema1-main-a65fa427/", import.meta.url);
+  const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex"), manifestBytes = readFileSync(new URL("manifest.json", captured));
+  expect(hash(manifestBytes)).toBe("00fc6dbd080d3db6cbcf88399122b283d7884dd4dcb3c4f8be4951ac9cccd0d5");
+  const capture = JSON.parse(manifestBytes.toString()) as { hostSourceSha256: string; sources: Array<{ path: string; sha256: string }>; files: Array<{ path: string; sha256: string }> };
+  expect(hash(Buffer.from(readFileSync(new URL("../protocol/src/host.ts", import.meta.url), "utf8").replaceAll("\r\n", "\n")))).toBe(capture.hostSourceSha256);
+  for (const file of [...capture.sources, ...capture.files]) expect(hash(readFileSync(new URL(file.path, captured)))).toBe(file.sha256);
+  const require = createRequire(import.meta.url), oldSchema = require(fileURLToPath(new URL("adapters/execution-schema.js", captured))), oldMigration = require(fileURLToPath(new URL("adapters/execution-migration.js", captured))), oldAdapter = require(fileURLToPath(new URL("adapters/sqlite/execution.js", captured)));
+  expect(oldSchema.EXECUTION_SCHEMA_VERSION).toBe(1);
+  const directory = mkdtempSync(join(tmpdir(), "anyvia-original-main-archive-")), source = join(directory, "source.sqlite"), target = join(directory, "restored.sqlite"), archive = join(directory, "archive"), keys = new ScopedKeyring();
+  oldMigration.createMigrationSqlite(source); const raw = new Database(source);
+  try {
+    raw.prepare("INSERT INTO collaboration_tenant_guard(tenant_id,authority_id,quarantined) VALUES('tenant-a','authority-a',0)").run();
+    const original = new oldAdapter.SqliteExecutionDatabase(raw, { wallClock: () => fixtureTime }) as ExecutionDatabase;
+    await seedExecution(original); keys.unlock({ id: "PUBLIC-main-schema1-key", tenant: "tenant-a", owner: "alice", vault: "private:alice", authorizationGeneration: "1", key: randomBytes(32) });
+    const signing = generateKeyPairSync("ed25519"), transactions = new IntegrationExecutionTransactions(original, new ScopedPayloadEncryption(keys), { digest: integrationDigest, binding: integrationBindingDigest, sign: ticket => signHost2Ticket(ticket, "PUBLIC-schema1-signing", signing.privateKey) });
+    const { scope, command, refs } = await registerIntegrationFixture({ database: original }); command.payloadDigest = integrationPayloadDigest(command);
+    const queued = await transactions.enqueue(scope, command, refs), legacyReceiptId = queued.effectId + ":integration:1";
+    await original.transact(scope, { reads: [], apply: () => ({ result: null, writes: [{ table: "receipts", expectedRevision: null, value: { id: legacyReceiptId, revision: "1", effect_id: queued.effectId, event_id: "legacy-native-event", phase: "integration", outcome: "unknown", receipt: "PUBLIC opaque legacy encrypted receipt", amount_micros: "0", source_digest: integrationDigest("PUBLIC legacy native evidence") } }] }) });
+    const receiptsBefore = raw.prepare("SELECT data FROM collaboration_receipts ORDER BY id").all(), budgetsBefore = raw.prepare("SELECT data FROM collaboration_budgets ORDER BY id").all();
+    const exported = await oldMigration.exportExecution({ engine: "sqlite", path: source }, [scope.tenant], archive);
+    expect(exported).toMatchObject({ schema: 1, key_material_included: false }); expect(exported.files).toHaveLength(42);
+    const currentExport = await exportExecution({ engine: "sqlite", path: source }, [scope.tenant], join(directory, "current-export"));
+    expect(currentExport.schema).toBe(1); expect(currentExport.files).toEqual(exported.files);
+    createMigrationSqlite(target); await expect(importExecution({ engine: "sqlite", path: target }, archive)).resolves.toMatchObject({ state: "quarantined", tables: 42 });
+    const restored = new Database(target);
+    try {
+      expect(restored.prepare("SELECT quarantined FROM collaboration_tenant_guard").get()).toEqual({ quarantined: 1 });
+      expect(restored.prepare("SELECT state FROM collaboration_effects WHERE id=?").get(queued.effectId)).toEqual({ state: "integration_unknown" });
+      expect(restored.prepare("SELECT data FROM collaboration_receipts ORDER BY id").all()).toEqual(receiptsBefore);
+      expect(restored.prepare("SELECT data FROM collaboration_budgets ORDER BY id").all()).toEqual(budgetsBefore);
+      expect(restored.prepare("SELECT native_receipt_id,state FROM collaboration_integration_receipt_outbox").all()).toEqual([{ native_receipt_id: legacyReceiptId, state: "pending" }]);
+      expect(() => new oldAdapter.SqliteExecutionDatabase(restored)).toThrow("PROTOCOL_INCOMPATIBLE");
+    } finally { restored.close(); }
+    await expect(importExecution({ engine: "sqlite", path: target }, archive)).rejects.toThrow("IDEMPOTENCY_CONFLICT");
+    const corruptTarget = join(directory, "corrupt-target.sqlite"); createMigrationSqlite(corruptTarget);
+    const corruptManifest = JSON.parse(readFileSync(join(archive, "manifest.json"), "utf8")); corruptManifest.files.at(-1).sha256 = "0".repeat(64);
+    writeFileSync(join(archive, "manifest.json"), JSON.stringify(corruptManifest));
+    await expect(importExecution({ engine: "sqlite", path: corruptTarget }, archive)).rejects.toThrow("IDEMPOTENCY_CONFLICT");
+    const rejected = new Database(corruptTarget); try { expect(rejected.prepare("SELECT count(*) n FROM collaboration_tenant_guard").get()).toEqual({ n: 0 }); expect(rejected.prepare("SELECT count(*) n FROM collaboration_integration_receipt_outbox").get()).toEqual({ n: 0 }); } finally { rejected.close(); }
+    expect(raw.prepare("SELECT version FROM collaboration_schema_version").get()).toEqual({ version: 1 });
+  } finally { keys.close(); raw.close(); rmSync(directory, { recursive: true, force: true }); }
+});
 it("A24/A25 consistent offline archive keeps original ciphertext / target stays quarantined / independent revoked history", async () => {
   const directory = mkdtempSync(join(tmpdir(), "anyvia-migration-test-")), source = join(directory, "source.sqlite"), target = join(directory, "target.sqlite"), archive = join(directory, "archive"); const f = await executionFixture(source);
   try { const task = await f.transactions.submitTask(fixtureScope(), submission()); await f.transactions.reservePlacement(fixtureScope(), task.id, "worker-a"); const manifest = await exportExecution({ engine: "sqlite", path: source }, ["tenant-a"], archive); expect(manifest.frozen).toBe(false); expect(manifest.files.some(row => row.count > 0)).toBe(true); createMigrationSqlite(target); expect((await importExecution({ engine: "sqlite", path: target }, archive)).state).toBe("quarantined"); const raw = new Database(target), db = new SqliteExecutionDatabase(raw);

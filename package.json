@@ -12,7 +12,7 @@
   },
   "scripts": {
     "build:ui-palette": "node scripts/build-ui-palette.mjs && node scripts/wire-brand-entrypoints.mjs",
-    "check:ui-palette": "node scripts/build-ui-palette.mjs --check",
+    "check:ui-palette": "node scripts/build-ui-palette.mjs --check && node scripts/wire-brand-entrypoints.mjs --check",
     "build:brand": "node scripts/build-brand-assets.mjs && node scripts/wire-brand-entrypoints.mjs",
     "check:brand": "node scripts/build-brand-assets.mjs --check && node scripts/check-brand-assets.mjs",
     "build:brand-demo": "node scripts/build-brand-demo.mjs",
@@ -33,7 +33,7 @@
     "test:browser": "vitest run --config vitest.browser.config.ts --project chromium",
     "test:browser:all": "vitest run --config vitest.browser.config.ts",
     "test:contracts": "vitest run tests/contracts.test.ts",
-    "gate": "pnpm check:development-policy && pnpm check:tests && pnpm check:docs && pnpm check:integration-generated && pnpm check:integration-ledger && pnpm check:model-prices && pnpm build && pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm check:boundaries && pnpm check:upgrade-traceability && pnpm test",
+    "gate": "pnpm check:development-policy && pnpm check:ui-palette && pnpm check:tests && pnpm check:docs && pnpm check:integration-generated && pnpm check:integration-ledger && pnpm check:model-prices && pnpm build && pnpm lint && pnpm typecheck && pnpm check:web-client && pnpm check:boundaries && pnpm check:upgrade-traceability && pnpm test",
     "check:tests": "tsx scripts/check-test-coverage.ts",
     "check:development-policy": "tsx scripts/check-development-policy.ts",
     "check:docs": "tsx scripts/check-documents.ts",

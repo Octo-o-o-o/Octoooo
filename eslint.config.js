@@ -53,6 +53,11 @@ export default tseslint.config(
   },
   eslint.configs.recommended,
   {
+    files: ["tests/fixtures/migrations/execution-schema1-main-a65fa427/adapters/**/*.js"],
+    // This captured original producer executes in Node; its bytes are separately hash-bound.
+    languageOptions: { globals: { Buffer: "readonly", process: "readonly" } },
+  },
+  {
     files: ["scripts/verify-ai-native-focus.mjs"],
     languageOptions: {
       // Playwright callbacks execute in the fixture page, not in Node.

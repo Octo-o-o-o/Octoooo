@@ -24,7 +24,7 @@ it('keeps published legacy Host credentials distinct from unverified draft or un
 });
 
 it('atomically upgrades an actual retained schema5 module and preserves its archive while the old writer rejects schema6',async()=>{
-  const oldRoot=new URL('../artifacts/anyvia-octodesk-integration/compatibility/execution-schema5-build-20261023T014442Z/',import.meta.url),manifestBytes=readFileSync(new URL('manifest.json',oldRoot)),sha=(value:Buffer)=>createHash('sha256').update(value).digest('hex');
+  const oldRoot=new URL('./fixtures/migrations/execution-schema5-retained/',import.meta.url),manifestBytes=readFileSync(new URL('manifest.json',oldRoot)),sha=(value:Buffer)=>createHash('sha256').update(value).digest('hex');
   expect(sha(manifestBytes)).toBe('2b307e56b1be6b00794473b39b93a1d153faab4e058d992a6476e5bd506e3f72');
   const manifest=JSON.parse(manifestBytes.toString('utf8')) as {files:Array<{path:string;sha256:string}>};for(const file of manifest.files)expect(sha(readFileSync(new URL(file.path,oldRoot)))).toBe(file.sha256);
   const require=createRequire(import.meta.url),oldSchema=require(fileURLToPath(new URL('adapters/execution-schema.js',oldRoot))),oldModule=require(fileURLToPath(new URL('adapters/sqlite/execution.js',oldRoot)));

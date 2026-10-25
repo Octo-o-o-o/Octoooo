@@ -142,13 +142,21 @@ export function executionUpgrade1To2(engine:'sqlite'|'postgres'):string{
   const value=(row:string,key:string)=>engine==='sqlite'?`json_extract(${row},'$.${key}')`:`(${row}::jsonb ->> '${key}')`;
   const fields=['effect_id','native_receipt_id','node_id','format'];
   const changed=fields.map(key=>engine==='sqlite'?`${value('NEW.data',key)} IS NOT ${value('OLD.data',key)}`:`(NEW.data::jsonb -> '${key}') IS DISTINCT FROM (OLD.data::jsonb -> '${key}')`).join(' OR ');
-  const object=engine==='sqlite'?'json_object':'json_build_object';
   const statements=[`CREATE TABLE ${out}(tenant_id TEXT NOT NULL,id TEXT NOT NULL,revision BIGINT NOT NULL CHECK(revision>0),created_at BIGINT NOT NULL,data TEXT NOT NULL,effect_id TEXT NOT NULL,native_receipt_id TEXT NOT NULL,node_id TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN ('pending','confirmed')),PRIMARY KEY(tenant_id,id),UNIQUE(tenant_id,native_receipt_id),CHECK(${value('data','id')}=id AND ${value('data','revision')}=CAST(revision AS TEXT)),FOREIGN KEY(tenant_id,effect_id) REFERENCES ${effects}(tenant_id,id) DEFERRABLE INITIALLY DEFERRED,FOREIGN KEY(tenant_id,native_receipt_id) REFERENCES ${receipts}(tenant_id,id) DEFERRABLE INITIALLY DEFERRED,FOREIGN KEY(tenant_id,node_id) REFERENCES ${table('nodes')}(tenant_id,id) DEFERRABLE INITIALLY DEFERRED);`];
   if(engine==='postgres')statements.push(`ALTER TABLE ${out} ENABLE ROW LEVEL SECURITY;ALTER TABLE ${out} FORCE ROW LEVEL SECURITY;CREATE POLICY tenant_scope ON ${out} USING(tenant_id=current_setting('anyvia.tenant',true)) WITH CHECK(tenant_id=current_setting('anyvia.tenant',true));CREATE FUNCTION collaboration.integration_receipt_outbox_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$ BEGIN IF TG_OP='DELETE' THEN RAISE EXCEPTION 'execution_history_required';END IF;IF ${changed} THEN RAISE EXCEPTION 'immutable_execution_identity';END IF;RETURN NEW;END $$;CREATE TRIGGER integration_receipt_outbox_immutable BEFORE UPDATE OR DELETE ON ${out} FOR EACH ROW EXECUTE FUNCTION collaboration.integration_receipt_outbox_immutable();`);
   else statements.push(`CREATE TRIGGER integration_receipt_outbox_immutable BEFORE UPDATE ON ${out} WHEN ${changed} BEGIN SELECT RAISE(ABORT,'immutable_execution_identity');END;CREATE TRIGGER integration_receipt_outbox_retain BEFORE DELETE ON ${out} BEGIN SELECT RAISE(ABORT,'execution_history_required');END;`);
-  statements.push(`INSERT INTO ${out}(tenant_id,id,revision,created_at,data,effect_id,native_receipt_id,node_id,state) SELECT r.tenant_id,'io:'||r.id,1,r.created_at,CAST(${object}('id','io:'||r.id,'revision','1','format','anyvia.integration.personal-receipt-outbox/1','effect_id',r.effect_id,'native_receipt_id',r.id,'node_id',e.node_id,'state','pending') AS TEXT),r.effect_id,r.id,e.node_id,'pending' FROM ${receipts} r JOIN ${effects} e ON e.tenant_id=r.tenant_id AND e.id=r.effect_id WHERE r.phase='integration';`,
+  statements.push(executionIndexLegacyIntegrationReceipts(engine),
   `CREATE INDEX integration_receipt_outbox_pending ON ${out}(tenant_id,node_id,state,id);CREATE INDEX integration_receipt_outbox_tenant_time ON ${out}(tenant_id,created_at,id);UPDATE ${table('schema_version')} SET version=2 WHERE version=1;`);
   return statements.join('\n');
+}
+
+/** Schema1 archives have no outbox. Rebuild only the index of their retained
+ * receipts, in the import/upgrade transaction; this never confirms a receipt or
+ * creates execution permission. Tenant-bound imports cannot touch other rows. */
+export function executionIndexLegacyIntegrationReceipts(engine:'sqlite'|'postgres',tenantBound=false):string{
+  const table=(name:string)=>engine==='sqlite'?'collaboration_'+name:'collaboration.'+name;
+  const object=engine==='sqlite'?'json_object':'json_build_object';
+  return`INSERT INTO ${table('integration_receipt_outbox')}(tenant_id,id,revision,created_at,data,effect_id,native_receipt_id,node_id,state) SELECT r.tenant_id,'io:'||r.id,1,r.created_at,CAST(${object}('id','io:'||r.id,'revision','1','format','anyvia.integration.personal-receipt-outbox/1','effect_id',r.effect_id,'native_receipt_id',r.id,'node_id',e.node_id,'state','pending') AS TEXT),r.effect_id,r.id,e.node_id,'pending' FROM ${table('receipts')} r JOIN ${table('effects')} e ON e.tenant_id=r.tenant_id AND e.id=r.effect_id WHERE r.phase='integration'${tenantBound?' AND r.tenant_id='+(engine==='sqlite'?'?':'$1'):''};`;
 }
 
 /** Prior writers must be drained before this semantic migration. Existing

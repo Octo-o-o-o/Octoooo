@@ -1,0 +1,46 @@
+{
+  "format": "anyvia.execution.retained-compiled-build/1",
+  "scope": "Actual locally compiled schema5 generic adapter fixtures, not a certified historical release. No DB, key, dependencies or native output copied.",
+  "capturedAt": "2026-10-23T01:44:42.958Z",
+  "sourceCommit": "a65fa427a30db2ee1cbe73aeccf8351178062de1",
+  "sourceBaseline": {
+    "path": "artifacts/anyvia-octodesk-integration/baseline/2026-10-23T01-34-28.133Z/baseline-manifest.json",
+    "sha256": "6f590381c180e5e2f43051b8477baf027c5d2ae4e930f90f33d12a80944a9130",
+    "dirtyManifestDigest": "6be7bd673ab38e8efd664714cc8d39d0f599832e50cc3195bea2fc8d3cba0782"
+  },
+  "buildEvidence": "artifacts/anyvia-octodesk-integration/baseline/2026-10-22T05-50-19.916Z/host-enrollment-6-gate.log",
+  "buildOutcome": "gateway/host compiled, lint/types passed; gate stopped on stale generated Web client before tests",
+  "runtime": {
+    "executable": "C:\\WorkSpace\\Octoooo\\artifacts\\windows-project-runtime\\node.exe",
+    "version": "v22.23.4-anyvia-ipc2",
+    "sha256": "924eca1bd91574420acda41a00121d480d3da5547e28ab289ac0ed81e51b0d9c"
+  },
+  "files": [
+    {
+      "path": "adapters/execution-schema.js",
+      "sha256": "11cc9097dea5957c06d0e37a7f81345c29178fdc38b396cabcebd02d4e23f6a5",
+      "bytes": 33833,
+      "source": "apps/gateway/src/adapters/execution-schema.ts",
+      "sourceSha256": "165564e02efd98adeb8d2faa92a10d00ae2a1eed05405e8272faa6d477386144"
+    },
+    {
+      "path": "adapters/execution-reads.js",
+      "sha256": "3d02238b8e17e313cd35a19e704a74a30d97e5ffb381a099a1af3fa3cdcd0473",
+      "bytes": 1318,
+      "source": "apps/gateway/src/adapters/execution-reads.ts",
+      "sourceSha256": "563676fdfa07530e1e42aba402d802427886543fddadc02766e1a7cba4c5ce05"
+    },
+    {
+      "path": "adapters/sqlite/execution.js",
+      "sha256": "9983adf9c1512d44138a3c4e7605c7d378a83e5d9aac471bf8184c361740aaf1",
+      "bytes": 11517,
+      "source": "apps/gateway/src/adapters/sqlite/execution.ts",
+      "sourceSha256": "77247041872beb1b2241ed24bcfaa60204570ed182cb7bbf557c2811bf33ea3c"
+    },
+    {
+      "path": "package.json",
+      "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428",
+      "bytes": 33
+    }
+  ]
+}
