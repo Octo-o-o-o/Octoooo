@@ -2,7 +2,7 @@
 
 > 2026-10-25 收拢公开投影：个人路径、实机地址及已知运行身份使用占位名。原始字节与原有哈希记录保留在同机受限恢复包；本投影不改变历史验收结论。继续执行前读取本机 `artifacts/local-consolidation-20261025/runtime-map.private.json`，禁止把占位名当真实授权对象。
 
-[两仓保全、整合与恢复（10-25）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-consolidation-and-recovery.md) · [gate25 与只读链收口](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-gate25-readonly-closeout.md) · [唯一续做 Prompt：一次有界真实任务](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-ONE-BOUNDED-TASK-CONTINUE.md)：在途源码已推保全分支，私有状态同机保全并验证恢复后清理冗余；main合并保留门禁阻断。Gateway/Host及Native窗口已正常停止。原只读链仍阻断于INVITE_EXPIRED，signed probe/激活未运行，整体仍实施中。
+[两仓保全、整合与恢复（10-25）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-consolidation-and-recovery.md) · [gate25 与只读链收口](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-gate25-readonly-closeout.md) · [唯一续做 Prompt：一次有界真实任务](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-ONE-BOUNDED-TASK-CONTINUE.md)：在途源码已推保全分支，私有状态同机保全并验证恢复后清理冗余；本轮改为不发包的开发源码主线整合，发布类延期及实际main回执见[最新收口](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-development-merge-closeout.md)。Gateway/Host及Native窗口已正常停止。原只读链仍阻断于INVITE_EXPIRED，signed probe/激活未运行，整体仍实施中。
 
 [原控制意图、Source13 与 Plan lease（10-24，实施中）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-24-owner-controls-and-plan-lease.md)：SDK37 完整门禁结果、SDK38 durable 控制与恢复、SDK39 严格历史兼容；失败记录、软件夹具和真实联合未验状态分别保留。
 

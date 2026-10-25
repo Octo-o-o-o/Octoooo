@@ -8,12 +8,13 @@
 
 ## 先核实保全后的工作入口
 
-2026-10-25 两仓暂停联调，执行了同机恢复保全和 GitHub 保全分支推送。**不能从 main 当成已整合的接入源码继续。**
+2026-10-25 用户明确把本轮收口改为**仅整合开发源码、清理工作区，不发包**，允许延期打包、安装、签名及剩余发布验证。GitHub Actions也已获明确跳过授权；安全、预算、未知结果和全部联合验收分母继续保留。详见同目录 `2026-10-25-development-merge-closeout.md`；旧收拢报告是此前快照，不能覆盖此增量。
 
-- Anyvia 实施入口：`codex/preserve-anyvia-primary-20261025`。实现基点 `2ffbf443b0d02588aa0e2e8ca00ad84746a6098d`；本文件及收拢记录的后续文档提交在同一分支上。先核本机 HEAD、远端精确 SHA 与 `artifacts/local-consolidation-20261025/final-manifest.json`，再捕获新 baseline。
-- Anyvia `main` 原基点为 `a65fa427a30db2ee1cbe73aeccf8351178062de1`。PR9 只增加 `/runtime-private/` 忽略；其 GitHub Actions 因预算阻止而**未启动**，不当作代码检查通过，不绕过门禁合并。
-- 其他 Windows/Mac 候选各自推到 `codex/preserve-anyvia-*-20261025`，不是已合并或可以直接叠加的成果。精确 SHA、源快照与差异见收拢记录。源代码、原 index/stash/reflog、私有配置、数据库和必要证据已分别保全；不能把 GitHub 分支当成私有状态备份。
-- Native 实施候选 `codex/preserve-anyvia-native-r439-20261025@96cd4c2bacadf566ed26166863ab51a49909d464`；Native 主仓保全候选 `codex/preserve-primary-working-20261025@30533b9f8b2e020d81dd1ee410654b053b0635af`；其他平台源码 overlay `codex/preserve-other-platform-candidates-20261025@7fab0dc254366a9db2dbe30286265db7f8ad9755`。均不是 Native main 的接入验收。其他 Native 候选与当前主线以其最终收拢回执为准，不混用。
+- Anyvia 实施入口改用 `main`，先核其包含源码基点 `1b9966cd73145dfe4fa70278cf52ddb4e1a596a5`；若当前本机 main 尚未同步，先查询远端，再从 `codex/local-main-candidate-20261025` 的该提交及后续文档提交恢复。最终 main 合并 SHA 见本机 `artifacts/local-merge-20261025/final.json`，不能只凭旧目录名判断版本。
+- 原完整候选仍在 `codex/preserve-anyvia-primary-20261025@4326449ebdc4b6ec18604fc43443ffb283c67d2d`。主线包含其中源码及本轮已复核修复，不表示完整接入已实现或验收。
+- PR9的单行私有目录忽略已合并，main merge为 `d4f54f8c10f7006ec750f3f08a4188d88c771c26`。原 Actions预算失败保留为历史事实，不再作为本轮源码整合的等待条件。
+- 其他 Windows/Mac/Source17 候选均有各自保全分支，未自动混入主线。私有配置、原 index/stash/reflog、数据库和证据仍在同机受限恢复包；GitHub不承载私有状态。
+- Native main仍为 `3c78e4a18a34ee9a7485eef55151322a61fe1e72`；接入保全候选 `codex/preserve-anyvia-native-r439-20261025@96cd4c2bacadf566ed26166863ab51a49909d464`，主仓保全 `codex/preserve-primary-working-20261025@30533b9f8b2e020d81dd1ee410654b053b0635af`，其他平台overlay `codex/preserve-other-platform-candidates-20261025@7fab0dc254366a9db2dbe30286265db7f8ad9755`。未通过的源码候选继续保全；Native生产构建40项失败和其他原测试失败保留，不套用Anyvia本轮源码接受结论。
 
 先读本机适用 `C:\WorkSpace\AGENTS.md`、本仓 `AGENTS.md` / `AGENTS.local.md` / `CONTRIBUTING.md` / `docs/architecture-development.md` / `docs/architecture-delivery.md`，再读：
 
@@ -27,6 +28,16 @@
 只写 Anyvia。用户已明确授权必要的两仓协调：从本机映射取当前 `NATIVE_CHAT_ID`（续做会话 `01a16907…`），用会话工具查询状态并发送具体窗口/文件/最小修复请求；由它在自己的 OctoDesk 仓库实施。不需要用户再去 OctoDesk 项目获取另一份 Prompt。不要自动创建新用户聊天，不要求已交接旧 Native 聊天复活，不在本会话写其源码/DB/key/账号/额度库。provider 聊天取 `PROVIDER_CHAT_ID`，保留其私有 Gateway/ingress/tunnel。
 
 禁止 reset / stash / clean / checkout 原工作树，禁止批量覆盖或提交其他候选。两份 Anyvia、五份 Native 的旧 managed worktree 曾被 app 拒绝跨任务归属操作，仍保留；不绕过该限制。没有必要不要恢复已清理的旧导出；其源码和证据均有可验证恢复副本。不同机器不共享 node_modules、live DB、native build 输出。
+
+## 本轮新增本地源码证据与延期边界
+
+源码基点 `1b9966cd` 已修复并独立复核：旧schema1恢复及outbox、Native opaque实例引用、迁移fixture脱离ignored artifacts、palette/wiring生成前只读检查及反例；另保全被Git换行破坏的两份历史manifest和原AuthGC源字节。Git暂存往返覆盖14份历史manifest及114项受控迁移输入，原SHA不变；回滚测试先以0600私有备份进入原witness拒绝断言。
+
+Windows完整 `gate:full` 实际52分钟exit0/sourceDrift=[]：Node3563 PASS/原30skip，tooling333、smoke7、native10、Chromium199、test-inbox E2E；对应实际工作字节manifest `a196a524…`。随后最终增量9测试、lint/types通过。三类仓外消费者通过。Mac在相同最终源码字节下完整gate:full于2026-10-25 12:18:22–12:37:59+08 exit0/sourceDrift=[]，最终日志SHA `d7290a505897b0ea4393da230cc8d5dc515dae38405ce3227205264cb90b0c47`；需用beforeManifest `7873d5a6…`及pending delta绑定，不能误称原631 Git tree通过。Android七个构建/测试/lint入口、Swift core和Linux完整isolated流程分别通过，均是本地软件验证。
+
+Windows打包曾因活动进程占用原生绑定失败；独立clone的品牌打包检查报原交接README.txt checksum mismatch。原用户已有正式Anyvia安装，安装脚本要求独立测试用户，Sandbox当前Disabled。以上和未完成Firefox/WebKit、签名/发布验证按用户本轮不发包决定延期，不是PASS，不在下一有界任务前继续补发包工程。不得将这个源码合并例外扩展为放宽认证、预算或真实任务准入。
+
+新增日志/回执位于 `artifacts/local-merge-20261025/`，核心原始日志仍在下述B目录。必要证据另有本机受限恢复包。没有启动联调、刷新UV或调用真实模型。下一会话直接按下述原连接断点推进一次有界任务；发布类延期项留待实际发包前恢复。
 
 ## 已有证据与版本
 
@@ -47,7 +58,7 @@ gate25 于 **2026-10-24 22:58:59–23:54:13+08** 完整 exit0、`sourceDrift=[]`
 
 远程前读本机 MachineInterconnect 的 `机器互联与远程CLI记忆.md` 及引用指南，保留原钥匙及 strict host checking。实机地址取本机映射，Mini Recovery 原端口18445。旧 PID17916/19432/59228 必须核启动时间，不能盲停。
 
-Anyvia Mac 当前完整可用代码目录仍为：
+新增已核对源码目录为 `/Users/LOCAL_USER/WorkSpace/Anyvia-local-merge-631-20261025`；目录名631只是历史名字，必须核其Git包含源码基点1b9966cd。它保留本地完整检查所用同机依赖。原launcher所指的已停止运行源仍为：
 `/Users/LOCAL_USER/WorkSpace/Anyvia-integration-20261024-sdk44-pairing-recovery-r1`
 
 原私有 home（旧名字正确）仍原路径、原 dev/inode 和内容保留：
