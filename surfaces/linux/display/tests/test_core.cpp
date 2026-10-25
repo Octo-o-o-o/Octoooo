@@ -272,8 +272,8 @@ void test_ambient_and_skin() {
     expect(weather_text(0, 24.4) == "晴 24度" && weather_text(3, 18.0) == "阴 18度", "weather text");
     expect(skin_from_id("mist") == DisplaySkin::Mist && std::string(skin_title(DisplaySkin::Matrix)) == "高对比",
            "skin titles");
-    expect(display_palette(DisplaySkin::Night).accent == 0xBBCBAA, "night accent");
-    expect(display_palette(DisplaySkin::Mist).bg == 0xF4F1E8, "mist bg");
+    expect(display_palette(DisplaySkin::Night).accent == 0xD99A7C, "night accent");
+    expect(display_palette(DisplaySkin::Mist).bg == 0xF7F5F0, "mist bg");
     expect(display_palette(DisplaySkin::Matrix).radius == 16, "matrix radius");
     using anyvia::display::StandbyMotion;
     using anyvia::display::cycle_motion;
