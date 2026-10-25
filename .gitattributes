@@ -14,6 +14,17 @@ docs/implementation/2026-10-09/evidence/w08-acp/w08-acp-production48-review.zip 
 # 固定项目构建运行时字节，不做换行转换。
 scripts/runtime/*.zip -text
 
+# Historical Execution producer modules/manifests are byte-bound test inputs.
+tests/fixtures/migrations/execution-schema1-main-a65fa427/** -text
+tests/fixtures/migrations/execution-schema4-retained/** -text
+tests/fixtures/migrations/execution-schema5-retained/** -text
+
 # Frozen reconciliation logs, independent reviews and rendered evidence retain bytes.
 docs/review/2026-10-20-main-reconciliation/evidence/** -text whitespace=-blank-at-eol,-blank-at-eof
 docs/review/2026-10-20-main-reconciliation/reviews/** -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Immutable historical wire archives retain original hash-bound CRLF/LF bytes.
+protocol/compatibility/integration/** -text whitespace=cr-at-eol
+
+# The original auth collector source is also a byte-pinned recovery input.
+tests/fixtures/migrations/original-auth-enrollment-gc-v1/** -text whitespace=cr-at-eol

@@ -1,0 +1,70 @@
+OctoDesk UI 品牌色规范草案 · 01 墨赭 · v2 纸色表面 · 待用户确认
+2026-10-22
+
+一、已批准与待批准
+已批准：标志主色#202320、尾色#B76546，OctoDesk用Q；生产资源本次更新。
+待批准：下面全部界面角色及demo。正式shared/design-tokens、桌面tokens.css和主题预设尚未换色。
+
+二、设计原则
+沿用现有UI_standard的中性画布、实色三层、根边直角/分离圆角规则。保持当前布局、密度、字号与交互。Logo双色不构成全界面双色限制。重点动作、链接、焦点、选中态使用赭色家族；普通文字/图标/导航底保持中性。一个局部任务区只突出一个主要行动。禁用低对比淡橙字；不以橙色同时表达品牌、警告与错误。状态色和第三方品牌、用户标签不批量替换。
+
+三、角色映射（浅色 / 深色）
+品牌墨色 --brand-primary：#202320 / #F7F5F0（保留 ink-like action 角色）。
+--accent-primary / --brand-secondary：#B76546 / #D99A7C（装饰与强调，浅色小文字不得直接用#B76546）。
+主行动 action.primary.solid：#A65336 / #D99A7C。
+hover：#91452D / #E5AD91；pressed：#7C3A26 / #C98565。
+主行动文字：#FFFFFF / #202320。
+--active-ink、链接、小型选中文字：#92482F / #E5AD91。
+--brand-tint：#F4E8E1 / #3B2B25；hover：#EEDBD0 / #4A3329。
+焦点实线：#A65336 / #D99A7C；使用2px实线+2px偏移，低透明度光晕不替代实线。
+画布#F7F5F0 / #171C18，卡片#FFFDFA / #202821，次级表面#F0EDE5 / #252E27；参考 Anyvia 当前 light/dark，详见 surface-review.txt。
+品牌alpha ramp按角色消费赭色RGB，逐处检查覆盖底与边界；不要全局机械替换旧蓝色字符串。
+既有--octo-action-blue-*名称仅兼容角色入口，迁移时新增中性action.primary语义映射，保留别名过渡，不让命名改变行为。violet/执行者/信息反馈若不是品牌角色，保留独立语义。
+16级Fluent brand ramp在批准后由选定action锚点生成并验实际Button状态；不把logo赭色强行作为所有前景。
+
+四、v2 可读性计算（sRGB相对亮度）
+light 正文：#202320 / #FFFDFA = 15.64:1
+light 次级文字：#5E625D / #F7F5F0 = 5.7:1
+light 输入提示：#5E625D / #F0EDE5 = 5.31:1
+light 按钮：#FFFFFF / #A65336 = 5.37:1
+light 链接：#92482F / #FFFDFA = 6.48:1
+dark 正文：#EDEEE6 / #202821 = 12.96:1
+dark 次级文字：#A5AFA1 / #171C18 = 7.61:1
+dark 输入提示：#A5AFA1 / #252E27 = 6.17:1
+dark 按钮：#202320 / #D99A7C = 6.7:1
+dark 链接：#E5AD91 / #202821 = 7.73:1
+这些为指定色对的计算，不是全产品无障碍验收。Logo赭色不直接用作浅色小字按钮底。
+
+五、demo与落地顺序
+demo/index.html有桌面工作区、官网、手机三种示意场景；浅/深色、当前/候选、按钮状态可切换。它展示颜色关系，不复制为生产组件。官网实际运行页面的前后覆盖层截图另存evidence；未声称桌面示意为产品实页。
+确认后按UI-color-tokens.proposed.json中的rollout顺序实施，先canonical共享语义token再生成/桥接，再各surface，最后验证。保留客户定制品牌隔离和状态色，按实际影响范围跑tokens/components/drift/typecheck与真实界面测试。
+
+
+纸色表面修订 · v2 · 2026-10-22 · 仍待用户确认
+
+判断：上一版画布 #F6F6FA 的 B 通道比 R/G 高，呈轻微蓝紫；在偏暖的赭色与浅橙选中底旁边更明显。纯白卡片和外层偏绿灰演示底又增加了色温分离。
+
+本次参考的是 Anyvia 当前 light/dark，而非旧 paper/daylight 可选皮肤。依据：
+C:/WorkSpace/Octoooo/docs/brand/ui-layout.md
+C:/WorkSpace/Octoooo/apps/web/src/shared/theme.css
+C:/WorkSpace/Octoooo/surfaces/desktop/windows/Anyvia/DesktopStyle.cs
+C:/WorkSpace/Octoooo/artifacts/windows-ui-refinement-20261022/walkthrough-final/same-window-full-web.png
+
+本轮只读这些源文件和历史截图，不声称重新打开了已安装的 Anyvia 面板。
+
+推荐值（浅 / 深）：
+画布与页头/侧栏：#F7F5F0 / #171C18
+卡片与对话框：#FFFDFA / #202821
+输入区/表头/弱悬停：#F0EDE5 / #252E27
+正文：#202320 / #EDEEE6
+次级文字：#5E625D / #A5AFA1
+边界：#DCDED5 / #41483F
+
+画布、卡片、边界与文字和 Anyvia 当前基线一致；不把整张卡片涂成米黄，不用阴影代替层次。表单边界在正式实施时按可交互性补强对比，不能只用装饰分隔线当输入识别。正文/编辑画布应保持足够亮，照片与图表不要加暖色滤镜。
+
+品牌强调沿用本轮前一提案 #A65336 / #D99A7C，先让你单独比较底色改动。Anyvia 当前行动色则为 #9E4F33 / #D99270，demo另有参考档便于判断家族统一程度；该档只复用正常状态颜色，其 hover/pressed 仍是提案示例，不声称是 Anyvia 全量组件状态。
+
+按钮保持原有可读性配对，Logo仍固定 #202320 + #B76546。强选中与品牌轻选中区别保留，状态色不批量换成橙色。
+
+新版demo默认纸色；顶部可在纸色提案/上一版冷底/Anyvia色值参考之间切换，再切浅深色与桌面/官网/手机。官网场景为示意；旧evidence的官网实页覆盖层属于v1，不能当v2已实施证据。
+正式OctoDesk和Anyvia的UI token均未修改；已定稿Logo资产也未改。

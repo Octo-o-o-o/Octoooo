@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-pairing-attention:1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "pendingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ignoredCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "requests": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 63
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ignored": {
+            "type": "boolean"
+          },
+          "notificationKey": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "code",
+          "deviceId",
+          "expiresAt",
+          "ignored",
+          "notificationKey"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "pendingCount",
+    "ignoredCount",
+    "complete",
+    "requests"
+  ],
+  "additionalProperties": false
+}

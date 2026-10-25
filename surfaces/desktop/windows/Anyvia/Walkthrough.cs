@@ -1,4 +1,5 @@
 using System.Net;
+using System.Reflection;
 using System.Net.Sockets;
 using System.Text.Json;
 using System.Net.Security;
@@ -27,8 +28,16 @@ internal static class Walkthrough
         var context=new ApplicationContext();
         var fixture=new Form{Text="Anyvia · 合成安装走查",Width=600,Height=200};
         using var host=new GatewayHost(home);
+        using var shell=new GatewaySetupForm(home);
         OwnerPanel? panel=null;
-        async Task Check(string name,Func<Task> action){try{await action();results.Add(new{name,passed=true});}catch(Exception e){results.Add(new{name,passed=false,error=e.Message});throw;}}
+        Size expectedCompactSize=Size.Empty;
+        async Task<OwnerPanel> CreatePanel(){if(!shell.Visible)shell.Show();if(expectedCompactSize.IsEmpty)expectedCompactSize=shell.Size;var value=new OwnerPanel(host);shell.MountPanel(value);shell.ShowFull();value.Show();await value.EnsureLoaded();await shell.WhenTransitionSettled;return value;}
+        async Task CaptureWindow(string name){
+            using var bitmap=new Bitmap(shell.Width,shell.Height);shell.DrawToBitmap(bitmap,new(0,0,bitmap.Width,bitmap.Height));
+            if(shell.PanelExpanded && panel?.Loaded==true){var webPath=Path.Combine(output,name+"-web.png");await panel.CapturePanel(webPath);using var web=new Bitmap(webPath);using var graphics=Graphics.FromImage(bitmap);var origin=panel.PointToScreen(Point.Empty);origin.Offset(-shell.Left,-shell.Top);graphics.DrawImage(web,origin.X,origin.Y,panel.ClientSize.Width,panel.ClientSize.Height);}
+            bitmap.Save(Path.Combine(output,name+".png"));
+        }
+        async Task Check(string name,Func<Task> action){try{await action();results.Add(new{name,passed=true});}catch(Exception e){results.Add(new{name,passed=false,error=e.Message});throw;}finally{File.WriteAllText(Path.Combine(output,"progress.json"),JsonSerializer.Serialize(results));}}
         static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
         async Task<string> Eval(string js)=>await panel!.Evaluate(js);
         async Task WaitFor(string expression){for(int i=0;i<120;i++){if(panel?.Loaded==true && await Eval("Boolean("+expression+")")=="true")return;if(panel?.LoadError is not null)throw new InvalidOperationException(panel.LoadError);await Task.Delay(250);}throw new InvalidOperationException("Panel condition timed out: "+expression);}
@@ -42,12 +51,84 @@ internal static class Walkthrough
                 await Check("job-start-and-hmac",async()=>{await host.Start();Require(host.Ready && host.OwnedPid>0,"Gateway unavailable");});
                 await Check("repeat-start-one-owned-process",async()=>{int? pid=host.OwnedPid;await host.Start();Require(pid==host.OwnedPid,"Duplicate owned process");});
                 await Check("fixed-runtime-owner-panel",async()=>{
-                    panel=new OwnerPanel(host);panel.Show();
+                    panel=await CreatePanel();
                     for(int i=0;i<120;i++){await Task.Delay(250);if(panel.Loaded && (await Eval("String(!!document.querySelector('[data-nav=device]'))")).Contains("true"))break;}
                     Require(panel.Loaded,"Panel did not load: "+(panel.LoadError ?? "navigation incomplete"));
                     Require(panel.ClientSize.Width >= 1150 * panel.DeviceDpi / 96f,"Owner panel initial width lost monitor DPI scaling");
                     await Task.Delay(1500);
                     Require((await Eval("String(window.__ANYVIA_DESKTOP__===true && sessionStorage.getItem('octoooo.ownerToken')===null && localStorage.getItem('octoooo.ownerToken')===null && window.__ANYVIA_DESKTOP_BRIDGE__.takeOwnerToken()==='')")).Contains("true"),"Owner bootstrap missing");
+                });
+                await Check("single-window-expand-collapse-preserves-handle-page-and-unsent-input",async()=>{
+                    var handle=shell.Handle;var viewHandle=panel!.Handle;
+                    shell.RefreshState(host,false);
+                    var mode=shell.ModeSwitch;var modeHandle=mode.Handle;var modeSize=mode.Size;
+                    Point ModeAnchor(){var position=shell.PointToClient(mode.PointToScreen(Point.Empty));return new(shell.ClientSize.Width-position.X-mode.Width,position.Y);}
+                    var modePosition=ModeAnchor();
+                    shell.FullPanelRequested+=()=>{shell.ShowFull();mode.FocusSelected();};
+                    string scrollPosition=await Eval("JSON.stringify({x:scrollX,y:scrollY})");
+                    await Eval("window.__singleWindowMarker='PUBLIC continuity marker';let draft=document.createElement('textarea');draft.id='single-window-draft';draft.value='PUBLIC unsent draft';document.body.append(draft)");
+                    for(int i=0;i<3;i++){
+                        mode.Compact.PerformClick();Require(!shell.PanelExpanded && mode.Compact.Checked && !mode.Full.Checked,"Compact mode switch did not show its selected view");
+                        await shell.WhenTransitionSettled;
+                        var blend=SettingsLayout.Descendants(shell).OfType<PanelContentTransition>().Single();
+                        Require(!blend.Visible && (!WindowBoundsTransition.SystemMotionAllowed() || blend.PaintedBlendFrames>0),"Web-to-native handoff did not paint intermediate frames or release its cover");
+                        Require(shell.Size==expectedCompactSize,"Compact view lost its bounds: "+shell.Size+"/"+expectedCompactSize);
+                        Require(mode.Handle==modeHandle && mode.Size==modeSize && ModeAnchor()==modePosition,"The shared mode switch lost its top/right inset in compact view");
+                        mode.Full.PerformClick();Require(shell.PanelExpanded && mode.Full.Checked && !mode.Compact.Checked,"Full mode switch did not show its selected view");
+                        await shell.WhenTransitionSettled;
+                        Require(!blend.Visible && (!WindowBoundsTransition.SystemMotionAllowed() || blend.PaintedBlendFrames>0),"Native-to-Web handoff did not paint intermediate frames or release its cover");
+                        Require(mode.Handle==modeHandle && mode.Size==modeSize && ModeAnchor()==modePosition,"The shared mode switch lost its top/right inset in full view");
+                    }
+                    await Task.Delay(200);
+                    Require(await Eval("JSON.stringify({x:scrollX,y:scrollY})")==scrollPosition,"Switching modes changed the page scroll position");
+                    Require(shell.Handle==handle && panel.Handle==viewHandle && !panel.TopLevel && panel.TopLevelControl==shell,"Panel switched to a different top-level window");
+                    Require(await Eval("window.__singleWindowMarker==='PUBLIC continuity marker' && document.querySelector('#single-window-draft').value==='PUBLIC unsent draft'")=="true","View switching discarded the web document or unsent input");
+                    await Eval("document.querySelector('#single-window-draft').remove()");
+                    shell.WindowState=FormWindowState.Minimized;shell.RestoreWindow();
+                    Require(shell.WindowState!=FormWindowState.Minimized,"Window restore left it minimized");
+                    shell.Hide();shell.RestoreWindow();Require(shell.Visible && shell.Handle==handle,"Tray restore created or lost a window");
+                    shell.WindowState=FormWindowState.Maximized;shell.WindowState=FormWindowState.Minimized;shell.RestoreWindow();
+                    Require(shell.WindowState==FormWindowState.Maximized,"Restoring a minimized maximized window lost its state");
+                    shell.ShowCompact();await shell.WhenTransitionSettled;shell.ShowFull();await shell.WhenTransitionSettled;Require(shell.WindowState==FormWindowState.Maximized,"View switching lost the maximized full view");shell.WindowState=FormWindowState.Normal;
+                    shell.WindowState=FormWindowState.Maximized;shell.WindowState=FormWindowState.Minimized;shell.ShowCompact();await shell.WhenTransitionSettled;shell.ShowFull();await shell.WhenTransitionSettled;
+                    Require(shell.WindowState==FormWindowState.Maximized,"Switching a minimized full view lost its maximized state");shell.WindowState=FormWindowState.Normal;
+                    await Task.Delay(200);
+                    Require(await Eval("JSON.stringify({x:scrollX,y:scrollY})")==scrollPosition,"Window-state transitions changed the page scroll position");
+                    shell.ActivationMessage=DesktopShell.RegisterWindowMessage("Anyvia.SyntheticActivation."+Guid.NewGuid());
+                    shell.ActivationRequested+=shell.RestoreWindow;shell.Hide();DesktopShell.RequestActivation(shell.ActivationMessage);await Task.Delay(200);
+                    Require(shell.Visible && shell.Handle==handle,"Repeat launch activation did not restore the existing window");
+                    using var menu=new DesktopMenu();menu.RefreshState(host,false,shell.PanelExpanded,false);
+                    Require(menu.Full.Checked && menu.Full.Enabled && menu.Current.Enabled && menu.StopGateway.Enabled && !menu.StartGateway.Enabled,$"Running menu state is inaccurate: expanded={shell.PanelExpanded}; ready={host.Ready}; full={menu.Full.Checked}/{menu.Full.Enabled}; current={menu.Current.Enabled}; stop={menu.StopGateway.Enabled}; start={menu.StartGateway.Enabled}; status={host.Status}");
+                    shell.RefreshState(host,false);await CaptureWindow("same-window-full");shell.ShowCompact();await shell.WhenTransitionSettled;Require(shell.Size==expectedCompactSize,"Compact bounds changed after minimize/activation: "+shell.Size+"/"+expectedCompactSize);await CaptureWindow("same-window-compact");shell.ShowFull();await shell.WhenTransitionSettled;
+                });
+                await Check("single-native-header-search-keyboard-focus-and-navigation",async()=>{
+                    shell.RefreshState(host,false);
+                    await WaitFor("document.documentElement.dataset.nativeHeader==='true' && !document.querySelector('.product-header')");
+                    for(int i=0;i<60&&!shell.HeaderSearch.Enabled;i++)await Task.Delay(50);
+                    Require(shell.HeaderSearch.Enabled && panel!.HeaderSearchKind=="pages","Native toolbar did not receive the active page-search capability");
+                    shell.HeaderSearch.PerformClick();
+                    await WaitFor("document.querySelector('dialog[open] input[aria-label=\"页面名称\"]')===document.activeElement");
+                    Require(await Eval("document.querySelectorAll('dialog[open]').length")=="1","Native search opened more than one dialog");
+                    Require(panel!.HeaderConnectionStatus=="" && shell.HeaderSearch.ShortcutHint is null,"Healthy native header retains connection text or a shortcut badge");
+                    Require(await Eval("(()=>{const node=document.querySelector('dialog[open]');window.__nativeSearchNode=node;const box=node.getBoundingClientRect();return box.width<=560 && box.height<=400;})() ")=="true","Search palette is not compact in the packaged WebView");
+                    await Eval("document.querySelector('dialog[open]').dispatchEvent(new Event('cancel',{cancelable:true}))");
+                    await WaitFor("!document.querySelector('dialog[open]')");
+                    for(int i=0;i<60&&!shell.HeaderSearch.Focused;i++)await Task.Delay(50);
+                    Require(shell.HeaderSearch.Focused,"Closing native-launched search did not restore the header command focus");
+                    shell.ModeSwitch.FocusSelected();
+                    object[] key=[Message.Create(shell.Handle,0x100,IntPtr.Zero,IntPtr.Zero),Keys.Control|Keys.K];
+                    Require(Equals(typeof(GatewaySetupForm).GetMethod("ProcessCmdKey",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(shell,key),true),"Native Ctrl+K was not handled");
+                    await WaitFor("document.querySelector('dialog[open]')");
+                    Require(await Eval("window.__nativeSearchNode===document.querySelector('dialog[open]')")=="true","Search reopening replaced its surface");
+                    await Eval("delete window.__nativeSearchNode");
+                    await Eval("Array.from(document.querySelectorAll('dialog[open] button')).find(button=>button.textContent==='我的事项').click()");
+                    await WaitFor("!document.querySelector('dialog[open]') && location.hash==='#o-cases'");
+                });
+                await Check("native-settings-focus-follows-the-completed-collapse",async()=>{
+                    var handle=shell.Handle;
+                    shell.ShowSettings();await shell.WhenTransitionSettled;await Task.Delay(50);
+                    Require(!shell.PanelExpanded && shell.NodeSettings.Focused && shell.Handle==handle,"Native settings did not receive focus after the transition");
+                    shell.ShowFull();await shell.WhenTransitionSettled;
                 });
                 await Check("programmatic-first-connect",async()=>{
                     await Eval("document.querySelector('[data-nav=device]').click()");
@@ -83,20 +164,27 @@ internal static class Walkthrough
                         Require(saved.RootElement.GetProperty("preferences").GetProperty("octoooo.fontStep").GetString()=="1","Immediate close lost the final preference");
                         Require(tools<=4,"Preference burst created excessive tool processes");
                     } finally {host.ToolDiagnostic-=Count;}
-                    panel=new OwnerPanel(host);panel.Show();
+                    panel=await CreatePanel();
                     await WaitFor("document.querySelector('[data-nav=device]') && localStorage.getItem('octoooo.fontStep')==='1'");
                 });
                 await Check("website-light-dark-and-reload",async()=>{
                     foreach(string skin in new[]{"dark","light"}){
+                        bool? synchronizedAtWrite=null;
+                        void Observe(string command,string phase,long elapsed,int? code){if(command=="desktop-state"&&phase=="started")synchronizedAtWrite=shell.BackColor==(skin=="dark"?ApprovedUiPalette.Dark.Canvas:ApprovedUiPalette.Light.Canvas);}
+                        host.ToolDiagnostic+=Observe;
+                        try {
                         await Eval("document.querySelector('[data-nav=devices]').click()");
                         await WaitFor("[...document.querySelectorAll('select')].some(s=>[...s.options].some(o=>o.value==='dark'))");
                         await Eval("(()=>{const s=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='dark'));s.value="+JsonSerializer.Serialize(skin)+";s.dispatchEvent(new Event('change',{bubbles:true}));})()");
                         await WaitFor("document.documentElement.dataset.skin==="+JsonSerializer.Serialize(skin));
+                        for(int i=0;i<100&&synchronizedAtWrite is null;i++)await Task.Delay(100);
+                        Require(synchronizedAtWrite==true,"Native header waits for preference disk I/O before following the Web theme");
                         for(int i=0;i<40 && host.State.preferences.GetValueOrDefault("octoooo.skin")!=skin;i++)await Task.Delay(100);
                         Require(host.State.preferences.GetValueOrDefault("octoooo.skin")==skin,"Theme not persisted");
                         await panel!.CapturePanel(Path.Combine(output,"theme-"+skin+".png"));
                         await Eval("location.reload()");
                         await WaitFor("document.documentElement.dataset.skin==="+JsonSerializer.Serialize(skin));
+                        } finally {host.ToolDiagnostic-=Observe;}
                     }
                 });
                 await Check("popup-iframe-navigation-blocked",async()=>{

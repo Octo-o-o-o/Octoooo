@@ -42,6 +42,7 @@ struct SurfaceStateCard: View {
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
                     .buttonStyle(.borderedProminent)
+                    .foregroundStyle(AnyviaTheme.onAccent)
                     .controlSize(.large)
                     .accessibilityIdentifier("state-primary-action")
             }

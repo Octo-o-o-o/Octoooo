@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "UiPalette.generated.h"
 #include <string>
 
 namespace anyvia::display {
@@ -8,21 +9,21 @@ namespace anyvia::display {
 enum class DisplaySkin { Night, Mist, Matrix };
 
 struct DisplayPalette {
-    std::uint32_t bg = 0x222520;
-    std::uint32_t card = 0x2B2F29;
-    std::uint32_t line = 0x50584B;
-    std::uint32_t ink = 0xF2EEE5;
-    std::uint32_t secondary = 0xC2C7BA;
-    std::uint32_t meta = 0xA4AD9C;
-    std::uint32_t quiet = 0xA4AD9C;
-    std::uint32_t accent = 0xBBCBAA;
-    std::uint32_t on_accent = 0x22291D;
-    std::uint32_t button_fill = 0x394332;
-    std::uint32_t button_text = 0xBBCBAA;
-    std::uint32_t amber = 0xDFC298;
-    std::uint32_t danger = 0xE0B0A6;
-    std::uint32_t track = 0x343A31;
-    std::uint32_t wave = 0xBBCBAA;
+    std::uint32_t bg = ui::dark_canvas;
+    std::uint32_t card = ui::dark_surface;
+    std::uint32_t line = ui::dark_border;
+    std::uint32_t ink = ui::dark_text;
+    std::uint32_t secondary = ui::dark_text;
+    std::uint32_t meta = ui::dark_muted;
+    std::uint32_t quiet = ui::dark_faint;
+    std::uint32_t accent = ui::dark_action;
+    std::uint32_t on_accent = ui::dark_on_action;
+    std::uint32_t button_fill = ui::dark_selection;
+    std::uint32_t button_text = ui::dark_on_selection;
+    std::uint32_t amber = ui::dark_warning;
+    std::uint32_t danger = ui::dark_error;
+    std::uint32_t track = ui::dark_inset;
+    std::uint32_t wave = ui::dark_action;
     int radius = 16;
 };
 

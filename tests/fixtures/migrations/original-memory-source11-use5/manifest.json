@@ -1,0 +1,50 @@
+{
+  "format": "anyvia.captured-migration-fixture/1",
+  "sourceVersion": 11,
+  "memoryUseVersion": 5,
+  "origin": "Actual Source11 compiled output from the normal SDK35 build, captured before any Source12 production edits. No database or credential included.",
+  "files": [
+    {
+      "path": "source11.mjs",
+      "sha256": "4280e270b85a556ae0948de8567a10b5dba0bd193192b2ce6d560f6fd9a6c977"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+      "sha256": "1b539acad4d82f17ca696037e8ed8bfe9aeb520c4b36815f2f4c271942fa2c11"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-schema.js",
+      "sha256": "13249db3910b4520f2404600a2897cc264f01b9ea83f428eeb4d979e3444bbc1"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-exchange-schema.js",
+      "sha256": "70092bc087169b08fd8235b4fa4598a214336d15db57187474c92441869cb34b"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-schema.js",
+      "sha256": "71c4a3437a32ce443a00199bd1e9841b1ff72bc97ed9f4cb6ce99a0117a6c818"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-identity-schema.js",
+      "sha256": "e0ac4a1fba5bd58c80358a9c2e967f01c41b6b7803e2ffcb3d7517dddd809221"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js",
+      "sha256": "b1da7a16339b54db706de45211d79910715955e3b75638542091094b910fcc36"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-pairing-schema.js",
+      "sha256": "afd8d86f8dc8252f6ff56810468d38a8ca0657ad246ce88b374574270a8d1483"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-connection-schema.js",
+      "sha256": "616b7d32377000f69f42b11fc882e76fbbef5a3482fb02799043203be3a6dab3"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js",
+      "sha256": "80f119d6022e73878e3ca10d542387a78c28ad4788b12eb18d992a3784efd2f8"
+    }
+  ]
+}

@@ -4,10 +4,14 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve, relative } from "node:path";
 import { execFileSync } from "node:child_process";
 import { canonicalHost } from "../protocol/src/host.js";
+import { hostPrivatePublisher } from "../apps/agent-host/src/private-publisher.js";
 
 export function buildAgentHost(output: string, versionOverride?: string, testSigningKey?: KeyObject): { output: string; manifest: string; trusted_test_key: string } {
   const root = resolve(import.meta.dirname, ".."); output = resolve(output); mkdirSync(output, { recursive: false, mode: 0o700 }); const packageRoot = join(output, "package"); mkdirSync(packageRoot);
   const host = join(root, "apps/agent-host"); if (!existsSync(join(host, "dist/main.js"))) throw new Error("Build agent-host before packaging"); cpSync(join(host, "dist"), join(packageRoot, "dist"), { recursive: true }); cpSync(join(host, "README.md"), join(packageRoot, "README.md"));
+  if(process.platform==='win32'){const binding=join(root,'artifacts/windows-native/anyvia-private-fs.node');if(!existsSync(binding))throw new Error('Build the current-platform private filesystem binding before packaging Host');cpSync(binding,join(packageRoot,'dist/anyvia-private-fs.node'));}
+  hostPrivatePublisher();
+  for(const file of ['anyvia-private-publish.node','private-publish-manifest.json'])cpSync(join(root,'artifacts/host-native/private-publish-1',file),join(packageRoot,'dist',file));
   cpSync(join(host, "native"), join(packageRoot, "native"), { recursive: true });
   if (process.platform === "linux") execFileSync("cc", ["-O2", "-Wall", "-Wextra", "-Werror", join(packageRoot, "native/linux-worker.c"), "-o", join(packageRoot, "native/linux-worker")], { stdio: "pipe", timeout: 30000 });
   const sourceMetadata = JSON.parse(readFileSync(join(host, "package.json"), "utf8")) as { name: string; version: string; dependencies: Record<string, string> };

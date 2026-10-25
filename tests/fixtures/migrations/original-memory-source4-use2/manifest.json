@@ -1,0 +1,35 @@
+{
+  "format": "anyvia.original-memory-schema-capture/1",
+  "sourceVersion": 4,
+  "useVersion": 2,
+  "sourcePath": "apps/gateway/src/adapters/sqlite/personal-recovery-source-schema.ts",
+  "sourceSha256": "4e1c2da7d57ad78c0d8a9ce8d8b31ba0dfffe3761549850acd78ab22a6de6dca",
+  "compiler": {
+    "package": "esbuild",
+    "version": "0.28.2"
+  },
+  "localImportRelocation": {
+    "from": "./personal-integration-memory-use-schema.js",
+    "to": "./schema.mjs"
+  },
+  "originalUse2ManifestSha256": "fe54ab92e6254bd9c6133d14395aa6b8338c2c142f360df37ff8f23846819462",
+  "files": [
+    {
+      "path": "schema-source.txt",
+      "sha256": "ad5b7175b694a6c9571f732d740658e53236110e39223c0be2a09ae1edbdd893"
+    },
+    {
+      "path": "schema.mjs",
+      "sha256": "e67ff13470b0e868ed05312fa17a004ef6316bb0c6b132e0f134877e8a43db17"
+    },
+    {
+      "path": "source4-source.txt",
+      "sha256": "4e1c2da7d57ad78c0d8a9ce8d8b31ba0dfffe3761549850acd78ab22a6de6dca"
+    },
+    {
+      "path": "source4.mjs",
+      "sha256": "8e845bdc4cd58e1cc276c94d81fdccac0c192547c0cf836c2f0585d5aaacfa18"
+    }
+  ],
+  "scope": "Exact Source4/Use2 schema and migrator sources; local import path relocated only. Not a full old product or physical recovery proof"
+}

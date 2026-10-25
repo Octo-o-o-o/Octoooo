@@ -39,6 +39,12 @@ cc -std=c11 -Wall -Wextra -Werror -I node_modules/@anyvia/contracts/c -I node_mo
 
 HTTP and WebSocket operation indices are exported as `@anyvia/contracts/openapi.json`, `@anyvia/contracts/asyncapi.json`, and `@anyvia/contracts/contract-index.json`. Their canonical source is the checked runtime route/entry ledger; regenerate with `pnpm build:api-index` and verify with `pnpm check:api-index`. Packaging rejects drift. Payload schemas reuse the canonical contract files; an indexed operation without a schema is not represented as having complete wire validation. AsyncAPI payload references explicitly use the custom JSON Schema 2020-12 format, so readers need support for that dialect. Format references: [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html), [AsyncAPI 3.0.0](https://www.asyncapi.com/docs/reference/specification/v3.0.0).
 
+跨 SourceAuthority 的合同编制见 [私有分区、实际 parent 与 status transport](docs/integration-source-authority-next.md)，独立 Native Memory 的 namespace/原操作日志分支见 [1.17 补充](docs/integration-native-memory-scope-next.md)。源码与冻结制品分别记录；SDK26/1.16 的实际严格归档保留，不接纳 1.17 新分支，产品激活与真实联调尚未完成。
+
 `validDeviceHttpContract` validates the nine additive HTTP envelope/receipt schemas from both Node `./r6` and browser `./browser/r6`. Portable positive and forbidden-property vectors ship as `fixtures/architecture/http-responses.json`. Activity/Event semantic checks and request/receipt identity binding remain additional SDK checks. The generated contract index links all canonical schemas to consumer, fixture and scenario sources; those links are not execution results.
 
 Owner Console 成功回执使用 `@anyvia/contracts/owner`（Node）和 `@anyvia/contracts/browser/owner`（浏览器）的专用校验入口；Device 的根入口及 `./browser/r6` 不导出或打包这些 Owner 校验器。所有 schema 以仓根 `protocol/docs/contracts` 为权威，仓根 `docs/contracts` 为逐字节生成镜像。
+
+Node 的 `@anyvia/contracts/integration-history` 提供独立的历史 command/receipt 读取及 schema-2 minimal receipt 摘要。原归档位于 `compatibility/integration`，保留固定版本和实际来源摘要，构建使用分离校验器；旧值不会转换为当前准入命令。当前严格入口仍为 `./integration`。历史读取不授予执行、Memory 披露或重放资格；未知版本拒绝，Native 兼容仍须实测。
+
+Node 的 `@anyvia/contracts/integration-memory-lifecycle` 定义实际 receiver、原生 compilation attestation、仅摘要 preflight 和按实际主体/用途绑定的 source-use proof。外来来源提案通过 resolve→compile→prepare→submit→get 原命令链，先核源授权再传元数据，正文交原服务的短期一次性写闸。`authorizeIntegrationMemorySourceUse` 和 submit 验证 helper 自己生成 nonce、记录本地双时钟；客户端转发的 status 不能替代接收方的新鲜检查。这些 helpers 不创建原许可、云端 proposal、body permit 或执行权威；产品装配与真实引擎仍须单独验证。

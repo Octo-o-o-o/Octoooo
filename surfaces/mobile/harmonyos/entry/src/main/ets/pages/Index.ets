@@ -1,3 +1,4 @@
+import { AnyviaUiColors } from '../UiPalette.generated';
 import { AmbientStandby } from './AmbientStandby';
 import { ConsumptionFact, ConsumptionDay, consumptionTokens, consumptionMoney } from '../model/Consumption';
 import { SurfaceClient, SurfaceState, ProjectTarget, SessionTarget, QueueMessage, SubmitResult } from '../model/SurfaceClient';
@@ -240,60 +241,65 @@ struct Index {
   }
   private touch(): void { this.idleTick = 0; }
   private ink(): string {
-    if (this.skin === 'light') return '#202320';
-    if (this.skin === 'dark') return '#EDEEE6';
+    if (this.skin === 'light') return AnyviaUiColors.lightText;
+    if (this.skin === 'dark') return AnyviaUiColors.darkText;
     if (this.skin === 'night') return '#EAF7FF';
     if (this.skin === 'matrix') return '#F2F2F2';
     return '#1B1E24';
   }
   private secondary(): string {
-    if (this.skin === 'light') return '#444C42';
-    if (this.skin === 'dark') return '#CED3C7';
+    if (this.skin === 'light') return AnyviaUiColors.lightText;
+    if (this.skin === 'dark') return AnyviaUiColors.darkText;
     if (this.skin === 'night') return '#C5D5E0';
     if (this.skin === 'matrix') return '#C8C8C8';
     return '#3A3F48';
   }
   private meta(): string {
-    if (this.skin === 'light') return '#666D61';
-    if (this.skin === 'dark') return '#A5AFA1';
+    if (this.skin === 'light') return AnyviaUiColors.lightMuted;
+    if (this.skin === 'dark') return AnyviaUiColors.darkMuted;
     if (this.skin === 'night') return '#6A7F8C';
     if (this.skin === 'matrix') return '#6E6E6E';
     return '#6B7078';
   }
   private canvas(): string {
-    if (this.skin === 'light') return '#F7F5F0';
-    if (this.skin === 'dark') return '#171C18';
+    if (this.skin === 'light') return AnyviaUiColors.lightCanvas;
+    if (this.skin === 'dark') return AnyviaUiColors.darkCanvas;
     if (this.skin === 'night') return '#070B12';
     if (this.skin === 'matrix') return '#000000';
     return '#F4F1EA';
   }
   private card(): string {
-    if (this.skin === 'light') return '#FFFEF9';
-    if (this.skin === 'dark') return '#202821';
+    if (this.skin === 'light') return AnyviaUiColors.lightSurface;
+    if (this.skin === 'dark') return AnyviaUiColors.darkSurface;
     if (this.skin === 'night') return '#0D1520';
     if (this.skin === 'matrix') return '#0A0A0A';
     return '#FFFCF7';
   }
   private line(): string {
-    if (this.skin === 'light') return '#D3D1C9';
-    if (this.skin === 'dark') return '#41483F';
+    if (this.skin === 'light') return AnyviaUiColors.lightBorder;
+    if (this.skin === 'dark') return AnyviaUiColors.darkBorder;
     if (this.skin === 'night') return '#1A2430';
     if (this.skin === 'matrix') return '#2A2A2A';
     return '#E4DFD3';
   }
   private accent(): string {
-    if (this.skin === 'light') return '#B76546';
-    if (this.skin === 'dark') return '#D99270';
+    if (this.skin === 'light') return AnyviaUiColors.lightAction;
+    if (this.skin === 'dark') return AnyviaUiColors.darkAction;
     if (this.skin === 'night') return '#52E5EA';
     if (this.skin === 'matrix') return '#E0332B';
     return '#3AA99F';
   }
   private buttonFill(): string {
-    if (this.skin === 'light') return '#ECE9E1';
-    if (this.skin === 'dark') return '#252E27';
+    if (this.skin === 'light') return AnyviaUiColors.lightSelection;
+    if (this.skin === 'dark') return AnyviaUiColors.darkSelection;
     if (this.skin === 'night') return '#0A2A2E';
     if (this.skin === 'matrix') return '#1A0A0A';
     return '#D5EDE9';
+  }
+  private buttonText(): string {
+    if (this.skin === 'light') return AnyviaUiColors.lightOnSelection;
+    if (this.skin === 'dark') return AnyviaUiColors.darkOnSelection;
+    return this.accent();
   }
   private radius(): number { return this.skin === 'matrix' ? 4 : 20; }
   private gt3Bridge(): GT3Bridge { if (this.gt3 === null) this.gt3 = new GT3Bridge((status: string): void => { this.gt3Status = status; }); return this.gt3; }
@@ -618,8 +624,8 @@ struct Index {
       Text(title).fontSize(this.fs(22)).fontWeight(FontWeight.Medium).fontColor(this.page === PAGE_LOCK ? '#FFFFFF' : this.ink()).width('100%')
       Text(detail).fontSize(this.fs(15)).fontColor(this.page === PAGE_LOCK ? '#C7CBD4' : this.meta()).width('100%')
       if (settingsAction) {
-        Button(this.state.linkPhase === 'unpaired' ? '连接我的网关' : '检查连接与授权').backgroundColor(this.buttonFill()).fontColor(this.accent()).height(48)
-          .backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? '#171C18' : '#FFFEF9')
+        Button(this.state.linkPhase === 'unpaired' ? '连接我的网关' : '检查连接与授权').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).height(48)
+          .backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction)
           .onClick((): void => { this.page = PAGE_SETTINGS; this.touch(); }).id('state-primary-action')
       }
     }.width('100%').padding(24).backgroundColor(this.page === PAGE_LOCK ? '#E61B202B' : this.card()).borderRadius(24).alignItems(HorizontalAlign.Start).id('surface-state-card')
@@ -629,8 +635,8 @@ struct Index {
       if (this.state.linkPhase === 'verifying' || this.state.linkPhase === 'reconnecting') { LoadingProgress().width(32).height(32).color(this.accent()) }
       Text(this.connectionTitle()).fontSize(this.fs(22)).fontWeight(FontWeight.Medium).fontColor(this.page === PAGE_LOCK ? '#FFFFFF' : this.ink()).width('100%')
       Text(this.connectionDetail()).fontSize(this.fs(15)).fontColor(this.page === PAGE_LOCK ? '#C7CBD4' : this.meta()).width('100%')
-      Button(this.state.linkPhase === 'unpaired' ? '连接我的网关' : '检查连接与授权').backgroundColor(this.buttonFill()).fontColor(this.accent()).height(48)
-        .backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? '#171C18' : '#FFFEF9')
+      Button(this.state.linkPhase === 'unpaired' ? '连接我的网关' : '检查连接与授权').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).height(48)
+        .backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction)
         .onClick((): void => { this.page = PAGE_SETTINGS; this.touch(); }).id('state-primary-action')
     }.width('100%').padding(24).backgroundColor(this.page === PAGE_LOCK ? '#E61B202B' : this.card()).borderRadius(24).alignItems(HorizontalAlign.Start).id('connection-state-card')
   }
@@ -845,7 +851,7 @@ struct Index {
         Text(`${this.dateLine}  ${this.weekday}${this.weather.length > 0 ? `  ${this.weather}` : ''}`).fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
         Text(this.state.status).fontSize(this.fs(13)).fontColor(this.meta()).width('100%').id('connection-status')
         if (this.unread().length > 0) {
-          Button('有事项待查看').backgroundColor(this.buttonFill()).fontColor(this.accent()).width('100%').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.page = this.coercePage(PAGE_INBOX); this.touch(); }).id('attention-banner')
+          Button('有事项待查看').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).width('100%').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.page = this.coercePage(PAGE_INBOX); this.touch(); }).id('attention-banner')
         }
         if (this.usage().length === 0) { this.StateCard('还没有用量采样', '当前查看权限已就绪。来源产生有效采样后会显示在这里。') }
         if (this.usage().length > 0) { Text(usageLabel(this.usage()[0])).fontSize(this.fs(this.isShortWide() ? 14 : 16)).fontColor(this.ink()).width('100%').id('usage-value') }
@@ -910,8 +916,8 @@ struct Index {
           Text(this.detail()?.value.body ?? '请在受信设备查看').fontSize(this.fs(18)).fontColor(this.ink()).width('100%')
           Text('打开页面不会自动已读，也不会执行来源任务。').fontSize(this.fs(13)).fontColor(this.meta())
           if (this.state.scopes.includes('activity:read')) {
-            Button(this.detail()?.value.read_at ? '已读' : '标为已读').backgroundColor(this.buttonFill()).fontColor(this.accent()).enabled(!this.detail()?.value.read_at).onClick(() => { this.client?.markRead(this.selected); }).id('mark-read')
-            Button(this.detail()?.value.status === 'dismissed' ? '已忽略' : '忽略此提醒').backgroundColor(this.buttonFill()).fontColor(this.accent()).enabled(this.detail()?.value.status !== 'dismissed').onClick(() => { this.client?.dismiss(this.selected); }).id('dismiss')
+            Button(this.detail()?.value.read_at ? '已读' : '标为已读').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).enabled(!this.detail()?.value.read_at).onClick(() => { this.client?.markRead(this.selected); }).id('mark-read')
+            Button(this.detail()?.value.status === 'dismissed' ? '已忽略' : '忽略此提醒').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).enabled(this.detail()?.value.status !== 'dismissed').onClick(() => { this.client?.dismiss(this.selected); }).id('dismiss')
           }
         }
       }.padding(24).width('100%').alignItems(HorizontalAlign.Start)
@@ -921,7 +927,7 @@ struct Index {
     if (this.viewportWidth > 700) {
       Row() { Column() { this.ActivityList() }.width('40%'); Column() { this.Detail() }.width('60%') }.align(Alignment.TopStart).layoutWeight(1).width('100%')
     } else if (this.selected !== '') {
-      Button('返回事项').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.selected = ''; })
+      Button('返回事项').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.selected = ''; })
       Column() { this.Detail() }.layoutWeight(1).width('100%')
     } else { Column() { this.ActivityList() }.layoutWeight(1).width('100%') }
   }
@@ -931,25 +937,25 @@ struct Index {
         Text('设备配对').fontSize(this.fs(28)).fontColor(this.ink())
         Text('在主人端核对配对码并批准来源和用量范围。').fontSize(this.fs(14)).fontColor(this.meta())
         TextInput({ placeholder: '局域网 HTTP 或 HTTPS 网关根地址', text: this.address }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.address = value; }).id('endpoint')
-        Button('请求配对').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.client?.connect(this.address); }).id('pair')
+        Button('请求配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.connect(this.address); }).id('pair')
         if (this.state.pairingCode !== '') { Text(formatPairingCode(this.state.pairingCode)).fontSize(this.fs(36)).fontColor(this.ink()).id('pairing-code') }
         Text(this.state.status).fontSize(this.fs(14)).fontColor(this.meta())
-        Button('恢复本机配对').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.client?.restore(); })
-        Button('清除本机配对').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.disablePush(true); })
+        Button('恢复本机配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.restore(); })
+        Button('清除本机配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.disablePush(true); })
         Text(this.state.pushStatus).fontColor(this.meta()).fontSize(this.fs(13))
-        Button('启用后台提醒').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.enablePush(); }).id('enable-push')
-        Button('关闭后台提醒').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.disablePush(); }).id('disable-push')
+        Button('启用后台提醒').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.enablePush(); }).id('enable-push')
+        Button('关闭后台提醒').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.disablePush(); }).id('disable-push')
         Text('锁屏与手表镜像仅提示有更新；打开后验证授权，不自动标为已读。').fontColor(this.meta()).fontSize(this.fs(12))
-        Button('刷新并返回').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.client?.refresh(); this.page = this.coercePage(PAGE_USAGE); this.touch(); })
+        Button('刷新并返回').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.refresh(); this.page = this.coercePage(PAGE_USAGE); this.touch(); })
         Button('待机布局').onClick((): void => { this.ambientEdit = true; this.page = PAGE_LOCK; })
         Text('外观与待机').fontSize(this.fs(18)).fontColor(this.ink())
         Row({ space: 12 }) {
-          Button('Light · 浅色').backgroundColor(this.buttonFill()).fontColor(this.accent()).backgroundColor(this.skin === 'light' ? this.accent() : this.buttonFill()).fontColor(this.skin === 'light' ? '#FFFEF9' : this.ink()).onClick(() => { this.setSkin('light'); }).id('skin-light')
-          Button('Dark · 深色').backgroundColor(this.buttonFill()).fontColor(this.accent()).backgroundColor(this.skin === 'dark' ? this.accent() : this.buttonFill()).fontColor(this.skin === 'dark' ? '#171C18' : this.ink()).onClick(() => { this.setSkin('dark'); }).id('skin-dark')
+          Button('Light · 浅色').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).backgroundColor(this.skin === 'light' ? this.accent() : this.buttonFill()).fontColor(this.skin === 'light' ? AnyviaUiColors.lightOnAction : this.ink()).onClick(() => { this.setSkin('light'); }).id('skin-light')
+          Button('Dark · 深色').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).backgroundColor(this.skin === 'dark' ? this.accent() : this.buttonFill()).fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : this.ink()).onClick(() => { this.setSkin('dark'); }).id('skin-dark')
         }
-        Button(`闲置回待机  ${idleLabel(this.idleSec)}`).backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.idleSec = cycleIdle(this.idleSec); this.idleTick = 0; })
-        Button(`隐藏电量显示  ${this.hideBattery ? '开' : '关'}`).backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick((): void => { this.toggleHideBattery(); })
-        Button(`字体大小  ${this.fontStepLabel()}`).backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick((): void => { this.cycleFontStep(); }).id('font-step')
+        Button(`闲置回待机  ${idleLabel(this.idleSec)}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.idleSec = cycleIdle(this.idleSec); this.idleTick = 0; })
+        Button(`隐藏电量显示  ${this.hideBattery ? '开' : '关'}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.toggleHideBattery(); })
+        Button(`字体大小  ${this.fontStepLabel()}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.cycleFontStep(); }).id('font-step')
         Text('0 为默认；-1 更紧凑能看到更多内容，+1~+3 逐级放大适合远距离观看。').fontSize(this.fs(12)).fontColor(this.meta())
         Text('页面').fontSize(this.fs(18)).fontColor(this.ink())
         Text('勾选展示；上移/下移调整顺序，滑动与底栏按此顺序切换。新页面自动列入。').fontSize(this.fs(12)).fontColor(this.meta())
@@ -957,8 +963,8 @@ struct Index {
           Row({ space: 10 }) {
             Text(`${index + 1}`).fontSize(this.fs(13)).fontColor(this.meta()).width(26)
             Text(def.title).fontSize(this.fs(16)).fontColor(this.pageHidden.includes(def.id) ? this.meta() : this.ink()).layoutWeight(1)
-            Button('上移').backgroundColor(this.buttonFill()).fontColor(this.accent()).fontSize(this.fs(13)).enabled(index > 0).onClick((): void => { this.movePage(def.id, -1); }).id(`page-up-${def.id}`)
-            Button('下移').backgroundColor(this.buttonFill()).fontColor(this.accent()).fontSize(this.fs(13)).enabled(index < this.effectivePageDefs().length - 1).onClick((): void => { this.movePage(def.id, 1); }).id(`page-down-${def.id}`)
+            Button('上移').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).enabled(index > 0).onClick((): void => { this.movePage(def.id, -1); }).id(`page-up-${def.id}`)
+            Button('下移').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).enabled(index < this.effectivePageDefs().length - 1).onClick((): void => { this.movePage(def.id, 1); }).id(`page-down-${def.id}`)
             if (def.canHide) {
               Toggle({ type: ToggleType.Switch, isOn: !this.pageHidden.includes(def.id) }).selectedColor(this.accent())
                 .onChange((on: boolean): void => { this.setPageHidden(def.id, !on); })
@@ -970,45 +976,45 @@ struct Index {
         }, (def: PageDef): string => def.id)
         Text(this.cover.length > 0 ? `待机照片 ${this.library.photos.length} 张` : '还没有待机照片').fontSize(this.fs(13)).fontColor(this.meta())
         Text(this.musicAvailable ? `音乐 ${this.library.tracks.length} 首 · ${this.musicStatus}` : this.musicStatus).fontSize(this.fs(13)).fontColor(this.meta())
-        Button('重新扫描照片和音乐').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick((): void => { this.library.scan(); })
+        Button('重新扫描照片和音乐').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.library.scan(); })
         Text('把 jpg/png 放到应用文件 octoooo/photos，把专辑文件夹放到 octoooo/music。').fontSize(this.fs(12)).fontColor(this.meta())
         Text('语音与形象').fontSize(this.fs(18)).fontColor(this.ink())
         Text('默认关闭。播放走系统 AVPlayer；没有嘴图时只显示静态，不是 Live2D。').fontSize(this.fs(13)).fontColor(this.meta())
         if (this.avatarFile.length > 0) {
           Image(this.avatarFile).width(96).height(96).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).id('harmony-avatar')
         }
-        Button(this.avatarCanConfigure ? (this.avatarOn ? '形象开' : '形象关') : '形象由主人端设置').backgroundColor(this.buttonFill()).fontColor(this.accent()).enabled(this.avatarCanConfigure).onClick((): void => { this.toggleAvatar(); }).id('harmony-avatar-toggle')
+        Button(this.avatarCanConfigure ? (this.avatarOn ? '形象开' : '形象关') : '形象由主人端设置').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).enabled(this.avatarCanConfigure).onClick((): void => { this.toggleAvatar(); }).id('harmony-avatar-toggle')
         Text(this.avatarNote).fontSize(this.fs(13)).fontColor(this.meta())
-        Button('本轮语音由回复和 HITL 事件触发').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.speechStatus = '不会从历史作业里补播'; })
+        Button('本轮语音由回复和 HITL 事件触发').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.speechStatus = '不会从历史作业里补播'; })
         Text(this.speechStatus).fontSize(this.fs(13)).fontColor(this.meta())
         Text('GT3 只读桥接').fontSize(this.fs(18)).fontColor(this.ink())
         Text('手表本机没有音频证据，TTS 不支持。手机出声不算 GT3 发声。').fontSize(this.fs(13)).fontColor(this.meta())
         Text('独立受限身份；主人端批准时须绑定本手机或平板。').fontSize(this.fs(13)).fontColor(this.meta())
         Text(this.gt3Status).fontColor(this.meta()).fontSize(this.fs(13))
-        Button('发现已连接 GT3').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => {
+        Button('发现已连接 GT3').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => {
           this.gt3Bridge().discover(this.getUIContext().getHostContext() as common.UIAbilityContext);
         }).id('gt3-discover')
-        Button('推送当前页到 GT3').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => {
+        Button('推送当前页到 GT3').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => {
           this.gt3Bridge().pushDisplay(this.getUIContext().getHostContext() as common.UIAbilityContext);
         }).id('gt3-push')
-        Button('请求 GT3 独立配对').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.gt3Bridge().pair(this.address); })
-        Button('恢复 GT3 配对').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.gt3Bridge().restore(); })
+        Button('请求 GT3 独立配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.gt3Bridge().pair(this.address); })
+        Button('恢复 GT3 配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.gt3Bridge().restore(); })
         TextInput({ placeholder: '准确 Wear Engine randomId', text: this.gt3Peer }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Peer = value; })
         TextInput({ placeholder: 'GT3 应用包名', text: this.gt3Bundle }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Bundle = value; })
         TextInput({ placeholder: 'GT3 签名 SHA-256', text: this.gt3Fingerprint }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Fingerprint = value; })
-        Button('启用已配置的 Wear Engine').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => {
+        Button('启用已配置的 Wear Engine').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => {
           this.gt3Bridge().start(this.getUIContext().getHostContext() as common.UIAbilityContext, this.gt3Peer, this.gt3Bundle, this.gt3Fingerprint).catch(() => { this.gt3Status = 'Wear Engine 不可用；请检查设备、服务开通和签名，不代表 GT3 已连接'; });
         })
-        Button('清除 GT3 配对与桥接').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.gt3?.clear(); })
+        Button('清除 GT3 配对与桥接').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.gt3?.clear(); })
         Text('合成演示 · 无真实来源').fontSize(this.fs(18)).fontColor(this.ink())
         ForEach(['unpaired', 'verifying', 'pairing', 'offline', 'revoked', 'empty', 'no-permission', 'long-content'], (name: string) => {
-          Button(`界面状态 · ${name === 'unpaired' ? '未连接' : name === 'verifying' ? '验证中' : name === 'pairing' ? '配对中' : name === 'offline' ? '重连中' : name === 'revoked' ? '授权失效' : name === 'empty' ? '空内容' : name === 'no-permission' ? '未授权' : '长内容'}`).backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick((): void => { this.scenario(name); }).id(`mock-${name}`)
+          Button(`界面状态 · ${name === 'unpaired' ? '未连接' : name === 'verifying' ? '验证中' : name === 'pairing' ? '配对中' : name === 'offline' ? '重连中' : name === 'revoked' ? '授权失效' : name === 'empty' ? '空内容' : name === 'no-permission' ? '未授权' : '长内容'}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.scenario(name); }).id(`mock-${name}`)
         })
-        Button('平静用量').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => this.scenario('calm')).id('mock-calm')
-        Button('任务运行').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => this.scenario('running')).id('mock-running')
-        Button('需要查看').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => this.scenario('attention')).id('mock-attention')
-        Button('过期采样').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => this.scenario('stale')).id('mock-stale')
-        Button('未知用量').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => this.scenario('unknown')).id('mock-unknown')
+        Button('平静用量').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('calm')).id('mock-calm')
+        Button('任务运行').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('running')).id('mock-running')
+        Button('需要查看').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('attention')).id('mock-attention')
+        Button('过期采样').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('stale')).id('mock-stale')
+        Button('未知用量').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('unknown')).id('mock-unknown')
       }.width('100%').padding(24)
     }.align(Alignment.TopStart).layoutWeight(1).width('100%')
   }
@@ -1350,7 +1356,7 @@ struct Index {
             Image(this.avatarFile).width(48).height(48).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).margin({ left: 8 })
           }
           Blank()
-          Button(this.page === PAGE_SETTINGS ? '完成' : '连接设置').backgroundColor(this.buttonFill()).fontColor(this.accent()).type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick(() => {
+          Button(this.page === PAGE_SETTINGS ? '完成' : '连接设置').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick(() => {
             this.page = this.page === PAGE_SETTINGS ? this.coercePage(PAGE_USAGE) : PAGE_SETTINGS;
             this.touch();
           }).id('settings')
@@ -1384,12 +1390,12 @@ struct Index {
         })
       if (this.state.error !== '') { Text(this.state.error).fontColor('#D9A441').fontSize(this.fs(13)).padding(12) }
       if (this.page !== PAGE_VOICE) {
-        Button('问 Anyvia').backgroundColor(this.buttonFill()).fontColor(this.accent()).height(52).width('90%').backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? '#171C18' : '#FFFEF9').fontSize(this.fs(18))
+        Button('问 Anyvia').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).height(52).width('90%').backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction).fontSize(this.fs(18))
           .margin({ top: 8, bottom: 8 }).onClick((): void => { this.page = this.coercePage(PAGE_VOICE); this.touch(); }).id('voice-fab')
       }
       Row() {
           ForEach(this.navPageDefs(), (def: PageDef) => {
-            Button(def.title).backgroundColor(this.buttonFill()).fontColor(this.accent()).type(ButtonType.Normal).borderRadius(12)
+            Button(def.title).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).type(ButtonType.Normal).borderRadius(12)
               .width(`${100 / Math.max(this.navPageDefs().length, 1)}%`).height(48).fontSize(this.fs(14))
               .backgroundColor(this.page === def.page ? (this.page === PAGE_LOCK ? '#4B382E' : this.buttonFill()) : Color.Transparent)
               .fontColor(this.page === PAGE_LOCK ? '#FFFFFF' : (this.page === def.page ? this.accent() : this.secondary()))
@@ -1404,19 +1410,19 @@ struct Index {
     Scroll() {
       Column({ space: 14 }) {
         Text('问 Anyvia').fontSize(this.fs(28)).fontColor(this.ink()).width('100%')
-        Button(`${this.voiceTargetLabel} ▾`).backgroundColor(this.buttonFill()).fontColor(this.accent())
+        Button(`${this.voiceTargetLabel} ▾`).backgroundColor(this.buttonFill()).fontColor(this.buttonText())
           .enabled(this.voicePhase === 'ready' || this.voicePhase === 'failed')
           .onClick((): void => { this.voicePicker = !this.voicePicker; this.touch(); }).id('voice-target')
         if (this.voicePicker) {
           Column({ space: 8 }) {
-            Button('通用助手 · 仅查询已授权信息').backgroundColor(this.buttonFill()).fontColor(this.accent()).width('100%').backgroundColor(this.card()).fontColor(this.ink())
+            Button('通用助手 · 仅查询已授权信息').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).width('100%').backgroundColor(this.card()).fontColor(this.ink())
               .onClick((): void => { this.voicePick('anyvia', '通用助手', false); }).id('target-anyvia')
             ForEach(this.voiceProjects, (project: ProjectTarget) => {
-              Button(`${project.name} · ${project.provider} · 新会话`).backgroundColor(this.buttonFill()).fontColor(this.accent()).width('100%').backgroundColor(this.card()).fontColor(this.ink())
+              Button(`${project.name} · ${project.provider} · 新会话`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).width('100%').backgroundColor(this.card()).fontColor(this.ink())
                 .onClick((): void => { this.voicePick(project.id, project.name, true); }).id('target-project')
             }, (project: ProjectTarget): string => project.id)
             ForEach(this.voiceSessions.slice(0, 20), (session: SessionTarget) => {
-              Button(`继续：${session.title}`).backgroundColor(this.buttonFill()).fontColor(this.accent()).width('100%').backgroundColor(this.card()).fontColor(this.ink())
+              Button(`继续：${session.title}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).width('100%').backgroundColor(this.card()).fontColor(this.ink())
                 .onClick((): void => {
                   this.voicePick(session.id, session.title, true);
                   this.voiceSession = session.id; this.armQueuePoll();
@@ -1456,12 +1462,12 @@ struct Index {
             if (message.result.length > 0) { Text(message.result).fontSize(this.fs(13)).fontColor(this.secondary()).width('100%') }
             if (message.state === 'queued') {
               Row({ space: 8 }) {
-                Button('优先').backgroundColor(this.buttonFill()).fontColor(this.accent()).fontSize(this.fs(13)).backgroundColor(this.buttonFill()).fontColor(this.accent())
+                Button('优先').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).backgroundColor(this.buttonFill()).fontColor(this.buttonText())
                   .onClick((): void => { this.queueAction(message, 'promote'); })
-                Button('撤回').backgroundColor(this.buttonFill()).fontColor(this.accent()).fontSize(this.fs(13)).backgroundColor(this.card()).fontColor(this.secondary())
+                Button('撤回').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).backgroundColor(this.card()).fontColor(this.secondary())
                   .onClick((): void => { this.queueAction(message, 'cancel'); })
                 if (this.voiceSteer && this.voiceQueue.some((m: QueueMessage): boolean => m.state === 'delivered')) {
-                  Button('补充当前轮').backgroundColor(this.buttonFill()).fontColor(this.accent()).fontSize(this.fs(13)).backgroundColor(this.card()).fontColor(this.secondary())
+                  Button('补充当前轮').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).backgroundColor(this.card()).fontColor(this.secondary())
                     .onClick((): void => {
                       const delivered = this.voiceQueue.filter((m: QueueMessage): boolean => m.state === 'delivered');
                       const expected = delivered.length > 0 ? delivered[delivered.length - 1].native_turn : '';
@@ -1476,8 +1482,8 @@ struct Index {
           Column({ space: 8 }) {
             Text(this.voiceConfirmPrompt).fontSize(this.fs(14)).fontColor(this.ink()).width('100%')
             Row({ space: 8 }) {
-              Button('确认').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick((): void => { this.voiceConfirm('confirm'); }).id('voice-confirm')
-              Button('取消').backgroundColor(this.buttonFill()).fontColor(this.accent()).backgroundColor(this.card()).fontColor(this.secondary()).onClick((): void => { this.voiceConfirm('cancel'); })
+              Button('确认').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.voiceConfirm('confirm'); }).id('voice-confirm')
+              Button('取消').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).backgroundColor(this.card()).fontColor(this.secondary()).onClick((): void => { this.voiceConfirm('cancel'); })
             }
           }.padding(14).width('100%').backgroundColor(this.card()).borderRadius(this.radius()).alignItems(HorizontalAlign.Start)
         }
@@ -1492,7 +1498,7 @@ struct Index {
             Column().width(3).height(this.voicePhase === 'recording' ? 4 + Math.round(24 * (this.voiceLevel / 100) * (0.4 + 0.6 * Math.abs(Math.sin(index * 43)))) : 4).backgroundColor(this.accent()).borderRadius(2)
           }, (index: number): string => `${index}`)
         }.layoutWeight(1).height(28)
-        Button(this.voiceCancelHint ? '松开取消' : '取消').backgroundColor(this.buttonFill()).fontColor(this.accent()).fontSize(this.fs(13)).backgroundColor(this.card()).fontColor(this.secondary())
+        Button(this.voiceCancelHint ? '松开取消' : '取消').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).backgroundColor(this.card()).fontColor(this.secondary())
           .enabled(this.voicePhase === 'recording').onClick((): void => { this.voiceCancel(); })
       }.width('100%').padding({ left: 16, right: 16, top: 8, bottom: 4 })
       Text(this.voiceCancelHint ? '松开手指即取消本轮' : '松开发送 · 上滑取消').fontSize(this.fs(12)).fontColor(this.voiceCancelHint ? '#D0533C' : this.meta()).width('100%').padding({ left: 16, bottom: 8 })
@@ -1503,11 +1509,11 @@ struct Index {
           .layoutWeight(1).enabled(this.voicePhase !== 'sending' && this.voiceConfirmId.length === 0)
           .onChange((value: string): void => { this.voiceText = value; }).id('voice-input')
         if (this.voiceText.trim().length > 0) {
-          Button(this.voiceSession.length > 0 || this.voiceTargetId !== 'anyvia' ? '发送' : '发送').backgroundColor(this.buttonFill()).fontColor(this.accent())
-            .backgroundColor(this.buttonFill()).fontColor(this.accent()).enabled(this.voicePhase !== 'sending')
+          Button(this.voiceSession.length > 0 || this.voiceTargetId !== 'anyvia' ? '发送' : '发送').backgroundColor(this.buttonFill()).fontColor(this.buttonText())
+            .backgroundColor(this.buttonFill()).fontColor(this.buttonText()).enabled(this.voicePhase !== 'sending')
             .onClick((): void => { this.voiceSend(); this.touch(); }).id('voice-send')
         } else {
-          Button(this.voicePrimaryLabel()).backgroundColor(this.buttonFill()).fontColor(this.accent())
+          Button(this.voicePrimaryLabel()).backgroundColor(this.buttonFill()).fontColor(this.buttonText())
             .backgroundColor(this.voicePhase === 'sending' ? this.card() : this.buttonFill())
             .fontColor(this.voicePhase === 'sending' ? this.meta() : this.accent())
             .onTouch((event: TouchEvent): void => {
@@ -1529,7 +1535,7 @@ struct Index {
         Text('消耗').fontSize(this.fs(28)).fontColor(this.ink()).width('100%')
         Row({ space: 8 }) {
           ForEach([7, 30, 90], (days: number) => {
-            Button(`${days} 日`).backgroundColor(this.buttonFill()).fontColor(this.accent()).backgroundColor(this.consumptionDays === days ? this.buttonFill() : this.card()).fontColor(this.accent()).onClick(() => { this.consumptionDays = days; this.client?.refreshConsumption(days); }).id(`consumption-${days}`)
+            Button(`${days} 日`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).backgroundColor(this.consumptionDays === days ? this.buttonFill() : this.card()).fontColor(this.accent()).onClick(() => { this.consumptionDays = days; this.client?.refreshConsumption(days); }).id(`consumption-${days}`)
           })
         }.width('100%')
         if (this.state.consumption.length === 0) { this.StateCard(this.state.consumptionStatus.includes('读取') ? '正在读取消耗' : (this.state.consumptionStatus.includes('不可用') ? '暂时无法读取消耗' : '还没有消耗记录'), this.state.consumptionStatus, this.state.consumptionStatus.includes('读取')) }
@@ -1548,13 +1554,13 @@ struct Index {
             if (fact.source_coverage.cost === 'partial') { Text('来源中存在未计价或估算记录').fontSize(this.fs(12)).fontColor(this.meta()).width('100%') }
             Text(`来源采样：${fact.observed_at === null ? '未知' : new Date(fact.observed_at).toLocaleString()}\n最近成功读取：${fact.last_success_at === null ? '未知' : new Date(fact.last_success_at).toLocaleString()}`).fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
             Text('仅汇总已观测与已计价记录；缺失日不代表零，金额不代表实际账单。').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
-            Button(this.consumptionExpanded === fact.key ? '收起日记录' : '按日记录').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.consumptionExpanded = this.consumptionExpanded === fact.key ? '' : fact.key; })
+            Button(this.consumptionExpanded === fact.key ? '收起日记录' : '按日记录').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.consumptionExpanded = this.consumptionExpanded === fact.key ? '' : fact.key; })
             if (this.consumptionExpanded === fact.key) {
               ForEach(fact.days, (day: ConsumptionDay) => { Text(`${day.day}   ${consumptionTokens(day.total_tokens)} token   ${consumptionMoney(day.reference_cost_microusd)}`).fontSize(this.fs(13)).fontColor(this.secondary()).width('100%') })
             }
           }.padding(20).width('100%').backgroundColor(this.card()).borderRadius(this.radius()).alignItems(HorizontalAlign.Start)
         }, (fact: ConsumptionFact): string => fact.key)
-        Button('刷新消耗').backgroundColor(this.buttonFill()).fontColor(this.accent()).onClick(() => { this.client?.refreshConsumption(this.consumptionDays); })
+        Button('刷新消耗').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.refreshConsumption(this.consumptionDays); })
       }.padding(24).width('100%').alignItems(HorizontalAlign.Start)
     }.width('100%').height('100%').id('consumption-page')
   }

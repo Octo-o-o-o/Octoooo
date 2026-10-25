@@ -15,7 +15,7 @@ export class PersonalOnboardingSource implements OnboardingSource {
  list(target:OnboardingTarget|null,expected:PersonalWriteBoundary,cursor?:string){if(!target?.connectionId||!this.connections)return {trials:[],nextCursor:null};const c=this.connections.get("unified",target.connectionId);if(c.instanceId!==target.instanceId||c.accountBindingId!==target.accountBindingId||c.connectionEpoch!==target.connectionEpoch)throw new ClientError("请重选当前连接后读取试运行记录",409);return target.provider==="codex"&&this.trials?this.trials.listForOnboarding("unified",c.id,expected,cursor):this.providers?.list(c,expected,cursor)??{trials:[],nextCursor:null};}
  select(provider:OnboardingTarget["provider"],connectionId:string|null,revision:number|null):OnboardingTarget {
   if(connectionId===null)return {provider,connectionId:null,instanceId:null,accountBindingId:null,connectionEpoch:null};
-  if(["chatgpt-dot-plugin","grok-team-bot-mcp","meta-muse-connector"].includes(provider))throw new ClientError("消费产品安装不代表可发起任务的 Agent 连接",409);
+  if(["chatgpt-dot-plugin","grok-personal-bot-mcp","grok-team-bot-mcp","meta-muse-connector","claude-duet-connector"].includes(provider))throw new ClientError("消费产品安装不代表可发起任务的 Agent 连接",409);
   if(!this.connections)throw new ClientError("此节点尚未启用受管 Agent 连接",409);
   const c=this.connections.get("unified",connectionId);if(c.provider!==provider||c.revision!==revision||c.state==="removed"||c.state==="paused")throw new ClientError("所选连接版本或状态已变化",409);
   return {provider,connectionId:c.id,instanceId:c.instanceId,accountBindingId:c.accountBindingId,connectionEpoch:c.connectionEpoch};
@@ -23,7 +23,7 @@ export class PersonalOnboardingSource implements OnboardingSource {
  inspect(target:OnboardingTarget|null,trialId:string|null,expected:PersonalWriteBoundary):PersonalOnboardingEvidence {
   if(trialId&&(!target?.connectionId||target.provider==="codex"&&(!this.trials||!this.runtime)||target.provider!=="codex"&&!this.providers))throw new ClientError("该连接没有可核对的独立试运行记录",409);
   if(!target)return result("not_selected","选择一个已有外部 Agent，也可以先使用本地资料。");
-  if(["chatgpt-dot-plugin","grok-team-bot-mcp","meta-muse-connector"].includes(target.provider))return result("blocked_external","该消费产品的官方账户与出站任务控制尚无真实验证；入站资料接口不代表已经完成问答往返。");
+  if(["chatgpt-dot-plugin","grok-personal-bot-mcp","grok-team-bot-mcp","meta-muse-connector","claude-duet-connector"].includes(target.provider))return result("blocked_external","该消费产品的官方账户与出站任务控制尚无真实验证；入站资料接口不代表已经完成问答往返。");
   if(!target.connectionId)return result("not_connected","选择已保存的连接；本机启动、账户验证和首次真实往返是独立步骤。");
   if(!this.connections)return result("unavailable","此节点尚未启用受管 Agent 连接；保留你的选择，不会换目标。");
   const c=this.connections.get("unified",target.connectionId);

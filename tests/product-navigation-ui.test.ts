@@ -4,6 +4,8 @@ import { isAbsolute, relative, resolve } from "node:path";
 import { chromium, firefox, webkit, type Page } from "playwright";
 import { afterEach, expect, it } from "vitest";
 import type { PersonalCase, PersonalVaultStatus } from "@anyvia/contracts/types";
+// Include the production bridge declaration without loading browser runtime in Node.
+import type {} from "../apps/web/src/shared/desktop.js";
 import { resolveBrowserEngine } from "../src/test-support/browser-diagnostics.js";
 import { owner } from "./helpers/r6-gateway.js";
 import { mcpIdentityGateway } from "./helpers/mcp-identity-gateway.js";
@@ -20,24 +22,167 @@ it("settings hub reuses existing backup and connection pages without offering br
  await hub.getByRole("button",{name:"Agent 与 API 连接",exact:true}).click();await selected(page,"connections");
  await page.goBack();await hub.waitFor();await hub.getByRole("button",{name:"备份与恢复",exact:true}).click();await selected(page,"backup");
 });
+
+it("semantic backgrounds follow every skin and keep e-ink above paper overrides",async()=>{
+ const {page}=await fixture("#o-onboarding");
+ const onboarding=page.locator(".onboarding-page");await onboarding.waitFor();
+ await onboarding.locator('[aria-current="step"]').waitFor();
+ for(const skin of ["light","dark","paper","console","phosphor","daylight"]){
+  await page.evaluate(skin=>{document.documentElement.dataset.skin=skin;document.documentElement.dataset.eink="false";},skin);
+  const colors=await onboarding.evaluate(node=>{
+   const root=getComputedStyle(document.documentElement);
+   const rgb=(color:string)=>{const probe=document.createElement("span");probe.style.color=color;node.append(probe);const value=getComputedStyle(probe).color;probe.remove();return value;};
+   const button=Array.from(node.querySelectorAll("button")).find(button=>button.textContent==="重新读取设置进度")!,step=node.querySelector('[aria-current="step"]')!;
+   return {canvas:getComputedStyle(document.body).backgroundColor,expectedCanvas:rgb(root.getPropertyValue("--bg")),button:getComputedStyle(button).backgroundColor,panel:rgb(root.getPropertyValue("--panel")),step:getComputedStyle(step).backgroundColor,accent:rgb(root.getPropertyValue("--accent")),stepInk:getComputedStyle(step).color,onAccent:rgb(root.getPropertyValue("--accent-contrast"))};
+  });
+  expect(colors.canvas,skin).toBe(colors.expectedCanvas);expect(colors.button,skin).toBe(colors.panel);
+  expect(colors.step,skin).toBe(colors.accent);expect(colors.stepInk,skin).toBe(colors.onAccent);
+ }
+ await page.evaluate(()=>{document.documentElement.dataset.skin="paper";document.documentElement.dataset.eink="true";});
+ expect(await page.evaluate(()=>({canvas:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(document.querySelector(".onboarding-page fieldset:not([hidden])")!).backgroundColor,selected:getComputedStyle(document.querySelector('.onboarding-page [aria-current="step"]')!).backgroundColor}))).toEqual({canvas:"rgb(255, 255, 255)",card:"rgb(255, 255, 255)",selected:"rgb(0, 0, 0)"});
+ await page.screenshot({path:resolve(evidenceRoot,"semantic-backgrounds-eink.png")});
+ await page.evaluate(()=>{document.documentElement.dataset.eink="false";});await navigate(page,"personal");
+ await page.getByRole("button",{name:"管理资料读取与披露授权",exact:true}).click();
+ await page.getByRole("button",{name:"搜索可授权资料",exact:true}).click();
+ const status=page.locator('.personal-data-owner [role="status"]:visible').first();await status.waitFor();
+ for(const skin of ["light","dark","paper"]){
+  await page.evaluate(skin=>{document.documentElement.dataset.skin=skin;},skin);
+  expect(await status.evaluate(node=>{const root=getComputedStyle(document.documentElement),probe=document.createElement("span");probe.style.color=root.getPropertyValue("--text");node.append(probe);const expected=getComputedStyle(probe).color;probe.remove();return getComputedStyle(node).color===expected&&getComputedStyle(node).backgroundColor!=="rgb(230, 238, 232)";}),skin).toBe(true);
+ }
+});
 afterEach(async({task})=>{try{if(observed&&!observed.isClosed()){const dir=resolve(evidenceRoot,task.name.match(/T07\.\d+/)?.[0]??"unknown");mkdirSync(dir,{recursive:true});writeFileSync(resolve(dir,"body.txt"),await observed.locator("body").innerText());await observed.screenshot({path:resolve(dir,"final.png")});}}finally{observed=null;for(const close of cleanup.splice(0).reverse())await close();}});
-async function fixture(hash="",hideHuman=false){
+async function fixture(hash="",hideHuman=false,hostedHeader=false){
  const root=process.env.ANYVIA_NAVIGATION_CANDIDATE_DIST??resolve("apps/web/dist/owner");
  const fingerprint=()=>{const digest=createHash("sha256");const walk=(folder:string)=>{for(const item of readdirSync(folder,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const file=resolve(folder,item.name);if(item.isDirectory())walk(file);else digest.update(relative(root,file)).update(readFileSync(file));}};walk(root);return digest.digest("hex");};
  const before=fingerprint();cleanup.push(async()=>{expect(fingerprint()).toBe(before);});
  const evidence=evidenceRoot;mkdirSync(evidence,{recursive:true});writeFileSync(resolve(evidence,"candidate.json"),JSON.stringify({root,artifactSHA256:before},null,2));
- const actual=await mcpIdentityGateway("node",pathname=>{if(pathname.startsWith("/v")||pathname.startsWith("/.well-known/"))return null;const file=resolve(root,"."+(pathname==="/"?"/index.html":pathname)),child=relative(root,file);if(isAbsolute(child)||child.startsWith(".."))return null;try{return {content:readFileSync(file),contentType:file.endsWith(".js")?"text/javascript":file.endsWith(".css")?"text/css":"text/html"};}catch{return null;}});cleanup.push(actual.close);
+ const actual=await mcpIdentityGateway("node",pathname=>{if(pathname.startsWith("/v")||pathname.startsWith("/.well-known/"))return null;const file=resolve(root,"."+(pathname==="/"||pathname==="/owner"?"/index.html":pathname)),child=relative(root,file);if(isAbsolute(child)||child.startsWith(".."))return null;try{return {content:readFileSync(file),contentType:file.endsWith(".js")?"text/javascript":file.endsWith(".css")?"text/css":"text/html"};}catch{return null;}});cleanup.push(actual.close);
  const web={url:actual.url},gateway={url:actual.url,request:(path:string,token:string,method="GET",body?:unknown)=>actual.request(path,method,body,token)};
  const api=async(path:string,body?:object)=>{if(body&&path==="cases"){const s=await(await gateway.request("/v3/owner/personal/vault",owner)).json() as PersonalVaultStatus;body={...body,expected:{nodeId:s.nodeId,authorityEpoch:s.authorityEpoch,vaultGeneration:s.vaultGeneration,restrictionSequence:s.restrictionSequence}};}return gateway.request("/v3/owner/personal/"+path,owner,body?"POST":"GET",body);};
  expect((await api("vault",{action:"initialize",passphrase:"PUBLIC navigation synthetic recovery"})).status).toBe(200);
  const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());writeFileSync(resolve(evidenceRoot,"browser.json"),JSON.stringify({engine,browserType:browser.browserType().name(),version:browser.version()},null,2));const page=await browser.newPage({viewport:{width:390,height:844}});observed=page;page.setDefaultTimeout(12000);
  const reads:string[]=[];page.on("request",r=>{if(r.method()==="GET"&&r.url().includes("/mcp-authorization-requests"))reads.push(r.url());});
  if(hideHuman)await page.addInitScript(()=>localStorage.setItem("octoooo.pages",JSON.stringify({hidden:["human"],order:[]})));
- await page.goto(web.url+hash);await page.getByLabel("Gateway 地址").fill(gateway.url);await page.getByRole("button",{name:"连接",exact:true}).click();await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();await page.locator('[data-nav="human"]').waitFor();
- return {page,api,web,reads};
+ const rejected={count:0};
+ if(hostedHeader){
+  await page.addInitScript(credential=>{
+   const state=window as unknown as {nativeHeaders:unknown[];nativeFocusReturns:boolean[]};state.nativeHeaders=[];state.nativeFocusReturns=[];
+   localStorage.setItem('anyvia.device.v1:'+location.origin,JSON.stringify({id:'web-PUBLIC-revoked-fixture',token:'PUBLIC invalid fixture token '.repeat(3)}));
+   window.__ANYVIA_DESKTOP_BRIDGE__={takeOwnerToken:()=>{const value=credential;credential="";return value;},reset:()=>{},openSettings:()=>{},updateHeader:value=>state.nativeHeaders.push(value),searchClosed:value=>state.nativeFocusReturns.push(value)};
+  },owner);
+  await page.routeWebSocket(/\/ws\?/,socket=>{
+   socket.onMessage(raw=>{const frame=JSON.parse(String(raw)) as {type?:string};if(frame.type==="auth"||frame.type==="pair.request"){rejected.count++;socket.send(JSON.stringify({type:"error",code:"auth_failed",error:"PUBLIC revoked device fixture"}));}});
+   socket.send(JSON.stringify({type:"hello",protocol_version:"1.1.0",authentication:["pair.request","auth"],capabilities:[],activity_schema:"1.1.0",event_schema:"1.1.0"}));
+  });
+  await page.goto(web.url+"/owner"+hash);
+ }else{await page.goto(web.url+hash);await page.getByLabel("Gateway 地址").fill(gateway.url);await page.getByRole("button",{name:"连接",exact:true}).click();await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();}
+ await page.locator('[data-nav="human"]').waitFor();
+ return {page,api,web,reads,rejected};
 }
 const navigate=async(page:Page,id:string)=>{await page.locator(`[data-nav="${id}"]`).click();await expect.poll(()=>page.locator(`[data-nav="${id}"]`).getAttribute("aria-pressed")).toBe("true");};
 const selected=async(page:Page,id:string)=>expect.poll(()=>page.locator(`[data-nav="${id}"]`).getAttribute("aria-pressed")).toBe("true");
+
+it("approved palette reaches real Owner settings, navigation, button states and form controls",async()=>{
+ const {page}=await fixture("#o-settings");
+ const palette=JSON.parse(readFileSync("docs/brand/ui-palette.json","utf8").replace(/^\uFEFF/,"")) as Record<string,Record<string,string>>;
+ const rgb=(hex:string)=>`rgb(${[1,3,5].map(index=>parseInt(hex.slice(index,index+2),16)).join(", ")})`;
+ for(const theme of ["light","dark"]){
+  await page.evaluate(theme=>{localStorage.setItem("octoooo.skin",theme);window.dispatchEvent(new Event("anyvia:preferences"));},theme);
+  await expect.poll(()=>page.locator("html").getAttribute("data-skin")).toBe(theme);
+  const expected=palette[theme]!;
+  expect(await page.locator("body").evaluate(node=>getComputedStyle(node).backgroundColor)).toBe(rgb(expected.canvas!));
+  const nav=page.locator('[data-nav="settings"]');await nav.hover();
+  expect(await nav.evaluate(node=>({background:getComputedStyle(node).backgroundColor,color:getComputedStyle(node).color}))).toEqual({background:rgb(expected.selection!),color:rgb(expected.onSelection!)});
+  const field=page.getByRole("combobox",{name:"外观",exact:true});await field.scrollIntoViewIfNeeded();
+  expect(await field.evaluate(node=>({background:getComputedStyle(node).backgroundColor,color:getComputedStyle(node).color,border:getComputedStyle(node).borderTopColor}))).toEqual({background:rgb(expected.surface!),color:rgb(expected.text!),border:rgb(expected.controlBorder!)});
+  await page.evaluate(()=>{document.getElementById("palette-probe")?.remove();const button=document.createElement("button");button.id="palette-probe";button.className="btn primary";button.textContent="PUBLIC palette probe";document.getElementById("main")!.append(button);});
+  const button=page.locator("#palette-probe");await button.scrollIntoViewIfNeeded();await page.mouse.move(0,0);
+  await expect.poll(()=>button.evaluate(node=>getComputedStyle(node).backgroundColor)).toBe(rgb(expected.action!));
+  await button.hover();await expect.poll(()=>button.evaluate(node=>getComputedStyle(node).backgroundColor)).toBe(rgb(expected.actionHover!));
+  await page.mouse.down();await expect.poll(()=>button.evaluate(node=>getComputedStyle(node).backgroundColor)).toBe(rgb(expected.actionPressed!));await page.mouse.up();
+  expect(await button.evaluate(node=>getComputedStyle(node).color)).toBe(rgb(expected.onAction!));
+  const mark=page.locator('.product-header .anyvia-brand-mark img:visible');expect(await mark.getAttribute("class")).toBe(theme==="dark"?"brand-reverse":"brand-color");
+  await page.screenshot({path:resolve(evidenceRoot,`approved-${theme}-settings.png`)});
+ }
+});
+
+it("native header removes the extra web row and delegates search across Owner and Device pages",async()=>{
+ const {page,rejected}=await fixture("#o-onboarding",false,true);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.dataset.nativeHeader)).toBe("true");
+ expect(await page.locator(".product-header").count()).toBe(0);
+ expect(await page.locator(".page-search-trigger").count()).toBe(0);
+ await expect.poll(()=>rejected.count).toBeGreaterThan(0);
+ expect(new URL(page.url()).hash).toBe("#o-onboarding");
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {nativeHeaders:Array<{status?:string;search?:string}>}).nativeHeaders.some(value=>value.status===""))).toBe(true);
+ for(const width of [1200,960,760]){
+  await page.setViewportSize({width,height:820});
+  for(const id of ["now","workspace","cases","personal","backup","connections","devices","settings"]){
+   await page.evaluate(id=>{location.hash="#o-"+id;},id);await selected(page,id);
+   await page.evaluate(async()=>{await new Promise(requestAnimationFrame);window.scrollTo(0,0);});
+   expect(await page.evaluate(()=>{
+    const shell=document.querySelector(".product-shell.has-navigation")!,main=shell.querySelector("main")!,nav=shell.querySelector(".product-nav")!;
+    const a=shell.getBoundingClientRect(),b=main.getBoundingClientRect(),c=nav.getBoundingClientRect();
+    return Math.abs(a.top-b.top)<=1&&Math.abs(a.top-c.top)<=1&&c.right<=b.left&&document.documentElement.scrollWidth<=innerWidth;
+   }),`${id}/${width}`).toBe(true);
+  }
+ }
+ await page.setViewportSize({width:1200,height:820});
+ await page.evaluate(()=>window.dispatchEvent(new Event("anyvia:open-search")));
+ const dialog=page.getByRole("dialog",{name:"搜索页面",exact:true});await dialog.waitFor();
+ const priorHash=new URL(page.url()).hash;
+ expect(await page.getByRole("dialog").count()).toBe(1);await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});expect(new URL(page.url()).hash).toBe(priorHash);
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {nativeFocusReturns:boolean[]}).nativeFocusReturns.at(-1))).toBe(true);
+ await page.evaluate(()=>window.dispatchEvent(new Event("anyvia:open-search")));await dialog.waitFor();
+ await dialog.getByLabel("页面名称",{exact:true}).fill("我的事项");await page.keyboard.press("Enter");await selected(page,"cases");
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {nativeFocusReturns:boolean[]}).nativeFocusReturns.at(-1))).toBe(false);
+ await page.evaluate(()=>{location.hash="#o-device";});
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {nativeHeaders:Array<{search?:string}>}).nativeHeaders.filter(value=>value.search!==undefined).at(-1)?.search)).toBe("device");
+ await page.evaluate(()=>window.dispatchEvent(new Event("anyvia:open-search")));await page.getByRole("dialog").waitFor();
+ expect(await page.getByRole("dialog").count()).toBe(1);await page.keyboard.press("Escape");
+ expect(await page.locator(".product-header").count()).toBe(0);
+});
+
+it("Search palette keeps one compact surface through focus, filtering, motion and repeated opening",async()=>{
+ const {page}=await fixture("#o-cases");await page.setViewportSize({width:1200,height:820});await page.emulateMedia({reducedMotion:"no-preference"});
+ const trigger=page.getByRole("button",{name:"搜索页面",exact:true}),palette=page.locator('.search-dialog'),dialog=page.getByRole('dialog',{name:'搜索页面',exact:true}),input=palette.getByLabel('页面名称',{exact:true});
+ expect(await trigger.locator('kbd').count()).toBe(0);
+ await palette.evaluate(node=>{node.dataset.identity='PUBLIC retained search surface';});
+ await trigger.click();await dialog.waitFor();
+ expect(await input.evaluate(node=>node===document.activeElement)).toBe(true);
+ const frames=await palette.evaluate(async node=>{const samples:Array<{opacity:number;x:number;y:number;width:number;height:number;pageWidth:number}>=[];for(let i=0;i<12;i++){await new Promise(requestAnimationFrame);const box=node.getBoundingClientRect();samples.push({opacity:Number(getComputedStyle(node).opacity),x:box.x,y:box.y,width:box.width,height:box.height,pageWidth:document.documentElement.scrollWidth});}return samples;});
+ expect(frames.every((frame,index)=>frame.width<=560&&frame.height<=400&&frame.pageWidth<=1200&&(!index||frame.opacity+.01>=frames[index-1]!.opacity&&Math.abs(frame.width-frames[0]!.width)<1&&Math.abs(frame.height-frames[0]!.height)<1))).toBe(true);
+ expect(frames.at(-1)!.opacity).toBe(1);
+ writeFileSync(resolve(evidenceRoot,'search-opening-frames.json'),JSON.stringify(frames,null,2));
+ await page.screenshot({path:resolve(evidenceRoot,'search-palette-desktop.png')});
+ const top=await palette.evaluate(node=>node.getBoundingClientRect().top);await input.fill('我的事项');
+ expect(Math.abs(await palette.evaluate(node=>node.getBoundingClientRect().top)-top)).toBeLessThan(1);
+ const filteredHeight=await palette.evaluate(node=>node.getBoundingClientRect().height);await page.keyboard.press('Escape');
+ const closingHeight=await palette.evaluate(node=>node.getBoundingClientRect().height);expect(closingHeight===0||Math.abs(closingHeight-filteredHeight)<1).toBe(true);
+ await dialog.waitFor({state:'hidden'});
+ for(let i=0;i<3;i++){await trigger.click();await dialog.waitFor();expect(await input.inputValue()).toBe('');expect(await palette.getAttribute('data-identity')).toBe('PUBLIC retained search surface');await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});}
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const width of [1200,760,390,320]){
+  await page.setViewportSize({width,height:900});await page.evaluate(()=>{document.documentElement.style.fontSize='32px';});
+  await trigger.click();await dialog.waitFor();
+  expect(await palette.evaluate(node=>{const box=node.getBoundingClientRect();return box.left>=15&&box.right<=innerWidth-15&&box.top>=15&&box.bottom<=innerHeight&&getComputedStyle(node).transitionDuration==='0s';})).toBe(true);
+  expect(await input.evaluate(node=>node.getBoundingClientRect().height>=87)).toBe(true);
+  await page.screenshot({path:resolve(evidenceRoot,`search-palette-${width}-200-percent.png`)});
+  await page.mouse.click(4,880);await dialog.waitFor({state:'hidden'});
+ }
+ await page.evaluate(()=>{document.documentElement.style.removeProperty('font-size');});
+});
+
+it("Header suppresses healthy connection text and shows recoverable exceptions beside search",async()=>{
+ const {page}=await fixture("#o-cases");await page.setViewportSize({width:1200,height:820});
+ const status=page.locator('#connection'),trigger=page.getByRole('button',{name:'搜索页面',exact:true});expect(await status.isHidden()).toBe(true);
+ const before=await trigger.boundingBox();
+ await page.route('**/v1/devices',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'PUBLIC 连接暂时中断'})}));
+ await page.getByRole('button',{name:'刷新设备',exact:true}).click();await status.waitFor({state:'visible'});
+ expect(await status.innerText()).toContain('连接暂时中断');
+ expect(await page.evaluate(()=>{const a=document.querySelector('#connection')!.getBoundingClientRect(),b=document.querySelector('.page-search-trigger')!.getBoundingClientRect();return Math.abs(a.top+a.height/2-b.top-b.height/2)<=1;})).toBe(true);
+ expect(Math.abs((await trigger.boundingBox())!.x-before!.x)).toBeLessThan(1);
+ await page.unroute('**/v1/devices');await page.getByRole('button',{name:'刷新设备',exact:true}).click();await status.waitFor({state:'hidden'});
+});
 
 it("UPGRADE.T07.810 real cold entry navigation Back Forward fixed pending and metadata",async()=>{
  const {page}=await fixture("",true);
@@ -84,5 +229,89 @@ it("UPGRADE.T07.814 actual MCP consent hash retains exact request and hidden rou
  await page.evaluate(()=>{localStorage.setItem("octoooo.pages",JSON.stringify({hidden:["cases","human"],order:[]}));window.dispatchEvent(new Event("anyvia:preferences"));});
  await expect.poll(()=>page.locator('[data-nav="cases"]').count()).toBe(0);expect(await page.locator('[data-nav="human"]').count()).toBe(1);
  await page.evaluate(()=>{location.hash="#o-cases";});await expect.poll(()=>page.getByLabel("事项原话",{exact:true}).count()).toBe(0);
+});
+
+it("Owner page search supports keyboard selection, dismissal, focus return and desktop reflow",async()=>{
+ const {page}=await fixture();
+ await page.setViewportSize({width:1200,height:820});
+ const search=page.getByRole("button",{name:"搜索页面",exact:true});
+ await search.focus();await page.keyboard.press("Control+k");
+ const dialog=page.getByRole("dialog",{name:"搜索页面",exact:true}),input=dialog.getByLabel("页面名称",{exact:true});
+ expect(await input.evaluate(node=>node===document.activeElement)).toBe(true);await input.fill("我的事项");await page.keyboard.press("Enter");
+ await dialog.waitFor({state:"hidden"});await selected(page,"cases");
+ await search.click();await input.fill("没有这个页面");await expect.poll(()=>dialog.getByRole("status").textContent()).toBe("没有匹配的页面。");
+ await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});await expect.poll(()=>search.evaluate(node=>node===document.activeElement)).toBe(true);
+ await page.keyboard.press("Control+k");await input.fill("现在");await page.keyboard.press("ArrowDown");
+ expect(await dialog.getByRole("button",{name:"现在",exact:true}).evaluate(node=>node===document.activeElement)).toBe(true);await page.keyboard.press("Enter");await selected(page,"now");
+ await page.evaluate(()=>document.documentElement.dataset.desktop="windows");
+ for(const width of [1200,960,760]){
+  await page.setViewportSize({width,height:820});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(await page.evaluate(()=>{
+   const status=document.querySelector<HTMLElement>("#connection")!,button=document.querySelector<HTMLElement>(".page-search-trigger")!;
+   return status.hidden&&button.getBoundingClientRect().height>=44&&!button.querySelector('kbd');
+  })).toBe(true);
+  await page.screenshot({path:resolve(evidenceRoot,`desktop-shell-${width}.png`)});
+ }
+});
+
+it("Owner navigation keeps one aligned column with a visible selection at every width",async()=>{
+ const {page}=await fixture("#o-cases");
+ const more=page.locator(".owner-other-pages");
+ if(await more.getAttribute("open")===null)await more.locator("summary").click();
+ for(const width of [1440,960,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  const rows=await page.locator(".owner-product-nav button").evaluateAll(buttons=>buttons.map(button=>{
+   const box=button.getBoundingClientRect(),style=getComputedStyle(button);
+   return {x:box.x,y:box.y,width:box.width,bottom:box.bottom,height:box.height,align:style.justifyContent};
+  }));
+  expect(rows.length).toBeGreaterThan(10);
+  expect(rows.every((row,index)=>Math.abs(row.x-rows[0]!.x)<1&&Math.abs(row.width-rows[0]!.width)<1&&row.height>=44&&row.align==="flex-start"&&(index===0||row.y>=rows[index-1]!.bottom))).toBe(true);
+  expect(await page.locator('[data-nav="cases"]').getAttribute("aria-current")).toBe("page");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(width>=960){
+   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+   await page.locator('[data-nav="cases"]').click();
+   await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+   expect(await page.locator(".product-header").evaluate(node=>node.getBoundingClientRect().top)).toBe(0);
+  }
+  await page.screenshot({path:resolve(evidenceRoot,`single-column-navigation-${width}.png`)});
+ }
+});
+
+it("Hidden product rails preserve page, sidebar, dialog and editor scrolling without width changes",async()=>{
+ const {page}=await fixture("#o-cases");
+ await page.setViewportSize({width:1200,height:640});
+ const nav=page.locator(".product-nav"),more=page.locator(".owner-other-pages"),main=page.locator("main");
+ const rowWidth=await nav.locator(".owner-primary-pages button").first().evaluate(node=>node.getBoundingClientRect().width);
+ await more.locator("summary").click();
+ expect(await nav.locator(".owner-primary-pages button").first().evaluate(node=>node.getBoundingClientRect().width)).toBe(rowWidth);
+ for(const skin of ["paper","console","phosphor","minimal"]){
+  await page.evaluate(skin=>{document.documentElement.dataset.skin=skin;},skin);
+  expect(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollbarWidth)).toBe("none");
+  expect(await nav.evaluate(node=>getComputedStyle(node).scrollbarWidth)).toBe("none");
+ }
+ await page.evaluate(()=>{document.documentElement.dataset.skin="paper";});
+ await main.hover({position:{x:400,y:200}});await page.mouse.wheel(0,480);
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0);
+ await main.focus();await page.keyboard.press(process.platform==='darwin'?"Meta+ArrowUp":"Control+Home");await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+ await nav.hover({position:{x:80,y:200}});await page.mouse.wheel(0,400);
+ await expect.poll(()=>nav.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);
+ const sidebarPosition=await nav.evaluate(node=>node.scrollTop);
+ await nav.getByRole("button").last().focus();
+ expect(await nav.getByRole("button").last().evaluate(node=>{const row=node.getBoundingClientRect(),view=node.closest(".product-nav")!.getBoundingClientRect();return row.top>=view.top&&row.bottom<=view.bottom;})).toBe(true);
+ expect(await nav.locator(".owner-primary-pages button").first().evaluate(node=>node.getBoundingClientRect().width)).toBe(rowWidth);
+ expect(sidebarPosition).toBeGreaterThan(0);
+ const editor=page.getByLabel("事项原话",{exact:true});
+ await editor.fill(Array.from({length:60},(_,i)=>`PUBLIC scrolling fixture line ${i}`).join("\n"));await page.keyboard.press(process.platform==='darwin'?"Meta+ArrowDown":"Control+End");
+ await expect.poll(()=>editor.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);
+ expect(await editor.evaluate(node=>getComputedStyle(node).scrollbarWidth)).toBe("none");
+ await page.setViewportSize({width:1200,height:400});await page.keyboard.press("Control+k");
+ const dialog=page.getByRole("dialog",{name:"搜索页面",exact:true});await dialog.waitFor();
+ const results=dialog.locator('.search-results');
+ expect(await results.evaluate(node=>node.scrollHeight>node.clientHeight&&getComputedStyle(node).scrollbarWidth==="none")).toBe(true);
+ await results.hover();await page.mouse.wheel(0,300);await expect.poll(()=>results.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);
+ await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});
+ await page.screenshot({path:resolve(evidenceRoot,"hidden-scrollbars.png")});
 });
 

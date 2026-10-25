@@ -11262,6 +11262,60 @@
         "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
       }
     },
+    "/v1/execution/pairing/status": {
+      "post": {
+        "operationId": "execution.pairStatus",
+        "summary": "execution.pairStatus",
+        "description": "Actor: original_enrollment_key_proof. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.pairStatus",
+        "x-actor": "original_enrollment_key_proof",
+        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "original-key authenticated read of the existing enrollment chain; no new enrollment or approval"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/pairing/renew": {
+      "post": {
+        "operationId": "execution.pairRenew",
+        "summary": "execution.pairRenew",
+        "description": "Actor: same_key_expired_unapproved_original. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.pairRenew",
+        "x-actor": "same_key_expired_unapproved_original",
+        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
     "/v1/execution/pairing/approve": {
       "post": {
         "operationId": "execution.pairApprove",
@@ -12646,6 +12700,535 @@
         },
         "security": [],
         "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v3/owner/personal/tray-status": {
+      "get": {
+        "operationId": "http.personal.trayStatus",
+        "summary": "personal.trayStatus",
+        "description": "Actor: owner. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.trayStatus",
+        "x-actor": "owner",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-workspace-pending.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-tray-status.ts",
+        "x-write-upper-bound": [
+          "personal_vault_clock high-water observation only"
+        ],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-tray-status.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/pairing-attention": {
+      "get": {
+        "operationId": "PAIRING-ATTENTION-1",
+        "summary": "identity.attention",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "identity.attention",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/adapters/sqlite/pairing-attention.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "reminder preference only; no credential or grant changes"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/pairing-attention.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/pairings/{code}/ignore": {
+      "post": {
+        "operationId": "PAIRING-ATTENTION-2",
+        "summary": "identity.ignore",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "six decimal digits"
+          }
+        ],
+        "x-use-case": "identity.ignore",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/adapters/sqlite/pairing-attention.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [
+          "device_pairing_attention"
+        ],
+        "x-side-effects": [
+          "reminder preference only; no credential or grant changes"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/pairing-attention.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/pairing-attention/clear-ignored": {
+      "post": {
+        "operationId": "PAIRING-ATTENTION-3",
+        "summary": "identity.clearIgnored",
+        "description": "Actor: owner static token. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "identity.clearIgnored",
+        "x-actor": "owner static token",
+        "x-authority": "apps/gateway/src/adapters/sqlite/pairing-attention.ts",
+        "x-handler": "apps/gateway/src/gateway/identity-http.ts",
+        "x-write-upper-bound": [
+          "device_pairing_attention"
+        ],
+        "x-side-effects": [
+          "reminder preference only; no credential or grant changes"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/pairing-attention.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "ownerBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/execution/host/integration/offers": {
+      "get": {
+        "operationId": "execution.integrationOffers",
+        "summary": "execution.integrationOffers",
+        "description": "Actor: host_certificate_original_personal_permit. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.integrationOffers",
+        "x-actor": "host_certificate_original_personal_permit",
+        "x-authority": "apps/gateway/src/modules/execution/application/integration-transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.effects",
+          "collaboration.personal_dispatches"
+        ],
+        "x-side-effects": [
+          "original Execution effect / original Personal final-admission boundary"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/integration/queries": {
+      "get": {
+        "operationId": "execution.integrationQueries",
+        "summary": "execution.integrationQueries",
+        "description": "Actor: host_certificate_original_operations. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.integrationQueries",
+        "x-actor": "host_certificate_original_operations",
+        "x-authority": "apps/gateway/src/modules/execution/application/integration-transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "authorized read/projection"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/integration/receipt": {
+      "post": {
+        "operationId": "execution.integrationReceipt",
+        "summary": "execution.integrationReceipt",
+        "description": "Actor: host_certificate_effect. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.integrationReceipt",
+        "x-actor": "host_certificate_effect",
+        "x-authority": "apps/gateway/src/modules/execution/application/integration-transactions.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.receipts",
+          "collaboration.effects",
+          "collaboration.tasks",
+          "collaboration.personal_dispatches",
+          "collaboration.grants",
+          "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "original Execution effect / original Personal final-admission boundary"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v3/owner/personal/execution": {
+      "get": {
+        "operationId": "http.personal.executionStatus",
+        "summary": "personal.executionStatus",
+        "description": "Actor: Owner surface plus independent original execution Passkey UV for strong actions. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.executionStatus",
+        "x-actor": "Owner surface plus independent original execution Passkey UV for strong actions",
+        "x-authority": "apps/gateway/src/gateway/personal-execution.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-execution-http.ts",
+        "x-write-upper-bound": [
+          "clock high-water observation"
+        ],
+        "x-side-effects": [
+          "No model execution or independent permission grant"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-execution.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "operationId": "http.personal.executionSetup",
+        "summary": "personal.executionSetup",
+        "description": "Actor: Owner surface plus independent original execution Passkey UV for strong actions. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "personal.executionSetup",
+        "x-actor": "Owner surface plus independent original execution Passkey UV for strong actions",
+        "x-authority": "apps/gateway/src/gateway/personal-execution.ts",
+        "x-handler": "apps/gateway/src/gateway/personal-execution-http.ts",
+        "x-write-upper-bound": [
+          "original execution devices/identities/pairings/auth_sessions",
+          "original encrypted Personal Owner-execution identity link"
+        ],
+        "x-side-effects": [
+          "No model execution or independent permission grant"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/owner/personal-execution.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/execution/host/integration/strong-authentication": {
+      "post": {
+        "operationId": "execution.integrationStrongAuthentication",
+        "summary": "execution.integrationStrongAuthentication",
+        "description": "Actor: host_certificate_current_original_operation_uv. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.integrationStrongAuthentication",
+        "x-actor": "host_certificate_current_original_operation_uv",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-integration-operation-auth.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "personal.objects",
+          "personal.audit"
+        ],
+        "x-side-effects": [
+          "Persist exact Native challenge and Original consumed WebAuthn proof/status response before transport; no Native execution acknowledgement"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/integration/memory-source": {
+      "post": {
+        "operationId": "execution.integrationMemorySource",
+        "summary": "execution.integrationMemorySource",
+        "description": "Actor: host_certificate_current_original_source_permit. Authorization and side-effect rules remain application checks.",
+        "parameters": [
+          {
+            "name": "X-Anyvia-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Anyvia-Node",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Anyvia-Epoch",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-use-case": "execution.integrationMemorySource",
+        "x-actor": "host_certificate_current_original_source_permit",
+        "x-authority": "apps/gateway/src/adapters/sqlite/personal-integration-memory-source-authorizer.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "personal.objects",
+          "personal.data_budget",
+          "personal.data_contexts",
+          "personal.data_receipts",
+          "personal.audit",
+          "personal.dispatches",
+          "personal.dispatch_budget",
+          "collaboration.effects",
+          "collaboration.personal_dispatches"
+        ],
+        "x-side-effects": [
+          "Original Personal data use reservation/signing journal, same-ID Native policy query via original Personal saga and sole Execution effect; Source metadata response only, never engine use"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/integration/memory-private-response.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../contracts/integration/memory-private-request.schema.json"
+              }
+            }
+          }
+        },
+        "x-original-authorization": "Host mTLS/current Host2 profile plus Native-signed request; original Personal recipient, DataAccess/use journal, Source key, current Native policy and independent Recovery head. Durable response before write; final synchronous original guard. No permission from Host certificate alone.",
+        "security": []
+      }
+    },
+    "/v1/execution/host/integration/hello": {
+      "post": {
+        "operationId": "execution.integrationHello",
+        "summary": "execution.integrationHello",
+        "description": "Actor: host_certificate_current_profile. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.integrationHello",
+        "x-actor": "host_certificate_current_profile",
+        "x-authority": "apps/gateway/src/modules/execution/application/integration-host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "Host2 negotiation metadata; no invocation grant"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/integration/probe/challenge": {
+      "get": {
+        "operationId": "execution.integrationProbeChallenge",
+        "summary": "execution.integrationProbeChallenge",
+        "description": "Actor: host_certificate_current_profile. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.integrationProbeChallenge",
+        "x-actor": "host_certificate_current_profile",
+        "x-authority": "apps/gateway/src/modules/execution/application/integration-host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "Current approved Host profile challenge; no invocation grant"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/host/integration/probe": {
+      "post": {
+        "operationId": "execution.integrationProbeReport",
+        "summary": "execution.integrationProbeReport",
+        "description": "Actor: host_certificate_current_profile. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.integrationProbeReport",
+        "x-actor": "host_certificate_current_profile",
+        "x-authority": "apps/gateway/src/modules/execution/application/integration-host-directory.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.nodes"
+        ],
+        "x-side-effects": [
+          "Authenticated Native capability observation; original strong-owner approval still required"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/ui-palette.css": {
+      "get": {
+        "operationId": "E195",
+        "summary": "static.asset",
+        "description": "Actor: public. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "static.asset",
+        "x-actor": "public",
+        "x-authority": "apps/gateway/src/gateway/static.ts",
+        "x-handler": "apps/gateway/src/gateway/static.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "public response"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": []
       }
     }
   },

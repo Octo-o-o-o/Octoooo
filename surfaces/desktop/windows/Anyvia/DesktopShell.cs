@@ -24,6 +24,10 @@ internal static class DesktopShell
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string className, string? name);
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr window);
     [DllImport("user32.dll")] static extern int GetSystemMetricsForDpi(int metric, uint dpi);
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] internal static extern uint RegisterWindowMessage(string message);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    internal static void RequestActivation(uint message) => PostMessage(new IntPtr(0xffff), message, IntPtr.Zero, IntPtr.Zero);
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)] struct PropertyKey
     {
@@ -117,6 +121,19 @@ internal static class DesktopShell
         } finally { Marshal.FinalReleaseComObject(store); }
     }
     internal sealed record Shortcut(string Path, string Target, string Arguments, string WorkingDirectory, string Icon, int IconIndex, string AppUserModelId);
+    public static bool ConfigureCaption(Form form, bool? active = null)
+    {
+        if (!form.TopLevel || !form.IsHandleCreated || !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) return false;
+        // Keep Windows caption buttons, resizing, Snap and activation behavior.
+        // High contrast delegates the caption palette to Windows.
+        int dark= !SystemInformation.HighContrast && form.BackColor.GetBrightness()<.5f ? 1 : 0;
+        DwmSetWindowAttribute(form.Handle,20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */,ref dark,sizeof(int));
+        int background = SystemInformation.HighContrast ? -1 : ColorTranslator.ToWin32(form.BackColor);
+        int foreground = SystemInformation.HighContrast ? -1 : ColorTranslator.ToWin32((active ?? Form.ActiveForm == form) ? DesktopStyle.Ink : DesktopStyle.Muted);
+        int captionResult = DwmSetWindowAttribute(form.Handle, 35 /* DWMWA_CAPTION_COLOR */, ref background, sizeof(int));
+        int textResult = DwmSetWindowAttribute(form.Handle, 36 /* DWMWA_TEXT_COLOR */, ref foreground, sizeof(int));
+        return captionResult == 0 && textResult == 0;
+    }
     static object OpenLink(string path, int mode)
     {
         var link = Activator.CreateInstance(Type.GetTypeFromCLSID(new("00021401-0000-0000-C000-000000000046"))!)!;

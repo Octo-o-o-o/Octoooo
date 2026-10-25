@@ -1,0 +1,48 @@
+{
+  "format": "anyvia.original-schema-migrators/1",
+  "sourceVersion": 5,
+  "useVersion": 3,
+  "meaning": "Exact reviewed public schema migrators only; not the old complete product, live database or physical crash proof",
+  "sourceScopeSha256": "50d2afcf07fe697bbde2a8b20081b57e8d445d83bc88d52adc7920e12c2afa39",
+  "esbuildVersion": "0.28.2",
+  "node": "v22.23.4-anyvia-ipc2",
+  "relocation": "Only two original local .js import targets relocated to the captured .mjs files",
+  "files": [
+    {
+      "path": "source5-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-recovery-source-schema.ts",
+      "bytes": 7207,
+      "sha256": "4dafba529f0946beaa55f1eb55d8338690a2a7ec70d5a5d7577374bd75cc2f83"
+    },
+    {
+      "path": "source5.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-recovery-source-schema.ts",
+      "bytes": 6768,
+      "sha256": "20f4a7d8b930263888af83d2437b0044d8eaa60c516a529dead6f3afa6b44501"
+    },
+    {
+      "path": "private5-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-private-schema.ts",
+      "bytes": 1308,
+      "sha256": "6d4f99ac2617e68d293a45b104ec6889fd81b9fc4ea3407a0d3a3e1074473f22"
+    },
+    {
+      "path": "private5.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-private-schema.ts",
+      "bytes": 1029,
+      "sha256": "febc6c4b64a94f6596588a660fa9441fa05ca4d0f78d3d6df97393c933a6a939"
+    },
+    {
+      "path": "schema-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-use-schema.ts",
+      "bytes": 5653,
+      "sha256": "ad5b7175b694a6c9571f732d740658e53236110e39223c0be2a09ae1edbdd893"
+    },
+    {
+      "path": "schema.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-use-schema.ts",
+      "bytes": 5240,
+      "sha256": "e67ff13470b0e868ed05312fa17a004ef6316bb0c6b132e0f134877e8a43db17"
+    }
+  ]
+}

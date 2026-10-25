@@ -1,5 +1,41 @@
 # Anyvia 文档入口
 
+> 2026-10-25 收拢公开投影：个人路径、实机地址及已知运行身份使用占位名。原始字节与原有哈希记录保留在同机受限恢复包；本投影不改变历史验收结论。继续执行前读取本机 `artifacts/local-consolidation-20261025/runtime-map.private.json`，禁止把占位名当真实授权对象。
+
+[两仓保全、整合与恢复（10-25）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-consolidation-and-recovery.md) · [gate25 与只读链收口](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-gate25-readonly-closeout.md) · [唯一续做 Prompt：一次有界真实任务](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-ONE-BOUNDED-TASK-CONTINUE.md)：在途源码已推保全分支，私有状态同机保全并验证恢复后清理冗余；本轮改为不发包的开发源码主线整合，发布类延期及实际main回执见[最新收口](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-development-merge-closeout.md)。Gateway/Host及Native窗口已正常停止。原只读链仍阻断于INVITE_EXPIRED，signed probe/激活未运行，整体仍实施中。
+
+[原控制意图、Source13 与 Plan lease（10-24，实施中）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-24-owner-controls-and-plan-lease.md)：SDK37 完整门禁结果、SDK38 durable 控制与恢复、SDK39 严格历史兼容；失败记录、软件夹具和真实联合未验状态分别保留。
+
+[Host 到期恢复与 Owner 结果披露（10-24，实施中）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-24-host-recovery-and-results.md)：普通路径局部操作、同密钥恢复、当前授权下结果披露与有限复评；完整门禁、安装及联合验收分列。
+
+[Source10 completion 与恢复续做（10-23，实施中）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-23-pairing-completion.md)：Owner 完成文件导入、durable 查询/继续、原目录激活与独立复评发现；当前仍非安装或真实联合验收。
+
+[最新交接缺口核查与续做 Prompt（10-23）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-23-handoff-gap-audit.md)：当前仍需继续实施，30项联合门禁未运行；含确定缺口、失败证据、已有授权和下一会话入口。
+
+[Source10 与普通 Native 配对工程（10-23，进行中）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-23-source10-pairing.md)：原授权/技术 saga 原子提交、Host 本机文件向导、公开合同、未闭独立发现及真实联合未验状态。
+
+[Namespace 合同与认证恢复增量（10-23）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-23-namespace-and-auth-recovery.md)：SDK31/1.19 的实际制品、原 Namespace 目标绑定及原 operationId 再认证/旧 key 显式用途升级；组件、独立静态和真实联合验收分别记录，全部 J/P 仍未验收。
+
+[Source9 原命令验证与迁移（10-23）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-23-source9-command-authentication.md)：原 WebAuthn、同库一次消费、最终执行身份检查和普通 Gateway 接线；作者组件 48 项、有限静态复核与真实联合验收分开记录，整体仍在实施。
+
+[Grok / dot Mac mini 常驻部署（10-23）](implementation/2026-10-23-product-mini-home-deployment.md)：独立服务、固定 Tailscale HTTPS、自动拉起及 56 项定向测试通过；20:45–20:54 两者 Mini OAuth 与真实自动问答回流通过，Windows 旧连接复查通过；重启后需重新授权、长稳未验、完整候选门禁仍有缺口。
+
+[Grok / dot Windows 真实联调（10-23）](implementation/2026-10-23-product-live-connectivity.md)：个人 Grok 与 dot 的自动发问和结果回流均已实测通过，dot 日常事件订阅已启用；早期失败、当前成功与长期未验分开记录。Duet 不做真实账号调试。
+
+[消费产品发问与回答回流（10-23）](implementation/2026-10-23-product-question-bridge.md)：个人/团队 Grok routine、dot MCP Events、受限领取/回报、Owner 配置页与 Muse/Duet 离线准备；后续个人 Grok/dot 真实结果见上方 Windows 联调记录，其他产品不随之提升验收状态。
+
+[Grok Bot / Meta Muse / ChatGPT dot / Claude Duet 接入研究（10-23）](plan/2026-10-23-agent-product-connectivity-research/README.md)：源码与 43 项软件测试、本机网关探测、网页 Pro 研究和登录架构建议；区分个人/团队 Grok、dot Events、Muse 私人 connector 与 Duet 条件接入。真实外部产品往返未验，Duet 按 owner 要求不做真实账号调试。
+
+[Memory 生命周期与原 Personal 接收方登记（10-23）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-23-memory-lifecycle-and-registry.md)：各冻结 SDK 制品、用途隔离、接收方登记和 Recovery Source v2 的工程证据；原生注入、遗忘与联合验收仍在继续。另见[个人 Gateway 与 Host 注册（10-23）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-23-host-setup.md)，源码组件检查与真实安装/配对分开记录。
+
+[Brand01 正式配色与本机 Windows 更新（10-22）](implementation/2026-10-22-brand01-applied.md)：owner 已确认浅深色 demo，正式颜色角色、跨平台投影、页面/原生设置回归及本机安装结果见记录。[UI 规范](brand/ui-layout.md)与[颜色权威](brand/ui-palette.json)已同步。[此前标志与导航更新](implementation/2026-10-22-brand01-ui.md)保留当时证据；[对照 demo](../design-demos/2026-10-22-brand01/README.md)保留升级前/已批准方案。
+
+[开发规范与门禁改进（10-22）](plan/2026-10-22-development-standards.md)：两份审计与双 subagent 交叉复核后的最终方案；首批边界、CI 和贡献规范改进已实施，整仓红项与远端未验分别保留。[Windows 开发入口](development-windows.md)集中说明工具链与前置条件。
+
+[Anyvia × OctoDesk 当前接入合同（10-22）](plan/2026-10-22-octodesk-full-integration/00-INTEGRATION-CONTRACT.md)、[A01–A14 实施记录](implementation/2026-10-22-anyvia-octodesk-integration/work-packages.md)、[验收台账](implementation/2026-10-22-anyvia-octodesk-integration/acceptance-ledger.json)及[合同复核记录](implementation/2026-10-22-anyvia-octodesk-integration/review-closure.md)：均为当前候选入口；合同复核、单仓测试与真实两仓联调/长稳结果分别以对应证据为准。；[历史回执与 saga 迁移](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-23-history-and-saga-migration.md)
+
+10-22 桌面与 Web 候选记录：[托盘状态](implementation/2026-10-22-desktop-tray-status.md)、[设备配对注意](implementation/2026-10-22-device-pairing-attention.md)、[内容与字号](implementation/2026-10-22-panel-content-and-type.md)、[面板切换](implementation/2026-10-22-panel-mode-motion.md)、[搜索](implementation/2026-10-22-search-palette.md)、[统一页头](implementation/2026-10-22-unified-header.md)、[设置](implementation/2026-10-22-unified-settings-ui.md)。条目存在不代表已合入或平台验收完成。
+
 [电池设备状态标识规范](brand/design-translation.md#电池设备状态标识统一规范2026-10-20)：所有有电池的设备默认在各页面右上角展示电量与网络信号融合标识；真实采样，明确区分低电、充电、断网和未知。
 
 [最近两周主线整合与双向核对（10-20）](review/2026-10-20-main-reconciliation.md)：本机分支/副本盘点、252 条历史提交与 2398 个文档路径索引、代码与文档裁决、Windows HTTPS 实例绑定、跨端回归与独立审查。历史设备安装、完整产品验收、记忆需求门槛及多设备 SLO 分开记录。
@@ -80,6 +116,6 @@
 
 ### 2026-10-19 等待链续作
 
-原请求等待链新增独立单位/组/PID、实际准入、socket/解析、scheduler/Hub时序。保留调度租约有界批次和Hub按租户串行合并两项局部修复；当前同候选四拓扑仍FAIL，不能宣称SLO主导根因已经闭合。14项必需本地门和新桌面隔离32项通过。原始结果、限制及恢复证据见[本轮报告](/Users/wangyixiao/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46/REPORT.md)。
+原请求等待链新增独立单位/组/PID、实际准入、socket/解析、scheduler/Hub时序。保留调度租约有界批次和Hub按租户串行合并两项局部修复；当前同候选四拓扑仍FAIL，不能宣称SLO主导根因已经闭合。14项必需本地门和新桌面隔离32项通过。原始本轮报告是原机证据：`/Users/LOCAL_USER/WorkSpace/Octoooo-task-artifacts/multi-device-cloud-20261019/slo-chain-20261019T034439Z-743d46/REPORT.md`，按本机恢复映射解析；公开导航不把个人机器路径当可移植链接。
 
 最新本地容量／等待链、三项性能候选撤回及桌面固定摘要构建结论，见 [多设备执行记录](review/2026-10-12-multi-device-cloud-execution.md) 的“2026-10-19 整链容量预算与逐请求等待链”。四拓扑 SLO 仍未通过。

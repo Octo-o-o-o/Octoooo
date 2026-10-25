@@ -583,7 +583,7 @@ struct VoiceSheet: View {
             if reply.status == "needs_confirmation", pending?.turn_id == reply.turn_id {
                 Text(reply.confirmation?.prompt ?? "需要你确认").font(.callout)
                 HStack {
-                    Button("确认") { Task { await confirm(reply, "confirm") } }.buttonStyle(.borderedProminent)
+                    Button("确认") { Task { await confirm(reply, "confirm") } }.buttonStyle(.borderedProminent).foregroundStyle(AnyviaTheme.onAccent)
                     Button("取消") { Task { await confirm(reply, "cancel") } }.buttonStyle(.bordered)
                 }.disabled(asking)
             }
@@ -1320,7 +1320,7 @@ struct ProjectQuestionView: View {
                     Spacer()
                     Button(pending != nil ? "核对并重试原请求" : session.isEmpty ? "新建会话并发送" : "发送（忙时排队）") { Task { await send() } }
                         .disabled(busy || listening || (pending == nil && (draft.isEmpty || project.isEmpty)))
-                        .buttonStyle(.borderedProminent).accessibilityIdentifier("project-send")
+                        .buttonStyle(.borderedProminent).foregroundStyle(AnyviaTheme.onAccent).accessibilityIdentifier("project-send")
                 }
                     if let pending {
                         Text("提交结果尚未确认，请重试原请求或稍后回来核对。关闭页面会保留请求，不代表撤回。请求 " + (pending["request_id"]?.string ?? ""))

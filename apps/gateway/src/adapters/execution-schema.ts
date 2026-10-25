@@ -1,10 +1,12 @@
 import type { ExecutionTable, StoredEntity } from "../modules/execution/ports/database.js";
 
-export const EXECUTION_SCHEMA_VERSION = 1;
+export const EXECUTION_SCHEMA_VERSION = 6;
+const effectImmutableFields=['ticket','signed_ticket','binding_digest','agent_message_id','personal_dispatch_id','action_id','operation','suboperation_index','integration_personal_reference'];
 interface TableDefinition { columns?: Record<string, string>; unique?: string[][]; references?: Array<{ columns: string[]; table: ExecutionTable; target?: string[] }>; checks?: string[] }
 const ref = (column: string, table: ExecutionTable) => ({ columns: [column], table });
 export const executionTables: Record<ExecutionTable, TableDefinition> = {
   scheduler_workers: { columns: { expires_at: "BIGINT NOT NULL" } },
+  integration_query_cursors:{columns:{node_id:'TEXT NOT NULL'},unique:[['node_id']],references:[ref('node_id','nodes')]},
   host_prepares: { columns: { node_id: "TEXT NOT NULL", state: "TEXT NOT NULL" }, references: [ref("node_id", "nodes")] },
   tenants: {}, memberships: { columns: { user_id: "TEXT NOT NULL", status: "TEXT NOT NULL" }, unique: [["user_id"]] },
   spaces: { columns: { owner_id: "TEXT NOT NULL" }, references: [ref("owner_id", "memberships")] },
@@ -24,6 +26,7 @@ export const executionTables: Record<ExecutionTable, TableDefinition> = {
   effect_authorizations: { columns: { effect_id: "TEXT NOT NULL", grant_id: "TEXT NOT NULL", scope: "TEXT NOT NULL", slot: "INTEGER NOT NULL" }, unique: [["effect_id", "grant_id"], ["effect_id", "slot"]], references: [{ columns: ["effect_id", "scope"], table: "effects", target: ["id", "scope"] }, { columns: ["grant_id", "scope"], table: "grants", target: ["id", "scope"] }], checks: ["slot >= 0 AND slot < 4"] },
   deliveries: { columns: { effect_id: "TEXT NOT NULL", node_id: "TEXT NOT NULL", stream_id: "TEXT NOT NULL", position: "BIGINT NOT NULL", durable_ack: "INTEGER NOT NULL" }, unique: [["effect_id"], ["stream_id", "position"]], references: [ref("effect_id", "effects"), ref("node_id", "nodes"), ref("stream_id", "streams")], checks: ["durable_ack IN (0,1)"] },
   receipts: { columns: { effect_id: "TEXT NOT NULL", event_id: "TEXT NOT NULL", phase: "TEXT NOT NULL", outcome: "TEXT" }, unique: [["event_id"]], references: [ref("effect_id", "effects")] },
+  integration_receipt_outbox:{columns:{effect_id:'TEXT NOT NULL',native_receipt_id:'TEXT NOT NULL',node_id:'TEXT NOT NULL',state:'TEXT NOT NULL'},unique:[['native_receipt_id']],references:[ref('effect_id','effects'),ref('native_receipt_id','receipts'),ref('node_id','nodes')],checks:["state IN ('pending','confirmed')"]},
   approvals: { columns: { task_id: "TEXT NOT NULL", node_id: "TEXT NOT NULL", native_request_id: "TEXT NOT NULL", state: "TEXT NOT NULL" }, references: [ref("task_id", "tasks"), ref("node_id", "nodes")] },
   sources: { columns: { owner_id: "TEXT NOT NULL", space_id: "TEXT NOT NULL", state: "TEXT NOT NULL" }, references: [ref("owner_id", "memberships"), ref("space_id", "spaces")] },
   artifacts: { columns: { task_id: "TEXT NOT NULL", state: "TEXT NOT NULL" }, references: [ref("task_id", "tasks")] },
@@ -66,10 +69,11 @@ export function executionSchema(engine: "sqlite" | "postgres"): string {
   for (const [name] of tables) creates.push(`ALTER TABLE ${table(name)} ENABLE ROW LEVEL SECURITY; ALTER TABLE ${table(name)} FORCE ROW LEVEL SECURITY; CREATE POLICY tenant_scope ON ${table(name)} USING (tenant_id = current_setting('anyvia.tenant', true)) WITH CHECK (tenant_id = current_setting('anyvia.tenant', true));`);
   }
   const immutable: Partial<Record<ExecutionTable, string[]>> = {
-    effects: ["ticket", "signed_ticket", "binding_digest", "agent_message_id", "personal_dispatch_id", "action_id", "operation", "suboperation_index"],
+    effects: effectImmutableFields,
     attempts: ["task_id", "node_id", "instance_id", "checkout_id", "ordinal", "fence", "resources", "cost_reservation", "budget_ids", "grant_budget_ids", "charge_identity"],
-    effect_authorizations: ["effect_id", "grant_id", "scope", "slot"], receipts: ["effect_id", "event_id", "receipt", "amount_micros", "source_digest", "outcome", "phase"],
+    effect_authorizations: ["effect_id", "grant_id", "scope", "slot"], receipts: ["effect_id", "event_id", "receipt", "amount_micros", "source_digest", "outcome", "phase"],integration_receipt_outbox:['effect_id','native_receipt_id','node_id','format'],
     audit: ["actor_id", "operation", "object_id", "at"], allocations: ["incarnation", "requests", "request_digest", "request", "service_principal"],
+    integration_query_cursors:['node_id','format'],
   };
   for (const [name, fields] of Object.entries(immutable) as Array<[ExecutionTable, string[]]>) {
     const changed = fields.map(field => engine === "postgres" ? `(new_data -> '${field}') IS DISTINCT FROM (old_data -> '${field}')` : `${json(field, "NEW.data")} IS NOT ${json(field, "OLD.data")}`).join(" OR ");
@@ -120,8 +124,88 @@ export function executionSchema(engine: "sqlite" | "postgres"): string {
   creates.push(`CREATE UNIQUE INDEX one_terminal_receipt ON ${table("receipts")}(tenant_id,effect_id) WHERE phase='terminal' AND outcome <> 'unknown';`);
   for (const [name, columns] of [["host_prepares", ["node_id", "state"]], ["tasks", ["state", "created_at"]], ["tasks", ["actor_id", "id"]], ["tasks", ["root_id", "id"]], ["budgets", ["owner_id", "root_id"]], ["grants", ["actor_id", "space_id"]], ["instances", ["node_id"]], ["checkouts", ["node_id", "space_id"]], ["effects", ["agent_message_id", "operation"]], ["effects", ["personal_dispatch_id", "operation"]], ["receipts", ["effect_id"]], ["deliveries", ["stream_id", "durable_ack", "position"]], ["agent_actions", ["state", "operation"]], ["snapshots", ["principal_id"]], ["session_shares", ["recipient_id", "state"]], ["session_shares", ["session_root_id", "state"]], ["tasks", ["session_root_id", "created_at"]], ["artifact_uploads", ["state", "id"]]] as Array<[ExecutionTable, string[]]>) creates.push(`CREATE INDEX ${name}_${columns.join("_")}_lookup ON ${table(name)}(tenant_id,${columns.join(",")});`);
   for (const [name] of tables) creates.push(`CREATE INDEX ${name}_tenant_time ON ${table(name)}(tenant_id,created_at,id);`);
+  creates.push(`CREATE INDEX integration_receipt_outbox_pending ON ${table('integration_receipt_outbox')}(tenant_id,node_id,state,id);`);
+  creates.push(`CREATE INDEX integration_effect_query_scan ON ${table('effects')}(tenant_id,node_id,state,id);`);
   const guard = engine === "postgres" ? "collaboration.tenant_guard" : "collaboration_tenant_guard";
   const metadata = engine === "postgres" ? "collaboration.schema_version" : "collaboration_schema_version";
   if (engine === "postgres") creates.push(`ALTER TABLE collaboration.tenant_guard ENABLE ROW LEVEL SECURITY; ALTER TABLE collaboration.tenant_guard FORCE ROW LEVEL SECURITY; CREATE POLICY tenant_scope ON collaboration.tenant_guard USING(tenant_id=current_setting('anyvia.tenant',true)) WITH CHECK(tenant_id=current_setting('anyvia.tenant',true)); ALTER TABLE collaboration.clock_floor ENABLE ROW LEVEL SECURITY; ALTER TABLE collaboration.clock_floor FORCE ROW LEVEL SECURITY; CREATE POLICY tenant_scope ON collaboration.clock_floor USING(tenant_id=current_setting('anyvia.tenant',true)) WITH CHECK(tenant_id=current_setting('anyvia.tenant',true));`);
   return `${engine === "postgres" ? "CREATE SCHEMA collaboration;" : ""}\nCREATE TABLE ${metadata}(version INTEGER NOT NULL); INSERT INTO ${metadata} VALUES(${EXECUTION_SCHEMA_VERSION});\nCREATE TABLE ${guard}(tenant_id TEXT PRIMARY KEY, high_water BIGINT NOT NULL DEFAULT 0, authority_id TEXT NOT NULL, quarantined INTEGER NOT NULL DEFAULT 1);\nCREATE TABLE ${engine === "postgres" ? "collaboration.clock_floor" : "collaboration_clock_floor"}(tenant_id TEXT NOT NULL,clock_scope TEXT NOT NULL,authority_id TEXT NOT NULL,high_water BIGINT NOT NULL,PRIMARY KEY(tenant_id,clock_scope,authority_id));\n${creates.join("\n")}`;
+}
+
+/** Apply only while all prior writers are drained. DDL, legacy receipt indexing
+ * and the version CAS share one database transaction; callers must not split it.
+ * Schema 1 binaries reject the resulting version instead of silently ignoring
+ * unfinished cross-authority accounting. This table conveys no permission. */
+export function executionUpgrade1To2(engine:'sqlite'|'postgres'):string{
+  const table=(name:string)=>engine==='sqlite'?'collaboration_'+name:'collaboration.'+name;
+  const out=table('integration_receipt_outbox'),receipts=table('receipts'),effects=table('effects');
+  const value=(row:string,key:string)=>engine==='sqlite'?`json_extract(${row},'$.${key}')`:`(${row}::jsonb ->> '${key}')`;
+  const fields=['effect_id','native_receipt_id','node_id','format'];
+  const changed=fields.map(key=>engine==='sqlite'?`${value('NEW.data',key)} IS NOT ${value('OLD.data',key)}`:`(NEW.data::jsonb -> '${key}') IS DISTINCT FROM (OLD.data::jsonb -> '${key}')`).join(' OR ');
+  const statements=[`CREATE TABLE ${out}(tenant_id TEXT NOT NULL,id TEXT NOT NULL,revision BIGINT NOT NULL CHECK(revision>0),created_at BIGINT NOT NULL,data TEXT NOT NULL,effect_id TEXT NOT NULL,native_receipt_id TEXT NOT NULL,node_id TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN ('pending','confirmed')),PRIMARY KEY(tenant_id,id),UNIQUE(tenant_id,native_receipt_id),CHECK(${value('data','id')}=id AND ${value('data','revision')}=CAST(revision AS TEXT)),FOREIGN KEY(tenant_id,effect_id) REFERENCES ${effects}(tenant_id,id) DEFERRABLE INITIALLY DEFERRED,FOREIGN KEY(tenant_id,native_receipt_id) REFERENCES ${receipts}(tenant_id,id) DEFERRABLE INITIALLY DEFERRED,FOREIGN KEY(tenant_id,node_id) REFERENCES ${table('nodes')}(tenant_id,id) DEFERRABLE INITIALLY DEFERRED);`];
+  if(engine==='postgres')statements.push(`ALTER TABLE ${out} ENABLE ROW LEVEL SECURITY;ALTER TABLE ${out} FORCE ROW LEVEL SECURITY;CREATE POLICY tenant_scope ON ${out} USING(tenant_id=current_setting('anyvia.tenant',true)) WITH CHECK(tenant_id=current_setting('anyvia.tenant',true));CREATE FUNCTION collaboration.integration_receipt_outbox_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$ BEGIN IF TG_OP='DELETE' THEN RAISE EXCEPTION 'execution_history_required';END IF;IF ${changed} THEN RAISE EXCEPTION 'immutable_execution_identity';END IF;RETURN NEW;END $$;CREATE TRIGGER integration_receipt_outbox_immutable BEFORE UPDATE OR DELETE ON ${out} FOR EACH ROW EXECUTE FUNCTION collaboration.integration_receipt_outbox_immutable();`);
+  else statements.push(`CREATE TRIGGER integration_receipt_outbox_immutable BEFORE UPDATE ON ${out} WHEN ${changed} BEGIN SELECT RAISE(ABORT,'immutable_execution_identity');END;CREATE TRIGGER integration_receipt_outbox_retain BEFORE DELETE ON ${out} BEGIN SELECT RAISE(ABORT,'execution_history_required');END;`);
+  statements.push(executionIndexLegacyIntegrationReceipts(engine),
+  `CREATE INDEX integration_receipt_outbox_pending ON ${out}(tenant_id,node_id,state,id);CREATE INDEX integration_receipt_outbox_tenant_time ON ${out}(tenant_id,created_at,id);UPDATE ${table('schema_version')} SET version=2 WHERE version=1;`);
+  return statements.join('\n');
+}
+
+/** Schema1 archives have no outbox. Rebuild only the index of their retained
+ * receipts, in the import/upgrade transaction; this never confirms a receipt or
+ * creates execution permission. Tenant-bound imports cannot touch other rows. */
+export function executionIndexLegacyIntegrationReceipts(engine:'sqlite'|'postgres',tenantBound=false):string{
+  const table=(name:string)=>engine==='sqlite'?'collaboration_'+name:'collaboration.'+name;
+  const object=engine==='sqlite'?'json_object':'json_build_object';
+  return`INSERT INTO ${table('integration_receipt_outbox')}(tenant_id,id,revision,created_at,data,effect_id,native_receipt_id,node_id,state) SELECT r.tenant_id,'io:'||r.id,1,r.created_at,CAST(${object}('id','io:'||r.id,'revision','1','format','anyvia.integration.personal-receipt-outbox/1','effect_id',r.effect_id,'native_receipt_id',r.id,'node_id',e.node_id,'state','pending') AS TEXT),r.effect_id,r.id,e.node_id,'pending' FROM ${table('receipts')} r JOIN ${table('effects')} e ON e.tenant_id=r.tenant_id AND e.id=r.effect_id WHERE r.phase='integration'${tenantBound?' AND r.tenant_id='+(engine==='sqlite'?'?':'$1'):''};`;
+}
+
+/** Prior writers must be drained before this semantic migration. Existing
+ * pending integration effects become query-only; IDs, encrypted inputs,
+ * reservations, unknowns and receipt history remain intact. Older adapters
+ * reject schema 3, so rolling back code cannot restore handoff eligibility. */
+export function executionUpgrade2To3(engine:'sqlite'|'postgres'):string{
+  const table=(name:string)=>engine==='sqlite'?'collaboration_'+name:'collaboration.'+name;
+  return executionDrainPendingIntegration(engine)+`\nUPDATE ${table('schema_version')} SET version=3 WHERE version=2;`;
+}
+/** Only scan position is new. No permission, operation eligibility, reservation
+ * or unknown receipt changes. Apply under the same exclusive writer fence. */
+export function executionUpgrade3To4(engine:'sqlite'|'postgres'):string{
+  const table=engine==='sqlite'?'collaboration_integration_query_cursors':'collaboration.integration_query_cursors';
+  const node=engine==='sqlite'?'collaboration_nodes':'collaboration.nodes';
+  const value=(row:string,key:string)=>engine==='sqlite'?`json_extract(${row},'$.${key}')`:`(${row}::jsonb ->> '${key}')`;
+  const changed=['node_id','format'].map(key=>engine==='sqlite'?`${value('NEW.data',key)} IS NOT ${value('OLD.data',key)}`:`(NEW.data::jsonb -> '${key}') IS DISTINCT FROM (OLD.data::jsonb -> '${key}')`).join(' OR ');
+  const statements=[`CREATE TABLE ${table}(tenant_id TEXT NOT NULL,id TEXT NOT NULL,revision BIGINT NOT NULL CHECK(revision>0),created_at BIGINT NOT NULL,data TEXT NOT NULL,node_id TEXT NOT NULL,PRIMARY KEY(tenant_id,id),UNIQUE(tenant_id,node_id),CHECK(${value('data','id')}=id AND ${value('data','revision')}=CAST(revision AS TEXT)),FOREIGN KEY(tenant_id,node_id) REFERENCES ${node}(tenant_id,id) DEFERRABLE INITIALLY DEFERRED);`];
+  if(engine==='sqlite')statements.push(`CREATE TRIGGER integration_query_cursors_immutable BEFORE UPDATE ON ${table} WHEN ${changed} BEGIN SELECT RAISE(ABORT,'immutable_execution_identity');END;CREATE TRIGGER integration_query_cursors_retain BEFORE DELETE ON ${table} BEGIN SELECT RAISE(ABORT,'execution_history_required');END;`);
+  else statements.push(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY;ALTER TABLE ${table} FORCE ROW LEVEL SECURITY;CREATE POLICY tenant_scope ON ${table} USING(tenant_id=current_setting('anyvia.tenant',true)) WITH CHECK(tenant_id=current_setting('anyvia.tenant',true));CREATE FUNCTION collaboration.integration_query_cursors_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$ BEGIN IF TG_OP='DELETE' THEN RAISE EXCEPTION 'execution_history_required';END IF;IF ${changed} THEN RAISE EXCEPTION 'immutable_execution_identity';END IF;RETURN NEW;END $$;CREATE TRIGGER integration_query_cursors_immutable BEFORE UPDATE OR DELETE ON ${table} FOR EACH ROW EXECUTE FUNCTION collaboration.integration_query_cursors_immutable();`);
+  statements.push(`CREATE INDEX integration_query_cursors_tenant_time ON ${table}(tenant_id,created_at,id);CREATE INDEX integration_effect_query_scan ON ${engine==='sqlite'?'collaboration_effects':'collaboration.effects'}(tenant_id,node_id,state,id);UPDATE ${engine==='sqlite'?'collaboration_schema_version':'collaboration.schema_version'} SET version=4 WHERE version=3;`);
+  return statements.join('\n');
+}
+/** Semantic version fence: old runtimes must reject original-Personal effects
+ * instead of treating an empty legacy grant list as generic authorization.
+ * No new permissions, budgets or eligibility are created/backfilled. Existing
+ * effects and retained accounting bytes stay exact; apply with prior writers
+ * drained, under one exclusive migration transaction. */
+export function executionUpgrade4To5(engine:'sqlite'|'postgres'):string{
+  const changed=effectImmutableFields.map(field=>engine==='sqlite'
+    ?`json_extract(NEW.data,'$.${field}') IS NOT json_extract(OLD.data,'$.${field}')`
+    :`(NEW.data::jsonb -> '${field}') IS DISTINCT FROM (OLD.data::jsonb -> '${field}')`).join(' OR ');
+  const trigger=engine==='sqlite'
+    ?`DROP TRIGGER effects_immutable;CREATE TRIGGER effects_immutable BEFORE UPDATE ON collaboration_effects WHEN ${changed} BEGIN SELECT RAISE(ABORT,'immutable_execution_identity');END;`
+    :`CREATE OR REPLACE FUNCTION collaboration.effects_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$ BEGIN IF TG_OP='DELETE' THEN RAISE EXCEPTION 'execution_history_required';END IF;IF ${changed} THEN RAISE EXCEPTION 'immutable_execution_identity';END IF;RETURN NEW;END $$;`;
+  return trigger+`\nUPDATE ${engine==='sqlite'?'collaboration_schema_version':'collaboration.schema_version'} SET version=5 WHERE version=4;`;
+}
+/** Semantic writer barrier for Original-bound enrollment/2. No permission,
+ * receipt, key, budget or historical eligibility is backfilled. Pre-barrier
+ * experimental enrollment/2 rows without their enforcement tag stay closed;
+ * published legacy host/1 credentials retain their existing behavior. */
+export function executionUpgrade5To6(engine:'sqlite'|'postgres'):string{
+  return`UPDATE ${engine==='sqlite'?'collaboration_schema_version':'collaboration.schema_version'} SET version=6 WHERE version=5;`;
+}
+/** A tenant-bound import uses a SQL parameter, never interpolated identity. */
+export function executionDrainPendingIntegration(engine:'sqlite'|'postgres',tenantBound=false):string{
+  const table=(name:string)=>engine==='sqlite'?'collaboration_'+name:'collaboration.'+name;
+  const data=engine==='sqlite'
+    ?"json_set(data,'$.state','integration_unknown','$.reason','contract_upgrade_drain_only','$.revision',CAST(revision+1 AS TEXT))"
+    :"CAST(data::jsonb || jsonb_build_object('state','integration_unknown','reason','contract_upgrade_drain_only','revision',CAST(revision+1 AS TEXT)) AS TEXT)";
+  return`UPDATE ${table('effects')} SET state='integration_unknown',data=${data},revision=revision+1 WHERE state='integration_pending' AND operation LIKE 'integration:%'${tenantBound?' AND tenant_id='+(engine==='sqlite'?'?':'$1'):''};`;
 }

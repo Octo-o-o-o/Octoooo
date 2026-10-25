@@ -1,3 +1,4 @@
+import {personalMemoryOwnerIntentObjects} from './personal-memory-owner-intent-schema.js';
 import {personalSaydoBusinessDDL} from './personal-saydo-business-schema.js';
 import {migratePersonalFollowups} from './personal-followup-schema.js';
 import {migratePersonalMaintenance} from './personal-maintenance-schema.js';
@@ -20,12 +21,23 @@ import {migratePersonalMcpIdentity} from "./personal-mcp-identity-schema.js";
 import {migrateNativeStatus} from "./personal-native-status-schema.js";
 import {migratePersonalDataOwner} from "./personal-data-owner-schema.js";
 import {migratePersonalAuthMaintenance} from "./personal-auth-maintenance-schema.js";
+import {migratePersonalRecoverySource,personalRecoverySourceObjects} from './personal-recovery-source-schema.js';
+import {migratePersonalIntegrationIndex,personalIntegrationObjects} from './personal-integration-schema.js';
+import {personalIntegrationMemoryUseObjects} from './personal-integration-memory-use-schema.js';
+import {personalIntegrationAuthObjects} from './personal-integration-auth-schema.js';
+import {personalIntegrationPairingObjects} from './personal-integration-pairing-schema.js';
 import { migrateMandateReviewSchema } from "./mandate-review-schema.js";
 import type Database from "better-sqlite3";
 import {detachRestoredUpgradeWatermark} from "../../upgrade-write-watermark.js";
 
 /** Registry is also the restore policy. Payloads and user labels live only in AEAD objects. */
 export const personalObjects = [
+ ...personalRecoverySourceObjects,
+ ...personalIntegrationObjects,
+ ...personalIntegrationMemoryUseObjects,
+ ...personalIntegrationAuthObjects,
+ ...personalIntegrationPairingObjects,
+ ...personalMemoryOwnerIntentObjects,
  {table:"personal_followup_compilers",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_maintenance_jobs",content:"encrypted_reference",restore:"quarantine"},
  ...personalArtifactObjects,
@@ -54,6 +66,8 @@ export const personalObjects = [
  {table:"personal_product_connections",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_product_connection_versions",content:"encrypted_reference",restore:"retain"},
  {table:"personal_product_connection_state",content:"metadata",restore:"retain"},
+ // Bridge indexes retain history; authority always comes from the quarantined parent connection and original boundary.
+ {table:"personal_product_bridge_objects",content:"encrypted_reference",restore:"retain"},
  {table:"personal_connections",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_connection_attempts",content:"encrypted_reference",restore:"quarantine"},
  {table:"personal_connection_versions",content:"encrypted_reference",restore:"retain"},
@@ -299,6 +313,8 @@ CREATE TRIGGER IF NOT EXISTS personal_data_context_identity BEFORE UPDATE ON per
   db.transaction(()=>migrateClaudeInvocations(db)).immediate();
   db.transaction(()=>migrateOpenCodeInvocations(db)).immediate();
   db.transaction(()=>migrateOpenClawInvocations(db)).immediate();
+  migratePersonalRecoverySource(db);
+  migratePersonalIntegrationIndex(db);
 }
 
 function migratePersonalHistory(db: Database.Database): void {

@@ -24,6 +24,10 @@
       "types": "./dist/source-http.d.ts",
       "import": "./dist/source-http.js"
     },
+    "./integration": {
+      "types": "./dist/integration.d.ts",
+      "import": "./dist/integration.js"
+    },
     "./execution": {
       "types": "./dist/execution.d.ts",
       "import": "./dist/execution.js"

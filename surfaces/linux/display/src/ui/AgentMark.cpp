@@ -1,3 +1,4 @@
+#include "BrandAssets.generated.h"
 #include "ui/AgentMark.h"
 
 #include <QFile>
@@ -80,11 +81,13 @@ bool paint_agent_mark(QPainter* painter, const QRect& box, const QString& id, co
 }
 
 void paint_anyvia_mark(QPainter* painter, const QRect& box, bool light_background) {
-    // Same approved geometry as docs/brand/anyvia-mark.svg, without a backing tile.
-    QByteArray svg=R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 162.9 124"><path fill="INK" d="M3.27 94.71 A3.46 3.46 0 0 0 6.22 100.00 L40.27 100.00 A5.41 5.41 0 0 0 44.88 97.43 L88.15 27.15 A3.03 3.03 0 0 0 88.21 24.07 L77.55 5.16 A10.82 10.82 0 0 0 58.92 4.79 Z"/><path fill="COPPER" d="M77.46 52.01 A2.60 2.60 0 0 1 79.74 48.16 L106.75 48.16 A3.46 3.46 0 0 1 109.75 49.88 L136.59 96.10 A2.60 2.60 0 0 1 134.34 100.00 L106.65 100.00 A4.76 4.76 0 0 1 102.47 97.53 Z"/></svg>)";
-    svg.replace("INK",light_background?"#252B22":"#F2EEE5");
-    svg.replace("COPPER",light_background?"#B76546":"#D99270");
-    QSvgRenderer renderer(svg);renderer.render(painter,QRectF(box));
+    using namespace brand01;
+    const char* svg = box.width() <= 24 ? (light_background ? micro_color : micro_reverse)
+        : box.width() <= 32 ? (light_background ? small_color : small_reverse)
+        : (light_background ? compact_color : compact_reverse);
+    QSvgRenderer renderer{QByteArray(svg)};
+    renderer.setAspectRatioMode(Qt::KeepAspectRatio);
+    renderer.render(painter, QRectF(box));
 }
 
 }  // namespace anyvia::display

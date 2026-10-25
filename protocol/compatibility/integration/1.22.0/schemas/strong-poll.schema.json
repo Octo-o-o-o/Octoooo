@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anyvia.octoooo.com/spec/integration/1.1/strong-poll",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "octodesk.native.strong-poll/1"
+    },
+    "contractVersion": {
+      "const": "1.22.0"
+    },
+    "schemaDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "connectionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "connectionEpoch": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "pollId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "nonce": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "streamId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            "streamEpoch": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "sequence": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            }
+          },
+          "required": [
+            "streamId",
+            "streamEpoch",
+            "sequence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    }
+  },
+  "required": [
+    "format",
+    "contractVersion",
+    "schemaDigest",
+    "connectionId",
+    "connectionEpoch",
+    "pollId",
+    "nonce",
+    "cursor",
+    "limit"
+  ],
+  "additionalProperties": false
+}

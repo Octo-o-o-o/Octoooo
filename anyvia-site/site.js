@@ -1,8 +1,9 @@
 (()=>{
 const root=document.documentElement, mq=matchMedia('(prefers-color-scheme: dark)');
 const theme=document.querySelector('#appearance'),language=document.querySelector('#language');theme.value=root.dataset.themePreference;
-function applyTheme(){root.dataset.theme=theme.value==='system'?(mq.matches?'dark':'light'):theme.value;root.dataset.themePreference=theme.value;try{localStorage.setItem('anyvia-theme',theme.value);}catch{/* 存储不可用时保留当前页面内的选择。 */}}
+function applyTheme(){root.dataset.theme=theme.value==='system'?(mq.matches?'dark':'light'):theme.value;root.dataset.themePreference=theme.value;const chrome=document.querySelector('meta[name="theme-color"]');if(chrome)chrome.content=window.getComputedStyle(root).getPropertyValue('--bg').trim();try{localStorage.setItem('anyvia-theme',theme.value);}catch{/* 存储不可用时保留当前页面内的选择。 */}}
 theme.addEventListener('change',applyTheme);mq.addEventListener('change',()=>{if(theme.value==='system')applyTheme();});
+applyTheme();
 const originals=new WeakMap(),attributes=new WeakMap(),dict=window.ANYVIA_EN||{};
 function translate(){const en=root.dataset.lang==='en';root.lang=en?'en':'zh-CN';const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())!==null){if(node.parentElement.closest('script,style,noscript,#language'))continue;const raw=node.textContent,key=raw.trim();if(!key)continue;if(/[\u3400-\u9fff]/.test(key)){originals.set(node,raw);if(en&&dict[key])node.textContent=raw.replace(key,dict[key]);}else if(!en&&originals.has(node))node.textContent=originals.get(node);}
 document.querySelectorAll('[aria-label],img[alt]').forEach(el=>{for(const attr of ['aria-label','alt']){if(!el.hasAttribute(attr))continue;let values=attributes.get(el)||{};const value=el.getAttribute(attr);if(/[\u3400-\u9fff]/.test(value))values[attr]=value;attributes.set(el,values);if(en&&dict[values[attr]])el.setAttribute(attr,dict[values[attr]]);else if(!en&&values[attr])el.setAttribute(attr,values[attr]);}});

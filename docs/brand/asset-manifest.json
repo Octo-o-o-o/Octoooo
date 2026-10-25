@@ -1,0 +1,825 @@
+{
+  "schema": 1,
+  "source": "source/brand01",
+  "masterSHA256": "b544df7bc2b37dd1f270178a3739ec028d89e2e2ffe2e7b9147b03d2049a6d75",
+  "geometryLocked": true,
+  "uiColorsApplied": true,
+  "outputs": [
+    {
+      "path": "docs/brand/anyvia-mark.svg",
+      "bytes": 670,
+      "sha256": "b544df7bc2b37dd1f270178a3739ec028d89e2e2ffe2e7b9147b03d2049a6d75",
+      "source": "core/standard/svg/color/A.svg"
+    },
+    {
+      "path": "docs/brand/anyvia-mark-white-on-black.svg",
+      "bytes": 670,
+      "sha256": "c14094d18d830690e7d7278b02c594c1d32ef20e5e8ff33b4f5e0f89d5d2ab02",
+      "source": "core/standard/svg/reverse/A.svg"
+    },
+    {
+      "path": "docs/brand/anyvia-mark-black.svg",
+      "bytes": 670,
+      "sha256": "b76fdf4eee123727c7851ed4e9ca888f9c1ff46641649ed4f75e4c92a632d499",
+      "source": "core/standard/svg/mono-black/A.svg"
+    },
+    {
+      "path": "docs/brand/anyvia-mark-white.svg",
+      "bytes": 670,
+      "sha256": "8a4511f94ba1988da42ef110cdd8b0fe9fc0bd3969848d1bbc91b381d2e7c855",
+      "source": "core/standard/svg/mono-white/A.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-micro-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-micro.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-micro-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-micro.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-micro-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-micro.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-small-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-small.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-small-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-small.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-small-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-small.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-compact-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-compact.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-compact-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-compact.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-compact-color.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "core/ui/svg/color/A-compact.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-micro-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-micro.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-micro-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-micro.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-micro-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-micro.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-small-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-small.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-small-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-small.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-small-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-small.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-compact-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-compact.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-compact-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-compact.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-compact-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "core/ui/svg/reverse/A-compact.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-micro-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-micro.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-micro-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-micro.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-micro-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-micro.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-small-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-small.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-small-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-small.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-small-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-small.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-compact-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-compact.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-compact-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-compact.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-compact-mono-black.svg",
+      "bytes": 687,
+      "sha256": "839c312f929ac78e399b42801a112ea15d37dfe5af03fc89fdec26149a8cd8d9",
+      "source": "core/ui/svg/mono-black/A-compact.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-micro-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-micro.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-micro-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-micro.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-micro-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-micro.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-small-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-small.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-small-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-small.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-small-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-small.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-compact-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-compact.svg"
+    },
+    {
+      "path": "apps/web/public/brand/A-compact-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-compact.svg"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia/A-compact-mono-white.svg",
+      "bytes": 687,
+      "sha256": "3574a0c6c3a8ba0732410673c2fa369495f72fbb13c4567a1c97a3245a359f60",
+      "source": "core/ui/svg/mono-white/A-compact.svg"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-standard-color.svg",
+      "bytes": 670,
+      "sha256": "b544df7bc2b37dd1f270178a3739ec028d89e2e2ffe2e7b9147b03d2049a6d75",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-standard-reverse.svg",
+      "bytes": 670,
+      "sha256": "c14094d18d830690e7d7278b02c594c1d32ef20e5e8ff33b4f5e0f89d5d2ab02",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/src/shared/brand/A-standard-mono-black.svg",
+      "bytes": 670,
+      "sha256": "b76fdf4eee123727c7851ed4e9ca888f9c1ff46641649ed4f75e4c92a632d499",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/src/owner/anyvia-mark.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/src/owner/anyvia-mark-dark.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/anyvia-mark.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/anyvia-mark-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia-mark.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia-mark-reverse.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/brand/anyvia-mark-compact.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "web/favicon.svg",
+      "bytes": 1392,
+      "sha256": "c94476159974418b48f46e5d4051ba9dfb6d3c783163c1ac991ba2cca4fe75c9",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "web/icons/icon.svg",
+      "bytes": 816,
+      "sha256": "56ddfd4f3314e6334a8c70c01c37ee0a5b39d69d35dd214a572ce6d4c330e221",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "web/icons/icon-192.png",
+      "bytes": 2667,
+      "sha256": "e1ba09c7ae6e19b04cd4e220c45c2688dabdbdbaec0262ccde3af3d7abfcf534",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "web/icons/icon-512.png",
+      "bytes": 9980,
+      "sha256": "05a8c7f36fe79995559d6f0de0d668297cb21951351bf4e9b29a347c1d8cd0af",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "web/icons/icon-maskable-512.png",
+      "bytes": 9980,
+      "sha256": "05a8c7f36fe79995559d6f0de0d668297cb21951351bf4e9b29a347c1d8cd0af",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/legacy/favicon.svg",
+      "bytes": 1392,
+      "sha256": "c94476159974418b48f46e5d4051ba9dfb6d3c783163c1ac991ba2cca4fe75c9",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/legacy/icons/icon.svg",
+      "bytes": 816,
+      "sha256": "56ddfd4f3314e6334a8c70c01c37ee0a5b39d69d35dd214a572ce6d4c330e221",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/legacy/icons/icon-192.png",
+      "bytes": 2667,
+      "sha256": "e1ba09c7ae6e19b04cd4e220c45c2688dabdbdbaec0262ccde3af3d7abfcf534",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/legacy/icons/icon-512.png",
+      "bytes": 9980,
+      "sha256": "05a8c7f36fe79995559d6f0de0d668297cb21951351bf4e9b29a347c1d8cd0af",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/legacy/icons/icon-maskable-512.png",
+      "bytes": 9980,
+      "sha256": "05a8c7f36fe79995559d6f0de0d668297cb21951351bf4e9b29a347c1d8cd0af",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/public/favicon.svg",
+      "bytes": 1392,
+      "sha256": "c94476159974418b48f46e5d4051ba9dfb6d3c783163c1ac991ba2cca4fe75c9",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/public/icons/icon.svg",
+      "bytes": 816,
+      "sha256": "56ddfd4f3314e6334a8c70c01c37ee0a5b39d69d35dd214a572ce6d4c330e221",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/public/icons/icon-192.png",
+      "bytes": 2667,
+      "sha256": "e1ba09c7ae6e19b04cd4e220c45c2688dabdbdbaec0262ccde3af3d7abfcf534",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/public/icons/icon-512.png",
+      "bytes": 9980,
+      "sha256": "05a8c7f36fe79995559d6f0de0d668297cb21951351bf4e9b29a347c1d8cd0af",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "apps/web/public/icons/icon-maskable-512.png",
+      "bytes": 9980,
+      "sha256": "05a8c7f36fe79995559d6f0de0d668297cb21951351bf4e9b29a347c1d8cd0af",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-16.png",
+      "bytes": 451,
+      "sha256": "9bb2b1f59fddc2166d9eac525f063d16a619a469bd9535b1be24d660750b7c2b",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-24.png",
+      "bytes": 667,
+      "sha256": "72ae1b71856d59e832b2cd926ea9bf989afeb25337e5027ad46968fb96f6147d",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-32.png",
+      "bytes": 806,
+      "sha256": "8c5236c5892bc6574c0a6648d072e62bd9044e594b50cd3e3ebb48d7bf6f142d",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-48.png",
+      "bytes": 1134,
+      "sha256": "211ec8b4d91e64f0da9b093f7d75936164f7b8a0c244c1b54c4d8933ecedb217",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-64.png",
+      "bytes": 1582,
+      "sha256": "5766e68c3675e4ad3cd38316a3be42ddb3f8d9f2080457d4b3a0dfd323c8d566",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-180.png",
+      "bytes": 3959,
+      "sha256": "60e8d5fc26ee5a75620cb980c81ce89d3cdf236455339e2e282be17d12924126",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-192.png",
+      "bytes": 4062,
+      "sha256": "52fa0f6ddb4c9210c433be382f3ed84ffea1422f921699d17f7cfd2634ffb7be",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-512.png",
+      "bytes": 15506,
+      "sha256": "d4a4294ce37627bad1a5c80fc1025939e19df13bd40a0289f978e232a1549936",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon.svg",
+      "bytes": 1392,
+      "sha256": "c94476159974418b48f46e5d4051ba9dfb6d3c783163c1ac991ba2cca4fe75c9",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/favicon.svg",
+      "bytes": 1392,
+      "sha256": "c94476159974418b48f46e5d4051ba9dfb6d3c783163c1ac991ba2cca4fe75c9",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/favicon-32.png",
+      "bytes": 579,
+      "sha256": "57f56f42fb2053500622c76594edf26adcfab6bffaf7bfe9677e7663de2a7cea",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/apple-touch-icon.png",
+      "bytes": 2504,
+      "sha256": "3b92d1416fce96324d2b5f1c48139d3219fa4fc065284c21d15a39e55bf07bf0",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-ios-light.svg",
+      "bytes": 816,
+      "sha256": "56ddfd4f3314e6334a8c70c01c37ee0a5b39d69d35dd214a572ce6d4c330e221",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-ios-light-1024.png",
+      "bytes": 28920,
+      "sha256": "4de0e583d0cbadc6920188fb1556d2b4ffed5da48a5489be7f79178fe51a9e85",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-ios-dark.svg",
+      "bytes": 816,
+      "sha256": "8cd738935590929d5ba8bf16e6f2786f1bff3fee1b89bf85f80d442cbbef35aa",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-ios-dark-1024.png",
+      "bytes": 28784,
+      "sha256": "8e78aca0e91dc78f196e7adcfed52b84560d3a513e7bb569868e8ecbbcff2967",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-android-bg-fg.svg",
+      "bytes": 773,
+      "sha256": "95335356c4510bf13f69e71ed2a9bf171f675381134e4f3f4939486f2eeafc98",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-watch-mono.svg",
+      "bytes": 670,
+      "sha256": "8a4511f94ba1988da42ef110cdd8b0fe9fc0bd3969848d1bbc91b381d2e7c855",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-watch-mono-1024.png",
+      "bytes": 38932,
+      "sha256": "f0568634968766d60e3f9d981ba13974425437911f949d126ea98fd751e4588b",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-1024.png",
+      "bytes": 28920,
+      "sha256": "4de0e583d0cbadc6920188fb1556d2b4ffed5da48a5489be7f79178fe51a9e85",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-1024-dark.png",
+      "bytes": 28784,
+      "sha256": "8e78aca0e91dc78f196e7adcfed52b84560d3a513e7bb569868e8ecbbcff2967",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-iOS-1024-tinted.png",
+      "bytes": 14556,
+      "sha256": "675edb2835e9079eaab326d7e852d10d1f0e1513ed44619d2a9f823e2d644e72",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-watchOS-1024.png",
+      "bytes": 14556,
+      "sha256": "675edb2835e9079eaab326d7e852d10d1f0e1513ed44619d2a9f823e2d644e72",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkMicro.imageset/mark-color-1x.png",
+      "bytes": 667,
+      "sha256": "72ae1b71856d59e832b2cd926ea9bf989afeb25337e5027ad46968fb96f6147d",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkMicro.imageset/mark-color-2x.png",
+      "bytes": 1134,
+      "sha256": "211ec8b4d91e64f0da9b093f7d75936164f7b8a0c244c1b54c4d8933ecedb217",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkMicro.imageset/mark-color-3x.png",
+      "bytes": 1826,
+      "sha256": "82e09768ce0a5105a8121a658ea66cf9a1cf547d771cf4a077e5065b92e4ff2a",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkMicro.imageset/mark-reverse-1x.png",
+      "bytes": 661,
+      "sha256": "ac4e8850eaf7eb9fc031f2aeab6f8bf3f12c8decd307b0df3db9b90ef755e242",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkMicro.imageset/mark-reverse-2x.png",
+      "bytes": 1125,
+      "sha256": "160679d997f47c06122486e54bd0430672dd2fb0c0c943e43e4ca3c719137d0f",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkMicro.imageset/mark-reverse-3x.png",
+      "bytes": 1797,
+      "sha256": "def2265e5125f84c042ce5dc1c33cdb9a1c2676f8b1293bc41e42daeddc25d52",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkMicro.imageset/Contents.json",
+      "bytes": 1032,
+      "sha256": "55d2a94289c0d4dea2ffe54b344a67159c8442e03aece5e4bdb3cf4866cab65c",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkSmall.imageset/mark-color-1x.png",
+      "bytes": 806,
+      "sha256": "8c5236c5892bc6574c0a6648d072e62bd9044e594b50cd3e3ebb48d7bf6f142d",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkSmall.imageset/mark-color-2x.png",
+      "bytes": 1582,
+      "sha256": "5766e68c3675e4ad3cd38316a3be42ddb3f8d9f2080457d4b3a0dfd323c8d566",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkSmall.imageset/mark-color-3x.png",
+      "bytes": 2144,
+      "sha256": "f6dadb6356ebb11a6eb9d9d8f7c69255c1fb581550c2b4e366286d4139fe84ad",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkSmall.imageset/mark-reverse-1x.png",
+      "bytes": 795,
+      "sha256": "85bd048c006487a33820867871dbd7ccdda17a196e32f2d686f3006d1fe498ed",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkSmall.imageset/mark-reverse-2x.png",
+      "bytes": 1567,
+      "sha256": "14a47f2666f3eee0b1fa04df5a3d3073f3453a61ef645c87774950007149c48e",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkSmall.imageset/mark-reverse-3x.png",
+      "bytes": 2118,
+      "sha256": "b2b459dc6bdf1f15fb9fc1cff2f9686598eea667519526823a5c46fab2baacaa",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkSmall.imageset/Contents.json",
+      "bytes": 1032,
+      "sha256": "55d2a94289c0d4dea2ffe54b344a67159c8442e03aece5e4bdb3cf4866cab65c",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkCompact.imageset/mark-color-1x.png",
+      "bytes": 1134,
+      "sha256": "211ec8b4d91e64f0da9b093f7d75936164f7b8a0c244c1b54c4d8933ecedb217",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkCompact.imageset/mark-color-2x.png",
+      "bytes": 2144,
+      "sha256": "f6dadb6356ebb11a6eb9d9d8f7c69255c1fb581550c2b4e366286d4139fe84ad",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkCompact.imageset/mark-color-3x.png",
+      "bytes": 3365,
+      "sha256": "d3ec4bd6aa372450654ecb13ddc58c0031827419e951a5f4cb8607fbdb9ccc70",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkCompact.imageset/mark-reverse-1x.png",
+      "bytes": 1125,
+      "sha256": "160679d997f47c06122486e54bd0430672dd2fb0c0c943e43e4ca3c719137d0f",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkCompact.imageset/mark-reverse-2x.png",
+      "bytes": 2118,
+      "sha256": "b2b459dc6bdf1f15fb9fc1cff2f9686598eea667519526823a5c46fab2baacaa",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkCompact.imageset/mark-reverse-3x.png",
+      "bytes": 3318,
+      "sha256": "0ddb528994856492d6068e6571aa6165c2348609d1ea8bf37b6ede3dc8af751d",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/apple/Assets.xcassets/AnyviaMarkCompact.imageset/Contents.json",
+      "bytes": 1032,
+      "sha256": "55d2a94289c0d4dea2ffe54b344a67159c8442e03aece5e4bdb3cf4866cab65c",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/macos/Assets/Anyvia.icns",
+      "bytes": 79018,
+      "sha256": "2d1f5c4ae0371f769c1f24bb6ebf7cd557434119b97d5d9d0925c2c8563e4cc1",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/macos/BrandAssets.generated.swift",
+      "bytes": 31211,
+      "sha256": "3ea3de29b4c72b2083cbb25cde99cbc29137e4e2ce0c7e9227eaeeefe2bc4f6e",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "bytes": 896,
+      "sha256": "e49e0cb39c1e17f0221e7115afe811122cebadcd5c641ee8169cc8ff9491664f",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/res/drawable/ic_launcher_monochrome.xml",
+      "bytes": 896,
+      "sha256": "363273dc63f1e7fe4f17a481538eab8047f6dc7131c078d5129dba6333beee4f",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/res/drawable/ic_anyvia.xml",
+      "bytes": 903,
+      "sha256": "15542d5b93295807d20f6f1f138ec6e0642b88a5947afffe520155ad8c134e01",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/res/drawable/ic_anyvia_dark.xml",
+      "bytes": 903,
+      "sha256": "46893f37bc631de44661dc548c44ab6af7b0a718b57af022f7532b8510c81612",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/android/wear/src/main/res/drawable/ic_launcher_foreground.xml",
+      "bytes": 896,
+      "sha256": "e49e0cb39c1e17f0221e7115afe811122cebadcd5c641ee8169cc8ff9491664f",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/android/wear/src/main/res/drawable/ic_launcher_monochrome.xml",
+      "bytes": 896,
+      "sha256": "363273dc63f1e7fe4f17a481538eab8047f6dc7131c078d5129dba6333beee4f",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/AppScope/resources/base/media/foreground.png",
+      "bytes": 15506,
+      "sha256": "d4a4294ce37627bad1a5c80fc1025939e19df13bd40a0289f978e232a1549936",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/AppScope/resources/base/media/start_icon.png",
+      "bytes": 4603,
+      "sha256": "36a82fc158957aaac5258430bcfb8f05e2514b0d3d37474558ef7032111c7346",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/AppScope/resources/dark/media/foreground.png",
+      "bytes": 15342,
+      "sha256": "94ab500666db9fd4178dc72dc394142e1df0214c9206596372088777558bdc52",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/AppScope/resources/dark/media/start_icon.png",
+      "bytes": 4513,
+      "sha256": "34d90aa0c17a3c2a5348ce8a1e7f5be5a8c9872bf10fc1dab60e637b468ac174",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/AppScope/resources/dark/media/background.png",
+      "bytes": 7123,
+      "sha256": "20cb834c4f714e5c8e14b01a6830ad137423202b823adaec63b9ea4a9cf9ae79",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/harmonyos/entry/src/main/resources/dark/element/color.json",
+      "bytes": 99,
+      "sha256": "9575f77cbbbd619d44baa18b61ecf9d97d3bd0ee3923ea32a13559ab33c7d81d",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/anyvia.svg",
+      "bytes": 687,
+      "sha256": "25388266b425251fbb5234ef1c8b27605563be2fa883fbd46120e9af300b3f97",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/linux/display/assets/marks/anyvia_dark.svg",
+      "bytes": 687,
+      "sha256": "87346815103d983fafd09ac095c16da190bc16bf8337a530aeb4a32c5bd111dc",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/linux/display/src/ui/BrandAssets.generated.h",
+      "bytes": 4634,
+      "sha256": "49f39d4ce5a9d9aa9955cc7e186d03f9011396bd33e4fa9cf97d15ce0dd966af",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/anyvia.ico",
+      "bytes": 24586,
+      "sha256": "24debe5a55929ce860df72307b1fefe8788b9ff2e6d64a2d75a3b3866984561a",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/anyvia-tray-light.ico",
+      "bytes": 25813,
+      "sha256": "41ee56340886bc8f3749d08aed18c46bd0d80ac3351dfe4a2f6a58005ecd6d13",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/anyvia-tray-dark.ico",
+      "bytes": 25495,
+      "sha256": "0def0ada497ecdbfcc4fe0bd5264e6dcf21f970573f1c2ba2102ba9e73f97209",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/anyvia-header.png",
+      "bytes": 6858,
+      "sha256": "fea22afe91a230e00e9c97df80bd2fc4c3b07cda7e22c7b0e96e3a1dde6cf085",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/anyvia-header-dark.png",
+      "bytes": 6749,
+      "sha256": "97b8dbddcb5e998555035c5dd260a913a99a939b9eb8ab59d8d200ca2615cf11",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/anyvia-header-mono.png",
+      "bytes": 6795,
+      "sha256": "11fb39a94b30b2823e8837dff6b80d2e92eb5664210301b32c0b074141bdebca",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/windows-brand.json",
+      "bytes": 974,
+      "sha256": "7e550bba7ec6ad6e6e39335c20045a2f10bc9300eb9096286169260e321d121a",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "firmware/tab5/main/octo_brand.h",
+      "bytes": 10795,
+      "sha256": "e73fef4727a678cbeca4b9cf211e6fbed5a7a4c45376b96fd82fdb5e89ebd888",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/og.svg",
+      "bytes": 1244,
+      "sha256": "6469bc1f55ccead8ef172aa1239088edc2e4038f6f9901392d4aff0d9bf17232",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "anyvia-site/assets/og.png",
+      "bytes": 64008,
+      "sha256": "7db2123175e297ac583f974c5260caa01c5d4937df9ce75750a734659aa5268c",
+      "source": "generated from approved A"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 import {createContext,useCallback,useContext,useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import type {PersonalSpace,PersonalVaultStatus} from "@anyvia/contracts/types";
 import type {OwnerClient} from "./client.js";
+import {NavIcon} from "../shared/nav-icon.js";
+import {t} from "../shared/i18n.js";
 
 export const workspaceLifetime=(s:PersonalVaultStatus)=>JSON.stringify([s.nodeId,s.ownerId,s.state,s.authorityEpoch,s.vaultGeneration,s.restrictionSequence,s.restoreQuarantined]);
 export interface PersonalWorkspaceState {
@@ -67,6 +69,6 @@ export function PersonalWorkspaceSelector({onScopeChange}:{onScopeChange?:()=>vo
       {workspace.spaces.map(space=><option key={space.id} value={space.id}>{space.name}</option>)}
     </select></div>}
     {workspace.error&&<p role="alert">{workspace.error}</p>}
-    <button type="button" disabled={workspace.loading} onClick={()=>void workspace.refresh()}>刷新空间状态</button>
+    <button type="button" className="nav-item" aria-label={t("owner.navigation.refreshSpaceDescription")} title={t("owner.navigation.refreshSpaceDescription")} disabled={workspace.loading} onClick={()=>void workspace.refresh()}><NavIcon name="refresh"/><span className="nav-label">{t("owner.navigation.refreshSpace")}</span></button>
   </div>;
 }

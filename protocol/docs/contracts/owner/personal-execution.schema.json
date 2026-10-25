@@ -1,0 +1,3015 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:octoooo:schema:owner-personal-execution:1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "hostIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "certificate",
+        "fingerprint",
+        "installationId",
+        "ticketPublicKey",
+        "address"
+      ],
+      "properties": {
+        "certificate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$"
+        },
+        "installationId": {
+          "$ref": "#/$defs/id"
+        },
+        "ticketPublicKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "address": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "host",
+                "port"
+              ],
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authenticated",
+        "tenantId",
+        "actorId",
+        "deviceId",
+        "csrf",
+        "strongAuthAt"
+      ],
+      "properties": {
+        "authenticated": {
+          "const": true
+        },
+        "tenantId": {
+          "$ref": "#/$defs/id"
+        },
+        "actorId": {
+          "$ref": "#/$defs/id"
+        },
+        "deviceId": {
+          "$ref": "#/$defs/id"
+        },
+        "csrf": {
+          "$ref": "#/$defs/id"
+        },
+        "strongAuthAt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "integrationChallenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "challengeId",
+        "operationId",
+        "operation",
+        "spaceId",
+        "workspaceId",
+        "nativeObjectId",
+        "nativeRevision",
+        "commandInputDigest",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "authentication_challenge"
+        },
+        "challengeId": {
+          "$ref": "#/$defs/id"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "operation": {
+          "enum": [
+            "connection.probe",
+            "connection.health",
+            "connection.discovery",
+            "connection.pair",
+            "connection.approve",
+            "connection.rotate",
+            "connection.revoke",
+            "connection.drain",
+            "task.create",
+            "task.get",
+            "session.get",
+            "plan.get",
+            "loop.get",
+            "approval.get",
+            "approval.decisionStatus",
+            "schedule.get",
+            "usage.get",
+            "task.history",
+            "session.history",
+            "loop.iterations",
+            "loop.checkpoints",
+            "schedule.history",
+            "schedule.missed",
+            "artifacts.manifest",
+            "task.list",
+            "session.list",
+            "plan.list",
+            "loop.list",
+            "approval.list",
+            "schedule.list",
+            "memory.list",
+            "session.bind",
+            "task.append",
+            "session.append",
+            "task.steer",
+            "session.steer",
+            "task.cancel",
+            "session.cancel",
+            "plan.cancel",
+            "loop.cancel",
+            "plan.create",
+            "plan.revise",
+            "plan.input",
+            "plan.run",
+            "plan.pause",
+            "loop.pause",
+            "plan.resume",
+            "loop.resume",
+            "loop.create",
+            "loop.reviseGoal",
+            "loop.start",
+            "loop.stepOnce",
+            "loop.renewLease",
+            "loop.reviseBudgets",
+            "schedule.create",
+            "schedule.update",
+            "schedule.import",
+            "schedule.enable",
+            "schedule.disable",
+            "schedule.delete",
+            "schedule.runNow",
+            "schedule.fireOccurrence",
+            "schedule.catchUp",
+            "schedule.transferPrepare",
+            "schedule.transferFence",
+            "schedule.transferCommit",
+            "schedule.transferActivate",
+            "schedule.transferStatus",
+            "approval.decision",
+            "memory.query",
+            "memory.get",
+            "memory.prepareContext",
+            "memory.contextReceipt",
+            "memory.propose",
+            "memory.review",
+            "memory.apply",
+            "memory.correct",
+            "memory.forget",
+            "memory.revocations",
+            "memory.syncStatus",
+            "artifacts.read",
+            "artifacts.patch",
+            "artifacts.deliveryReceipt",
+            "replication.subscribe",
+            "replication.resumeCursor",
+            "replication.snapshot",
+            "operation.get",
+            "replication.getOperation",
+            "replication.tombstone",
+            "replication.permissionInvalidation",
+            "replication.recoveryStatus",
+            "memory.resolveRecipients",
+            "memory.resolveProposalTarget",
+            "memory.compileProposal",
+            "memory.prepareProposal",
+            "memory.submitPreparedProposal",
+            "memory.getPreparedProposal",
+            "connection.modelRoute",
+            "memory.sourceAuthorityGet",
+            "memory.compilerGet"
+          ]
+        },
+        "spaceId": {
+          "$ref": "#/$defs/id"
+        },
+        "workspaceId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nativeObjectId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nativeRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "commandInputDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "integrationNativeIds": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessionId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attemptId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "planId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "loopId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "iterationId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scheduleId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "taskId",
+        "sessionId",
+        "runId",
+        "attemptId",
+        "planId",
+        "loopId",
+        "iterationId",
+        "approvalId",
+        "scheduleId"
+      ],
+      "additionalProperties": false
+    },
+    "integrationReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "deliveryState",
+        "executionState",
+        "nativeIds",
+        "reason",
+        "receivedAt",
+        "payloadDigest"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "deliveryState": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "unknown"
+          ]
+        },
+        "executionState": {
+          "anyOf": [
+            {
+              "enum": [
+                "queued",
+                "running",
+                "waiting_input",
+                "waiting_approval",
+                "pausing",
+                "paused",
+                "cancelling",
+                "cancelled",
+                "succeeded",
+                "failed",
+                "reconciling"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nativeIds": {
+          "$ref": "#/$defs/integrationNativeIds"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "receivedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "integrationPairingStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setupId",
+        "operationId",
+        "connectionId",
+        "hostId",
+        "instanceId",
+        "checkoutId",
+        "profileId",
+        "kind",
+        "workspaceId",
+        "revision",
+        "state",
+        "phase",
+        "grantExpiresAt",
+        "originalGrantState",
+        "probeExpiresAt",
+        "executionAuthorized",
+        "fileName",
+        "file",
+        "contractVersion",
+        "inviteExpiresAt",
+        "recoveryOf",
+        "recovery"
+      ],
+      "properties": {
+        "setupId": {
+          "$ref": "#/$defs/id"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "hostId": {
+          "$ref": "#/$defs/id"
+        },
+        "instanceId": {
+          "$ref": "#/$defs/id"
+        },
+        "checkoutId": {
+          "$ref": "#/$defs/id"
+        },
+        "profileId": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "pairing_status"
+        },
+        "workspaceId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "intent",
+            "proposed",
+            "completing",
+            "active"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "imported",
+            "probe_requested",
+            "approval_requested",
+            "profile_approved",
+            "activation_requested",
+            "registering",
+            "active",
+            null
+          ]
+        },
+        "grantExpiresAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "originalGrantState": {
+          "enum": [
+            "missing",
+            "active",
+            "expired",
+            "revoked",
+            "stale"
+          ]
+        },
+        "probeExpiresAt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "executionAuthorized": {
+          "const": false
+        },
+        "fileName": {
+          "$ref": "#/$defs/id"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "$ref": "urn:anyvia:schema:host-integration-pairing-file:1"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contractVersion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^1\\.[0-9]+\\.[0-9]+$"
+        },
+        "inviteExpiresAt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "recoveryOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recovery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/integrationPairingRecovery"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "memoryReceiver": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "active",
+            "revoked"
+          ]
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "receiver": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/memory-receiver"
+        },
+        "pendingStops": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sourceOperationId": {
+          "$ref": "#/$defs/id"
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "$ref": "#/$defs/id"
+              },
+              "expectedRegistrationRevision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "state": {
+                "enum": [
+                  "required",
+                  "unknown",
+                  "confirmed"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "configuration_replaced",
+                  "revoked"
+                ]
+              }
+            },
+            "required": [
+              "operationId",
+              "expectedRegistrationRevision",
+              "state",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "state",
+        "connectionId",
+        "receiver",
+        "pendingStops",
+        "sourceOperationId",
+        "stops"
+      ],
+      "additionalProperties": false
+    },
+    "memoryKey": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "active",
+            "revoked"
+          ]
+        },
+        "sourceAuthorityId": {
+          "$ref": "#/$defs/id"
+        },
+        "sourceNamespaces": {
+          "type": "array",
+          "items": {
+            "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/memory-source-registration#/$defs/scope"
+          },
+          "maxItems": 128
+        },
+        "key": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/memory-source-registration#/properties/keys/items"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "spaceId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "state",
+        "sourceAuthorityId",
+        "sourceNamespaces",
+        "key",
+        "operationId",
+        "spaceId"
+      ],
+      "additionalProperties": false
+    },
+    "memorySource": {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "packetId": {
+          "$ref": "#/$defs/id"
+        },
+        "sourceMappingRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "identities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceAccessRef": {
+                "$ref": "#/$defs/id"
+              },
+              "deliveryId": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "sourceAccessRef",
+              "deliveryId"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        },
+        "engineUse": {
+          "const": "not_observed"
+        }
+      },
+      "required": [
+        "operationId",
+        "packetId",
+        "sourceMappingRevision",
+        "identities",
+        "engineUse"
+      ],
+      "additionalProperties": false
+    },
+    "memoryIntent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "connectionId": {
+              "$ref": "#/$defs/id"
+            },
+            "action": {
+              "enum": [
+                "memory.receivers.approve",
+                "memory.receivers.approveAuthority",
+                "memory.receivers.revoke",
+                "memory.keys.create",
+                "memory.keys.revoke",
+                "memory.sources.prepare",
+                "memory.sources.bind"
+              ]
+            },
+            "operationId": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inputDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "createdAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "updatedAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "state": {
+              "enum": [
+                "staged",
+                "unknown",
+                "cancelled"
+              ]
+            },
+            "result": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "connectionId",
+            "action",
+            "operationId",
+            "inputDigest",
+            "createdAt",
+            "updatedAt",
+            "state",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "connectionId": {
+              "$ref": "#/$defs/id"
+            },
+            "action": {
+              "enum": [
+                "memory.receivers.approve",
+                "memory.receivers.approveAuthority",
+                "memory.receivers.revoke",
+                "memory.keys.create",
+                "memory.keys.revoke",
+                "memory.sources.prepare",
+                "memory.sources.bind"
+              ]
+            },
+            "operationId": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inputDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "createdAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "updatedAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "state": {
+              "const": "confirmed"
+            },
+            "result": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "memory_receiver"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/memoryReceiver"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "memory_key"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/memoryKey"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "memory_source"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/memorySource"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "memory_receiver_revoked"
+                    },
+                    "accepted": {
+                      "const": true
+                    },
+                    "operationId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "payloadDigest": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    },
+                    "registrationId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "revokedAtRevision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "stopIntentRecorded": {
+                      "const": true
+                    },
+                    "nativeStopConfirmed": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "accepted",
+                    "operationId",
+                    "payloadDigest",
+                    "registrationId",
+                    "revokedAtRevision",
+                    "stopIntentRecorded",
+                    "nativeStopConfirmed"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "memory_source_bound"
+                    },
+                    "sourceAccessRef": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "sourceAccessRef",
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "connectionId",
+            "action",
+            "operationId",
+            "inputDigest",
+            "createdAt",
+            "updatedAt",
+            "state",
+            "result"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "integrationOperationRecord": {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "operation": {
+          "enum": [
+            "connection.probe",
+            "connection.health",
+            "connection.discovery",
+            "connection.pair",
+            "connection.approve",
+            "connection.rotate",
+            "connection.revoke",
+            "connection.drain",
+            "task.create",
+            "task.get",
+            "session.get",
+            "plan.get",
+            "loop.get",
+            "approval.get",
+            "approval.decisionStatus",
+            "schedule.get",
+            "usage.get",
+            "task.history",
+            "session.history",
+            "loop.iterations",
+            "loop.checkpoints",
+            "schedule.history",
+            "schedule.missed",
+            "artifacts.manifest",
+            "task.list",
+            "session.list",
+            "plan.list",
+            "loop.list",
+            "approval.list",
+            "schedule.list",
+            "memory.list",
+            "session.bind",
+            "task.append",
+            "session.append",
+            "task.steer",
+            "session.steer",
+            "task.cancel",
+            "session.cancel",
+            "plan.cancel",
+            "loop.cancel",
+            "plan.create",
+            "plan.revise",
+            "plan.input",
+            "plan.run",
+            "plan.pause",
+            "loop.pause",
+            "plan.resume",
+            "loop.resume",
+            "loop.create",
+            "loop.reviseGoal",
+            "loop.start",
+            "loop.stepOnce",
+            "loop.renewLease",
+            "loop.reviseBudgets",
+            "schedule.create",
+            "schedule.update",
+            "schedule.import",
+            "schedule.enable",
+            "schedule.disable",
+            "schedule.delete",
+            "schedule.runNow",
+            "schedule.fireOccurrence",
+            "schedule.catchUp",
+            "schedule.transferPrepare",
+            "schedule.transferFence",
+            "schedule.transferCommit",
+            "schedule.transferActivate",
+            "schedule.transferStatus",
+            "approval.decision",
+            "memory.query",
+            "memory.get",
+            "memory.prepareContext",
+            "memory.contextReceipt",
+            "memory.propose",
+            "memory.review",
+            "memory.apply",
+            "memory.correct",
+            "memory.forget",
+            "memory.revocations",
+            "memory.syncStatus",
+            "artifacts.read",
+            "artifacts.patch",
+            "artifacts.deliveryReceipt",
+            "replication.subscribe",
+            "replication.resumeCursor",
+            "replication.snapshot",
+            "operation.get",
+            "replication.getOperation",
+            "replication.tombstone",
+            "replication.permissionInvalidation",
+            "replication.recoveryStatus",
+            "memory.resolveRecipients",
+            "memory.resolveProposalTarget",
+            "memory.compileProposal",
+            "memory.prepareProposal",
+            "memory.submitPreparedProposal",
+            "memory.getPreparedProposal",
+            "connection.modelRoute",
+            "memory.sourceAuthorityGet",
+            "memory.compilerGet"
+          ]
+        },
+        "workspaceId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "objectId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expectedRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deadline": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "contractVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "state": {
+          "enum": [
+            "staged",
+            "execution_attempted",
+            "execution_recorded",
+            "offered",
+            "unknown",
+            "settled"
+          ]
+        },
+        "effectId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "operationId",
+        "operation",
+        "workspaceId",
+        "objectId",
+        "expectedRevision",
+        "deadline",
+        "contractVersion",
+        "state",
+        "effectId"
+      ],
+      "additionalProperties": false
+    },
+    "controlIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "connectionId",
+        "operationId",
+        "operation",
+        "objectId",
+        "expectedRevision",
+        "state",
+        "createdAt",
+        "updatedAt",
+        "authentication",
+        "authenticationReady",
+        "effectId",
+        "preview"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "operation": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/command#/properties/operation"
+        },
+        "objectId": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/command#/properties/objectId"
+        },
+        "expectedRevision": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/command#/properties/expectedRevision"
+        },
+        "state": {
+          "enum": [
+            "prepared",
+            "attempted",
+            "known",
+            "cancelled"
+          ]
+        },
+        "createdAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authentication": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/integrationChallenge"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authenticationReady": {
+          "type": "boolean"
+        },
+        "effectId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preview": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 262144
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "a2aCredential": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "policyRevision",
+        "clientId",
+        "credentialEpoch",
+        "connectionEpoch",
+        "name",
+        "jkt",
+        "connectionId",
+        "endpoint",
+        "workspace",
+        "operations",
+        "budget",
+        "commandTtlMs",
+        "expiresAt",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,128}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policyRevision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "clientId": {
+          "$ref": "#/$defs/id"
+        },
+        "credentialEpoch": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "connectionEpoch": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "jkt": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "workspace": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/command#/$defs/workspace"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "connection.probe",
+              "connection.health",
+              "connection.discovery",
+              "connection.pair",
+              "connection.approve",
+              "connection.rotate",
+              "connection.revoke",
+              "connection.drain",
+              "task.create",
+              "task.get",
+              "session.get",
+              "plan.get",
+              "loop.get",
+              "approval.get",
+              "approval.decisionStatus",
+              "schedule.get",
+              "usage.get",
+              "task.history",
+              "session.history",
+              "loop.iterations",
+              "loop.checkpoints",
+              "schedule.history",
+              "schedule.missed",
+              "artifacts.manifest",
+              "task.list",
+              "session.list",
+              "plan.list",
+              "loop.list",
+              "approval.list",
+              "schedule.list",
+              "memory.list",
+              "session.bind",
+              "task.append",
+              "session.append",
+              "task.steer",
+              "session.steer",
+              "task.cancel",
+              "session.cancel",
+              "plan.cancel",
+              "loop.cancel",
+              "plan.create",
+              "plan.revise",
+              "plan.input",
+              "plan.run",
+              "plan.pause",
+              "loop.pause",
+              "plan.resume",
+              "loop.resume",
+              "loop.create",
+              "loop.reviseGoal",
+              "loop.start",
+              "loop.stepOnce",
+              "loop.renewLease",
+              "loop.reviseBudgets",
+              "schedule.create",
+              "schedule.update",
+              "schedule.import",
+              "schedule.enable",
+              "schedule.disable",
+              "schedule.delete",
+              "schedule.runNow",
+              "schedule.fireOccurrence",
+              "schedule.catchUp",
+              "schedule.transferPrepare",
+              "schedule.transferFence",
+              "schedule.transferCommit",
+              "schedule.transferActivate",
+              "schedule.transferStatus",
+              "approval.decision",
+              "memory.query",
+              "memory.get",
+              "memory.prepareContext",
+              "memory.contextReceipt",
+              "memory.propose",
+              "memory.review",
+              "memory.apply",
+              "memory.correct",
+              "memory.forget",
+              "memory.revocations",
+              "memory.syncStatus",
+              "artifacts.read",
+              "artifacts.patch",
+              "artifacts.deliveryReceipt",
+              "replication.subscribe",
+              "replication.resumeCursor",
+              "replication.snapshot",
+              "operation.get",
+              "replication.getOperation",
+              "replication.tombstone",
+              "replication.permissionInvalidation",
+              "replication.recoveryStatus",
+              "memory.resolveRecipients",
+              "memory.resolveProposalTarget",
+              "memory.compileProposal",
+              "memory.prepareProposal",
+              "memory.submitPreparedProposal",
+              "memory.getPreparedProposal",
+              "connection.modelRoute",
+              "memory.sourceAuthorityGet",
+              "memory.compilerGet"
+            ]
+          }
+        },
+        "budget": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/command#/$defs/budget"
+        },
+        "commandTtlMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 120000
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "prepared",
+            "active",
+            "revoked"
+          ]
+        }
+      }
+    },
+    "a2aPreparedCredential": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "policyRevision",
+        "clientId",
+        "credentialEpoch",
+        "connectionEpoch",
+        "name",
+        "jkt",
+        "connectionId",
+        "endpoint",
+        "workspace",
+        "operations",
+        "budget",
+        "commandTtlMs",
+        "expiresAt",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,128}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policyRevision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "clientId": {
+          "$ref": "#/$defs/id"
+        },
+        "credentialEpoch": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "connectionEpoch": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "jkt": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "workspace": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/command#/$defs/workspace"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "connection.probe",
+              "connection.health",
+              "connection.discovery",
+              "connection.pair",
+              "connection.approve",
+              "connection.rotate",
+              "connection.revoke",
+              "connection.drain",
+              "task.create",
+              "task.get",
+              "session.get",
+              "plan.get",
+              "loop.get",
+              "approval.get",
+              "approval.decisionStatus",
+              "schedule.get",
+              "usage.get",
+              "task.history",
+              "session.history",
+              "loop.iterations",
+              "loop.checkpoints",
+              "schedule.history",
+              "schedule.missed",
+              "artifacts.manifest",
+              "task.list",
+              "session.list",
+              "plan.list",
+              "loop.list",
+              "approval.list",
+              "schedule.list",
+              "memory.list",
+              "session.bind",
+              "task.append",
+              "session.append",
+              "task.steer",
+              "session.steer",
+              "task.cancel",
+              "session.cancel",
+              "plan.cancel",
+              "loop.cancel",
+              "plan.create",
+              "plan.revise",
+              "plan.input",
+              "plan.run",
+              "plan.pause",
+              "loop.pause",
+              "plan.resume",
+              "loop.resume",
+              "loop.create",
+              "loop.reviseGoal",
+              "loop.start",
+              "loop.stepOnce",
+              "loop.renewLease",
+              "loop.reviseBudgets",
+              "schedule.create",
+              "schedule.update",
+              "schedule.import",
+              "schedule.enable",
+              "schedule.disable",
+              "schedule.delete",
+              "schedule.runNow",
+              "schedule.fireOccurrence",
+              "schedule.catchUp",
+              "schedule.transferPrepare",
+              "schedule.transferFence",
+              "schedule.transferCommit",
+              "schedule.transferActivate",
+              "schedule.transferStatus",
+              "approval.decision",
+              "memory.query",
+              "memory.get",
+              "memory.prepareContext",
+              "memory.contextReceipt",
+              "memory.propose",
+              "memory.review",
+              "memory.apply",
+              "memory.correct",
+              "memory.forget",
+              "memory.revocations",
+              "memory.syncStatus",
+              "artifacts.read",
+              "artifacts.patch",
+              "artifacts.deliveryReceipt",
+              "replication.subscribe",
+              "replication.resumeCursor",
+              "replication.snapshot",
+              "operation.get",
+              "replication.getOperation",
+              "replication.tombstone",
+              "replication.permissionInvalidation",
+              "replication.recoveryStatus",
+              "memory.resolveRecipients",
+              "memory.resolveProposalTarget",
+              "memory.compileProposal",
+              "memory.prepareProposal",
+              "memory.submitPreparedProposal",
+              "memory.getPreparedProposal",
+              "connection.modelRoute",
+              "memory.sourceAuthorityGet",
+              "memory.compilerGet"
+            ]
+          }
+        },
+        "budget": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/command#/$defs/budget"
+        },
+        "commandTtlMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 120000
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "const": "prepared"
+        }
+      }
+    },
+    "integrationPairingRecoveryInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostId",
+        "manifest",
+        "instancePublicKey",
+        "confirmedInstanceFingerprint",
+        "workspaceId",
+        "namespaceIds",
+        "operations",
+        "receivers",
+        "purposes",
+        "maxCalls",
+        "maxCostMicros"
+      ],
+      "properties": {
+        "hostId": {
+          "$ref": "#/$defs/id"
+        },
+        "manifest": {
+          "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/capabilities"
+        },
+        "instancePublicKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "confirmedInstanceFingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "workspaceId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\s\\u0000-\\u001f]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "namespaceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 128,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "connection.probe",
+              "connection.health",
+              "connection.discovery",
+              "connection.pair",
+              "connection.approve",
+              "connection.rotate",
+              "connection.revoke",
+              "connection.drain",
+              "task.create",
+              "task.get",
+              "session.get",
+              "plan.get",
+              "loop.get",
+              "approval.get",
+              "approval.decisionStatus",
+              "schedule.get",
+              "usage.get",
+              "task.history",
+              "session.history",
+              "loop.iterations",
+              "loop.checkpoints",
+              "schedule.history",
+              "schedule.missed",
+              "artifacts.manifest",
+              "task.list",
+              "session.list",
+              "plan.list",
+              "loop.list",
+              "approval.list",
+              "schedule.list",
+              "memory.list",
+              "session.bind",
+              "task.append",
+              "session.append",
+              "task.steer",
+              "session.steer",
+              "task.cancel",
+              "session.cancel",
+              "plan.cancel",
+              "loop.cancel",
+              "plan.create",
+              "plan.revise",
+              "plan.input",
+              "plan.run",
+              "plan.pause",
+              "loop.pause",
+              "plan.resume",
+              "loop.resume",
+              "loop.create",
+              "loop.reviseGoal",
+              "loop.start",
+              "loop.stepOnce",
+              "loop.renewLease",
+              "loop.reviseBudgets",
+              "schedule.create",
+              "schedule.update",
+              "schedule.import",
+              "schedule.enable",
+              "schedule.disable",
+              "schedule.delete",
+              "schedule.runNow",
+              "schedule.fireOccurrence",
+              "schedule.catchUp",
+              "schedule.transferPrepare",
+              "schedule.transferFence",
+              "schedule.transferCommit",
+              "schedule.transferActivate",
+              "schedule.transferStatus",
+              "approval.decision",
+              "memory.query",
+              "memory.get",
+              "memory.prepareContext",
+              "memory.contextReceipt",
+              "memory.propose",
+              "memory.review",
+              "memory.apply",
+              "memory.correct",
+              "memory.forget",
+              "memory.revocations",
+              "memory.syncStatus",
+              "artifacts.read",
+              "artifacts.patch",
+              "artifacts.deliveryReceipt",
+              "replication.subscribe",
+              "replication.resumeCursor",
+              "replication.snapshot",
+              "operation.get",
+              "replication.getOperation",
+              "replication.tombstone",
+              "replication.permissionInvalidation",
+              "replication.recoveryStatus",
+              "memory.resolveRecipients",
+              "memory.resolveProposalTarget",
+              "memory.compileProposal",
+              "memory.prepareProposal",
+              "memory.submitPreparedProposal",
+              "memory.getPreparedProposal",
+              "connection.modelRoute",
+              "memory.sourceAuthorityGet",
+              "memory.compilerGet",
+              "results.prepareExport",
+              "results.readExport",
+              "results.validateExport",
+              "results.getExport"
+            ]
+          }
+        },
+        "receivers": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+          }
+        },
+        "purposes": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+          }
+        },
+        "maxCalls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxCostMicros": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "integrationPairingRecovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fenceId",
+        "fenceRevision",
+        "fencedAt",
+        "reason",
+        "dispositionDigest",
+        "replacementSetupId",
+        "inputTemplate"
+      ],
+      "properties": {
+        "fenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "fenceRevision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "fencedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reason": {
+          "enum": [
+            "precondition_rejected",
+            "invite_expired"
+          ]
+        },
+        "dispositionDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "replacementSetupId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputTemplate": {
+          "$ref": "#/$defs/integrationPairingRecoveryInput"
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileName",
+        "bootstrap"
+      ],
+      "properties": {
+        "fileName": {
+          "const": "anyvia-host.anyvia-host"
+        },
+        "bootstrap": {
+          "$ref": "urn:anyvia:schema:host-bootstrap:1"
+        }
+      }
+    },
+    {
+      "$ref": "#/$defs/hostIdentity"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "identity",
+        "reason",
+        "addresses"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "stopped",
+            "starting",
+            "listening",
+            "unavailable",
+            "not_configured"
+          ]
+        },
+        "identity": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/hostIdentity"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "addresses": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observedAt",
+        "nodes",
+        "pending"
+      ],
+      "properties": {
+        "observedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nodes": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nodeId",
+              "revision",
+              "os",
+              "arch",
+              "keyThumbprint",
+              "state",
+              "lastSeenAt",
+              "connectionEpoch"
+            ],
+            "properties": {
+              "nodeId": {
+                "$ref": "#/$defs/id"
+              },
+              "revision": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "os": {
+                "$ref": "#/$defs/id"
+              },
+              "arch": {
+                "$ref": "#/$defs/id"
+              },
+              "keyThumbprint": {
+                "$ref": "#/$defs/id"
+              },
+              "state": {
+                "enum": [
+                  "revoked",
+                  "reapproval_required",
+                  "draining",
+                  "online",
+                  "offline"
+                ]
+              },
+              "lastSeenAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "connectionEpoch": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              }
+            }
+          }
+        },
+        "pending": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pairingId",
+              "keyThumbprint",
+              "os",
+              "arch",
+              "expiresAt"
+            ],
+            "properties": {
+              "pairingId": {
+                "$ref": "#/$defs/id"
+              },
+              "keyThumbprint": {
+                "$ref": "#/$defs/id"
+              },
+              "os": {
+                "$ref": "#/$defs/id"
+              },
+              "arch": {
+                "$ref": "#/$defs/id"
+              },
+              "expiresAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id"
+      ],
+      "properties": {
+        "node_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "operation",
+        "recorded"
+      ],
+      "properties": {
+        "nodeId": {
+          "$ref": "#/$defs/id"
+        },
+        "operation": {
+          "enum": [
+            "drain",
+            "resume",
+            "revoke"
+          ]
+        },
+        "recorded": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "installed",
+        "engine",
+        "origin",
+        "tenantId",
+        "actorId",
+        "deviceId",
+        "strongAuthenticationRegistered",
+        "recoveryState",
+        "executionAuthorized",
+        "recovery",
+        "identityLink"
+      ],
+      "properties": {
+        "installed": {
+          "const": true
+        },
+        "engine": {
+          "const": "sqlite"
+        },
+        "origin": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "tenantId": {
+          "$ref": "#/$defs/id"
+        },
+        "actorId": {
+          "$ref": "#/$defs/id"
+        },
+        "deviceId": {
+          "$ref": "#/$defs/id"
+        },
+        "strongAuthenticationRegistered": {
+          "type": "boolean"
+        },
+        "recoveryState": {
+          "enum": [
+            "required",
+            "verified",
+            "unavailable",
+            "reconciliation_required"
+          ]
+        },
+        "executionAuthorized": {
+          "const": false
+        },
+        "recovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "authorityFingerprint",
+            "faultDomain",
+            "watermark",
+            "checkedAt"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "required",
+                "verified",
+                "unavailable",
+                "reconciliation_required"
+              ]
+            },
+            "authorityFingerprint": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "faultDomain": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 256
+            },
+            "watermark": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "checkedAt": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        },
+        "identityLink": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "revision"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "unlinked",
+                "active",
+                "revoked",
+                "stale"
+              ]
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "options": {
+          "$ref": "urn:octoooo:schema:owner-personal-decision-auth:1#/oneOf/0/properties/options"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registered"
+      ],
+      "properties": {
+        "registered": {
+          "const": true
+        }
+      }
+    },
+    {
+      "$ref": "#/$defs/session"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "actorId",
+        "deviceId",
+        "revision",
+        "state"
+      ],
+      "properties": {
+        "tenantId": {
+          "$ref": "#/$defs/id"
+        },
+        "actorId": {
+          "$ref": "#/$defs/id"
+        },
+        "deviceId": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "const": "active"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authenticated"
+      ],
+      "properties": {
+        "authenticated": {
+          "const": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rotated"
+      ],
+      "properties": {
+        "rotated": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configured"
+      ],
+      "properties": {
+        "configured": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileName",
+        "content",
+        "requestId",
+        "expiresAt"
+      ],
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "$ref": "#/$defs/integrationChallenge"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "challengeId",
+        "state",
+        "assurance",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "authentication_confirmed"
+        },
+        "challengeId": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "enum": [
+            "prepared",
+            "verified",
+            "consumed"
+          ]
+        },
+        "assurance": {
+          "const": "webauthn_uv"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "operationId",
+        "receipt",
+        "effectId"
+      ],
+      "properties": {
+        "kind": {
+          "const": "operation"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "receipt": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/integrationReceipt"
+            }
+          ]
+        },
+        "effectId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "pairing_prepared"
+        },
+        "setupId": {
+          "$ref": "#/$defs/id"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "hostId": {
+          "$ref": "#/$defs/id"
+        },
+        "instanceId": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "const": "proposed"
+        },
+        "grantExpiresAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fileName": {
+          "type": "string",
+          "pattern": "^anyvia-octodesk-[a-zA-Z0-9-]+[.]json$"
+        },
+        "file": {
+          "$ref": "urn:anyvia:schema:host-integration-pairing-file:1"
+        }
+      },
+      "required": [
+        "kind",
+        "setupId",
+        "operationId",
+        "connectionId",
+        "hostId",
+        "instanceId",
+        "state",
+        "grantExpiresAt",
+        "fileName",
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "$ref": "#/$defs/integrationPairingStatus"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "items",
+        "next"
+      ],
+      "properties": {
+        "kind": {
+          "const": "pairing_list"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/integrationPairingStatus"
+          }
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "operationId",
+        "receipt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "operation_result"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "https://anyvia.octoooo.com/spec/integration/1.1/receipt"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_receivers"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memoryReceiver"
+          },
+          "maxItems": 48
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "items",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_keys"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memoryKey"
+          },
+          "maxItems": 48
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "items",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_sources"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memorySource"
+          },
+          "maxItems": 48
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "items",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_receiver"
+        },
+        "value": {
+          "$ref": "#/$defs/memoryReceiver"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_key"
+        },
+        "value": {
+          "$ref": "#/$defs/memoryKey"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_source"
+        },
+        "value": {
+          "$ref": "#/$defs/memorySource"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_receiver_revoked"
+        },
+        "accepted": {
+          "const": true
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "registrationId": {
+          "$ref": "#/$defs/id"
+        },
+        "revokedAtRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "stopIntentRecorded": {
+          "const": true
+        },
+        "nativeStopConfirmed": {
+          "const": false
+        }
+      },
+      "required": [
+        "kind",
+        "accepted",
+        "operationId",
+        "payloadDigest",
+        "registrationId",
+        "revokedAtRevision",
+        "stopIntentRecorded",
+        "nativeStopConfirmed"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_source_bound"
+        },
+        "sourceAccessRef": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "kind",
+        "sourceAccessRef",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_intent"
+        },
+        "value": {
+          "$ref": "#/$defs/memoryIntent"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_intents"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/memoryIntent"
+          }
+        },
+        "next": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "items",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_intent_absent"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "operation_history"
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/integrationOperationRecord"
+          }
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "connectionId",
+        "items",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "connectionId",
+        "intent"
+      ],
+      "properties": {
+        "kind": {
+          "const": "control_intent"
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/controlIntent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "connectionId",
+        "items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "a2a_credentials"
+        },
+        "connectionId": {
+          "$ref": "#/$defs/id"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/a2aCredential"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "credential",
+        "token"
+      ],
+      "properties": {
+        "kind": {
+          "const": "a2a_credential_prepared"
+        },
+        "credential": {
+          "$ref": "#/$defs/a2aPreparedCredential"
+        },
+        "token": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^ava2a_[A-Za-z0-9_-]{16,128}\\.[A-Za-z0-9_-]{43}$"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

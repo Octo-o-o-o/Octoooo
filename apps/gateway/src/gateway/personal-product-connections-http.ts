@@ -3,6 +3,7 @@ import type {PersonalProductConnections} from '../adapters/sqlite/personal-produ
 import {productProfiles,type ProductProfileId} from '../modules/shared/product-connection-types.js';
 import {parsePersonalWriteBoundary} from './personal-write-boundary-http.js';
 import {assertOnlyKeys,requireObject,requireText,HttpError} from './validation.js';
+import {productBridgeAction} from './personal-product-bridge-http.js';
 /** Only called after normal Owner authentication. No provider claims confer authority. */
 export async function personalProductConnectionsHttp(method:string,url:URL,context:{products:PersonalProductConnections|null;owner():void;readJson():Promise<unknown>;reply(status:number,body:unknown):void;request:IncomingMessage;response:ServerResponse}){
  if(url.pathname!=='/v3/owner/personal/product-connections')return false;
@@ -20,6 +21,11 @@ export async function personalProductConnectionsHttp(method:string,url:URL,conte
  const body=requireObject(await context.readJson()),expected=parsePersonalWriteBoundary(body.expected);
  if(context.request.aborted||context.response.destroyed)throw new HttpError(409,'产品连接请求已断开');
  let value:unknown,status=200;
+ if(typeof body.action==='string'&&body.action.startsWith('bridge-')){
+  const controller=new AbortController(),abort=()=>controller.abort();context.request.once('aborted',abort);context.response.once('close',abort);
+  try{value=await productBridgeAction(service.bridge,body,expected,controller.signal);context.reply(200,value);return true;}
+  finally{context.request.off('aborted',abort);context.response.off('close',abort);}
+ }
  if(body.action==='link'){
   assertOnlyKeys(body,['action','input','expected']);const input=requireObject(body.input);assertOnlyKeys(input,['clientId','spaceId','profileId','familyId','label']);
   value=service.link({clientId:requireText(input.clientId,'clientId',100),spaceId:requireText(input.spaceId,'spaceId',200),profileId:requireText(input.profileId,'profileId',100) as ProductProfileId,familyId:requireText(input.familyId,'familyId',100),label:requireText(input.label,'label',100)},expected);status=201;

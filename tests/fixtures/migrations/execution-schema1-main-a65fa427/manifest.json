@@ -1,0 +1,62 @@
+{
+  "format": "anyvia.execution.captured-main-producer/1",
+  "sourceCommit": "a65fa427a30db2ee1cbe73aeccf8351178062de1",
+  "purpose": "Exact old-main schema1 and archive producer source, transpiled without substituting the current schema",
+  "externalPackages": "Installed better-sqlite3 and Host1 helpers; Host1 source is byte-equal after Git EOL normalization to original main; no dependencies or native output copied",
+  "hostSourceSha256": "b4a46dcda4e8630ac2d37c9331567bca808a920cf739c130d8cd1f61dccab58b",
+  "sources": [
+    {
+      "path": "captured-source/adapters/execution-schema.ts.txt",
+      "original": "apps/gateway/src/adapters/execution-schema.ts",
+      "sha256": "5c6b74c61cab21f016ec21c78ca5bb266239485a13a10b952f541eeaf71e8b72"
+    },
+    {
+      "path": "captured-source/adapters/execution-migration.ts.txt",
+      "original": "apps/gateway/src/adapters/execution-migration.ts",
+      "sha256": "f5b2816e0f6ec78c0ccdf030d926335a7eadbef2c01c3951cfa5c6bbfc1e4b40"
+    },
+    {
+      "path": "captured-source/adapters/execution-reads.ts.txt",
+      "original": "apps/gateway/src/adapters/execution-reads.ts",
+      "sha256": "563676fdfa07530e1e42aba402d802427886543fddadc02766e1a7cba4c5ce05"
+    },
+    {
+      "path": "captured-source/adapters/sqlite/execution.ts.txt",
+      "original": "apps/gateway/src/adapters/sqlite/execution.ts",
+      "sha256": "41404d4f40a6fd698a5a91dd2688f5f7ba07e26fcd4235441bc7f0ab210f22b3"
+    }
+  ],
+  "files": [
+    {
+      "path": "adapters/execution-schema.js",
+      "sha256": "c59b540ae16c252916d72a25b6f5c0477dd87c3ff17316d14ad720bbeacc37f5",
+      "sourceSha256": "5c6b74c61cab21f016ec21c78ca5bb266239485a13a10b952f541eeaf71e8b72"
+    },
+    {
+      "path": "adapters/execution-migration.js",
+      "sha256": "9fdf2aa0e6bbe029879203235b0707f78c7698e96c22f1abc6feaccea5c612d1",
+      "sourceSha256": "f5b2816e0f6ec78c0ccdf030d926335a7eadbef2c01c3951cfa5c6bbfc1e4b40"
+    },
+    {
+      "path": "adapters/execution-reads.js",
+      "sha256": "1b6421b78799ad0512f0d2cd47e4109142a2630fdd2e4c147fb431c50c613419",
+      "sourceSha256": "563676fdfa07530e1e42aba402d802427886543fddadc02766e1a7cba4c5ce05"
+    },
+    {
+      "path": "adapters/sqlite/execution.js",
+      "sha256": "c329e8d679f7c21dfed6fb19ed61e0c034a208b9092dc320d6cf7cdc9c02a63a",
+      "sourceSha256": "41404d4f40a6fd698a5a91dd2688f5f7ba07e26fcd4235441bc7f0ab210f22b3"
+    },
+    {
+      "path": "package.json",
+      "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428"
+    }
+  ],
+  "transpilation": {
+    "compiler": "typescript",
+    "version": "6.0.3",
+    "module": "ESNext",
+    "target": "ES2022",
+    "sourceCommentsRetained": true
+  }
+}

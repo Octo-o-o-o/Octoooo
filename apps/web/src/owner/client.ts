@@ -18,7 +18,7 @@ export class OwnerClient {
     if (!kind) throw new Error("Not an owner API");
     if (url.origin !== this.base || !this.token) throw new Error(t("owner.client.message001"));
     const mandateSession=url.pathname==="/v3/owner/personal/mandate-preview"||(url.pathname==="/v3/owner/personal/mandate-actions"&&typeof options.body==="string"&&(JSON.parse(options.body) as {action?:unknown}).action==="activate");
-    const humanSession=["decision-session","decision-auth","human-actions"].some(name=>url.pathname==="/v3/owner/personal/"+name);
+    const humanSession=["decision-session","decision-auth","human-actions"].some(name=>url.pathname==="/v3/owner/personal/"+name)||url.pathname==='/v3/owner/personal/execution'&&(options.method??'GET')==='POST';
     if((humanSession||mandateSession)&&url.origin!==window.location.origin)throw new Error("本人回应会话需在与节点相同来源的页面打开");
     const generation = this.generation, signal = options.signal ?? AbortSignal.timeout(15000);
     const boundaryHeader = new Headers(options.headers).get("X-Anyvia-Personal-Boundary");
@@ -35,7 +35,9 @@ export class OwnerClient {
     }
     if (generation !== this.generation) throw new Error(t("owner.client.message004"));
     if (!response.ok) throw new Error(body !== null && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : `HTTP ${response.status}`);
-    if (!(kind === "consumption" ? validConsumptionContract(body) : validOwnerResponse(kind, url.pathname, body, options.body))) {
+    const valid = kind === "consumption" ? validConsumptionContract(body) : await validOwnerResponse(kind, url.pathname, body, options.body);
+    if (generation !== this.generation || signal.aborted) throw new Error(t("owner.client.message004"));
+    if (!valid) {
       this.bind(""); for (const listener of this.invalidated) listener();
       throw new Error(t("owner.client.invalidContract"));
     }

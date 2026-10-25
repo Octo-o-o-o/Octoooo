@@ -1,0 +1,17 @@
+import { readFileSync, realpathSync, existsSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import { hostname, release, totalmem, cpus } from 'node:os';
+const root=resolve(process.argv[2]??'.'), require=createRequire(join(root,'package.json'));
+const sha=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
+const artifact=JSON.parse(readFileSync(join(root,'manifest.json'),'utf8'));
+for(const [file,digest]of Object.entries(artifact.files))if(sha(join(root,file))!==digest)throw new Error('Artifact file mismatch: '+file);
+const packagePath=require.resolve('better-sqlite3/package.json'),pkg=JSON.parse(readFileSync(packagePath,'utf8'));
+if(pkg.version!==artifact.nativeDependency.version)throw new Error('Native dependency version mismatch');
+const binary=realpathSync(join(dirname(packagePath),'build/Release/better_sqlite3.node')),Database=require('better-sqlite3'),db=new Database(':memory:');
+const sqlite=db.prepare('SELECT sqlite_version() version').get().version;db.close();
+const value={format:'anyvia.recovery-authority.target-build/1',observedAt:new Date().toISOString(),artifactVersion:artifact.version,sourceCommit:artifact.sourceCommit,dirtyManifestSha256:artifact.dirtyManifestSha256,files:artifact.files,host:hostname(),platform:process.platform,osRelease:release(),architecture:process.arch,node:realpathSync(process.execPath),nodeVersion:process.version,nodeAbi:process.versions.modules,nodeSha256:sha(process.execPath),native:{package:pkg.name,version:pkg.version,sourceIntegrity:artifact.nativeDependency.integrity,binary,sha256:sha(binary),build:'target-local-from-source',sqlite},hardware:{cpu:cpus()[0]?.model??null,logicalCpus:cpus().length,totalMemoryBytes:totalmem()},lockSha256:existsSync(join(root,'pnpm-lock.yaml'))?sha(join(root,'pnpm-lock.yaml')):null,jointAcceptance:'NOT_RUN'};
+const out=join(root,'target-build-manifest.json');
+if(existsSync(out))throw new Error('Target build manifest already frozen');
+writeFileSync(out,JSON.stringify(value,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(value));

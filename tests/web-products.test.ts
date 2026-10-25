@@ -1,5 +1,6 @@
 import { openOwnerPage } from "./helpers/owner-navigation.js";
 import { captureScreenshot } from "./helpers/screenshots.js";
+import { auditProductLayout } from "./helpers/product-layout-audit.js";
 import { sourceIdentityKey } from "../src/source-observations.js";
 import { createServer } from "node:http";
 import { readFileSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -11,7 +12,7 @@ import { r6Gateway, owner, source } from "./helpers/r6-gateway.js";
 import { consumptionGateway } from "./helpers/consumption.js";
 
 async function web(product: string, legacy = false) {
-  const root = resolve("apps/web/dist", product);
+  const root = resolve(process.env.ANYVIA_WEB_CANDIDATE_DIST ?? "apps/web/dist", product);
   const server = createServer((request, response) => {
     const path = new URL(request.url!, "http://localhost").pathname;
     if (legacy && path === "/legacy.html") { response.setHeader("Content-Type", "text/html"); response.end("<!doctype html><title>Owned migration test</title>"); return; }
@@ -24,7 +25,7 @@ async function web(product: string, legacy = false) {
     try {
       response.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:*; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'");
       response.setHeader("Cache-Control", "no-store");
-      response.setHeader("Content-Type", file.endsWith(".js") ? "text/javascript" : file.endsWith(".css") ? "text/css" : "text/html");
+      response.setHeader("Content-Type", /\.m?js$/.test(file) ? "text/javascript" : file.endsWith(".css") ? "text/css" : file.endsWith(".svg") ? "image/svg+xml" : "text/html");
       response.end(readFileSync(file));
     } catch { response.writeHead(404).end(); }
   });
@@ -181,7 +182,8 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     await consolePage.getByRole("heading", { name: "解锁 Owner Console", exact: true }).waitFor();
     expect(await consolePage.getByRole("heading", { name: "设备与来源授权" }).count()).toBe(0);
     expect(errors).toEqual([]);
-    const js = readdirSync(join("apps/web/dist/device/assets")).filter((name) => name.endsWith(".js")).map((name) => readFileSync(join("apps/web/dist/device/assets", name), "utf8")).join("\n");
+    const deviceAssets = join(process.env.ANYVIA_WEB_CANDIDATE_DIST ?? "apps/web/dist", "device/assets");
+    const js = readdirSync(deviceAssets).filter((name) => name.endsWith(".js")).map((name) => readFileSync(join(deviceAssets, name), "utf8")).join("\n");
     expect(js).not.toContain("Owner Token"); expect(js).not.toContain("Not an owner API");
   } catch (error) {
     mkdirSync("test-results/web-products/diagnostics", { recursive: true });
@@ -880,6 +882,20 @@ it("React exposes labelled keyboard dialogs, restores focus, and reflows both pr
   } finally { await browser.close(); await gateway.close(); await Promise.all([deviceWeb.close(), ownerWeb.close()]); }
 });
 
+it("execution login uses the shared canvas and input surfaces in light and dark mode",async()=>{
+  const execution=await web("execution"),browser=await chromium.launch();
+  try {
+    const page=await browser.newPage();
+    await page.route("**/v1/execution/**",route=>route.fulfill({status:401,contentType:"application/json",body:'{"error":"PUBLIC synthetic signed-out session"}'}));
+    await page.goto(execution.url);await page.locator(".login input").first().waitFor();
+    for(const colorScheme of ["light","dark"] as const){
+      await page.emulateMedia({colorScheme});
+      const colors=await page.evaluate(()=>({canvas:getComputedStyle(document.documentElement).backgroundColor,input:getComputedStyle(document.querySelector(".login input")!).backgroundColor,text:getComputedStyle(document.querySelector(".login input")!).color,scrollbar:getComputedStyle(document.documentElement).scrollbarWidth}));
+      expect(colors).toEqual(colorScheme==="light"?{canvas:"rgb(247, 245, 240)",input:"rgb(255, 253, 250)",text:"rgb(32, 35, 32)",scrollbar:"none"}:{canvas:"rgb(23, 28, 24)",input:"rgb(35, 39, 35)",text:"rgb(237, 238, 230)",scrollbar:"none"});
+    }
+  } finally {await browser.close();await execution.close();}
+});
+
 it("all product pages keep readable geometry across desktop, narrow screens and enlarged text", { timeout: 120_000 }, async () => {
   const device = await web("device"), admin = await web("owner");
   const gateway = await r6Gateway(undefined, { allowedOrigins: [device.url, admin.url] });
@@ -887,6 +903,7 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
   const directory = "test-results/web-layout";
   mkdirSync(directory, { recursive: true });
   const records: unknown[] = [];
+  const typographyIssues: unknown[] = [];
   try {
     const paired = await gateway.pair("layout-browser");
     await gateway.request("/v1/events", source, "POST", { title: "完整事项正文", body: "第一行\n第二行\n第三行\n第四行：正文不能被旧样式截断。", sensitivity: "low" });
@@ -904,10 +921,11 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
     await consolePage.goto(admin.url); await consolePage.getByLabel("Gateway 地址").fill(gateway.url); await consolePage.getByRole("button", { name: "连接", exact: true }).click();
     await consolePage.getByLabel("Owner Token", { exact: true }).fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(consolePage, "配对与设备");
     await consolePage.locator("[data-nav='devices']").waitFor();
+    await expect.poll(() => consolePage.locator(".product-header .anyvia-brand-mark img").evaluateAll((images: HTMLImageElement[]) => images.length===3 && images.every(image=>image.complete && image.naturalWidth>0))).toBe(true);
     for (const [product, screen] of [["device", page], ["owner", consolePage]] as const) {
       const pages = await screen.locator("[data-nav]").evaluateAll(elements => elements.map(element => element.getAttribute("data-nav")!));
       for (const id of pages.filter(id => product !== "owner" || id !== "device")) {
-        if (product === "owner") { const label = await screen.locator(`[data-nav='${id}']`).textContent(); await openOwnerPage(screen, label!); } else await screen.locator(`[data-nav='${id}']`).click();
+        if (product === "owner") { const label = await screen.locator(`[data-nav='${id}']`).getAttribute("aria-label"); await openOwnerPage(screen, label!); } else await screen.locator(`[data-nav='${id}']`).click();
         await screen.locator("main h1").first().waitFor();
         for (const width of [1440, 768, 390, 320]) {
           await screen.setViewportSize({ width, height: 900 });
@@ -923,7 +941,9 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
             const navigation = [...document.querySelectorAll<HTMLElement>(".product-nav > button")].map(element => element.getBoundingClientRect());
             return { viewport: innerWidth, width: document.documentElement.scrollWidth, tooSmall, misaligned, sidebarAligned: innerWidth < 960 || navigation.every(rect => Math.abs(rect.x - navigation[0]!.x) < 1 && Math.abs(rect.width - navigation[0]!.width) < 1) };
           });
-          records.push({ product, id, width, geometry });
+          const typography = await auditProductLayout(screen);
+          records.push({ product, id, width, geometry, typography });
+          if (typography.issues.length) typographyIssues.push({product,id,width,issues:typography.issues});
           expect(geometry.width, `${product}/${id}/${width}: horizontal overflow`).toBeLessThanOrEqual(width);
           expect(geometry.tooSmall, `${product}/${id}/${width}: touch targets`).toEqual([]);
           expect(geometry.misaligned, `${product}/${id}/${width}: setting rows`).toBe(0);
@@ -958,6 +978,9 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
       await screen.keyboard.press("Escape"); await screen.getByRole("dialog").waitFor({ state: "hidden" });
       await screen.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
       expect(await screen.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${product}: 200% text`).toBe(true);
+      const enlarged = await auditProductLayout(screen);
+      records.push({product,id:"settings",width:320,phase:"200-percent-text",typography:enlarged});
+      if (enlarged.issues.length) typographyIssues.push({product,phase:"200-percent-text",issues:enlarged.issues});
       await captureScreenshot(screen, { path: `${directory}/${product}-200-percent.png`, fullPage: true });
       await screen.evaluate(() => { document.documentElement.style.removeProperty("font-size"); });
     }
@@ -967,7 +990,19 @@ it("all product pages keep readable geometry across desktop, narrow screens and 
     await captureScreenshot(consolePage, { path: `${directory}/owner-embedded-device.png`, fullPage: true });
     await consolePage.locator(".header-tools").getByRole("button").first().click();
     await consolePage.locator("[data-nav='devices']").waitFor();
+    const offline = await context.newPage();
+    await offline.goto(`${admin.url}/offline/index.html`);
+    await offline.locator("main h1").waitFor();
+    for (const width of [1440,390,320]) {
+      await offline.setViewportSize({width,height:900});
+      const typography=await auditProductLayout(offline,"main");
+      records.push({product:"offline",width,typography});
+      if(typography.issues.length)typographyIssues.push({product:"offline",width,issues:typography.issues});
+      expect(await offline.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+      await captureScreenshot(offline,{path:`${directory}/offline-${width}.png`,fullPage:true});
+    }
     expect(errors).toEqual([]);
+    expect(typographyIssues, "rendered typography and spacing across all pages").toEqual([]);
   } finally {
     writeFileSync(`${directory}/geometry.json`, JSON.stringify(records, null, 2));
     await browser.close(); await gateway.close(); await Promise.all([device.close(), admin.close()]);

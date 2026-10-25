@@ -14,11 +14,13 @@ permissions:
 jobs:
   contracts-gateway-web:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       ANYVIA_AVATAR_DECODER_IMAGE: anyvia-avatar-decoder:ci
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .node-version
@@ -26,9 +28,18 @@ jobs:
         with:
           version: 11.20.0
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - name: Scan proposed changes for credentials
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          CANDIDATE_BASE: ${{ github.event.pull_request.base.sha }}
+        run: pnpm check:secrets --base "$CANDIDATE_BASE"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: python3 scripts/r6-isolated.py pnpm check:integration-generated
       - run: python3 scripts/docker/build.py avatar-decoder --tag "$ANYVIA_AVATAR_DECODER_IMAGE"
+      - run: python3 scripts/r6-isolated.py pnpm check:ui-palette
       - run: python3 scripts/r6-isolated.py pnpm gate:full
+      - name: Firefox and WebKit browser suites
+        run: python3 scripts/r6-isolated.py pnpm exec vitest run --config vitest.browser.config.ts --project firefox --project webkit
       - run: python3 scripts/r6-isolated.py pnpm test:architecture-package
       - run: python3 scripts/r6-isolated.py pnpm test:delivery
       - run: python3 scripts/r6-isolated.py pnpm exec tsx scripts/test-workspace-packages.ts
@@ -45,7 +56,7 @@ jobs:
 
   native-provider-macos:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -56,18 +67,12 @@ jobs:
           version: 11.20.0
       - run: pnpm install --frozen-lockfile
       - run: python3 scripts/prepare-opencode-tests.py
+      - run: python3 scripts/prepare-openclaw-tests.py
+      - run: python3 scripts/r6-isolated.py pnpm check:ui-palette
       - run: pnpm build
-      - run: >-
-          python3 scripts/r6-isolated.py pnpm exec vitest run --project node --maxWorkers=2
-          tests/opencode-task-native-admission.test.ts tests/opencode-task-opencode-invocations.test.ts
-          tests/opencode-task-owner-protocol-http.test.ts tests/opencode-task-owner-http.test.ts
-          tests/opencode-macos-scope.test.ts tests/opencode-macos-model.test.ts tests/personal-macos-native-config.test.ts
-          tests/claude-macos-scope.test.ts tests/claude-macos-model.test.ts
-      - run: >-
-          python3 scripts/r6-isolated.py pnpm exec vitest run --project native --maxWorkers=1
-          tests/opencode-owned-process-native.test.ts tests/claude-sdk-claude-connections-http.test.ts
-          tests/claude-sdk-owned-runtime.test.ts
+      - run: python3 scripts/r6-isolated.py pnpm test
+      - run: python3 scripts/r6-isolated.py pnpm test:smoke
+      - run: python3 scripts/r6-isolated.py pnpm test:tooling
+      - run: python3 scripts/r6-isolated.py pnpm test:native
       - run: pnpm exec playwright install chromium
-      - run: >-
-          python3 scripts/r6-isolated.py pnpm exec vitest run --config vitest.browser.config.ts --project chromium
-          tests/opencode-task-owner-protocol-ui.test.ts tests/opencode-task-owner-answer-ui.test.ts
+      - run: python3 scripts/r6-isolated.py pnpm test:browser

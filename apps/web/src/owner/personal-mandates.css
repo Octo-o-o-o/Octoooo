@@ -1,16 +1,16 @@
-.personal-mandates { line-height:1.6; padding-block:1rem; }
-.personal-mandates h2 { margin-top:.6rem; }
-.personal-mandates h3 { margin-top:1.75rem; }
-.personal-mandates fieldset { min-width:0; margin-block:1rem; padding:1rem; border:1px solid currentColor; border-radius:.5rem; }
-.personal-mandates label { display:block; margin-block:.7rem; }
-.personal-mandates input:not([type=checkbox]), .personal-mandates select, .personal-mandates textarea { display:block; width:100%; max-width:100%; box-sizing:border-box; margin-top:.25rem; min-height:44px; font:inherit; }
+.personal-mandates { line-height:1.6; padding-block: 0; }
+.personal-mandates h2 { margin-top: 0; }
+.personal-mandates h3 { margin-top: var(--space-5); }
+.personal-mandates fieldset { min-width:0; margin-block: var(--space-4); padding: var(--space-4); border:1px solid currentColor; border-radius:.5rem; }
+.personal-mandates label { display:block; margin-block: 0 var(--space-4); }
+.personal-mandates input:not([type=checkbox]), .personal-mandates select, .personal-mandates textarea { display:block; width:100%; max-width:100%; box-sizing:border-box; margin-top: var(--space-2); min-height:var(--control-height); }
 .personal-mandates textarea { min-height:5rem; resize:vertical; }
-.personal-mandates button { min-height:44px; max-width:100%; padding:.45rem .8rem; margin:.25rem .4rem .25rem 0; font:inherit; white-space:normal; text-align:start; }
+.personal-mandates button { min-height:var(--control-height); max-width:100%; padding: var(--space-2) var(--space-4); margin: 0;  white-space:normal; text-align:start; }
 .personal-mandates table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-.personal-mandates th,.personal-mandates td { padding:.45rem .25rem; border-bottom:1px solid currentColor; text-align:start; }
-.personal-mandates article { padding:.75rem; margin-block:1rem; border-inline-start:3px solid #9e4f33; }
-.personal-mandates dt { font-weight:600; }
-.personal-mandates dd { margin-inline-start:0; white-space:pre-wrap; }
-.personal-mandates [role=alert] { border-inline-start:3px solid currentColor; padding-inline-start:.75rem; }
-.personal-mandates :focus-visible { outline:3px solid #9e4f33; outline-offset:3px; }
-@media(min-width:700px) { .personal-mandates form>fieldset { padding:1.5rem; } }
+.personal-mandates th,.personal-mandates td { padding: var(--space-2) var(--space-1); border-bottom:1px solid currentColor; text-align:start; }
+.personal-mandates article { padding: var(--space-3); margin-block: var(--space-4); border-inline-start:3px solid var(--accent); }
+.personal-mandates dt { font-weight:var(--weight-bold); }
+.personal-mandates dd { margin-inline-start: 0; white-space:pre-wrap; }
+.personal-mandates [role=alert] { border-inline-start:3px solid currentColor; padding-inline-start: var(--space-3); }
+.personal-mandates :focus-visible { outline:2px solid var(--focus, var(--accent)); outline-offset:3px; }
+@media(min-width:700px) { .personal-mandates form>fieldset { padding: var(--space-5); } }

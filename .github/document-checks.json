@@ -1,0 +1,21 @@
+{
+  "scope": "Current normative entrypoints; historical/frozen documents are not rewritten. Additional explicit files can be supplied to the command.",
+  "files": [
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "GOVERNANCE.md",
+    "docs/development-windows.md",
+    "docs/architecture-development.md",
+    "docs/README.md",
+    "docs/plan/2026-10-22-development-standards.md"
+  ],
+  "baseline": [
+    {
+      "file": "docs/README.md",
+      "rule": "machine-absolute-link",
+      "targetDigest": "d9b31ade2074da240586441338ccfa349ead8a442821e7e1fe2fc243669783af",
+      "count": 1,
+      "reason": "Historical external artifact on another machine, retained as provenance; target unavailable here. New occurrences are not permitted."
+    }
+  ]
+}

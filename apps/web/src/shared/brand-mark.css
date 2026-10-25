@@ -1,0 +1,8 @@
+.anyvia-brand-mark{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;vertical-align:middle}
+.anyvia-brand-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:none}
+.anyvia-brand-mark :is(.brand-reverse,.brand-mono){display:none}
+html:is([data-skin="dark"],[data-skin="console"],[data-skin="phosphor"]) .anyvia-brand-mark .brand-color{display:none}
+html:is([data-skin="dark"],[data-skin="console"],[data-skin="phosphor"]) .anyvia-brand-mark .brand-reverse{display:block}
+html[data-eink="true"] .anyvia-brand-mark :is(.brand-color,.brand-reverse){display:none}
+html[data-eink="true"] .anyvia-brand-mark .brand-mono{display:block}
+.product-header .wordmark{display:inline-flex;align-items:center;gap:var(--space-2)}

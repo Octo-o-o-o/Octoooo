@@ -1,0 +1,81 @@
+{
+  "bundleId": "anyvia-octodesk-full-integration-2026-10-22",
+  "documentStatus": "design-reviewed-not-implemented",
+  "reviewers": [
+    "anyvia_design",
+    "octodesk_design"
+  ],
+  "scope": "Design documents only; hashes are not implementation protocol or build hashes",
+  "files": [
+    {
+      "path": "00-INTEGRATION-CONTRACT.md",
+      "bytes": 32812,
+      "sha256": "566c46302ed9ccfdb0bbbd548cadcd41508d03304e317c273812b1d04cfb8bab"
+    },
+    {
+      "path": "01-PROTOCOL-RESEARCH.md",
+      "bytes": 15363,
+      "sha256": "c2ccd790d102e2091387903ed4a32cc4a5bdb4a2100c6c6995c178e54b6bdc55"
+    },
+    {
+      "path": "10-ANYVIA-PLAN.md",
+      "bytes": 23146,
+      "sha256": "cb65049e39edcba4be8cb9680924e03966218bdc1ef2ee8007135d0ddb23b4d7"
+    },
+    {
+      "path": "11-ANYVIA-IMPL-PROMPT.md",
+      "bytes": 13724,
+      "sha256": "88ac40a304b383b66c687e5b42b50c4bebfe901216e20764f390ce7123661d2a"
+    },
+    {
+      "path": "20-OCTODESK-PLAN.md",
+      "bytes": 20477,
+      "sha256": "578a230b520c9188bdd87d39aa8174eb6d3e266b7f5f146e93fd12c3fba8866a"
+    },
+    {
+      "path": "21-OCTODESK-IMPL-PROMPT.md",
+      "bytes": 13526,
+      "sha256": "81439981d98281e77557f4b0dcc56b0d0d43d0caa8cd047361a8ea3804ddb5d0"
+    },
+    {
+      "path": "90-CROSS-REVIEW.md",
+      "bytes": 5761,
+      "sha256": "39db5bb3aebcd4ac0522def7bf16ff4cb9c383685fa571fd8e597835f4d04abc"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5975,
+      "sha256": "6b60c6309e141290daed34a829c671293f1676fc668897b0ac83a857a1f44115"
+    },
+    {
+      "path": "research-anyvia.md",
+      "bytes": 17068,
+      "sha256": "f88fe446783d48abcee345d0d4aec42a388cecff4c456279cb67ac7755a4fae2"
+    },
+    {
+      "path": "research-existing-protocols.md",
+      "bytes": 15095,
+      "sha256": "a6c971f23acbe666bcfa4255a95a0df1fc0c3baa30c48ce0a4533dc127e405fc"
+    },
+    {
+      "path": "research-octodesk.md",
+      "bytes": 21529,
+      "sha256": "d20bb702a8ebda621c639b9a4bcd7e42219ccd1e0a156cc74b15a0aa7dd239a3"
+    },
+    {
+      "path": "research-standard-fit.md",
+      "bytes": 11487,
+      "sha256": "b8628a81fabde278624880b794f85bde70c57027c209a023ab0611fd362f176f"
+    },
+    {
+      "path": "review-by-anyvia-agent.md",
+      "bytes": 11918,
+      "sha256": "0723b392709c1e38166f59a0338182fdb147e65e0bd74d8c8f4c226bdd623127"
+    },
+    {
+      "path": "review-by-octodesk-agent.md",
+      "bytes": 10944,
+      "sha256": "2c0da0a24e3775a66a5ffeee6b06902415ee127c62e785e587524047a33e2762"
+    }
+  ]
+}

@@ -16,12 +16,20 @@ enum AnyviaTheme {
                            blue: CGFloat(value & 255) / 255, alpha: 1)
         })
     }
-    static let canvas = adaptive(0xF7F5F0, 0x171C18)
-    static let card = adaptive(0xFFFEF9, 0x202821)
-    static let ink = adaptive(0x202320, 0xEDEEE6)
-    static let muted = adaptive(0x666D61, 0xA5AFA1)
-    static let accent = adaptive(0xB76546, 0xD99270)
-    static let onAccent = adaptive(0xFFFEF9, 0x171C18)
+    static let canvas = adaptive(AnyviaUiColors.light["canvas"]!, AnyviaUiColors.dark["canvas"]!)
+    static let card = adaptive(AnyviaUiColors.light["surface"]!, AnyviaUiColors.dark["surface"]!)
+    static let inset = adaptive(AnyviaUiColors.light["inset"]!, AnyviaUiColors.dark["inset"]!)
+    static let ink = adaptive(AnyviaUiColors.light["text"]!, AnyviaUiColors.dark["text"]!)
+    static let muted = adaptive(AnyviaUiColors.light["muted"]!, AnyviaUiColors.dark["muted"]!)
+    static let accent = adaptive(AnyviaUiColors.light["action"]!, AnyviaUiColors.dark["action"]!)
+    static let onAccent = adaptive(AnyviaUiColors.light["onAction"]!, AnyviaUiColors.dark["onAction"]!)
+    static let link = adaptive(AnyviaUiColors.light["link"]!, AnyviaUiColors.dark["link"]!)
+    static let selection = adaptive(AnyviaUiColors.light["selection"]!, AnyviaUiColors.dark["selection"]!)
+    static let onSelection = adaptive(AnyviaUiColors.light["onSelection"]!, AnyviaUiColors.dark["onSelection"]!)
+    static let success = adaptive(AnyviaUiColors.light["success"]!, AnyviaUiColors.dark["success"]!)
+    static let warning = adaptive(AnyviaUiColors.light["warning"]!, AnyviaUiColors.dark["warning"]!)
+    static let error = adaptive(AnyviaUiColors.light["error"]!, AnyviaUiColors.dark["error"]!)
+    static let information = adaptive(AnyviaUiColors.light["information"]!, AnyviaUiColors.dark["information"]!)
 }
 
 enum SurfaceTab: String, Hashable, CaseIterable {

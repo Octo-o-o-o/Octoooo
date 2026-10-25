@@ -4,24 +4,24 @@ namespace Anyvia;
 
 internal static class BackupFiles
 {
-    private sealed class Secrets : Form
+    internal sealed class Secrets : Form
     {
-        private readonly TextBox phrase = new() { UseSystemPasswordChar = true, Width = 420, MaxLength = 1024 };
-        private readonly TextBox second = new() { UseSystemPasswordChar = true, Width = 420, MaxLength = 1024 };
+        private readonly TextBox phrase = new() { UseSystemPasswordChar = true, MaxLength = 1024 };
+        private readonly TextBox second = new() { UseSystemPasswordChar = true, MaxLength = 1024 };
         public string Phrase => phrase.Text;
         public string Second => second.Text;
         public Secrets(bool export, bool legacy = false)
         {
-            Text = export ? "加密备份" : "验证恢复口令";
-            StartPosition = FormStartPosition.CenterParent; FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false; MinimizeBox = false; ClientSize = new(470, 270);
-            var body = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new(20), FlowDirection = FlowDirection.TopDown, WrapContents = false };
-            body.Controls.Add(new Label { AutoSize = true, MaximumSize = new(420, 0), Text = export ? "备份文件使用独立口令加密。请另外保管；遗失后无法解密。至少 12 个字符。" : "备份文件口令用于解密文件，资料库口令用于确认资料可解锁。验证成功前不会停止当前节点。" });
-            body.Controls.Add(new Label { AutoSize = true, Text = legacy ? "资料库口令" : "备份文件口令" });body.Controls.Add(phrase);
-            if (!legacy) { body.Controls.Add(new Label { AutoSize = true, Text = export ? "再次输入备份文件口令" : "资料库口令（空资料库可留空）" }); body.Controls.Add(second); }
-            var submit = new Button { Text = export ? "创建加密备份" : "验证并继续", AutoSize = true };
-            submit.Click += (_, _) => { if (phrase.Text.Length < 12 || export && phrase.Text != second.Text) { MessageBox.Show(this, "口令至少 12 个字符，导出时两次输入须一致。"); return; } DialogResult = DialogResult.OK; };
-            body.Controls.Add(submit); Controls.Add(body); AcceptButton = submit;
+            string title = export ? "加密备份" : "验证恢复口令";
+            SettingsLayout.Initialize(this, title, new(600, 480), new(500, 380));
+            var header = SettingsLayout.Header(title, export ? "备份文件使用独立口令加密。请另外保管；遗失后无法解密。至少 12 个字符。" : "文件口令用于解密备份，资料库口令用于确认资料可解锁。验证成功前不会停止当前节点。");
+            var viewport = SettingsLayout.ScrollBody(out var body);
+            SettingsLayout.Field(body, legacy ? "资料库口令" : "备份文件口令", phrase);
+            if (!legacy) SettingsLayout.Field(body, export ? "再次输入备份文件口令" : "资料库口令（空资料库可留空）", second);
+            var submit = new BrandButton(export ? "创建加密备份" : "验证并继续", true);
+            submit.Click += (_, _) => { if (phrase.Text.Length < 12 || export && phrase.Text != second.Text) { MessageBox.Show(this, "口令至少 12 个字符，导出时两次输入须一致。", "核对口令"); return; } DialogResult = DialogResult.OK; };
+            AcceptButton = submit;
+            SettingsLayout.Mount(this, viewport, header, submit, SettingsLayout.Cancel(this));
         }
         protected override void Dispose(bool disposing) { if (disposing) { phrase.Clear(); second.Clear(); } base.Dispose(disposing); }
     }

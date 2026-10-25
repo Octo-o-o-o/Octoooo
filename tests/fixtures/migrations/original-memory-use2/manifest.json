@@ -1,0 +1,22 @@
+{
+  "format": "anyvia.original-memory-use-schema-capture/1",
+  "schemaVersion": 2,
+  "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-use-schema.ts",
+  "sourceSha256": "ad5b7175b694a6c9571f732d740658e53236110e39223c0be2a09ae1edbdd893",
+  "compiler": {
+    "package": "esbuild",
+    "version": "0.28.2"
+  },
+  "runtime": "v22.23.4-anyvia-ipc2",
+  "files": [
+    {
+      "path": "schema-source.txt",
+      "sha256": "ad5b7175b694a6c9571f732d740658e53236110e39223c0be2a09ae1edbdd893"
+    },
+    {
+      "path": "schema.mjs",
+      "sha256": "e67ff13470b0e868ed05312fa17a004ef6316bb0c6b132e0f134877e8a43db17"
+    }
+  ],
+  "scope": "Exact pre-Use3 schema/migrator source compiled in isolation; not a full old product, native execution or physical recovery proof"
+}

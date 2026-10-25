@@ -10,6 +10,7 @@ import { build } from "esbuild";
 import { compileTypeScript } from "./compile-typescript.js";
 
 import { AVATAR_TIER_LIMITS } from "../protocol/src/resources.js";
+import {integrationHistoryArchives,readIntegrationHistoryArchive} from '../protocol/src/integration-history-runtime.js';
 
 const root = resolve(import.meta.dirname, "..");
 const output = join(root, "protocol/generated");
@@ -18,6 +19,12 @@ const decoderLimits = `// Generated from protocol/src/resources.ts; regenerate w
 if (process.argv.includes("--sync-mirrors")) writeFileSync(decoderLimitsPath, decoderLimits);
 assert.equal(readFileSync(decoderLimitsPath, "utf8"), decoderLimits, "Avatar decoder limits mirror drift");
 const hash = (file: string): string => createHash("sha256").update(readFileSync(file)).digest("hex");
+// Reject stale source indices before replacing the previously built package.
+// An API index mismatch must not remove runnable artifacts.
+const documents = apiDocuments(root);
+for (const [name, document] of Object.entries(documents)) {
+  assert.equal(readFileSync(join(root, "protocol/docs/api", name), "utf8"), JSON.stringify(document, null, 2) + "\n", `API index drift: ${name}; run pnpm build:api-index`);
+}
 function files(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? files(join(folder, entry.name)) : [join(folder, entry.name)]).sort();
@@ -37,9 +44,8 @@ for (const file of files(join(root, "protocol/docs/contracts")).filter((file) =>
   assert.equal(hash(file), hash(join(root, name)), `Generated schema mirror drift: ${name}`);
   copy(relative(root, file), name);
 }
-for (const [name, document] of Object.entries(apiDocuments(root))) {
+for (const name of Object.keys(documents)) {
   const source = `protocol/docs/api/${name}`;
-  assert.equal(readFileSync(join(root, source), "utf8"), JSON.stringify(document, null, 2) + "\n", `API index drift: ${name}; run pnpm build:api-index`);
   copy(source, `docs/api/${name}`);
 }
 const sharedLink = join(root, "surfaces/mobile/shared/contracts");
@@ -81,6 +87,14 @@ const vendor = JSON.parse(readFileSync(join(output, "c/vendor/sources.json"), "u
 for (const [name, expected] of Object.entries(vendor.files)) assert.equal(hash(join(output, "c/vendor", name)), expected.sha256);
 assert.equal(hash(join(root, "protocol/src/opencode-contract.json")), hash(join(root, "apps/gateway/src/adapters/opencode-contract.json")), "Pinned OpenCode contract mirror drift");
 compileTypeScript([join(root, "protocol/src/host-runtime-policy.ts"), join(root, "protocol/src/opencode-control.ts"), join(root, "protocol/src/host-frames.ts"), join(root, "protocol/src/execution-routes.ts"), join(root, "protocol/src/host.ts"), join(root, "protocol/src/host-ticket.ts"), join(root, "protocol/src/source-delivery.ts"), join(root, "protocol/src/contracts.ts"), join(root, "protocol/src/contracts-r6.ts"), join(root, "protocol/src/owner-contracts.ts"), join(root, "protocol/src/sync-types.ts"), join(root, "protocol/src/types.ts"), join(root, "protocol/src/resources.ts")], join(root, "protocol/src"), join(output, "node"));
+compileTypeScript([join(root, "protocol/src/integration.ts"), join(root, "protocol/src/integration-digest.ts"),join(root,'protocol/src/integration-memory-source.ts'),join(root,'protocol/src/integration-memory-lifecycle.ts'),join(root,'protocol/src/integration-memory-source-transport.ts'),join(root,'protocol/src/integration-memory-private-exchange.ts'),join(root,'protocol/src/integration-model-catalog.ts'),join(root,'protocol/src/integration-memory-authority.ts'),join(root,'protocol/src/integration-history.ts'),join(root,'protocol/src/personal-execution.ts'),join(root,'protocol/src/integration-strong-auth.ts'),join(root,'protocol/src/integration-pairing-disposition.ts'),join(root,'protocol/src/integration-memory-compiler.ts')], join(root, "protocol/src"), join(output, "node"));
+compileTypeScript([join(root,'protocol/src/host-bootstrap.ts')],join(root,'protocol/src'),join(output,'node'));
+compileTypeScript([join(root,'protocol/src/host-enrollment.ts')],join(root,'protocol/src'),join(output,'node'));
+compileTypeScript([join(root,'protocol/src/host-integration-pairing.ts')],join(root,'protocol/src'),join(output,'node'));
+compileTypeScript([join(root,'protocol/src/host-integration-pairing-file.ts')],join(root,'protocol/src'),join(output,'node'));
+compileTypeScript([join(root,'protocol/src/host-integration-pairing-disposition.ts')],join(root,'protocol/src'),join(output,'node'));
+copy('protocol/fixtures/host-integration-pairing-file.json','fixtures/host-integration-pairing-file.json');
+for (const file of files(join(root, 'protocol/fixtures/integration'))) copy(relative(root, file), join('fixtures/integration', relative(join(root, 'protocol/fixtures/integration'), file)));
 const schemaMap = Object.fromEntries(files(join(output, "docs/contracts")).map((file) =>
   [relative(join(output, "docs/contracts"), file).replaceAll("\\", "/"), readFileSync(file, "utf8")]));
 const browserAjv = new Ajv2020({ strict: true, allErrors: true, inlineRefs: false, code: { source: true } });
@@ -108,7 +122,41 @@ export function schemaValidatorFor(id) { const validator=validators[id]; if (!va
 `);
 }
 nodeRuntime("schema", path => !path.startsWith("owner/"));
-nodeRuntime("owner-schema", path => path.startsWith("owner/") || path === "activity.schema.json");
+nodeRuntime("owner-schema", path => path.startsWith("owner/") || path === "activity.schema.json" || path === 'host-bootstrap.schema.json'||path.startsWith('host-integration-pairing-')||path.startsWith('integration/'));
+// Old schemas retain their original IDs and constraints in separate validators.
+// They must never be merged into current admission's Ajv registry.
+const historyRegistry:Record<string,{manifestSha256:string;schemaDigest:string;schemaHashes:Record<string,string>}>={};
+for(const version of Object.keys(integrationHistoryArchives) as Array<keyof typeof integrationHistoryArchives>){
+  const {manifest,schemas}=readIntegrationHistoryArchive(version),historyAjv=new Ajv2020({strict:true,allErrors:true,inlineRefs:false,code:{source:true}});
+  (formatsModule as unknown as FormatsPlugin)(historyAjv);
+  for(const schema of Object.values(schemas))historyAjv.addSchema(schema);
+  for(const file of files(join(root,'protocol/compatibility/integration',version)))copy(relative(root,file),join('docs/integration-history',version,relative(join(root,'protocol/compatibility/integration',version),file)));
+  const historyNames=['command','receipt','memory-private-request','memory-private-response','memory-private-ack','pairing-invite','pairing-approval'].filter(name=>historyAjv.getSchema('https://anyvia.octoooo.com/spec/integration/1.1/'+name));
+  writeFileSync(join(output,`node/integration-history-${version}-validators.cjs`),standaloneCode(historyAjv,Object.fromEntries(historyNames.map(name=>[name.replaceAll('-','_'),'https://anyvia.octoooo.com/spec/integration/1.1/'+name]))));
+  historyRegistry[version]={manifestSha256:integrationHistoryArchives[version],schemaDigest:manifest.schemaDigest,schemaHashes:manifest.schemaHashes};
+}
+const currentIntegrationHashes=Object.fromEntries(Object.entries(schemaMap).filter(([name])=>name.startsWith('integration/')).map(([name,value])=>[name.slice('integration/'.length),createHash('sha256').update(value).digest('hex')]));
+const currentIntegrationDigest='sha256:'+createHash('sha256').update(JSON.stringify(Object.fromEntries(Object.entries(currentIntegrationHashes).sort(([a],[b])=>a<b?-1:a>b?1:0)))).digest('hex');
+writeFileSync(join(output,'node/integration-history-runtime.js'),`import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const require=createRequire(import.meta.url),registry=${JSON.stringify(historyRegistry)},loaded=new Map();
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+export const integrationCurrentSchemaDigest=()=>${JSON.stringify(currentIntegrationDigest)};
+export function integrationArchivedVersionForSchema(digest){return Object.keys(registry).find(version=>registry[version].schemaDigest===digest)??null;}
+export function integrationHistoryValidator(version,name){
+ if(!Object.hasOwn(registry,version))return null;
+ let validators=loaded.get(version);const entry=registry[version];
+ if(!validators){
+  const base=new URL('../docs/integration-history/'+version+'/',import.meta.url);
+  if(hash(readFileSync(new URL('manifest.json',base)))!==entry.manifestSha256)throw Error('Integration history archive manifest drift');
+  for(const [file,expected]of Object.entries(entry.schemaHashes))if(hash(readFileSync(new URL('schemas/'+file,base)))!==expected)throw Error('Integration history archive schema drift');
+  validators=require('./integration-history-'+version+'-validators.cjs');loaded.set(version,validators);
+ }
+ name=name.replaceAll('-','_');if(!Object.hasOwn(validators,name))return null;
+ return{schemaDigest:entry.schemaDigest,validate:validators[name]};
+}
+`);
 writeFileSync(join(output, "browser/schema-runtime.js"), `import * as validators from './schema-validators.cjs';
 export function schemaValidatorFor(id) { const validator=validators[id]; if (!validator) throw new Error('未加载契约 '+id); return validator; }
 `);
@@ -163,7 +211,7 @@ for (const name of ["consumer.mjs", "node-check.mjs", "dependencies-lock.json"])
 const packageMetadata = JSON.parse(readFileSync(join(root, "protocol/package.json"), "utf8"));
 packageMetadata.exports = Object.fromEntries(Object.entries(packageMetadata.exports as Record<string, string | Record<string, string>>).map(([key, value]) => [key,
   typeof value === "string" ? value.replace("./generated/", "./") : Object.fromEntries(Object.entries(value).map(([condition, path]) => [condition, path.replace("./generated/", "./")]))]));
-packageMetadata.files = ["node", "browser", "docs/contracts", "docs/api", "fixtures", "c", "examples", "manifest.json", "README.md", "third-party"];
+packageMetadata.files = ["node", "browser", "docs/contracts", "docs/integration-history", "docs/api", "fixtures", "c", "examples", "manifest.json", "README.md", "third-party"];
 delete packageMetadata.scripts;
 writeFileSync(join(output, "package.json"), JSON.stringify(packageMetadata, null, 2) + "\n");
 copy("protocol/README.md", "README.md");

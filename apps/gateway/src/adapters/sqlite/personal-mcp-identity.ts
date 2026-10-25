@@ -14,6 +14,21 @@ export class PersonalMcpIdentity implements McpIdentityPort {
  private store:McpIdentityStorage;private handles=new WeakMap<object,{tokenId:string;resource:string;scope:string}>();private listeners=new Set<()=>void>();private stopLock:()=>void;private stopRestriction:()=>void;
  constructor(db:Database.Database,vault:PersonalVault,config:McpIdentityConfiguration,credentialDigest:()=>string){this.store=new McpIdentityStorage(db,vault,config,credentialDigest);this.stopLock=vault.onLock(()=>this.invalidate());this.stopRestriction=vault.onAttachmentDeletion(()=>this.invalidate());}
  usesDatabase(db:unknown){return this.store.db===db;}
+ /** Only live, still-actionable consent requests; reading never grants consent. */
+ pendingTraySummary(){return this.store.vault.withObservedTime(time=>{
+  this.store.boundary();
+  const rows=this.store.db.prepare("SELECT id FROM personal_mcp_authorizations WHERE state='pending' AND quarantined=0 AND expires_at>? ORDER BY id LIMIT 65").all(time) as {id:string}[];
+  if(rows.length>64)throw new McpOAuthError("temporarily_unavailable",503);
+  let count=0,firstId:string|null=null;
+  for(const row of rows){
+   const value=this.store.read<McpAuthorization>("authorization",row.id),boundary=this.store.boundary();
+   if(Object.entries(boundary).some(([key,v])=>value.expected[key as keyof PersonalWriteBoundary]!==v)||value.credentialDigest!==this.store.credentialDigest())continue;
+   const installation=this.store.read<McpInstallation>("installation",value.installationId);
+   if(installation.state!=="active"||installation.revision!==value.installationRevision)continue;
+   count++;firstId??=row.id;
+  }
+  return {count,firstId};
+ });}
  get configuration(){return this.store.config;}
  allowClientOrigin(clientId:string,origin:string){if(!opaque(clientId))return false;const row=this.store.db.prepare("SELECT id FROM personal_mcp_installations WHERE client_id=?").get(clientId) as {id:string}|undefined;if(!row)return false;try{return this.installation(row.id).redirectUris.some(uri=>new URL(uri).origin===origin);}catch{return false;}}
 

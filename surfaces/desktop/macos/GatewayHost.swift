@@ -51,7 +51,11 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
 
 @MainActor final class GatewayHost: ObservableObject {
     enum Phase: String { case stopped, starting, ready, external, stopping, failed }
-    @Published var phase: Phase = .stopped
+    @Published var phase: Phase = .stopped { didSet { stateGeneration += 1; if phase != .failed { connectionLost = false } } }
+    private(set) var stateGeneration = 0
+    private(set) var connectionLost = false
+    func markConnectionLost() { phase = .failed; connectionLost = true; message = "连接已中断，请检查网关"; onUnavailable?() }
+    func markConnectionRestored() { phase = ownsProcess ? .ready : .external; message = "网关连接已恢复" }
     @Published var message = "网关尚未启动"
     @Published var port = "8787"
     @Published var scan = false
@@ -69,7 +73,6 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
     var hasMaintenance: Bool { maintenance?.isRunning == true || recovery != nil }
     private var localUnlockBroker: DesktopLocalUnlockBroker?
     private var lockFD: Int32 = -1
-    private var monitor: Task<Void, Never>?
     var onUnavailable: (() -> Void)?
     var available: Bool { phase == .ready || phase == .external }
     var ownsProcess: Bool { process?.isRunning == true }
@@ -178,7 +181,6 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
                     let prefs = try JSONSerialization.jsonObject(with: data) as? [String: Bool], prefs["startWhenOpened"] == true {
                 await start()
             }
-            beginMonitoring()
         } catch { fail(error) }
     }
     func start() async {
@@ -199,13 +201,13 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
                 }
             }
             try await readDescription(); try acquireLock()
-            if await probe() { phase = .external; message = "已连接匹配的外部网关；停止操作由其原启动方式管理。"; beginMonitoring(); return }
+            if await probe() { phase = .external; message = "已连接匹配的外部网关；停止操作由其原启动方式管理。"; return }
             let child = try launchOwned([])
             for _ in 0..<40 {
                 guard child.isRunning else { throw DesktopFailure(message: "网关启动失败。端口可能已被占用；可在停止状态修改端口。详见运行日志。") }
                 if await probe() {
                     phase = .ready; message = "仅本机可连接。关闭窗口后继续运行；退出 App 会停止此实例。"
-                    try rememberStart(true); beginMonitoring(); return
+                    try rememberStart(true); return
                 }
                 try await Task.sleep(nanoseconds: 250_000_000)
             }
@@ -266,26 +268,9 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
     }
     func reportOperationError(_ error: Error) { let alert=NSAlert();alert.messageText="操作未完成";alert.informativeText=error.localizedDescription;alert.runModal() }
     func fail(_ error: Error) { phase = .failed; message = error.localizedDescription; onUnavailable?() }
-    func beginMonitoring() {
-        guard monitor == nil else { return }
-        monitor = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 3_000_000_000)
-                guard let self, !Task.isCancelled else { return }
-                if !self.available || self.busy { continue }
-                let observedPhase = self.phase
-                let observedProcess = self.process
-                let ready = await self.probe()
-                if !ready && !self.busy && self.phase == observedPhase && self.process === observedProcess {
-                    self.phase = .failed; self.message = "连接已中断。请检查网关状态后重试。"; self.onUnavailable?()
-                }
-            }
-        }
-    }
     func shutdown() async {
         cancelRecovery()
         if let child = maintenance { do { try await stopOwned(child) } catch { fail(error) } }
-        monitor?.cancel(); monitor = nil
         await stop(persist: false)
         if lockFD >= 0 { close(lockFD); lockFD = -1 }
     }
@@ -396,7 +381,7 @@ func writePrivateData(_ data: Data, _ path: URL) throws {
         guard ready else { throw DesktopFailure(message: "恢复实例启动超时，现场已保留。") }
         let data = try await maintenanceTool("restore-verify", ["id": operation.id, "revision": operation.revision])
         guard try JSONDecoder().decode(RestoreJob.self, from: data).phase == "verified" else { throw DesktopFailure(message: "恢复身份与锁定隔离状态尚未核实。") }
-        recovery = nil; try await readDescription(); phase = .ready; try rememberStart(true); beginMonitoring()
+        recovery = nil; try await readDescription(); phase = .ready; try rememberStart(true)
         message = "恢复副本已核验并启动；仍需独立恢复口令，旧授权与作业保持隔离。"
     }
     func rollbackRecovery() async {

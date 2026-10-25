@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:anyvia:schema:host-integration-pairing-file:1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "anyvia.host.integration-pairing-file/1"
+    },
+    "proposal": {
+      "$ref": "urn:anyvia:schema:host-integration-pairing-proposal:1"
+    },
+    "placement": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "checkoutId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "profileId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "spaceId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        },
+        "connectorRevision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+        },
+        "nodeGeneration": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "resourceFence": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "authorityId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "connectionId",
+        "checkoutId",
+        "profileId",
+        "spaceId",
+        "connectorRevision",
+        "nodeGeneration",
+        "resourceFence",
+        "authorityId"
+      ],
+      "additionalProperties": false
+    },
+    "issuerKid": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "proof": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
+  },
+  "required": [
+    "format",
+    "proposal",
+    "placement",
+    "issuerKid",
+    "proof"
+  ],
+  "additionalProperties": false
+}

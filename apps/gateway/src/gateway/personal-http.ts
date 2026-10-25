@@ -54,6 +54,7 @@ import { personalAttachmentHttp } from "./personal-attachment-http.js";
 import { assertOnlyKeys, HttpError, requireObject, requireText } from "./validation.js";
 
 import { personalHttpRoutes } from "./personal-routes.js";
+import { personalTrayStatus } from "./personal-tray-status.js";
 
 /** Owner-only entrypoint. Existing device QueryGrants confer no personal-vault access. */
 export async function personalHttp(method: string, url: URL, context: {
@@ -84,6 +85,10 @@ export async function personalHttp(method: string, url: URL, context: {
   const vault = context.vault;
   if (!vault) throw new HttpError(503, "个人资料服务尚未就绪");
   const path = url.pathname.slice("/v3/owner/personal/".length);
+  if(path==="tray-status") {
+    if(url.search)throw new HttpError(400,"托盘摘要不接受查询字段");
+    context.reply(200,personalTrayStatus(vault,context.workspace,context.mcpIdentity));return true;
+  }
   if(path==="artifacts"){
    const controller=new AbortController(),abort=()=>controller.abort(),closed=()=>{if(!context.response.writableFinished)abort();};
    context.request.once('aborted',abort);context.response.once('close',closed);if(context.request.aborted||context.response.destroyed)abort();

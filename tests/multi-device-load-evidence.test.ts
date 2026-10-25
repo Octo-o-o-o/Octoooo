@@ -1,7 +1,8 @@
 import { execFileSync, fork } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, existsSync, rmSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, existsSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { writePrivateFileExclusive } from "../src/private-fs.js";
 import { join, resolve } from "node:path";
 import { Agent, createServer } from "node:https";
 import { expect, test } from "vitest";
@@ -137,7 +138,7 @@ test("a load worker exit or IPC disconnect leaves its original offered request u
   const server=createServer(tls,()=>{});await new Promise<void>(done=>server.listen(0,"127.0.0.1",done));
   try {
     for(const stop of ["exit","disconnect"]){
-      const config=join(root,stop+".json");writeFileSync(config,JSON.stringify({origins:[`https://127.0.0.1:${(server.address() as {port:number}).port}`],tenants:["tenant-a"],ca:tls.ca.toString("base64"),tps:1}),{mode:0o600});
+      const config=join(root,stop+".json");writePrivateFileExclusive(config,JSON.stringify({origins:[`https://127.0.0.1:${(server.address() as {port:number}).port}`],tenants:["tenant-a"],ca:tls.ca.toString("base64"),tps:1}));
       const evidence=new LoadRequestEvidence(),child=fork(resolve("scripts/multi-device-load-client.ts"),[config],{execArgv:["--import","tsx"],stdio:["ignore","ignore","ignore","ipc"]});
       try {
         await new Promise<void>((done,reject)=>{const timer=setTimeout(()=>reject(new Error("Worker offered evidence deadline")),5000);child.on("message",message=>{const value=message as LoadOffer & {type:string};if(value.type==="ready")child.send({id:1,kind:"window",repeat:0,duration:1});if(value.type==="offered"){evidence.offer(value);clearTimeout(timer);done();}});child.once("error",reject);});

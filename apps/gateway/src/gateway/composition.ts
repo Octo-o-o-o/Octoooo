@@ -1,3 +1,5 @@
+import {PersonalProductBridge} from "../adapters/sqlite/personal-product-bridge.js";
+import {HttpsProductWebhook} from "../adapters/product-webhook.js";
 import {PersonalSaydoBusiness} from '../adapters/sqlite/personal-saydo-business.js';
 import {PersonalCandidatePermissions} from '../adapters/sqlite/personal-candidate-permissions.js';
 import {SaydoB1Model} from '../adapters/saydo/b1-model.js';
@@ -203,8 +205,11 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
   if(personalConnectionTrials)personalDispatch.attachConnectionTrials(personalConnectionTrials);
   const personalOnboarding=new PersonalOnboarding(store.database,personal,new PersonalOnboardingSource(store.database,personalConnections,personalConnectionTrials,trialRuntime,new PersonalProviderOnboardingEvidence(store.database,personal,{openCode:personalOpenCodeInvocations&&personalOpenCodeManaged?{invocations:personalOpenCodeInvocations,runtime:personalOpenCodeManaged}:null,openClaw:personalOpenClawInvocations&&personalOpenClawManaged?{invocations:personalOpenClawInvocations,runtime:personalOpenClawManaged}:null,acp:personalAcpInvocations&&personalAcpManaged?{invocations:personalAcpInvocations,runtime:personalAcpManaged}:null,claude:personalClaudeInvocations&&personalClaudeManaged?{invocations:personalClaudeInvocations,runtime:personalClaudeManaged}:null})));
   if(personalSaydo&&personalConnections){const model=config.personalSaydoModel?new SaydoB1Model(config.personalSaydoModel.target,()=>saydoModelCredential(config.personalSaydoModel!)):undefined;const candidates=new PersonalCandidatePermissions(store.database,personal,personalMcpIdentity,personalPrincipals,personalData);personalSaydo.business=new PersonalSaydoBusiness(store.database,personal,personalCases,personalConnections,personalSaydo.keys,personalSaydo.peers,personalData,personalDispatch,candidates,model);personalData.attachSaydoCandidateAuthority(personalSaydo.business);}
+  const personalProductConnections=personalMcpIdentity?new PersonalProductConnections(store.database,personal,personalMcpIdentity,personalData):null;
+  const personalProductBridge=personalProductConnections&&personalMcpIdentity?new PersonalProductBridge(store.database,personal,personalProductConnections,personalMcpIdentity,personalDispatch,new HttpsProductWebhook(config.productWebhookDns)):undefined;
+  if(personalProductConnections&&personalProductBridge)personalProductConnections.bridge=personalProductBridge;
   const personalMcpConsumer=personalMcpIdentity?new PersonalMcpConsumer(store.database,personalMcpIdentity,personalData,personalDispatch):null;
-  const personalMcpHttp=personalMcpIdentity&&personalMcpConsumer&&config.personalMcp?new PersonalMcpHttpRuntime(personalMcpIdentity,personalMcpConsumer,config.personalMcp):null;
+  const personalMcpHttp=personalMcpIdentity&&personalMcpConsumer&&config.personalMcp?new PersonalMcpHttpRuntime(personalMcpIdentity,personalMcpConsumer,config.personalMcp,personalProductBridge):null;
   const personalMcpOAuthHttp=personalMcpIdentity?new PersonalMcpOAuthHttp(personalMcpIdentity):null;
   personalMandates.attachDataAccess(personalData);personalDispatch.attachDataAccess(personalData);
   personalHuman.attachNativeStatus(new PersonalNativeStatus(store.database,personal,nativeStatusCompiler,personalMandates,personalDispatch,agentInput));
@@ -220,7 +225,7 @@ export function composeServices(config: GatewayConfig, store: Store, journal: Ev
 
   const personalLocalUnlock = process.platform === "darwin" ? new OSLocalUnlockService(store.database, personal, new MacDataProtectionProvider(desktopHost, config.personalLocalUnlock === true), config.personalLocalUnlock === true) : new PersonalLocalUnlock(store.database, personal, `${config.databasePath}.local-unlock`, config.personalLocalUnlock === true);
   const personalExport = new PersonalExport(store.database, personal);
-  const personalProductConnections=personalMcpIdentity?new PersonalProductConnections(store.database,personal,personalMcpIdentity,personalData):null;
+
   let personalBackup:PersonalCloudBackup|null=null,personalBackupWitness:BackupRestrictionWitness|null=null;
   if(config.personalBackup){
     const settings=config.personalBackupRuntime;if(!settings)throw Error('Backup runtime paths must be captured explicitly');

@@ -1,3 +1,4 @@
+import type { PairingAttention } from "../adapters/sqlite/pairing-attention.js";
 import type {PersonalCloudBackup} from '../backup-cloud/service.js';
 import type {PersonalFollowups} from '../adapters/sqlite/personal-followups.js';
 import type {PersonalMaintenance} from '../adapters/sqlite/personal-maintenance.js';
@@ -100,6 +101,8 @@ import { managementHttp } from "./management-http.js";
 import { applyCors } from "./origin.js";
 import { ownerReadHttp } from "./owner-http.js";
 import { personalHttp } from "./personal-http.js";
+import {personalExecutionHttp,PERSONAL_EXECUTION_BODY_BYTES} from './personal-execution-http.js';
+import type {PersonalExecutionRuntime} from './personal-execution.js';
 import type { LocalUnlockService } from "../modules/personal/ports/local-unlock.js";
 import type { PersonalExport } from "../adapters/sqlite/personal-export.js";
 import type { PersonalImport } from "../adapters/sqlite/personal-import.js";
@@ -167,11 +170,13 @@ class SocketAuthError extends Error {
 }
 
 interface DeviceProtocolRepository extends Pick<IdentityRepository, "getDevice" | "getPairing" | "listDevices" | "listPendingPairings" | "runInTransaction" | "setDeviceProtocol"> {
+  readonly pairingAttention: PairingAttention;
   getActivity(id: string): Activity | null;
   listEvents(correlationId?: string): EventEnvelope[];
 }
 
 export interface GatewayProtocolContext {
+  readonly personalExecution?:PersonalExecutionRuntime|null;
   readonly personalProductConnections?:PersonalProductConnections|null;
   readonly personalConnectionTrials?:PersonalConnectionTrials|null;
   readonly personalConnections?:PersonalConnections|null;
@@ -389,6 +394,7 @@ export class GatewayProtocolAdapter {
       if (this.context.personalDeviceInput && await personalDeviceInputHttp(method,url,{service:this.context.personalDeviceInput,request,response,owner:()=>this.requireStaticToken(request,this.context.config.ownerToken),device:()=>this.requireDevice(request,"activity:view").id,readJson:()=>this.readJson(request,32*1024),reply:(status,body)=>this.sendJson(response,status,body)})) return;
       if (this.context.personalDeviceAccess && await personalDeviceHttp(method,url,{service:this.context.personalDeviceAccess,request,response,owner:()=>this.requireStaticToken(request,this.context.config.ownerToken),device:()=>this.requireDevice(request,"activity:view").id,readJson:()=>this.readJson(request,16*1024),reply:(status,body)=>this.sendJson(response,status,body)})) return;
 
+      if(await personalExecutionHttp(method,url,{service:this.context.personalExecution??null,owner:()=>this.requireStaticToken(request,this.context.config.ownerToken),request,response,readJson:()=>this.readJson(request,PERSONAL_EXECUTION_BODY_BYTES),reply:(status,body)=>this.sendJson(response,status,body)}))return;
       if (await personalHttp(method, url, {
         backup:this.context.personalBackup??null,followups:this.context.personalFollowups??null,maintenance:this.context.personalMaintenance??null,mandateResponses:this.context.personalMandateResponses??null,artifacts:this.context.personalArtifacts??null,attention:this.context.personalAttention??null,productConnections:this.context.personalProductConnections??null,connectionTrials:this.context.personalConnectionTrials??null,connections:this.context.personalConnections??null,saydo:this.context.personalSaydo??null,onboarding:this.context.personalOnboarding,workspace:this.context.personalWorkspace, rotation:this.context.personalRotation, mcpIdentity:this.context.personalMcpIdentity, data: this.context.personalData, human:this.context.personalHuman, mandates: this.context.personalMandates, cases: this.context.personalCases, exporter: this.context.personalExport, localUnlock: this.context.personalLocalUnlock, attachments: this.context.personalAttachments, request, response,
         owner: () => this.requireStaticToken(request, this.context.config.ownerToken), vault: this.context.personal, dispatch: this.context.personalDispatch, importer: this.context.personalImport,
@@ -406,6 +412,7 @@ export class GatewayProtocolAdapter {
       })) return;
 
       if (await identityHttp(method, url, {
+        attention: this.context.store.pairingAttention,
         owner: () => this.requireStaticToken(request, this.context.config.ownerToken),
         readJson: allowEmpty => allowEmpty ? this.readJsonAllowEmpty(request) : this.readJson(request),
         parseProfile: value => parseOwnerProfile(value), channelOwnsPairing: code => this.context.channelOwnsPairing(code),

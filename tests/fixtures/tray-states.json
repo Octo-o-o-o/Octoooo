@@ -1,0 +1,218 @@
+[
+  {
+    "name": "ready",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 0,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 0,
+    "stale": false,
+    "expected": "None"
+  },
+  {
+    "name": "stopped",
+    "running": false,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 0,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 0,
+    "stale": true,
+    "expected": "None"
+  },
+  {
+    "name": "pending",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 3,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 0,
+    "stale": false,
+    "expected": "Pending"
+  },
+  {
+    "name": "warning",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 0,
+      "warningCount": 1,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 0,
+    "stale": false,
+    "expected": "Warning"
+  },
+  {
+    "name": "priority",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 3,
+      "warningCount": 1,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 0,
+    "stale": false,
+    "expected": "Warning"
+  },
+  {
+    "name": "stopped-pending",
+    "running": false,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 3,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 0,
+    "stale": true,
+    "expected": "Pending"
+  },
+  {
+    "name": "crashed",
+    "running": false,
+    "gatewayWarning": true,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 3,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 0,
+    "stale": true,
+    "expected": "Warning"
+  },
+  {
+    "name": "retry",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 3,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 1,
+    "stale": false,
+    "expected": "Pending"
+  },
+  {
+    "name": "sync-failed",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 0,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": true
+    },
+    "failures": 3,
+    "stale": false,
+    "expected": "Warning"
+  },
+  {
+    "name": "partial",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "ready",
+      "pendingCount": 0,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": false
+    },
+    "failures": 0,
+    "stale": false,
+    "expected": "Warning"
+  },
+  {
+    "name": "locked",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "locked",
+      "pendingCount": 0,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": false
+    },
+    "failures": 0,
+    "stale": false,
+    "expected": "None"
+  },
+  {
+    "name": "setup",
+    "running": true,
+    "gatewayWarning": false,
+    "summary": {
+      "schemaVersion": 1,
+      "nodeId": "fixture",
+      "availability": "setup",
+      "pendingCount": 0,
+      "warningCount": 0,
+      "mcpPendingCount": 0,
+      "mcpRequestId": null,
+      "complete": false
+    },
+    "failures": 0,
+    "stale": false,
+    "expected": "None"
+  }
+]

@@ -1,27 +1,27 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { generateRegistrationOptions, generateAuthenticationOptions, verifyRegistrationResponse, verifyAuthenticationResponse } from "@simplewebauthn/server";
 import type { RegistrationResponseJSON, AuthenticationResponseJSON } from "@simplewebauthn/server";
-import { HostError, identifier } from "@anyvia/contracts/host";
+import { HostError, identifier,canonicalHost } from "@anyvia/contracts/host";
 import type { ExecutionDatabase, TxScope } from "../../modules/execution/ports/database.js";
-import { OidcSessions } from "./identity.js";
+import { DurableExecutionSessions } from "./sessions.js";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 export interface LocalPasskeyConfiguration { origin: string; rp_id: string }
 /** Local self-hosted login uses WebAuthn UV, one-use challenges and the same device-bound sessions. */
-export class PasskeySessions extends OidcSessions {
+export class PasskeySessions extends DurableExecutionSessions {
   constructor(private readonly storage: ExecutionDatabase, private readonly local: LocalPasskeyConfiguration, private readonly time: () => number = Date.now) {
-    super(storage, { issuer: local.origin, authorization_endpoint: `${local.origin}/disabled`, token_endpoint: `${local.origin}/disabled`, jwks_uri: `${local.origin}/disabled`, client_id: "local-passkey", redirect_uri: `${local.origin}/v1/execution/callback` }, fetch, time);
+    super(storage,local.origin,time);
     const origin = new URL(local.origin); if (origin.origin !== local.origin || origin.hostname !== local.rp_id) throw new HostError("INVALID_REQUEST");
   }
   private context(tenant: string, actor = "passkey-login"): TxScope { identifier(tenant); return { tenant, actor, device: null, requestId: randomUUID(), observedAt: this.time(), service: false }; }
   async registrationOptions(tenant: string, device: string, bootstrapToken: string) {
     identifier(device); const credentialOwner = await this.storage.transact(this.context(tenant), { readOnly: true, reads: [{ name: "device", table: "devices", where: { id: device } }], apply: rows => { const row = rows.get("device")![0]; if (!row || row.revoked_at !== null || row.bootstrap_token_digest !== hash(bootstrapToken) || Number(row.bootstrap_expires_at) <= this.time()) throw new HostError("AUTH_REVOKED"); return { result: String(row.user_id), writes: [] }; } });
-    const options = await generateRegistrationOptions({ rpName: "Anyvia", rpID: this.local.rp_id, userName: credentialOwner, userID: Buffer.from(`${tenant}:${credentialOwner}`), attestationType: "none", authenticatorSelection: { residentKey: "required", userVerification: "required" }, timeout: 60000 });
+    const options = await generateRegistrationOptions({ rpName: "Anyvia", rpID: this.local.rp_id, userName: credentialOwner,userDisplayName:'Anyvia', userID: createHash('sha256').update(canonicalHost([tenant,credentialOwner])).digest(), attestationType: "none", authenticatorSelection: { residentKey: "required", userVerification: "required" }, timeout: 60000 });
     const id = randomUUID(); await this.challenge(tenant, id, device, options.challenge, "passkey_registration", hash(bootstrapToken)); return { id, options };
   }
-  async registrationFinish(tenant: string, id: string, response: RegistrationResponseJSON) {
+  async registrationFinish(tenant: string, id: string, response: RegistrationResponseJSON,commitGuard:()=>void=()=>{}) {
     const challenge = await this.consume(tenant, id, "passkey_registration"); const verified = await verifyRegistrationResponse({ response, expectedChallenge: String(challenge.challenge), expectedOrigin: this.local.origin, expectedRPID: this.local.rp_id, requireUserVerification: true }); if (!verified.verified || !verified.registrationInfo) throw new HostError("AUTH_REVOKED");
-    const credential = verified.registrationInfo.credential;
-    await this.storage.transact(this.context(tenant), { reads: [{ name: "device", table: "devices", where: { id: String(challenge.device_id) } }, { name: "members", table: "memberships" }], apply: (rows, time) => { const device = rows.get("device")![0]!, member = rows.get("members")!.find(row => row.id === device?.user_id); if (!device || !member || member.status !== "active" || device.revoked_at !== null || device.bootstrap_token_digest !== challenge.bootstrap_digest || Number(device.bootstrap_expires_at) <= time) throw new HostError("AUTH_REVOKED"); return { result: undefined, writes: [{ table: "identities", expectedRevision: null, value: { id: hash(credential.id), revision: "1", issuer: `passkey:${this.local.rp_id}`, subject: credential.id, user_id: member.id, device_id: device.id, credential: { id: credential.id, public_key: Buffer.from(credential.publicKey).toString("base64url"), counter: credential.counter, transports: credential.transports ?? [] }, active: true } }, { table: "devices", expectedRevision: device.revision, value: { ...device, revision: (BigInt(device.revision) + 1n).toString(), bootstrap_token_digest: null, bootstrap_expires_at: 0 } }] }; } }); return { registered: true };
+    const credential = verified.registrationInfo.credential;const guard=commitGuard;
+    await this.storage.transact(this.context(tenant), { reads: [{ name: "device", table: "devices", where: { id: String(challenge.device_id) } }, { name: "members", table: "memberships" }], apply: (rows, time) => { guard(); const device = rows.get("device")![0]!, member = rows.get("members")!.find(row => row.id === device?.user_id); if (!device || !member || member.status !== "active" || device.revoked_at !== null || device.bootstrap_token_digest !== challenge.bootstrap_digest || Number(device.bootstrap_expires_at) <= time) throw new HostError("AUTH_REVOKED"); return { result: undefined, writes: [{ table: "identities", expectedRevision: null, value: { id: hash(credential.id), revision: "1", issuer: `passkey:${this.local.rp_id}`, subject: credential.id, user_id: member.id, device_id: device.id, credential: { id: credential.id, public_key: Buffer.from(credential.publicKey).toString("base64url"), counter: credential.counter, transports: credential.transports ?? [] }, active: true } }, { table: "devices", expectedRevision: device.revision, value: { ...device, revision: (BigInt(device.revision) + 1n).toString(), bootstrap_token_digest: null, bootstrap_expires_at: 0 } }] }; } }); return { registered: true };
   }
   async loginOptions(tenant: string, device: string) {
     identifier(device); const identities = await this.storage.transact(this.context(tenant), { readOnly: true, reads: [{ name: "identities", table: "identities", where: { issuer: `passkey:${this.local.rp_id}` } }], apply: rows => ({ result: rows.get("identities")!.filter(row => row.device_id === device && row.active), writes: [] }) });

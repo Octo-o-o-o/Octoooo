@@ -860,6 +860,7 @@ export type PrivateFtruncateSync = (fd: number, size: number) => void;
 export interface PrivateAppendOptions {
   writeSync?: PrivateWriteSync;
   ftruncateSync?: PrivateFtruncateSync;
+  fsync?: boolean;
 }
 
 function writeFully(
@@ -904,6 +905,7 @@ export function appendPrivateFile(
     const truncate = options.ftruncateSync ?? ftruncateSync;
     try {
       writeFully(fd, buffer, 0, buffer.length, write);
+      if(options.fsync)fsyncSync(fd);
     } catch (error) {
       let truncateError: unknown;
       try {

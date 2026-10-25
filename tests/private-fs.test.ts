@@ -1991,11 +1991,15 @@ describe("持久化路径安全", () => {
         encoding: "utf8",
         timeout: 12_000,
       });
+      expect(result.error, `${entry} must exit normally, not time out`).toBeUndefined();
+      expect(result.signal).toBeNull();
+      expect(result.status).toBe(1);
       return { status: result.status, out: `${result.stdout}\n${result.stderr}` };
     }
 
     function expectRejected(out: string, status: number | null, extras: string[]): void {
-      expect(status).not.toBe(0);
+      expect(status).toBe(1);
+      expect(out).toMatch(/环境文件|持久化路径|Windows private filesystem validation failed/);
       expect(out).not.toContain(secretValue);
       expect(out).not.toContain(sourceToken);
       expect(out).not.toContain(ownerToken);

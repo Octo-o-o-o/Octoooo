@@ -1,9 +1,10 @@
+import {integrationOpaqueToken} from '@anyvia/contracts/integration-digest';
 import { lstatSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import type Database from "better-sqlite3";
 import { canonicalHost, decimal, HostError, identifier } from "@anyvia/contracts/host";
 import type { ExecutionDatabase, StoredEntity, TransactionPlan, TxScope } from "../../modules/execution/ports/database.js";
-import { entityColumns, executionSchema, executionTables, EXECUTION_SCHEMA_VERSION } from "../execution-schema.js";
+import { entityColumns, executionSchema,executionUpgrade1To2,executionUpgrade2To3,executionUpgrade3To4,executionUpgrade4To5,executionUpgrade5To6, executionTables, EXECUTION_SCHEMA_VERSION } from "../execution-schema.js";
 import { referencedIds } from "../execution-reads.js";
 
 /** Dedicated collaboration database. Never opens or migrates the installed personal database. */
@@ -17,8 +18,19 @@ export class SqliteExecutionDatabase implements ExecutionDatabase {
     this.assertCurrent();
     db.pragma("foreign_keys=ON"); db.pragma("journal_mode=WAL"); db.pragma("synchronous=FULL"); db.pragma("busy_timeout=5000");
     if (options.migrate && !db.prepare("SELECT 1 FROM sqlite_master WHERE name='collaboration_schema_version'").get()) db.transaction(() => db.exec(executionSchema("sqlite"))).immediate();
-    const version = db.prepare("SELECT version FROM collaboration_schema_version").get() as { version: number } | undefined;
-    if (version?.version !== EXECUTION_SCHEMA_VERSION) throw new HostError("PROTOCOL_INCOMPATIBLE");
+    const versions = db.prepare("SELECT version FROM collaboration_schema_version").all() as Array<{version:number}>;
+    if(versions.length!==1)throw new HostError('PROTOCOL_INCOMPATIBLE');
+    if([1,2,3,4,5].includes(versions[0]!.version)&&options.migrate)db.transaction(()=>{
+      this.assertCurrent();const current=db.prepare('SELECT version FROM collaboration_schema_version').all() as Array<{version:number}>;
+      if(current.length!==1||![1,2,3,4,5,EXECUTION_SCHEMA_VERSION].includes(current[0]!.version))throw new HostError('PROTOCOL_INCOMPATIBLE');
+      if(current[0]!.version===1)db.exec(executionUpgrade1To2('sqlite'));
+      if(current[0]!.version<=2)db.exec(executionUpgrade2To3('sqlite'));
+      if(current[0]!.version<=3)db.exec(executionUpgrade3To4('sqlite'));
+      if(current[0]!.version<=4)db.exec(executionUpgrade4To5('sqlite'));
+      if(current[0]!.version<=5)db.exec(executionUpgrade5To6('sqlite'));
+      this.assertCurrent();
+    }).immediate();
+    if ((db.prepare("SELECT version FROM collaboration_schema_version").get() as {version:number}).version !== EXECUTION_SCHEMA_VERSION) throw new HostError("PROTOCOL_INCOMPATIBLE");
   }
   private assertCurrent(): void {
     if (this.fileIdentity) {
@@ -28,6 +40,13 @@ export class SqliteExecutionDatabase implements ExecutionDatabase {
     this.options.writerGuard?.();
   }
   async transact<T>(scope: TxScope, plan: TransactionPlan<T>): Promise<T> {
+    return this.execute(scope,plan);
+  }
+  readCurrent<T>(scope:TxScope,plan:TransactionPlan<T>):T {
+    if(plan.readOnly!==true)throw new HostError('AUTH_REVOKED');
+    return this.execute(scope,plan);
+  }
+  private execute<T>(scope:TxScope,plan:TransactionPlan<T>):T {
     this.assertCurrent();
     identifier(scope.tenant); identifier(scope.actor); identifier(scope.requestId);
     if (!Number.isSafeInteger(scope.observedAt) || scope.observedAt < 0 || this.db.inTransaction || plan.apply.constructor.name === "AsyncFunction") throw new HostError("INVALID_REQUEST");
@@ -66,7 +85,7 @@ export class SqliteExecutionDatabase implements ExecutionDatabase {
       if (applied.result && typeof (applied.result as { then?: unknown }).then === "function") throw new HostError("INVALID_REQUEST");
       if (plan.readOnly && applied.writes.length) throw new HostError("AUTH_REVOKED");
       for (const write of applied.writes) {
-        identifier(write.value.id); decimal(write.value.revision);
+        if(write.table==='instances'&&write.value.provider==='octodesk')integrationOpaqueToken(write.value.id);else identifier(write.value.id); decimal(write.value.revision);
         const fields = entityColumns(write.table, write.value); const values = [canonicalHost(write.value), write.value.revision, ...Object.values(fields)];
         if (write.expectedRevision === null) this.db.prepare(`INSERT INTO collaboration_${write.table}(tenant_id,id,created_at,data,revision${Object.keys(fields).map(k => `,${k}`).join("")}) VALUES(?,?,?${values.map(() => ",?").join("")})`).run(scope.tenant, write.value.id, time, ...values);
         else {

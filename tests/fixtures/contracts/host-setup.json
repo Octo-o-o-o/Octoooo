@@ -1,0 +1,210 @@
+{
+  "format": "anyvia.host.setup.golden/1",
+  "meaning": "Public isolated crypto/wire fixtures only. All fixture private keys were temporary and are removed; no Native/model/device acceptance.",
+  "sourceCommit": "a65fa427a30db2ee1cbe73aeccf8351178062de1",
+  "now": 1792718511870,
+  "trustedCaFingerprint": "41:1E:FE:C6:C7:A6:57:5B:A2:E9:B9:E2:C9:FE:E6:EF:13:8B:AA:EF:91:CF:4A:10:B5:44:07:9C:9E:0B:91:0F",
+  "current": {
+    "bootstrap": {
+      "tenantId": "tenant-a",
+      "actorId": "alice",
+      "deviceId": "device-a",
+      "authorityId": "authority-a",
+      "authorityEpoch": "1",
+      "gatewayUrl": "https://localhost:18446",
+      "ticketIssuer": {
+        "kid": "PUBLIC-golden-installation",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAj8qkkGkDc14Af9JqUTnuT5xz7TnBBcE/Om86PQFKiDM=\n-----END PUBLIC KEY-----\n",
+        "fingerprint": "sha256:cdc687ce85faa3e19e14818174a6969360ff0f70c29f5257e54934f570cd46ae"
+      },
+      "format": "anyvia.host.bootstrap/1",
+      "installationId": "PUBLIC-golden-installation",
+      "caCertificate": "-----BEGIN CERTIFICATE-----\nMIIBjTCCATSgAwIBAgIQGtpRXnzuEvdwytodYQQZRjAKBggqhkjOPQQDAjA1MTMw\nMQYDVQQDEypBbnl2aWEgUGVyc29uYWwgUFVCTElDLWdvbGRlbi1pbnN0YWxsYXRp\nb24wHhcNMjYxMDIzMDEyMTUwWhcNMzYxMDIwMDEyMTUxWjA1MTMwMQYDVQQDEypB\nbnl2aWEgUGVyc29uYWwgUFVCTElDLWdvbGRlbi1pbnN0YWxsYXRpb24wWTATBgcq\nhkjOPQIBBggqhkjOPQMBBwNCAAQERmJgqnfEIiQS4+9UzrkX4ZC03YuZjVovdOpI\n7/jIJy/AckbJTeSXwBgmJ5iDHlgiRlKYsGeYvdbBhuzjLS8doyYwJDASBgNVHRMB\nAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQEAwIBBjAKBggqhkjOPQQDAgNHADBEAiBe\nXcUBE3V+32nz/zl0jgZpL3CE6BQnehuL6SsuN4UJawIgS/sHRNDFljIDxODuue92\ncd1P4eoqlVMc+cw0kgRQboI=\n-----END CERTIFICATE-----\n",
+      "caFingerprint": "41:1E:FE:C6:C7:A6:57:5B:A2:E9:B9:E2:C9:FE:E6:EF:13:8B:AA:EF:91:CF:4A:10:B5:44:07:9C:9E:0B:91:0F",
+      "nonce": "SMYYjLgk5y3oucS8GfHIh6KJ1HfJn_zonhP2J00J5Vk",
+      "issuedAt": 1792718511870,
+      "expiresAt": 1792719111870,
+      "proof": "MEQCIHuCQt70pbbPt3LpbRjK6Q9Q4N1F948QwBDaHubkHIjIAiAltaxgqBnaEhNuk1EBIad1GwXVZ1Zc0WyMtEgPPBSOzg"
+    },
+    "enrollment": {
+      "format": "anyvia.host.enrollment/2",
+      "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEATaLOQ8ClkJ3UQ8dpCo5XQJIQl6X4AG1tgNLJODd9YOY=\n-----END PUBLIC KEY-----\n",
+      "input": {
+        "installationId": "PUBLIC-golden-installation",
+        "tenant": "tenant-a",
+        "actorId": "alice",
+        "deviceId": "device-a",
+        "authorityId": "authority-a",
+        "authorityEpoch": "1",
+        "os": "PUBLIC-golden-os",
+        "arch": "PUBLIC-golden-arch",
+        "operationId": "PUBLIC-golden-operation",
+        "deviceCode": "-oWDNtpUB6RQpVi1engX0XtS0Bi4WSKx50NEBYxzcDY",
+        "userCode": "5E76CD9C7ED7",
+        "issuedAt": 1792718511870,
+        "expiresAt": 1792719111870
+      },
+      "proof": "rTs8zo-1Y84P57v1Ozc6BOtDAG4M0cHYPfqsRMK3ZKdSP4NxCtiCIuahxxHyh851l5nWdY90QYE5iM8yY5k_DQ"
+    },
+    "receipt": {
+      "format": "anyvia.host.enrollment-receipt/2",
+      "operationId": "PUBLIC-golden-operation",
+      "deviceCode": "-oWDNtpUB6RQpVi1engX0XtS0Bi4WSKx50NEBYxzcDY",
+      "userCode": "5E76CD9C7ED7",
+      "keyThumbprint": "sha256:75252f257194cc72ccf3b87ed83552aba3d92be5f38a1bbbe09ae97282a0995f",
+      "expiresAt": 1792719111870,
+      "intervalMs": 5000
+    }
+  },
+  "legacy": {
+    "enrollmentProof": {
+      "public_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEATaLOQ8ClkJ3UQ8dpCo5XQJIQl6X4AG1tgNLJODd9YOY=\n-----END PUBLIC KEY-----\n",
+      "input": {
+        "tenant": "tenant-a",
+        "os": "PUBLIC-golden-os",
+        "arch": "PUBLIC-golden-arch",
+        "device_code": null,
+        "csr": null
+      },
+      "signature": "-nJ23HLcdr7gDRiWf5rdk0wQ7yHW32mfQkctuPlJByrcNvCDy7XWQ0Q76N8bf1uv6IpC85lmleMEbQmDJzrzCw"
+    }
+  },
+  "negative": [
+    {
+      "kind": "bootstrap",
+      "reason": "unknown-major",
+      "value": {
+        "tenantId": "tenant-a",
+        "actorId": "alice",
+        "deviceId": "device-a",
+        "authorityId": "authority-a",
+        "authorityEpoch": "1",
+        "gatewayUrl": "https://localhost:18446",
+        "ticketIssuer": {
+          "kid": "PUBLIC-golden-installation",
+          "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAj8qkkGkDc14Af9JqUTnuT5xz7TnBBcE/Om86PQFKiDM=\n-----END PUBLIC KEY-----\n",
+          "fingerprint": "sha256:cdc687ce85faa3e19e14818174a6969360ff0f70c29f5257e54934f570cd46ae"
+        },
+        "format": "anyvia.host.bootstrap/2",
+        "installationId": "PUBLIC-golden-installation",
+        "caCertificate": "-----BEGIN CERTIFICATE-----\nMIIBjTCCATSgAwIBAgIQGtpRXnzuEvdwytodYQQZRjAKBggqhkjOPQQDAjA1MTMw\nMQYDVQQDEypBbnl2aWEgUGVyc29uYWwgUFVCTElDLWdvbGRlbi1pbnN0YWxsYXRp\nb24wHhcNMjYxMDIzMDEyMTUwWhcNMzYxMDIwMDEyMTUxWjA1MTMwMQYDVQQDEypB\nbnl2aWEgUGVyc29uYWwgUFVCTElDLWdvbGRlbi1pbnN0YWxsYXRpb24wWTATBgcq\nhkjOPQIBBggqhkjOPQMBBwNCAAQERmJgqnfEIiQS4+9UzrkX4ZC03YuZjVovdOpI\n7/jIJy/AckbJTeSXwBgmJ5iDHlgiRlKYsGeYvdbBhuzjLS8doyYwJDASBgNVHRMB\nAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQEAwIBBjAKBggqhkjOPQQDAgNHADBEAiBe\nXcUBE3V+32nz/zl0jgZpL3CE6BQnehuL6SsuN4UJawIgS/sHRNDFljIDxODuue92\ncd1P4eoqlVMc+cw0kgRQboI=\n-----END CERTIFICATE-----\n",
+        "caFingerprint": "41:1E:FE:C6:C7:A6:57:5B:A2:E9:B9:E2:C9:FE:E6:EF:13:8B:AA:EF:91:CF:4A:10:B5:44:07:9C:9E:0B:91:0F",
+        "nonce": "SMYYjLgk5y3oucS8GfHIh6KJ1HfJn_zonhP2J00J5Vk",
+        "issuedAt": 1792718511870,
+        "expiresAt": 1792719111870,
+        "proof": "MEQCIHuCQt70pbbPt3LpbRjK6Q9Q4N1F948QwBDaHubkHIjIAiAltaxgqBnaEhNuk1EBIad1GwXVZ1Zc0WyMtEgPPBSOzg"
+      }
+    },
+    {
+      "kind": "bootstrap",
+      "reason": "changed-tenant",
+      "value": {
+        "tenantId": "PUBLIC-other-tenant",
+        "actorId": "alice",
+        "deviceId": "device-a",
+        "authorityId": "authority-a",
+        "authorityEpoch": "1",
+        "gatewayUrl": "https://localhost:18446",
+        "ticketIssuer": {
+          "kid": "PUBLIC-golden-installation",
+          "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAj8qkkGkDc14Af9JqUTnuT5xz7TnBBcE/Om86PQFKiDM=\n-----END PUBLIC KEY-----\n",
+          "fingerprint": "sha256:cdc687ce85faa3e19e14818174a6969360ff0f70c29f5257e54934f570cd46ae"
+        },
+        "format": "anyvia.host.bootstrap/1",
+        "installationId": "PUBLIC-golden-installation",
+        "caCertificate": "-----BEGIN CERTIFICATE-----\nMIIBjTCCATSgAwIBAgIQGtpRXnzuEvdwytodYQQZRjAKBggqhkjOPQQDAjA1MTMw\nMQYDVQQDEypBbnl2aWEgUGVyc29uYWwgUFVCTElDLWdvbGRlbi1pbnN0YWxsYXRp\nb24wHhcNMjYxMDIzMDEyMTUwWhcNMzYxMDIwMDEyMTUxWjA1MTMwMQYDVQQDEypB\nbnl2aWEgUGVyc29uYWwgUFVCTElDLWdvbGRlbi1pbnN0YWxsYXRpb24wWTATBgcq\nhkjOPQIBBggqhkjOPQMBBwNCAAQERmJgqnfEIiQS4+9UzrkX4ZC03YuZjVovdOpI\n7/jIJy/AckbJTeSXwBgmJ5iDHlgiRlKYsGeYvdbBhuzjLS8doyYwJDASBgNVHRMB\nAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQEAwIBBjAKBggqhkjOPQQDAgNHADBEAiBe\nXcUBE3V+32nz/zl0jgZpL3CE6BQnehuL6SsuN4UJawIgS/sHRNDFljIDxODuue92\ncd1P4eoqlVMc+cw0kgRQboI=\n-----END CERTIFICATE-----\n",
+        "caFingerprint": "41:1E:FE:C6:C7:A6:57:5B:A2:E9:B9:E2:C9:FE:E6:EF:13:8B:AA:EF:91:CF:4A:10:B5:44:07:9C:9E:0B:91:0F",
+        "nonce": "SMYYjLgk5y3oucS8GfHIh6KJ1HfJn_zonhP2J00J5Vk",
+        "issuedAt": 1792718511870,
+        "expiresAt": 1792719111870,
+        "proof": "MEQCIHuCQt70pbbPt3LpbRjK6Q9Q4N1F948QwBDaHubkHIjIAiAltaxgqBnaEhNuk1EBIad1GwXVZ1Zc0WyMtEgPPBSOzg"
+      }
+    },
+    {
+      "kind": "enrollment",
+      "reason": "unknown-major",
+      "value": {
+        "format": "anyvia.host.enrollment/3",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEATaLOQ8ClkJ3UQ8dpCo5XQJIQl6X4AG1tgNLJODd9YOY=\n-----END PUBLIC KEY-----\n",
+        "input": {
+          "installationId": "PUBLIC-golden-installation",
+          "tenant": "tenant-a",
+          "actorId": "alice",
+          "deviceId": "device-a",
+          "authorityId": "authority-a",
+          "authorityEpoch": "1",
+          "os": "PUBLIC-golden-os",
+          "arch": "PUBLIC-golden-arch",
+          "operationId": "PUBLIC-golden-operation",
+          "deviceCode": "-oWDNtpUB6RQpVi1engX0XtS0Bi4WSKx50NEBYxzcDY",
+          "userCode": "5E76CD9C7ED7",
+          "issuedAt": 1792718511870,
+          "expiresAt": 1792719111870
+        },
+        "proof": "rTs8zo-1Y84P57v1Ozc6BOtDAG4M0cHYPfqsRMK3ZKdSP4NxCtiCIuahxxHyh851l5nWdY90QYE5iM8yY5k_DQ"
+      }
+    },
+    {
+      "kind": "enrollment",
+      "reason": "changed-authority",
+      "value": {
+        "format": "anyvia.host.enrollment/2",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEATaLOQ8ClkJ3UQ8dpCo5XQJIQl6X4AG1tgNLJODd9YOY=\n-----END PUBLIC KEY-----\n",
+        "input": {
+          "installationId": "PUBLIC-golden-installation",
+          "tenant": "tenant-a",
+          "actorId": "alice",
+          "deviceId": "device-a",
+          "authorityId": "authority-a",
+          "authorityEpoch": "2",
+          "os": "PUBLIC-golden-os",
+          "arch": "PUBLIC-golden-arch",
+          "operationId": "PUBLIC-golden-operation",
+          "deviceCode": "-oWDNtpUB6RQpVi1engX0XtS0Bi4WSKx50NEBYxzcDY",
+          "userCode": "5E76CD9C7ED7",
+          "issuedAt": 1792718511870,
+          "expiresAt": 1792719111870
+        },
+        "proof": "rTs8zo-1Y84P57v1Ozc6BOtDAG4M0cHYPfqsRMK3ZKdSP4NxCtiCIuahxxHyh851l5nWdY90QYE5iM8yY5k_DQ"
+      }
+    },
+    {
+      "kind": "enrollment",
+      "reason": "unrecognized-field",
+      "value": {
+        "format": "anyvia.host.enrollment/2",
+        "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEATaLOQ8ClkJ3UQ8dpCo5XQJIQl6X4AG1tgNLJODd9YOY=\n-----END PUBLIC KEY-----\n",
+        "input": {
+          "installationId": "PUBLIC-golden-installation",
+          "tenant": "tenant-a",
+          "actorId": "alice",
+          "deviceId": "device-a",
+          "authorityId": "authority-a",
+          "authorityEpoch": "1",
+          "os": "PUBLIC-golden-os",
+          "arch": "PUBLIC-golden-arch",
+          "operationId": "PUBLIC-golden-operation",
+          "deviceCode": "-oWDNtpUB6RQpVi1engX0XtS0Bi4WSKx50NEBYxzcDY",
+          "userCode": "5E76CD9C7ED7",
+          "issuedAt": 1792718511870,
+          "expiresAt": 1792719111870
+        },
+        "proof": "rTs8zo-1Y84P57v1Ozc6BOtDAG4M0cHYPfqsRMK3ZKdSP4NxCtiCIuahxxHyh851l5nWdY90QYE5iM8yY5k_DQ",
+        "ownerToken": "PUBLIC must reject"
+      }
+    },
+    {
+      "kind": "receipt",
+      "reason": "unknown-major",
+      "value": {
+        "format": "anyvia.host.enrollment-receipt/3",
+        "operationId": "PUBLIC-golden-operation",
+        "deviceCode": "-oWDNtpUB6RQpVi1engX0XtS0Bi4WSKx50NEBYxzcDY",
+        "userCode": "5E76CD9C7ED7",
+        "keyThumbprint": "sha256:75252f257194cc72ccf3b87ed83552aba3d92be5f38a1bbbe09ae97282a0995f",
+        "expiresAt": 1792719111870,
+        "intervalMs": 5000
+      }
+    }
+  ]
+}

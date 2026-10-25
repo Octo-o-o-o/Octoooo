@@ -1,0 +1,242 @@
+{
+  "status": "approved-and-applied",
+  "productionPaletteChanged": true,
+  "sourceTokens": [
+    "apps/web/src/shared/theme.css",
+    "apps/web/src/owner/product-owner.css",
+    "surfaces/desktop/windows/Anyvia/DesktopStyle.cs",
+    "anyvia-site/styles.css",
+    "anyvia-site/site.css"
+  ],
+  "logo": {
+    "ink": "#202320",
+    "copper": "#B76546",
+    "reverse": "#F7F5F0",
+    "geometry": "source/brand01/core/standard/svg/color/A.svg"
+  },
+  "roles": {
+    "canvas": {
+      "token": "--bg",
+      "native": "Paper",
+      "site": "--paper",
+      "current": {
+        "light": "#F7F5F0",
+        "dark": "#171C18"
+      },
+      "candidate": {
+        "light": "#F7F5F0",
+        "dark": "#171C18"
+      }
+    },
+    "surface": {
+      "token": "--panel",
+      "native": "Panel",
+      "current": {
+        "light": "#FFFDFA",
+        "dark": "#202821"
+      },
+      "candidate": {
+        "light": "#FFFDFA",
+        "dark": "#232723"
+      }
+    },
+    "inset": {
+      "token": "--panel-2",
+      "native": "Soft",
+      "current": {
+        "light": "#F0EDE5",
+        "dark": "#252E27"
+      },
+      "candidate": {
+        "light": "#F0EDE5",
+        "dark": "#2B302B"
+      }
+    },
+    "text": {
+      "token": "--text",
+      "native": "Ink",
+      "site": "--ink",
+      "current": {
+        "light": "#202320",
+        "dark": "#EDEEE6"
+      },
+      "candidate": {
+        "light": "#202320",
+        "dark": "#EDEEE6"
+      }
+    },
+    "muted": {
+      "token": "--muted",
+      "native": "Muted",
+      "current": {
+        "light": "#5E625D",
+        "dark": "#A5AFA1"
+      },
+      "candidate": {
+        "light": "#5E625D",
+        "dark": "#ADB5A9"
+      }
+    },
+    "border": {
+      "token": "--border",
+      "native": "Border",
+      "site": "--rule",
+      "current": {
+        "light": "#DCDED5",
+        "dark": "#41483F"
+      },
+      "candidate": {
+        "light": "#DCDED5",
+        "dark": "#41483F"
+      }
+    },
+    "controlBorder": {
+      "token": "--border-strong",
+      "current": {
+        "light": "#B8BCB3",
+        "dark": "#5D6859"
+      },
+      "candidate": {
+        "light": "#82897F",
+        "dark": "#778370"
+      }
+    },
+    "action": {
+      "token": "--accent",
+      "native": "Accent",
+      "site": "--copper (UI only)",
+      "current": {
+        "light": "#9E4F33",
+        "dark": "#D99270"
+      },
+      "candidate": {
+        "light": "#A65336",
+        "dark": "#D99A7C"
+      }
+    },
+    "onAction": {
+      "token": "--accent-contrast",
+      "current": {
+        "light": "#FFFFFF",
+        "dark": "#171C18"
+      },
+      "candidate": {
+        "light": "#FFFFFF",
+        "dark": "#202320"
+      }
+    },
+    "actionHover": {
+      "token": "new explicit action-hover role",
+      "current": {
+        "light": "component-dependent",
+        "dark": "component-dependent"
+      },
+      "candidate": {
+        "light": "#91452D",
+        "dark": "#E5AD91"
+      }
+    },
+    "actionPressed": {
+      "token": "new explicit action-pressed role",
+      "current": {
+        "light": "component-dependent",
+        "dark": "component-dependent"
+      },
+      "candidate": {
+        "light": "#7C3A26",
+        "dark": "#C98565"
+      }
+    },
+    "link": {
+      "token": "new link role (currently --accent)",
+      "current": {
+        "light": "#9E4F33",
+        "dark": "#D99270"
+      },
+      "candidate": {
+        "light": "#92482F",
+        "dark": "#E5AD91"
+      }
+    },
+    "selection": {
+      "token": "new selection role; navigation currently uses --accent",
+      "current": {
+        "light": "#9E4F33",
+        "dark": "#D99270"
+      },
+      "candidate": {
+        "light": "#F4E8E1",
+        "dark": "#3B2B25"
+      }
+    },
+    "onSelection": {
+      "token": "new on-selection role",
+      "current": {
+        "light": "#FFFFFF",
+        "dark": "#171C18"
+      },
+      "candidate": {
+        "light": "#92482F",
+        "dark": "#D99A7C"
+      }
+    },
+    "focus": {
+      "token": "--accent currently shared; dedicated focus role proposed",
+      "current": {
+        "light": "#9E4F33",
+        "dark": "#D99270"
+      },
+      "candidate": {
+        "light": "#A65336",
+        "dark": "#D99A7C"
+      }
+    },
+    "success": {
+      "token": "--ok",
+      "current": {
+        "light": "#3FB68B",
+        "dark": "#3FB68B"
+      },
+      "candidate": {
+        "light": "#2B6B47",
+        "dark": "#77C99B"
+      }
+    },
+    "warning": {
+      "token": "--warn",
+      "current": {
+        "light": "#D9A13F",
+        "dark": "#D9A13F"
+      },
+      "candidate": {
+        "light": "#885915",
+        "dark": "#E8BD70"
+      }
+    },
+    "error": {
+      "token": "--bad",
+      "current": {
+        "light": "#E05D5D",
+        "dark": "#E05D5D"
+      },
+      "candidate": {
+        "light": "#B13F42",
+        "dark": "#F09C9C"
+      }
+    },
+    "information": {
+      "token": "new explicit info role; no global --info today",
+      "current": {
+        "light": "not-defined",
+        "dark": "not-defined"
+      },
+      "candidate": {
+        "light": "#356188",
+        "dark": "#9CC4EC"
+      }
+    }
+  },
+  "approvalScope": "Owner explicitly approved the demo and authorized all-page/platform mapping and a local Windows upgrade. No commit, push or external release.",
+  "approvedOn": "2026-10-22",
+  "productionAuthority": "ui-palette.json"
+}

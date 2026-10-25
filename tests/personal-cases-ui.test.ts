@@ -134,3 +134,25 @@ it("UPGRADE.T03.424 older polling network failure cannot clear a newer Case edit
  expect(await page.getByLabel("事项原话").inputValue()).toBe("新轮询后的草稿不能被旧失败擦除");
  } finally { release(); await page.unrouteAll({behavior:"wait"}); }
 });
+
+it("UPGRADE.T03.424 slow workspace polling does not abort itself or reset a Case editing session",{timeout:60000},async()=>{
+ const {page}=await reviewFixture();let held:Route|null=null,release!:()=>void;
+ const barrier=new Promise<void>(resolve=>{release=resolve;});let armed=true;
+ await page.route("**/v3/owner/personal/vault",async route=>{
+  if(armed&&route.request().method()==="GET"){armed=false;held=route;timeline.push({at:Date.now(),event:"held-vault",enabled:await page.getByLabel("事项原话").isEnabled()});await barrier;await route.continue();}else await route.continue();
+ });
+ try {
+ // Real interval time; no fake clock or invented HTTP response.
+ await expect.poll(()=>held!==null,{timeout:12000}).toBe(true);
+ // The shared workspace deliberately skips a periodic tick while a read is
+ // active. Cover a real second tick without reviving the obsolete overlap rule.
+ const failures:string[]=[];page.on("requestfailed",request=>{if(request.url().endsWith("/vault"))failures.push(request.failure()?.errorText??"failed");});
+ await page.getByLabel("事项原话").fill("慢轮询期间保留的草稿");
+ await page.waitForTimeout(8500);
+ expect(failures).toEqual([]);
+ expect(await page.getByLabel("事项原话").inputValue()).toBe("慢轮询期间保留的草稿");
+ const resumed=page.waitForResponse(r=>r.url().endsWith("/spaces")&&r.request().method()==="GET");release();await resumed;
+ await page.getByRole("button",{name:"添加期待",exact:true}).click();
+ expect(await page.getByLabel("事项原话").inputValue()).toBe("慢轮询期间保留的草稿");
+ } finally { release(); await page.unrouteAll({behavior:"wait"}); }
+});

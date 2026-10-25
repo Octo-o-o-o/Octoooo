@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:anyvia:schema:host-enrollment:2",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "deviceCode": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "userCode": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{12}$"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "installationId",
+        "tenant",
+        "actorId",
+        "deviceId",
+        "authorityId",
+        "authorityEpoch",
+        "os",
+        "arch",
+        "operationId",
+        "deviceCode",
+        "userCode",
+        "issuedAt",
+        "expiresAt"
+      ],
+      "properties": {
+        "installationId": {
+          "$ref": "#/$defs/id"
+        },
+        "tenant": {
+          "$ref": "#/$defs/id"
+        },
+        "actorId": {
+          "$ref": "#/$defs/id"
+        },
+        "deviceId": {
+          "$ref": "#/$defs/id"
+        },
+        "authorityId": {
+          "$ref": "#/$defs/id"
+        },
+        "authorityEpoch": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,18}$"
+        },
+        "os": {
+          "$ref": "#/$defs/id"
+        },
+        "arch": {
+          "$ref": "#/$defs/id"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "deviceCode": {
+          "$ref": "#/$defs/deviceCode"
+        },
+        "userCode": {
+          "$ref": "#/$defs/userCode"
+        },
+        "issuedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "publicKey",
+        "input",
+        "proof"
+      ],
+      "properties": {
+        "format": {
+          "const": "anyvia.host.enrollment/2"
+        },
+        "publicKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "input": {
+          "$ref": "#/$defs/input"
+        },
+        "proof": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "operationId",
+        "deviceCode",
+        "userCode",
+        "keyThumbprint",
+        "expiresAt",
+        "intervalMs"
+      ],
+      "properties": {
+        "format": {
+          "const": "anyvia.host.enrollment-receipt/2"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "deviceCode": {
+          "$ref": "#/$defs/deviceCode"
+        },
+        "userCode": {
+          "$ref": "#/$defs/userCode"
+        },
+        "keyThumbprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intervalMs": {
+          "const": 5000
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "operationId",
+        "payloadDigest",
+        "keyThumbprint",
+        "expiresAt",
+        "observedAt",
+        "state",
+        "nodeId",
+        "nextOperationId"
+      ],
+      "properties": {
+        "format": {
+          "const": "anyvia.host.enrollment-status/2"
+        },
+        "operationId": {
+          "$ref": "#/$defs/id"
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "keyThumbprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observedAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "expired_unapproved",
+            "approved",
+            "consumed",
+            "superseded"
+          ]
+        },
+        "nodeId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nextOperationId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

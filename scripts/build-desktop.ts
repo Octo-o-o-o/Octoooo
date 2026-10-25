@@ -37,11 +37,7 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
   const arch = process.arch === "x64" ? "x86_64" : "arm64";
   const sources = readdirSync("surfaces/desktop/macos").filter((name) => name.endsWith(".swift") && name !== "McpCredentialLauncher.swift").map((name) => join("surfaces/desktop/macos", name));
   execFileSync("xcrun", ["swiftc", "-swift-version", "5", "-O", "-target", `${arch}-apple-macosx13.0`, ...sources, "-framework", "AppKit", "-framework", "SwiftUI", "-framework", "WebKit", "-framework", "ServiceManagement", "-o", join(contents, "MacOS/Anyvia")], { timeout: 180000, stdio: "pipe" });
-  const iconset = join(directory, "AppIcon.iconset"); mkdirSync(iconset);
-  for (const size of [16, 32, 128, 256, 512]) {
-    for (const scale of [1, 2]) execFileSync("sips", ["-z", String(size * scale), String(size * scale), "web/icons/icon-512.png", "--out", join(iconset, `icon_${size}x${size}${scale === 2 ? "@2x" : ""}.png`)], { stdio: "pipe" });
-  }
-  execFileSync("iconutil", ["-c", "icns", iconset, "-o", join(resources, "AppIcon.icns")], { stdio: "pipe" });
+  cpSync("surfaces/desktop/macos/Assets/Anyvia.icns", join(resources, "AppIcon.icns"));
   writeFileSync(join(contents, "Info.plist"), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>

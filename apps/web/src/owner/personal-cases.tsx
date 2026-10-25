@@ -28,7 +28,7 @@ function StandaloneCasesPage({client}:{client:OwnerClient}){
   const visible=()=>{if(document.hidden)clear();else void refresh();};const invalid=client.onInvalidated(clear);document.addEventListener("visibilitychange",visible);void refresh();const timer=setInterval(()=>{if(!document.hidden)void refresh();},8000);
   return()=>{live=false;controller.abort();clearInterval(timer);invalid();document.removeEventListener("visibilitychange",visible);};
  },[client]);
- return <section style={{maxWidth:900,overflowWrap:"anywhere"}}><h1>我的事项</h1><p>保存在本节点 {status?.nodeId??"尚未读取"} · {client.base}。仅本地保存；外部执行状态未知，尚未连接执行。切换空间、离开页面、隐藏页面或锁定会清除未保存草稿。</p>{error&&<p role="alert">{error}</p>}
+ return <section style={{maxWidth:"var(--content-width)",overflowWrap:"anywhere"}}><h1>我的事项</h1><p>保存在本节点 {status?.nodeId??"尚未读取"} · {client.base}。仅本地保存；外部执行状态未知，尚未连接执行。切换空间、离开页面、隐藏页面或锁定会清除未保存草稿。</p>{error&&<p role="alert">{error}</p>}
  {(status?.state!=="unlocked"||!status.nodeId)?<p>请先到“我的资料”解锁资料库。</p>:<><label>事项空间<select value={space} onChange={e=>setSpace(e.target.value)}>{spaces.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>{space&&<CaseScope key={boundary(status)+space} client={client} spaceId={space} expectedStatus={status} invalidate={()=>{generation.current++;setStatus(null);setSpaces([]);setSpace("");}}/>}</>}</section>;
 }
 function CaseScope({client,spaceId,expectedStatus,invalidate,initialCaseId=""}:{client:OwnerClient;spaceId:string;expectedStatus:PersonalVaultStatus;invalidate():void;initialCaseId?:string}){

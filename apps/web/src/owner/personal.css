@@ -1,23 +1,22 @@
-.personal-page { --accent: #9e4f33; --accent-contrast: #fff; --personal-accent: #dea389; max-width: 1160px; margin: 0 auto; padding: 12px; color: var(--text, #202320); }
-.personal-heading, .personal-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.personal-page { --personal-accent: var(--link, var(--accent)); max-width: var(--content-width); margin: 0; padding: 0; color: var(--text); }
+.personal-heading, .personal-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
 .personal-heading { justify-content: space-between; }
-.personal-eyebrow { color: var(--personal-accent); font-size: .8rem; letter-spacing: .12em; }
-.personal-notice { border-inline-start: 3px solid #b76546; padding: 12px 16px; }
-.personal-card { background: var(--panel, #f7f5f0); border: 1px solid var(--border-strong, #b7654640); border-radius: 16px; padding: 20px; margin-block: 16px; min-width: 0; }
-.personal-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; }
-.personal-page input:not([type=checkbox]), .personal-page select, .personal-page textarea { display: block; width: 100%; box-sizing: border-box; margin: 6px 0 16px; min-height: 44px; max-width: 100%; }
-.personal-page button, .personal-page summary { min-height: 44px; }
+.personal-eyebrow { color: var(--personal-accent); font-size: var(--font-caption); letter-spacing: 0; }
+.personal-notice { border-inline-start: 3px solid var(--accent); padding: var(--space-3) var(--space-4); }
+.personal-card { background: var(--panel); border: 1px solid var(--border-strong); border-radius: var(--radius-m); padding: var(--space-5); margin-block: var(--space-4); min-width: 0; }
+.personal-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--space-5); }
+.personal-page input:not([type=checkbox]), .personal-page select, .personal-page textarea { display: block; width: 100%; box-sizing: border-box; margin: var(--space-2) 0 var(--space-4); min-height: var(--control-height); max-width: 100%; }
+.personal-page button, .personal-page summary { min-height: var(--control-height); }
 .personal-page label { display: block; }
-.personal-page input[type=checkbox] { width: 20px; height: 20px; margin: 12px 8px 12px 0; vertical-align: middle; }
+.personal-page input[type=checkbox] { width: 20px; height: 20px; margin: var(--space-3) var(--space-2) var(--space-3) 0; vertical-align: middle; }
 .product-shell .personal-page fieldset { border: 0; padding: 0; margin: 0; min-width: 0; background: transparent; }
-.personal-records { list-style: none; margin: 16px 0; padding: 0; }
-.personal-records li + li { border-top: 1px solid #b7654640; padding-top: 18px; margin-top: 18px; }
+.personal-records { list-style: none; margin: var(--space-4) 0; padding: 0; }
+.personal-records li + li { border-top: 1px solid var(--border); padding-top: var(--space-5); margin-top: var(--space-5); }
 .personal-body { white-space: pre-wrap; overflow-wrap: anywhere; }
-.personal-page dd { margin-inline-start: 12px; overflow-wrap: anywhere; }
-.personal-badge { color: var(--personal-accent); font-size: .9rem; }
+.personal-page dd { margin-inline-start: 0; overflow-wrap: anywhere; }
+.personal-badge { color: var(--personal-accent); font-size: var(--font-caption); }
 .personal-page h3, .personal-page p { overflow-wrap: anywhere; }
-@media (max-width: 760px) { .personal-columns { grid-template-columns: minmax(0, 1fr); gap: 0; } .personal-card { padding: 16px; } }
-html[data-skin="paper"] .personal-page, html[data-skin="daylight"] .personal-page { --personal-accent: #9e4f33; }
+@media (max-width: 760px) { .personal-columns { grid-template-columns: minmax(0, 1fr); gap: 0; } .personal-card { padding: var(--space-4); } }
 html[data-contrast="high"] .personal-page { --personal-accent: var(--text); }
 
 .personal-page pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto; }

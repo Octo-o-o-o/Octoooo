@@ -7,6 +7,7 @@ on:
       - 'scripts/docker/**'
       - 'docs/contracts/**'
       - 'protocol/docs/contracts/**'
+      - '.github/development-checks.json'
       - '.github/workflows/native-linux.yml'
   pull_request:
     paths: *inputs

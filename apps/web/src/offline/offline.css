@@ -1,6 +1,21 @@
-:root { font-family: system-ui, sans-serif; color-scheme: light dark; line-height: 1.6; }
+@import "../shared/design-tokens.css";
+@import "../shared/scrollbars.css";
+@import "../shared/ui-palette-auto.generated.css";
+:root { font-family: var(--font-ui); color-scheme: light dark; font-size: 16px; line-height: var(--line-body); }
 body { margin: 0; } main { max-width: 46rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
 label { display: block; margin-top: .75rem; } input:not([type=checkbox]),textarea,select { box-sizing: border-box; width: 100%; font: inherit; }
 button { font: inherit; min-height: 2.75rem; max-width: 100%; margin: .5rem .5rem .5rem 0; }
 input[type=checkbox] { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
-fieldset { min-width: 0; margin: 1rem 0; } :focus-visible { outline: 3px solid #4b89dc; outline-offset: 3px; }
+fieldset { min-width: 0; margin: var(--space-5) 0; padding: var(--space-5);border:1px solid var(--border); } :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+body{background:var(--bg);color:var(--text)}
+input:not([type=checkbox]),textarea,select,button{background:var(--panel);color:var(--text);border:1px solid var(--border-strong);border-radius:8px}
+button:hover:not(:disabled){background:var(--panel-2)}
+input[type=checkbox]{accent-color:var(--accent)}
+a{color:var(--link)}
+h1 { font-size: var(--font-title); font-weight: var(--weight-bold); line-height: var(--line-heading); margin: 0 0 var(--space-5); }
+h2 { font-size: var(--font-section); font-weight: var(--weight-bold); line-height: var(--line-section); margin: 0 0 var(--space-4); }
+label { font-size: var(--font-caption); font-weight: var(--weight-medium); line-height: var(--line-control); }
+input:not([type=checkbox]), textarea, select { display: block; min-height: var(--control-height); padding: var(--space-2) var(--space-3); margin-top: var(--space-2); font-family: var(--font-ui); font-size: var(--font-body); font-weight: var(--weight-regular); line-height: var(--line-control); }
+button { min-height: var(--control-height); padding: var(--space-2) var(--space-4); font-family: var(--font-ui); font-size: var(--font-body); line-height: var(--line-control); }
+small { font-size: var(--font-caption); line-height: var(--line-control); }
+label:has(> input[type=checkbox]) { display: flex; align-items: center; min-height: var(--control-height); gap: var(--space-3); font-size: var(--font-body); font-weight: var(--weight-regular); }

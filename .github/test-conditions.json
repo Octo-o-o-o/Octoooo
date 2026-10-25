@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "scope": "Direct AST skip/runIf/todo/only members, exact predicates and counts. Aliased or computed helper conditions require independent review. External prerequisites are NOT_RUN until separately evidenced.",
+  "conditions": [
+    {
+      "file": "tests/acp-connections-http.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === \"darwin\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/acp-diagnostic-boundary.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'darwin'",
+      "count": 4,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/claude-macos-model.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin' || process . arch !== 'arm64'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/claude-macos-scope.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin' || process . arch !== 'arm64'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/claude-sdk-owner-answer-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "engine !== \"chromium\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Browser-specific WebAuthn/CDP or process capability; Chromium is registered on Linux, Windows and macOS.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/mcp-client-lifecycle/credentials.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 6,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/mcp-client-lifecycle/http.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 7,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/mcp-client-lifecycle/process.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/mcp-client-lifecycle/review-callback.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/mcp-client-lifecycle/review-transplant.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/mcp-client-lifecycle/stdio.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/multi-device-opencode-host.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"darwin\" || process . arch !== \"arm64\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/openclaw-macos-closure.test.ts",
+      "mode": "runIf",
+      "condition": "[ 'linux' , 'darwin' ] . includes ( process . platform )",
+      "count": 2,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/openclaw-macos-closure.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/openclaw-macos-closure.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/openclaw-macos-process.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin' || process . arch !== 'arm64'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/openclaw-macos-scope.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin' || process . arch !== 'arm64'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/openclaw/integration/owner-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "decision === \"allow-once\" && engine !== \"chromium\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Browser-specific WebAuthn/CDP or process capability; Chromium is registered on Linux, Windows and macOS.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-macos-model.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin' || process . arch !== 'arm64'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-macos-scope.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin' || process . arch !== 'arm64'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-owned-process-native.test.ts",
+      "mode": "skipIf",
+      "condition": "! nativeOpenCodeSupported",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Native OpenCode support predicate and pinned official fixture; supported Windows/macOS execution must prepare the fixture.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-task-native-admission.test.ts",
+      "mode": "skipIf",
+      "condition": "! nativeOpenCodeSupported",
+      "count": 2,
+      "classification": "platform-capability",
+      "reason": "Native OpenCode support predicate and pinned official fixture; supported Windows/macOS execution must prepare the fixture.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-task-opencode-invocations.test.ts",
+      "mode": "skipIf",
+      "condition": "! nativeOpenCodeSupported",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Native OpenCode support predicate and pinned official fixture; supported Windows/macOS execution must prepare the fixture.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-task-owner-answer-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "engine !== \"chromium\" || ! nativeOpenCodeSupported",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Native OpenCode support predicate and pinned official fixture; supported Windows/macOS execution must prepare the fixture.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-task-owner-http.test.ts",
+      "mode": "skipIf",
+      "condition": "! nativeOpenCodeSupported",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Native OpenCode support predicate and pinned official fixture; supported Windows/macOS execution must prepare the fixture.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-task-owner-protocol-http.test.ts",
+      "mode": "skipIf",
+      "condition": "! nativeOpenCodeSupported",
+      "count": 2,
+      "classification": "platform-capability",
+      "reason": "Native OpenCode support predicate and pinned official fixture; supported Windows/macOS execution must prepare the fixture.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/opencode-task-owner-protocol-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "! nativeOpenCodeSupported",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Native OpenCode support predicate and pinned official fixture; supported Windows/macOS execution must prepare the fixture.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/ops.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === \"darwin\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/packaged-service.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === \"darwin\" || process . platform === \"linux\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-acp-managed.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin'",
+      "count": 3,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-cases.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-drafts-cold-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform === \"win32\" && engine === \"webkit\"",
+      "count": 1,
+      "classification": "quarantine",
+      "reason": "Windows WebKit offline emulation navigation error; real stopped-origin cold restart remains separately tested. Historical diagnostic evidence retained in the test comment.",
+      "owner": "test-maintenance",
+      "restoreWhen": "Windows WebKit offline emulation recovers persisted service-worker cache; rerun on every Playwright version change.",
+      "expires": "dependency:playwright@1.64.0"
+    },
+    {
+      "file": "tests/personal-drafts-kill-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\" || resolveBrowserEngine ( ) !== \"chromium\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Browser-specific WebAuthn/CDP or process capability; Chromium is registered on Linux, Windows and macOS.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-human-native-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "resolveBrowserEngine ( ) !== \"chromium\"",
+      "count": 2,
+      "classification": "platform-capability",
+      "reason": "Browser-specific WebAuthn/CDP or process capability; Chromium is registered on Linux, Windows and macOS.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-human-requests.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-human-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "resolveBrowserEngine ( ) !== \"chromium\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Browser-specific WebAuthn/CDP or process capability; Chromium is registered on Linux, Windows and macOS.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-key-rotation-obligation-local.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-key-rotation-resource.test.ts",
+      "mode": "runIf",
+      "condition": "process . env . ANYVIA_ROTATION_RESOURCE_TEST === 'true'",
+      "count": 1,
+      "classification": "external-prerequisite",
+      "reason": "Explicit cross-repository source or 1GiB resource run; requires a separate recorded invocation, not proved by ordinary CI.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-local-unlock-gateway.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-local-unlock-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\"",
+      "count": 2,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-local-unlock.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\"",
+      "count": 8,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-macos-native-config.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin' || process . arch !== 'arm64'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-mandates.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-native-status-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "engine !== \"chromium\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Browser-specific WebAuthn/CDP or process capability; Chromium is registered on Linux, Windows and macOS.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/personal-obligations.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/private-fs.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === \"darwin\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/saydo-business-cross.test.ts",
+      "mode": "runIf",
+      "condition": "! ! sourceRoot",
+      "count": 1,
+      "classification": "external-prerequisite",
+      "reason": "Explicit cross-repository source or 1GiB resource run; requires a separate recorded invocation, not proved by ordinary CI.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/saydo-business-native.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32' && ! ! sourceRoot",
+      "count": 1,
+      "classification": "external-prerequisite",
+      "reason": "Explicit cross-repository source or 1GiB resource run; requires a separate recorded invocation, not proved by ordinary CI.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/saydo-key-custody.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/saydo-owner-gateway.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/saydo-owner-ui.test.ts",
+      "mode": "runIf",
+      "condition": "process . platform === 'win32'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/settings-completion.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform === 'darwin'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/upgrade-runtime-manifest.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform === \"win32\"",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/windows-private-remove.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== \"win32\"",
+      "count": 2,
+      "classification": "platform-capability",
+      "reason": "OS-specific native filesystem, credential, process or service capability; skips never certify that platform.",
+      "owner": "test-maintenance"
+    },
+    {
+      "file": "tests/integration-execution-ui.test.ts",
+      "mode": "skipIf",
+      "condition": "resolveBrowserEngine ( ) !== 'chromium'",
+      "count": 7,
+      "classification": "platform-capability",
+      "reason": "Browser WebAuthn login, pairing recovery, exported workspace model selection, Memory unknown-response recovery, expired-scope Original control cancellation and A2A credential cold-reload/unknown-revoke/external-revoke recovery use Chromium CDP virtual authenticators. The Source16 parent/child recovery case adds one explicit condition for the same CDP authenticator and runs in Chromium; it checks per-setup confirmation, fixed duration, lost responses and querying the original child. The ordinary mobile rendering/lock test still runs on every engine. Physical UV and real Native pairing are separate acceptance items.",
+      "owner": "anyvia-octodesk-A03"
+    }
+  ]
+}

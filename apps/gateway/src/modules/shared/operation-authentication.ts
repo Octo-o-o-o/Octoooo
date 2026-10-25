@@ -7,7 +7,15 @@ export interface OperationPrincipal {ownerId:string;sessionId:string;installatio
 interface OperationTargetBase extends OperationPrincipal {id:string;nodeId:string;spaceId:string;caseId:string;authorityEpoch:number;vaultGeneration:number;restrictionSequence:number;effectDigest:string;presentationDigest:string;expiresAt:number}
 export interface MandateActivationTarget extends OperationTargetBase {kind:"mandate_activation";mandateId:string;mandateRevision:number;controlGeneration:number;hardConstraintsRevision:number;hostRevision:number}
 export interface HumanResponseTarget extends OperationTargetBase {kind:"human_response";requestId:string;requestRevision:number;presentationId:string;controlGeneration:number;hardConstraintsRevision:number}
-export type OperationTarget=MandateActivationTarget|HumanResponseTarget;
+/** Original integration control has no invented Case/Project ACL. Its own
+ * persistent challenge binds the exact command and original linked identity. */
+export interface IntegrationOperationTarget extends Omit<OperationTargetBase,'caseId'> {
+ kind:'integration_command';caseId:null;challengeRevision:number;tenantId:string;actorId:string;deviceId:string;deviceGeneration:string;
+ connectionId:string;connectionEpoch:string;hostId:string;instanceId:string;instanceFingerprint:string;
+ scopeGrantId:string;scopeGrantRevision:number;ownerLinkDigest:string;operationId:string;operation:string;
+ workspaceId:string|null;nativeObjectId:string|null;nativeRevision:string|null;commandInputDigest:string;
+}
+export type OperationTarget=MandateActivationTarget|HumanResponseTarget|IntegrationOperationTarget;
 export interface OperationAuthentication {
  requirePrincipal():OperationPrincipal;
  /** Also checks session expiry/revocation/Owner credential digest and target's original authority boundary. */

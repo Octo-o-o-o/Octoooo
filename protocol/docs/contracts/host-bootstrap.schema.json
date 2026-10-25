@@ -1,0 +1,22 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:anyvia:schema:host-bootstrap:1",
+  "type":"object","additionalProperties":false,
+  "required":["format","installationId","tenantId","actorId","deviceId","authorityId","authorityEpoch","gatewayUrl","caCertificate","caFingerprint","ticketIssuer","nonce","issuedAt","expiresAt","proof"],
+  "$defs":{
+    "id":{"type":"string","minLength":1,"maxLength":256,"pattern":"^[^\\s\\u0000-\\u001f]+$"},
+    "digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}
+  },
+  "properties":{
+    "format":{"const":"anyvia.host.bootstrap/1"},
+    "installationId":{"$ref":"#/$defs/id"},"tenantId":{"$ref":"#/$defs/id"},"actorId":{"$ref":"#/$defs/id"},"deviceId":{"$ref":"#/$defs/id"},"authorityId":{"$ref":"#/$defs/id"},
+    "authorityEpoch":{"type":"string","pattern":"^[1-9][0-9]{0,18}$"},
+    "gatewayUrl":{"type":"string","minLength":1,"maxLength":512},
+    "caCertificate":{"type":"string","minLength":1,"maxLength":16384},
+    "caFingerprint":{"type":"string","pattern":"^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$"},
+    "ticketIssuer":{"type":"object","additionalProperties":false,"required":["kid","publicKey","fingerprint"],"properties":{"kid":{"$ref":"#/$defs/id"},"publicKey":{"type":"string","minLength":1,"maxLength":2048},"fingerprint":{"$ref":"#/$defs/digest"}}},
+    "nonce":{"type":"string","minLength":32,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"},
+    "issuedAt":{"type":"integer","minimum":0},"expiresAt":{"type":"integer","minimum":0},
+    "proof":{"type":"string","minLength":80,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"}
+  }
+}

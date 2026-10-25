@@ -246,12 +246,15 @@ export interface PersonalConnectionTrialResult extends PersonalConnectionTrialPr
 
 export interface PersonalConnectionHistory {connectionId:string;versions:Array<{historical:true;connection:PersonalConnection}>;nextCursor:string|null}
 
-export type ProductProfileId="chatgpt-dot-plugin"|"grok-team-bot-mcp"|"meta-muse-connector";
+export type ProductProfileId="chatgpt-dot-plugin"|"grok-personal-bot-mcp"|"grok-team-bot-mcp"|"meta-muse-connector"|"claude-duet-connector";
 export interface PersonalProductProfile {id:ProductProfileId;name:string;officialUrl:string;direction:string;accountStep:string;verification:"blocked_external"}
 export interface PersonalProductConnection {id:string;spaceId:string;profileId:ProductProfileId;label:string;revision:number;epoch:number;state:"linked"|"paused"|"removed";installationId:string;familyId:string;principal:PersonalDataPrincipal;expected:PersonalWriteBoundary;createdAt:number;updatedAt:number;officialIdentity:"unverified";defaultAgent:false;memorySharing:"none";historyImport:"none";receiptObservation:null|{contextId:string;checkedAt:number;reports:Array<{id:string;report:"received"|"used";principalId:string;observedAt:number;evidence:"authenticated_principal_report"}>;disclosure:"not_sent"|"queued"|"unknown"|"handed_to_host";businessCompletion:"not_attested"}}
 export interface PersonalProductConnectionView {connection:PersonalProductConnection;localOAuth:{available:boolean;scope:string;expiresAt:number;resource:string;installationLabel:string};officialProductIdentity:"unverified";remoteTaskControl:"unverified";recipientSelfReport:"not_observed"|"historical_authenticated_principal_report"}
 export interface PersonalProductConnectionList {profiles:PersonalProductProfile[];connections:Array<PersonalProductConnectionView&{quarantined:boolean}>;nextCursor:string|null}
 export interface PersonalProductConnectionHistory {connectionId:string;versions:Array<{historical:true;connection:PersonalProductConnection}>;nextCursor:string|null}
+export interface PersonalProductRouteView {id:string;connectionId:string;target:string;mode:'grok'|'dot'|'manual';available:boolean;stopped:boolean;officialIdentity:'unverified';remoteCancel:'unsupported'}
+export interface PersonalProductQuestionView {id:string;routeId:string;delivery:'pending'|'accepted'|'rejected'|'unknown'|'manual';claimed:boolean;stopped:boolean;expiresAt:number;result:null|{text:string;outcome:'answered'|'failed';receivedAt:number;evidence:'authenticated_principal_report'};officialIdentity:'unverified';businessCompletion:'not_attested';remoteCancel:'unsupported'}
+export interface PersonalProductBridgeView {routes:PersonalProductRouteView[];requests:PersonalProductQuestionView[]}
 
 export type * from "./personal-saydo-events.js";
 export type * from "./personal-attention.js";

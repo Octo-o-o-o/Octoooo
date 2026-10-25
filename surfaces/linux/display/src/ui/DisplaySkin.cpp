@@ -23,21 +23,21 @@ const char* skin_title(DisplaySkin skin) {
 static DisplayPalette base_palette(DisplaySkin skin) {
     if (skin == DisplaySkin::Mist) {
         DisplayPalette p;
-        p.bg = 0xF4F1E8;
-        p.card = 0xE9ECE3;
-        p.line = 0x849178;
-        p.ink = 0x252B22;
-        p.secondary = 0x4F5C46;
-        p.meta = 0x5D6B54;
-        p.quiet = 0x5D6B54;
-        p.accent = 0x536849;
-        p.on_accent = 0xF4F1E8;
-        p.button_fill = 0xD9E2CF;
-        p.button_text = 0x536849;
-        p.amber = 0x785523;
-        p.danger = 0x943F34;
-        p.track = 0xDCE2D4;
-        p.wave = 0x536849;
+        p.bg = ui::light_canvas;
+        p.card = ui::light_surface;
+        p.line = ui::light_border;
+        p.ink = ui::light_text;
+        p.secondary = ui::light_text;
+        p.meta = ui::light_muted;
+        p.quiet = ui::light_faint;
+        p.accent = ui::light_action;
+        p.on_accent = ui::light_on_action;
+        p.button_fill = ui::light_selection;
+        p.button_text = ui::light_on_selection;
+        p.amber = ui::light_warning;
+        p.danger = ui::light_error;
+        p.track = ui::light_inset;
+        p.wave = ui::light_action;
         p.radius = 16;
         return p;
     }

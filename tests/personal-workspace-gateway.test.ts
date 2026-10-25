@@ -15,8 +15,14 @@ for(const transport of ["node","fastify"] as const)it(`UPGRADE.T07.${transport==
     const address=await gateway.start();
     const request=(path:string,method="GET",body?:unknown,token=owner)=>fetch(address.url+"/v3/owner/personal/"+path,{method,headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json","Octoooo-Protocol-Version":"1.1.0"},...(body===undefined?{}:{body:JSON.stringify(body)})});
     expect((await request("workspace-history?spaceId=unified","GET",undefined,source)).status).toBe(401);
+    expect((await request("tray-status","GET",undefined,source)).status).toBe(401);
+    expect(await (await request("tray-status")).json()).toMatchObject({availability:"setup",complete:false});
+    expect((await request("tray-status?spaceId=unified")).status).toBe(400);
     expect((await request("workspace-history?spaceId=unified")).status).toBe(423);
     const initialized=await request("vault","POST",{action:"initialize",passphrase:"public workspace recovery phrase"});expect(initialized.status).toBe(200);
+    const tray=await request("tray-status");expect(tray.status).toBe(200);
+    const trayBody=await tray.json();expect(trayBody).toMatchObject({availability:"ready",pendingCount:0,warningCount:0,complete:true});
+    expect(validOwnerHttpContract("personal-tray-status",trayBody)).toBe(true);
     const expected=await initialized.json() as {nodeId:string;authorityEpoch:number;vaultGeneration:number;restrictionSequence:number};
     const id=randomUUID(),created=await request("cases","POST",{expected:{nodeId:expected.nodeId,authorityEpoch:expected.authorityEpoch,vaultGeneration:expected.vaultGeneration,restrictionSequence:expected.restrictionSequence},clientId:id,spaceId:"unified",rawStatement:"HTTP original exact words",expectations:["original expected outcome"],hardConstraints:["never send externally"]});expect(created.status).toBe(200);
     const response=await request("workspace-history?spaceId=unified");expect(response.status).toBe(200);const page=await response.json() as {events:Array<{objectId:string;body:{rawStatement:string}}>;coverage:string};

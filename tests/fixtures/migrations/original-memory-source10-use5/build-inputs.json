@@ -1,0 +1,225 @@
+{
+  "inputs": {
+    "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js": {
+      "bytes": 5843,
+      "imports": [
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-schema.js": {
+      "bytes": 1385,
+      "imports": [
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-use-schema.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "apps/gateway/dist/adapters/sqlite/personal-integration-memory-exchange-schema.js": {
+      "bytes": 1522,
+      "imports": [
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-use-schema.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-schema.js": {
+      "bytes": 1382,
+      "imports": [
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-use-schema.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "apps/gateway/dist/adapters/sqlite/personal-integration-identity-schema.js": {
+      "bytes": 1491,
+      "imports": [
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-use-schema.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js": {
+      "bytes": 4651,
+      "imports": [
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-use-schema.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "apps/gateway/dist/adapters/sqlite/personal-integration-pairing-schema.js": {
+      "bytes": 4445,
+      "imports": [
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-auth-schema.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js": {
+      "bytes": 9053,
+      "imports": [
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-use-schema.js"
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-private-schema.js"
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-exchange-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-exchange-schema.js"
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-memory-status-schema.js"
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-identity-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-identity-schema.js"
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-auth-schema.js"
+        },
+        {
+          "path": "apps/gateway/dist/adapters/sqlite/personal-integration-pairing-schema.js",
+          "kind": "import-statement",
+          "original": "./personal-integration-pairing-schema.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "tests/fixtures/migrations/original-memory-source10-use5/source10.mjs": {
+      "imports": [
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "@anyvia/contracts/host",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [
+        "migratePersonalRecoverySource",
+        "personalRecoverySourceObjects"
+      ],
+      "entryPoint": "apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js",
+      "inputs": {
+        "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js": {
+          "bytesInOutput": 4691
+        },
+        "apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-schema.js": {
+          "bytesInOutput": 930
+        },
+        "apps/gateway/dist/adapters/sqlite/personal-integration-memory-exchange-schema.js": {
+          "bytesInOutput": 1054
+        },
+        "apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-schema.js": {
+          "bytesInOutput": 941
+        },
+        "apps/gateway/dist/adapters/sqlite/personal-integration-identity-schema.js": {
+          "bytesInOutput": 973
+        },
+        "apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js": {
+          "bytesInOutput": 3793
+        },
+        "apps/gateway/dist/adapters/sqlite/personal-integration-pairing-schema.js": {
+          "bytesInOutput": 3615
+        },
+        "apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js": {
+          "bytesInOutput": 7452
+        }
+      },
+      "bytes": 24159
+    }
+  }
+}

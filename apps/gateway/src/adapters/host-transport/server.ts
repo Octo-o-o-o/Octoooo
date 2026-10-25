@@ -26,9 +26,22 @@ import type { PasskeySessions } from "./passkey.js";
 import type { RegistrationResponseJSON, AuthenticationResponseJSON } from "@simplewebauthn/server";
 import type { EnrollmentService, EnrollmentProof } from "./enrollment.js";
 import type { AuthenticatedSession, OidcSessions } from "./identity.js";
+import type { IntegrationExecutionTransactions } from '../../modules/execution/application/integration-transactions.js';
+import type { IntegrationCommands } from '../../modules/personal/application/integration-commands.js';
+import type { IntegrationHistoryReceipt as IntegrationReceipt } from '@anyvia/contracts/integration-history';
+import type {IntegrationHostDirectory} from '../../modules/execution/application/integration-host-directory.js';
+import type {OriginalMemoryPrivateAuthority} from '../../modules/personal/ports/integration-memory-exchange.js';
+import {decodeIntegrationMemoryPrivateRequest,decodeIntegrationMemoryPrivateResponse} from '@anyvia/contracts/integration-memory-private-exchange';
+import type {OriginalIntegrationStrongAuthority} from '../../modules/personal/ports/integration-strong-exchange.js';
+import {decodeIntegrationStrongRequest,decodeIntegrationStrongResponse} from '@anyvia/contracts/integration-strong-auth';
 
 export interface CertifiedNode { tenant: string; node: string; generation: string; certificateThumbprint: string }
 export interface ExecutionServerDependencies {
+  /** Ordinary Personal Gateway admits all human commands through its original
+   * application/BFF. This listener exposes only certified Host transport and
+   * enrollment; standalone deployments retain their existing explicit API. */
+  hostOnly?:boolean;
+  integration?: { execution: IntegrationExecutionTransactions; commands: Pick<IntegrationCommands, 'finalOffer'|'reconcileReceipts'>;directory:IntegrationHostDirectory;memory?:OriginalMemoryPrivateAuthority;strongAuthentication?:OriginalIntegrationStrongAuthority };
   transactions: ExecutionTransactions; directory: HostDirectory; collaboration: CollaborationService; delivery: HostDeliveryReader;
   receiptWake?: (tenant: string) => void;
   vaults?: ExecutionVaults; sources?: ExecutionSources; artifacts?: ArtifactService; enrollment?: EnrollmentService; passkeys?: PasskeySessions; management?: ExecutionManagement; workspaces?: WorkspacePrerequisites;
@@ -136,6 +149,7 @@ export class ExecutionServer {
       const url = new URL(request.url ?? "/", "https://localhost"); const path = url.pathname;
       if (path === "/health") { this.json(response, 200, { ready: true, protocol: "anyvia.host/1" }); return; }
       if (path.startsWith("/v1/execution/host/")) { await this.hostHttp(request, response, url); return; }
+      if(this.deps.hostOnly&&!(request.method==='POST'&&['/v1/execution/pairing/start','/v1/execution/pairing/poll','/v1/execution/pairing/status','/v1/execution/pairing/renew'].includes(path)))throw new HostError('AUTH_REVOKED');
       const tenant = String(request.headers["x-anyvia-tenant"] ?? url.searchParams.get("tenant") ?? "");
       if (path.startsWith("/v1/execution/passkey/") && request.method === "POST") {
         if (!this.deps.passkeys) throw new HostError("CAPABILITY_UNVERIFIED"); const value = await body(request) as { tenant: string; device: string; id: string; token: string; response: unknown };
@@ -145,7 +159,9 @@ export class ExecutionServer {
         else if (path.endsWith("/login/finish")) { const result = await this.deps.passkeys.loginFinish(value.tenant, value.id, value.response as AuthenticationResponseJSON); response.setHeader("set-cookie", `__Host-anyvia-session=${result.cookie}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=900`); this.json(response, 200, { authenticated: true }); }
         else this.json(response, 404, { error: "not_found" }); return;
       }
-      if ((path === "/v1/execution/pairing/start" || path === "/v1/execution/pairing/poll") && request.method === "POST") { if (!this.deps.enrollment) throw new HostError("CAPABILITY_UNVERIFIED"); const proof = await body(request) as EnrollmentProof; this.json(response, 200, path.endsWith("/start") ? await this.deps.enrollment.start(proof) : await this.deps.enrollment.poll(proof)); return; }
+      if(path==='/v1/execution/pairing/renew'&&request.method==='POST'){if(!this.deps.enrollment)throw new HostError('CAPABILITY_UNVERIFIED');this.json(response,200,await this.deps.enrollment.renewDurable(await body(request)));return;}
+      if(path==='/v1/execution/pairing/status'&&request.method==='POST'){if(!this.deps.enrollment)throw new HostError('CAPABILITY_UNVERIFIED');this.json(response,200,await this.deps.enrollment.statusDurable(await body(request)));return;}
+      if ((path === "/v1/execution/pairing/start" || path === "/v1/execution/pairing/poll") && request.method === "POST") { if (!this.deps.enrollment) throw new HostError("CAPABILITY_UNVERIFIED"); const proof = await body(request) as EnrollmentProof; this.json(response, 200, path.endsWith("/start") ? Object.hasOwn(proof,'format')?await this.deps.enrollment.startDurable(proof):await this.deps.enrollment.start(proof) : await this.deps.enrollment.poll(proof)); return; }
       if (path === "/v1/execution/login") { const started = await this.deps.sessions.begin(tenant, url.searchParams.get("device") ?? "", url.searchParams.get("invitation")); response.setHeader("set-cookie", `__Host-anyvia-login=${started.state_cookie}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600`); response.writeHead(302, { location: started.url }); response.end(); return; }
       if (path === "/v1/execution/callback") { const result = await this.deps.sessions.callback(tenant, url.searchParams.get("state") ?? "", cookie(request, "__Host-anyvia-login"), url.searchParams.get("code") ?? ""); response.setHeader("set-cookie", `__Host-anyvia-session=${result.cookie}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=900`); response.writeHead(302, { location: `/execution/?tenant=${encodeURIComponent(result.session.tenant)}` }); response.end(); return; }
       if (!path.startsWith("/v1/execution/")) { if (await this.deps.staticResponse?.(request, response)) return; this.json(response, 404, { error: "not_found" }); return; }
@@ -212,6 +228,62 @@ export class ExecutionServer {
   }
   private async hostHttp(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
     if (!(request.socket instanceof TLSSocket) || !request.socket.authorized) throw new HostError("AUTH_REVOKED"); const identity = await this.deps.nodeIdentity(request); const scope = this.scope(identity.tenant, identity.node, null, true);
+    if (url.pathname.startsWith('/v1/execution/host/integration/')) {
+      const service = this.deps.integration; if (!service) throw new HostError('CAPABILITY_UNVERIFIED');
+      if(url.pathname==='/v1/execution/host/integration/strong-authentication'&&request.method==='POST'){
+        if(!service.strongAuthentication)throw new HostError('CAPABILITY_UNVERIFIED');
+        const input=decodeIntegrationStrongRequest(await body(request)),epoch=String(request.headers['x-anyvia-epoch']??'');
+        if(input.ownerMapping.remote.tenantId!==identity.tenant||input.ownerMapping.remote.hostId!==identity.node)throw new HostError('AUTH_REVOKED');
+        await service.directory.strongTransport(scope,identity,epoch,input);
+        const result=await service.strongAuthentication.authorize(input);await result.revalidate();
+        if(!result.executionIdentity)throw new HostError('AUTH_REVOKED');
+        const current=await this.deps.nodeIdentity(request);
+        if(current.tenant!==identity.tenant||current.node!==identity.node||current.generation!==identity.generation||current.certificateThumbprint!==identity.certificateThumbprint)throw new HostError('AUTH_REVOKED');
+        await service.directory.strongTransport(scope,current,epoch,input,result.executionIdentity);
+        const bytes=JSON.stringify(decodeIntegrationStrongResponse(result.response));
+        if(response.destroyed||response.writableEnded)throw new HostError('DELIVERY_UNKNOWN');
+        result.assertCurrent();service.directory.strongTransportNow(scope,current,epoch,input,result.executionIdentity);
+        response.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});response.end(bytes);return;
+      }
+      if(url.pathname==='/v1/execution/host/integration/memory-source'&&request.method==='POST'){
+        if(!service.memory)throw new HostError('CAPABILITY_UNVERIFIED');
+        const input=decodeIntegrationMemoryPrivateRequest(await body(request)),epoch=String(request.headers['x-anyvia-epoch']??'');
+        if(input.tenantId!==identity.tenant||input.hostId!==identity.node)throw new HostError('AUTH_REVOKED');
+        await service.directory.sourceTransport(scope,identity,epoch,input);
+        const result=await service.memory.authorize(input);await result.revalidate();
+        if(!result.executionIdentity)throw new HostError('AUTH_REVOKED');
+        const current=await this.deps.nodeIdentity(request);
+        if(current.tenant!==identity.tenant||current.node!==identity.node||current.generation!==identity.generation||current.certificateThumbprint!==identity.certificateThumbprint)throw new HostError('AUTH_REVOKED');
+        await service.directory.sourceTransport(scope,current,epoch,input,result.executionIdentity);
+        const bytes=JSON.stringify(decodeIntegrationMemoryPrivateResponse(result.response));
+        if(response.destroyed||response.writableEnded)throw new HostError('DELIVERY_UNKNOWN');
+        // The original Source journal is already durable. No await, generic
+        // async callback or response construction follows the final guard.
+        result.assertCurrent();
+        service.directory.sourceTransportNow(scope,current,epoch,input,result.executionIdentity);
+        response.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});response.end(bytes);return;
+      }
+      if(url.pathname==='/v1/execution/host/integration/hello'&&request.method==='POST'){this.json(response,200,await service.directory.hello(scope,identity,await body(request)));return;}
+      if(url.pathname==='/v1/execution/host/integration/probe/challenge'&&request.method==='GET'){this.json(response,200,await service.directory.challenge(scope,identity));return;}
+      if(url.pathname==='/v1/execution/host/integration/probe'&&request.method==='POST'){this.json(response,200,await service.directory.record(scope,identity,await body(request) as Parameters<IntegrationHostDirectory['record']>[2]));return;}
+      if (url.pathname.endsWith('/receipt') && request.method === 'POST') {
+        const value = await body(request) as { effectId: string; receipt: IntegrationReceipt };
+        if (!value || Object.keys(value).sort().join(',') !== 'effectId,receipt') throw new HostError('INVALID_REQUEST');
+        await service.execution.receipt(scope, identity.node, value.effectId, value.receipt);
+        const accounting=await service.commands.reconcileReceipts(scope,identity.node);
+        this.json(response, 200, { durable: true,personalAccounting:accounting }); return;
+      }
+      if (url.pathname.endsWith('/queries') && request.method === 'GET') { await service.commands.reconcileReceipts(scope,identity.node);this.json(response, 200, await service.execution.queries(scope, identity.node)); return; }
+      if (url.pathname.endsWith('/offers') && request.method === 'GET') {
+        await service.commands.reconcileReceipts(scope,identity.node);
+        await this.deps.directory.heartbeat(scope, identity.node, String(request.headers['x-anyvia-epoch'] ?? ''));
+        const offers = await service.execution.offer(scope, identity.node);
+        if (!offers.length) this.json(response, 200, []);
+        else service.commands.finalOffer(offers[0]!, () => { if (response.destroyed || response.writableEnded) throw new HostError('DELIVERY_UNKNOWN'); this.json(response, 200, offers); });
+        return;
+      }
+      throw new HostError('INVALID_REQUEST');
+    }
     if (url.pathname.endsWith("/hello") && request.method === "POST") { const hello = await body(request) as HostHandshake; const welcome = await this.deps.directory.connect(scope, identity, hello, this.hub); this.closeNode(identity.tenant, identity.node); this.pollConnections.set(`${identity.tenant}:${identity.node}`, { identity, epoch: welcome.connection_epoch, stream: welcome.stream_id, cursor: hello.cursor, prepares: [], wake: null }); this.json(response, 200, welcome); return; }
     if (url.pathname === "/v1/execution/host/probe/challenge" && request.method === "GET") { this.json(response, 200, await this.deps.directory.capabilityChallenge(scope, identity)); return; }
     if (url.pathname === "/v1/execution/host/probe" && request.method === "POST") { await this.deps.directory.recordCapabilityProbe(scope, identity, await body(request) as Parameters<HostDirectory["recordCapabilityProbe"]>[2]); this.json(response, 200, { recorded: true }); return; }

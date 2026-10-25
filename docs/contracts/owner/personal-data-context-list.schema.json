@@ -223,7 +223,7 @@
                       "installationId": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 128
+                        "maxLength": 256
                       },
                       "hostKeyId": {
                         "type": "string",
@@ -243,7 +243,7 @@
                       "sessionId": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 128
+                        "maxLength": 256
                       },
                       "audience": {
                         "type": "string",
@@ -273,6 +273,54 @@
                       "audience",
                       "revision",
                       "locality"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "id": {
+                              "pattern": "^octodesk-memory:",
+                              "type": "string"
+                            },
+                            "providerId": {
+                              "const": "octodesk",
+                              "type": "string"
+                            },
+                            "locality": {
+                              "const": "remote",
+                              "type": "string"
+                            },
+                            "audience": {
+                              "const": "octodesk-integration-memory",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "installationId": {
+                              "pattern": "^[^\\s\\u0000-\\u001f]+$",
+                              "type": "string"
+                            },
+                            "sessionId": {
+                              "pattern": "^[^\\s\\u0000-\\u001f]+$",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "else": {
+                          "properties": {
+                            "installationId": {
+                              "maxLength": 128,
+                              "type": "string"
+                            },
+                            "sessionId": {
+                              "maxLength": 128,
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
                     ]
                   },
                   "caseRequirements": {
@@ -405,6 +453,18 @@
                         }
                       }
                     }
+                  },
+                  "integrationUse": {
+                    "enum": [
+                      "query",
+                      "read",
+                      "host_transfer",
+                      "model_send",
+                      "capture",
+                      "review",
+                      "apply",
+                      "forget"
+                    ]
                   }
                 },
                 "required": [

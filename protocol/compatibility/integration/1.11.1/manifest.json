@@ -1,0 +1,23 @@
+{
+  "format": "anyvia.integration.history-archive/1",
+  "contractVersion": "1.11.1",
+  "schemaDigest": "sha256:142d5c17deba352750d7a4cd9fdb60c836ed947cff926a2e9fea10b952991f1c",
+  "schemaHashes": {
+    "capabilities.schema.json": "d7c8dfd127874f2951ce4eee3d8a5a9ba8614fd10a5292648fd46d2433bedd0d",
+    "command.schema.json": "7a83713af59f19d5768ff921a387af83fe65d913271a57e261ff36f6d6154d31",
+    "event.schema.json": "8855bdbeaf451d173925e1d18c64ed1c57c8dab40bd59fe1984f2b50e5b3aa9d",
+    "host2.schema.json": "6cbac2677006c68d986b5249ba5467fec3aa12c3e959bfa0404e88cb96537c72",
+    "ipc-response.schema.json": "3e524902d70764b07b2d53534fbeaa256527d559285e44ba261b4009951cad3b",
+    "ipc.schema.json": "ad51ac66fdaa495336769d6ae8ff2c5a069d399f27cf33738fe036d19edfd59b",
+    "pairing-approval.schema.json": "756295ef92e51d342c9d7add245e93d27b7b4863f7f35107e2a9fefbec159320",
+    "pairing-invite.schema.json": "0777b80b3e426600f074e4ba2c9f0a46798ce513ab376c5868f7589d1be5ca12",
+    "receipt.schema.json": "e405d5d4aab3feffb8e9b53be24608dc597db2499aef2927208d2090f7aa3614",
+    "snapshot.schema.json": "f259ee6a296d9b758771dd625dfe0993ea50ed171245ac7e643844caececbc08",
+    "ticket2.schema.json": "201c9998748eb50660ecee27a261a6c3b5c59b5f00151194a0bc2a668140bf7b"
+  },
+  "sourceManifestSha256": "9b007cb14ef3dd75c870664411fefea2eeb0b7c65d372187f6570eb37fc902e9",
+  "packageVersion": "0.1.0-local.15",
+  "tarballSha256": "f41d45af44d88a9dee64ddf75bf06bb9e859c2a9628739eb0f7d1201a4d441d1",
+  "goldenSha256": "031825af5a8de810a443ad9baaecf5a27720e2c62cc678cb4ef57fd79a221c06",
+  "policy": "ORIGINAL_STRICT_SCHEMA_RECEIPTS_QUERY_DRAIN_ONLY_NO_NEW_ADMISSION"
+}

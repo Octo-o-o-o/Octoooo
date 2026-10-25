@@ -1,0 +1,552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anyvia.octoooo.com/spec/integration/1.1/strong-page",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "octodesk.native.strong-page/1"
+    },
+    "contractVersion": {
+      "const": "1.22.0"
+    },
+    "schemaDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "connectionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "connectionEpoch": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "instanceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "instanceFingerprint": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "pollId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "nonce": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "streamId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f]+$"
+    },
+    "streamEpoch": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "through": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "sequence": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "kind": {
+                "const": "request"
+              },
+              "request": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "octodesk.native.strong-request/1"
+                  },
+                  "contractVersion": {
+                    "const": "1.22.0"
+                  },
+                  "schemaDigest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "nativeChallengeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                  },
+                  "nativeChallengeNonce": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "nativeBootId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                  },
+                  "phase": {
+                    "enum": [
+                      "admission",
+                      "execution"
+                    ]
+                  },
+                  "strongAuthRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                  },
+                  "proofId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "proofDigest": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^sha256:[a-f0-9]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "connectionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                  },
+                  "connectionEpoch": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                  },
+                  "payloadDigest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "commandInputDigest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "commandDigest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "ownerMapping": {
+                    "type": "object",
+                    "properties": {
+                      "format": {
+                        "const": "octodesk.native.owner-mapping/1"
+                      },
+                      "contractVersion": {
+                        "const": "1.22.0"
+                      },
+                      "schemaDigest": {
+                        "type": "string",
+                        "pattern": "^sha256:[a-f0-9]{64}$"
+                      },
+                      "mappingId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                      },
+                      "mappingRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "native": {
+                        "type": "object",
+                        "properties": {
+                          "instanceId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                          },
+                          "fingerprint": {
+                            "type": "string",
+                            "pattern": "^sha256:[a-f0-9]{64}$"
+                          },
+                          "principalKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                          },
+                          "actorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                          },
+                          "tenantId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256,
+                                "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "instanceId",
+                          "fingerprint",
+                          "principalKey",
+                          "actorId",
+                          "tenantId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "remote": {
+                        "type": "object",
+                        "properties": {
+                          "actorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                          },
+                          "tenantId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                          },
+                          "deviceId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                          },
+                          "hostId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                          }
+                        },
+                        "required": [
+                          "actorId",
+                          "tenantId",
+                          "deviceId",
+                          "hostId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "connectionId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                      },
+                      "connectionEpoch": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "credentialId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                      },
+                      "grantRef": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                      },
+                      "inviteDigest": {
+                        "type": "string",
+                        "pattern": "^sha256:[a-f0-9]{64}$"
+                      },
+                      "approval": {
+                        "type": "object",
+                        "properties": {
+                          "bindingDigest": {
+                            "type": "string",
+                            "pattern": "^sha256:[a-f0-9]{64}$"
+                          },
+                          "scopeDigest": {
+                            "type": "string",
+                            "pattern": "^sha256:[a-f0-9]{64}$"
+                          },
+                          "approvedAt": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "confirmationId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                          }
+                        },
+                        "required": [
+                          "bindingDigest",
+                          "scopeDigest",
+                          "approvedAt",
+                          "confirmationId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "issuedAt": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "expiresAt": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "signature": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{86}$"
+                      }
+                    },
+                    "required": [
+                      "format",
+                      "contractVersion",
+                      "schemaDigest",
+                      "mappingId",
+                      "mappingRevision",
+                      "native",
+                      "remote",
+                      "connectionId",
+                      "connectionEpoch",
+                      "credentialId",
+                      "grantRef",
+                      "inviteDigest",
+                      "approval",
+                      "issuedAt",
+                      "expiresAt",
+                      "signature"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "issuedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "expiresAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{86}$"
+                  }
+                },
+                "required": [
+                  "format",
+                  "contractVersion",
+                  "schemaDigest",
+                  "nativeChallengeId",
+                  "nativeChallengeNonce",
+                  "nativeBootId",
+                  "phase",
+                  "strongAuthRef",
+                  "proofId",
+                  "proofDigest",
+                  "connectionId",
+                  "connectionEpoch",
+                  "operationId",
+                  "payloadDigest",
+                  "commandInputDigest",
+                  "commandDigest",
+                  "ownerMapping",
+                  "issuedAt",
+                  "expiresAt",
+                  "signature"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "phase": {
+                          "const": "execution"
+                        }
+                      },
+                      "required": [
+                        "phase"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "proofId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "pattern": "^[^\\s\\u0000-\\u001f]+$"
+                        },
+                        "proofDigest": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "proofId": {
+                          "type": "null"
+                        }
+                      },
+                      "required": [
+                        "proofId"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "proofDigest": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "proofDigest": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "sequence",
+              "kind",
+              "request"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sequence": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "kind": {
+                "const": "tombstone"
+              },
+              "nativeChallengeId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^\\s\\u0000-\\u001f]+$"
+              },
+              "requestDigest": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              },
+              "reason": {
+                "enum": [
+                  "acknowledged",
+                  "expired",
+                  "revoked"
+                ]
+              }
+            },
+            "required": [
+              "sequence",
+              "kind",
+              "nativeChallengeId",
+              "requestDigest",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "maxItems": 32
+    },
+    "more": {
+      "type": "boolean"
+    },
+    "issuedAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
+  },
+  "required": [
+    "format",
+    "contractVersion",
+    "schemaDigest",
+    "connectionId",
+    "connectionEpoch",
+    "instanceId",
+    "instanceFingerprint",
+    "pollId",
+    "nonce",
+    "streamId",
+    "streamEpoch",
+    "from",
+    "through",
+    "entries",
+    "more",
+    "issuedAt",
+    "expiresAt",
+    "signature"
+  ],
+  "additionalProperties": false
+}

@@ -44,7 +44,8 @@
               "label",
               "deviceType",
               "backedUp",
-              "createdAt"
+              "createdAt",
+              "integrationEligible"
             ],
             "properties": {
               "id": {
@@ -63,6 +64,9 @@
                 ]
               },
               "backedUp": {
+                "type": "boolean"
+              },
+              "integrationEligible": {
                 "type": "boolean"
               },
               "createdAt": {

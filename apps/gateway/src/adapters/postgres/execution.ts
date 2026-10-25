@@ -1,3 +1,4 @@
+import {integrationOpaqueToken} from '@anyvia/contracts/integration-digest';
 import type { Pool} from "pg";
 import { type PoolClient } from "pg";
 import { canonicalHost, decimal, HostError, identifier } from "@anyvia/contracts/host";
@@ -494,7 +495,7 @@ export class PostgresExecutionDatabase implements ExecutionDatabase {
         const parameter = (value: unknown) => { values.push(value); return `$${values.length}`; };
         for (const [index, write] of applied.writes.entries()) {
           if (!Object.hasOwn(executionTables, write.table)) throw new HostError("INVALID_REQUEST");
-          identifier(write.value.id); decimal(write.value.revision); const fields = entityColumns(write.table, write.value);
+          if(write.table==='instances'&&write.value.provider==='octodesk')integrationOpaqueToken(write.value.id);else identifier(write.value.id); decimal(write.value.revision); const fields = entityColumns(write.table, write.value);
           if (write.expectedRevision === null) {
             const columns = ["tenant_id", "id", "created_at", "data", "revision", ...Object.keys(fields)], row = [scope.tenant, write.value.id, time, canonicalHost(write.value), write.value.revision, ...Object.values(fields)];
             statements.push(`w${index} AS (INSERT INTO ${executionTableName(write.table)}(${columns.join(",")}) VALUES(${row.map(parameter).join(",")}) RETURNING 1)`);

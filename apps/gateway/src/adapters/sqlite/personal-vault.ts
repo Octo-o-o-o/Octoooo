@@ -13,6 +13,7 @@ import { selectPersonalContext, validatePersonalRecord } from "../../modules/per
 import { migratePersonalSchema, personalClockFloor } from "./personal-schema.js";
 import { redactPersonalDispatchRecords } from "./personal-dispatch.js";
 import { PersonalSearchIndex, PersonalSearchBudgetError, personalSearchDefaultBudget, type PersonalSearchHit, type PersonalSearchOptions } from "./personal-search-index.js";
+import {capturePersonalIntegrationMetadata,assertPersonalIntegrationMetadata} from './personal-recovery-metadata.js';
 
 type VaultRow = { active_key_id: string; node_id: string; owner_id: string; salt: string; wrapped_key: string;
   authority_epoch: number; vault_generation: number; restriction_sequence: number; restore_quarantined: number };
@@ -472,16 +473,16 @@ export class PersonalVault {
     return row ? {revision:row.revision,value:this.read<T>(row)} : null;
   }
   /** Internal application storage; never exposed as a generic HTTP write capability. */
-  writeServiceObject(kind: "dispatch" | "dispatch_grant" | "dispatch_budget", id: string, revision: number, value: unknown): void {
+  writeServiceObject(kind: "dispatch" | "dispatch_grant" | "dispatch_budget" | "integration", id: string, revision: number, value: unknown): void {
     this.requireUnlocked();
-    if (!["dispatch", "dispatch_grant", "dispatch_budget"].includes(kind) || !id || id.length > 200) throw new ClientError("无效服务对象");
+    if (!["dispatch", "dispatch_grant", "dispatch_budget", "integration"].includes(kind) || !id || id.length > 200) throw new ClientError("无效服务对象");
     const existing = this.db.prepare("SELECT kind,revision FROM personal_objects WHERE id=?").get(id) as {kind:string;revision:number}|undefined;
     if ((existing && existing.kind !== kind) || revision !== (existing?.revision ?? 0) + 1) throw new ClientError("服务对象版本冲突", 409);
     this.put(kind, id, "unified", revision, "active", value);
   }
-  readServiceObject<T>(kind: "dispatch" | "dispatch_grant" | "dispatch_budget", id: string): { revision: number; value: T } | null {
+  readServiceObject<T>(kind: "dispatch" | "dispatch_grant" | "dispatch_budget" | "integration", id: string): { revision: number; value: T } | null {
     this.requireUnlocked();
-    if (!["dispatch", "dispatch_grant", "dispatch_budget"].includes(kind)) throw new ClientError("无效服务对象");
+    if (!["dispatch", "dispatch_grant", "dispatch_budget", "integration"].includes(kind)) throw new ClientError("无效服务对象");
     const row = this.db.prepare("SELECT * FROM personal_objects WHERE id=? AND kind=? AND state='active'").get(id,kind) as ObjectRow|undefined;
     return row ? {revision:row.revision,value:this.read<T>(row)} : null;
   }
@@ -491,6 +492,17 @@ export class PersonalVault {
       .run(kind, id, row.authority_epoch + 1, this.timestamp());
     this.db.prepare("UPDATE personal_vault SET authority_epoch=authority_epoch+1, restriction_sequence=?").run(Number(result.lastInsertRowid));
     this.db.prepare("UPDATE personal_dispatches SET state='cancelled', revision=revision+1 WHERE state='pending'").run();
+  }
+  /** Metadata and its recovery outbox share the caller's ORIGINAL transaction.
+   * This does not change global grants, budgets, or confirm a native stop. */
+  recordIntegrationMemoryMetadata(id:string,expected:PersonalWriteBoundary):void {
+    if(!this.db.inTransaction)throw new ClientError('集成资料登记须在原权威事务中提交',409);
+    this.assertOwnerWriteBoundary(expected);
+    const item=this.readServiceObject<unknown>('integration',id);if(!item)throw new ClientError('集成资料登记缺失',409);
+    capturePersonalIntegrationMetadata(this.db,id,item.revision,item.value,this.timestamp());this.audit('integration.memory.metadata',id,item.revision);
+  }
+  assertIntegrationMemoryMetadata(id:string,revision:number,value:unknown):void {
+    this.requireUnlocked();assertPersonalIntegrationMetadata(this.db,id,revision,value);
   }
   spaces(): PersonalSpace[] {
     this.requireUnlocked();

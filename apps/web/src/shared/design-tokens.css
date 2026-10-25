@@ -1,0 +1,29 @@
+:root {
+  --ui-design-system: 1;
+  --font-ui: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-display: var(--font-ui);
+  --font-body: 1rem;
+  --font-caption: .875rem;
+  --font-title: 1.5rem;
+  --font-section: var(--font-body);
+  --font-subheading: var(--font-body);
+  --font-brand: var(--font-title);
+  --weight-regular: 400;
+  --weight-medium: var(--weight-bold);
+  --weight-bold: 700;
+  --line-body: 1.6;
+  --line-heading: 1.35;
+  --line-section: var(--line-control);
+  --line-control: 1.5;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --content-width: 64rem;
+  --control-height: max(44px, 2.75rem);
+  --touch-min: var(--control-height);
+}

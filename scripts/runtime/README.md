@@ -30,6 +30,8 @@ node --version
 
 以上 PATH 只作用于当前终端；应显示真实版本 `v22.23.4-anyvia-ipc2`。托管 CI 配置选择同一固定资产，但本地通过不冒称远端 job 已跑。源码 main 与未签名候选都不代表正式 Release；本轮没有部署安装网站或发布 npm。
 
+2026-10-22：已保留最新安装 App 的业务内容、原 IPC 修复和资料，实际部署 v22.23.4-anyvia-ipc2。最新业务包的 23 项原生走查、实际安装 exe 的原始 IPC 五组共 84 个不同场景及在线身份、TLS、权限、SQLite 和资料复验通过。两处构建缓存与既有界面暂存区也已同步新运行时；启动器中断与补完、原始测试失败及未运行项分别保留，不代表首跑、全仓或正式 Release 验收通过。
+
 ## WebKit Windows Blob 音频
 
 按清单固定 WebKit、Playwright、vcpkg 和 Windows Requirements 注册表提交。应用固定 Playwright 源码下 `browser_patches/webkit/patches/bootstrap.diff` 的完整内容，并复制该版本嵌入器 `browser_patches/webkit/embedder` 至 WebKit `Tools/Playwright`，再应用本目录 Blob 补丁。
@@ -53,4 +55,4 @@ Windows 持久 WebKit profile 的 CacheStorage 记录名包含多层摘要与 UU
 
 macOS 桌面使用 `desktop-node22.json` 固定 Node 22.23.4 的 arm64／x64 官方归档摘要，来源为该版本的 SHASUMS256.txt。构建每次校验实际归档；已有正确归档时可断网构建，缺失时只下载固定版本，摘要不符保留原件并拒绝继续。升级版本须同时核验官方摘要并更新该清单，不读取日用 Node 或跳过校验。
 
-2026-10-22 第一轮先将日用 Mac 三项后台服务切到固定的官方 22.23.4。用户随后追加安装包授权，Mac 原业务 App 已完成内置 Node 更新、原 Developer ID 签名、Apple 公证及 32 项实际 DMG 走查，并部署到 Applications；网关随后恢复使用新内置 Node。Windows 22.23.4 定制运行时保留原 IPC 补丁、完整 npm 树及私有 DACL 校验，编译和制品来源核验完成，安装部署按备份设置任务先完成的顺序执行。原测试失败、平台 skip 与本机 PowerShell 环境阻塞分别保留，不把它们汇总成全仓全绿。执行结果见 [运行时更新记录](../../docs/review/2026-10-22-node-security-runtime-update.md)。
+2026-10-22 第一轮先将日用 Mac 三项后台服务切到固定的官方 22.23.4。用户随后追加安装包授权，Mac 原业务 App 已完成内置 Node 更新、原 Developer ID 签名、Apple 公证及 32 项实际 DMG 走查，并部署到 Applications；网关随后恢复使用新内置 Node。Windows 保留原 IPC 补丁、完整 npm 树及私有 DACL 校验，已实际部署 `v22.23.4-anyvia-ipc2`；最新业务 App 的 23 项原生走查、实际安装 exe 的原始 IPC 84 个不同场景及在线身份/TLS/权限/数据复验通过。两处构建缓存与后续构建来源、界面工作使用的既有暂存区均已同步新运行时。原测试失败、启动器中断后补完、平台 skip 与本机 PowerShell 环境阻塞分别保留，不把它们汇总成首跑或全仓全绿。执行结果见 [运行时更新记录](../../docs/review/2026-10-22-node-security-runtime-update.md)。

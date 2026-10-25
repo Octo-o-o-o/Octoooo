@@ -2,6 +2,7 @@ import type Database from "better-sqlite3";
 export function migrateProductConnections(db:Database.Database){if(!db.inTransaction)throw Error('Product connections require atomic schema transaction');db.exec(`
 CREATE TABLE IF NOT EXISTS personal_product_connections(id TEXT PRIMARY KEY,space_id TEXT NOT NULL,profile_id TEXT NOT NULL,installation_id TEXT NOT NULL,family_id TEXT NOT NULL UNIQUE,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,epoch INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('linked','paused','removed')),quarantined INTEGER NOT NULL DEFAULT 0 CHECK(quarantined IN(0,1)));
 CREATE TABLE IF NOT EXISTS personal_product_connection_versions(id TEXT NOT NULL,revision INTEGER NOT NULL,object_id TEXT NOT NULL UNIQUE,PRIMARY KEY(id,revision));
+CREATE TABLE IF NOT EXISTS personal_product_bridge_objects(id TEXT PRIMARY KEY,space_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN('route','request','subscription')),revision INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS personal_product_connection_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),sequence INTEGER NOT NULL);INSERT OR IGNORE INTO personal_product_connection_state VALUES(1,0);
 CREATE UNIQUE INDEX IF NOT EXISTS personal_product_connection_active_installation ON personal_product_connections(installation_id) WHERE state='linked';
 CREATE INDEX IF NOT EXISTS personal_product_connection_page ON personal_product_connections(space_id,id);

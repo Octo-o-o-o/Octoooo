@@ -1,0 +1,83 @@
+{
+  "format": "anyvia.original-schema-migrators/1",
+  "sourceVersion": 8,
+  "useVersion": 5,
+  "meaning": "Actual Source8 public schema migrators before the next forward-only domain challenge migration; not an old complete product or DB/physical acceptance",
+  "esbuildVersion": "0.28.2",
+  "node": "v22.23.4-anyvia-ipc2",
+  "relocation": "Only exact local schema imports relocated to captured modules",
+  "files": [
+    {
+      "path": "source8-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-recovery-source-schema.ts",
+      "bytes": 8108,
+      "sha256": "356bd285a47b8829a6aebfe8259c830452086f6597909e9ef339716ed38102b5"
+    },
+    {
+      "path": "source8.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-recovery-source-schema.ts",
+      "bytes": 7689,
+      "sha256": "8791c085abd2fd61f1b795bc93f55cf25d06d3a71375aee1921591e424cc7785"
+    },
+    {
+      "path": "schema-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-use-schema.ts",
+      "bytes": 5653,
+      "sha256": "ad5b7175b694a6c9571f732d740658e53236110e39223c0be2a09ae1edbdd893"
+    },
+    {
+      "path": "schema.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-use-schema.ts",
+      "bytes": 5240,
+      "sha256": "e67ff13470b0e868ed05312fa17a004ef6316bb0c6b132e0f134877e8a43db17"
+    },
+    {
+      "path": "private5-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-private-schema.ts",
+      "bytes": 1308,
+      "sha256": "6d4f99ac2617e68d293a45b104ec6889fd81b9fc4ea3407a0d3a3e1074473f22"
+    },
+    {
+      "path": "private5.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-private-schema.ts",
+      "bytes": 1029,
+      "sha256": "febc6c4b64a94f6596588a660fa9441fa05ca4d0f78d3d6df97393c933a6a939"
+    },
+    {
+      "path": "exchange6-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-exchange-schema.ts",
+      "bytes": 1392,
+      "sha256": "ebbc5ad5a38a72f793373e923cf444b62508184ff5dfce1adc070e9b914e6ad9"
+    },
+    {
+      "path": "exchange6.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-exchange-schema.ts",
+      "bytes": 1150,
+      "sha256": "a3e543337563c062b606af9b3c82ca50c475d1bcd7a98012003360fc5b60fc4d"
+    },
+    {
+      "path": "status7-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-status-schema.ts",
+      "bytes": 1299,
+      "sha256": "9bb19d452c395bd2f63eee650951888617a42cf1d2ee1d95389d18817eb1fe2f"
+    },
+    {
+      "path": "status7.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-memory-status-schema.ts",
+      "bytes": 1035,
+      "sha256": "350715916805fd874fe0ab306f904d4d73206e35e0256310d2440c9f4dc7e9d0"
+    },
+    {
+      "path": "identity8-source.txt",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-identity-schema.ts",
+      "bytes": 1418,
+      "sha256": "e7ef7ca087c922cccddf53e6d1962eb413a65d3244c3d64beaa99fd04dd81fee"
+    },
+    {
+      "path": "identity8.mjs",
+      "sourcePath": "apps/gateway/src/adapters/sqlite/personal-integration-identity-schema.ts",
+      "bytes": 1061,
+      "sha256": "e41ac4e60eafea990c58769c8c3e05f6c33f59f34418a727854a8f5c76f9ade8"
+    }
+  ]
+}

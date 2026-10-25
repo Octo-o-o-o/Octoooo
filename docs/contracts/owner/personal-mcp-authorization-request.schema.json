@@ -37,7 +37,7 @@
     },
     "scope": {
       "type": "string",
-      "pattern": "^data:read(?: memory:propose)?(?: receipt:write)?$"
+      "pattern": "^data:read(?: events:subscribe)?(?: memory:propose)?(?: product:respond)?(?: receipt:write)?$"
     },
     "maxFamilyLifetimeSeconds": {
       "const": 604800

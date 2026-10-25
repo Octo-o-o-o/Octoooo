@@ -1,18 +1,25 @@
 import { isEntrypoint } from "./entrypoint.js";
-import { loadConfig } from "./config.js";
-import { Gateway } from "./gateway.js";
 import { redactErrorMessage } from "./redact.js";
 import { applyRuntimeEnv } from "./runtime-env.js";
-import { composeExecutionGateway } from "./gateway/execution-composition.js";
 
 async function main(): Promise<void> {
+  if (process.argv[2] === '--recovery-authority') {
+    const path = process.argv[3]; if (!path || process.argv.length !== 4) throw new Error('Expected one private recovery authority configuration');
+    const { composeRecoveryAuthority } = await import('./recovery-authority/main.js');
+    const service = composeRecoveryAuthority(path), address = await service.start();
+    process.stdout.write(JSON.stringify({ event: 'recovery.authority.started', ...address }) + '\n');
+    for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => { void service.stop().then(() => process.exit(0), () => { process.exitCode = 1; }); });
+    return;
+  }
   if (process.argv[2] === "--execution-config") {
     const path = process.argv[3]; if (!path || process.argv.length !== 4) throw new Error("Expected one absolute execution configuration path");
+    const { composeExecutionGateway } = await import("./gateway/execution-composition.js");
     const gateway = await composeExecutionGateway(path); const address = await gateway.start();
     process.stdout.write(`${JSON.stringify({ event: "execution.gateway.started", ...address })}\n`);
     for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => { void gateway.stop().then(() => process.exit(0), () => { process.exitCode = 1; }); }); return;
   }
   const envFile = applyRuntimeEnv();
+  const [{ loadConfig }, { Gateway }] = await Promise.all([import("./config.js"), import("./gateway.js")]);
   const gateway = new Gateway(loadConfig(process.env, process.cwd(), { envFile }));
   const address = await gateway.start();
   process.stdout.write(

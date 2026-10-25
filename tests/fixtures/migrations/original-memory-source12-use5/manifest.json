@@ -1,0 +1,54 @@
+{
+  "format": "anyvia.captured-migration-fixture/1",
+  "sourceVersion": 12,
+  "memoryUseVersion": 5,
+  "origin": "Actual Source12 normal SDK37 build, captured before applying Source13 edits. Isolated output only; no shared product rebuild, database or credential.",
+  "files": [
+    {
+      "path": "source12.mjs",
+      "sha256": "7135283c440be0eb75290fec73d508f46b57fcadfbe4cff8beb35fce96a68f47"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-auth-schema.js",
+      "sha256": "dea99ac72caa1a3fe53f914132f9bdce4a4af1741b5f70aeedb9f8ea0cec7f98"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-connection-schema.js",
+      "sha256": "422c7e7216394ba49ef3b43f8e7241ac59f4b8c1c1887cdb9c10b5cdd2288714"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-identity-schema.js",
+      "sha256": "6e6522ad0b8ba2869622a674101a74697d5c642e23e99fde7d81a7c8e3f5e688"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-exchange-schema.js",
+      "sha256": "b951bcc32c4655194f155c3a5dea5edd6ec22a6eb29d086a2dd6883b4e5b0522"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-private-schema.js",
+      "sha256": "13249db3910b4520f2404600a2897cc264f01b9ea83f428eeb4d979e3444bbc1"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-status-schema.js",
+      "sha256": "2a4835e129e5ff3ec65dc68aeca1ec72ff7591c894cb6d67d4492fcad2870b1b"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-memory-use-schema.js",
+      "sha256": "1b539acad4d82f17ca696037e8ed8bfe9aeb520c4b36815f2f4c271942fa2c11"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-integration-pairing-schema.js",
+      "sha256": "9bdc8db6f9dcee2c5802229b9a0872cd8a824aef9acb661c8a795b3152ddd78f"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-memory-owner-intent-schema.js",
+      "sha256": "9f01bfb405adeee8c70797c5af6244430a88a64d61f032809b4eb5efabcf7946"
+    },
+    {
+      "path": "apps/gateway/dist/adapters/sqlite/personal-recovery-source-schema.js",
+      "sha256": "2bcd7e685d980428f53fde05d0becc58cde7313d0e348278e816feb5058e99c7"
+    }
+  ]
+}

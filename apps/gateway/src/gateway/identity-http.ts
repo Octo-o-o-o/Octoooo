@@ -6,7 +6,9 @@ import { parseQueryGrant } from "../modules/authorization/domain/grant.js";
 import { assertRoleScopes, parseScopes } from "../modules/identity/domain/scopes.js";
 import { hashToken, issueToken } from "../security.js";
 import { HttpError, requireObject, assertOnlyKeys, parseRole, parseTarget, requireText } from "./validation.js";
+import type { PairingAttention } from "../adapters/sqlite/pairing-attention.js";
 interface IdentityHttpContext {
+  attention: PairingAttention;
   owner(): void;
   readJson(allowEmpty: boolean): Promise<unknown>;
   parseProfile(value: unknown): OwnerProfile;
@@ -24,6 +26,24 @@ interface IdentityHttpContext {
   reply(status: number, body: unknown): void;
 }
 export async function identityHttp(method: string, url: URL, context: IdentityHttpContext): Promise<boolean> {
+  const live = () => context.devices.listPendingPairings(new Date().toISOString())
+    .filter(pairing => context.pairingHasOwner(pairing.code) && !context.channelOwnsPairing(pairing.code));
+  const ignoreMatch = url.pathname.match(/^\/v1\/pairings\/([0-9]{6})\/ignore$/);
+  if ((method === "GET" && url.pathname === "/v1/pairing-attention") ||
+      (method === "POST" && (ignoreMatch || url.pathname === "/v1/pairing-attention/clear-ignored"))) {
+    context.owner();
+    if (url.search) throw new HttpError(400, "不支持查询参数");
+    if (method === "POST") {
+      assertOnlyKeys(requireObject(await context.readJson(true)), []);
+      if (ignoreMatch) {
+        const pairing = live().find(row => row.code === ignoreMatch[1]);
+        if (!pairing) throw new HttpError(409, "设备请求已失效，请刷新后重试");
+        context.attention.ignore(pairing.device_id);
+      } else context.attention.clear();
+    }
+    context.reply(200, context.attention.snapshot(live()));
+    return true;
+  }
   const approvalMatch = url.pathname.match(
     /^\/v1\/pairings\/([0-9]{6})\/approve$/,
   );
@@ -77,8 +97,8 @@ export async function identityHttp(method: string, url: URL, context: IdentityHt
     context.reply(200, {
       pairings:
         context.protocol === "1.1.0"
-          ? pending.map((pairing) => context.pairing11View(pairing))
-          : pending,
+          ? pending.map((pairing) => ({ ...context.pairing11View(pairing) as object, ignored: context.attention.state(pairing.device_id).ignored === 1 }))
+          : pending.map(pairing => ({...pairing, ignored: context.attention.state(pairing.device_id).ignored === 1})),
     });
     return true;
   }

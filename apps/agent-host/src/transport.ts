@@ -10,6 +10,7 @@ import { DurableHostStream } from "./stream.js";
 
 export interface HostTransportConfiguration { gateway: string; cert: string | Buffer; key: string | Buffer; ca: string | Buffer; proxy: string | null; hello: HostHandshake; allow_poll_fallback: boolean }
 export class OutboundHostTransport {
+  get connectionEpoch(): string { return this.epoch; }
   private socket: WebSocket | null = null;
   private running = false;
   private epoch = "0";

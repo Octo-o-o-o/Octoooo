@@ -3,6 +3,8 @@ import { HOST_LIMITS, HostError, canonicalHost, closedObject, decimal, identifie
 import type { ExecutionDatabase, ReadSet, StoredEntity, TxScope } from "../ports/database.js";
 import { ExecutionUnit, increment, member } from "../domain/transaction.js";
 import { emptyResources, resources } from "../domain/policy.js";
+import type {HostEnrollmentReceipt} from '@anyvia/contracts/host-enrollment';
+import {hostEnrollmentNeedsReauthorization} from '../domain/host-enrollment.js';
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 export interface HeartbeatRetirement { node: string; epoch: string; current_epoch: string; reason: "revoked" | "replaced"; revoked_at: number | null; decided_at: number }
@@ -13,12 +15,42 @@ export class HostDirectory {
     const deviceCode = randomBytes(32).toString("base64url"), userCode = randomBytes(6).toString("hex").toUpperCase();
     return this.run(scope, [], unit => { if (unit.one("tenant").status !== "active") throw new HostError("AUTH_REVOKED"); identifier(keyThumbprint); identifier(os); identifier(arch); unit.insert("pairings", { id: randomUUID(), revision: "1", device_code_digest: digest(deviceCode), user_code_digest: digest(userCode), state: "pending", key_thumbprint: keyThumbprint, os, arch, expires_at: unit.time + 600000, interval: 5000, last_poll: 0, owner_id: null, node_id: null }); return { device_code: deviceCode, user_code: userCode, expires_in: 600, interval: 5 }; });
   }
+  /** Client-generated codes are signed by the same enrollment key. Retain
+   * their digests and original operation identity; retries cannot mint a new
+   * pending approval, renew its deadline or replace an accepted pairing. */
+  startPairingDurable(scope:TxScope,input:{operationId:string;deviceCode:string;userCode:string;issuedAt:number;expiresAt:number;os:string;arch:string;actorId:string;deviceId:string;authorityId:string;authorityEpoch:string},keyThumbprint:string,payloadDigest:string,previous?:{operationId:string;payloadDigest:string}):Promise<HostEnrollmentReceipt>{
+    input=structuredClone(input);identifier(input.operationId);identifier(input.os);identifier(input.arch);identifier(input.actorId);identifier(input.deviceId);identifier(input.authorityId);decimal(input.authorityEpoch);
+    if(!/^[A-Za-z0-9_-]{43}$/.test(input.deviceCode)||!/^sha256:[0-9a-f]{64}$/.test(keyThumbprint)||!/^sha256:[0-9a-f]{64}$/.test(payloadDigest)||!/^[0-9A-F]{12}$/.test(input.userCode)||!Number.isSafeInteger(input.issuedAt)||!Number.isSafeInteger(input.expiresAt)||input.expiresAt<=input.issuedAt||input.expiresAt-input.issuedAt>600000)throw new HostError('INVALID_REQUEST');
+    const id='pairing-v2:'+digest(canonicalHost([scope.tenant,input.operationId]));
+    previous=previous?structuredClone(previous):undefined;
+    if(previous&&(identifier(previous.operationId)===input.operationId||!/^sha256:[0-9a-f]{64}$/.test(previous.payloadDigest)))throw new HostError('INVALID_REQUEST');
+    return this.run(scope,[{name:'original_pairing',table:'pairings',where:{id}},{name:'code_collision',table:'pairings',where:{user_code_digest:digest(input.userCode)}},...(previous?[{name:'previous_pairing',table:'pairings' as const,where:{id:'pairing-v2:'+digest(canonicalHost([scope.tenant,previous.operationId]))}}]:[])],unit=>{
+      const tenant=unit.one('tenant');if(tenant.status!=='active'||tenant.quarantined!==false)throw new HostError('AUTH_REVOKED');
+      const old=unit.list('original_pairing')[0],receipt=(expiresAt:number):HostEnrollmentReceipt=>({format:'anyvia.host.enrollment-receipt/2',operationId:input.operationId,deviceCode:input.deviceCode,userCode:input.userCode,keyThumbprint,expiresAt,intervalMs:5000});
+      const predecessor=previous?unit.list('previous_pairing')[0]:undefined;
+      if(previous){
+        if(!predecessor)throw new HostError('DELIVERY_UNKNOWN');
+        if(predecessor.enrollment_binding_version!==2||predecessor.payload_digest!==previous.payloadDigest||predecessor.key_thumbprint!==keyThumbprint||predecessor.requested_actor_id!==input.actorId||predecessor.requested_device_id!==input.deviceId||predecessor.authority_id!==input.authorityId||predecessor.authority_epoch!==input.authorityEpoch||predecessor.os!==input.os||predecessor.arch!==input.arch)throw new HostError('TARGET_CHANGED');
+        if(predecessor.state!=='pending'||Number(predecessor.expires_at)>unit.time||predecessor.node_id!==null||predecessor.owner_id!==null||predecessor.certificate)throw new HostError('AUTH_REVOKED');
+        if(predecessor.renewal_operation_id!==undefined&&predecessor.renewal_operation_id!==input.operationId)throw new HostError('IDEMPOTENCY_CONFLICT');
+        if(predecessor.renewal_operation_id!==undefined&&!old||old&&predecessor.renewal_operation_id!==input.operationId)throw new HostError('RESTORE_QUARANTINED');
+      }
+      if(old){if(old.enrollment_binding_version!==2)throw new HostError('AUTH_REVOKED');if(old.payload_digest!==payloadDigest||old.key_thumbprint!==keyThumbprint||old.device_code_digest!==digest(input.deviceCode)||old.user_code_digest!==digest(input.userCode)||old.os!==input.os||old.arch!==input.arch||old.issued_at!==input.issuedAt||old.expires_at!==input.expiresAt||old.requested_actor_id!==input.actorId||old.requested_device_id!==input.deviceId||old.authority_id!==input.authorityId||old.authority_epoch!==input.authorityEpoch)throw new HostError('IDEMPOTENCY_CONFLICT');return receipt(Number(old.expires_at));}
+      if(tenant.authority_id!==input.authorityId||tenant.authority_epoch!==input.authorityEpoch)throw new HostError('AUTH_REVOKED');
+      if(input.issuedAt>unit.time+1000||input.expiresAt<=unit.time)throw new HostError('AUTH_REVOKED');
+      if(unit.list('code_collision').length)throw new HostError('IDEMPOTENCY_CONFLICT');
+      unit.insert('pairings',{id,revision:'1',operation_id:input.operationId,payload_digest:payloadDigest,enrollment_format:'anyvia.host.enrollment/2',enrollment_binding_version:2,device_code_digest:digest(input.deviceCode),user_code_digest:digest(input.userCode),state:'pending',key_thumbprint:keyThumbprint,os:input.os,arch:input.arch,issued_at:input.issuedAt,expires_at:input.expiresAt,interval:5000,last_poll:0,owner_id:null,node_id:null,requested_actor_id:input.actorId,requested_device_id:input.deviceId,authority_id:input.authorityId,authority_epoch:input.authorityEpoch});
+      if(predecessor)unit.update('pairings',predecessor,{renewal_operation_id:input.operationId,renewal_payload_digest:payloadDigest});
+      return receipt(input.expiresAt);
+    });
+  }
   approvePairing(scope: TxScope, userCode: string, thumbprint: string, capacity: ResourceVector, strongAuthAt: number): Promise<{ node_id: string }> {
     resources(capacity); return this.run(scope, [{ name: "pairing", table: "pairings", where: { user_code_digest: digest(userCode) } }], unit => {
       member(unit, true); if (strongAuthAt > unit.time || strongAuthAt + 300000 <= unit.time) throw new HostError("AUTH_REVOKED"); const pairing = unit.one("pairing");
       if (pairing.state !== "pending" || pairing.expires_at as number <= unit.time || pairing.key_thumbprint !== thumbprint) throw new HostError("AUTH_REVOKED");
-      const node = randomUUID(); unit.insert("nodes", { id: node, revision: "1", owner_id: scope.actor, generation: "1", connection_epoch: "0", enrollment_key: thumbprint, os: pairing.os, arch: pairing.arch, approved_capacity: capacity, used: emptyResources(), resource_fence: "0", trust_profile: "owned-runtime", approved_manifest_digest: null, revoked_at: null, draining: false, last_seen_at: 0, certificate_thumbprint: null, boot_id: null });
-      unit.update("pairings", pairing, { state: "approved", owner_id: scope.actor, node_id: node, bootstrap_expires_at: unit.time + 300000 }); return { node_id: node };
+      if(pairing.enrollment_format!==undefined&&pairing.enrollment_format!=='anyvia.host.enrollment/1'&&pairing.enrollment_format!=='anyvia.host.enrollment/2'||pairing.enrollment_format==='anyvia.host.enrollment/2'&&(pairing.enrollment_binding_version!==2||pairing.requested_actor_id!==scope.actor||pairing.requested_device_id!==scope.device||pairing.authority_id!==unit.one('tenant').authority_id||pairing.authority_epoch!==unit.one('tenant').authority_epoch))throw new HostError('AUTH_REVOKED');
+      const node = randomUUID(); unit.insert("nodes", { id: node, revision: "1", owner_id: scope.actor, generation: "1", connection_epoch: "0", enrollment_key: thumbprint,enrollment_format:pairing.enrollment_format??'anyvia.host.enrollment/1',enrollment_binding_version:pairing.enrollment_format==='anyvia.host.enrollment/2'?2:1, os: pairing.os, arch: pairing.arch, approved_capacity: capacity, used: emptyResources(), resource_fence: "0", trust_profile: "owned-runtime", approved_manifest_digest: null, revoked_at: null, draining: false, last_seen_at: 0, certificate_thumbprint: null, boot_id: null });
+      unit.update("pairings", pairing, { state: "approved", owner_id: scope.actor, node_id: node, bootstrap_expires_at: unit.time + 300000, authority_id:unit.one('tenant').authority_id,authority_epoch:unit.one('tenant').authority_epoch }); return { node_id: node };
     });
   }
   pollPairing(scope: TxScope, deviceCode: string, provedThumbprint: string): Promise<StoredEntity> {
@@ -32,9 +64,10 @@ export class HostDirectory {
   connect(scope: TxScope, identity: { node: string; generation: string; certificateThumbprint: string }, hello: HostHandshake, hub: string): Promise<{ connection_epoch: string; server_time: number; stream_id: string; stream_generation: string; telemetry?: boolean }> {
     return this.run(scope, [{ name: "node", table: "nodes", where: { id: identity.node } }, { name: "streams", table: "streams", where: { principal_id: identity.node, direction: "down" } }], unit => {
       const node = unit.one("node"); const tenant = unit.one("tenant");
+      if(hostEnrollmentNeedsReauthorization(node))throw new HostError('AUTH_REVOKED');
       if (hello.protocol !== "anyvia.host/1" || hello.tenant_id !== scope.tenant || hello.node_id !== node.id || hello.node_generation !== node.generation || identity.generation !== node.generation || node.revoked_at !== null || node.certificate_thumbprint !== identity.certificateThumbprint || tenant.quarantined || (node.approved_manifest_digest !== undefined && node.approved_manifest_digest !== null && node.approved_manifest_digest !== hello.manifest_digest)) throw new HostError("AUTH_REVOKED");
       identifier(hello.boot_id); decimal(hello.cursor); const epoch = increment(String(node.connection_epoch));
-      unit.update("nodes", node, { connection_epoch: epoch, boot_id: hello.boot_id, hub_id: hub, transport: "outbound", last_seen_at: unit.time, lease_until: unit.time + HOST_LIMITS.staleMs });
+      unit.update("nodes", node, { connection_epoch: epoch, boot_id: hello.boot_id,connected_manifest_digest:hello.manifest_digest, hub_id: hub, transport: "outbound", last_seen_at: unit.time, lease_until: unit.time + HOST_LIMITS.staleMs });
       const old = unit.list("streams")[0]; const stream = old ?? unit.insert("streams", { id: randomUUID(), revision: "1", principal_id: node.id, direction: "down", generation: "1", position: "0", authorization_generation: "1", authority_id: tenant.authority_id });
       if (hello.stream_id !== null && (hello.stream_id !== stream.id || hello.stream_generation !== stream.generation)) throw new HostError("CURSOR_EXPIRED");
       return { connection_epoch: epoch, server_time: unit.time, stream_id: stream.id, stream_generation: String(stream.generation), ...(hello.telemetry === true ? { telemetry: true } : {}) };
@@ -62,8 +95,8 @@ export class HostDirectory {
       return { result: { accepted, retired }, writes: unit.writes };
     } });
   }
-  revoke(scope: TxScope, nodeId: string): Promise<void> { return this.run(scope, [{ name: "node", table: "nodes", where: { id: nodeId } }], unit => { const actor = member(unit, true); const node = unit.one("node"); if (node.owner_id !== actor.id && actor.role !== "owner") throw new HostError("AUTH_REVOKED"); unit.update("nodes", node, { revoked_at: unit.time, generation: increment(String(node.generation)), connection_epoch: increment(String(node.connection_epoch)), draining: true }); }); }
-  manage(scope: TxScope, nodeId: string, operation: "drain" | "resume"): Promise<void> { return this.run(scope, [{ name: "node", table: "nodes", where: { id: nodeId } }], unit => { const actor = member(unit, true); const node = unit.one("node"); if (node.owner_id !== actor.id || node.revoked_at !== null) throw new HostError("AUTH_REVOKED"); unit.update("nodes", node, { draining: operation === "drain" }); }); }
+  revoke(scope: TxScope, nodeId: string, expectedRevision?:string): Promise<void> { return this.run(scope, [{ name: "node", table: "nodes", where: { id: nodeId } }], unit => { const actor = member(unit, true); const node = unit.one("node"); if (node.owner_id !== actor.id && actor.role !== "owner") throw new HostError("AUTH_REVOKED"); if(expectedRevision!==undefined&&node.revision!==decimal(expectedRevision))throw new HostError('FENCE_STALE');unit.update("nodes", node, { revoked_at: unit.time, generation: increment(String(node.generation)), connection_epoch: increment(String(node.connection_epoch)), draining: true }); }); }
+  manage(scope: TxScope, nodeId: string, operation: "drain" | "resume", expectedRevision?:string): Promise<void> {if(operation!=='drain'&&operation!=='resume')throw new HostError('INVALID_REQUEST');return this.run(scope, [{ name: "node", table: "nodes", where: { id: nodeId } }], unit => { const actor = member(unit, true); const node = unit.one("node"); if (node.owner_id !== actor.id || node.revoked_at !== null||operation==='resume'&&hostEnrollmentNeedsReauthorization(node)) throw new HostError("AUTH_REVOKED");if(expectedRevision!==undefined&&node.revision!==decimal(expectedRevision))throw new HostError('FENCE_STALE'); unit.update("nodes", node, { draining: operation === "drain" }); }); }
   beginCapabilityProbe(scope: TxScope, nodeId: string): Promise<{ nonce: string; expires_at: number }> {
     return this.run(scope, [{ name: "node", table: "nodes", where: { id: nodeId } }], unit => { member(unit, true); const node = unit.one("node"); if (node.owner_id !== scope.actor || node.revoked_at !== null) throw new HostError("AUTH_REVOKED"); const challenge = { nonce: randomUUID(), expires_at: unit.time + 300000 }; unit.update("nodes", node, { capability_challenge: challenge, capability_probe: null }); return challenge; });
   }

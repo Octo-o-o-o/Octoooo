@@ -1,3 +1,4 @@
+import { PairingAttention } from "./adapters/sqlite/pairing-attention.js";
 import { historicalQuotaPairing } from "./adapters/sqlite/historical-event.js";
 import { IdentityService } from "./modules/identity/application/service.js";
 import { SqliteIdentityRepository } from "./adapters/sqlite/identity.js";
@@ -407,6 +408,9 @@ export class Store {
         requested_profile TEXT
       );
       CREATE INDEX IF NOT EXISTS pairings_device_id ON pairings(device_id);
+      CREATE TABLE IF NOT EXISTS device_pairing_attention (
+        device_id TEXT PRIMARY KEY, ignored INTEGER NOT NULL CHECK(ignored IN (0,1)), revision TEXT NOT NULL
+      );
 
       CREATE TABLE IF NOT EXISTS activities (
         id TEXT PRIMARY KEY,
@@ -1067,6 +1071,7 @@ export class Store {
     }
   }
 
+  get pairingAttention(): PairingAttention { return new PairingAttention(this); }
   private identityService?: IdentityService;
   private get identity(): IdentityService { return this.identityService ??= new IdentityService(new SqliteIdentityRepository(this)); }
   createPairing(challenge: PairingChallenge): void { return this.identity.createPairing(challenge); }

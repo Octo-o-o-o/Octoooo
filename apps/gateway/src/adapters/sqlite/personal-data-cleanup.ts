@@ -4,7 +4,8 @@ import {assertDataGrantTombstone,eraseDataGrantHistory} from "./data-grant-histo
 import type Database from "better-sqlite3";
 import type { DataGrant, DataCompiledContext } from "./data-access-types.js";
 import { ClientError } from "../../modules/shared/client-error.js";
-interface DataCleanupVault {
+import {eraseIntegrationMemoryUseContext,type MemoryUseErasureVault} from './personal-integration-memory-use-erasure.js';
+interface DataCleanupVault extends MemoryUseErasureVault {
   usesDatabase(db:Database.Database):boolean;
   readCaseObject<T>(spaceId:string,id:string):{revision:number;value:T}|null;
   readCaseObjectForErasure<T>(spaceId:string,id:string):{revision:number;value:T}|null;
@@ -24,7 +25,7 @@ export function erasePersonalDataScope(db:Database.Database,vault:DataCleanupVau
     if(object?.envelope===""&&object.state==="deleted")continue;
     const item=vault.readCaseObject<DataCompiledContext>(row.space_id,row.object_id),c=item?.value;
     if(!c||c.id!==row.id||c.spaceId!==row.space_id||c.caseId!==row.case_id||row.object_id!==`data-context:${c.id}`)throw new ClientError("资料包删除归属损坏",422);
-    if(c.caseId===scope.caseId||Object.keys(c.recordRevisions).some(id=>ids.has(id))||attachmentMatch(c)){vault.eraseCaseObject(c.spaceId,row.object_id);db.prepare("UPDATE personal_data_contexts SET state='erased' WHERE id=?").run(c.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.context_erased',?,1,?)").run(c.id,time);}
+    if(c.caseId===scope.caseId||Object.keys(c.recordRevisions).some(id=>ids.has(id))||attachmentMatch(c)){eraseIntegrationMemoryUseContext(db,vault,c.id,time);vault.eraseCaseObject(c.spaceId,row.object_id);db.prepare("UPDATE personal_data_contexts SET state='erased' WHERE id=?").run(c.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.context_erased',?,1,?)").run(c.id,time);}
   }
   for(const row of rows<{id:string;space_id:string;object_id:string;revision:number;state:string;erased:number}>("personal_data_grants")){
 
@@ -37,7 +38,7 @@ export function erasePersonalDataScope(db:Database.Database,vault:DataCleanupVau
   let after="";for(;;){const batch=db.prepare("SELECT id,space_id FROM personal_objects WHERE kind='case' AND state='active' AND id>? AND substr(id,1,13)='data-context:' ORDER BY id LIMIT 32").all(after) as Array<{id:string;space_id:string}>;if(!batch.length)break;
     for(const row of batch){after=row.id;const item=vault.readCaseObject<DataCompiledContext>(row.space_id,row.id),c=item?.value;
       if(!c||row.id!==`data-context:${c.id}`||c.spaceId!==row.space_id||!c.recordRevisions||typeof c.recordRevisions!=="object")throw new ClientError("孤立资料包身份损坏，停止删除",422);
-      if(c.caseId===scope.caseId||Object.keys(c.recordRevisions).some(id=>ids.has(id))||attachmentMatch(c)){vault.eraseCaseObject(c.spaceId,row.id);db.prepare("UPDATE personal_data_contexts SET state='erased' WHERE id=?").run(c.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.orphan_context_erased',?,1,?)").run(c.id,time);}
+      if(c.caseId===scope.caseId||Object.keys(c.recordRevisions).some(id=>ids.has(id))||attachmentMatch(c)){eraseIntegrationMemoryUseContext(db,vault,c.id,time);vault.eraseCaseObject(c.spaceId,row.id);db.prepare("UPDATE personal_data_contexts SET state='erased' WHERE id=?").run(c.id);db.prepare("INSERT INTO personal_audit(operation,object_id,revision,created_at) VALUES('data.orphan_context_erased',?,1,?)").run(c.id,time);}
     }
   }
   // Grant/history ownership is authenticated independently of mutable references.

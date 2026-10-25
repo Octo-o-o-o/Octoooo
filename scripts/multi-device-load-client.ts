@@ -1,4 +1,5 @@
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
+import { readPrivateFileSync } from "../src/private-fs.js";
 import { dirname, join } from "node:path";
 import { Agent } from "node:https";
 import { randomUUID } from "node:crypto";
@@ -9,8 +10,10 @@ import { loadErrorCode, type LoadOffer } from "./multi-device-load-evidence.js";
 
 // Separate offered traffic from the simulated Hosts' synchronous durable journal.
 // It uses only the local synthetic cookie/CA and never retries a side effect.
-const path = process.argv[2]!; if (!path || statSync(path).mode & 0o077) throw new Error("Private local load-client configuration required");
-const config = JSON.parse(readFileSync(path, "utf8")) as { origins: string[]; tenants: string[]; ca: string; tps: number };
+const path = process.argv[2]!; if (!path) throw new Error("Private local load-client configuration required");
+// Use the production handle-bound permission check: POSIX mode bits do not
+// represent Windows DACLs. This also rejects links and non-private files.
+const config = JSON.parse(readPrivateFileSync(path)) as { origins: string[]; tenants: string[]; ca: string; tps: number };
 if (config.origins.some(origin => !/^https:\/\/127\.0\.0\.1:[0-9]+$/.test(origin))) throw new Error("Load client requires local endpoints");
 const agent = new Agent({ keepAlive: true, maxSockets: 128, ca: Buffer.from(config.ca, "base64") });
 const monotonic = () => Number(process.hrtime.bigint()) / 1e6, delay = monitorEventLoopDelay({ resolution: 20 }); delay.enable();

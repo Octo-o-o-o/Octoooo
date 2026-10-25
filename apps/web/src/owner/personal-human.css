@@ -1,12 +1,12 @@
-.personal-human-page {max-width:1100px;margin-inline:auto;padding:1rem;overflow-wrap:anywhere}
-.personal-human-page label {display:block;margin-block:.7rem}
+.personal-human-page {max-width:var(--content-width);margin-inline: 0;padding: 0;overflow-wrap:anywhere}
+.personal-human-page label {display:block;margin-block: 0 var(--space-4)}
 .personal-human-page select,.personal-human-page textarea,.personal-human-page input:not([type=checkbox]) {max-width:100%;box-sizing:border-box}
 .personal-human-page textarea {display:block;width:100%;min-height:6rem}
-.personal-human-page button {min-height:44px;white-space:normal;margin:.3rem}
-.personal-human-page pre {white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;padding:.8rem;border:1px solid currentColor;border-radius:.5rem}
-.human-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.personal-human-page button {min-height:var(--control-height);white-space:normal;margin: 0}
+.personal-human-page pre {white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;padding: var(--space-3);border:1px solid currentColor;border-radius:.5rem}
+.human-layout {display:grid;grid-template-columns:minmax(0,1fr);gap: var(--space-4)}
 .human-layout>* {min-width:0}
-.personal-human-page fieldset {min-width:0;margin-block:1rem}
-.personal-human-page [role=alert] {border-inline-start:4px solid #aa542a;padding-inline-start:.7rem}
+.personal-human-page fieldset {min-width:0;margin-block: var(--space-4)}
+.personal-human-page [role=alert] {border-inline-start:4px solid var(--warn);padding-inline-start: var(--space-3)}
 @media(min-width:800px){.human-layout.has-selection{grid-template-columns:minmax(230px,.8fr) minmax(0,2fr)}}
-@media(max-width:799px){.human-layout.has-selection>nav{display:none}.personal-human-page{padding:.65rem;padding-bottom:max(1rem,env(safe-area-inset-bottom))}}
+@media(max-width:799px){.human-layout.has-selection>nav{display:none}.personal-human-page{padding: 0;padding-bottom: max(var(--space-4),env(safe-area-inset-bottom))}}

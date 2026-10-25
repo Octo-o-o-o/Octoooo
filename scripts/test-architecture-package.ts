@@ -26,12 +26,13 @@ for (const signal of ["SIGTERM","SIGINT"] as const) process.once(signal, () => {
   writeFileSync(join(evidence,"result.json"),JSON.stringify({passed:false,interrupted:signal,results}));
   rmSync(consumer,{recursive:true,force:true}); process.exit(signal === "SIGTERM" ? 143 : 130);
 });
-async function run(name: string, command: string, args: string[], cwd: string, timeout = 120_000): Promise<void> {
+async function run(name: string, command: string, args: string[], cwd: string, timeout = 120_000): Promise<string> {
   if (process.platform === "win32" && command === "npm") { args = [join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js"), ...args]; command = process.execPath; }
   const child = spawn(command, args, { cwd, env, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
   if (child.pid) live.add(child.pid);
   const chunks: Buffer[] = [];
-  child.stdout.on("data", (data: Buffer) => chunks.push(data)); child.stderr.on("data", (data: Buffer) => chunks.push(data));
+  const stdout: Buffer[] = [];
+  child.stdout.on("data", (data: Buffer) => { stdout.push(data); chunks.push(data); }); child.stderr.on("data", (data: Buffer) => chunks.push(data));
   const kill = (): void => { if (child.pid) { try { process.kill(process.platform === "win32" ? child.pid : -child.pid,"SIGKILL"); } catch { /* Already exited. */ } } };
   const timer = setTimeout(kill, timeout);
   let exitCode: number | null = null;
@@ -44,6 +45,7 @@ async function run(name: string, command: string, args: string[], cwd: string, t
     console.log(JSON.stringify({ name, exitCode, cwd }));
   }
   assert.equal(exitCode,0,`${name} failed; see ${join(evidence,`${name}.log`)}`);
+  return Buffer.concat(stdout).toString("utf8");
 }
 let passed = false;
 try {
@@ -51,8 +53,8 @@ try {
   const first = readFileSync(join(root,"protocol/generated/manifest.json"),"utf8");
   await run("deterministic-rebuild", process.execPath, [join(root,"node_modules/tsx/dist/cli.mjs"),join(root,"scripts/build-architecture-package.ts")], root);
   assert.equal(readFileSync(join(root,"protocol/generated/manifest.json"),"utf8"),first);
-  await run("pack", "npm", ["pack","--ignore-scripts","--json","--pack-destination",consumer], join(root,"protocol/generated"));
-  const packResult = JSON.parse(readFileSync(join(evidence,"pack.log"),"utf8")) as Array<{ filename: string; files: Array<{ path: string }> }>;
+  const packOutput = await run("pack", "npm", ["pack","--ignore-scripts","--json","--pack-destination",consumer], join(root,"protocol/generated"));
+  const packResult = JSON.parse(packOutput) as Array<{ filename: string; files: Array<{ path: string }> }>;
   const archive = join(consumer,packResult[0]!.filename);
   cpSync(archive,join(evidence,packResult[0]!.filename));
   cpSync(join(root,"protocol/generated/manifest.json"),join(evidence,"manifest.json"));
@@ -61,9 +63,15 @@ try {
   const deps = { "@anyvia/contracts": `file:./${packResult[0]!.filename}`, playwright: "1.64.0" };
   writeFileSync(join(consumer,"package.json"),JSON.stringify({ private:true,type:"module",dependencies:deps },null,2));
   const dependencyLock = JSON.parse(readFileSync(join(root,"examples/architecture/dependencies-lock.json"),"utf8")) as {
-    packages: Record<string, { integrity?: string; resolved?: string }>;
+    packages: Record<string, { version?: string; integrity?: string; resolved?: string; dependencies?: Record<string, string> }>;
   };
-  dependencyLock.packages["node_modules/@anyvia/contracts"]!.integrity = `sha512-${createHash("sha512").update(readFileSync(archive)).digest("base64")}`;
+  const packageManifest = JSON.parse(readFileSync(join(root,"protocol/generated/package.json"),"utf8")) as { version: string; dependencies: Record<string, string> };
+  const contractLock = dependencyLock.packages["node_modules/@anyvia/contracts"]!;
+  assert.deepEqual(contractLock.dependencies, packageManifest.dependencies, "Update the consumer dependency lock when contract dependencies change");
+  dependencyLock.packages[""]!.dependencies = deps;
+  contractLock.version = packageManifest.version;
+  contractLock.resolved = `file:${packResult[0]!.filename}`;
+  contractLock.integrity = `sha512-${createHash("sha512").update(readFileSync(archive)).digest("base64")}`;
   writeFileSync(join(consumer,"package-lock.json"),JSON.stringify(dependencyLock,null,2));
   await run("install", "npm", ["ci","--prefer-offline","--ignore-scripts","--no-audit","--no-fund","--loglevel=http","--maxsockets=1"], consumer, 240_000);
   cpSync(join(consumer,"package-lock.json"),join(evidence,"consumer-package-lock.json"));

@@ -1,0 +1,12 @@
+import { generateKeyPairSync } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { join, resolve, isAbsolute } from 'node:path';
+import { existsSync } from 'node:fs';
+import { ensurePrivateDirectory, writePrivateFileExclusive } from '../apps/gateway/src/private-fs.js';
+const [directory, openssl] = process.argv.slice(2);
+if (!directory || !openssl || ![directory, openssl].every(isAbsolute) || existsSync(directory)) throw new Error('Expected new absolute private directory and explicit OpenSSL executable');
+ensurePrivateDirectory(directory);
+const key = join(directory, 'client.key'), csr = join(directory, 'client.csr');
+writePrivateFileExclusive(key, generateKeyPairSync('rsa', { modulusLength: 3072 }).privateKey.export({ format: 'pem', type: 'pkcs8' }).toString());
+execFileSync(openssl, ['req','-new','-key',key,'-out',csr,'-subj','/CN=Anyvia Private Gateway Recovery Client'], { stdio: 'pipe', timeout: 10000 });
+console.log(JSON.stringify({ publicCsr: resolve(csr), privateKeyExported: false }));

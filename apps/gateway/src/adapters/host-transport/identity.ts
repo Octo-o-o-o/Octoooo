@@ -1,12 +1,15 @@
-import { createHash, randomBytes, createPublicKey, verify, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, createPublicKey, verify } from "node:crypto";
 import { HostError, parseHostBytes, identifier } from "@anyvia/contracts/host";
 import type { Write, ExecutionDatabase, StoredEntity, TxScope } from "../../modules/execution/ports/database.js";
+import {DurableExecutionSessions} from './sessions.js';
+import type {AuthenticatedSession} from '../../modules/execution/ports/session.js';
+export type {AuthenticatedSession} from '../../modules/execution/ports/session.js';
 
 export interface OidcConfiguration { issuer: string; authorization_endpoint: string; token_endpoint: string; jwks_uri: string; client_id: string; redirect_uri: string }
-export interface AuthenticatedSession { tenant: string; actor: string; device: string; csrf: string; strongAuthAt: number; sessionId: string; sessionGeneration?: string }
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
-export class OidcSessions {
+export class OidcSessions extends DurableExecutionSessions {
   constructor(private readonly database: ExecutionDatabase, private readonly config: OidcConfiguration, private readonly fetcher: typeof fetch = fetch, private readonly now: () => number = Date.now) {
+    super(database,new URL(config.redirect_uri).origin,now);
     for (const value of [config.issuer, config.authorization_endpoint, config.token_endpoint, config.jwks_uri, config.redirect_uri]) { const url = new URL(value); if (url.protocol !== "https:" || url.username || url.password || url.hash) throw new HostError("AUTH_REVOKED"); }
   }
   async begin(tenant: string, device: string, invitation: string | null = null): Promise<{ url: string; state_cookie: string }> {
@@ -36,19 +39,6 @@ export class OidcSessions {
     } });
     return { session, cookie: bearer };
   }
-  async authenticate(tenant: string, bearer: string): Promise<AuthenticatedSession> {
-    identifier(tenant); if (!/^[A-Za-z0-9_-]{40,128}$/.test(bearer)) throw new HostError("AUTH_REVOKED");
-    return this.database.transact(this.scope(tenant, "session-auth"), { readOnly: true, reads: [{ name: "session", table: "auth_sessions", where: { token_digest: hash(bearer) } }, { name: "members", table: "memberships" }, { name: "devices", table: "devices" }, { name: "tenant", table: "tenants", where: { id: tenant } }], apply: (rows, time) => {
-      const row = rows.get("session")![0]; const member = rows.get("members")!.find(v => v.id === row?.user_id), device = rows.get("devices")!.find(v => v.id === row?.device_id), t = rows.get("tenant")![0];
-      if (!row || row.state !== "active" || row.expires_at as number <= time || member?.status !== "active" || !device || device.revoked_at !== null || device.credential_generation !== row.device_generation || t?.quarantined !== false || t?.status !== "active") throw new HostError("AUTH_REVOKED");
-      return { result: { tenant, actor: String(row.user_id), device: String(row.device_id), csrf: String(row.csrf), strongAuthAt: Number(row.strong_auth_at), sessionId: row.id, sessionGeneration: String(row.refresh_generation) }, writes: [] };
-    } });
-  }
-  async rotate(session: AuthenticatedSession, oldBearer: string): Promise<string> {
-    const replacement = randomBytes(32).toString("base64url"); return this.database.transact(this.scope(session.tenant, session.actor), { reads: [{ name: "session", table: "auth_sessions", where: { id: session.sessionId } }], apply: (rows, time) => { const row = rows.get("session")![0]; if (!row || row.state !== "active" || row.token_digest !== hash(oldBearer) || row.expires_at as number <= time || row.user_id !== session.actor) throw new HostError("AUTH_REVOKED"); return { result: replacement, writes: [{ table: "auth_sessions", expectedRevision: row.revision, value: { ...row, revision: (BigInt(row.revision) + 1n).toString(), token_digest: hash(replacement), refresh_generation: (BigInt(String(row.refresh_generation)) + 1n).toString(), expires_at: time + 900000 } }] }; } });
-  }
-  async logout(session: AuthenticatedSession): Promise<void> { await this.database.transact(this.scope(session.tenant, session.actor), { reads: [{ name: "session", table: "auth_sessions", where: { id: session.sessionId } }], apply: rows => { const row = rows.get("session")![0]; if (!row || row.user_id !== session.actor) throw new HostError("AUTH_REVOKED"); return { result: undefined, writes: [{ table: "auth_sessions", expectedRevision: row.revision, value: { ...row, revision: (BigInt(row.revision) + 1n).toString(), state: "revoked" } }] }; } }); }
-  csrf(session: AuthenticatedSession, value: string, origin: string): void { if (origin !== new URL(this.config.redirect_uri).origin || value.length !== session.csrf.length || !timingSafeEqual(Buffer.from(value), Buffer.from(session.csrf))) throw new HostError("AUTH_REVOKED"); }
   private scope(tenant: string, actor: string): TxScope { return { tenant, actor, device: null, observedAt: this.now(), requestId: randomBytes(16).toString("hex"), service: false }; }
   private async verifyIdToken(token: string, nonce: string): Promise<Record<string, unknown>> {
     if (token.length > 32768 || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) throw new HostError("AUTH_REVOKED"); const [h, p, signature] = token.split(".") as [string, string, string];
