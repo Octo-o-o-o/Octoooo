@@ -1000,11 +1000,26 @@ final class AgentVoiceFixture {
         guard state.hasPrefix("project-voice") else { return nil }
         let fixture = AgentVoiceFixture()
         if state == "project-voice-pending" { fixture.requiredRequestId = "33333333-3333-4333-8333-333333333333" }
-        if state == "project-voice-bound" {
+        if state == "project-voice-bound" || state == "project-voice-bound-states" {
             let id = "22222222-2222-4222-8222-222222222222"
             fixture.sessions = [["id": .string(id), "project_id": .string(fixture.projectId), "source_key": .string("bound-source-key"), "title": .string("精确任务会话"), "paused": .number(0), "steer": .bool(true)]]
             fixture.messages[id] = []
             fixture.requiredSessionId = id
+            if state == "project-voice-bound-states" {
+                let states = ["queued", "delivered", "completed", "dispatching", "delivery_unknown", "cancelled", "expired", "synthetic_future_state"]
+                fixture.messages[id] = states.enumerated().map { index, state in
+                    [
+                        "id": .string("55555555-5555-4555-8555-55555555555\(index)"),
+                        "session_id": .string(id),
+                        "text": .string("合成状态 \(state)"),
+                        "state": .string(state),
+                        "reason": .string("synthetic_state_coverage"),
+                        "revision": .number(1),
+                        "native_turn": .string(""),
+                        "result": .string(""),
+                    ]
+                }
+            }
         }
         return fixture
     }

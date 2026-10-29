@@ -43,9 +43,28 @@ internal sealed class TrayState : IDisposable
     private bool polling, disposed;
     private int healthFailures;
     private DateTime nextPoll;
-    public TrayBadge Badge(bool gatewayWarning) => gatewayWarning || WarningCount > 0 || Failures >= 3 || (Availability == "ready" && !Complete) ? TrayBadge.Warning : PendingCount > 0 ? TrayBadge.Pending : TrayBadge.None;
-    public string Detail => Availability == "unknown" ? "待处理待同步" : Availability == "locked" ? "资料库已锁定 · 待处理待同步" : Availability == "setup" ? "待初始化资料库" :
-        $"{PendingCount}{(Complete ? "" : "+")} 项待处理" + (WarningCount > 0 ? $" · {WarningCount}{(Complete ? "" : "+")} 项异常" : "") + (Fresh ? (Complete ? "" : " · 摘要未完整") : " · 待同步");
+    public TrayBadge Badge(bool gatewayWarning)
+    {
+        if (gatewayWarning || WarningCount > 0 || Failures >= 3 ||
+            (Availability == "ready" && !Complete)) return TrayBadge.Warning;
+        return PendingCount > 0 ? TrayBadge.Pending : TrayBadge.None;
+    }
+    public string Detail
+    {
+        get
+        {
+            if (Availability == "unknown") return "待处理待同步";
+            if (Availability == "locked") return "资料库已锁定 · 待处理待同步";
+            if (Availability == "setup") return "待初始化资料库";
+
+            var detail = $"{PendingCount}{(Complete ? "" : "+")} 项待处理";
+            if (WarningCount > 0)
+                detail += $" · {WarningCount}{(Complete ? "" : "+")} 项异常";
+            if (!Fresh) return detail + " · 待同步";
+            if (!Complete) return detail + " · 摘要未完整";
+            return detail;
+        }
+    }
     public void Invalidate() { Fresh = false; }
     public void Suspend() { Fresh = false; Failures = 0; healthFailures = 0; }
     internal void Accept(TraySummary value)

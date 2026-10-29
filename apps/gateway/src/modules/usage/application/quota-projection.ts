@@ -56,8 +56,8 @@ export function buildProjection(
       sampled_at: row.sampled_at,
       received_at: row.received_at,
       stale: Number.isNaN(sampledMs)
-        ? true
-        : sampledMs > now.getTime() || now.getTime() - sampledMs > options.staleMs,
+        || sampledMs > now.getTime()
+        || now.getTime() - sampledMs > options.staleMs,
     });
   }
   return {

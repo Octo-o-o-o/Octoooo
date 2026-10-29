@@ -10,6 +10,7 @@ import { chromium } from "playwright";
 import { expect, it } from "vitest";
 import { r6Gateway, owner, source } from "./helpers/r6-gateway.js";
 import { consumptionGateway } from "./helpers/consumption.js";
+import { UsageFacts, type UsageFact } from "../src/usage-facts.js";
 
 async function web(product: string, legacy = false) {
   const root = resolve(process.env.ANYVIA_WEB_CANDIDATE_DIST ?? "apps/web/dist", product);
@@ -49,11 +50,17 @@ it("renders authorized consumption with exact microusd, partial warnings and key
     const page = await context.newPage(); await page.goto(device.url);
     await page.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
     await page.getByRole("button", { name: "AI 消耗", exact: true }).click();
+    await page.getByText(/Token：290 · 参考金额：\$0.240000/).waitFor();
     await page.getByLabel("消耗来源", { exact: true }).selectOption("codex");
     await page.getByText(/Token：110 · 参考金额：\$0.120000/).waitFor();
     await page.getByText("金额仅含已计价部分，缺失保持未知。").waitFor();
     const summary = page.locator("summary"); await summary.focus(); await page.keyboard.press("Enter");
     const day = new Date().toISOString().slice(0, 10);
+    const dailyRows = page.locator("tbody tr");
+    expect(await dailyRows.count()).toBe(30);
+    expect(await dailyRows.first().locator("td").allTextContents()).toEqual(["未知", "未知"]);
+    expect(await dailyRows.first().getByRole("button").innerText()).toBe(new Date(Date.parse(day) - 29 * 86400000).toISOString().slice(0, 10));
+    expect(await dailyRows.last().getByRole("button").innerText()).toBe(day);
     const date = page.getByRole("button", { name: day, exact: true }); await date.focus(); await page.keyboard.press("Enter");
     expect(await date.getAttribute("aria-pressed")).toBe("true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -728,6 +735,63 @@ it("independent React Web never adopts unbound legacy credentials or sends them 
     expect(gateway.gateway.store.listPendingPairings(new Date().toISOString()).every(pairing => pairing.device_id !== "old-unbound-device")).toBe(true);
     expect(await page.locator("body").innerText()).not.toContain("old-private-question");
   } finally { await browser.close(); await gateway.close(); await site.close(); }
+});
+
+it("React usage formats authorized money and token rows without losing unknown, zero, conflict or stale states", { timeout: 60000 }, async () => {
+  const deviceWeb = await web("device"), gateway = await r6Gateway(undefined, { allowedOrigins: [deviceWeb.url] });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const now = new Date().toISOString(), old = new Date(Date.now() - 10 * 60000).toISOString();
+    const usage = new UsageFacts(gateway.gateway.store);
+    const fact = (provider: string, account: string, window: string, value: number | null, observed_at = now): UsageFact => ({
+      provider, account, window, value, observed_at, received_at: now, metric: "token_count", observer: "provider-api", resets_at: null, window_minutes: null,
+    });
+    const usd = fact("fixture-money", "usd-balance", "money:balance:usd", 12.5);
+    const rows = [usd, fact("fixture-money", "cny-today", "money:today:cny", 0),
+      fact("fixture-money", "unknown-balance", "money:balance:usd", null),
+      fact("fixture-tokens", "zero-tokens", "token:24h", 0), fact("fixture-tokens", "many-tokens", "token:24h", 12345),
+      fact("fixture-tokens", "unknown-tokens", "token:24h", null), fact("fixture-tokens", "old-tokens", "token:24h", 7, old)];
+    for (const row of rows) usage.ingest(row);
+    usage.ingest({ ...usd, observer: "codexbar-cli", value: 99 });
+    usage.ingest(fact("CoDeX", "subscription-not-shown", "token:24h", 987654));
+    const paired = await gateway.pair("usage-format-browser", ["activity:view", "quota:view"],
+      { form_factor: "computer", occasion: "work", presentation_cap: "full", auth_class: "strong" });
+    const catalog = await (await gateway.request("/v2/owner/management", owner)).json() as { usage_keys: Array<{ key: string }> };
+    gateway.gateway.authorization.replace(paired.id, { source_ids: [], activity_ids: [], source_keys: catalog.usage_keys.map(item => item.key), include_history: false });
+    const response = await gateway.request("/v2/usage", paired.token, "GET", undefined, paired.id);
+    expect(response.status).toBe(200);
+    const projected = await response.json() as { facts: Array<{ account: string; value: number | null; conflict: boolean; stale: boolean }> };
+    expect(projected.facts).toHaveLength(rows.length);
+    expect(projected.facts.find(row => row.account === "usd-balance")).toMatchObject({ value: 12.5, conflict: true, stale: false });
+    expect(projected.facts.find(row => row.account === "old-tokens")).toMatchObject({ value: 7, stale: true });
+    expect(projected.facts.some(row => row.account === "subscription-not-shown")).toBe(false);
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(({ base, id, token }) => {
+      sessionStorage.setItem("anyvia.gateway.v1", base); localStorage.setItem(`anyvia.device.v1:${base}`, JSON.stringify({ id, token }));
+    }, { base: gateway.url, id: paired.id, token: paired.token });
+    await page.goto(`${deviceWeb.url}/#usage`);
+    await page.getByRole("heading", { name: "用量", exact: true }).waitFor();
+    await expect.poll(() => page.locator(".activity-list > li").count()).toBe(rows.length);
+    const rowFor = (provider: string, account: string) => page.locator(".activity-list > li").filter({ has: page.getByRole("heading", { name: `${provider} · ${account}`, exact: true }) });
+    const check = async (provider: string, account: string, title: string, value: string) => {
+      const row = rowFor(provider, account);
+      expect(await row.getByText(title, { exact: true }).count()).toBe(1);
+      expect(await row.getByText(value, { exact: true }).count()).toBe(1);
+    };
+    const tokenTitle = "本机会话 token · 滚动窗口，不是订阅百分比";
+    const localizedTokens = await page.evaluate(() => (12345).toLocaleString());
+    await check("fixture-money", "usd-balance", "余额", "money:balance:usd：$12.50");
+    await check("fixture-money", "cny-today", "今日费用", "money:today:cny：¥0.00");
+    await check("fixture-money", "unknown-balance", "余额", "money:balance:usd：用量未知");
+    await check("fixture-tokens", "zero-tokens", tokenTitle, "token:24h：0 token");
+    await check("fixture-tokens", "many-tokens", tokenTitle, `token:24h：${localizedTokens} token`);
+    await check("fixture-tokens", "unknown-tokens", tokenTitle, "token:24h：用量未知");
+    await check("fixture-tokens", "old-tokens", tokenTitle, "token:24h：7 token");
+    expect(await rowFor("fixture-money", "usd-balance").getByText("多来源观测有冲突。", { exact: true }).count()).toBe(1);
+    expect(await rowFor("fixture-tokens", "old-tokens").getByText("历史采样，不代表当前可用额度。", { exact: true }).count()).toBe(1);
+    expect(await page.getByRole("heading", { name: /subscription-not-shown/ }).count()).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally { await browser.close(); await gateway.close(); await deviceWeb.close(); }
 });
 
 it("React quota preserves unknown and over-budget values in DND and clears a delayed response after revoke", { timeout: 60000 }, async () => {

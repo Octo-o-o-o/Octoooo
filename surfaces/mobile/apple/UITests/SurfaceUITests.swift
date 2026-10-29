@@ -13,6 +13,49 @@ final class SurfaceUITests: XCTestCase {
         let expand = app.buttons["voice-expand"]
         if expand.waitForExistence(timeout: 2) { expand.tap() }
     }
+    @MainActor private func assertProjectMessageStateLabels(in app: XCUIApplication) {
+        let labels = [
+            "已排队，等待当前轮结束",
+            "原生已接收，等待执行结果",
+            "原生轮次已结束",
+            "正在发送",
+            "送达结果未知，不会自动重发。请求 55555555-5555-4555-8555-555555555554 · synthetic_state_coverage",
+            "已撤回",
+            "已过期，未发送",
+            "未完成，请核对来源状态",
+        ]
+        for label in labels {
+            XCTAssertTrue(app.staticTexts[label].waitForExistence(timeout: 10), "Missing exact state label: " + label)
+        }
+        XCTAssertFalse(app.buttons["结束录音"].exists)
+    }
+
+    @MainActor func testProjectVoiceAllStateLabels() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--scenario", "project-voice-bound-states"]
+        app.launch()
+        navigate("事项", in: app)
+        app.buttons["inbox-任务"].tap()
+        let continueTask = app.buttons["task-continue"]
+        XCTAssertTrue(continueTask.waitForExistence(timeout: 10))
+        continueTask.tap()
+        XCTAssertTrue(app.buttons["voice-cancel"].waitForExistence(timeout: 10))
+        expandVoice(in: app)
+        assertProjectMessageStateLabels(in: app)
+    }
+
+    @MainActor func testProjectHistoryAllStateLabels() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--scenario", "project-voice-bound-states"]
+        app.launch()
+        navigate("事项", in: app)
+        let conversation = app.buttons["conversation-open"].firstMatch
+        XCTAssertTrue(conversation.waitForExistence(timeout: 10))
+        conversation.tap()
+        XCTAssertTrue(app.buttons["conversation-back"].waitForExistence(timeout: 10))
+        assertProjectMessageStateLabels(in: app)
+    }
+
     @MainActor func testProjectVoiceUnavailableDoesNotOfferSending() {
         let app = XCUIApplication(); app.launchArguments = ["--scenario", "attention"]; app.launch()
         let voice = app.buttons["voice-fab"].firstMatch

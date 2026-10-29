@@ -4,6 +4,19 @@ import Speech
 import SwiftUI
 import OctoCore
 
+private func projectMessageStateLabel(_ message: JSONValue) -> String {
+    switch message.text("state") {
+    case "queued": return "已排队，等待当前轮结束"
+    case "delivered": return "原生已接收，等待执行结果"
+    case "completed": return "原生轮次已结束"
+    case "dispatching": return "正在发送"
+    case "delivery_unknown": return "送达结果未知，不会自动重发。请求 \(message.text("id")) · \(message.text("reason"))"
+    case "cancelled": return "已撤回"
+    case "expired": return "已过期，未发送"
+    default: return "未完成，请核对来源状态"
+    }
+}
+
 private enum VoiceDestination: Hashable {
     case preferences
 }
@@ -660,7 +673,7 @@ struct VoiceSheet: View {
                 HStack(alignment: .top, spacing: 8) {
                     AnyviaMark(size: 22)
                     VStack(alignment: .leading, spacing: 8) {
-                        statusTag(stateLabel(m))
+                        statusTag(projectMessageStateLabel(m))
                         if !m.text("result").isEmpty { VoiceBlocks(text: m.text("result")) }
                         if m.text("state") == "queued" {
                             HStack {
@@ -691,19 +704,6 @@ struct VoiceSheet: View {
         let id = message["session_id"].string ?? ""
         let pid = sessions.first { $0.text("id") == id }?.text("project_id") ?? projectID ?? ""
         return projects.first { $0.text("id") == pid }?.text("name") ?? ""
-    }
-
-    private func stateLabel(_ message: JSONValue) -> String {
-        switch message.text("state") {
-        case "queued": return "已排队，等待当前轮结束"
-        case "delivered": return "原生已接收，等待执行结果"
-        case "completed": return "原生轮次已结束"
-        case "dispatching": return "正在发送"
-        case "delivery_unknown": return "送达结果未知，不会自动重发。请求 \(message.text("id")) · \(message.text("reason"))"
-        case "cancelled": return "已撤回"
-        case "expired": return "已过期，未发送"
-        default: return "未完成，请核对来源状态"
-        }
     }
 
     // MARK: - Composer
@@ -1270,7 +1270,7 @@ struct ProjectQuestionView: View {
                     let m = messages[i]
                     Divider()
                     Text(m.text("text")).font(.body).padding(12).background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
-                    Text(stateLabel(m)).font(.caption)
+                    Text(projectMessageStateLabel(m)).font(.caption)
                     if !m.text("result").isEmpty { Text(m.text("result")) }
                     if m.text("state") == "queued" {
                         HStack {
@@ -1406,18 +1406,6 @@ struct ProjectQuestionView: View {
         }
         do { _ = try await store.agentRequest("actions", body: body); try await refresh() }
         catch { status = "操作结果需要刷新核对；不会自动中断任务。" }
-    }
-    private func stateLabel(_ message: JSONValue) -> String {
-        switch message.text("state") {
-        case "queued": return "已排队，等待当前轮结束"
-        case "delivered": return "原生已接收，等待执行结果"
-        case "completed": return "原生轮次已结束"
-        case "dispatching": return "正在发送"
-        case "delivery_unknown": return "送达结果未知，不会自动重发。请求 \(message.text("id")) · \(message.text("reason"))"
-        case "cancelled": return "已撤回"
-        case "expired": return "已过期，未发送"
-        default: return "未完成，请核对来源状态"
-        }
     }
 }
 #endif

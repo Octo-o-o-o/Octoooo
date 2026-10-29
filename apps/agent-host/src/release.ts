@@ -4,11 +4,36 @@ import { resolve, relative, join } from "node:path";
 import { canonicalHost, HostError } from "@anyvia/contracts/host";
 
 export interface HostRelease { format: "anyvia.host.release/1"; version: string; minimum_secure_version: string; os: string; arch: string; node_abi: string; schema_versions: number[]; protocol: string; issued_at: number; expires_at: number; signing: string; platform_signing: string; published: boolean; files: Array<{ path: string; digest: string }>; node_digest?: string; platform_identity?: { executable: string; publisher: string; signature?: string } }
-function version(value: string): { numbers: number[]; prerelease: string[] } { const match = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([a-zA-Z0-9.-]+))?$/.exec(value); if (!match || value.length > 100) throw new HostError("PROTOCOL_INCOMPATIBLE"); const numbers = match.slice(1, 4).map(Number), prerelease = match[4]?.split(".") ?? []; if (numbers.some(n => !Number.isSafeInteger(n)) || prerelease.some(part => !part || /^[0-9]+$/.test(part) && !/^(0|[1-9][0-9]*)$/.test(part))) throw new HostError("PROTOCOL_INCOMPATIBLE"); return { numbers, prerelease }; }
+function version(value: string): { numbers: number[]; prerelease: string[] } {
+  const match = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([a-zA-Z0-9.-]+))?$/.exec(value);
+  if (!match || value.length > 100) throw new HostError("PROTOCOL_INCOMPATIBLE");
+  const numbers = match.slice(1, 4).map(Number), prerelease = match[4]?.split(".") ?? [];
+  if (numbers.some(n => !Number.isSafeInteger(n)) ||
+      prerelease.some(part => !part || /^[0-9]+$/.test(part) && !/^(0|[1-9][0-9]*)$/.test(part))) {
+    throw new HostError("PROTOCOL_INCOMPATIBLE");
+  }
+  return { numbers, prerelease };
+}
 export function olderHostVersion(a: string, b: string): boolean {
-  const x = version(a), y = version(b); for (let i = 0; i < 3; i++) { if (x.numbers[i]! < y.numbers[i]!) return true; if (x.numbers[i]! > y.numbers[i]!) return false; }
-  if (!x.prerelease.length || !y.prerelease.length) return x.prerelease.length > 0 && !y.prerelease.length;
-  for (let i = 0; i < Math.max(x.prerelease.length, y.prerelease.length); i++) { const left = x.prerelease[i], right = y.prerelease[i]; if (left === right) continue; if (left === undefined) return true; if (right === undefined) return false; const ln = /^[0-9]+$/.test(left), rn = /^[0-9]+$/.test(right); if (ln && rn) return BigInt(left) < BigInt(right); if (ln !== rn) return ln; return left < right; } return false;
+  const leftVersion = version(a), rightVersion = version(b);
+  for (let i = 0; i < 3; i++) {
+    if (leftVersion.numbers[i]! < rightVersion.numbers[i]!) return true;
+    if (leftVersion.numbers[i]! > rightVersion.numbers[i]!) return false;
+  }
+  if (!leftVersion.prerelease.length || !rightVersion.prerelease.length) {
+    return leftVersion.prerelease.length > 0 && !rightVersion.prerelease.length;
+  }
+  for (let i = 0; i < Math.max(leftVersion.prerelease.length, rightVersion.prerelease.length); i++) {
+    const left = leftVersion.prerelease[i], right = rightVersion.prerelease[i];
+    if (left === right) continue;
+    if (left === undefined) return true;
+    if (right === undefined) return false;
+    const leftNumeric = /^[0-9]+$/.test(left), rightNumeric = /^[0-9]+$/.test(right);
+    if (leftNumeric && rightNumeric) return BigInt(left) < BigInt(right);
+    if (leftNumeric !== rightNumeric) return leftNumeric;
+    return left < right;
+  }
+  return false;
 }
 export function verifyHostRelease(packageRoot: string, envelope: { manifest: HostRelease; signature: string }, trustedRoot: KeyObject, minimum: string, revokedDigests: ReadonlySet<string>, schema: number, now = Date.now()): HostRelease {
   const manifest = envelope.manifest; if (trustedRoot.asymmetricKeyType !== "ed25519" || !verify(null, Buffer.from(canonicalHost(manifest)), trustedRoot, Buffer.from(envelope.signature, "base64url")) || manifest.format !== "anyvia.host.release/1" || manifest.expires_at <= now || manifest.issued_at > now || olderHostVersion(manifest.version, minimum) || olderHostVersion(manifest.version, manifest.minimum_secure_version) || manifest.os !== process.platform || manifest.arch !== process.arch || manifest.node_abi !== process.versions.modules || !manifest.schema_versions.includes(schema) || manifest.protocol !== "anyvia.host/1") throw new HostError("PROTOCOL_INCOMPATIBLE");

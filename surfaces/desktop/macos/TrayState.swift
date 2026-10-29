@@ -45,13 +45,18 @@ struct TraySummary: Decodable {
     private var disposed = false
     private var nextPoll = Date.distantPast
     func badge(gatewayWarning: Bool) -> TrayBadge {
-        gatewayWarning || warningCount > 0 || failures >= 3 || (availability == "ready" && !complete) ? .warning : pendingCount > 0 ? .pending : .none
+        if gatewayWarning || warningCount > 0 || failures >= 3 || (availability == "ready" && !complete) { return .warning }
+        return pendingCount > 0 ? .pending : .none
     }
     var detail: String {
         if availability == "unknown" { return "待处理待同步" }
         if availability == "locked" { return "资料库已锁定 · 待处理待同步" }
         if availability == "setup" { return "待初始化资料库" }
-        return "\(pendingCount)\(complete ? "" : "+") 项待处理" + (warningCount > 0 ? " · \(warningCount)\(complete ? "" : "+") 项异常" : "") + (fresh ? (complete ? "" : " · 摘要未完整") : " · 待同步")
+        var text = "\(pendingCount)\(complete ? "" : "+") 项待处理"
+        if warningCount > 0 { text += " · \(warningCount)\(complete ? "" : "+") 项异常" }
+        if !fresh { return text + " · 待同步" }
+        if !complete { return text + " · 摘要未完整" }
+        return text
     }
     func invalidate() { fresh = false }
     func suspend() { fresh = false; failures = 0; healthFailures = 0 }
@@ -119,7 +124,7 @@ enum TrayArtwork {
     static func image(running: Bool, badge: TrayBadge) -> NSImage {
         let image = NSImage(size: NSSize(width: 20, height: 18), flipped: false) { _ in
             let source = AnyviaBrand.image(size: 16, monochrome: true)
-            source?.draw(in: NSRect(x: 1, y: 1, width: 16, height: 16), from: .zero, operation: .sourceOver, fraction: running ? 1 : 0.45)
+            source.draw(in: NSRect(x: 1, y: 1, width: 16, height: 16), from: .zero, operation: .sourceOver, fraction: running ? 1 : 0.45)
             if badge != .none {
                 // Clear separation keeps a monochrome badge legible in both menu-bar themes.
                 NSGraphicsContext.saveGraphicsState()

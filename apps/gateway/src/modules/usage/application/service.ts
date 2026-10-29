@@ -122,7 +122,11 @@ export class UsageFacts {
   list(now = Date.now()): UsageView[] {
     const rows = this.repository.rows();
     const groups = new Map<string, UsageFact[]>();
-    for (const row of rows) { const list = groups.get(row.key) ?? []; list.push(row.fact); groups.set(row.key, list); }
+    for (const row of rows) {
+      const facts = groups.get(row.key) ?? [];
+      facts.push(row.fact);
+      groups.set(row.key, facts);
+    }
     const moneyProviders = new Set<string>();
     for (const facts of groups.values()) {
       if (facts.some((fact) => fact.window.startsWith("money:"))) moneyProviders.add(facts[0]!.provider);
@@ -130,14 +134,21 @@ export class UsageFacts {
     for (const [key, facts] of groups) {
       if (facts.some((fact) => moneyProviders.has(fact.provider) && (fact.window === "token:24h" || fact.window === "token:7d"))) groups.delete(key);
     }
-    const fresh = (fact: UsageFact): boolean => now >= Date.parse(fact.observed_at) &&
-      now - Date.parse(fact.observed_at) <= 300000 &&
-      !(fact.resets_at !== null && Date.parse(fact.observed_at) < Date.parse(fact.resets_at) && now >= Date.parse(fact.resets_at));
+    const fresh = (fact: UsageFact): boolean => {
+      const observedAt = Date.parse(fact.observed_at);
+      if (!(now >= observedAt && now - observedAt <= 300000)) return false;
+      if (fact.resets_at === null) return true;
+      const resetsAt = Date.parse(fact.resets_at);
+      return !(observedAt < resetsAt && now >= resetsAt);
+    };
     const merged = [...groups.values()].map((facts) => {
       facts.sort((a, b) => {
         const aFresh = fresh(a);
         const bFresh = fresh(b);
-        return Number(bFresh) - Number(aFresh) || (priority[b.observer]! - priority[a.observer]!) || b.observed_at.localeCompare(a.observed_at) || a.observer.localeCompare(b.observer);
+        return Number(bFresh) - Number(aFresh)
+          || (priority[b.observer]! - priority[a.observer]!)
+          || b.observed_at.localeCompare(a.observed_at)
+          || a.observer.localeCompare(b.observer);
       });
       const selected = facts[0]!;
       return { ...selected, stale: !fresh(selected),

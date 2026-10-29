@@ -49,8 +49,33 @@ import AppKit
         var rejected = false
         do { try state.accept(TraySummary(schemaVersion: 1, nodeId: "fixture", availability: "ready", pendingCount: -1, warningCount: 0, mcpPendingCount: 0, mcpRequestId: nil, complete: true)) } catch { rejected = true }
         guard rejected else { throw DesktopFailure(message: "Accepted malformed summary") }
-        let result: [String: Any] = ["passed": false, "cases": results, "transitions": true, "malformedRejected": true]
+        try checkDetails()
+        let result: [String: Any] = ["passed": false, "cases": results, "transitions": true, "malformedRejected": true, "detailChecks": true]
         try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]).write(to: URL(fileURLWithPath: output + "/results.json"))
+    }
+    static func checkDetails() throws {
+        let initial = TrayState()
+        guard initial.detail == "待处理待同步" else { throw DesktopFailure(message: "Initial detail must remain unknown") }
+        let cases: [(availability: String, pending: Int, warnings: Int, complete: Bool, stale: Bool, expected: String)] = [
+            ("ready", 0, 0, true, false, "0 项待处理"),
+            ("ready", 3, 0, true, false, "3 项待处理"),
+            ("ready", 3, 1, true, false, "3 项待处理 · 1 项异常"),
+            ("ready", 3, 0, false, false, "3+ 项待处理 · 摘要未完整"),
+            ("ready", 3, 1, false, false, "3+ 项待处理 · 1+ 项异常 · 摘要未完整"),
+            ("ready", 3, 1, false, true, "3+ 项待处理 · 1+ 项异常 · 待同步"),
+            ("ready", 3, 1, true, true, "3 项待处理 · 1 项异常 · 待同步"),
+            ("locked", 3, 1, false, false, "资料库已锁定 · 待处理待同步"),
+            ("setup", 3, 1, false, false, "待初始化资料库"),
+        ]
+        for item in cases {
+            let state = TrayState()
+            try state.accept(TraySummary(schemaVersion: 1, nodeId: "fixture", availability: item.availability, pendingCount: item.pending, warningCount: item.warnings, mcpPendingCount: 0, mcpRequestId: nil, complete: item.complete))
+            if item.stale { state.invalidate() }
+            guard state.detail == item.expected else { throw DesktopFailure(message: "Wrong tray detail: " + item.expected) }
+        }
+        try initial.accept(TraySummary(schemaVersion: 1, nodeId: "fixture", availability: "ready", pendingCount: 3, warningCount: 1, mcpPendingCount: 0, mcpRequestId: nil, complete: true))
+        initial.observeIdentity("changed")
+        guard initial.detail == "待处理待同步" else { throw DesktopFailure(message: "Changed identity retained tray detail") }
     }
     final class Host: TrayHost {
         var available = true

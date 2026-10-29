@@ -7,6 +7,30 @@ import { canonicalHost } from "@anyvia/contracts/host";
 import { olderHostVersion } from "../apps/agent-host/src/release.js";
 import { installHost, upgradeHost, readInstallation, applyHostPolicy, rollbackHost, rotateHostRoot, recoverHostRoot } from "../apps/agent-host/src/installer.js";
 
+it.each([
+  ["1.2.3", "1.2.3", false],
+  ["1.9.9", "2.0.0", true], ["2.0.0", "1.9.9", false],
+  ["1.2.9", "1.3.0", true], ["1.3.0", "1.2.9", false],
+  ["1.2.3", "1.2.4", true], ["1.2.4", "1.2.3", false],
+  ["1.0.0-alpha", "1.0.0", true], ["1.0.0", "1.0.0-alpha", false],
+  ["1.0.0-alpha", "1.0.0-alpha.1", true], ["1.0.0-alpha.1", "1.0.0-alpha", false],
+  ["1.0.0-1", "1.0.0-alpha", true], ["1.0.0-alpha", "1.0.0-1", false],
+  ["1.0.0-alpha", "1.0.0-beta", true], ["1.0.0-beta", "1.0.0-alpha", false],
+  ["1.0.0-9007199254740992", "1.0.0-9007199254740993", true],
+  ["1.0.0-9007199254740993", "1.0.0-9007199254740992", false],
+  ["1.0.0-alpha.1", "1.0.0-alpha.1", false],
+] as const)("preserves Host security version ordering: %s < %s is %s", (left, right, expected) => {
+  expect(olderHostVersion(left, right)).toBe(expected);
+});
+
+it.each(["01.0.0", "1.01.0", "1.0.01", "1.0.0-01", "1.0.0-alpha..1", "1.0.0-",
+  "9007199254740992.0.0", "v1.0.0", "1.0", "1.0.0+build", `1.0.0-${"a".repeat(95)}`])(
+  "rejects incompatible Host version %s in either comparison position", value => {
+    expect(() => olderHostVersion(value, "1.0.0")).toThrow("PROTOCOL_INCOMPATIBLE");
+    expect(() => olderHostVersion("1.0.0", value)).toThrow("PROTOCOL_INCOMPATIBLE");
+  },
+);
+
 it("A27 prereleases respect security floors and an upgrade cannot silently change its signing root", async () => {
   expect(olderHostVersion("1.0.0-local.1", "1.0.0")).toBe(true); expect(olderHostVersion("1.0.0-local.10", "1.0.0-local.2")).toBe(false); expect(olderHostVersion("1.0.1", "1.0.0")).toBe(false);
   const directory = mkdtempSync(join(tmpdir(), "anyvia-release-vector-")), first = generateKeyPairSync("ed25519"), other = generateKeyPairSync("ed25519");

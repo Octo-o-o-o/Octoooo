@@ -11,9 +11,12 @@ function series(facts: ConsumptionView[]) {
   return Array.from({ length: 30 }, (_, index) => {
     const day = new Date(Date.parse(end) + (index - 30) * 86_400_000).toISOString().slice(0, 10);
     let tokens: bigint | null = null, cost: bigint | null = null;
-    for (const fact of facts) for (const row of fact.days) if (row.day === day) {
-      if (row.total_tokens !== null) tokens = (tokens ?? 0n) + BigInt(row.total_tokens);
-      if (row.reference_cost_microusd !== null) cost = (cost ?? 0n) + BigInt(row.reference_cost_microusd);
+    for (const fact of facts) {
+      for (const row of fact.days) {
+        if (row.day !== day) continue;
+        if (row.total_tokens !== null) tokens = (tokens ?? 0n) + BigInt(row.total_tokens);
+        if (row.reference_cost_microusd !== null) cost = (cost ?? 0n) + BigInt(row.reference_cost_microusd);
+      }
     }
     return { day, tokens, cost };
   });

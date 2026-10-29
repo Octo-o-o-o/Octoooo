@@ -52,9 +52,35 @@ internal static class TrayCheck
             try { state.Accept(new(1,"fixture","ready",-1,0,0,null,true));throw new Exception("Accepted malformed data"); } catch(InvalidDataException) { }
         }
         sheet.Save(Path.Combine(output,"tray-states.png"));
+        CheckDetails();
         CheckPolling().GetAwaiter().GetResult();
         CheckPairing().GetAwaiter().GetResult();
-        File.WriteAllText(Path.Combine(output,"results.json"),JsonSerializer.Serialize(new{passed=true,cases=results,transitions=true,malformedRejected=true,asyncPolling=true,pairingReminders=true},new JsonSerializerOptions{WriteIndented=true}));
+        File.WriteAllText(Path.Combine(output,"results.json"),JsonSerializer.Serialize(new{passed=true,cases=results,transitions=true,malformedRejected=true,detailChecks=true,asyncPolling=true,pairingReminders=true},new JsonSerializerOptions{WriteIndented=true}));
+    }
+    private static void CheckDetails()
+    {
+        using var initial = new TrayState();
+        if (initial.Detail != "待处理待同步") throw new InvalidDataException("Initial detail must remain unknown");
+        var cases = new (string Availability, int Pending, int Warnings, bool Complete, bool Stale, string Expected)[] {
+            ("ready", 0, 0, true, false, "0 项待处理"),
+            ("ready", 3, 0, true, false, "3 项待处理"),
+            ("ready", 3, 1, true, false, "3 项待处理 · 1 项异常"),
+            ("ready", 3, 0, false, false, "3+ 项待处理 · 摘要未完整"),
+            ("ready", 3, 1, false, false, "3+ 项待处理 · 1+ 项异常 · 摘要未完整"),
+            ("ready", 3, 1, false, true, "3+ 项待处理 · 1+ 项异常 · 待同步"),
+            ("ready", 3, 1, true, true, "3 项待处理 · 1 项异常 · 待同步"),
+            ("locked", 3, 1, false, false, "资料库已锁定 · 待处理待同步"),
+            ("setup", 3, 1, false, false, "待初始化资料库"),
+        };
+        foreach (var item in cases) {
+            using var state = new TrayState();
+            state.Accept(new(1, "fixture", item.Availability, item.Pending, item.Warnings, 0, null, item.Complete));
+            if (item.Stale) state.Invalidate();
+            if (state.Detail != item.Expected) throw new InvalidDataException("Wrong tray detail: " + item.Expected);
+        }
+        initial.Accept(new(1, "fixture", "ready", 3, 1, 0, null, true));
+        initial.ObserveIdentity("changed");
+        if (initial.Detail != "待处理待同步") throw new InvalidDataException("Changed identity retained tray detail");
     }
     private sealed class Host : ITrayHost
     {
