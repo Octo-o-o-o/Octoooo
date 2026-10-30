@@ -1,0 +1,17 @@
+{
+  "host": "macOS-27.2-arm64-arm-64bit",
+  "arch": "arm64",
+  "node": "v22.23.2",
+  "decoder_tag": "anyvia-avatar-decoder:gateway-perf-20261023",
+  "decoder_id": "sha256:01d47840a2bc09fc50468ff1404975b9c8548c503f08b3f80ca3cbb85ab26021",
+  "decoder_node": [
+    "NODE_VERSION=22.23.4"
+  ],
+  "test_env": {
+    "NODE_OPTIONS": "unset",
+    "NODE_USE_ENV_PROXY": "unset",
+    "ANYVIA_AVATAR_DECODER_IMAGE": "anyvia-avatar-decoder:gateway-perf-20261023"
+  },
+  "command": "pnpm gate:full",
+  "scope": "local macOS arm64, repository canonical full gate; no deployment, no remote CI, no Windows/Linux host acceptance"
+}

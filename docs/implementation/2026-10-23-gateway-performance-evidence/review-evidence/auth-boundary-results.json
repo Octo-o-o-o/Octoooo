@@ -1,0 +1,34 @@
+[
+  {
+    "mutation": "delete",
+    "fingerprint_changed": false,
+    "returned": [
+      {
+        "id": "b",
+        "body": "synthetic secret"
+      }
+    ],
+    "complete": true
+  },
+  {
+    "mutation": "sensitivity",
+    "fingerprint_changed": false,
+    "reset": "object_authorization_changed"
+  },
+  {
+    "mutation": "grant",
+    "fingerprint_changed": true,
+    "reset": "authorization_changed"
+  },
+  {
+    "mutation": "legacy_raw_revoke",
+    "fingerprint_changed": false,
+    "returned": [
+      {
+        "id": "b",
+        "body": "synthetic secret"
+      }
+    ],
+    "complete": true
+  }
+]

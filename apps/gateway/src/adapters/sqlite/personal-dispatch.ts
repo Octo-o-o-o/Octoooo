@@ -1,6 +1,8 @@
 import type {PersonalDataDispatchBinding} from '../../modules/shared/provider-media-dispatch.js';
 import type {PersonalDeviceInputBinding} from "../../modules/shared/personal-device-input-types.js";
 import type {PersonalIntegrationScope,PersonalIntegrationGrantBinding} from '../../modules/shared/personal-integration-scope.js';
+import type {BoundedOwnerTestAuthority} from '../../modules/personal/ports/bounded-owner-test.js';
+import {HostError} from '@anyvia/contracts/host';
 import {integrationAllowsNamespaceTarget} from '@anyvia/contracts/integration';
 import {integrationDigest,integrationNamespaceSetDigest} from '@anyvia/contracts/integration-digest';
 import type { MandateBinding } from "./mandate-types.js";
@@ -9,6 +11,7 @@ import type Database from "better-sqlite3";
 import type { PersonalDispatchBinding, PersonalDispatchState, PersonalWriteBoundary } from "@anyvia/contracts/types";
 import { ClientError } from "../../modules/shared/client-error.js";
 import type { PersonalDispatchVault } from "../../modules/personal/ports/vault.js";
+import type {PersonalBoundedOwnerGoalFence} from '../../modules/personal/ports/bounded-owner-goal.js';
 
 /** Internal service: callers must authenticate owner operations and bind hosts from trusted transport identity. */
 export interface CaseGrantBinding { caseId: string; spaceId: string; controlGeneration: number; hardConstraintsRevision: number }
@@ -137,6 +140,24 @@ interface DataAccessParticipant {
 }
 export interface ConnectionTrialParticipant {usesDatabase(db:unknown):boolean;validate(grant:DispatchGrantInput,time:number):void;commitEnqueue(grant:DispatchGrantInput,dispatchId:string,time:number):void}
 export class PersonalDispatch {
+  private boundedGoals:PersonalBoundedOwnerGoalFence|null=null;
+  installBoundedOwnerGoalFence(value:PersonalBoundedOwnerGoalFence):void{
+    if(!value.usesDatabase(this.db)||value.claim.constructor.name==='AsyncFunction'||value.assert.constructor.name==='AsyncFunction')throw new HostError('AUTH_REVOKED');
+    // Constructors may rediscover the same Original service; never replace a
+    // previously installed port or inherit an optional test-mode flag.
+    if(!this.boundedGoals)this.boundedGoals=value;
+  }
+  private boundedTestAuthority:BoundedOwnerTestAuthority|null=null;
+  attachBoundedOwnerTestAuthority(value:BoundedOwnerTestAuthority):void{
+    if(this.boundedTestAuthority||!value.usesDatabase(this.db)||value.assertScope.constructor.name==='AsyncFunction'||value.recordScopeGrant.constructor.name==='AsyncFunction'||value.assertTaskClaim.constructor.name==='AsyncFunction')throw new HostError('AUTH_REVOKED');this.boundedTestAuthority=value;
+  }
+  /** Persisted test scopes fail closed even after the opt-in driver is absent. */
+  assertBoundedOwnerTestScope(scope:PersonalIntegrationScope,limits?:{maxCalls:number;maxCostMicros:number}):void{
+    if(!scope.boundedTestAuthorization)return;
+    if(!this.boundedTestAuthority)throw new HostError('AUTH_REVOKED');
+    const result:unknown=this.boundedTestAuthority.assertScope(structuredClone(scope),limits?structuredClone(limits):undefined);
+    if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}
+  }
   private acpInvocations:AcpInvocationParticipant|undefined;
   private deviceInputs:AcpInvocationParticipant|null=null;
   attachDeviceInputs(value:AcpInvocationParticipant){if(this.deviceInputs||!value.usesDatabase(this.db))throw new Error("Device input participant database mismatch or already attached");this.deviceInputs=value;}
@@ -246,9 +267,21 @@ export class PersonalDispatch {
     const binding=grant.integrationBinding;if(!binding)return;
     if(!keysOnly(binding,['scopeGrantId','scopeGrantRevision','operation','workspaceId','namespaceTarget','tenantId','actorId','deviceId','instanceId','connectionEpoch','authorityEpoch'])||!identifier(binding.scopeGrantId)||!integer(binding.scopeGrantRevision,1)||grant.integrationScope)throw new ClientError('集成原授权绑定无效',422);
     const parent=this.grant(binding.scopeGrantId).value,scope=parent.integrationScope;
+    if(scope)this.assertBoundedOwnerTestScope(scope);
+    if(scope?.boundedTestAuthorization){
+      if(binding.operation==='task.cancel')throw new HostError('AUTH_REVOKED');
+      if(binding.operation==='task.create'){if(!this.boundedTestAuthority)throw new HostError('AUTH_REVOKED');const result:unknown=this.boundedTestAuthority.assertTaskClaim(scope,payload);if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}}
+    }
     const targetAllowed=scope&&(binding.workspaceId===null?!!scope.namespaceTarget&&integrationAllowsNamespaceTarget(binding.operation)&&integrationDigest(scope.namespaceTarget)===integrationDigest(binding.namespaceTarget??null):!scope.namespaceTarget&&!binding.namespaceTarget&&scope.workspaces.some(w=>w.id===binding.workspaceId));
     if(!scope||!targetAllowed||!parent.active||parent.revision!==binding.scopeGrantRevision||parent.expiresAt<=now||grant.expiresAt>parent.expiresAt||parent.hostId!==grant.hostId||parent.connectionId!==grant.connectionId||parent.spaceId!==grant.spaceId||!scope.operations.includes(binding.operation)||scope.tenantId!==binding.tenantId||scope.actorId!==binding.actorId||scope.deviceId!==binding.deviceId||scope.instanceId!==binding.instanceId||scope.connectionEpoch!==binding.connectionEpoch||scope.authorityEpoch!==binding.authorityEpoch)throw new ClientError('原 Personal 集成授权已失效',409);
     this.vault.assertOwnerWriteBoundary(scope.expected);
+    if(binding.operation==='task.create'&&payload!==undefined){
+      if(this.boundedGoals){const result:unknown=this.boundedGoals.assert(scope,payload);if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}}
+      else{
+        const objects=this.db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='personal_objects'").get(),metadata=this.db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='personal_recovery_metadata_events'").get();
+        if(objects&&this.db.prepare("SELECT 1 FROM personal_objects WHERE id GLOB 'integration-owner-test-definition:*' OR id GLOB 'integration-owner-test-goal:*' OR id GLOB 'integration-owner-test-successor:*' OR id GLOB 'integration-owner-test-successor-state:*' LIMIT 1").get()||metadata&&this.db.prepare("SELECT 1 FROM personal_recovery_metadata_events WHERE object_id GLOB 'integration-owner-test-definition:*' OR object_id GLOB 'integration-owner-test-goal:*' OR object_id GLOB 'integration-owner-test-successor:*' OR object_id GLOB 'integration-owner-test-successor-state:*' LIMIT 1").get())throw new HostError('AUTH_REVOKED');
+      }
+    }
     if(payload!==undefined){const c=payload as Record<string,unknown>;if(c.protocolVersion!=='anyvia.integration/1'||c.operation!==binding.operation||c.workspaceId!==binding.workspaceId||c.tenantId!==binding.tenantId||c.actorId!==binding.actorId||c.deviceId!==binding.deviceId||c.octodeskInstanceId!==binding.instanceId||c.connectionEpoch!==binding.connectionEpoch||c.authorityEpoch!==binding.authorityEpoch||c.connectionId!==parent.connectionId||c.hostId!==parent.hostId)throw new ClientError('集成实际命令与原授权不符',409);}
     return parent;
   }
@@ -305,13 +338,23 @@ export class PersonalDispatch {
     }).immediate();},this.now);
   }
   private createEnqueuePrepared(value:{grant:DispatchGrantInput;intent:Omit<DispatchInput,"grantId"|"grantRevision">},now:number,committed?:(view:DispatchView)=>void):DispatchView{
+      const binding=value.grant.integrationBinding;
+      if(binding?.operation==='task.create'&&this.boundedGoals){const scope=this.grant(binding.scopeGrantId).value.integrationScope;if(scope){const result:unknown=this.boundedGoals.claim(scope,value.intent.payload,now);if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}}}
       const existing=this.db.prepare("SELECT id,object_id,state,revision FROM personal_dispatches WHERE id=?").get(value.intent.id) as DispatchRow|undefined;
       if(existing){const intent=this.intent(existing).value,grant=this.grant(intent.input.grantId).value;const {id:grantId,revision:grantRevision,active,...scope}=grant;
         if(!active||dispatchEffectDigest(scope)!==dispatchEffectDigest(value.grant))return fail("原意图的资料授权范围已变化");
         this.validate(intent,now);
         return this.enqueueAt({...value.intent,grantId,grantRevision},undefined,now);
       }
-      const grant=this.createGrantAt(value.grant,undefined,now),view=this.enqueueAt({...value.intent,grantId:grant.id,grantRevision:grant.revision},undefined,now);committed?.(view);return view;
+      const grant=this.createGrantAt(value.grant,undefined,now),view=this.enqueueAt({...value.intent,grantId:grant.id,grantRevision:grant.revision},undefined,now);committed?.(view);
+      if(binding?.operation==='task.create'&&this.boundedGoals){
+        const scope=this.grant(binding.scopeGrantId).value.integrationScope;
+        if(scope&&this.boundedGoals.reservationRequired(scope,value.intent.payload)){
+          const row=this.row(view.id),item=this.intent(row);this.reserveBudget(item.value,grant,now);
+          this.vault.writeServiceObject('dispatch',row.object_id,item.revision+1,item.value);
+        }
+      }
+      return view;
   }
   createGrant(input: DispatchGrantInput): DispatchGrant {
     return this.vault.withObservedTime(() => this.createGrantAt(input), this.now);
@@ -329,9 +372,9 @@ export class PersonalDispatch {
     return this.db.transaction(() => {
       if(expected!==undefined)this.vault.assertOwnerWriteBoundary(expected);
       this.authority();
-      if(input.integrationScope){const scope=input.integrationScope;this.vault.assertOwnerWriteBoundary(scope.expected);
+      if(input.integrationScope){const scope=input.integrationScope;this.vault.assertOwnerWriteBoundary(scope.expected);this.assertBoundedOwnerTestScope(scope,input);
         const native=scope.namespaceTarget,targetAllowed=native?!scope.workspaces.length&&native.kind==='native_memory_namespace_set'&&identifier(native.targetId)&&keysOnly(native,['kind','targetId','namespaceSetDigest'])&&native.namespaceSetDigest===integrationNamespaceSetDigest(scope.namespaces.filter(n=>n.ownerSystem==='octodesk'))&&scope.operations.every(integrationAllowsNamespaceTarget):scope.workspaces.length>0;
-        if(scope.format!=='anyvia.personal.integration-scope/1'||input.integrationBinding||input.parameterDigest!==dispatchEffectDigest(scope)||scope.hostId!==input.hostId||scope.connectionId!==input.connectionId||scope.personalSpaceId!==input.spaceId||scope.independentWorkExpiresAt!==input.expiresAt||!scope.operations.length||!targetAllowed||scope.activatedStrongAuthAt>now||scope.activatedStrongAuthAt+300000<=now||input.recordIds.length||input.dataBinding)throw new ClientError('原 Personal 集成授权描述无效',422);}
+        if(scope.format!=='anyvia.personal.integration-scope/1'||input.integrationBinding||input.parameterDigest!==dispatchEffectDigest(scope)||scope.hostId!==input.hostId||scope.connectionId!==input.connectionId||scope.personalSpaceId!==input.spaceId||scope.independentWorkExpiresAt!==input.expiresAt||!scope.operations.length||!targetAllowed||scope.activatedStrongAuthAt>now||!scope.boundedTestAuthorization&&scope.activatedStrongAuthAt+300000<=now||input.recordIds.length||input.dataBinding)throw new ClientError('原 Personal 集成授权描述无效',422);}
       this.integrationParent(input,now);
       this.validateData(input,now);
       this.validateDeviceInput(input,now);this.validateAcp(input,now);this.validateClaude(input,now);this.validateOpenCode(input,now);this.validateOpenClaw(input,now);this.validateConnectionTrial(input,now);
@@ -348,6 +391,10 @@ export class PersonalDispatch {
       this.vault.writeServiceObject("dispatch_grant", grant.id, 1, grant);
       this.vault.writeServiceObject("dispatch_budget", `budget:${grant.id}`, 1,
         { callsReserved: 0, callsSettled: 0, costReservedMicros: 0, costSettledMicros: 0 } satisfies DispatchBudget);
+      if(grant.integrationScope?.boundedTestAuthorization){
+        if(!this.boundedTestAuthority)throw new HostError('AUTH_REVOKED');const result:unknown=this.boundedTestAuthority.recordScopeGrant(grant);
+        if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}
+      }
       if (grant.caseBinding) { const b = grant.caseBinding; this.db.prepare("INSERT INTO personal_case_grants VALUES(?,?,?,?,?)").run(grant.id,b.caseId,b.spaceId,b.controlGeneration,b.hardConstraintsRevision); }
       this.audit("dispatch.grant_created", grant.id, 1, now); return grant;
     }).immediate();
@@ -450,24 +497,31 @@ export class PersonalDispatch {
   admit(id: string, host: DispatchHost): { view: DispatchView; permit: DispatchPermit | null } {
     return this.vault.withObservedTime(() => this.admitAt(id, host), this.now);
   }
+  /** Successor staging reserves here in its outer Original transaction.
+   * Admission reuses that reservation; stop/expiry never refunds it. */
+  private reserveBudget(intent:Intent,grant:DispatchGrant,now:number):void {
+    const reserve=intent.input.maxCostMicros,parent=this.integrationParent(grant,now,intent.input.payload),budget=this.budget(grant.id),value=budget.value;
+    if(intent.reservation){
+      if(!parent?.integrationScope||!this.boundedGoals?.reservationRequired(parent.integrationScope,intent.input.payload))fail('只有追加许可可在受理前持有预留');
+      if(intent.reservation.calls!==1||intent.reservation.costMicros!==reserve||value.callsReserved<1||value.costReservedMicros<reserve)fail('出站预留不一致');
+      if(parent){const b=this.budget(parent.id).value;if(b.callsReserved<1||b.costReservedMicros<reserve)fail('原 Personal 集成预留不一致');}return;
+    }
+    if(parent){const b=this.budget(parent.id),v=b.value;if(v.callsReserved+v.callsSettled>=parent.maxCalls||v.costReservedMicros+v.costSettledMicros>parent.maxCostMicros-reserve)fail('原 Personal 集成共享额度不足');v.callsReserved++;v.costReservedMicros+=reserve;this.vault.writeServiceObject('dispatch_budget',`budget:${parent.id}`,b.revision+1,v);}
+    if(value.callsReserved+value.callsSettled>=grant.maxCalls||value.costReservedMicros+value.costSettledMicros>grant.maxCostMicros-reserve)fail('出站额度不足');
+    if(grant.mandateBinding){if(!this.mandates)throw new ClientError('有界代表未接通',422);this.mandates.reserve(grant.mandateBinding,grant,intent.input.id,reserve,now);}
+    if(grant.dataBinding)this.dataAccess!.reserve(grant.dataBinding.contextId,grant,intent.input.id,now);
+    value.callsReserved++;value.costReservedMicros+=reserve;this.vault.writeServiceObject('dispatch_budget',`budget:${grant.id}`,budget.revision+1,value);
+    intent.reservation={calls:1,costMicros:reserve};
+  }
   private admitAt(id: string, host: DispatchHost, observedTime?: number): { view: DispatchView; permit: DispatchPermit | null } {
     const now = observedTime ?? this.time();
     return this.db.transaction(() => {
       this.authority(); const row = this.row(id), item = this.intent(row); this.host(item.value,host);
       if (row.state !== "pending") return { view: { id, state: row.state, revision: row.revision }, permit: null };
       if (item.value.binding.expiresAt <= now) return {view:this.transition(row,"cancelled",now),permit:null};
-      const grant = this.validate(item.value,now), budget = this.budget(grant.id), value = budget.value;
-      const reserve = item.value.input.maxCostMicros;
-      const parent=this.integrationParent(grant,now,item.value.input.payload);
-      if(parent){const budget=this.budget(parent.id),b=budget.value;if(b.callsReserved+b.callsSettled>=parent.maxCalls||b.costReservedMicros+b.costSettledMicros>parent.maxCostMicros-reserve)fail('原 Personal 集成共享额度不足');b.callsReserved++;b.costReservedMicros+=reserve;this.vault.writeServiceObject('dispatch_budget',`budget:${parent.id}`,budget.revision+1,b);}
-      if (value.callsReserved + value.callsSettled >= grant.maxCalls || value.costReservedMicros + value.costSettledMicros > grant.maxCostMicros - reserve) return fail("出站额度不足");
-      if(grant.mandateBinding){if(!this.mandates)throw new ClientError("有界代表未接通",422);this.mandates.reserve(grant.mandateBinding,grant,id,reserve,now);}
-      if(grant.dataBinding)this.dataAccess!.reserve(grant.dataBinding.contextId,grant,id,now);
-      value.callsReserved++; value.costReservedMicros += reserve;
-      this.vault.writeServiceObject("dispatch_budget", `budget:${grant.id}`, budget.revision + 1, value);
+      const grant = this.validate(item.value,now);this.reserveBudget(item.value,grant,now);
       const token = randomBytes(32).toString("base64url"), expiresAt = Math.min(now + 30_000, item.value.binding.expiresAt, grant.expiresAt);
       item.value.permit = { digest: digest(token), expiresAt, consumed: false };
-      item.value.reservation = { calls: 1, costMicros: reserve };
       this.vault.writeServiceObject("dispatch", row.object_id, item.revision + 1, item.value);
       const view = this.transition(row,"admitted",now);
       return { view, permit: { dispatchId: id, token, expiresAt, binding: structuredClone(item.value.binding) } };

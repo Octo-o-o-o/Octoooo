@@ -1,3 +1,4 @@
+import type { SnapshotPage } from "@anyvia/contracts/sync-types";
 import type { PairingAttention } from "../adapters/sqlite/pairing-attention.js";
 import type {PersonalCloudBackup} from '../backup-cloud/service.js';
 import type {PersonalFollowups} from '../adapters/sqlite/personal-followups.js';
@@ -31,7 +32,7 @@ import type { PairingRequests } from "../modules/identity/application/pairing-re
 import { DeviceActivityCommands } from "../modules/activity/application/device-commands.js";
 import { ConnectorError } from "@anyvia/connector-api";
 import type { ConsumptionView } from "@anyvia/contracts/resources";
-import { createHmac } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import {
   type IncomingMessage,
   type ServerResponse
@@ -49,7 +50,7 @@ import type { GatewayConfig } from "../config.js";
 import { withoutConsumption } from "../consumption/authorization.js";
 import { deviceSocketAllowed } from '../device-ingress.js';
 import type { ActivityDelivery } from "../modules/activity/application/delivery.js";
-import { DeviceActivityQuery } from "../modules/activity/application/device-query.js";
+import { DeviceActivityQuery, SyncPayloadLimit } from "../modules/activity/application/device-query.js";
 import type {AssistantService} from "../modules/assistant/application/service.js";
 import { ASSISTANT_MAX_TEXT_BYTES, ASSISTANT_PROTOCOL, type AssistantDevice } from "../modules/assistant/application/service.js";
 import type { ConsumptionService } from "../modules/consumption/application/service.js";
@@ -114,13 +115,18 @@ import { HELLO_CAPABILITIES, SocketNegotiationError, assertContentTypeMatchesPro
 import { resourceReadHttp, resourceReadPaths } from "./resources-http.js";
 import { sourceWriteHttp } from "./source-http.js";
 import { staticFile as loadStaticFile } from "./static.js";
+import { matchesEtag } from "./static-assets.js";
 import { HttpError, assertOnlyKeys, bearerToken, optionalUuid, parseJsonBytes, requireDeviceId, requireInteger, requireObject, requireText, requireUuid } from "./validation.js";
+interface SyncPageReceipt { device: string; session: string; authorization: string; snapshot: string; offset: number; count: number }
 interface ClientSession {
   authenticated: boolean;
   deviceId?: string;
   tokenHash?: string;
   authorizationFingerprint?: string;
   pendingCode?: string;
+  pendingEventId?: string;
+  pagedSyncOffered?: boolean;
+  syncSession?: string;
   protocol_version?: ProtocolVersion;
   capabilities?: CapabilityName[];
   authTimer: NodeJS.Timeout;
@@ -323,6 +329,22 @@ export class GatewayProtocolAdapter {
       if (url.pathname === "/v2/device/push") {
         this.sendJson(response, 200, await pushHttp(method, this.context.nativePush!, { authorize: () => this.requireDevice(request, "activity:view"), readJson: () => this.readJson(request) })); return;
       }
+      if (method === "POST" && url.pathname === "/v2/sync/received") {
+        this.requireSyncSession(this.requireDevice(request, "activity:view").id, headerText(request.headers["octoooo-sync-session"]));
+        const input = requireObject(await this.readJson(request)); assertOnlyKeys(input, ["receipts"]);
+        if (!Array.isArray(input.receipts) || input.receipts.length < 1 || input.receipts.length > 20 || input.receipts.some(value => typeof value !== "string" || value.length > 1024)) throw new HttpError(400, "同步回执批次无效");
+        // Reading the body yields: revalidate token and live connection before recording delivery.
+        const device = this.requireDevice(request, "activity:view"), session = this.requireSyncSession(device.id, headerText(request.headers["octoooo-sync-session"]));
+        // Receipt verification and delivery writes share one SQLite transaction.
+        this.context.store.runInTransaction(() => {
+          for (const token of input.receipts as string[]) {
+            const ticket = this.decodeSyncReceipt(token, device.id, session);
+            const items = this.context.syncInternal!.receivedSnapshotPage(device.id, ticket.snapshot, ticket.offset, ticket.count, ticket.authorization);
+            this.deviceActivity.receivedPage(device.id, items.filter(item => item.kind === "activity").map(item => item.id));
+          }
+        });
+        this.sendJson(response, 200, { received: input.receipts.length }); return;
+      }
       if (method === "GET" && resourceReadPaths.some(path => path === url.pathname)) {
         const result = resourceReadHttp(url, {
           authorize: scope => this.requireDevice(request, scope), owner: () => this.requireStaticToken(request, this.context.config.ownerToken),
@@ -332,7 +354,13 @@ export class GatewayProtocolAdapter {
         });
         if (result.protocol === "1.2.0") {
           response.statusCode = 200; response.setHeader("Content-Type", "application/json; charset=utf-8");
-          response.setHeader("Octoooo-Protocol-Version", "1.2.0"); response.end(JSON.stringify(result.body));
+          response.setHeader("Octoooo-Protocol-Version", "1.2.0");
+          if (url.pathname === "/v2/sync/snapshot" && request.headers["octoooo-sync-session"] !== undefined) {
+            const device = this.requireDevice(request, "activity:view"), session = this.requireSyncSession(device.id, headerText(request.headers["octoooo-sync-session"]));
+            const page = result.body as SnapshotPage;
+            response.setHeader("Octoooo-Sync-Receipt", this.signSyncReceipt({ device: device.id, session: session.syncSession!, authorization: page.authorization, snapshot: page.snapshot_id, offset: page.offset, count: page.items.length }));
+          }
+          response.end(JSON.stringify(result.body));
         } else {
           if (result.protocol) (response as ProtocolBoundResponse).octooooProtocol = result.protocol;
           this.sendJson(response, 200, result.body);
@@ -347,15 +375,19 @@ export class GatewayProtocolAdapter {
         });
         this.sendJson(response, result.status, result.body); return;
       }
-      const staticFile = this.context.config.serveWeb === false ? null : loadStaticFile(url.pathname, this.context.config.webRoot ? new URL(this.context.config.webRoot) : undefined);
+      const staticFile = this.context.config.serveWeb === false || method !== "GET" ? null : loadStaticFile(url.pathname, this.context.config.webRoot ? new URL(this.context.config.webRoot) : undefined, headerText(request.headers["accept-encoding"]));
       if (method === "GET" && staticFile !== null) {
-        response.statusCode = 200;
+        response.statusCode = staticFile.notAcceptable ? 406 : matchesEtag(headerText(request.headers["if-none-match"]), staticFile.etag) ? 304 : 200;
         response.setHeader("Content-Type", staticFile.contentType);
+        response.setHeader("Vary", [response.getHeader("Vary"), "Accept-Encoding"].filter(Boolean).join(", "));
+        if (staticFile.etag) response.setHeader("ETag", staticFile.etag);
+        if (staticFile.encoding) response.setHeader("Content-Encoding", staticFile.encoding);
+        if (staticFile.cacheControl) response.setHeader("Cache-Control", staticFile.cacheControl);
         response.setHeader(
           "Content-Security-Policy",
           "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws: wss:; img-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         );
-        response.end(staticFile.content);
+        response.end(response.statusCode === 304 ? undefined : staticFile.content);
         return;
       }
 
@@ -489,7 +521,7 @@ export class GatewayProtocolAdapter {
     }
   }
 
-  acceptSocket(socket: WebSocket, consumptionOffered = false): void {
+  acceptSocket(socket: WebSocket, consumptionOffered = false, pagedSyncOffered = false): void {
     if (!this.context.ready) {
       socket.close(1013, "gateway not ready");
       return;
@@ -497,7 +529,7 @@ export class GatewayProtocolAdapter {
     const authTimer = setTimeout(() => {
       socket.close(4001, "authentication timeout");
     }, 10_000);
-    const session: ClientSession = { authenticated: false, authTimer };
+    const session: ClientSession = { authenticated: false, authTimer, pagedSyncOffered };
     this.sessions.set(socket, session);
     socket.on("message", (data) => {
       this.handleSocketMessage(socket, data);
@@ -513,7 +545,7 @@ export class GatewayProtocolAdapter {
       type: "hello",
       protocol_version: "1.1.0",
       authentication: ["pair.request", "auth"],
-      capabilities: HELLO_CAPABILITIES.filter((cap) => cap !== "consumption_v1" || consumptionOffered),
+      capabilities: HELLO_CAPABILITIES.filter((cap) => (cap !== "consumption_v1" || consumptionOffered) && (cap !== "paged_sync_v1" || pagedSyncOffered)),
       activity_schema: "1.1.0",
       event_schema: "1.1.0",
     });
@@ -762,7 +794,7 @@ export class GatewayProtocolAdapter {
         socket.close(4001, "pairing approval timeout");
       }, this.context.config.pairingTtlMs);
       session.pendingCode = pending.code;
-      this.sendPairingRequired(socket, pending, selected, requestedProfile, null);
+      this.sendPairingRequired(socket, pending, selected, requestedProfile, session.pendingEventId ?? null);
       return;
     }
 
@@ -773,6 +805,7 @@ export class GatewayProtocolAdapter {
     clearTimeout(session.authTimer);
     session.authTimer = setTimeout(() => { socket.close(4001, "pairing approval timeout"); }, this.context.config.pairingTtlMs);
     session.pendingCode = challenge.code;
+    session.pendingEventId = event.event_id;
     this.sendPairingRequired(socket, challenge, selected, requestedProfile, event.event_id);
   }
 
@@ -801,6 +834,11 @@ export class GatewayProtocolAdapter {
     if (!this.context.authorization.active(deviceId)) throw new SocketAuthError("authorization_changed");
     this.requireScope(device, "activity:view");
     const selected = selectWsSession(message, device, false);
+    if (selected.capabilities.includes("paged_sync_v1") && !session.pagedSyncOffered) {
+      if (Object.prototype.hasOwnProperty.call(message, "capabilities")) throw new SocketNegotiationError("unsupported_capability");
+      // A previous client may have persisted this opt-in; omission must preserve legacy auth.
+      selected.capabilities = selected.capabilities.filter(capability => capability !== "paged_sync_v1");
+    }
     let current = device;
     if (
       Object.prototype.hasOwnProperty.call(message, "protocol_version") ||
@@ -808,6 +846,8 @@ export class GatewayProtocolAdapter {
     ) {
       current = this.persistDeviceProtocol(device.id, selected.protocol, selected.capabilities);
     }
+    if (selected.capabilities.includes("paged_sync_v1")) session.syncSession = randomUUID();
+    else delete session.syncSession;
     session.authenticated = true;
     session.deviceId = deviceId;
     session.tokenHash = current.token_hash;
@@ -815,6 +855,7 @@ export class GatewayProtocolAdapter {
     session.protocol_version = selected.protocol;
     session.capabilities = selected.capabilities;
     delete session.pendingCode;
+    delete session.pendingEventId;
     clearTimeout(session.authTimer);
     const authOk: Record<string, unknown> = {
       type: "auth.ok",
@@ -830,7 +871,7 @@ export class GatewayProtocolAdapter {
               ...deviceProfile(current),
               profile_source: current.profile_source,
               protocol_version: current.protocol_version,
-              capabilities: current.capabilities,
+              capabilities: selected.capabilities,
             }
           : {}),
       },
@@ -841,12 +882,17 @@ export class GatewayProtocolAdapter {
       authOk.activity_schema = "1.1.0";
       authOk.event_schema = "1.1.0";
     }
+    if (session.syncSession) authOk.sync_session = session.syncSession;
     this.sendSocket(socket, authOk);
-    this.sendSocket(socket, {
-      type: "sync",
-      activities: this.deviceActivity.sync(current.id),
-      server_time: new Date().toISOString(),
-    });
+    try {
+      this.sendSocket(socket, {
+        type: "sync", activities: session.syncSession ? [] : this.deviceActivity.sync(current.id, MAX_SOCKET_BUFFER_BYTES),
+        server_time: new Date().toISOString(),
+      });
+    } catch (error) {
+      if (!(error instanceof SyncPayloadLimit)) throw error;
+      this.rejectOversizeSync(socket); return;
+    }
     if (current.scopes.includes("quota:view")) {
       this.sendSocket(socket, { type: "quota.sync", quota: this.context.quotaProjection() });
     }
@@ -859,6 +905,7 @@ export class GatewayProtocolAdapter {
     // Consume before sending, including a failed/closed transport. Recovery
     // requires explicit revocation/re-pairing, never delivery to a new socket.
     delete session.pendingCode;
+    delete session.pendingEventId;
       const approved: Record<string, unknown> = {
         type: "pairing.approved",
         device_id: device.id,
@@ -1472,6 +1519,32 @@ export class GatewayProtocolAdapter {
     return Buffer.concat(chunks);
   }
 
+  private requireSyncSession(deviceId: string, nonce: string | undefined): ClientSession {
+    if (nonce) for (const [socket, session] of this.sessions) {
+      if (socket.readyState === WebSocket.OPEN && session.authenticated && session.deviceId === deviceId && session.syncSession === nonce &&
+          session.authorizationFingerprint === this.context.authorization.fingerprint(deviceId)) return session;
+    }
+    throw new HttpError(409, "分页同步连接或授权已失效");
+  }
+  private signSyncReceipt(ticket: SyncPageReceipt): string {
+    const body = Buffer.from(JSON.stringify(ticket)).toString("base64url");
+    return `${body}.${createHmac("sha256", this.context.config.ownerToken).update(`anyvia-sync-page-v1:${body}`).digest("base64url")}`;
+  }
+  private decodeSyncReceipt(token: string, deviceId: string, session: ClientSession): SyncPageReceipt {
+    const [body, signature, extra] = token.split(".");
+    if (!body || !signature || extra || !/^[A-Za-z0-9_-]+$/.test(body) || !/^[A-Za-z0-9_-]{43}$/.test(signature)) throw new HttpError(400, "同步回执格式无效");
+    const expected = createHmac("sha256", this.context.config.ownerToken).update(`anyvia-sync-page-v1:${body}`).digest();
+    if (!timingSafeEqual(expected, Buffer.from(signature, "base64url"))) throw new HttpError(403, "同步回执不属于已发送页面");
+    let ticket: SyncPageReceipt; try { ticket = JSON.parse(Buffer.from(body, "base64url").toString()) as SyncPageReceipt; } catch { throw new HttpError(400, "同步回执格式无效"); }
+    if (ticket.device !== deviceId || ticket.session !== session.syncSession || ticket.authorization !== session.authorizationFingerprint) throw new HttpError(409, "同步回执连接或授权已失效");
+    return ticket;
+  }
+  private rejectOversizeSync(socket: WebSocket): void {
+    const session = this.sessions.get(socket); if (session) { session.authenticated = false; delete session.syncSession; }
+    socket.send(JSON.stringify({ type: "error", code: "sync_requires_upgrade", error: "同步消息超过单帧预算，请使用支持分页同步的客户端" }));
+    socket.close(1009, "sync_requires_upgrade");
+  }
+
   private sendSocket(socket: WebSocket, message: unknown): void {
     if (socket.readyState !== WebSocket.OPEN) return;
     if (socket.bufferedAmount > MAX_SOCKET_BUFFER_BYTES) {
@@ -1509,11 +1582,11 @@ export class GatewayProtocolAdapter {
     }
     const protocol = session?.protocol_version ?? "1.0.0";
     if (!(isPlainRecord(message) && message.type === "hello") && !session?.capabilities?.includes("consumption_v1")) message = withoutConsumption(message);
-    socket.send(
-      JSON.stringify(
-        protocol === "1.1.0" ? message : projectOutbound(message),
-      ),
-    );
+    const encoded = JSON.stringify(protocol === "1.1.0" ? message : projectOutbound(message));
+    const bytes = Buffer.byteLength(encoded);
+    if (bytes > MAX_SOCKET_BUFFER_BYTES) { this.rejectOversizeSync(socket); return; }
+    if (socket.bufferedAmount + bytes > MAX_SOCKET_BUFFER_BYTES) { socket.close(1013, "slow_consumer"); return; }
+    socket.send(encoded);
   }
 
   sendJson<T>(response: ServerResponse, status: number, body: T): void {

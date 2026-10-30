@@ -1,0 +1,66 @@
+ M apps/gateway/src/adapters/session-local.ts
+ M apps/gateway/src/adapters/session-scan.ts
+ M apps/gateway/src/adapters/session-tokens.ts
+ M apps/gateway/src/adapters/sqlite/personal-native-status.ts
+ M apps/gateway/src/adapters/sqlite/personal-schema.ts
+ M apps/gateway/src/adapters/sqlite/sync.ts
+ M apps/gateway/src/device-ingress.ts
+ M apps/gateway/src/events.ts
+ M apps/gateway/src/gateway.ts
+ M apps/gateway/src/gateway/http-routes.ts
+ M apps/gateway/src/gateway/origin.ts
+ M apps/gateway/src/gateway/protocol-adapter.ts
+ M apps/gateway/src/gateway/static.ts
+ M apps/gateway/src/modules/activity/application/device-query.ts
+ M apps/gateway/src/modules/authorization/application/service.ts
+ M apps/gateway/src/modules/sync/application/service.ts
+ M apps/gateway/src/modules/sync/domain/records.ts
+ M apps/gateway/src/modules/sync/ports/repository.ts
+ M apps/gateway/src/private-fs.ts
+ M apps/gateway/src/store.ts
+ M apps/web/draft-offline-plugin.ts
+ M apps/web/legacy/client.js
+ M apps/web/src/owner/client.ts
+ M apps/web/src/owner/main.tsx
+ M apps/web/src/owner/personal-backup.tsx
+ M apps/web/src/owner/personal.tsx
+ M apps/web/src/owner/workspace-records.tsx
+ M docs/README.md
+ M docs/api-entrypoints.json
+ M docs/contracts/owner/common.schema.json
+ M docs/review/2026-10-22-node-security-runtime-update.md
+ M eslint.config.js
+ M packages/client/src/client.ts
+ M packages/client/src/session.ts
+ M protocol/docs/api/contract-index.json
+ M protocol/docs/api/openapi.json
+ M protocol/docs/contracts/owner/common.schema.json
+ M protocol/src/types.ts
+ M scripts/api-index.ts
+ M scripts/build-react-web.mjs
+ M scripts/runtime/README.md
+ M tests/owner-client-cancellation.test.ts
+ M tests/personal-artifacts-ui.test.ts
+ M tests/personal-locked-poll-ui.test.ts
+ M tests/personal-search-ui.test.ts
+ M tests/product-navigation-ui.test.ts
+ M tests/sync.test.ts
+ M web/client.js
+?? apps/gateway/src/gateway/static-assets.ts
+?? apps/web/src/owner/backup-callback.ts
+?? apps/web/src/shared/page-boundary.tsx
+?? docs/contracts/http/sync-received.schema.json
+?? docs/implementation/2026-10-23-contract-split-evidence/
+?? docs/implementation/2026-10-23-gateway-performance-evidence/
+?? docs/implementation/2026-10-23-gateway-performance.md
+?? docs/implementation/2026-10-23-ux-followup-evidence/
+?? docs/implementation/2026-10-23-ux-followup.md
+?? docs/implementation/2026-10-23-ux-performance-evidence/
+?? docs/implementation/2026-10-23-ux-performance.md
+?? docs/plan/2026-10-23-gateway-performance-evidence/
+?? docs/plan/2026-10-23-gateway-performance.md
+?? protocol/docs/contracts/http/sync-received.schema.json
+?? scripts/build-static-assets.mjs
+?? tests/gateway-performance.test.ts
+?? tests/paged-sync-delivery.test.ts
+?? tests/web-static-cache.test.ts

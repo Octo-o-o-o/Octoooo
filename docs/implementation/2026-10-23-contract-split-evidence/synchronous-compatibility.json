@@ -1,0 +1,37 @@
+[
+  {
+    "path": "browser/owner.js",
+    "sameBytes": true,
+    "sha256": "f1e7d53b86ac112253304e03d8bc04c20efb0800021328b4425a302bfce04198"
+  },
+  {
+    "path": "browser/owner-validators.cjs",
+    "sameBytes": true,
+    "sha256": "f520582aebbca83fcb4d509067098ac61a53b1f8aea2dcfdfe912f946ccf3548"
+  },
+  {
+    "path": "browser/index.js",
+    "sameBytes": true,
+    "sha256": "79396c246a6a404b20b74b01d8b18650ba13c3fbbc3eecebb347c9efdf135bd8"
+  },
+  {
+    "path": "browser/r6.js",
+    "sameBytes": true,
+    "sha256": "55b2cf6f35a2fc59d943cb2d6599b9ebef3be84b8058527727146721b201be49"
+  },
+  {
+    "path": "node/owner-contracts.js",
+    "sameBytes": true,
+    "sha256": "0c7bc58c7d3d558bf414fbf215bca4d28fa0184b0515caa70278629a7068fa01"
+  },
+  {
+    "path": "node/owner-schema-validators.cjs",
+    "sameBytes": true,
+    "sha256": "e36db51cfced1d0b9649aa6b394ad2eaaa9578549830052f9cf174d90fa43f3d"
+  },
+  {
+    "path": "node/schema-validators.cjs",
+    "sameBytes": true,
+    "sha256": "6f19b885903e7fa2f7c054d96de9f76a2412b617ad94b81af9174393c92cab93"
+  }
+]

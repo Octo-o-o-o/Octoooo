@@ -1314,6 +1314,10 @@ export class Store {
     return rows.map((row) => this.hydrateEventEnvelope(row.envelope_json));
   }
 
+  *iterateEventIds(): Generator<string> {
+    for (const row of this.prepareStatement("SELECT event_id FROM events").iterate()) yield (row as { event_id: string }).event_id;
+  }
+
   listEventIds(): string[] {
     const rows = this
       .prepareStatement("SELECT event_id FROM events")

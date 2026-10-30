@@ -48,6 +48,7 @@
 		6B4EC4323F9937DD2FF026AA /* MarkReadIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1227B47EFE3F77253D6A2D0 /* MarkReadIntent.swift */; };
 		71C823C7CBE72DEECBE7C514 /* ConversationContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42BAE75190CCE96F933C06A /* ConversationContext.swift */; };
 		71D85180F6B31C3443F8B0BC /* WatchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418B594D90EBD807D5E88F53 /* WatchUITests.swift */; };
+		751E5D4C0A70EE85D575DD18 /* UiPalette.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE8818762EBA871A4F14D1F /* UiPalette.generated.swift */; };
 		765A4B4131A2626BF423E3F8 /* PresentationDeviceIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 611B1113C62E8E3CC90A9F8D /* PresentationDeviceIntegrationTests.swift */; };
 		79483784765606A89E150E2F /* PersonalVoiceDraftPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59D2B0E1FF0895BAA5CD148E /* PersonalVoiceDraftPane.swift */; };
 		7A5763DF0AB1B2F077DDB91D /* VoiceBlocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ECBF7FF3B8735D29EF6321B /* VoiceBlocks.swift */; };
@@ -81,6 +82,8 @@
 		B8D56E97898548E16C1500B6 /* PushDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 076B5434E0C70EB9599723D5 /* PushDelegate.swift */; };
 		BCCE8B6AC6B47F651FDFCE7A /* ItemDetailIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D794961184C7E0B59DBBD45 /* ItemDetailIntent.swift */; };
 		C1A96DA3504EE528A59A4299 /* OctooooWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB595E704FBBCDAE018B9978 /* OctooooWatch.swift */; };
+		C241591127E89B26621B7EA9 /* UiPalette.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE8818762EBA871A4F14D1F /* UiPalette.generated.swift */; };
+		C297142A836880D4589C03F6 /* UiPalette.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE8818762EBA871A4F14D1F /* UiPalette.generated.swift */; };
 		C54470A8E8B4F6ED4CC620AC /* OctooooWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB595E704FBBCDAE018B9978 /* OctooooWatch.swift */; };
 		C5A305CC883D6FA0AF024286 /* AskAnyviaIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30004B6AB7DB72557F18CCB4 /* AskAnyviaIntent.swift */; };
 		C7444EAA7E5476BCE3888718 /* Credentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48289C238D2F94F2CF1BFE26 /* Credentials.swift */; };
@@ -224,6 +227,7 @@
 		AB595E704FBBCDAE018B9978 /* OctooooWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OctooooWatch.swift; sourceTree = "<group>"; };
 		AE1AEB32C231DB16827345E2 /* PersonalImagePreparation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalImagePreparation.swift; sourceTree = "<group>"; };
 		B4A4AD66BAF963827916AEA7 /* AssistantIntentSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantIntentSupport.swift; sourceTree = "<group>"; };
+		BAE8818762EBA871A4F14D1F /* UiPalette.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UiPalette.generated.swift; sourceTree = "<group>"; };
 		BD96E78E7428A75C966D7F68 /* SettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPane.swift; sourceTree = "<group>"; };
 		C45FBACC0B981A99DFEC4A3B /* InboxPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxPane.swift; sourceTree = "<group>"; };
 		D5320C7582F4FC6D8592DF96 /* OctooooWatchCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OctooooWatchCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -375,6 +379,7 @@
 				F32EBFF37FCF3CE3A663D285 /* SurfaceStore.swift */,
 				8D9E01CD70791CB37C988BD4 /* SurfaceTheme.swift */,
 				FA30A97D14FD84E02FEF09B2 /* SurfaceView.swift */,
+				BAE8818762EBA871A4F14D1F /* UiPalette.generated.swift */,
 				331B61B5A63F9EB031E30916 /* UsagePane.swift */,
 				0ECBF7FF3B8735D29EF6321B /* VoiceBlocks.swift */,
 				669646D6864040B1387F0ADB /* VoiceSheet.swift */,
@@ -677,6 +682,7 @@
 				51B7569145CC5D640D8962D3 /* SurfaceStore.swift in Sources */,
 				FDCFBB79C99F8F17F37A3740 /* SurfaceTheme.swift in Sources */,
 				7EAA43198F5229100702DFDF /* SurfaceView.swift in Sources */,
+				C241591127E89B26621B7EA9 /* UiPalette.generated.swift in Sources */,
 				FEC4315926FD800C6795EB21 /* UsagePane.swift in Sources */,
 				667A62A1D5F534E36D64632C /* VoiceBlocks.swift in Sources */,
 				B2FA00B42F428E431C1F3606 /* VoiceSheet.swift in Sources */,
@@ -731,6 +737,7 @@
 				FB28EC365317FF1AB2B6D238 /* SurfaceStates.swift in Sources */,
 				19C3A9617AA271AB9B11BF51 /* SurfaceStore.swift in Sources */,
 				FF127D2819E1398AA7E9B48D /* SurfaceView.swift in Sources */,
+				C297142A836880D4589C03F6 /* UiPalette.generated.swift in Sources */,
 				9FC89420D73569D8D01F12F6 /* VoiceBlocks.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -761,6 +768,7 @@
 				E977910F2C50DE995FE5F717 /* SurfaceStates.swift in Sources */,
 				1D489931C45104AB470ED46A /* SurfaceStore.swift in Sources */,
 				8136E3E5D918BA1523D1A9F9 /* SurfaceView.swift in Sources */,
+				751E5D4C0A70EE85D575DD18 /* UiPalette.generated.swift in Sources */,
 				7A5763DF0AB1B2F077DDB91D /* VoiceBlocks.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

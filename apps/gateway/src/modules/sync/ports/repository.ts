@@ -1,6 +1,6 @@
 import type { Activity, PublicDevice, PresentationCap } from "@anyvia/contracts/types";
 import type { SourceObservation, UsageView } from "@anyvia/contracts/resources";
-import type { SyncKind, SyncChange } from "@anyvia/contracts/sync-types";
+import type { SyncKind, SyncChange, SyncItem } from "@anyvia/contracts/sync-types";
 import type { UsageAuthorization } from "../../usage/ports/repository.js";
 import type { CursorRow, SnapshotRow } from "../domain/records.js";
 export interface SyncRepository {
@@ -16,7 +16,16 @@ export interface SyncRepository {
   insertCursor(row: CursorRow): void;
   cursor(token: string): CursorRow | undefined;
   snapshot(id: string | null): SnapshotRow | undefined;
-  insertSnapshot(row: SnapshotRow): void;
+  insertSnapshot(row: SnapshotRow, items: Array<{ item: SyncItem; cap: PresentationCap | null }>): void;
+  authorizationRevision(): number;
+  policyRevision(): number;
+  cursorPolicy(token: string): number | undefined;
+  snapshotItems(id: string, offset?: number, limit?: number): Array<{ item: SyncItem; cap: PresentationCap | null }>;
+  snapshotKeys(id: string): string[];
+  verifySnapshot(id: string, revision: number): void;
+  cursorVisible(token: string): string;
+  cursorProof(token: string): { revision: number; watermark: number } | undefined;
+  proveCursor(token: string, revision: number, watermark: number): void;
   changes(position: number, limit: number): SyncChange[];
 }
 export interface SyncAuthorization extends UsageAuthorization {

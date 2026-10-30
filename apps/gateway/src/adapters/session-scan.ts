@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { observationInput, type ObservationInput, type SourceIdentity, type SourceStatus } from "../source-observations.js";
 import type { UsageFact } from "../usage-facts.js";
-import { scanSessionTokens } from "./session-tokens.js";
+import { scanSessionTokens, SessionTokenCache } from "./session-tokens.js";
 import {
   asRec,
   fieldTime,
@@ -787,6 +787,7 @@ function scanDsh(
   const out: ObservationInput[] = [];
   for (const file of listDshSessionFiles(home)) {
     const at = fileMtime(file);
+    if (!at || now - at > historyMs) continue;
     const project = basename(dirname(dirname(file)));
     const title = dshTitle(file, project);
     const item = maybeObserve("dsh", identity, sessionDirName(file), at, now, historyMs, title);
@@ -818,6 +819,7 @@ function scanCodebuddy(
   for (const root of roots) {
     for (const file of listProjectJsonl(root)) {
       const at = fileMtime(file);
+      if (!at || now - at > historyMs) continue;
       const native = basename(file, ".jsonl");
       const project = basename(dirname(file));
       const item = maybeObserve("codebuddy", identity, native, at, now, historyMs, jsonlMetaTitle(file, project, "CodeBuddy"));
@@ -837,6 +839,7 @@ function scanQwen(
   for (const root of roots) {
     for (const file of listProjectJsonl(root, "chats")) {
       const at = fileMtime(file);
+      if (!at || now - at > historyMs) continue;
       const native = basename(file, ".jsonl");
       const project = basename(dirname(dirname(file)));
       const item = maybeObserve("qwen", identity, native, at, now, historyMs, jsonlMetaTitle(file, project, "Qwen"));
@@ -856,6 +859,7 @@ function scanQoder(
   for (const root of roots) {
     for (const file of listProjectJsonl(root)) {
       const at = fileMtime(file);
+      if (!at || now - at > historyMs) continue;
       const native = basename(file, ".jsonl");
       const project = basename(dirname(file));
       const item = maybeObserve("qoder", identity, native, at, now, historyMs, jsonlMetaTitle(file, project, "Qoder"));
@@ -1300,6 +1304,7 @@ function indexCodex(
 }
 
 export class SessionScanner {
+  private readonly tokenCache = new SessionTokenCache();
   private timer: NodeJS.Timeout | null = null;
   private inFlight: Promise<number> | null = null;
   constructor(private readonly deps: {
@@ -1315,11 +1320,13 @@ export class SessionScanner {
     this.timer.unref();
   }
   async stop(): Promise<void> {
+    this.tokenCache.clear();
     if (this.timer !== null) {
       clearInterval(this.timer);
       this.timer = null;
     }
     await this.inFlight;
+    this.tokenCache.clear();
   }
   async tick(): Promise<number> {
     if (this.inFlight !== null) return this.inFlight;
@@ -1342,7 +1349,7 @@ export class SessionScanner {
       } catch { /* 暂停来源或非法观测不阻断其余会话 */ }
     }
     if (this.deps.ingestUsage) {
-      for (const fact of scanSessionTokens(input)) {
+      for (const fact of scanSessionTokens({ ...input, cache: this.tokenCache, onIncomplete: source => console.warn(`[session-scan] ${source} token scan incomplete; retaining previous usage`) })) {
         try { this.deps.ingestUsage(fact); } catch { /* 非法用量不阻断其余窗口 */ }
       }
       this.deps.forgetSubscriptionTokens?.();

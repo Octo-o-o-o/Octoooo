@@ -1,0 +1,40 @@
+{
+  "materials": [
+    {
+      "path": "README.md",
+      "bytes": 20838,
+      "sha256": "55e32c086ef8ca213ac83b109bca21a3aa135c365b3a02c230968e67bc51af8d",
+      "source": "README.md"
+    },
+    {
+      "path": "docs/01-background.md",
+      "bytes": 7639,
+      "sha256": "efce45530bc060382c0ab5e9bafa3b0938a770acf9ebbe87e21d192583c75093",
+      "source": "docs/01-background.md"
+    },
+    {
+      "path": "docs/03-assessment.md",
+      "bytes": 16265,
+      "sha256": "f0eb7f389690314230cd5fdbc9cc5d1021d88aeb8c1194db6d951c4adc48f49c",
+      "source": "docs/03-assessment.md"
+    },
+    {
+      "path": "docs/04-landscape.md",
+      "bytes": 6610,
+      "sha256": "f619f9c0a14b3c94ac0051d4289a4c31c0fc81e45c82add1f565f47f1dca983f",
+      "source": "docs/04-landscape.md"
+    },
+    {
+      "path": "docs/brand/strategy/2026-09-16-brand-strategy.md",
+      "bytes": 13977,
+      "sha256": "de68d3f3b27d54d7822785ea7f773c4df0b3d93075bfeffbf922d4f09dbcccd1",
+      "source": "docs/brand/strategy/2026-09-16-brand-strategy.md"
+    },
+    {
+      "path": "docs/plan/2026-10-11-multi-device-agent-cloud-architecture.md",
+      "bytes": 120937,
+      "sha256": "21ea2aa60e41873eb3a39df59e985d7861c909734403e9547611044f6c996e83",
+      "source": "docs/plan/2026-10-11-multi-device-agent-cloud-architecture.md"
+    }
+  ]
+}

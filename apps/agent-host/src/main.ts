@@ -26,7 +26,7 @@ import { IntegrationHostSupervisor } from './integration-supervisor.js';
 import { IntegrationHostTransport } from './integration-transport.js';
 import {probeIntegrationHost} from './integration-probe.js';
 import {readHostFile} from './private-file.js';
-import {assertHostSetupConfiguration} from './host-enrollment.js';
+import {verifyRetainedHostSetupConfiguration,resolveHostTransportCertificate} from './host-enrollment.js';
 
 interface HostConfiguration { format: "anyvia.agent-host/1"; setup_only?:boolean; home: string; node_generation: string; authority_id: string; authority_epoch: string; trusted_keys: Array<{ kid: string; file: string }>; transport: Omit<HostTransportConfiguration, "key" | "ca" | "cert"> & { key: string; ca: string; cert: string }; instances: Array<NativeRpcConfiguration | OpenCodeHostConfiguration>; workspaces?: WorkspaceConfiguration[]; model_brokers?: HostModelBrokerConfiguration[]; integrations?: OctoDeskHostConfiguration[]; integration_journal_key?: string }
 function privateFile(path: string): string {
@@ -36,12 +36,15 @@ function privateFile(path: string): string {
 }
 async function main(): Promise<void> {
   const [command, path] = process.argv.slice(2);
-  if (command === "--help" || !command) { process.stdout.write("anyvia-host connect <public-bootstrap-file> | connect-home <private-home> | pairing-status <private-home>\nAlso: init <absolute-home> | probe/run/status/drain/resume/stop <absolute-config> | pair/poll-pairing/rotate-certificate <private-pairing-config>\nMaintenance: apply-release-policy/rotate-root <private-input.json>, rollback/recover-root <installation-root>, install/upgrade <private-input.json>, register-service/uninstall <installation-root>.\nConnect is a foreground wizard; it does not start a service or grant Native/model execution. Uninstall preserves journals and checkouts.\n"); return; }
+  if (command === "--help" || !command) { process.stdout.write("anyvia-host connect <public-bootstrap-file> | connect-home <private-home> | pairing-status <private-home>\nExpired certificate: recover-certificate <private-home> prepares a same-Host request for Owner verification; certificate-recovery-status <private-home> only queries and imports that original result.\nAlso: init <absolute-home> | probe/run/status/drain/resume/stop <absolute-config> | pair/poll-pairing/rotate-certificate <private-pairing-config>\nReceipt recovery: describe-integration-receipt <private-input.json> | recover-integration-receipt <private-window-input.json>; queries one original effect, starts no execution.\nMaintenance: apply-release-policy/rotate-root <private-input.json>, rollback/recover-root <installation-root>, install/upgrade <private-input.json>, register-service/uninstall <installation-root>.\nConnect is a foreground wizard; it does not start a service or grant Native/model execution. Uninstall preserves journals and checkouts.\n"); return; }
   const installationRoot = process.argv[4] === "--installation-root" && process.argv.length === 6 ? process.argv[5] : undefined;
   if (!path || !isAbsolute(path) || process.argv.length !== 4 && !(command === "run" && installationRoot && isAbsolute(installationRoot))) throw new HostError("INVALID_REQUEST");
   if(command==='connect'||command==='connect-home'){const {hostSetupWizard}=await import('./setup-wizard.js');await hostSetupWizard(path,command==='connect-home');return;}
   if(command==='pairing-status'){const{queryHostSetupPairing}=await import('./host-enrollment.js');process.stdout.write(JSON.stringify(await queryHostSetupPairing(path))+'\n');return;}
+  if(command==='recover-certificate'||command==='certificate-recovery-status'){const{recoverHostSetupCertificate,queryHostCertificateRecovery}=await import('./host-enrollment.js');process.stdout.write(JSON.stringify(await (command==='recover-certificate'?recoverHostSetupCertificate(path):queryHostCertificateRecovery(path)))+'\n');return;}
   if(command==='connect-octodesk'){const{hostIntegrationPairingWizard}=await import('./integration-pairing-wizard.js');await hostIntegrationPairingWizard(path);return;}
+  if(command==='export-integration-operation'){const{exportRetainedIntegrationOperation}=await import('./integration-operation-recovery.js');process.stdout.write(JSON.stringify(exportRetainedIntegrationOperation(JSON.parse(readHostFile(path).toString('utf8'))))+'\n');return;}
+  if(command==='describe-integration-receipt'||command==='recover-integration-receipt'){const recovery=await import('./integration-receipt-recovery.js');process.stdout.write(JSON.stringify(command==='describe-integration-receipt'?recovery.describeIntegrationReceiptRecovery(JSON.parse(readHostFile(path).toString('utf8'))):await recovery.recoverIntegrationReceipt(path))+'\n');return;}
   if (command === "init") {
     mkdirSync(path, { recursive: false, mode: 0o700 }); const keys = generateKeyPairSync("ed25519"); writeFileSync(join(path, "enrollment.key"), keys.privateKey.export({ format: "pem", type: "pkcs8" }), { mode: 0o600, flag: "wx" }); writeFileSync(join(path, "enrollment.pub"), keys.publicKey.export({ format: "pem", type: "spki" }), { mode: 0o600, flag: "wx" }); process.stdout.write(JSON.stringify({ initialized: true, home: path }) + "\n"); return;
   }
@@ -49,9 +52,10 @@ async function main(): Promise<void> {
   if (["pair", "poll-pairing", "rotate-certificate"].includes(command)) { process.stdout.write(JSON.stringify(await pairingCommand(command as "pair" | "poll-pairing" | "rotate-certificate", path)) + "\n"); return; }
   const config = JSON.parse(privateFile(path)) as HostConfiguration;
   if (config.format !== "anyvia.agent-host/1" || !isAbsolute(config.home) || !config.instances.length && !config.workspaces?.length && !config.integrations?.length&&!config.setup_only) throw new HostError("INVALID_REQUEST");
-  if(config.setup_only){if(JSON.stringify(JSON.parse(readHostFile(path).toString('utf8')))!==JSON.stringify(config))throw new HostError('AUTH_REVOKED');assertHostSetupConfiguration(config);}
+  if(config.setup_only){if(JSON.stringify(JSON.parse(readHostFile(path).toString('utf8')))!==JSON.stringify(config))throw new HostError('AUTH_REVOKED');verifyRetainedHostSetupConfiguration(config);}
   if(config.integrations?.length){if(JSON.stringify(JSON.parse(readHostFile(path).toString('utf8')))!==JSON.stringify(config)||new Set(config.integrations.map(c=>c.schemaDigest)).size!==1)throw new HostError('AUTH_REVOKED');}
   if (command === "probe") {
+    config.transport.cert=resolveHostTransportCertificate(config);
     const lock = join(config.home, "writer.lock"), fd = openSync(lock, "wx", 0o600);
     try { writeFileSync(fd, JSON.stringify({ pid: process.pid, purpose: "capability-probe" })); fsyncSync(fd);const legacy=config.instances.length||config.workspaces?.length?await probeHost(config):null;const integration=config.integrations?.length?await probeIntegrationHost({...config,integrations:config.integrations}):null;process.stdout.write(JSON.stringify(integration?{...(legacy??{}),integration}:legacy) + "\n"); } finally { closeSync(fd); unlinkSync(lock); }
     return;
@@ -61,6 +65,7 @@ async function main(): Promise<void> {
     if (!existsSync(journalPath)) throw new HostError("NODE_UNAVAILABLE"); const db = new Database(journalPath, { readonly: true }); try { process.stdout.write(JSON.stringify({ unresolved: (db.prepare("SELECT count(*) AS n FROM inbox WHERE terminal IS NULL").get() as { n: number }).n, journal_receipts: (db.prepare("SELECT count(*) AS n FROM journal WHERE acknowledged=0").get() as { n: number }).n }) + "\n"); } finally { db.close(); } return;
   }
   if (command !== "run") throw new HostError("INVALID_REQUEST");
+  config.transport.cert=resolveHostTransportCertificate(config);
   if (installationRoot) { const installer = await import("./installer.js"), installed = installer.readInstallation(installationRoot); if (installed.config !== path || installed.runtime_home !== config.home) throw new HostError("AUTH_REVOKED"); await installer.assertInstalledSecurity(installed); }
   if (config.instances.some(instance => !instance.control_scope || instance.control_scope.tenant_id !== config.transport.hello.tenant_id)) throw new HostError("AUTH_REVOKED");
   const bootId = randomUUID(); const lock = join(config.home, "writer.lock"); const lockFd = openSync(lock, "wx", 0o600); writeFileSync(lockFd, JSON.stringify({ pid: process.pid, boot_id: bootId })); fsyncSync(lockFd); closeSync(lockFd);

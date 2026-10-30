@@ -604,6 +604,16 @@
           ],
           "minimum": 0
         },
+        "renewalOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "recoveryOf": {
           "anyOf": [
             {
@@ -2317,6 +2327,35 @@
               "minimum": 0
             }
           }
+        },
+        "testMode": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "active",
+            "windowId",
+            "hardStopAtMs",
+            "finalModelReview"
+          ],
+          "properties": {
+            "kind": {
+              "const": "bounded_owner_test"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "windowId": {
+              "$ref": "#/$defs/id"
+            },
+            "hardStopAtMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "finalModelReview": {
+              "const": "human_required"
+            }
+          }
         }
       }
     },
@@ -3008,6 +3047,26 @@
               "pattern": "^ava2a_[A-Za-z0-9_-]{16,128}\\.[A-Za-z0-9_-]{43}$"
             }
           ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "windowId",
+        "executionAuthorized"
+      ],
+      "properties": {
+        "kind": {
+          "const": "bounded_owner_test_stopped"
+        },
+        "windowId": {
+          "$ref": "#/$defs/id"
+        },
+        "executionAuthorized": {
+          "const": false
         }
       }
     }

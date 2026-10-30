@@ -1,0 +1,22 @@
+{
+  "root": {
+    "status": 200,
+    "bytes": 561,
+    "cache_control": "no-store"
+  },
+  "assets": [
+    {
+      "path": "./assets/index-CN_oW43L.js",
+      "status": 200,
+      "bytes": 1958357,
+      "cache_control": "no-store",
+      "content_encoding": null,
+      "etag": null
+    }
+  ],
+  "offline_gzip_estimate": {
+    "input_bytes": 1958357,
+    "gzip6_bytes": 248337,
+    "note": "offline estimate only; no server or build change"
+  }
+}

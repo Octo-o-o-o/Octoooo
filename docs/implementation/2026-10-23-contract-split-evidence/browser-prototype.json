@@ -1,0 +1,1486 @@
+{
+  "runtime": "v22.23.2",
+  "slow": {
+    "latencyMs": 80,
+    "bytesPerSecond": 200000,
+    "cpuMultiplier": 4
+  },
+  "result": [
+    {
+      "candidate": "baseline",
+      "slow": false,
+      "run": 0,
+      "loginReadyMs": 101.62316600000008,
+      "recordsMs": 105.31345799999986,
+      "firstBackupMs": 851.3166669999998,
+      "warmBackupMs": 68.43333400000029,
+      "revisitMs": 22.500708999999915,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "slow": false,
+      "run": 1,
+      "loginReadyMs": 101.26733300000024,
+      "recordsMs": 102.11741699999993,
+      "firstBackupMs": 839.2790839999998,
+      "warmBackupMs": 56.74212499999976,
+      "revisitMs": 21.9506250000004,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "slow": false,
+      "run": 2,
+      "loginReadyMs": 101.35958399999981,
+      "recordsMs": 101.60179100000005,
+      "firstBackupMs": 838.6332910000001,
+      "warmBackupMs": 56.15954099999999,
+      "revisitMs": 21.665334000000257,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "slow": true,
+      "run": 0,
+      "loginReadyMs": 2218.49575,
+      "recordsMs": 841.7339169999996,
+      "firstBackupMs": 858.2379579999997,
+      "warmBackupMs": 229.92991699999948,
+      "revisitMs": 175.30987500000083,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "slow": true,
+      "run": 1,
+      "loginReadyMs": 2230.229792,
+      "recordsMs": 842.9722919999986,
+      "firstBackupMs": 860.7689169999994,
+      "warmBackupMs": 228.29120799999873,
+      "revisitMs": 191.683500000001,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "slow": true,
+      "run": 2,
+      "loginReadyMs": 2204.803667,
+      "recordsMs": 834.2989170000001,
+      "firstBackupMs": 864.0293329999986,
+      "warmBackupMs": 211.70591699999932,
+      "revisitMs": 177.17445800000132,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "prototype",
+      "slow": false,
+      "run": 0,
+      "loginReadyMs": 60.64925000000221,
+      "recordsMs": 111.80629200000112,
+      "firstBackupMs": 842.5472919999993,
+      "warmBackupMs": 54.42808299999888,
+      "revisitMs": 19.445542000001296,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-KUxXPmUr.js",
+          "decoded": 8886,
+          "encoded": 3356,
+          "transfer": 3656
+        },
+        {
+          "path": "/owner-assets/assets/remaining-C9Z4ZywI.js",
+          "decoded": 3851001,
+          "encoded": 160799,
+          "transfer": 161099
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "prototype",
+      "slow": false,
+      "run": 1,
+      "loginReadyMs": 55.05762500000128,
+      "recordsMs": 101.48487500000192,
+      "firstBackupMs": 839.9712919999984,
+      "warmBackupMs": 55.4497089999968,
+      "revisitMs": 14.79529199999888,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-KUxXPmUr.js",
+          "decoded": 8886,
+          "encoded": 3356,
+          "transfer": 3656
+        },
+        {
+          "path": "/owner-assets/assets/remaining-C9Z4ZywI.js",
+          "decoded": 3851001,
+          "encoded": 160799,
+          "transfer": 161099
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "prototype",
+      "slow": false,
+      "run": 2,
+      "loginReadyMs": 57.71808299999975,
+      "recordsMs": 98.93654199999946,
+      "firstBackupMs": 835.393250000001,
+      "warmBackupMs": 54.51704199999949,
+      "revisitMs": 14.434666999997717,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-KUxXPmUr.js",
+          "decoded": 8886,
+          "encoded": 3356,
+          "transfer": 3656
+        },
+        {
+          "path": "/owner-assets/assets/remaining-C9Z4ZywI.js",
+          "decoded": 3851001,
+          "encoded": 160799,
+          "transfer": 161099
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "prototype",
+      "slow": true,
+      "run": 0,
+      "loginReadyMs": 1418.476458000001,
+      "recordsMs": 835.7161670000023,
+      "firstBackupMs": 1869.9393340000024,
+      "warmBackupMs": 208.7190830000036,
+      "revisitMs": 158.86987500000032,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-KUxXPmUr.js",
+          "decoded": 8886,
+          "encoded": 3356,
+          "transfer": 3656
+        },
+        {
+          "path": "/owner-assets/assets/remaining-C9Z4ZywI.js",
+          "decoded": 3851001,
+          "encoded": 160799,
+          "transfer": 161099
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "prototype",
+      "slow": true,
+      "run": 1,
+      "loginReadyMs": 1410.856541000001,
+      "recordsMs": 828.6027909999975,
+      "firstBackupMs": 1868.2712920000013,
+      "warmBackupMs": 211.69337500000256,
+      "revisitMs": 164.87170800000604,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-KUxXPmUr.js",
+          "decoded": 8886,
+          "encoded": 3356,
+          "transfer": 3656
+        },
+        {
+          "path": "/owner-assets/assets/remaining-C9Z4ZywI.js",
+          "decoded": 3851001,
+          "encoded": 160799,
+          "transfer": 161099
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    },
+    {
+      "candidate": "prototype",
+      "slow": true,
+      "run": 2,
+      "loginReadyMs": 1405.8842910000021,
+      "recordsMs": 829.8363329999993,
+      "firstBackupMs": 1869.3420420000039,
+      "warmBackupMs": 212.06308300000092,
+      "revisitMs": 166.90741700000217,
+      "lockedResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        }
+      ],
+      "initialResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 132127
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 70026
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-KUxXPmUr.js",
+          "decoded": 8886,
+          "encoded": 3356,
+          "transfer": 3656
+        },
+        {
+          "path": "/owner-assets/assets/remaining-C9Z4ZywI.js",
+          "decoded": 3851001,
+          "encoded": 160799,
+          "transfer": 161099
+        }
+      ],
+      "revisitResources": [
+        {
+          "path": "/owner-assets/assets/owner-xQaVTkLl.js",
+          "decoded": 2237506,
+          "encoded": 131827,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/client-Cl2kurMN.js",
+          "decoded": 238956,
+          "encoded": 69726,
+          "transfer": 0
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 0
+        }
+      ]
+    }
+  ]
+}

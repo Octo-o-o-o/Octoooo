@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "topic-9c36257d65",
+  "title": "Anyvia 企业版对应、价值与竞品研究",
+  "type": "research",
+  "parent": null,
+  "created": "2026-10-26T10:24:38.220Z",
+  "updated": "2026-10-26T10:25:55.159Z",
+  "status": "failed",
+  "roundsCap": 3,
+  "generations": [
+    {
+      "n": 1,
+      "createdAt": "2026-10-26T10:24:38.220Z",
+      "rounds": 3,
+      "reason": "初始任务"
+    }
+  ],
+  "rounds": [
+    {
+      "n": 1,
+      "files": 6,
+      "attempts": 1,
+      "generation": 1,
+      "dispatch": {
+        "attemptId": "86ace433-0b4a-4cd7-a039-037701b6f477",
+        "at": "2026-10-26T10:24:38.328Z",
+        "requestHash": "c886e362ec3ef2e862b5c542efaab06ce754839026b09f959ac447a2cde49606",
+        "observedAt": "2026-10-26T10:24:58.164Z"
+      },
+      "submissionId": "f175ffba-2e6c-4b97-a9fd-618ef9edf73c",
+      "fingerprint": "f20bcd09787f96b504e41efd1cd79f7932f8a1bcdf80b575747e9c620b4fc80f",
+      "submittedAt": "2026-10-26T10:24:58.167Z",
+      "answeredAt": "2026-10-26T10:25:25.480Z",
+      "verdict": "rejected",
+      "done": false
+    },
+    {
+      "n": 2,
+      "files": 0,
+      "attempts": 1,
+      "generation": 1,
+      "dispatch": {
+        "attemptId": "5d930907-eb4e-458e-90f9-db419108a754",
+        "at": "2026-10-26T10:25:35.230Z",
+        "requestHash": "09f0c4900fbc4a02a17340103744b73766e1f1b6af66852830ed8dc2e85061b0"
+      }
+    }
+  ],
+  "channel": "web",
+  "model": "pro",
+  "successCriteria": [
+    "产出企业需求→Anyvia能力映射表，覆盖租户与身份、设备与Agent授权、远程审批与审计、数据边界与合规、部署形态、配额与计费、SLA与运维、生态扩展八类，每行四态（已有/设计未实施/需新建/明确不做）并标注仓库依据，无依据标 unknown",
+    "给出至少 3 条可验证的价值假设，每条含角色与规模、现状做法、替代后节省、度量指标，并区分已验证与未验证",
+    "给出至少 8 个真实存在的竞品，分三类（厂商官方多端/远程控制、第三方Agent控制面、企业级Agent基础设施与设备身份网关），每个附可核验 URL、重叠功能面、未覆盖空隙",
+    "明确裁决远程审批/命令中心/多设备通知中哪些已是市场底线不可作差异点，并给出企业版唯一可站位置或明确建议不做",
+    "给出至少 3 条能杀死企业版路线的反向证据，每条附可判定验证方式",
+    "对『单人尺度不做企业权限』与『10-11 多租户云端设计』的矛盾给出单一明确建议，不得两可",
+    "所有产品存在性/定价/能力断言可核验或标 unknown，不出现无来源的『业界普遍』类断言"
+  ],
+  "artifacts": [],
+  "nextBrief": "请按七节结构完整交付：1）八类企业需求映射表，逐行四态并引仓库章节，无依据标 unknown；2）≥3 条价值假设，含角色规模、现状、节省、指标、已验证/未验证；3）≥8 个竞品分三类，各附可核验 URL、重叠面、空隙；4）逐项裁决远程审批/命令中心/多设备通知是否为市场底线，并给唯一站位或明确不做；5）≥3 条反向证据及可判定验证方式；6）对单人定位与多租户设计给单一明确建议；7）集中列出 unknown 断言，禁用无来源的『业界普遍』。",
+  "stopReason": "send button not found (composer 222 chars)"
+}

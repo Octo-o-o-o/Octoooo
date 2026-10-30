@@ -1,0 +1,154 @@
+{
+  "runtime": "v22.23.2",
+  "results": [
+    {
+      "candidate": "baseline",
+      "run": 0,
+      "coldMs": 943.8827080000001,
+      "warmMs": 407.2640409999999,
+      "latencyPerRequestMs": 120,
+      "calls": [
+        "/v3/owner/personal/vault",
+        "/v3/owner/personal/spaces",
+        "/v3/owner/personal/record-search"
+      ],
+      "searches": [
+        {
+          "state": "not_ready",
+          "elapsedMs": 87.12058300000035
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 941.367041
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 1356.525458
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "run": 1,
+      "coldMs": 931.7822080000005,
+      "warmMs": 424.112083,
+      "latencyPerRequestMs": 120,
+      "calls": [
+        "/v3/owner/personal/vault",
+        "/v3/owner/personal/spaces",
+        "/v3/owner/personal/record-search"
+      ],
+      "searches": [
+        {
+          "state": "not_ready",
+          "elapsedMs": 70.27695799999992
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 928.8904579999999
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 1347.007708
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "run": 2,
+      "coldMs": 931.882208,
+      "warmMs": 408.55754199999956,
+      "latencyPerRequestMs": 120,
+      "calls": [
+        "/v3/owner/personal/vault",
+        "/v3/owner/personal/spaces",
+        "/v3/owner/personal/record-search"
+      ],
+      "searches": [
+        {
+          "state": "not_ready",
+          "elapsedMs": 70.9355829999995
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 932.5929579999993
+        }
+      ]
+    },
+    {
+      "candidate": "candidate",
+      "run": 0,
+      "coldMs": 481.2054170000001,
+      "warmMs": 293.52445799999987,
+      "latencyPerRequestMs": 120,
+      "calls": [
+        "/v3/owner/personal/vault",
+        "/v3/owner/personal/record-search"
+      ],
+      "searches": [
+        {
+          "state": "not_ready",
+          "elapsedMs": 370.03449999999975
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 468.6856250000001
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 768.3593330000003
+        }
+      ]
+    },
+    {
+      "candidate": "candidate",
+      "run": 1,
+      "coldMs": 481.61512500000026,
+      "warmMs": 293.22500000000036,
+      "latencyPerRequestMs": 120,
+      "calls": [
+        "/v3/owner/personal/vault",
+        "/v3/owner/personal/record-search"
+      ],
+      "searches": [
+        {
+          "state": "not_ready",
+          "elapsedMs": 370.26708399999916
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 468.40962500000023
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 769.3248339999991
+        }
+      ]
+    },
+    {
+      "candidate": "candidate",
+      "run": 2,
+      "coldMs": 498.9173749999991,
+      "warmMs": 293.2279159999998,
+      "latencyPerRequestMs": 120,
+      "calls": [
+        "/v3/owner/personal/vault",
+        "/v3/owner/personal/record-search"
+      ],
+      "searches": [
+        {
+          "state": "not_ready",
+          "elapsedMs": 384.42891599999894
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 486.4365409999991
+        },
+        {
+          "state": "ready",
+          "elapsedMs": 790.3234579999989
+        }
+      ]
+    }
+  ]
+}

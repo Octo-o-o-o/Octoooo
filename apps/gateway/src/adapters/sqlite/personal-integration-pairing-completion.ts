@@ -10,6 +10,7 @@ import type {PersonalIntegrationPermissions} from './personal-integration-permis
 import type {PersonalIntegrationPairingSetups} from './personal-integration-pairing.js';
 import type {IntegrationPairingSetup} from './personal-integration-pairing-types.js';
 import type {IntegrationPairingCompletion,PairingDirectoryEvidence} from './personal-integration-pairing-completion-types.js';
+import {pairingConnectionReference} from './personal-integration-renewal.js';
 
 /** Completion of the ORIGINAL setup, not a second connection/permission
  * registry. All external writes are idempotent metadata operations with
@@ -18,13 +19,14 @@ export class PersonalIntegrationPairingCompletion {
   constructor(private readonly setups:PersonalIntegrationPairingSetups,private readonly identities:IntegrationActorAuthority,private readonly permissions:PersonalIntegrationPermissions,private readonly intents:PersonalIntegrationIntents,private readonly placement:IntegrationPairingCompletionPlacement,private readonly now:()=>number=Date.now){}
 
   private reference(v:IntegrationPairingSetup):IntegrationConnectionReference {
-    const p=v.completion;
-    if(!p||!v.grantId)throw new HostError('CAPABILITY_UNVERIFIED');
-    const s=v.scope;
-    return{connectionId:s.connectionId,connectionEpoch:s.connectionEpoch,tenantId:s.tenantId,actorId:s.actorId,deviceId:s.deviceId,hostId:s.hostId,instanceId:s.instanceId,authorityEpoch:s.authorityEpoch,personalSpaceId:s.personalSpaceId,...(s.namespaceTarget?{namespaceTarget:structuredClone(s.namespaceTarget)}:{}),approval:structuredClone(p.file.approval),manifest:structuredClone(p.manifest??v.input.manifest),execution:{nodeId:s.hostId,instanceId:s.instanceId,checkoutId:v.selection.checkoutId,spaceId:v.selection.spaceId,profileId:v.profileId},state:'active',originalScopeRef:v.grantId};
+    return pairingConnectionReference(v);
   }
   private current(actor:IntegrationActor,v:IntegrationPairingSetup,active=false):PairingDirectoryEvidence {
     if(!v.completion)throw new HostError('CAPABILITY_UNVERIFIED');
+    if(v.renewalOf){
+      for(const k of ['operations','workspaces','namespaces','receivers','purposes']as const)if(integrationDigest(v.completion.file.approval[k])!==integrationDigest(v.scope[k]))throw new HostError('AUTH_REVOKED');
+      if(v.completion.manifest&&v.scope.workspaces.some(w=>integrationDigest(v.completion!.manifest!.workspaces.find(x=>x.id===w.id)??null)!==integrationDigest(w)))throw new HostError('TARGET_CHANGED');
+    }
     // Older un-clipped proposals encode their exact creation instant in the
     // signed ten-minute deadline. A clipped legacy deadline is ambiguous and
     // must remain pending reconciliation; never invent its issuance time.
@@ -118,7 +120,8 @@ export class PersonalIntegrationPairingCompletion {
       }
       this.setups.withCurrent(actor,id,current=>{
         this.current(actor,current,true);if(current.completion!.phase!=='registering')return;
-        this.intents.register(actor,this.reference(current),current.completion!.file.invite);
+        if(current.renewalOf)this.intents.renew(actor,this.reference(current),current.completion!.file.invite,this.setups.renewalReference(actor,current));
+        else this.intents.register(actor,this.reference(current),current.completion!.file.invite);
         current.completion!.phase='active';this.setups.persistCurrent(current);
         this.current(actor,current,true);
       });

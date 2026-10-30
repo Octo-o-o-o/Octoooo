@@ -1,0 +1,1 @@
+{"allErrorsTrue":{"source":5467062,"min":4152951,"gzip":325567},"allErrorsFalse":{"source":4997410,"min":3727719,"gzip":345476},"decision":"Not adopted: gzip grows 6.12%; no contract generator or validation semantics changed."}

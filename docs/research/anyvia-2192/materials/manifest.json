@@ -1,0 +1,53 @@
+{
+  "materials": [
+    {
+      "path": "docs/README.md",
+      "bytes": 31112,
+      "sha256": "86b987b88d9102ef5cc7375249ee0a5d8220c2c57b9440f15c090be0732f972a",
+      "reason": "仓库文档入口与当前状态摘要",
+      "source": "docs/README.md"
+    },
+    {
+      "path": "docs/01-background.md",
+      "bytes": 7639,
+      "sha256": "efce45530bc060382c0ab5e9bafa3b0938a770acf9ebbe87e21d192583c75093",
+      "reason": "单人尺度定位与‘不做企业权限’的原始裁决",
+      "source": "docs/01-background.md"
+    },
+    {
+      "path": "docs/03-assessment.md",
+      "bytes": 16265,
+      "sha256": "f0eb7f389690314230cd5fdbc9cc5d1021d88aeb8c1194db6d951c4adc48f49c",
+      "reason": "风险清单、安全不变量与硬红线",
+      "source": "docs/03-assessment.md"
+    },
+    {
+      "path": "docs/04-landscape.md",
+      "bytes": 6610,
+      "sha256": "f619f9c0a14b3c94ac0051d4289a4c31c0fc81e45c82add1f565f47f1dca983f",
+      "reason": "既有生态调研与上一轮竞品分层基线",
+      "source": "docs/04-landscape.md"
+    },
+    {
+      "path": "docs/brand/strategy/2026-09-16-brand-strategy.md",
+      "bytes": 13977,
+      "sha256": "de68d3f3b27d54d7822785ea7f773c4df0b3d93075bfeffbf922d4f09dbcccd1",
+      "reason": "品牌策略中的竞品分层与定位判断",
+      "source": "docs/brand/strategy/2026-09-16-brand-strategy.md"
+    },
+    {
+      "path": "docs/plan/2026-10-11-multi-device-agent-cloud-architecture.md",
+      "bytes": 120937,
+      "sha256": "21ea2aa60e41873eb3a39df59e985d7861c909734403e9547611044f6c996e83",
+      "reason": "多租户/RBAC/远程审批/HA 的唯一设计稿（未实施）",
+      "source": "docs/plan/2026-10-11-multi-device-agent-cloud-architecture.md"
+    },
+    {
+      "path": "docs/05-open-questions-and-next.md",
+      "bytes": 55688,
+      "sha256": "dc3aab65e3804c1f46005cb5aaf0479dc1ccb4b01cf5109d89bf0292e78ca6a0",
+      "reason": "全仓唯一裁定状态表，用于区分已有裁决与未决",
+      "source": "docs/05-open-questions-and-next.md"
+    }
+  ]
+}

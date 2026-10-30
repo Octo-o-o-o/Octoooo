@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "topic-50c8fea726",
+  "title": "Anyvia 企业版：能力对应、价值假设与竞品格局",
+  "type": "research",
+  "parent": null,
+  "created": "2026-10-26T12:57:26.369Z",
+  "updated": "2026-10-26T13:47:55.898Z",
+  "status": "stalled",
+  "roundsCap": 4,
+  "generations": [
+    {
+      "n": 1,
+      "createdAt": "2026-10-26T12:57:26.369Z",
+      "rounds": 4,
+      "reason": "初始任务"
+    }
+  ],
+  "rounds": [
+    {
+      "n": 1,
+      "files": 7,
+      "attempts": 1,
+      "generation": 1,
+      "dispatch": {
+        "attemptId": "e8e83827-3c4a-4f38-b767-cb1c838c17c7",
+        "at": "2026-10-26T12:57:26.474Z",
+        "requestHash": "56bb454ee2d7e762259da4e2bc23e3cc33e3c27d56408714c9c72a6f0aeb1b1d",
+        "observedAt": "2026-10-26T12:57:45.476Z"
+      },
+      "submissionId": "ee8a9a16-a5cf-46c7-a16a-a782571c628c",
+      "fingerprint": "1f0d9cc1e84dcb94e5349302296c329feffff9f629a2d1219443cdc9a5cad95b",
+      "submittedAt": "2026-10-26T12:57:45.478Z"
+    }
+  ],
+  "channel": "web",
+  "model": "pro",
+  "successCriteria": [
+    "产出企业需求→Anyvia能力映射表，覆盖租户与身份、设备与Agent授权、远程审批与审计、数据边界与合规、部署形态、配额与计费、SLA与运维、生态扩展八类，每行四态（已有/设计未实施/需新建/明确不做）并标注仓库依据，无依据标 unknown",
+    "给出至少 3 条可验证的价值假设，每条含角色与规模、现状做法、替代后节省、度量指标，并区分已验证与未验证",
+    "给出至少 8 个真实存在的竞品，分三类（厂商官方多端/远程控制、第三方Agent控制面、企业级Agent基础设施与设备身份网关），每个附可核验 URL、重叠功能面、未覆盖空隙",
+    "明确裁决远程审批/命令中心/多设备通知中哪些已是市场底线不可作差异点，并给出企业版唯一可站位置或明确建议不做",
+    "给出至少 3 条能杀死企业版路线的反向证据，每条附可判定验证方式",
+    "对『单人尺度不做企业权限』与『10-11 多租户云端设计』的矛盾给出单一明确建议，不得两可",
+    "所有产品存在性/定价/能力断言可核验或标 unknown，不出现无来源的『业界普遍』类断言"
+  ],
+  "artifacts": [],
+  "stallReason": "timeout",
+  "stopReason": "no progress for 45 minutes (assistantBlocks=1; answerChars=8140; streaming=false; terminal=false)"
+}

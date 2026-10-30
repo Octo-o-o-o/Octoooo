@@ -1,0 +1,5 @@
+{"at":"2026-10-26T12:57:26.451Z","type":"status","status":"queued"}
+{"at":"2026-10-26T12:57:26.471Z","type":"status","status":"uploading"}
+{"at":"2026-10-26T12:57:45.485Z","type":"status","status":"submitted"}
+{"at":"2026-10-26T12:57:45.487Z","type":"status","status":"waiting"}
+{"at":"2026-10-26T13:47:55.900Z","type":"status","status":"stalled","reason":"timeout","stopReason":"no progress for 45 minutes (assistantBlocks=1; answerChars=8140; streaming=false; terminal=false)"}

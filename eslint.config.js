@@ -28,6 +28,9 @@ export default tseslint.config(
       "docs/plan/octoooo-watch-lite/aindle-reference/**",
       // owner 私有层（真实环境信息与本地门禁脚本），位于 gitignore 内、永不入库；同上单独最小排除。
       "docs/private/**",
+      // Frozen synthetic performance probes and independent review reproductions; product tests remain linted.
+      "docs/plan/2026-10-23-gateway-performance-evidence/**",
+      "docs/implementation/2026-10-23-gateway-performance-evidence/**",
       // Frozen independent review transcripts and reproduction evidence, not product inputs.
       "docs/review/2026-10-20-main-reconciliation/evidence/**",
       "docs/review/2026-10-20-main-reconciliation/reviews/**",

@@ -178,7 +178,7 @@ export function openReadonlySqlite(path: string): Database.Database | null {
   }
 }
 
-function decompressZstd(file: string): string {
+function decompressZstd(file: string): string | null {
   // launchd 的 PATH 只有系统目录，Homebrew 的 zstd 不在其中。
   const bins = ["zstd", "/opt/homebrew/bin/zstd", "/usr/local/bin/zstd"];
   for (const bin of bins) {
@@ -187,17 +187,22 @@ function decompressZstd(file: string): string {
       return execFileSync(bin, ["-dc", "--", file], { encoding: "utf8", maxBuffer: MAX_ZSTD_BYTES, timeout: 4000 });
     } catch { /* 下一个候选 */ }
   }
-  return "";
+  return null;
 }
 
 export function readTextFile(file: string, maxBytes = MAX_TOKEN_FILE_BYTES): string {
+  return readTextFileResult(file, maxBytes) ?? "";
+}
+
+/** null distinguishes a failed/budget-rejected read from a successfully empty file. */
+export function readTextFileResult(file: string, maxBytes = MAX_TOKEN_FILE_BYTES): string | null {
   try {
     if (file.endsWith(".zstd")) return decompressZstd(file);
     const size = statSync(file).size;
-    if (size <= 0 || size > maxBytes) return "";
+    if (size > maxBytes) return null;
     return readFileSync(file, "utf8");
   } catch {
-    return "";
+    return null;
   }
 }
 

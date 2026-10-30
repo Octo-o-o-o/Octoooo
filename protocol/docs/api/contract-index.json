@@ -1105,6 +1105,34 @@
       "websocketMessages": []
     },
     {
+      "id": "urn:octoooo:schema:http-sync-received:1",
+      "schema": "../contracts/http/sync-received.schema.json",
+      "sha256": "c9eb181be47c3f00c6886245e112de103038a24393346f6fe457d6601fd23ef9",
+      "consumers": [
+        "packages/client/src/client.ts",
+        "packages/client/src/presentation.ts"
+      ],
+      "fixtureSources": [
+        {
+          "source": "tests/fixtures/architecture/http-responses.json",
+          "sha256": "498f2809ef88ee237468368b3712dcba32d6cc733faa1f0575bf273af0f2b0f0"
+        }
+      ],
+      "inlineFixtureTests": [
+        "tests/http-response-contracts.test.ts",
+        "tests/device-client.test.ts",
+        "tests/presentation-sdk.test.ts"
+      ],
+      "coverageMeaning": "Source pointers to fixtures, decoders and semantic scenarios; passing execution and platform acceptance require their own recorded gate result.",
+      "validatorRegistry": "protocol/src/schema-runtime.ts",
+      "nodeEntry": "@anyvia/contracts",
+      "browserEntry": "@anyvia/contracts/browser",
+      "httpOperations": [
+        "E_SYNC_RECEIVED"
+      ],
+      "websocketMessages": []
+    },
+    {
       "id": "urn:octoooo:schema:http-usage:1",
       "schema": "../contracts/http/usage.schema.json",
       "sha256": "7c8d8a91814ff399477392c8576225c8ef68c2f456c9bacafd3615eb98d2f38a",
@@ -3178,7 +3206,7 @@
     {
       "id": "urn:octoooo:schema:owner-common:1",
       "schema": "../contracts/owner/common.schema.json",
-      "sha256": "eae3ef278d014fe81b2d12e64dbf1462827b4f62d852a75946ac131099e318f6",
+      "sha256": "83480530d0e193389ed1e8a58260d956eb1555cf36b65efbdc6b54010cff4d29",
       "consumers": [
         "apps/web/src/owner/client.ts",
         "apps/web/src/owner/responses.ts"
@@ -4499,7 +4527,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-execution:1",
       "schema": "../contracts/owner/personal-execution.schema.json",
-      "sha256": "d4c9b643ad46d81eb68bc2990549b8fbbf36d231128d3292b029e5a2834588ef",
+      "sha256": "3f19f865f4ed670d8110c2927e73b63e319b88bac90ffbbc341aedd70360cd0c",
       "consumers": [
         "apps/gateway/src/gateway/personal-execution-http.ts",
         "apps/gateway/src/gateway/personal-integration-owner-http.ts",

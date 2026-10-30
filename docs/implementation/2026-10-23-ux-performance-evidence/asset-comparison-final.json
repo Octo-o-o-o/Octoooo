@@ -1,0 +1,79 @@
+{
+  "baseline": {
+    "initialAssets": [
+      {
+        "file": "assets/owner-Ch0V-ws9.js",
+        "bytes": 6314511,
+        "gzipBytes": 592158
+      },
+      {
+        "file": "assets/client-BVBPKpXX.js",
+        "bytes": 250108,
+        "gzipBytes": 77762
+      },
+      {
+        "file": "assets/client-jJoSvtIo.css",
+        "bytes": 393,
+        "gzipBytes": 207
+      },
+      {
+        "file": "assets/owner-CLFfWU70.css",
+        "bytes": 34373,
+        "gzipBytes": 7305
+      }
+    ],
+    "initialBytes": 6599385,
+    "initialGzipBytes": 677432,
+    "offlineFiles": [
+      "../assets/anyvia-mark-CjMgJ8gM.svg",
+      "../assets/client-BVBPKpXX.js",
+      "../assets/client-jJoSvtIo.css",
+      "../assets/offline-O8ocllH_.js",
+      "../assets/offline-gCzWprW8.css",
+      "../assets/owner-CLFfWU70.css",
+      "../assets/owner-Ch0V-ws9.js",
+      "../assets/personal-artifacts-document.worker-Cz_ENoSC.js",
+      "../assets/personal-artifacts-pdf-LPCkvgw4.js",
+      "./index.html"
+    ],
+    "offlineBytes": 7043214,
+    "sha256": "1cfc2b332bbb114f9989aba32be55c9598f8aac5dea0a8e0b98d1abb3a1b05a7"
+  },
+  "candidate": {
+    "initialAssets": [
+      {
+        "file": "assets/owner-CeMLh7j_.js",
+        "bytes": 5864798,
+        "gzipBytes": 473546
+      },
+      {
+        "file": "assets/jsx-runtime-DmyinQmY.js",
+        "bytes": 507,
+        "gzipBytes": 339
+      },
+      {
+        "file": "assets/client-DoXgcuZx.js",
+        "bytes": 238002,
+        "gzipBytes": 73890
+      },
+      {
+        "file": "assets/owner-DZOPM7GL.css",
+        "bytes": 25939,
+        "gzipBytes": 6046
+      }
+    ],
+    "initialBytes": 6129246,
+    "initialGzipBytes": 553821,
+    "offlineFiles": [
+      "../assets/client-DoXgcuZx.js",
+      "../assets/jsx-runtime-DmyinQmY.js",
+      "../assets/offline-gCzWprW8.css",
+      "../assets/offline-kmoeXBQo.js",
+      "../assets/personal-record-drafts-BUSw3-c8.js",
+      "../assets/personal-record-drafts-jJoSvtIo.css",
+      "./index.html"
+    ],
+    "offlineBytes": 258324,
+    "sha256": "f4f99ada7c42cf52167f7f1eeda679750c945f1c224fe5fa38659a61afcc769a"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "runtime": "v22.23.2",
+  "scope": "valid synthetic events, actual Store/EventJournal, in-memory SQLite and temporary private JSONL; startup cost only, not a leak test",
+  "rows": [
+    {
+      "n": 1000,
+      "file_bytes": 555000,
+      "cold_ms": 1.8530000000000086,
+      "timer_delay_ms": 2.0765419999999892,
+      "warm_ms": 0.42833400000000665,
+      "cached_ids": 1000,
+      "heap_used_delta_before_gc": 1936416,
+      "heap_used_delta_after_gc": 116472,
+      "rss_delta": 573440
+    },
+    {
+      "n": 10000,
+      "file_bytes": 5550000,
+      "cold_ms": 14.134458999999993,
+      "timer_delay_ms": 15.74958399999997,
+      "warm_ms": 2.000083000000018,
+      "cached_ids": 10000,
+      "heap_used_delta_before_gc": 4508512,
+      "heap_used_delta_after_gc": 892560,
+      "rss_delta": 6553600
+    },
+    {
+      "n": 100000,
+      "file_bytes": 55500000,
+      "cold_ms": 163.6820419999999,
+      "timer_delay_ms": 164.2410420000001,
+      "warm_ms": 25.220375000000104,
+      "cached_ids": 100000,
+      "heap_used_delta_before_gc": 102060408,
+      "heap_used_delta_after_gc": 7319448,
+      "rss_delta": 150421504
+    }
+  ]
+}

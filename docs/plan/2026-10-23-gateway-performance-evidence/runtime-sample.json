@@ -1,0 +1,122 @@
+{
+  "scope": "existing local PID only, 60s low-rate health reads; no load injected; ps CPU is instantaneous/reporting-window not interval CPU",
+  "samples": [
+    {
+      "elapsed_s": 0,
+      "pid": 96798,
+      "ps_cpu_pct": 0.0,
+      "rss_kib": 229648,
+      "cpu_time": "20:34.12",
+      "health_status": 200,
+      "health_ms": 8.66
+    },
+    {
+      "elapsed_s": 5,
+      "pid": 96798,
+      "ps_cpu_pct": 0.1,
+      "rss_kib": 229760,
+      "cpu_time": "20:34.12",
+      "health_status": 200,
+      "health_ms": 1.42
+    },
+    {
+      "elapsed_s": 10,
+      "pid": 96798,
+      "ps_cpu_pct": 0.1,
+      "rss_kib": 229792,
+      "cpu_time": "20:34.13",
+      "health_status": 200,
+      "health_ms": 1.31
+    },
+    {
+      "elapsed_s": 15,
+      "pid": 96798,
+      "ps_cpu_pct": 0.0,
+      "rss_kib": 229840,
+      "cpu_time": "20:34.14",
+      "health_status": 200,
+      "health_ms": 2.2
+    },
+    {
+      "elapsed_s": 20,
+      "pid": 96798,
+      "ps_cpu_pct": 0.0,
+      "rss_kib": 229888,
+      "cpu_time": "20:34.14",
+      "health_status": 200,
+      "health_ms": 0.9
+    },
+    {
+      "elapsed_s": 25,
+      "pid": 96798,
+      "ps_cpu_pct": 0.0,
+      "rss_kib": 229936,
+      "cpu_time": "20:34.15",
+      "health_status": 200,
+      "health_ms": 0.93
+    },
+    {
+      "elapsed_s": 30,
+      "pid": 96798,
+      "ps_cpu_pct": 0.0,
+      "rss_kib": 230000,
+      "cpu_time": "20:34.15",
+      "health_status": 200,
+      "health_ms": 1.45
+    },
+    {
+      "elapsed_s": 35,
+      "pid": 96798,
+      "ps_cpu_pct": 0.1,
+      "rss_kib": 230032,
+      "cpu_time": "20:34.16",
+      "health_status": 200,
+      "health_ms": 1.62
+    },
+    {
+      "elapsed_s": 40,
+      "pid": 96798,
+      "ps_cpu_pct": 0.1,
+      "rss_kib": 230080,
+      "cpu_time": "20:34.16",
+      "health_status": 200,
+      "health_ms": 1.86
+    },
+    {
+      "elapsed_s": 45,
+      "pid": 96798,
+      "ps_cpu_pct": 0.1,
+      "rss_kib": 230144,
+      "cpu_time": "20:34.17",
+      "health_status": 200,
+      "health_ms": 2.13
+    },
+    {
+      "elapsed_s": 50,
+      "pid": 96798,
+      "ps_cpu_pct": 0.1,
+      "rss_kib": 230160,
+      "cpu_time": "20:34.67",
+      "health_status": 200,
+      "health_ms": 2.39
+    },
+    {
+      "elapsed_s": 55,
+      "pid": 96798,
+      "ps_cpu_pct": 0.1,
+      "rss_kib": 230160,
+      "cpu_time": "20:34.67",
+      "health_status": 200,
+      "health_ms": 1.34
+    },
+    {
+      "elapsed_s": 60,
+      "pid": 96798,
+      "ps_cpu_pct": 0.0,
+      "rss_kib": 230160,
+      "cpu_time": "20:34.68",
+      "health_status": 200,
+      "health_ms": 0.86
+    }
+  ]
+}

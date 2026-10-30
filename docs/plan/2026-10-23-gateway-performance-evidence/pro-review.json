@@ -1,0 +1,46 @@
+{
+  "status": "research_finalized_not_product_acceptance",
+  "account": "a",
+  "single_account_reason": "only account registered",
+  "conversation": "https://chatgpt.com/c/6adb4d39-59b4-83e8-a78d-f3f67e706ca1",
+  "rounds_used": 3,
+  "round_limit": 5,
+  "rounds": [
+    {
+      "round": 1,
+      "complete": true,
+      "pro_verified": true,
+      "input_attachments_verified": true,
+      "requested_model": "gpt-6-pro",
+      "response_sha256": "3cfbde31e3f2474c4832ed662f6ff44e09533e9a0b3adce755eb8d787cf80bb7",
+      "sent_attachment_cards": [
+        "source-bundle.md"
+      ]
+    },
+    {
+      "round": 2,
+      "complete": true,
+      "pro_verified": true,
+      "input_attachments_verified": true,
+      "requested_model": "gpt-6-pro",
+      "response_sha256": "488ee60e79cfefd4bd3f154183a8b87498f0512b148f5772f24c6b41bf245a0b",
+      "sent_attachment_cards": [
+        "round-2-material.md"
+      ]
+    },
+    {
+      "round": 3,
+      "complete": true,
+      "pro_verified": true,
+      "input_attachments_verified": true,
+      "requested_model": "gpt-6-pro",
+      "response_sha256": "3c5c20d2e1f9ae230ad71464769647cea376ecf6df3d71e75a1d91cb67a38514",
+      "sent_attachment_cards": [
+        "round-3-material.md"
+      ]
+    }
+  ],
+  "final_verdict": "可定稿，无阻塞项",
+  "original_materials": "/Users/wangyixiao/.octoworkflow/local/research/2026-10-23-anyvia-gateway-performance",
+  "final_changes_after_R3": "G5 non-blocking wording: requests -> static function calls; completion receipt and document index only"
+}

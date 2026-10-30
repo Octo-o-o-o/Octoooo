@@ -8,7 +8,7 @@ import {
   assertPersistentPathCollisions,
   createPrivateFileIfAbsent,
   ensurePrivateDirectory,
-  readRegularFileSync,
+  regularFileLinesSync,
   repairPrivateJsonlTail,
   privateFileRevision,
   type PrivateCreationTracker,
@@ -132,7 +132,7 @@ export class EventJournal {
   reconcileJsonl(): void {
     this.discardIncompleteJsonlTail();
     const known = this.jsonlEventIds();
-    for (const id of this.store.listEventIds()) {
+    for (const id of this.store.iterateEventIds()) {
       if (known.has(id)) continue;
       const event = this.store.getEvent(id);
       if (event !== null) this.writeJsonl(event);
@@ -148,19 +148,12 @@ export class EventJournal {
   private jsonlEventIds(): Set<string> {
     if (this.jsonlIds !== null) return this.jsonlIds;
     const ids = new Set<string>();
-    const content = readRegularFileSync(this.logPath);
-    if (content.length > 0) {
-      for (const line of content.split("\n")) {
-        if (line.length === 0) continue;
-        try {
-          const parsed = JSON.parse(line) as { event_id?: unknown };
-          if (typeof parsed.event_id === "string") {
-            ids.add(parsed.event_id);
-          }
-        } catch {
-          continue;
-        }
-      }
+    for (const line of regularFileLinesSync(this.logPath)) {
+      if (line.length === 0) continue;
+      try {
+        const parsed = JSON.parse(line) as { event_id?: unknown };
+        if (typeof parsed.event_id === "string") ids.add(parsed.event_id);
+      } catch { /* Preserve the existing malformed-line recovery semantics. */ }
     }
     this.jsonlIds = ids;
     return ids;

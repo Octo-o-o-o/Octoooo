@@ -1,0 +1,11 @@
+{"at":"2026-10-26T10:24:38.295Z","type":"status","status":"queued"}
+{"at":"2026-10-26T10:24:38.322Z","type":"status","status":"uploading"}
+{"at":"2026-10-26T10:24:58.174Z","type":"status","status":"submitted"}
+{"at":"2026-10-26T10:24:58.180Z","type":"status","status":"waiting"}
+{"at":"2026-10-26T10:25:25.481Z","type":"status","status":"answered"}
+{"at":"2026-10-26T10:25:25.489Z","type":"answered","round":1,"answerSha256":"971e8e49e78738cff83c88ed41be9e277318b77cc07ed9b9abc88f72982fb1a9"}
+{"at":"2026-10-26T10:25:25.494Z","type":"status","status":"adjudicating"}
+{"at":"2026-10-26T10:25:35.206Z","type":"verdict","round":1,"verdict":"rejected","done":false}
+{"at":"2026-10-26T10:25:35.211Z","type":"status","status":"queued"}
+{"at":"2026-10-26T10:25:35.223Z","type":"status","status":"uploading"}
+{"at":"2026-10-26T10:25:55.162Z","type":"status","status":"failed","stopReason":"send button not found (composer 222 chars)"}

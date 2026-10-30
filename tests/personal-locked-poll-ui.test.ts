@@ -63,6 +63,12 @@ it("UPGRADE.T01.821 locked status polling preserves current recovery input but c
       // The workspace and page both poll real status every 8 seconds; hold all responses in this observation batch.
       await reached;
       await expect.poll(() => states.length - batchStart, { timeout: 12000 }).toBeGreaterThanOrEqual(2);
+      if (generations.length === 0) {
+        // Keep both real status responses pending across the next 8s poll tick.
+        // There must still be only the provider's request and the page's request.
+        await page.waitForTimeout(8500);
+        expect(states.length - batchStart).toBe(2);
+      }
       await passphrase.fill(secret);
       expect(await page.getByRole("button", { name: "解锁资料库", exact: true }).isEnabled()).toBe(true);
       release!(); await finished;

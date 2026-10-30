@@ -1,0 +1,15 @@
+{
+  "apps/web/src/owner/main.tsx": "3e949ce809f6154b5b483e3cb4b8faec09d23f99c7dea5d516b48c3b0876b848",
+  "apps/web/src/owner/client.ts": "fad6b5924a94bb4c53f922f4665af246742308c08fe97d811970a329a64e0ae1",
+  "apps/web/src/owner/personal.tsx": "ecb15d5dba8bd144aebeb3d3836136795ba2aa8c31d96ff000167ddb1d391df6",
+  "apps/web/src/owner/workspace-records.tsx": "e46c135a9c957b1e1ec28a4743f1253cd1dc6cc5c43a98b081d9e7a0edd959a5",
+  "apps/web/src/owner/personal-backup.tsx": "8779e040f0f04513def63ddfe596a5788f7989b215193ef7e8ad31f5c4d26ff3",
+  "apps/web/src/owner/backup-callback.ts": "f085cc2dbd390827cfb291a2d4b5cb09e84c8aa9fbb048689284aae8e7f4983e",
+  "apps/web/src/shared/page-boundary.tsx": "8cf0073564d08e6a01f9dbfcad356c12a18c87c1a3cabefce77e070e28c287f8",
+  "apps/web/draft-offline-plugin.ts": "2f05d2b90f78fd482bc5a1224431700ba1c4763d37d185adbad9c27827c7255a",
+  "tests/owner-client-cancellation.test.ts": "026b47178d17fb9bb15e59511c7ff81fd683bf28ac35b41ce8887d0fa2df67a7",
+  "tests/personal-search-ui.test.ts": "ae63c8cde8bd97d6b280db0c3116d8c8c69e38bfcd796c90f80b6e8a6d063d5d",
+  "tests/personal-locked-poll-ui.test.ts": "f9054b7e5133a6ef584fb16aeb0b88e1bb934d83eb4ee6abc5e718b0641c98fc",
+  "tests/product-navigation-ui.test.ts": "b9fda72a10c1e0495a7335768dc62e61411092eaa67ef7d4c32848c1a41d954f",
+  "tests/web-static-cache.test.ts": "c6ee6bccdb099c476ac21ab34d1e71726efd5b6c6c0dc40e36ebd744b849e7fb"
+}

@@ -52,6 +52,8 @@ function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelect
   const draftEvent = useRef(crypto.randomUUID());
   const observedVault = useRef<PersonalVaultStatus | null>(null);
   const generation = useRef(0), activeSpace = useRef(""), operationActive = useRef(false);
+  const statusRequest = useRef<AbortController | null>(null);
+  const [searching, setSearching] = useState(false);
   const searchRequest = useRef<AbortController | null>(null), searchTimer = useRef<number | null>(null), searchTimeout = useRef<number | null>(null);
   const searchAttempts = useRef(0), appliedQuery = useRef(""), searchSnapshot = useRef<PersonalRecordSearchSnapshot | null>(null);
   const post = <T,>(path: string, body: unknown) => client.request<T>(api + path, { method: "POST", body: JSON.stringify(body) });
@@ -64,6 +66,7 @@ function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelect
   }
   function clearSearch() { cancelSearch(); setSearchResult(null); searchSnapshot.current = null; appliedQuery.current = ""; searchAttempts.current = 0; setPollPaused(false); setRecords([]); }
   function clearSensitive() {
+    statusRequest.current?.abort(); statusRequest.current = null; setSearching(false);
     setDataOwner(false);
     setDraftBusy(false);setRestoredTarget(null);setRecoveryReview(null);
     clearSearch();
@@ -106,7 +109,7 @@ function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelect
         searchTimer.current = null;
         if (epoch !== generation.current || activeSpace.current !== selected || document.hidden) return;
         void run(next => searchPage(next, selected, search));
-      }, Math.min(2500, 750 + searchAttempts.current * 100));
+      }, Math.min(2500, 100 * 2 ** Math.min(searchAttempts.current - 1, 5)));
     } else if (result.reason === "building") setPollPaused(true);
   }
   async function searchPage(epoch: number, selected: string, search: string, cursor?: string) {
@@ -137,7 +140,22 @@ function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelect
     setSpaces(result.spaces); setSpaceId(next); activeSpace.current = next;if(next)onSpaceSelected?.(next);
     if (next) await searchPage(epoch, next, search);
   }
+  async function search(epoch: number) {
+    const selected = activeSpace.current, needle = query;
+    setSearching(true); searchAttempts.current = 0; setPollPaused(false);
+    try {
+      const status = await client.request<PersonalVaultStatus>(api + "vault");
+      if (epoch !== generation.current) return;
+      const changed = receiveStatus(status);
+      if (status.state !== "unlocked") return;
+      if (changed || !selected || activeSpace.current !== selected) { await load(epoch, selected); return; }
+      // Retain only the displayed, same-scope result while replacing this query.
+      // Snapshot and authorization checks in acceptSearch still apply to the response.
+      await searchPage(epoch, selected, needle);
+    } finally { if (epoch === generation.current) setSearching(false); }
+  }
   async function run(action: (epoch: number) => Promise<void>) {
+    statusRequest.current?.abort(); statusRequest.current = null;
     const epoch = ++generation.current; cancelSearch(); operationActive.current = true; setBusy(true); setMessage(""); setPreview(null);
     try { await action(epoch); }
     catch (error) {
@@ -167,19 +185,21 @@ function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelect
     document.addEventListener("visibilitychange", visibility);
     // Remote lock detection; this interval never unlocks or submits business actions.
     const timer = window.setInterval(() => {
-      if (document.hidden || operationActive.current) return;
-      const epoch = generation.current;
-      void client.request<PersonalVaultStatus>(api + "vault").then(status => {
-        if (epoch !== generation.current) return;
+      if (document.hidden || operationActive.current || statusRequest.current) return;
+      const epoch = generation.current, controller = new AbortController(); statusRequest.current = controller;
+      const current = () => epoch === generation.current && !controller.signal.aborted;
+      void client.request<PersonalVaultStatus>(api + "vault", { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) }).then(status => {
+        if (!current()) return;
         const selected = activeSpace.current;
         const changed = receiveStatus(status);
         if (status.state !== "unlocked") { generation.current++; setBusy(false); }
         else if (changed || !activeSpace.current) {
           void run(next => load(next, selected));
         }
-      }).catch(() => { if (epoch === generation.current) { generation.current++; clearSensitive(); setVault(null); setBusy(false); } });
+      }).catch(() => { if (current()) { generation.current++; clearSensitive(); setVault(null); setBusy(false); } })
+        .finally(() => { if (statusRequest.current === controller) statusRequest.current = null; });
     }, 8000);
-    return () => { generation.current++; cancelSearch(); stop(); window.clearInterval(timer); document.removeEventListener("visibilitychange", visibility); };
+    return () => { generation.current++; statusRequest.current?.abort(); statusRequest.current = null; cancelSearch(); stop(); window.clearInterval(timer); document.removeEventListener("visibilitychange", visibility); };
   }, [client]);
 
   function lock() {
@@ -288,7 +308,7 @@ function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelect
             <label htmlFor="personal-case">{t("owner.personal.case")}</label><input id="personal-case" maxLength={200} required={draft.kind === "case_requirement"} value={draft.caseId} onChange={event => setDraft({ ...draft, caseId: event.target.value })} />
             <p>{t("owner.personal.ownerSource")}</p><div className="personal-actions"><button className="btn primary" disabled={!!recoveryReview}>{t("owner.personal.save")}</button>{editing ? <button className="btn" type="button" onClick={() => { setRestoredTarget(null);setRecoveryReview(null);setEditing(null); setDraft(emptyDraft()); }}>{t("owner.personal.cancelEdit")}</button> : null}</div>
           </fieldset></form></section>
-          <section className="personal-card"><h2>{t("owner.personal.records")}</h2><form className="personal-search" onSubmit={event => { event.preventDefault(); void run(epoch => load(epoch, spaceId, query)); }}><label htmlFor="personal-query">{t("owner.personal.search")}</label><input id="personal-query" maxLength={200} value={query} disabled={busy} onChange={event => setQuery(event.target.value)} /><button className="btn" disabled={busy}>{t("owner.personal.searchButton")}</button></form>
+          <section className="personal-card"><h2>{t("owner.personal.records")}</h2><form className="personal-search" onSubmit={event => { event.preventDefault(); void run(search); }}><label htmlFor="personal-query">{t("owner.personal.search")}</label><input id="personal-query" maxLength={200} value={query} disabled={busy} onChange={event => setQuery(event.target.value)} /><button className="btn" disabled={busy}>{t("owner.personal.searchButton")}</button></form>
             <div className="personal-actions"><button className="btn" disabled={busy || !spaceId} onClick={() => void run(async epoch => {
               clearSearch();
               const result = await post<PersonalRecordSearchResult>("search-index", { action: "rebuild", spaceId });
@@ -296,6 +316,7 @@ function PersonalBody({client,initialSpaceId="",initialRecordId="",onSpaceSelect
               if (result.state === "ready") await searchPage(epoch, spaceId, query);
               else acceptSearch(epoch, spaceId, query, result, false);
             })}>重建当前空间搜索索引</button></div>
+            {searching && <p role="status">正在搜索…{records.length ? "仍显示上次结果，搜索完成后更新。" : ""}</p>}
             {searchResult?.state === "not_ready" ? <div role="status" data-testid="personal-search-progress">
               <p>{searchResult.reason === "building" ? "正在建立本节点内存搜索索引，资料尚未加载。" : searchResult.reason === "budget_limited" ? "当前空间索引达到资源预算，暂时无法搜索。资料未被删除，也不会改用无界全库扫描。" : searchResult.reason === "stale" ? "搜索索引已失效，请刷新资料或明确重建索引。" : "搜索索引建立失败，请检查节点后明确重建索引。"}</p>
               {searchResult.progress ? <p>已索引 {searchResult.progress.indexed} / {searchResult.progress.total} 条</p> : <p>节点未提供可确认的进度。</p>}

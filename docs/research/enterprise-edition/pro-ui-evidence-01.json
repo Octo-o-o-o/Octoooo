@@ -1,0 +1,30 @@
+{
+  "observed_at": "2026-10-26T10:35:29.696Z",
+  "identity": "primary-personal-chrome-yixiao",
+  "attempt": "57a72328cfe6472eab9ba5b5aaafce55",
+  "materials": "Frozen text prompt, no attachments",
+  "response": "pro-response-01.md",
+  "observation_only": true,
+  "completionVisible": true,
+  "messageIds": [],
+  "model": [
+    "思考强度\nPro"
+  ],
+  "responseCopyControls": [],
+  "turnStates": [
+    {
+      "messageIds": null,
+      "state": "complete"
+    }
+  ],
+  "url": "https://chatgpt.com/c/6adf2836-9a6c-83ea-8efe-d40cfd3801b1",
+  "download": {
+    "name": "2026-10-26-enterprise-edition-strategy.md",
+    "archive": "pro-report-01-original.md",
+    "bytes": 56994,
+    "sha256": "2ff6fece999bbf299625db4d416b1176d4a48824519c6ee8708ab9fd921ad6a6",
+    "library_url": "https://chatgpt.com/library?file_id=libfile_27a6db1b28dc819180a2ffd3a5904dc1&account_id=personal",
+    "observed_download_ui": "下载 → 原始文件"
+  },
+  "screenshot": "pro-complete-01.png"
+}

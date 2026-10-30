@@ -6,7 +6,7 @@ import type { IntegrationExecutionTransactions, IntegrationOffer } from '../../e
 import type {TxScope} from '../../execution/ports/database.js';
 import {integrationNeedsStrongAuthentication} from '../ports/integration-strong-auth.js';
 import {integrationHistoryReceiptDigest} from '@anyvia/contracts/integration-history';
-export interface IntegrationActorAuthority { assert(actor: IntegrationActor, mutation: boolean): Promise<void>;assertCurrent(actor:IntegrationActor,mutation?:boolean):void }
+export interface IntegrationActorAuthority { assert(actor: IntegrationActor, mutation: boolean): Promise<void>;assertCurrent(actor:IntegrationActor,mutation?:boolean):void;claimBoundedTestTask?(actor:IntegrationActor,draft:IntegrationDraft):void }
 /** In-process ORIGINAL identity check. A Promise cannot protect a later
  * synchronous dispatch/write boundary and is never an execution credential. */
 export function assertIntegrationActorCurrent(authority:IntegrationActorAuthority,actor:IntegrationActor,mutation=false):void{
@@ -69,7 +69,7 @@ export class IntegrationCommands {
       // UV once-consumption committed with Original staging. Confirm its new
       // antirollback watermark BEFORE marking an external attempt; an unknown
       // Recovery ACK leaves this exact operation safely staged for inquiry.
-      if(integrationNeedsStrongAuthentication(record.command.operation)){await this.identities.assert(actor,true);assertIntegrationActorCurrent(this.identities,actor,true);}
+      if(integrationNeedsStrongAuthentication(record.command.operation)||record.command.operation==='task.create'){await this.identities.assert(actor,true);assertIntegrationActorCurrent(this.identities,actor,true);}
       if(this.original.beginExecution(actor,record.key)){
       // The source marks this boundary durably before the external call. Even
       // a successful return is read back before confirming the source mapping.

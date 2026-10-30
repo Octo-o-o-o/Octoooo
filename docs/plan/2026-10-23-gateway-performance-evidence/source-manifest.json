@@ -1,0 +1,196 @@
+{
+  "head": "a65fa427a30db2ee1cbe73aeccf8351178062de1",
+  "drift_at_check": [],
+  "files": [
+    {
+      "path": "apps/gateway/src/gateway.ts",
+      "sha256": "3c490f09818fd0154c060ce6a4fac150601a4089000dd05152453e659c0282a5",
+      "lines": 1003
+    },
+    {
+      "path": "apps/gateway/src/gateway/protocol-adapter.ts",
+      "sha256": "090f45419710f4fa2af00b327d52f2ef1c1de88a084bcf2951cb4f50864f77f1",
+      "lines": 1665
+    },
+    {
+      "path": "apps/gateway/src/gateway/transport.ts",
+      "sha256": "fe5c13436bc678c15e135226622d6dd54d09af6286ef56613b4c804b85cce002",
+      "lines": 40
+    },
+    {
+      "path": "apps/gateway/src/gateway/static.ts",
+      "sha256": "4ecc98026bbf8757913a610b64f9a90f6b22f0dbaf11ea2b8ef6015a6562f090",
+      "lines": 74
+    },
+    {
+      "path": "apps/gateway/src/gateway/validation.ts",
+      "sha256": "40eb97dfd804c428c53cad26ebe2ea7ec8d37c30363323039122d0353891793c",
+      "lines": 188
+    },
+    {
+      "path": "apps/gateway/src/gateway/workers.ts",
+      "sha256": "8bd30444e86efd46de42b7a98cf72ee02de6cfd4291652510718af3d93d7be10",
+      "lines": 36
+    },
+    {
+      "path": "apps/gateway/src/modules/sync/application/service.ts",
+      "sha256": "5d2a1feaefea3e6d4ddebca9265085ab032e7e2467f1986ebbd55dda4b84a539",
+      "lines": 140
+    },
+    {
+      "path": "apps/gateway/src/modules/sync/ports/repository.ts",
+      "sha256": "2a8f8666206c8478ae1b113ae49134fa9994730a637370a84b47b1af4be5e64e",
+      "lines": 31
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/sync.ts",
+      "sha256": "13eb4d5e9456fdc9a6d27f8e30361f07401340d8c5e009a8148d64e13c3feaf9",
+      "lines": 65
+    },
+    {
+      "path": "apps/gateway/src/events.ts",
+      "sha256": "af694bf759ba1139ea2bbccb998ab7380c7996cdbf3a35a199683b3a08997bdd",
+      "lines": 168
+    },
+    {
+      "path": "apps/gateway/src/private-fs.ts",
+      "sha256": "f9438aa431343e4fc85f8b314f878073ac0ca31c6cbefb10b5bb4f7cd82f47a1",
+      "lines": 1329
+    },
+    {
+      "path": "apps/gateway/src/store.ts",
+      "sha256": "bc7af166cebe899c20c7f04e6a15c0b16a7946cf9009863f6e69e65ea52a7be9",
+      "lines": 1531
+    },
+    {
+      "path": "apps/gateway/src/adapters/session-scan.ts",
+      "sha256": "26f6c04da1edeb85a03475d186b413da217915c230e9e21c99236bdd634f5d18",
+      "lines": 1352
+    },
+    {
+      "path": "apps/gateway/src/adapters/session-tokens.ts",
+      "sha256": "7f99b02a9fd270e8b7b4f7162a742a7b0c375f632324fa1304bb338054560942",
+      "lines": 199
+    },
+    {
+      "path": "apps/gateway/src/adapters/session-local.ts",
+      "sha256": "95cd84cef7c6ed45327ff8aec84edad13a5fc0295474a73fef0983d85d75a700",
+      "lines": 286
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-native-status.ts",
+      "sha256": "746d9de8240398e250fb43106cccfe1c8731775c9f68d531c6912148f554a5c5",
+      "lines": 60
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+      "sha256": "2f2981e5c4dc6ab0017294af58c84c1470881160207cc54bd6f778ac34f2e100",
+      "lines": 586
+    },
+    {
+      "path": "apps/gateway/src/backup-cloud/service.ts",
+      "sha256": "e6629bc5fbb25ba5cb1074231d0274e87c13b39b492d82e847e21091332c75b8",
+      "lines": 77
+    },
+    {
+      "path": "apps/gateway/src/backup-cloud/maintenance.ts",
+      "sha256": "5979ce6b6cd4b86bb21324a859bc8aad58b69140b1665b80f5cf7ccf4d0b0ea4",
+      "lines": 34
+    },
+    {
+      "path": "apps/gateway/src/modules/execution/application/scheduler.ts",
+      "sha256": "39cb272642161a1d9521b2ea6620be586745819cb42bb52d7fb0b582eafa1105",
+      "lines": 142
+    },
+    {
+      "path": "apps/gateway/src/modules/execution/application/scheduler-coordinator.ts",
+      "sha256": "e97f37fcd7ae36054c9e9315a264c249fda9d021eb6fcca0343aa91f4d9e7fed",
+      "lines": 34
+    },
+    {
+      "path": "apps/gateway/src/adapters/execution-reads.ts",
+      "sha256": "563676fdfa07530e1e42aba402d802427886543fddadc02766e1a7cba4c5ce05",
+      "lines": 12
+    },
+    {
+      "path": "apps/gateway/src/gateway/execution-composition.ts",
+      "sha256": "e33bb2ae8e9ea0f693da04524cbfe78b7a27db7ea9dfebfd4e3be80a2bec92e9",
+      "lines": 92
+    },
+    {
+      "path": "apps/gateway/src/modules/attention/application/service.ts",
+      "sha256": "437d39db59804724b186ae9d6089159c97f59d2b46e94358bb8d1af0b1a5a311",
+      "lines": 113
+    },
+    {
+      "path": "apps/gateway/src/modules/source-delivery/application/service.ts",
+      "sha256": "0effcd7db481c989f2c6ccb73dcf35507e7d03b23eed0ccd939ff635b143b55b",
+      "lines": 88
+    },
+    {
+      "path": "apps/gateway/src/quota.ts",
+      "sha256": "62e20ab7cb2e1aa63a3dbeccf683ad02973f9d2db8ce954dc0080620f20be6dd",
+      "lines": 22
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-search-index.ts",
+      "sha256": "bd6eba6db9b27eb6ad80f49118a1101bbae339375129a2220e0d1a43cbc5e9ed",
+      "lines": 79
+    },
+    {
+      "path": "docs/review/2026-10-20-main-reconciliation.md",
+      "sha256": "1a6379264f140d5d09d8b4df65179b1e312f81e9c534921098a1dfde79f38266",
+      "lines": 79
+    },
+    {
+      "path": "docs/review/2026-10-13-security-performance/performance-followup/raw/backend.md",
+      "sha256": "085b03021700160badf2fee149a572d5de5b0f10e7f2a1739d709d2b86c4008c",
+      "lines": 87
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/human-response-worker.ts",
+      "sha256": "5845b3a1469870f2679375ba1ca08598e7e4b6a955068e5fbde07d5cc5b688fb",
+      "lines": 27
+    },
+    {
+      "path": "apps/gateway/src/gateway/resources-http.ts",
+      "sha256": "32b96dc61995598d50de5c92c83c94a39946dffaafd1e03422569407f2a33fcf",
+      "lines": 61
+    },
+    {
+      "path": "apps/gateway/src/modules/activity/application/device-query.ts",
+      "sha256": "afbdd641e861d406ca8ebe970e70caa9e1babe06002f48c2ed9a8c4e5703521d",
+      "lines": 71
+    },
+    {
+      "path": "packages/client/src/session.ts",
+      "sha256": "42b9315683790f0c5a4958fb5c07e3f1c793d32cf34576b66efcdb101882fe83",
+      "lines": 161
+    },
+    {
+      "path": "packages/client/src/client.ts",
+      "sha256": "4e86940bbe7c9d7de0db2b8a0ae13e94b1e6b59d94083641ce233a8420f3f858",
+      "lines": 253
+    },
+    {
+      "path": "apps/gateway/src/gateway/personal-human-runtime.ts",
+      "sha256": "e40b070b5d23d3a48796728c047b618d7c7bd58ee222bba87cae9e54c88fbe0e",
+      "lines": 39
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-native-status-schema.ts",
+      "sha256": "4db542353f361968302e40d7bd0d9c0ebf8c471cccf114a4fbe9705a5d133558",
+      "lines": 10
+    },
+    {
+      "path": "apps/gateway/src/modules/authorization/application/service.ts",
+      "sha256": "8825e6c0d6e3f6009bea12a7e55c0e4a75bb559086d13bbb664a525e6e6fe45f",
+      "lines": 252
+    },
+    {
+      "path": "apps/gateway/src/modules/sync/domain/records.ts",
+      "sha256": "7a37f0f64c33b64c925fe0d02c94136541414b89b9eab7b9b9fb864acf55f891",
+      "lines": 5
+    }
+  ]
+}

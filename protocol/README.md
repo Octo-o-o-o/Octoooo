@@ -45,6 +45,8 @@ HTTP and WebSocket operation indices are exported as `@anyvia/contracts/openapi.
 
 Owner Console 成功回执使用 `@anyvia/contracts/owner`（Node）和 `@anyvia/contracts/browser/owner`（浏览器）的专用校验入口；Device 的根入口及 `./browser/r6` 不导出或打包这些 Owner 校验器。所有 schema 以仓根 `protocol/docs/contracts` 为权威，仓根 `docs/contracts` 为逐字节生成镜像。
 
+`@anyvia/contracts/browser/owner-lazy` 提供 `loadOwnerHttpValidator(kind)`，返回对应的 `(value: unknown) => boolean` 校验函数。默认首屏契约随入口加载，其余按功能加载同源 ESM 模块；使用相同 Ajv 配置与 schema。调用方应在发送请求前等待校验器，并在等待结束后重新核对取消与身份代次；加载失败不能作为成功回执，也不能自动重发写操作。函数只校验 schema，路径、请求参数关联与授权仍由调用方检查。原 `./browser/owner` 同步接口保留。
+
 Node 的 `@anyvia/contracts/integration-history` 提供独立的历史 command/receipt 读取及 schema-2 minimal receipt 摘要。原归档位于 `compatibility/integration`，保留固定版本和实际来源摘要，构建使用分离校验器；旧值不会转换为当前准入命令。当前严格入口仍为 `./integration`。历史读取不授予执行、Memory 披露或重放资格；未知版本拒绝，Native 兼容仍须实测。
 
 Node 的 `@anyvia/contracts/integration-memory-lifecycle` 定义实际 receiver、原生 compilation attestation、仅摘要 preflight 和按实际主体/用途绑定的 source-use proof。外来来源提案通过 resolve→compile→prepare→submit→get 原命令链，先核源授权再传元数据，正文交原服务的短期一次性写闸。`authorizeIntegrationMemorySourceUse` 和 submit 验证 helper 自己生成 nonce、记录本地双时钟；客户端转发的 status 不能替代接收方的新鲜检查。这些 helpers 不创建原许可、云端 proposal、body permit 或执行权威；产品装配与真实引擎仍须单独验证。

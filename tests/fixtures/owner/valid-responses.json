@@ -1,0 +1,2046 @@
+{
+  "activity-detail": {
+    "activity": {
+      "schema_version": "1.1.0",
+      "id": "00000000-0000-4000-8000-000000000001",
+      "owner": "a",
+      "correlation_id": "00000000-0000-4000-8000-000000000001",
+      "title": "a",
+      "body": "a",
+      "source": {
+        "id": "h8",
+        "kind": "source"
+      },
+      "urgency": "high",
+      "sensitivity": "low",
+      "presentation_request": "full",
+      "actions": [],
+      "status": "dismissed",
+      "created_at": "2026-10-23T00:00:00Z",
+      "updated_at": "2026-10-23T00:00:00Z",
+      "read_at": "2026-10-23T00:00:00Z",
+      "dismissed_at": "2026-10-23T00:00:00Z",
+      "deliveries": []
+    }
+  },
+  "activity-page": {
+    "activities": [],
+    "next_cursor": null
+  },
+  "approval": {
+    "device_id": "",
+    "role": "surface",
+    "target": "web-surface",
+    "scopes": [],
+    "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "event_id": "",
+    "protocol_version": "1.0.0",
+    "capabilities": [],
+    "profile": {
+      "form_factor": "computer",
+      "occasion": "work",
+      "mobility": "mobile",
+      "presentation_cap": "silent",
+      "auth_class": "weak"
+    },
+    "profile_source": {
+      "form_factor": "owner_override",
+      "occasion": "owner_override",
+      "mobility": "owner_override",
+      "presentation_cap": "owner_override",
+      "auth_class": "owner_override"
+    }
+  },
+  "authorization": {
+    "authorization": {
+      "binding_id": "",
+      "generation": 0,
+      "mode": "legacy",
+      "grant": {
+        "source_ids": [],
+        "activity_ids": [],
+        "source_keys": [],
+        "include_history": true
+      },
+      "parent_id": null
+    }
+  },
+  "avatar-granted": {
+    "granted": true,
+    "version": 0,
+    "variant": ""
+  },
+  "avatar-published": {
+    "id": "ed14cba2e15d37825e7334ccaf7da19d",
+    "version": 0
+  },
+  "avatar-staged": {
+    "id": "ed14cba2e15d37825e7334ccaf7da19d",
+    "version": 0,
+    "staged": true,
+    "variants": []
+  },
+  "context": {
+    "context": "home",
+    "updated_at": "2026-10-23T00:00:00Z"
+  },
+  "context-update": {
+    "context": {
+      "context": "home",
+      "updated_at": "2026-10-23T00:00:00Z"
+    },
+    "event_id": ""
+  },
+  "devices": {
+    "devices": []
+  },
+  "feishu": {
+    "configured": false,
+    "enabled": false,
+    "failure": null
+  },
+  "granted": {
+    "granted": true
+  },
+  "hitl": {
+    "enabled": true,
+    "device_id": "a"
+  },
+  "management": {
+    "devices": [],
+    "providers": [],
+    "sources": [],
+    "consumption_keys": [],
+    "usage_keys": []
+  },
+  "pairing-attention": {
+    "schemaVersion": 1,
+    "pendingCount": 1,
+    "ignoredCount": 0,
+    "complete": true,
+    "requests": [
+      {
+        "code": "123456",
+        "deviceId": "PUBLIC-device",
+        "expiresAt": "2026-10-30T01:00:00.000Z",
+        "ignored": false,
+        "notificationKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ]
+  },
+  "pairings": {
+    "pairings": []
+  },
+  "personal-acp-invocations": {
+    "kind": "prepared",
+    "connectionId": "a",
+    "nativeSessionId": "a",
+    "instanceEpoch": "a",
+    "expiresAt": 1,
+    "model": "a",
+    "execution": "not_performed"
+  },
+  "personal-action": {
+    "id": "a",
+    "revision": 1,
+    "state": "confirmed",
+    "spaceId": "a",
+    "kind": "fact",
+    "semanticKey": "a",
+    "text": "a",
+    "source": {
+      "namespace": "a",
+      "eventId": "a",
+      "revision": 1,
+      "actor": "owner",
+      "derivedFrom": []
+    },
+    "purposes": [
+      "a"
+    ],
+    "validUntil": null,
+    "caseId": null,
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-artifacts": {
+    "artifacts": [],
+    "nextCursor": "a"
+  },
+  "personal-attachment": {
+    "id": "a",
+    "spaceId": "a",
+    "revision": 1,
+    "fileName": "a",
+    "mimeType": "a",
+    "byteLength": 0,
+    "sha256": null,
+    "createdAt": 0,
+    "state": "pending"
+  },
+  "personal-attachment-deletion": {
+    "deleted": true,
+    "storageDisposition": "removed",
+    "externalRetention": "not_erased"
+  },
+  "personal-attachment-links": {
+    "attachmentId": "a",
+    "attachmentRevision": 1,
+    "links": [],
+    "nextCursor": null
+  },
+  "personal-attachments": {
+    "attachments": [],
+    "nextCursor": null
+  },
+  "personal-attention-inbox": {
+    "spaceId": "a",
+    "items": [],
+    "nextCursor": "a",
+    "workerError": "a",
+    "deliveryChannel": "app_local"
+  },
+  "personal-attention-policy": {
+    "spaceId": "a",
+    "revision": 0,
+    "rule": {
+      "enabled": true,
+      "timeZone": "a",
+      "quiet": {
+        "days": [
+          0
+        ],
+        "startMinute": 0,
+        "endMinute": 0
+      },
+      "urgentDeadline": {
+        "withinMinutes": 1
+      },
+      "maxPerHour": 0,
+      "mergeMinutes": 0
+    },
+    "updatedAt": 0,
+    "quarantined": true
+  },
+  "personal-attention-return": {
+    "spaceId": "a",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "observedAt": 0,
+    "since": 0,
+    "caseRevision": 1,
+    "state": "open",
+    "request": "a",
+    "latestAmendment": {
+      "revision": 1,
+      "text": "a"
+    },
+    "changedSince": true,
+    "entries": [],
+    "coverage": "truncated",
+    "executionOutcome": "not_inferred"
+  },
+  "personal-attention-review": {
+    "spaceId": "a",
+    "observedAt": 0,
+    "samples": [],
+    "nextAfter": null,
+    "coverage": "sample",
+    "changesApplied": false
+  },
+  "personal-backup": {
+    "configured": true,
+    "profiles": [],
+    "jobs": [],
+    "restrictionSequence": 0,
+    "restrictionObservedAt": 0
+  },
+  "personal-candidate-permission": {
+    "clientId": "a",
+    "spaceId": "a",
+    "principalId": "a",
+    "purpose": "a",
+    "id": "a",
+    "caseId": "a",
+    "allowedKinds": [
+      "fact"
+    ],
+    "semanticKeys": [
+      "a"
+    ],
+    "source": {
+      "mode": "independent"
+    },
+    "state": "active",
+    "principal": {
+      "id": "a",
+      "providerId": "a",
+      "installationId": "a",
+      "hostKeyId": "a",
+      "hostId": "a",
+      "connectionId": "a",
+      "sessionId": "a",
+      "audience": "a",
+      "revision": 1,
+      "locality": "local"
+    },
+    "expected": {
+      "nodeId": "a",
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0
+    },
+    "recordRevisions": {},
+    "caseControlGeneration": 0,
+    "caseRevision": 0,
+    "expiresAt": 0,
+    "maxCalls": 0,
+    "maxBytes": 0,
+    "revision": 0,
+    "calls": 0,
+    "bytes": 0,
+    "createdAt": 0
+  },
+  "personal-candidate-permissions": {
+    "spaceId": "a",
+    "grants": [],
+    "nextCursor": ""
+  },
+  "personal-case": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "revision": 1,
+    "state": "open",
+    "controlGeneration": 1,
+    "hardConstraintsRevision": 1,
+    "originOwner": {
+      "kind": "anyvia",
+      "nodeId": "a"
+    },
+    "communicationHost": "owner",
+    "rawStatement": "a",
+    "interpretation": {
+      "text": "a",
+      "status": "candidate"
+    },
+    "expectations": [],
+    "hardConstraints": [],
+    "latestAmendment": {
+      "revision": 1,
+      "text": "a"
+    },
+    "lastControlReason": "a",
+    "remote": {
+      "state": "unknown",
+      "nativeRef": null
+    },
+    "executionConnected": false,
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-case-action": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "revision": 1,
+    "state": "open",
+    "controlGeneration": 1,
+    "hardConstraintsRevision": 1,
+    "originOwner": {
+      "kind": "anyvia",
+      "nodeId": "a"
+    },
+    "communicationHost": "owner",
+    "rawStatement": "a",
+    "interpretation": {
+      "text": "a",
+      "status": "candidate"
+    },
+    "expectations": [],
+    "hardConstraints": [],
+    "latestAmendment": {
+      "revision": 1,
+      "text": "a"
+    },
+    "lastControlReason": "a",
+    "remote": {
+      "state": "unknown",
+      "nativeRef": null
+    },
+    "executionConnected": false,
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-case-history": {
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "highestRevision": 1,
+    "entries": [],
+    "nextCursor": ""
+  },
+  "personal-case-version": {
+    "historical": true,
+    "case": {
+      "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "spaceId": "a",
+      "revision": 1,
+      "state": "open",
+      "controlGeneration": 1,
+      "hardConstraintsRevision": 1,
+      "originOwner": {
+        "kind": "anyvia",
+        "nodeId": "a"
+      },
+      "communicationHost": "owner",
+      "rawStatement": "a",
+      "interpretation": {
+        "text": "a",
+        "status": "candidate"
+      },
+      "expectations": [],
+      "hardConstraints": [],
+      "latestAmendment": {
+        "revision": 1,
+        "text": "a"
+      },
+      "lastControlReason": "a",
+      "remote": {
+        "state": "unknown",
+        "nativeRef": null
+      },
+      "executionConnected": false,
+      "createdAt": 0,
+      "updatedAt": 0
+    }
+  },
+  "personal-cases": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "revision": 1,
+    "state": "open",
+    "controlGeneration": 1,
+    "hardConstraintsRevision": 1,
+    "originOwner": {
+      "kind": "anyvia",
+      "nodeId": "a"
+    },
+    "communicationHost": "owner",
+    "rawStatement": "a",
+    "interpretation": {
+      "text": "a",
+      "status": "candidate"
+    },
+    "expectations": [],
+    "hardConstraints": [],
+    "latestAmendment": {
+      "revision": 1,
+      "text": "a"
+    },
+    "lastControlReason": "a",
+    "remote": {
+      "state": "unknown",
+      "nativeRef": null
+    },
+    "executionConnected": false,
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-claude-invocations": {
+    "kind": "prepared",
+    "connectionId": "a",
+    "instanceEpoch": "4---b-a1bac-81-d--7b--6a-e---b34c-1c",
+    "nativeSessionId": null,
+    "execution": "not_performed"
+  },
+  "personal-closure-witness": {
+    "id": "a",
+    "caseId": "a",
+    "spaceId": "a",
+    "caseRevision": 0,
+    "obligationSequence": 0,
+    "expiresAt": 0,
+    "checked": 0,
+    "batches": 0
+  },
+  "personal-connections": {
+    "id": "",
+    "spaceId": "",
+    "revision": 0,
+    "connectionEpoch": 0,
+    "nodeId": "",
+    "hostId": "",
+    "instanceId": "",
+    "accountBindingId": "",
+    "profileId": "",
+    "provider": "codex",
+    "label": "",
+    "state": "configured",
+    "expected": {
+      "nodeId": "",
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0
+    },
+    "createdAt": 0,
+    "updatedAt": 0,
+    "diagnostic": {
+      "binaryVersion": "",
+      "binarySHA256": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+      "schemaDigest": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+      "experimental": true,
+      "account": {
+        "state": "missing",
+        "mode": null,
+        "vendorAccountId": null,
+        "label": null
+      },
+      "policy": {
+        "readOnly": null,
+        "toolsDisabled": null,
+        "networkDisabled": null
+      },
+      "evidence": []
+    },
+    "defaultForQuestions": false,
+    "memoryAccess": "none",
+    "historyImport": "none"
+  },
+  "personal-context": {
+    "records": [],
+    "disclosure": false
+  },
+  "personal-data-context": {
+    "id": "a",
+    "digest": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+    "byteLength": 0,
+    "recordCount": 0,
+    "expiresAt": 0,
+    "disclosure": "not_sent"
+  },
+  "personal-data-context-list": {
+    "spaceId": "a",
+    "contexts": [],
+    "nextCursor": null
+  },
+  "personal-data-context-receipt": {
+    "id": "a",
+    "spaceId": "a",
+    "state": "erased",
+    "disclosure": "not_sent"
+  },
+  "personal-data-grant": {
+    "clientId": "a",
+    "kind": "processor_read",
+    "spaceId": "a",
+    "caseId": "a",
+    "principalId": "a",
+    "processingPurpose": "a",
+    "recordRevisions": {},
+    "fields": [],
+    "expiresAt": 0,
+    "maxUses": 1,
+    "maxBytes": 1,
+    "id": "a",
+    "revision": 1,
+    "state": "active",
+    "ownerId": "a",
+    "principal": {
+      "id": "a",
+      "providerId": "a",
+      "installationId": "a",
+      "hostKeyId": "a",
+      "hostId": "a",
+      "connectionId": "a",
+      "sessionId": "a",
+      "audience": "a",
+      "revision": 1,
+      "locality": "local"
+    },
+    "expected": {
+      "nodeId": "a",
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0
+    },
+    "createdAt": 0,
+    "attachmentSubjects": [
+      {
+        "id": "a",
+        "revision": 1,
+        "sha256": "1ed5e911609f06b1a063d0df1b893900b68e83302907a1a12c83cde6e961ae7f",
+        "byteLength": 1,
+        "mimeType": "audio/wav"
+      }
+    ]
+  },
+  "personal-data-grant-budget": {
+    "spaceId": "a",
+    "id": "a",
+    "grantRevision": 1,
+    "maxUses": 0,
+    "maxBytes": 0,
+    "uses_reserved": 0,
+    "bytes_reserved": 0,
+    "uses_consumed": 0,
+    "bytes_consumed": 0
+  },
+  "personal-data-grant-history": {
+    "spaceId": "a",
+    "id": "a",
+    "currentRevision": 1,
+    "firstAvailableRevision": 1,
+    "earlierHistoryUnavailable": true,
+    "entries": [],
+    "nextCursor": null
+  },
+  "personal-data-grant-list": {
+    "spaceId": "a",
+    "kind": "processor_read",
+    "grants": [],
+    "nextCursor": null
+  },
+  "personal-data-grant-version": {
+    "historical": true,
+    "grant": {
+      "clientId": "a",
+      "kind": "processor_read",
+      "spaceId": "a",
+      "caseId": "a",
+      "principalId": "a",
+      "processingPurpose": "a",
+      "recordRevisions": {},
+      "fields": [],
+      "expiresAt": 0,
+      "maxUses": 1,
+      "maxBytes": 1,
+      "id": "a",
+      "revision": 1,
+      "state": "active",
+      "ownerId": "a",
+      "principal": {
+        "id": "a",
+        "providerId": "a",
+        "installationId": "a",
+        "hostKeyId": "a",
+        "hostId": "a",
+        "connectionId": "a",
+        "sessionId": "a",
+        "audience": "a",
+        "revision": 1,
+        "locality": "local"
+      },
+      "expected": {
+        "nodeId": "a",
+        "authorityEpoch": 0,
+        "vaultGeneration": 0,
+        "restrictionSequence": 0
+      },
+      "createdAt": 0,
+      "attachmentSubjects": [
+        {
+          "id": "a",
+          "revision": 1,
+          "sha256": "1ed5e911609f06b1a063d0df1b893900b68e83302907a1a12c83cde6e961ae7f",
+          "byteLength": 1,
+          "mimeType": "audio/wav"
+        }
+      ]
+    }
+  },
+  "personal-data-principals": {
+    "principals": [],
+    "otherPrincipals": "requires_trusted_registration",
+    "externalDelivery": "not_attested",
+    "nextAfter": null
+  },
+  "personal-data-record-options": {
+    "state": "ready",
+    "spaceId": "",
+    "records": [],
+    "nextCursor": null
+  },
+  "personal-decision-auth": {
+    "ceremonyId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "options": {
+      "challenge": "a",
+      "rp": {
+        "name": "a",
+        "id": "a"
+      },
+      "user": {
+        "id": "a",
+        "name": "a",
+        "displayName": "a"
+      },
+      "pubKeyCredParams": [],
+      "timeout": 0,
+      "attestation": "none",
+      "excludeCredentials": [],
+      "authenticatorSelection": {
+        "userVerification": "required"
+      }
+    },
+    "expiresAt": 0
+  },
+  "personal-decision-auth-status": {
+    "available": false,
+    "reason": "node_not_configured"
+  },
+  "personal-decision-session": {
+    "expiresAt": 0,
+    "stepUpAvailable": true
+  },
+  "personal-device-access": {
+    "grants": []
+  },
+  "personal-device-artifacts": {
+    "clientId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "deviceId": "a",
+    "artifactId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "versionId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "sha256": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+    "expiresAt": 1,
+    "revision": 1,
+    "state": "active",
+    "expected": {
+      "nodeId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0
+    },
+    "deviceFingerprint": "a",
+    "bindingId": "a",
+    "deviceGeneration": 0,
+    "attachmentId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "attachmentRevision": 1,
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "createdAt": 1,
+    "title": "a"
+  },
+  "personal-device-input": {
+    "permission": {
+      "id": "4dFA132CeCDd-1BbdAeFB-1Ac-af-1d3BD61",
+      "revision": 1,
+      "state": "active",
+      "spaceId": "a",
+      "label": "a",
+      "deviceId": "a",
+      "deviceFingerprint": "a",
+      "bindingId": "a",
+      "deviceGeneration": 0,
+      "expected": {
+        "nodeId": "a",
+        "authorityEpoch": 1,
+        "vaultGeneration": 1,
+        "restrictionSequence": 0
+      },
+      "createdAt": 0,
+      "expiresAt": 1,
+      "target": {
+        "hostId": "a",
+        "connectionId": "4dFA132CeCDd-1BbdAeFB-1Ac-af-1d3BD61",
+        "connectionRevision": 1,
+        "connectionEpoch": 1,
+        "provider": "codex"
+      },
+      "caseScope": {
+        "caseId": "4dFA132CeCDd-1BbdAeFB-1Ac-af-1d3BD61",
+        "caseRevision": 1,
+        "controlGeneration": 1,
+        "hardConstraintsRevision": 1
+      },
+      "allowedParts": [
+        "text"
+      ],
+      "maxSubmissions": 1,
+      "perSubmission": {
+        "maxRequests": 1,
+        "maxCostMicros": 1,
+        "costUnit": "prompt-request"
+      }
+    }
+  },
+  "personal-device-media": {
+    "policy": {
+      "id": "a",
+      "permissionId": "a",
+      "permissionRevision": 1,
+      "spaceId": "a",
+      "deviceId": "a",
+      "expected": {
+        "nodeId": "a",
+        "authorityEpoch": 1,
+        "vaultGeneration": 1,
+        "restrictionSequence": 0
+      },
+      "revision": 1,
+      "expiresAt": 1,
+      "state": "active",
+      "upload": {
+        "mimeTypes": [
+          "image/jpeg"
+        ],
+        "maxItems": 1,
+        "maxItemBytes": 1,
+        "maxTotalBytes": 1
+      }
+    }
+  },
+  "personal-dispatch": {
+    "id": "a",
+    "state": "pending",
+    "revision": 1
+  },
+  "personal-dispatch-grant": {
+    "id": "a",
+    "hostId": "a",
+    "connectionId": "a",
+    "sessionId": "a",
+    "costUnit": "a",
+    "revision": 1,
+    "active": true,
+    "nativeRequestId": null,
+    "spaceId": "a",
+    "purpose": "a",
+    "recordIds": [],
+    "parameterDigest": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+    "expiresAt": 0,
+    "maxCalls": 1,
+    "maxCostMicros": 0
+  },
+  "personal-dispatches": {
+    "id": "a",
+    "state": "pending",
+    "revision": 1
+  },
+  "personal-execution": {
+    "kind": "memory_source_bound",
+    "sourceAccessRef": "00000000-0000-4000-8000-000000000001",
+    "revision": 1
+  },
+  "personal-export": {
+    "schemaVersion": 1,
+    "space": {
+      "id": "a",
+      "name": "a",
+      "revision": 1
+    },
+    "records": [],
+    "recoveryPackage": false
+  },
+  "personal-followup": {
+    "id": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+    "caseId": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+    "spaceId": "a",
+    "expiresAt": 1,
+    "action": {
+      "id": "a",
+      "kind": "ask_followup",
+      "purpose": "acp_prompt",
+      "compiledActionRef": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+      "maxCostMicros": 1000000,
+      "workUnits": 1
+    },
+    "effectPresentation": {
+      "operation": "session/prompt",
+      "target": "a",
+      "recipient": "a",
+      "parameters": {
+        "prompt": "a",
+        "model": "grok-4.6",
+        "origin": "https://cli-chat-proxy.grok.com",
+        "builtInToolsDisabled": true,
+        "maxRequests": 1,
+        "budgetUnit": "subscription-request: 1000000 units = one request; not USD",
+        "monetaryAmount": "unknown",
+        "actor": "representative",
+        "instanceEpoch": "a",
+        "priorInvocationId": null,
+        "priorOutputDigest": null
+      }
+    },
+    "actor": "representative",
+    "state": "compiled_not_authorized"
+  },
+  "personal-human-action": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "ownerId": "a",
+    "sourceRegistrationId": "a",
+    "spaceId": "a",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "revision": 1,
+    "native": {
+      "ref": {
+        "instanceEpoch": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+        "requestId": "a",
+        "threadId": "a",
+        "turnId": "a",
+        "itemId": "a",
+        "revision": 1
+      },
+      "method": "item/commandExecution/requestApproval",
+      "params": {},
+      "item": null,
+      "contextComplete": true,
+      "state": "pending",
+      "outcome": "unknown",
+      "sequence": 1,
+      "observedAt": 0
+    },
+    "localDecision": null,
+    "attention": {
+      "read": true,
+      "later": true
+    },
+    "attempts": [],
+    "remoteState": {
+      "state": "pending",
+      "origin": "native",
+      "result": "unknown"
+    },
+    "createdAt": 0,
+    "updatedAt": 0,
+    "expiresAt": 0,
+    "expiryOrigin": "source"
+  },
+  "personal-human-draft": {
+    "draft": null
+  },
+  "personal-human-history": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "currentRevision": 1,
+    "entries": [],
+    "nextCursor": null
+  },
+  "personal-human-presentation": {
+    "presentation": {
+      "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "requestId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "requestRevision": 1,
+      "nativeRef": {
+        "instanceEpoch": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+        "requestId": "a",
+        "threadId": "a",
+        "turnId": "a",
+        "itemId": "a",
+        "revision": 1
+      },
+      "ownerId": "a",
+      "spaceId": "a",
+      "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "caseRevision": 1,
+      "controlGeneration": 1,
+      "hardConstraintsRevision": 1,
+      "body": {
+        "ref": {
+          "instanceEpoch": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+          "requestId": "a",
+          "threadId": "a",
+          "turnId": "a",
+          "itemId": "a",
+          "revision": 1
+        },
+        "method": "item/commandExecution/requestApproval",
+        "params": {},
+        "item": null,
+        "contextComplete": true,
+        "state": "pending",
+        "outcome": "unknown",
+        "sequence": 1,
+        "observedAt": 0
+      },
+      "renderVersion": "native-structured-v1",
+      "createdAt": 0,
+      "expiresAt": 0
+    },
+    "challenge": {
+      "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "expiresAt": 0
+    }
+  },
+  "personal-human-request": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "ownerId": "a",
+    "sourceRegistrationId": "a",
+    "spaceId": "a",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "revision": 1,
+    "native": {
+      "ref": {
+        "instanceEpoch": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+        "requestId": "a",
+        "threadId": "a",
+        "turnId": "a",
+        "itemId": "a",
+        "revision": 1
+      },
+      "method": "item/commandExecution/requestApproval",
+      "params": {},
+      "item": null,
+      "contextComplete": true,
+      "state": "pending",
+      "outcome": "unknown",
+      "sequence": 1,
+      "observedAt": 0
+    },
+    "localDecision": null,
+    "attention": {
+      "read": true,
+      "later": true
+    },
+    "attempts": [],
+    "remoteState": {
+      "state": "pending",
+      "origin": "native",
+      "result": "unknown"
+    },
+    "createdAt": 0,
+    "updatedAt": 0,
+    "expiresAt": 0,
+    "expiryOrigin": "source"
+  },
+  "personal-human-requests": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "ownerId": "a",
+    "sourceRegistrationId": "a",
+    "spaceId": "a",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "revision": 1,
+    "native": {
+      "ref": {
+        "instanceEpoch": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+        "requestId": "a",
+        "threadId": "a",
+        "turnId": "a",
+        "itemId": "a",
+        "revision": 1
+      },
+      "method": "item/commandExecution/requestApproval",
+      "params": {},
+      "item": null,
+      "contextComplete": true,
+      "state": "pending",
+      "outcome": "unknown",
+      "sequence": 1,
+      "observedAt": 0
+    },
+    "localDecision": null,
+    "attention": {
+      "read": true,
+      "later": true
+    },
+    "attempts": [],
+    "remoteState": {
+      "state": "pending",
+      "origin": "native",
+      "result": "unknown"
+    },
+    "createdAt": 0,
+    "updatedAt": 0,
+    "expiresAt": 0,
+    "expiryOrigin": "source"
+  },
+  "personal-human-source": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "coverage": "connection_only",
+    "execution": "not_performed"
+  },
+  "personal-human-sources": {
+    "targets": [],
+    "targetNextCursor": null,
+    "bindings": [],
+    "bindingsNextCursor": null
+  },
+  "personal-human-version": {
+    "historical": true,
+    "request": {
+      "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "ownerId": "a",
+      "sourceRegistrationId": "a",
+      "spaceId": "a",
+      "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "revision": 1,
+      "native": {
+        "ref": {
+          "instanceEpoch": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+          "requestId": "a",
+          "threadId": "a",
+          "turnId": "a",
+          "itemId": "a",
+          "revision": 1
+        },
+        "method": "item/commandExecution/requestApproval",
+        "params": {},
+        "item": null,
+        "contextComplete": true,
+        "state": "pending",
+        "outcome": "unknown",
+        "sequence": 1,
+        "observedAt": 0
+      },
+      "localDecision": null,
+      "attention": {
+        "read": true,
+        "later": true
+      },
+      "attempts": [],
+      "remoteState": {
+        "state": "pending",
+        "origin": "native",
+        "result": "unknown"
+      },
+      "createdAt": 0,
+      "updatedAt": 0,
+      "expiresAt": 0,
+      "expiryOrigin": "source"
+    }
+  },
+  "personal-import": {
+    "state": "preview",
+    "binding": {
+      "digest": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+      "nodeId": "a",
+      "vaultGeneration": 0,
+      "authorityEpoch": 0,
+      "restrictionSequence": 0
+    },
+    "entries": [],
+    "total": 0,
+    "created": 0,
+    "duplicates": 0,
+    "conflicts": 0,
+    "expiredSkipped": 0,
+    "authorityRestored": false
+  },
+  "personal-key-rotation": {
+    "rotation": null
+  },
+  "personal-local-unlock": {
+    "provider": "windows-dpapi",
+    "availability": "available",
+    "enabled": true,
+    "revision": 0,
+    "nodeId": null,
+    "location": "gateway-node",
+    "requiresExplicitAction": true,
+    "materialRetained": false,
+    "retentionState": "none",
+    "retainedMaterialCount": 0
+  },
+  "personal-maintenance": {
+    "jobs": [],
+    "runtimeAvailable": false,
+    "automaticApproval": false
+  },
+  "personal-mandate": {
+    "id": "Z._l",
+    "caseId": "Z._l",
+    "spaceId": "Z._l",
+    "revision": 1,
+    "state": "draft",
+    "createdBy": "owner",
+    "grantedBy": "owner",
+    "proposal": {
+      "clientId": "Z._l",
+      "caseId": "Z._l",
+      "spaceId": "Z._l",
+      "caseRevision": 1,
+      "rawStatement": "a",
+      "interpretation": "a",
+      "trigger": "a",
+      "actions": [
+        {
+          "id": "Z._l",
+          "kind": "answer_confirmed",
+          "purpose": "Z._l",
+          "compiledActionRef": "Z._l",
+          "maxCostMicros": 0,
+          "workUnits": 1
+        }
+      ],
+      "processorReadGrantIds": [],
+      "recipientDisclosureGrantIds": [],
+      "maxActions": 1,
+      "maxFollowups": 0,
+      "maxCostMicros": 0,
+      "maxWorkUnits": 1,
+      "deadline": 1,
+      "cooldownMs": 0
+    },
+    "controlGeneration": 1,
+    "hardConstraintsRevision": 1,
+    "hostRevision": 1,
+    "authorityEpoch": 0,
+    "vaultGeneration": 0,
+    "restrictionSequence": 0,
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-mandate-budget": {
+    "spaceId": "a",
+    "id": "a",
+    "revision": 1,
+    "budget": {
+      "actionsReserved": 0,
+      "actionsSettled": 0,
+      "followupsReserved": 0,
+      "followupsSettled": 0,
+      "costReservedMicros": 0,
+      "costSettledMicros": 0,
+      "workReserved": 0,
+      "workSettled": 0,
+      "lastAdmissionAt": 0
+    }
+  },
+  "personal-mandate-history": {
+    "spaceId": "Z._l",
+    "caseId": "Z._l",
+    "id": "Z._l",
+    "currentRevision": 1,
+    "entries": [],
+    "nextCursor": "a"
+  },
+  "personal-mandate-preview": {
+    "state": "requires_operation_authentication",
+    "target": {
+      "id": "a",
+      "nodeId": "a",
+      "ownerId": "a",
+      "sessionId": "a",
+      "installationId": "a",
+      "spaceId": "a",
+      "caseId": "a",
+      "mandateId": "a",
+      "sessionRevision": 0,
+      "mandateRevision": 0,
+      "controlGeneration": 0,
+      "hardConstraintsRevision": 0,
+      "hostRevision": 0,
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0,
+      "expiresAt": 0,
+      "kind": "mandate_activation",
+      "effectDigest": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+      "presentationDigest": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281"
+    },
+    "presentation": {
+      "mandateId": "a",
+      "revision": 1,
+      "proposal": {
+        "clientId": "Z._l",
+        "caseId": "Z._l",
+        "spaceId": "Z._l",
+        "caseRevision": 1,
+        "rawStatement": "a",
+        "interpretation": "a",
+        "trigger": "a",
+        "actions": [
+          {
+            "id": "Z._l",
+            "kind": "answer_confirmed",
+            "purpose": "Z._l",
+            "compiledActionRef": "Z._l",
+            "maxCostMicros": 0,
+            "workUnits": 1
+          }
+        ],
+        "processorReadGrantIds": [],
+        "recipientDisclosureGrantIds": [],
+        "maxActions": 1,
+        "maxFollowups": 0,
+        "maxCostMicros": 0,
+        "maxWorkUnits": 1,
+        "deadline": 1,
+        "cooldownMs": 0
+      },
+      "hardConstraints": [],
+      "effects": [
+        {
+          "actionId": "a",
+          "descriptor": {
+            "ref": "a",
+            "caseId": "a",
+            "spaceId": "a",
+            "hostId": "a",
+            "connectionId": "a",
+            "sessionId": "a",
+            "nativeSourceRef": "a",
+            "kind": "a",
+            "purpose": "a",
+            "communicationHostKey": "a",
+            "compilerVersion": "a",
+            "triggerRef": "a",
+            "causalRootRef": "a",
+            "hostRevision": 0,
+            "expiresAt": 0,
+            "workUnits": 0,
+            "parameterDigest": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+            "effectSchemaDigest": "ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+            "nativeRequestId": "a",
+            "recordIds": [],
+            "processorReadGrantIds": [],
+            "recipientDisclosureGrantIds": [],
+            "effectPresentation": {
+              "operation": "a",
+              "target": "a",
+              "recipient": "a",
+              "parameters": {}
+            }
+          },
+          "privacy": null
+        }
+      ]
+    }
+  },
+  "personal-mandate-response": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "requestId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "actor": "representative",
+    "dispatch": null,
+    "source": {
+      "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "ownerId": "a",
+      "sourceRegistrationId": "a",
+      "spaceId": "a",
+      "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "revision": 1,
+      "native": {
+        "ref": {
+          "instanceEpoch": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+          "requestId": "a",
+          "threadId": "a",
+          "turnId": "a",
+          "itemId": "a",
+          "revision": 1
+        },
+        "method": "item/commandExecution/requestApproval",
+        "params": {},
+        "item": null,
+        "contextComplete": true,
+        "state": "pending",
+        "outcome": "unknown",
+        "sequence": 1,
+        "observedAt": 0
+      },
+      "localDecision": null,
+      "attention": {
+        "read": true,
+        "later": true
+      },
+      "attempts": [],
+      "remoteState": {
+        "state": "pending",
+        "origin": "native",
+        "result": "unknown"
+      },
+      "createdAt": 0,
+      "updatedAt": 0,
+      "expiresAt": 0,
+      "expiryOrigin": "source"
+    },
+    "executionOutcome": "not_inferred"
+  },
+  "personal-mandate-response-compile": {
+    "id": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+    "caseId": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+    "spaceId": "a",
+    "expiresAt": 1,
+    "action": {
+      "id": "a",
+      "kind": "answer_confirmed",
+      "purpose": "mandate_exact_native_answer",
+      "compiledActionRef": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+      "maxCostMicros": 0,
+      "workUnits": 1
+    },
+    "effectPresentation": {
+      "operation": "item/commandExecution/requestApproval",
+      "target": "a",
+      "recipient": "a",
+      "parameters": {
+        "nativeMethod": "",
+        "originalRequest": "",
+        "originalItem": "",
+        "response": "",
+        "selection": "",
+        "allowedPriority": ""
+      }
+    },
+    "actor": "representative",
+    "state": "compiled_not_authorized"
+  },
+  "personal-mandate-version": {
+    "historical": true,
+    "mandate": {
+      "id": "Z._l",
+      "caseId": "Z._l",
+      "spaceId": "Z._l",
+      "revision": 1,
+      "state": "draft",
+      "createdBy": "owner",
+      "grantedBy": "owner",
+      "proposal": {
+        "clientId": "Z._l",
+        "caseId": "Z._l",
+        "spaceId": "Z._l",
+        "caseRevision": 1,
+        "rawStatement": "a",
+        "interpretation": "a",
+        "trigger": "a",
+        "actions": [
+          {
+            "id": "Z._l",
+            "kind": "answer_confirmed",
+            "purpose": "Z._l",
+            "compiledActionRef": "Z._l",
+            "maxCostMicros": 0,
+            "workUnits": 1
+          }
+        ],
+        "processorReadGrantIds": [],
+        "recipientDisclosureGrantIds": [],
+        "maxActions": 1,
+        "maxFollowups": 0,
+        "maxCostMicros": 0,
+        "maxWorkUnits": 1,
+        "deadline": 1,
+        "cooldownMs": 0
+      },
+      "controlGeneration": 1,
+      "hardConstraintsRevision": 1,
+      "hostRevision": 1,
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0,
+      "createdAt": 0,
+      "updatedAt": 0
+    }
+  },
+  "personal-mandates": {
+    "id": "Z._l",
+    "caseId": "Z._l",
+    "spaceId": "Z._l",
+    "revision": 1,
+    "state": "draft",
+    "createdBy": "owner",
+    "grantedBy": "owner",
+    "proposal": {
+      "clientId": "Z._l",
+      "caseId": "Z._l",
+      "spaceId": "Z._l",
+      "caseRevision": 1,
+      "rawStatement": "a",
+      "interpretation": "a",
+      "trigger": "a",
+      "actions": [
+        {
+          "id": "Z._l",
+          "kind": "answer_confirmed",
+          "purpose": "Z._l",
+          "compiledActionRef": "Z._l",
+          "maxCostMicros": 0,
+          "workUnits": 1
+        }
+      ],
+      "processorReadGrantIds": [],
+      "recipientDisclosureGrantIds": [],
+      "maxActions": 1,
+      "maxFollowups": 0,
+      "maxCostMicros": 0,
+      "maxWorkUnits": 1,
+      "deadline": 1,
+      "cooldownMs": 0
+    },
+    "controlGeneration": 1,
+    "hardConstraintsRevision": 1,
+    "hostRevision": 1,
+    "authorityEpoch": 0,
+    "vaultGeneration": 0,
+    "restrictionSequence": 0,
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-mcp-authorization-request": {
+    "id": "a",
+    "revision": 1,
+    "state": "pending",
+    "expiresAt": 0,
+    "resource": "https://example.invalid/",
+    "issuer": "https://example.invalid/",
+    "scope": "data:read",
+    "maxFamilyLifetimeSeconds": 604800,
+    "redirectUri": "https://example.invalid/",
+    "installation": {
+      "id": "a",
+      "clientId": "a",
+      "revision": 1,
+      "ownerId": "a",
+      "nodeId": "a",
+      "state": "active",
+      "providerEvidence": "owner_registered_unverified",
+      "createdAt": 0,
+      "label": "a",
+      "providerId": "a",
+      "redirectUris": [
+        "https://example.invalid/"
+      ],
+      "clientType": "public"
+    }
+  },
+  "personal-mcp-authorization-result": {
+    "redirect": "https://example.invalid/"
+  },
+  "personal-mcp-families": {
+    "families": [],
+    "nextAfter": null
+  },
+  "personal-mcp-installations": {
+    "installations": [],
+    "nextAfter": null
+  },
+  "personal-native-status": {
+    "id": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+    "caseId": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+    "spaceId": "a",
+    "dispatch": {
+      "id": "a",
+      "state": "pending",
+      "revision": 1
+    },
+    "receipt": null,
+    "executionOutcome": "not_reported"
+  },
+  "personal-native-status-compile": {
+    "id": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+    "caseId": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+    "spaceId": "a",
+    "expiresAt": 1,
+    "action": {
+      "id": "a",
+      "kind": "query_status",
+      "purpose": "query_owned_thread_status",
+      "compiledActionRef": "E6faCbac-DF83-Db17-1F8b-BACAcF931ddb",
+      "maxCostMicros": 0,
+      "workUnits": 1
+    },
+    "effectPresentation": {
+      "operation": "thread/read",
+      "target": "a",
+      "recipient": "a",
+      "parameters": {
+        "threadId": "a",
+        "includeTurns": false
+      }
+    }
+  },
+  "personal-obligation": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "revision": 1,
+    "kind": "question",
+    "source": {
+      "kind": "owner_report",
+      "eventId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "revision": 1,
+      "text": "a",
+      "verification": "unverified"
+    },
+    "responsible": {
+      "kind": "owner",
+      "label": "a"
+    },
+    "state": "waiting_other",
+    "statement": "a",
+    "dueAt": 0,
+    "attention": {
+      "readAt": 0,
+      "laterUntil": 0
+    },
+    "resolution": {
+      "actor": "owner",
+      "kind": "owner_judgement",
+      "text": "a",
+      "sourceRevision": 1,
+      "at": 0
+    },
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-obligation-history": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "currentRevision": 1,
+    "entries": [],
+    "nextCursor": ""
+  },
+  "personal-obligation-version": {
+    "historical": true,
+    "obligation": {
+      "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "spaceId": "a",
+      "revision": 1,
+      "kind": "question",
+      "source": {
+        "kind": "owner_report",
+        "eventId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+        "revision": 1,
+        "text": "a",
+        "verification": "unverified"
+      },
+      "responsible": {
+        "kind": "owner",
+        "label": "a"
+      },
+      "state": "waiting_other",
+      "statement": "a",
+      "dueAt": 0,
+      "attention": {
+        "readAt": 0,
+        "laterUntil": 0
+      },
+      "resolution": {
+        "actor": "owner",
+        "kind": "owner_judgement",
+        "text": "a",
+        "sourceRevision": 1,
+        "at": 0
+      },
+      "createdAt": 0,
+      "updatedAt": 0
+    }
+  },
+  "personal-obligations": {
+    "id": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "caseId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "spaceId": "a",
+    "revision": 1,
+    "kind": "question",
+    "source": {
+      "kind": "owner_report",
+      "eventId": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+      "revision": 1,
+      "text": "a",
+      "verification": "unverified"
+    },
+    "responsible": {
+      "kind": "owner",
+      "label": "a"
+    },
+    "state": "waiting_other",
+    "statement": "a",
+    "dueAt": 0,
+    "attention": {
+      "readAt": 0,
+      "laterUntil": 0
+    },
+    "resolution": {
+      "actor": "owner",
+      "kind": "owner_judgement",
+      "text": "a",
+      "sourceRevision": 1,
+      "at": 0
+    },
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-onboarding": {
+    "progress": {
+      "schemaVersion": 1,
+      "nodeId": "a",
+      "ownerId": "a",
+      "revision": 1,
+      "step": "data",
+      "dataLocationAcknowledged": true,
+      "recoveryPhraseAcknowledged": true,
+      "target": {
+        "provider": "codex",
+        "connectionId": "a",
+        "instanceId": "a",
+        "accountBindingId": "a",
+        "connectionEpoch": 1
+      },
+      "trialId": "a",
+      "paused": true,
+      "deferred": [],
+      "finishedAt": 0,
+      "updatedAt": 0
+    },
+    "evidence": {
+      "state": "not_selected",
+      "historicRoundtrip": true,
+      "currentRoundtrip": true,
+      "detail": ""
+    },
+    "expected": {
+      "nodeId": "a",
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0
+    },
+    "locked": true,
+    "restoreQuarantined": true
+  },
+  "personal-onboarding-trials": {
+    "trials": [],
+    "nextCursor": "",
+    "progressRevision": 0
+  },
+  "personal-openclaw-invocations": {
+    "kind": "prepared",
+    "connectionId": "a",
+    "instanceEpoch": "ed14cba2-8f83-d5bd-1f89-b2c1c7da19db",
+    "nativeSessionId": null,
+    "execution": "not_performed"
+  },
+  "personal-opencode-invocations": {
+    "kind": "prepared",
+    "connectionId": "a",
+    "instanceEpoch": "4---b-a1bac-81-d--7b--6a-e---b34c-1c",
+    "nativeSessionId": null,
+    "execution": "not_performed"
+  },
+  "personal-product-connections": {
+    "connection": {
+      "id": "a",
+      "spaceId": "a",
+      "profileId": "chatgpt-dot-plugin",
+      "label": "a",
+      "revision": 1,
+      "epoch": 1,
+      "state": "linked",
+      "installationId": "a",
+      "familyId": "a",
+      "principal": {
+        "id": "a",
+        "providerId": "a",
+        "installationId": "a",
+        "hostKeyId": "a",
+        "hostId": "a",
+        "connectionId": "a",
+        "sessionId": "a",
+        "audience": "a",
+        "revision": 1,
+        "locality": "local"
+      },
+      "expected": {
+        "nodeId": "a",
+        "authorityEpoch": 0,
+        "vaultGeneration": 0,
+        "restrictionSequence": 0
+      },
+      "createdAt": 0,
+      "updatedAt": 0,
+      "officialIdentity": "unverified",
+      "defaultAgent": false,
+      "memorySharing": "none",
+      "historyImport": "none",
+      "receiptObservation": null
+    },
+    "localOAuth": {
+      "available": true,
+      "scope": "a",
+      "expiresAt": 0,
+      "resource": "a",
+      "installationLabel": "a"
+    },
+    "officialProductIdentity": "unverified",
+    "remoteTaskControl": "unverified",
+    "recipientSelfReport": "not_observed"
+  },
+  "personal-record": {
+    "id": "a",
+    "revision": 1,
+    "state": "confirmed",
+    "spaceId": "a",
+    "kind": "fact",
+    "semanticKey": "a",
+    "text": "a",
+    "source": {
+      "namespace": "a",
+      "eventId": "a",
+      "revision": 1,
+      "actor": "owner",
+      "derivedFrom": []
+    },
+    "purposes": [
+      "a"
+    ],
+    "validUntil": null,
+    "caseId": null,
+    "createdAt": 0,
+    "updatedAt": 0
+  },
+  "personal-record-history": {
+    "spaceId": "a",
+    "recordId": "a",
+    "currentRevision": 1,
+    "highestRevision": 1,
+    "historyStartRevision": 1,
+    "earlierVersionsUnavailable": true,
+    "entries": [],
+    "nextCursor": null
+  },
+  "personal-record-search": {
+    "state": "ready",
+    "spaceId": "a",
+    "records": [],
+    "nextCursor": null,
+    "snapshot": {
+      "nodeId": "a",
+      "vaultGeneration": 0,
+      "restrictionSequence": 0,
+      "changeSequence": 0
+    }
+  },
+  "personal-record-version": {
+    "historical": true,
+    "record": {
+      "id": "a",
+      "revision": 1,
+      "state": "confirmed",
+      "spaceId": "a",
+      "kind": "fact",
+      "semanticKey": "a",
+      "text": "a",
+      "source": {
+        "namespace": "a",
+        "eventId": "a",
+        "revision": 1,
+        "actor": "owner",
+        "derivedFrom": []
+      },
+      "purposes": [
+        "a"
+      ],
+      "validUntil": null,
+      "caseId": null,
+      "createdAt": 0,
+      "updatedAt": 0
+    },
+    "recordedAt": 0,
+    "evidenceKind": "observed_write"
+  },
+  "personal-records": {
+    "records": []
+  },
+  "personal-saydo-business": {
+    "jobs": []
+  },
+  "personal-saydo-connection": {
+    "installationId": "00000000-0000-4000-8000-000000000001",
+    "connectionId": "00000000-0000-4000-8000-000000000001",
+    "connectionEpoch": 1,
+    "instanceId": "00000000-0000-4000-8000-000000000001",
+    "publicKey": "",
+    "publicKeyDigest": "sha256:ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281"
+  },
+  "personal-saydo-events": {
+    "mapping": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "spaceId": "a",
+      "caseId": "00000000-0000-4000-8000-000000000001",
+      "connectionId": "00000000-0000-4000-8000-000000000001",
+      "connectionRevision": 1,
+      "sourceMappingId": "00000000-0000-4000-8000-000000000001",
+      "sourceMappingRevision": 1,
+      "streamEpoch": "00000000-0000-4000-8000-000000000001",
+      "initialSequence": 0,
+      "link": {
+        "spaceId": "a",
+        "caseId": "00000000-0000-4000-8000-000000000001",
+        "caseRevision": 1,
+        "controlGeneration": 1,
+        "hardConstraintsRevision": 1,
+        "focusId": "foc_TMJWZ3NSJ2CMNMCNAYPFMRJJHM",
+        "focusRevision": -9007199254740991,
+        "focusAuthorityEpoch": -9007199254740991,
+        "focusAnchorRevision": -9007199254740991,
+        "sessionId": "ses_TMJWZ3NSJ2CMNMCNAYPFMRJJHM"
+      },
+      "boundary": {
+        "installationId": "00000000-0000-4000-8000-000000000001",
+        "nodeId": "00000000-0000-4000-8000-000000000001",
+        "connectionId": "00000000-0000-4000-8000-000000000001",
+        "connectionEpoch": 1,
+        "authorityEpoch": 1,
+        "vaultGeneration": 1,
+        "restrictionSequence": -9007199254740991
+      },
+      "expiresAt": 1,
+      "revision": 1,
+      "state": "active",
+      "instanceId": "00000000-0000-4000-8000-000000000001",
+      "connectionEpoch": 1,
+      "peerIdentity": {
+        "installationId": "00000000-0000-4000-8000-000000000001",
+        "nodeId": "00000000-0000-4000-8000-000000000001",
+        "connectionId": "00000000-0000-4000-8000-000000000001",
+        "connectionEpoch": 1,
+        "peerInstallationId": "00000000-0000-4000-8000-000000000001",
+        "registrationId": "00000000-0000-4000-8000-000000000001",
+        "registrationRevision": 1
+      },
+      "peerRevision": 1,
+      "peerDigest": "sha256:ed14cba2e15d37825e7334ccaf7da19db88023185df74689c72edc08ca9fb281",
+      "expected": {
+        "nodeId": "00000000-0000-4000-8000-000000000001",
+        "authorityEpoch": 1,
+        "vaultGeneration": 1,
+        "restrictionSequence": 0
+      },
+      "createdAt": 1
+    }
+  },
+  "personal-space": {
+    "id": "a",
+    "name": "a",
+    "revision": 1
+  },
+  "personal-spaces": {
+    "spaces": []
+  },
+  "personal-tray-status": {
+    "schemaVersion": 1,
+    "nodeId": "PUBLIC-node",
+    "availability": "ready",
+    "pendingCount": 0,
+    "warningCount": 0,
+    "mcpPendingCount": 0,
+    "mcpRequestId": null,
+    "complete": true
+  },
+  "personal-vault": {
+    "initialized": true,
+    "state": "locked",
+    "nodeId": null,
+    "authorityEpoch": 0,
+    "vaultGeneration": 0,
+    "restrictionSequence": 0,
+    "restoreQuarantined": true,
+    "ownerId": null
+  },
+  "personal-workspace-history": {
+    "scope": {
+      "nodeId": "a",
+      "ownerId": "a",
+      "spaceId": "a",
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0,
+      "sequence": 0
+    },
+    "nextCursor": null,
+    "events": [],
+    "scanned": 0,
+    "coverage": "local_persisted_revisions"
+  },
+  "personal-workspace-pending": {
+    "scope": {
+      "nodeId": "a",
+      "ownerId": "a",
+      "spaceId": "a",
+      "authorityEpoch": 0,
+      "vaultGeneration": 0,
+      "restrictionSequence": 0,
+      "sequence": 0
+    },
+    "nextCursor": null,
+    "requests": [],
+    "scanned": 0,
+    "coverage": "observed_native_human_requests"
+  },
+  "preferences": {
+    "revision": 0
+  },
+  "profile-revoked": {
+    "revoked": true
+  },
+  "profile-saved": {
+    "id": "ed14cba2e15d37825e7334ccaf7da19d",
+    "revision": 0
+  },
+  "profiles": {
+    "profiles": [],
+    "real_service": "",
+    "sample_rate_placement": ""
+  },
+  "replies": {
+    "replies": []
+  },
+  "revoke": {
+    "device": {
+      "id": "",
+      "label": "",
+      "role": "surface",
+      "target": "web-surface",
+      "scopes": [],
+      "approved_at": "2026-10-23T00:00:00Z",
+      "revoked_at": "2026-10-23T00:00:00Z",
+      "form_factor": "computer",
+      "occasion": "work",
+      "mobility": "mobile",
+      "presentation_cap": "silent",
+      "auth_class": "weak",
+      "profile_source": {
+        "form_factor": "owner_override",
+        "occasion": "owner_override",
+        "mobility": "owner_override",
+        "presentation_cap": "owner_override",
+        "auth_class": "owner_override"
+      },
+      "protocol_version": "1.0.0",
+      "capabilities": []
+    },
+    "event_id": ""
+  },
+  "rotate": {
+    "device": {
+      "id": "",
+      "label": "",
+      "role": "surface",
+      "target": "web-surface",
+      "scopes": [],
+      "approved_at": "2026-10-23T00:00:00Z",
+      "revoked_at": "2026-10-23T00:00:00Z",
+      "form_factor": "computer",
+      "occasion": "work",
+      "mobility": "mobile",
+      "presentation_cap": "silent",
+      "auth_class": "weak",
+      "profile_source": {
+        "form_factor": "owner_override",
+        "occasion": "owner_override",
+        "mobility": "owner_override",
+        "presentation_cap": "owner_override",
+        "auth_class": "owner_override"
+      },
+      "protocol_version": "1.0.0",
+      "capabilities": []
+    },
+    "event_id": "",
+    "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "routing": {
+    "activity_id": "",
+    "correlation_id": "",
+    "channels": [],
+    "targets": [],
+    "reasons": [],
+    "decided_at": "2026-10-23T00:00:00Z"
+  },
+  "secret-stored": {
+    "stored": true
+  },
+  "updated": {
+    "updated": true
+  }
+}

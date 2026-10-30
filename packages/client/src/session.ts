@@ -20,7 +20,7 @@ export interface DeviceSessionOptions {
   synchronized(): void;
   socket?: (url: string) => WebSocket;
 }
-const capabilities = ["device_profile", "presentation_tiers", "consumption_v1"];
+const capabilities = ["device_profile", "presentation_tiers", "consumption_v1", "paged_sync_v1"];
 function record(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function strings(value: unknown): value is string[] { return Array.isArray(value) && value.every((item) => typeof item === "string"); }
 
@@ -65,6 +65,8 @@ export class DeviceSession {
   private retry: ReturnType<typeof setTimeout> | undefined;
   private ping: ReturnType<typeof setInterval> | undefined;
   private stopped = true;
+  private terminal = false;
+  private pagedSyncOffered = false;
   private detachAuthorizationFailure: (() => void) | undefined;
   private attempts = 0;
   private connection: DeviceConnection = { state: "offline", message: "尚未连接", scopes: [] };
@@ -72,7 +74,7 @@ export class DeviceSession {
   constructor(private readonly options: DeviceSessionOptions) { this.identity = options.identity; options.client.bind(this.identity); }
   start(): void {
     if (!this.stopped) return;
-    this.stopped = false;
+    this.stopped = false; this.terminal = false;
     this.detachAuthorizationFailure = this.options.client.onAuthorizationFailure(() => {
       if (this.stopped) return;
       this.set({ state: "revoked", message: "设备授权已变化，正在重新核验", scopes: [] });
@@ -89,7 +91,8 @@ export class DeviceSession {
   private set(connection: DeviceConnection): void { if (connection.state !== "ready") this.audio?.finish(new ClientFailure("连接或授权已变化，录音结果未确认", 0)); this.connection = connection; this.options.changed(connection); }
   private connect(): void {
     if (this.stopped) return;
-    const url = new URL(this.options.client.socketUrl()); url.searchParams.set("consumption", "1");
+    const url = new URL(this.options.client.socketUrl()); url.searchParams.set("consumption", "1"); url.searchParams.set("paged_sync", "1");
+    this.pagedSyncOffered = false;
     const socket = (this.options.socket ?? ((value) => new WebSocket(value)))(url.href);
     this.socket = socket; this.set({ state: "connecting", message: "连接中", scopes: [] });
     const current = (): boolean => !this.stopped && this.socket === socket;
@@ -104,6 +107,7 @@ export class DeviceSession {
       if (!current()) return;
       clearInterval(this.ping); this.options.client.invalidate();
       if (this.connection.state !== "revoked") this.set({ state: "offline", message: "已断开，正在重连", scopes: [] });
+      if (this.terminal) return;
       this.retry = setTimeout(() => this.connect(), Math.min(1000 * 2 ** this.attempts++, 10_000));
     });
   }
@@ -126,6 +130,7 @@ export class DeviceSession {
       if (version === "1.1.0" && (!strings(value.capabilities) || value.capabilities.some((cap) => !capabilities.includes(cap)) || value.activity_schema !== version || value.event_schema !== version)) throw new Error("Unsupported capabilities");
       if (version === "1.0.0" && ((value.capabilities !== undefined && (!strings(value.capabilities) || value.capabilities.length > 0)) || (value.activity_schema !== undefined && value.activity_schema !== version) || (value.event_schema !== undefined && value.event_schema !== version))) throw new Error("Invalid legacy negotiation");
       const caps = version === "1.1.0" ? value.capabilities as string[] : [];
+      this.pagedSyncOffered = caps.includes("paged_sync_v1");
       socket.send(JSON.stringify(this.identity ? this.options.client.authMessage(version, caps) : this.options.client.pairingMessage(this.options.id, this.options.label, version, caps)));
     } else if (value.type === "pairing.required") {
       if (typeof value.code !== "string" || !/^\d{6}$/.test(value.code) || typeof value.expires_at !== "string" || !Number.isFinite(Date.parse(value.expires_at))) throw new Error("Invalid pairing");
@@ -137,8 +142,13 @@ export class DeviceSession {
       socket.close();
     } else if (value.type === "auth.ok") {
       if (!this.identity || !record(value.device) || value.device.id !== this.options.id || !strings(value.device.scopes)) throw new Error("Invalid binding");
+      if (this.pagedSyncOffered) {
+        if (!strings(value.capabilities) || !value.capabilities.includes("paged_sync_v1") || typeof value.sync_session !== "string" || !/^[a-f0-9-]{36}$/.test(value.sync_session)) throw new Error("Invalid paged sync confirmation");
+        this.options.client.enablePagedSync(value.sync_session);
+      } else this.options.client.enablePagedSync(null);
       this.attempts = 0; this.set({ state: "ready", message: "已连接", scopes: value.device.scopes }); this.synchronize(socket);
     } else if (value.type === "error") {
+      if (value.code === "sync_requires_upgrade") this.terminal = true;
       this.options.client.invalidate();
       if (["auth_failed", "device_revoked"].includes(String(value.code))) { this.identity = null; this.options.client.bind(null); this.options.saveIdentity(null); }
       this.set({ state: "revoked", message: typeof value.error === "string" ? value.error : "授权已变化，请重新连接", scopes: [] }); socket.close();

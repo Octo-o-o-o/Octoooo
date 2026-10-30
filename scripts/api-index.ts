@@ -109,7 +109,7 @@ const responseContracts: Record<string, string> = {
 
   "activity.query": "http/activities", "activity.inboxOrHistory": "http/activities", "activity.read": "http/activity-result", "activity.markRead": "http/activity-result", "activity.dismiss": "http/activity-result", "usage.quota": "http/quota",
   "presentation.cancel": "http/cancel-receipt", "presentation.playback": "http/playback-receipt", "presentation.envelope": "http/energy-envelope",
-  "sync.snapshot": "1.2.0/snapshot-page", "sync.delta": "1.2.0/delta-page", "consumption.list": "consumption/response", "consumption.ownerList": "consumption/response",
+  "sync.received": "http/sync-received", "sync.snapshot": "1.2.0/snapshot-page", "sync.delta": "1.2.0/delta-page", "consumption.list": "consumption/response", "consumption.ownerList": "consumption/response",
   "agent.catalog": "agent-input/catalog", "agent.queue": "agent-input/queue", "agent.request": "agent-input/message", "agent.requests": "agent-input/message", "agent.actions": "agent-input/message",
   "voice.turn": "assistant/reply", "voice.confirm": "assistant/action-result",
   "presentation.bootstrap": "presentation/bootstrap", "presentation.preferences": "presentation/preferences", "presentation.updatePreferences": "http/preferences-receipt",

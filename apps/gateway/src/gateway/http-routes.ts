@@ -26,6 +26,7 @@ export const httpRoutes = [
   {"method": "DELETE", "url": "/v2/device/push", "useCase": "push.remove"},
   {"method": "GET", "url": "/v2/sync/snapshot", "useCase": "sync.snapshot"},
   {"method": "GET", "url": "/v2/sync/delta", "useCase": "sync.delta"},
+  {"method": "POST", "url": "/v2/sync/received", "useCase": "sync.received"},
   {"method": "POST", "url": "/v2/aindle/usage", "useCase": "usage.ingest"},
   {"method": "GET", "url": "/v2/consumption/glance", "useCase": "consumption.glance"},
   {"method": "GET", "url": "/v2/consumption", "useCase": "consumption.list"},

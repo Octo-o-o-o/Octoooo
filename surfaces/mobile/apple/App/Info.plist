@@ -46,14 +46,14 @@
 			<string>a ni ya</string>
 		</dict>
 	</array>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>连接你配置并授权的局域网 Anyvia 网关</string>
 	<key>NSCameraUsageDescription</key>
 	<string>明确拍摄图片后在本机核对并加密保存，不自动上传或发送</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>连接你配置并授权的局域网 Anyvia 网关</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>用于向 Anyvia 口述查询用量和任务</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>选取照片作为首页背景，仅保存在本 App</string>
+	<string>选取照片作为待机背景，仅保存在本 App</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>将口述转为文字后发给已授权网关</string>
 </dict>

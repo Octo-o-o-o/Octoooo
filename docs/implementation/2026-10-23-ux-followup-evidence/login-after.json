@@ -1,0 +1,73 @@
+{
+  "candidate": "after",
+  "runtime": "v22.23.2",
+  "latencyPerRequestMs": 120,
+  "rows": [
+    {
+      "run": 0,
+      "unlockMs": 230.3589579999998,
+      "requests": [
+        {
+          "path": "/v1/devices",
+          "elapsedMs": 47.989582999999584
+        },
+        {
+          "path": "/v1/pairings",
+          "elapsedMs": 48.22624999999971
+        },
+        {
+          "path": "/v3/owner/personal/vault",
+          "elapsedMs": 48.2691249999998
+        },
+        {
+          "path": "/v3/owner/personal/vault",
+          "elapsedMs": 186.9427499999997
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "unlockMs": 208.95304199999964,
+      "requests": [
+        {
+          "path": "/v1/devices",
+          "elapsedMs": 31.749249999999847
+        },
+        {
+          "path": "/v1/pairings",
+          "elapsedMs": 31.81662499999993
+        },
+        {
+          "path": "/v3/owner/personal/vault",
+          "elapsedMs": 31.844916999999896
+        },
+        {
+          "path": "/v3/owner/personal/vault",
+          "elapsedMs": 160.08691699999963
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "unlockMs": 213.13679100000036,
+      "requests": [
+        {
+          "path": "/v1/devices",
+          "elapsedMs": 36.17350000000033
+        },
+        {
+          "path": "/v1/pairings",
+          "elapsedMs": 36.23595800000021
+        },
+        {
+          "path": "/v3/owner/personal/vault",
+          "elapsedMs": 36.26775000000043
+        },
+        {
+          "path": "/v3/owner/personal/vault",
+          "elapsedMs": 163.62295800000038
+        }
+      ]
+    }
+  ]
+}

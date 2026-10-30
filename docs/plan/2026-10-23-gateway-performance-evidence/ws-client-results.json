@@ -1,0 +1,19 @@
+{
+  "scope": "actual isolated Gateway + current DeviceSession/DeviceClient; synthetic pre-delivered activities",
+  "runtime": "v22.23.2",
+  "n": 2200,
+  "elapsed_ms": 3299.787542,
+  "frames": [
+    {
+      "type": "sync",
+      "bytes": 10036471,
+      "activities": 2200
+    }
+  ],
+  "http_requests": {
+    "/v2/sync/snapshot": 44,
+    "/v2/sync/delta": 1
+  },
+  "http_response_bytes": 10209862,
+  "cache_items": 2200
+}

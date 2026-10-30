@@ -1,0 +1,162 @@
+{
+  "head": "a65fa427a30db2ee1cbe73aeccf8351178062de1",
+  "scope": "product and test bytes at final independent-review closure; shared paths may also contain preserved prior/concurrent work",
+  "files": [
+    {
+      "path": "apps/gateway/src/adapters/session-local.ts",
+      "sha256": "35c4c28c1708576544f27e3a2fce558cc43da2c1cf8eebfe3f0478e859400f09"
+    },
+    {
+      "path": "apps/gateway/src/adapters/session-scan.ts",
+      "sha256": "ec4cc8a8750bcb5aca2feb399d8a2e6f3b288dfe1a276b634cf1233143577ea0"
+    },
+    {
+      "path": "apps/gateway/src/adapters/session-tokens.ts",
+      "sha256": "c7e3dda03c59544ee631d78ceef0d5e0d79fc68c7e64aa67fb48a993ebbbeb9c"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-native-status.ts",
+      "sha256": "926568c77a2d8e86baebf10ed95c9bbe5a9763ac919efcc8c9dc56b30090ddd0"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/personal-schema.ts",
+      "sha256": "cae91d8fddc463e841bba14276371c3c81f9ab7b042a384df971cf21881c9378"
+    },
+    {
+      "path": "apps/gateway/src/adapters/sqlite/sync.ts",
+      "sha256": "47bdf6bb2ab40c2b68b9605442dfc9b324ca08c6bfde8e715bfe86a96c70a09f"
+    },
+    {
+      "path": "apps/gateway/src/device-ingress.ts",
+      "sha256": "9c4c775ed564233def9d2ec982341bbd13afbbd4c62fc6b4147c2a3091bc58d1"
+    },
+    {
+      "path": "apps/gateway/src/events.ts",
+      "sha256": "41f04a740d836d98aec849ff37d70de54fd1edc1fb5ebdb6d0b1f35d108c1d91"
+    },
+    {
+      "path": "apps/gateway/src/gateway.ts",
+      "sha256": "517d0e476124141a40da75c33284b9d324b6b8afa5e391950c5ac04e4d1f3511"
+    },
+    {
+      "path": "apps/gateway/src/gateway/http-routes.ts",
+      "sha256": "9ebdd686ba709b7191d09c6a1f25c2499bfe2898325339b80f557b64a3a3c306"
+    },
+    {
+      "path": "apps/gateway/src/gateway/origin.ts",
+      "sha256": "967f78c0c75d8cbc859f864c2516fdfb049c1428db62fc92a287e1e1ed5b7712"
+    },
+    {
+      "path": "apps/gateway/src/gateway/protocol-adapter.ts",
+      "sha256": "cbf6950a014c7363e5d9868290e53d7bd5b14e24cbf3e1383f6847f775478981"
+    },
+    {
+      "path": "apps/gateway/src/gateway/static-assets.ts",
+      "sha256": "ce5404c3b684274c9bbd210df720b636386eb91469ac8383a1debf8ac24f12e1"
+    },
+    {
+      "path": "apps/gateway/src/gateway/static.ts",
+      "sha256": "d48d43a5c243d2e9fe7800af434266371bb5b6d608a31c180f79e3f348954580"
+    },
+    {
+      "path": "apps/gateway/src/modules/activity/application/device-query.ts",
+      "sha256": "fccadfea66e69367fab309b33cbe80ab194f8e450669de85c6ef287a539a4b4b"
+    },
+    {
+      "path": "apps/gateway/src/modules/authorization/application/service.ts",
+      "sha256": "ffce9f1124c810f0d902f1ba93b6e9692813fcaedee2ba04bec853e3fa783a6f"
+    },
+    {
+      "path": "apps/gateway/src/modules/sync/application/service.ts",
+      "sha256": "961ca05e2caeb31e43d7043103ac276db3fa49d4bee9a0a3c44dc812c971087a"
+    },
+    {
+      "path": "apps/gateway/src/modules/sync/domain/records.ts",
+      "sha256": "f49926333ef02fcedeb7b881b7927bc186f875f7d14950265b7dbd45a4af7675"
+    },
+    {
+      "path": "apps/gateway/src/modules/sync/ports/repository.ts",
+      "sha256": "f99304b9966d63b57c357d74183e9f7a63d33223ec791f3df61f4e8a874d523a"
+    },
+    {
+      "path": "apps/gateway/src/private-fs.ts",
+      "sha256": "f2160015da2c10798ff2af8cbadc043a8df9f5a074145c6d66c288cd25fd3215"
+    },
+    {
+      "path": "apps/gateway/src/store.ts",
+      "sha256": "330eeba6f91317c3261e1d547dbf2ec821e1d31559ad005853104935cd9098e0"
+    },
+    {
+      "path": "apps/web/legacy/client.js",
+      "sha256": "31c8205791cf726e7d7f7ff810d6b981390b00f4ab2ab163f615ae82b5c047ce"
+    },
+    {
+      "path": "docs/contracts/http/sync-received.schema.json",
+      "sha256": "c9eb181be47c3f00c6886245e112de103038a24393346f6fe457d6601fd23ef9"
+    },
+    {
+      "path": "eslint.config.js",
+      "sha256": "253556e707d4c2cf430f71643e19c0b519088749cddeb83612dfc43e941118a6"
+    },
+    {
+      "path": "packages/client/src/client.ts",
+      "sha256": "abd760ce2a59856ea9c135de2e61be1b8229c96f6ac7e8e27445e64f118cca2e"
+    },
+    {
+      "path": "packages/client/src/session.ts",
+      "sha256": "ef8c6b7e4a2cece38a967c6a4be7721df5b5527029fe28a512d67f9232e7f38b"
+    },
+    {
+      "path": "protocol/docs/api/contract-index.json",
+      "sha256": "f40136f12da272329f5f65c80908dcd08b44d366f54789b08c03326079b7126b"
+    },
+    {
+      "path": "protocol/docs/api/openapi.json",
+      "sha256": "b79c136790e4bd2f64576e82f25fe0b3e076ea527dc98c41f23ac28949912fef"
+    },
+    {
+      "path": "protocol/docs/contracts/http/sync-received.schema.json",
+      "sha256": "c9eb181be47c3f00c6886245e112de103038a24393346f6fe457d6601fd23ef9"
+    },
+    {
+      "path": "protocol/docs/contracts/owner/common.schema.json",
+      "sha256": "83480530d0e193389ed1e8a58260d956eb1555cf36b65efbdc6b54010cff4d29"
+    },
+    {
+      "path": "protocol/src/types.ts",
+      "sha256": "caf8d6fbca2081040885506b2a196e239bf45b7c3b3c0adb4def17cc49962ca0"
+    },
+    {
+      "path": "scripts/api-index.ts",
+      "sha256": "8077ecfd7dac611b5d529ed01a0e4ea1ceb70f8f61e7ee5f687c7ffc83b2aef9"
+    },
+    {
+      "path": "scripts/build-react-web.mjs",
+      "sha256": "350c94dbbf5bd31083fb1fe2317ae855ec8a48ffea766b7cc8acd19d2b7d586f"
+    },
+    {
+      "path": "scripts/build-static-assets.mjs",
+      "sha256": "97c856b973a3d0cabf50fec8ddd93ffac034994b29dbbcc22e123800fdcbc86f"
+    },
+    {
+      "path": "tests/gateway-performance.test.ts",
+      "sha256": "e826435bc131e6acbc8b3bf2e3f9c63e148fd7f6698295d64ae23486a7b0cbc7"
+    },
+    {
+      "path": "tests/paged-sync-delivery.test.ts",
+      "sha256": "46619d401938e67f96f19ed2c88d254fac268af87423df3900df2f8300a4690e"
+    },
+    {
+      "path": "tests/sync.test.ts",
+      "sha256": "0a66f7bd3a1bcc1248b21aee7e4ab0a2c415b9ff72dba63f7bd84629e8c30cf8"
+    },
+    {
+      "path": "web/client.js",
+      "sha256": "31c8205791cf726e7d7f7ff810d6b981390b00f4ab2ab163f615ae82b5c047ce"
+    },
+    {
+      "path": "tests/web-static-cache.test.ts",
+      "sha256": "a30f6243c783baba40c11fd4da1196141b112a42daaacc209653ffc4c31d68b3"
+    }
+  ]
+}

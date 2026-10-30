@@ -8,10 +8,12 @@ import { HostError, canonicalHost, identifier,closedObject } from "@anyvia/contr
 import {verifyHostEnrollmentStart,type HostEnrollmentStatus} from '@anyvia/contracts/host-enrollment';
 import type { ExecutionDatabase, TxScope } from "../../modules/execution/ports/database.js";
 import type { HostDirectory } from "../../modules/execution/application/host-directory.js";
+import {HostCertificateRecovery} from './certificate-recovery.js';
+import type {CertificateIssuer} from './certificate-issuer.js';
+export type {CertificateIssuer} from './certificate-issuer.js';
 
 const exec = promisify(execFile);
 export interface EnrollmentProof { public_key: string; signature: string; input: { tenant: string; os: string; arch: string; device_code: string | null; csr: string | null } }
-export interface CertificateIssuer { issue(tenant: string, node: string, csr: string, publicKey: string): Promise<{ certificate: string; expires_at: number }>;issuePublic?(tenant:string,node:string,publicKey:string):Promise<{certificate:string;expires_at:number}> }
 function keyProof(proof: EnrollmentProof): string {
   closedObject(proof,['public_key','signature','input']);closedObject(proof.input,['tenant','os','arch','device_code','csr']);
   if (Buffer.byteLength(canonicalHost(proof)) > 32768) throw new HostError("INVALID_REQUEST"); identifier(proof.input.tenant); identifier(proof.input.os); identifier(proof.input.arch);
@@ -36,6 +38,8 @@ export class EnrollmentService {
   constructor(private readonly db: ExecutionDatabase, private readonly directory: HostDirectory, private readonly issuer: CertificateIssuer, private readonly now: () => number = Date.now,private readonly installation?:{installationId:string;tenant:string;assertFresh():Promise<void>}) {}
   private scope(tenant: string): TxScope { return { tenant, actor: "host-enrollment", service: true, device: null, requestId: randomUUID(), observedAt: this.now() }; }
   private async fresh(tenant:string){if(this.installation){if(tenant!==this.installation.tenant)throw new HostError('TENANT_MISMATCH');await this.installation.assertFresh();}}
+  recoverCertificate(input:unknown,ownerDatabase:ExecutionDatabase,ownerScope:TxScope){if(!this.installation)throw new HostError('CAPABILITY_UNVERIFIED');return new HostCertificateRecovery(ownerDatabase,this.issuer,this.installation,this.now,ownerScope).recover(input);}
+  certificateRecoveryStatus(input:unknown){if(!this.installation)throw new HostError('CAPABILITY_UNVERIFIED');return new HostCertificateRecovery(this.db,this.issuer,this.installation,this.now).status(input);}
   async start(proof: EnrollmentProof) { proof=structuredClone(proof);const thumbprint = keyProof(proof); if (proof.input.device_code !== null || proof.input.csr !== null) throw new HostError("INVALID_REQUEST");await this.fresh(proof.input.tenant);return this.directory.startPairing(this.scope(proof.input.tenant), thumbprint, proof.input.os, proof.input.arch).then(value => ({ ...value, key_thumbprint: thumbprint })); }
   async startDurable(input:unknown){
     const {value,keyThumbprint,payloadDigest}=verifyHostEnrollmentStart(input);

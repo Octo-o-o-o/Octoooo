@@ -1,3 +1,4 @@
+import { buildStaticAssets } from "./build-static-assets.mjs";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -12,4 +13,5 @@ const result = spawnSync(process.execPath, [entry, "build", "--mode", product], 
   cwd: workspace, env: { ...process.env, NODE_ENV: "production" }, stdio: "inherit",
 });
 if (result.error) throw result.error;
+if (result.status === 0) buildStaticAssets(join(workspace, "dist", product));
 process.exitCode = result.status ?? 1;

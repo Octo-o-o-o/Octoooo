@@ -1,0 +1,7 @@
+(node:41020) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"n":1000,"file_bytes":571000,"cold_ms":1.9499999999999886,"timer_delay_ms":2.1813750000000027,"warm_ms":0.4934590000000014,"cached_ids":1000,"heap_used_delta_before_gc":1996816,"heap_used_delta_after_gc":121568,"rss_delta":606208}
+(node:41020) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"n":10000,"file_bytes":5710000,"cold_ms":14.409832999999992,"timer_delay_ms":15.894833000000006,"warm_ms":2.002584000000013,"cached_ids":10000,"heap_used_delta_before_gc":4428424,"heap_used_delta_after_gc":887808,"rss_delta":6635520}
+{"n":100000,"file_bytes":57100000,"cold_ms":173.84458400000005,"timer_delay_ms":174.39845900000012,"warm_ms":36.5798749999999,"cached_ids":100000,"heap_used_delta_before_gc":103748688,"heap_used_delta_after_gc":7319408,"rss_delta":155648000}

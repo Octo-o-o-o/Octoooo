@@ -1,0 +1,31 @@
+import {mkdtempSync,mkdirSync,writeFileSync,cpSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {npmInvocation} from '../../../src/test-support/toolchain.js';
+const root=process.cwd(),evidence=resolve('docs/implementation/2026-10-23-contract-split-evidence'),consumer=mkdtempSync(join(tmpdir(),'anyvia-owner-contract-consumer-'));
+const [npm,args]=npmInvocation(['pack','--ignore-scripts','--json','--pack-destination',consumer]);
+const packed=JSON.parse(execFileSync(npm,args,{cwd:resolve('protocol/generated'),encoding:'utf8'}))[0];
+const target=join(consumer,'node_modules/@anyvia/contracts');mkdirSync(target,{recursive:true});
+execFileSync('tar',['-xzf',join(consumer,packed.filename),'--strip-components=1','-C',target]);
+cpSync('tests/fixtures/owner/valid-responses.json',join(consumer,'fixtures.json'));
+writeFileSync(join(consumer,'consumer.mjs'),`import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {ownerHttpContractNames,validOwnerHttpContract} from '@anyvia/contracts/browser/owner';
+import {loadOwnerHttpValidator} from '@anyvia/contracts/browser/owner-lazy';
+const fixtures=JSON.parse(readFileSync(new URL('./fixtures.json',import.meta.url)));
+for(const kind of ownerHttpContractNames){const validate=await loadOwnerHttpValidator(kind);assert.equal(validate(fixtures[kind]),true,kind);assert.equal(validOwnerHttpContract(kind,fixtures[kind]),true,kind);for(const value of [null,{},[],{success:true}])assert.equal(validate(value),validOwnerHttpContract(kind,value),kind);}
+console.log(JSON.stringify({contracts:ownerHttpContractNames.length,passed:true,externalImport:import.meta.url}));
+`);
+writeFileSync(join(consumer,'consumer.mts'),`import {loadOwnerHttpValidator} from '@anyvia/contracts/browser/owner-lazy';
+import {validOwnerHttpContract} from '@anyvia/contracts/browser/owner';
+const validate: (value:unknown)=>boolean=await loadOwnerHttpValidator('personal-backup');
+export const result:boolean=validate({});export const sync:boolean=validOwnerHttpContract('devices',{});
+// @ts-expect-error unknown kinds must remain rejected by the public type API
+await loadOwnerHttpValidator('unknown-kind');
+`);
+writeFileSync(join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',strict:true,noEmit:true,types:[]},files:['consumer.mts']}));
+const runtime=execFileSync(process.execPath,['consumer.mjs'],{cwd:consumer,encoding:'utf8'});
+execFileSync(process.execPath,[join(root,'node_modules/@typescript/native/bin/tsc'),'-p','tsconfig.json'],{cwd:consumer,encoding:'utf8'});
+const result={passed:true,consumer,runtime:JSON.parse(runtime),declarations:'passed',installedDependencies:false,files:packed.files.map((f:{path:string})=>f.path).filter((p:string)=>p.includes('owner-lazy')||p.includes('owner-groups'))};
+writeFileSync(join(evidence,'package-probe.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));

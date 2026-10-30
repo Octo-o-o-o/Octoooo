@@ -46,12 +46,17 @@ import {PersonalIntegrationPairingCompletion} from '../adapters/sqlite/personal-
 import {PersonalIntegrationPairingCompletionPlacement} from './personal-integration-pairing-completion-placement.js';
 import type {IntegrationPairingSetup} from '../adapters/sqlite/personal-integration-pairing-types.js';
 import type {PersonalIntegrationPairingStatus} from '@anyvia/contracts/personal-execution';
+import type {PrivatePairingOwnerRequest,PrivatePairingOwnerResult} from './personal-integration-owner-private.js';
 import {integrationDigest} from '@anyvia/contracts/integration-digest';
 import {decodeIntegrationCommand,decodeIntegrationReceipt,INTEGRATION_CONTRACT_VERSION} from '@anyvia/contracts/integration';
 import {integrationHistoryReceiptDigest} from '@anyvia/contracts/integration-history';
 import {PersonalIntegrationPairingPlacement} from './personal-integration-pairing-placement.js';
 import {memoryOwnerRequest} from './personal-memory-owner-runtime.js';
 import type {PersonalMemoryOwnerRequest} from '@anyvia/contracts/personal-execution';
+import {PersonalBoundedOwnerTestAuthority} from '../adapters/sqlite/personal-bounded-owner-test.js';
+import type {BoundedOwnerTestWindow} from '../adapters/bounded-owner-test-window.js';
+import {createBoundedSuccessorCandidateVerifier} from '../adapters/bounded-owner-successor-candidate.js';
+import {PersonalBoundedOwnerTestDriver} from './personal-bounded-owner-test-driver.js';
 
 interface PersonalExecutionIdentity {format:'anyvia.personal.execution-installation/1';id:string;tenant:string;actor:string;device:string;authority:string;origin:string}
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
@@ -70,6 +75,7 @@ export class PersonalExecutionRuntime {
   private readonly pairingCompletion:PersonalIntegrationPairingCompletion;
   private readonly pairingIssuer:{kid:string;key:ReturnType<typeof createPrivateKey>};
   private originalAuthentication:PersonalIntegrationOperationAuthentication|null=null;
+  private boundedOwnerTest:PersonalBoundedOwnerTestDriver|null=null;
   private human:PersonalHumanRuntime|null=null;
   private closing:Promise<void>|undefined;private disposed=false;private readonly pending=new Set<Promise<unknown>>();
   private constructor(home:string,readonly identity:PersonalExecutionIdentity,readonly database:SqliteExecutionDatabase,private readonly keys:ScopedKeyring,private readonly lifecycle:ExecutionLifecycleLease,private readonly writer:RuntimeWriterLease,private readonly personal:PersonalVault,private readonly personalDb:Database.Database,private readonly dispatch:PersonalDispatch,private readonly ownerFingerprint:()=>string,signing:ReturnType<typeof createPrivateKey>,data:PersonalDataAccess){
@@ -82,7 +88,7 @@ export class PersonalExecutionRuntime {
     this.a2aCredentials=new PersonalIntegrationA2ACredentials(personalDb,personal,dispatch,this.identities,this.intents,new URL('/v3/a2a',identity.origin).href);
     this.controls=new PersonalIntegrationOwnerControls(personalDb,personal,this.identities,this.intents,this.permissions,this.commands,()=>this.originalAuthentication);
     this.pairingIssuer={kid:identity.id,key:signing};const placement=new PersonalIntegrationPairingPlacement(database,this.identities,'default');
-    this.pairings=new PersonalIntegrationPairingSetups(personalDb,personal,dispatch,this.permissions,this.identities,placement,this.pairingIssuer);
+    this.pairings=new PersonalIntegrationPairingSetups(personalDb,personal,dispatch,this.permissions,this.identities,placement,this.pairingIssuer,Date.now,this.intents);
     this.pairingCompletion=new PersonalIntegrationPairingCompletion(this.pairings,this.identities,this.permissions,this.intents,new PersonalIntegrationPairingCompletionPlacement(database,this.identities,placement,(actor,setup)=>this.pairings.assertOriginalCurrent(actor,setup)));
     this.memory=composePersonalIntegrationMemory({personalDb,personal,dispatch,data,identities:this.identities,intents:this.intents,commands:this.commands,recovery:this.recovery,lifecycle:{assertCurrent:()=>{if(this.disposed)throw new HostError('AUTH_REVOKED');this.lifecycle.assertCurrent();this.writer.assertCurrent();},run:action=>this.run(action)}});
     this.hosts=new PersonalExecutionHostControl({home,installationId:identity.id,tenant:identity.tenant,database,encryption:new ScopedPayloadEncryption(keys),signing,sessions:this.sessions,recovery:this.recovery,integration:this.integration,commands:this.commands,memory:this.memory.authority,strongAuthentication:{authorize:request=>this.run(async()=>{if(!this.originalAuthentication)throw new HostError('CAPABILITY_UNVERIFIED');const owner=this.ownerFence(),assertCurrent=()=>{owner();this.lifecycle.assertCurrent();this.writer.assertCurrent();};assertCurrent();return this.originalAuthentication.authorizeWire(request,{...this.pairingIssuer,assertCurrent},this.recovery);})}});
@@ -96,12 +102,37 @@ export class PersonalExecutionRuntime {
     auth.attachIntegrationTargets(original);this.permissions.attachStrongAuthentication(original,this.personalDb);
     this.originalAuthentication=original;this.human=human;
   }
-  ownerIntegration(bearer:string,csrf:string,origin:string,expected:PersonalWriteBoundary,cookie:string|undefined,input:PersonalIntegrationOwnerRequest,deliver:(result:PersonalIntegrationOwnerResult)=>void):Promise<void>{
+  /** Private startup composition only; not exposed by Owner/Surface RPC. */
+  installBoundedOwnerTest(window:BoundedOwnerTestWindow):void{
+    if(this.boundedOwnerTest||this.disposed)throw new HostError('AUTH_REVOKED');
+    const policy=window.spec.boundedTestAuthorization;
+    if(policy.successor){
+      if(this.personal.status().state==='unlocked')throw new HostError('AUTH_REVOKED');
+      const b=policy.bindings;
+      this.integration.restrictHostPolling({tenantId:b.tenantId,hostId:b.hostId,operationId:policy.successor.operationId,
+        effectId:'integration:'+integrationDigest([b.tenantId,b.actorId,b.connectionId,policy.successor.operationId]).slice(7),assertCurrent:()=>window.assertCurrent()});
+    }
+    const authority=new PersonalBoundedOwnerTestAuthority(this.personalDb,this.personal,window,Date.now,createBoundedSuccessorCandidateVerifier(window));
+    this.identities.attachBoundedOwnerTestAuthority(authority);this.dispatch.attachBoundedOwnerTestAuthority(authority);
+    const driver=new PersonalBoundedOwnerTestDriver({personal:this.personal,authority,pairings:this.pairings,completion:this.pairingCompletion,identities:this.identities,commands:this.commands,
+      assertRuntime:()=>{if(this.disposed)throw new HostError('AUTH_REVOKED');this.lifecycle.assertCurrent();this.writer.assertCurrent();},
+      hostReady:(setup,bootId)=>this.database.transact(this.scope(),{readOnly:true,reads:[{name:'node',table:'nodes',where:{id:setup.host.hostId}}],apply:(rows,time)=>{const node=rows.get('node')?.[0],transport=node?.integration_transport as {bootId?:unknown;connectionEpoch?:unknown}|undefined;return{result:!!node&&node.revoked_at===null&&node.draining===false&&!hostEnrollmentNeedsReauthorization(node)&&node.boot_id===bootId&&transport?.bootId===bootId&&transport.connectionEpoch===node.connection_epoch&&Number(node.last_seen_at)+HOST_LIMITS.staleMs>time,writes:[]};}}),
+      publicSetup:v=>{if(!v.proposal||!v.scope.boundedTestAuthorization)throw new HostError('AUTH_REVOKED');return prepareHostIntegrationPairingFile(v.proposal,{connectionId:v.scope.connectionId,checkoutId:v.selection.checkoutId,profileId:v.profileId,spaceId:v.selection.spaceId,connectorRevision:v.selection.connectorRevision,nodeGeneration:v.host.nodeGeneration,resourceFence:v.host.resourceFence,authorityId:v.host.authorityId},this.pairingIssuer.kid,this.pairingIssuer.key);}});
+    this.boundedOwnerTest=driver;driver.start();
+  }
+  stopBoundedOwnerTest(expected:PersonalWriteBoundary,windowId:string){
+    expected=structuredClone(expected);const owner=this.ownerFence();return this.run(async()=>{
+      owner();const driver=this.boundedOwnerTest;if(!driver||driver.publicStatus().windowId!==windowId)throw new HostError('TARGET_CHANGED');
+      this.personal.withObservedTime(()=>this.personalDb.transaction(()=>{owner();this.personal.assertOwnerWriteBoundary(expected);driver.requestStop();}).immediate());
+      return{kind:'bounded_owner_test_stopped' as const,windowId,executionAuthorized:false as const};
+    });
+  }
+  ownerIntegration(bearer:string,csrf:string,origin:string,expected:PersonalWriteBoundary,cookie:string|undefined,input:PersonalIntegrationOwnerRequest|PrivatePairingOwnerRequest,deliver:(result:PersonalIntegrationOwnerResult|PrivatePairingOwnerResult)=>void):Promise<void>{
     expected=structuredClone(expected);input=structuredClone(input);const owner=this.ownerFence();
     return this.run(async()=>{
       owner();const session=await this.sessions.authenticate(this.identity.tenant,bearer);owner();this.sessions.csrf(session,csrf,origin);
       const actor=await this.identities.actor(session,expected,randomUUID());owner();
-      let result:PersonalIntegrationOwnerResult;
+      let result:PersonalIntegrationOwnerResult|PrivatePairingOwnerResult;
       if(input.action==='a2a.prepare'){
         result={kind:'a2a_credential_prepared',...await this.a2aCredentials.prepare(actor,input.input)};
       }else if(input.action==='a2a.list'){
@@ -118,6 +149,21 @@ export class PersonalExecutionRuntime {
         result={kind:'control_intent',connectionId:input.connectionId,intent:await this.controls.reconcile(actor,input.connectionId,input.id)};
       }else if(input.action==='control.authenticate'||input.action==='control.renewAuthentication'){
         if(!this.human)throw new HostError('CAPABILITY_UNVERIFIED');result=await this.human.sessions.run(cookie,()=>this.controls.authenticate(actor,input.connectionId,input.id,input.expectedRevision,input.action==='control.renewAuthentication'));
+      }else if(input.action==='pairing.renewal.get'){
+        if((await this.pairings.get(actor,input.setupId)).scope.connectionId!==input.connectionId)throw new HostError('TARGET_CHANGED');
+        result=await this.pairings.renewalStatus(actor,input.setupId);
+      }else if(input.action==='pairing.renewal.prepare'){
+        if((await this.pairings.get(actor,input.setupId)).scope.connectionId!==input.connectionId||input.confirmed!==true)throw new HostError('TARGET_CHANGED');
+        result=this.pairingStatus(actor,await this.pairings.renew(actor,input.setupId,{operationId:input.operationId,grantExpiresAt:input.grantExpiresAt,approvalDigest:input.approvalDigest,context:input.context,...(input.dispositionDigest===undefined?{}:{dispositionDigest:input.dispositionDigest})}));
+      }else if(input.action==='pairing.renewal.reconcile'){
+        if((await this.pairings.get(actor,input.setupId)).scope.connectionId!==input.connectionId)throw new HostError('TARGET_CHANGED');
+        result=await this.pairings.reconcileRenewalRequest(actor,input.setupId,{operationId:input.operationId,grantExpiresAt:input.grantExpiresAt,approvalDigest:input.approvalDigest,context:input.context,...(input.dispositionDigest===undefined?{}:{dispositionDigest:input.dispositionDigest})});
+      }else if(input.action==='pairing.task.get'){
+        if((await this.pairings.get(actor,input.setupId)).scope.connectionId!==input.connectionId)throw new HostError('TARGET_CHANGED');
+        const v=await this.pairings.taskAuthorization(actor,input.setupId);result={kind:'pairing_list',items:v?[this.pairingStatus(actor,v)]:[],next:null};
+      }else if(input.action==='pairing.task.authorize'){
+        if((await this.pairings.get(actor,input.setupId)).scope.connectionId!==input.connectionId)throw new HostError('TARGET_CHANGED');
+        if(input.confirmed!==true)throw new HostError('AUTH_REVOKED');result=this.pairingStatus(actor,await this.pairings.authorizeFirstTask(actor,input.setupId,input.input,input.dispositionDigest));
       }else if(input.action==='pairing.prepare'){
         const v=await this.pairings.prepare(actor,input.input);if(v.state!=='proposed'||!v.proposal)throw new HostError('CAPABILITY_UNVERIFIED');
         result={kind:'pairing_prepared',setupId:v.id,operationId:v.input.operationId,connectionId:v.scope.connectionId,hostId:v.host.hostId,instanceId:v.scope.instanceId,state:'proposed',grantExpiresAt:v.input.grantExpiresAt,fileName:'anyvia-octodesk-'+v.id+'.json',file:prepareHostIntegrationPairingFile(v.proposal,{connectionId:v.scope.connectionId,checkoutId:v.selection.checkoutId,profileId:v.profileId,spaceId:v.selection.spaceId,connectorRevision:v.selection.connectorRevision,nodeGeneration:v.host.nodeGeneration,resourceFence:v.host.resourceFence,authorityId:v.host.authorityId},this.pairingIssuer.kid,this.pairingIssuer.key)};
@@ -152,7 +198,7 @@ export class PersonalExecutionRuntime {
       else throw new HostError('INVALID_REQUEST');
       // Protect actual response bytes after the last awaited proof/DB call.
       // Leaving an observing browser later does not cancel admitted work.
-      const respond=()=>{owner();this.lifecycle.assertCurrent();this.writer.assertCurrent();this.identities.assertCurrent(actor,!['a2a.list','control.get','control.reconcile','operation.list','operation.get','pairing.get','pairing.list','pairing.disposition.import','memory.receivers.list','memory.keys.list','memory.sources.list','memory.sources.get','memory.intents.get','memory.intents.list','memory.intents.reconcile','memory.intents.lookup'].includes(input.action));deliver(result);};
+      const respond=()=>{owner();this.lifecycle.assertCurrent();this.writer.assertCurrent();this.identities.assertCurrent(actor,!['a2a.list','control.get','control.reconcile','operation.list','operation.get','pairing.get','pairing.list','pairing.task.get','pairing.renewal.get','pairing.renewal.reconcile','pairing.disposition.import','memory.receivers.list','memory.keys.list','memory.sources.list','memory.sources.get','memory.intents.get','memory.intents.list','memory.intents.reconcile','memory.intents.lookup'].includes(input.action));deliver(result);};
       if(result.kind==='a2a_credential_prepared'){const body=result;this.personal.withObservedTime(()=>this.personalDb.transaction(()=>{this.a2aCredentials.assertPreparation(actor,body.credential);respond();}).immediate());
       }else if(result.kind==='control_intent'&&result.intent?.preview!==null&&result.intent){const body=result;this.personal.withObservedTime(()=>this.personalDb.transaction(()=>{this.controls.assertPreview(actor,body.connectionId,body.intent!.id,body.intent!.revision,body.intent!.authenticationReady);respond();}).immediate());
       }else if(input.action==='operation.result'&&result.kind==='operation_result'){
@@ -180,13 +226,13 @@ export class PersonalExecutionRuntime {
     const r=this.pairings.recoveryStatus(actor,v),last=r?.observations.at(-1),current=v.proposal?.body.contractVersion===INTEGRATION_CONTRACT_VERSION;
     const recovery=last?{fenceId:last.file.disposition.fenceId,fenceRevision:last.file.disposition.fenceRevision,fencedAt:last.file.disposition.fencedAt,reason:last.file.disposition.reason,dispositionDigest:last.fileDigest,replacementSetupId:r!.replacement?.setupId??null,inputTemplate:{hostId:v.input.hostId,manifest:structuredClone(last.file.publicManifest),instancePublicKey:v.input.instancePublicKey,confirmedInstanceFingerprint:v.input.confirmedInstanceFingerprint,workspaceId:v.input.workspaceId,namespaceIds:structuredClone(v.input.namespaceIds),operations:structuredClone(v.input.operations),receivers:structuredClone(v.input.receivers),purposes:structuredClone(v.input.purposes),maxCalls:v.input.maxCalls,maxCostMicros:v.input.maxCostMicros}}:null;
     const originalGrantState=!grant?'missing':integrationDigest(v.expected)!==integrationDigest(actor.ownerBoundary)?'stale':!grant.active?'revoked':grant.expiresAt<=Date.now()?'expired':'active';
-    return{kind:'pairing_status',setupId:v.id,operationId:v.input.operationId,connectionId:v.scope.connectionId,hostId:v.host.hostId,instanceId:v.scope.instanceId,workspaceId:v.selection.workspaceId,checkoutId:v.selection.checkoutId,profileId:v.profileId,revision:v.revision,state:v.state,phase:v.completion?.phase??null,grantExpiresAt:v.input.grantExpiresAt,originalGrantState,probeExpiresAt:v.completion?.probe?.expiresAt??null,executionAuthorized:false,contractVersion:v.proposal?.body.contractVersion??null,inviteExpiresAt:v.proposal?.body.expiresAt??null,recoveryOf:v.recoveryOf?.setupId??null,recovery,fileName:'anyvia-octodesk-'+v.id+'.json',file:v.proposal&&current&&!r?prepareHostIntegrationPairingFile(v.proposal,{connectionId:v.scope.connectionId,checkoutId:v.selection.checkoutId,profileId:v.profileId,spaceId:v.selection.spaceId,connectorRevision:v.selection.connectorRevision,nodeGeneration:v.host.nodeGeneration,resourceFence:v.host.resourceFence,authorityId:v.host.authorityId},this.pairingIssuer.kid,this.pairingIssuer.key):null};
+    return{kind:'pairing_status',setupId:v.id,operationId:v.input.operationId,connectionId:v.scope.connectionId,hostId:v.host.hostId,instanceId:v.scope.instanceId,workspaceId:v.selection.workspaceId,checkoutId:v.selection.checkoutId,profileId:v.profileId,revision:v.revision,state:v.state,phase:v.completion?.phase??null,grantExpiresAt:v.input.grantExpiresAt,originalGrantState,probeExpiresAt:v.completion?.probe?.expiresAt??null,executionAuthorized:false,contractVersion:v.proposal?.body.contractVersion??null,inviteExpiresAt:v.proposal?.body.expiresAt??null,recoveryOf:v.recoveryOf?.setupId??null,renewalOf:v.renewalOf?.setupId??null,recovery,fileName:'anyvia-octodesk-'+v.id+'.json',file:v.proposal&&current&&!r?prepareHostIntegrationPairingFile(v.proposal,{connectionId:v.scope.connectionId,checkoutId:v.selection.checkoutId,profileId:v.profileId,spaceId:v.selection.spaceId,connectorRevision:v.selection.connectorRevision,nodeGeneration:v.host.nodeGeneration,resourceFence:v.host.resourceFence,authorityId:v.host.authorityId},this.pairingIssuer.kid,this.pairingIssuer.key):null};
   }
-  static async open(home:string,origin:string,personalDb:Database.Database,personal:PersonalVault,dispatch:PersonalDispatch,ownerFingerprint:()=>string,data=new PersonalDataAccess(personalDb,personal,new LocalDataPrincipals(personal))):Promise<PersonalExecutionRuntime>{
+  static async open(home:string,origin:string,personalDb:Database.Database,personal:PersonalVault,dispatch:PersonalDispatch,ownerFingerprint:()=>string,data=new PersonalDataAccess(personalDb,personal,new LocalDataPrincipals(personal)),boundedWindow:BoundedOwnerTestWindow|null=null):Promise<PersonalExecutionRuntime>{
     if(!isAbsolute(home)||!personal.usesDatabase(personalDb)||!dispatch.usesDatabase(personalDb)||!data.usesDatabase(personalDb))throw new HostError('INVALID_REQUEST');
     const u=new URL(origin);if(u.origin!==origin||u.username||u.password||!(u.protocol==='https:'||u.protocol==='http:'&&u.hostname==='localhost'))throw new HostError('AUTH_REVOKED');
     home=resolve(home);ensurePrivateDirectory(home);
-    const identityPath=join(home,'installation.json'),lifecycle=ExecutionLifecycleLease.acquire(home,identityPath,[]),keys=new ScopedKeyring();let writer:RuntimeWriterLease|undefined,raw:Database.Database|undefined;
+    const identityPath=join(home,'installation.json'),lifecycle=ExecutionLifecycleLease.acquire(home,identityPath,[]),keys=new ScopedKeyring();let writer:RuntimeWriterLease|undefined,raw:Database.Database|undefined,createdRuntime:PersonalExecutionRuntime|undefined;
     try{
       if(!existsSync(identityPath))writePrivateFileExclusive(identityPath,JSON.stringify({format:'anyvia.personal.execution-installation/1',id:randomUUID(),tenant:'personal-'+randomUUID(),actor:'owner-'+randomUUID(),device:'device-'+randomUUID(),authority:randomUUID(),origin} satisfies PersonalExecutionIdentity)+'\n');
       const identity=JSON.parse(readPrivateFileSync(identityPath)) as PersonalExecutionIdentity;
@@ -221,13 +267,17 @@ export class PersonalExecutionRuntime {
       // Export only a public key; no model credentials or another product's DB.
       const publicPath=join(home,'ticket.pub'),publicKey=createPublicKey(signing).export({format:'pem',type:'spki'}).toString();if(existsSync(publicPath)){if(readPrivateFileSync(publicPath)!==publicKey)throw new HostError('RESTORE_QUARANTINED');}else writePrivateFileExclusive(publicPath,publicKey);
       const runtime=new PersonalExecutionRuntime(home,identity,database,keys,lifecycle,writer,personal,personalDb,dispatch,ownerFingerprint,signing,data);
-      await runtime.hosts.restore();runtime.schedules.start();return runtime;
-    }catch(error){const failures:unknown[]=[error];keys.close();try{raw?.close();}catch(cleanup){failures.push(cleanup);}if(!raw?.open){try{writer?.close();lifecycle.close();}catch(cleanup){failures.push(cleanup);}}if(failures.length>1)throw new AggregateError(failures,'Personal execution initialization failed',{cause:error});throw error;}
+      createdRuntime=runtime;
+      // Install the restriction before a retained Host listener can accept any
+      // request. A bounded window never starts ordinary schedule reconciliation.
+      if(boundedWindow)runtime.installBoundedOwnerTest(boundedWindow);
+      await runtime.hosts.restore();if(!boundedWindow)runtime.schedules.start();return runtime;
+    }catch(error){const failures:unknown[]=[error];if(createdRuntime){try{await createdRuntime.close();}catch(cleanup){failures.push(cleanup);}}else{keys.close();try{raw?.close();}catch(cleanup){failures.push(cleanup);}if(!raw?.open){try{writer?.close();lifecycle.close();}catch(cleanup){failures.push(cleanup);}}}if(failures.length>1)throw new AggregateError(failures,'Personal execution initialization failed',{cause:error});throw error;}
   }
   private scope():TxScope{return{tenant:this.identity.tenant,actor:'personal-setup',device:null,service:true,observedAt:Date.now(),requestId:randomUUID()};}
   private run<T>(action:()=>Promise<T>):Promise<T>{if(this.disposed)return Promise.reject(new HostError('AUTH_REVOKED'));const promise=Promise.resolve().then(action);this.pending.add(promise);void promise.then(()=>this.pending.delete(promise),()=>this.pending.delete(promise));return promise;}
   private ownerFence(){const original=this.ownerFingerprint();return()=>{if(this.disposed||this.ownerFingerprint()!==original)throw new HostError('AUTH_REVOKED');};}
-  status(){return this.run(async()=>{const recovery=await this.recovery.status(),identityLink=this.personal.status().state==='unlocked'?this.identities.describe({tenant:this.identity.tenant,actor:this.identity.actor,device:this.identity.device}):{state:'unlinked' as const,revision:0};return this.database.transact(this.scope(),{readOnly:true,reads:[{name:'identities',table:'identities',where:{user_id:this.identity.actor}}],apply:rows=>({result:{installed:true as const,engine:'sqlite' as const,origin:this.identity.origin,tenantId:this.identity.tenant,actorId:this.identity.actor,deviceId:this.identity.device,strongAuthenticationRegistered:rows.get('identities')!.some(i=>i.active===true),recoveryState:recovery.state,recovery,identityLink,executionAuthorized:false as const},writes:[]})});});}
+  status(){return this.run(async()=>{const recovery=await this.recovery.status(),identityLink=this.personal.status().state==='unlocked'?this.identities.describe({tenant:this.identity.tenant,actor:this.identity.actor,device:this.identity.device}):{state:'unlinked' as const,revision:0};return this.database.transact(this.scope(),{readOnly:true,reads:[{name:'identities',table:'identities',where:{user_id:this.identity.actor}}],apply:rows=>({result:{...(this.boundedOwnerTest?{testMode:this.boundedOwnerTest.publicStatus()}:{}),installed:true as const,engine:'sqlite' as const,origin:this.identity.origin,tenantId:this.identity.tenant,actorId:this.identity.actor,deviceId:this.identity.device,strongAuthenticationRegistered:rows.get('identities')!.some(i=>i.active===true),recoveryState:recovery.state,recovery,identityLink,executionAuthorized:false as const},writes:[]})});});}
   registrationOptions(expected:PersonalWriteBoundary){expected=structuredClone(expected);const owner=this.ownerFence();return this.run(async()=>{
     owner();
     this.personal.withObservedTime(()=>this.personalDb.transaction(()=>this.personal.assertOwnerWriteBoundary(expected)).immediate());
@@ -271,6 +321,12 @@ export class PersonalExecutionRuntime {
     const original=this.identities.ownerCommitFence(actor);
     return personalOwnerExecutionDatabase(this.database,actor,{...original,assertCurrent:()=>{owner();original.assertCurrent();}});
   }
+  hostCertificateRecover(bearer:string,csrf:string,origin:string,expected:PersonalWriteBoundary,input:unknown){expected=structuredClone(expected);input=structuredClone(input);const owner=this.ownerFence();return this.run(async()=>{
+    owner();const session=await this.sessions.authenticate(this.identity.tenant,bearer);owner();this.sessions.csrf(session,csrf,origin);
+    const actor=await this.identities.actor(session,expected,randomUUID());await this.identities.assert(actor,true);owner();
+    const result=await this.hosts.current().enrollment.recoverCertificate(input,this.ownerDatabase(actor,owner),actor.scope);
+    return{node_id:result.node_id};
+  });}
   hostPairingApprove(bearer:string,csrf:string,origin:string,expected:PersonalWriteBoundary,input:{userCode:string;keyThumbprint:string;capacity:ResourceVector}){expected=structuredClone(expected);input=structuredClone(input);const owner=this.ownerFence();return this.run(async()=>{
     owner();const session=await this.sessions.authenticate(this.identity.tenant,bearer);owner();this.sessions.csrf(session,csrf,origin);
     const actor=await this.identities.actor(session,expected,randomUUID());await this.identities.assert(actor,true);owner();this.hosts.current();
@@ -288,5 +344,5 @@ export class PersonalExecutionRuntime {
     const actor=await this.identities.actor(session,expected,randomUUID()),database=this.ownerDatabase(actor,owner);
     return database.transact(actor.scope,{readOnly:true,reads:[{name:'nodes',table:'nodes',where:{owner_id:actor.scope.actor}},{name:'pairings',table:'pairings'}],apply:(rows,time)=>({result:{observedAt:time,nodes:rows.get('nodes')!.map(node=>({nodeId:node.id,revision:node.revision,os:String(node.os??'unknown'),arch:String(node.arch??'unknown'),keyThumbprint:String(node.enrollment_key),state:hostState(node,time),lastSeenAt:Number(node.last_seen_at),connectionEpoch:String(node.connection_epoch)})),pending:rows.get('pairings')!.filter(row=>row.state==='pending'&&Number(row.expires_at)>time).map(row=>({pairingId:row.id,keyThumbprint:String(row.key_thumbprint),os:String(row.os),arch:String(row.arch),expiresAt:Number(row.expires_at)}))},writes:[]})});
   });}
-  async close(){return this.closing??=(async()=>{this.disposed=true;await this.schedules.close();await Promise.allSettled([...this.pending]);await this.hosts.close();this.recovery.close();this.keys.close();await this.database.close();this.writer.close();this.lifecycle.close();})();}
+  async close(){return this.closing??=(async()=>{this.disposed=true;await this.boundedOwnerTest?.close();await this.schedules.close();await Promise.allSettled([...this.pending]);await this.hosts.close();this.recovery.close();this.keys.close();await this.database.close();this.writer.close();this.lifecycle.close();})();}
 }

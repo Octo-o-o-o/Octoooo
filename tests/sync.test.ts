@@ -188,3 +188,67 @@ describe("sync change-log retention", () => {
     expect(reason(() => f.sync.delta("other", fresh.cursor!, 50, at(week + 3000)))).toBe("none");
   });
 });
+
+describe("sync performance proofs", () => {
+  it("pages an unchanged snapshot without rereading all activities, then skips repeated empty projection", () => {
+    const f = fixture(); for (let i = 0; i < 120; i++) f.activity();
+    let gets = 0, projections = 0;
+    const get = f.store.getActivity.bind(f.store), project = f.auth.project.bind(f.auth);
+    f.store.getActivity = id => { gets++; return get(id); };
+    f.auth.project = (id, activity) => { projections++; return project(id, activity); };
+    let page = f.sync.snapshot("phone", 10); let items = page.items.length;
+    while (!page.complete) { page = f.sync.snapshot("phone", 10, page.next_page!); items += page.items.length; }
+    expect(items).toBe(120); expect(gets).toBeLessThanOrEqual(120); expect(projections).toBe(120);
+    const cursor = f.sync.delta("phone", page.cursor!).cursor;
+    const before = projections;
+    for (let i = 0; i < 10; i++) expect(f.sync.delta("phone", cursor).cursor).toBe(cursor);
+    expect(projections).toBe(before);
+    const fresh = f.activity();
+    const left = f.sync.delta("phone", cursor, 1), replay = f.sync.delta("phone", cursor, 1);
+    expect(left.changes).toEqual(replay.changes); expect(left.changes.some(c => c.id === fresh.id)).toBe(true);
+  });
+  it("freezes the original cap and rejects raw legacy-grant removal, not just changed activity fields", () => {
+    const f = fixture(); const a = f.activity(), b = f.activity();
+    f.store.database.exec("UPDATE devices SET auth_class='strong',occasion='work',presentation_cap='full'; UPDATE query_authorizations SET mode='legacy' WHERE device_id='phone'");
+    const row = f.store.database.prepare("SELECT binding_id FROM query_authorizations WHERE device_id='phone'").get() as { binding_id: string };
+    for (const activity of [a,b]) f.store.database.prepare("INSERT INTO legacy_object_grants VALUES (?,?,'full')").run(row.binding_id,activity.id);
+    const first = f.sync.snapshot("phone", 1); expect(JSON.stringify(first.items)).toContain("secret");
+    const hidden = first.items[0]!.id === a.id ? b.id : a.id;
+    f.store.database.prepare("DELETE FROM legacy_object_grants WHERE activity_id=?").run(hidden);
+    expect(() => f.sync.snapshot("phone", 1, first.next_page!)).toThrow("需要重新同步");
+  });
+  it("invalidates raw policy and wearable changes even when old cursor membership has the same keys", () => {
+    const f = fixture(); f.activity();
+    const page = f.sync.snapshot("phone"); f.sync.delta("phone", page.cursor!);
+    f.store.database.exec("UPDATE devices SET form_factor='wearable' WHERE id='phone'");
+    expect(() => f.sync.delta("phone", page.cursor!)).toThrow("需要重新同步");
+    const fresh = f.sync.snapshot("phone"); f.sync.delta("phone", fresh.cursor!);
+    f.store.database.exec("UPDATE query_authorizations SET grant_json='{}' WHERE device_id='phone'");
+    expect(() => f.sync.delta("phone", fresh.cursor!)).toThrow("需要重新同步");
+  });
+  it("resets pre-upgrade cursors without proof and prunes derived snapshot and cursor rows", () => {
+    const f = fixture(); f.activity(); const now = Date.now(), page = f.sync.snapshot("phone", 50, undefined, new Date(now).toISOString());
+    f.store.database.prepare("DELETE FROM sync_cursor_authorities WHERE token=?").run(page.cursor);
+    expect(() => f.sync.delta("phone", page.cursor!)).toThrow("需要重新同步");
+    f.sync.snapshot("phone", 50, undefined, new Date(now + 8 * 86400000).toISOString());
+    expect(f.store.database.prepare("SELECT COUNT(*) AS n FROM sync_snapshot_items WHERE snapshot_id=?").get(page.snapshot_id)).toEqual({ n: 0 });
+    expect(f.store.database.prepare("SELECT COUNT(*) AS n FROM sync_cursor_proofs WHERE token=?").get(page.cursor)).toEqual({ n: 0 });
+  });
+});
+
+it("raw source/usage authorization revocation invalidates snapshot pages and receipts", () => {
+  const f = fixture(), time = new Date().toISOString();
+  const observation = codexThreadObservation({ source_id: "codex", instance_id: "fixture", host_id: "host" },
+    { thread: { id: "source-boundary", status: { type: "active", activeFlags: [] } } }, time);
+  f.source.ingest(observation, time);
+  const usage = { provider: "codex", account: "boundary", window: "weekly", metric: "used_percent" as const,
+    observer: "provider-api", observed_at: time, received_at: time, value: 42, resets_at: null, window_minutes: 10080 };
+  f.usage.ingest(usage);
+  f.store.database.prepare("UPDATE devices SET scopes=? WHERE id='phone'").run(JSON.stringify(["activity:view", "quota:view"]));
+  f.auth.replace("phone", parseQueryGrant({ source_ids: [], activity_ids: [], source_keys: [sourceIdentityKey(observation, observation.native_id), usageKey(usage)], include_history: true }));
+  const page = f.sync.snapshot("phone", 1); expect(page.total).toBe(2);
+  f.store.database.prepare("UPDATE query_authorizations SET grant_json=? WHERE device_id='phone'").run(JSON.stringify({source_ids:[],activity_ids:[],source_keys:[],include_history:true}));
+  expect(f.source.list("phone")).toEqual([]);
+  expect(() => f.sync.snapshot("phone", 1, page.next_page!)).toThrow("需要重新同步");
+  expect(() => f.sync.receivedSnapshotPage("phone", page.snapshot_id, 0, 1, page.authorization)).toThrow("需要重新同步");
+});

@@ -72,6 +72,8 @@ export class ConsistentSync {
         const cursor = this.cursor(deviceId, pageToken, "snapshot", now);
         const saved = this.store.snapshot(cursor.snapshot_id);
         if (!saved || saved.expires_at <= now) throw new SyncReset("expired");
+        // Pre-upgrade snapshots lack frozen authorization evidence: obtain a fresh baseline.
+        if (saved.item_count == null || saved.authorization_revision == null || saved.policy_revision !== this.store.policyRevision()) throw new SyncReset("authorization_changed");
         snapshot = saved; offset = cursor.position;
       } else {
         this.prune(now);
@@ -80,23 +82,28 @@ export class ConsistentSync {
         const items = this.items(deviceId, Date.parse(now));
         snapshot = { id: randomUUID(), device_id: deviceId, fingerprint, watermark: this.watermark(),
           items_json: JSON.stringify(items), expires_at: new Date(Date.parse(now) + TTL_MS).toISOString() };
-        this.store.insertSnapshot(snapshot);
+        const entries = items.map(item => ({ item, cap: item.kind === "activity" ? this.authorization.cap(deviceId, item.value as Activity) : null }));
+        this.store.insertSnapshot(snapshot, entries);
+        snapshot.item_count = items.length; snapshot.authorization_revision = this.store.authorizationRevision(); snapshot.policy_revision = this.store.policyRevision();
       }
-      const items = JSON.parse(snapshot.items_json) as SyncItem[];
-      const page = items.slice(offset, offset + limit);
-      for (const item of items) {
-        if (item.kind !== "activity") continue;
-        const stored = item.value as Activity;
-        const current = this.store.getActivity(item.id);
-        // A policy change on an object is a reset, never a reason to send a stale full projection.
-        if (current !== null && (this.authorization.cap(deviceId, current) !== this.authorization.cap(deviceId, stored) ||
-            current.sensitivity !== stored.sensitivity || current.source.id !== stored.source.id)) throw new SyncReset("object_authorization_changed");
+      const revision = this.store.authorizationRevision();
+      if (snapshot.authorization_revision !== revision) {
+        for (const { item, cap } of this.store.snapshotItems(snapshot.id)) {
+          if (item.kind !== "activity") continue;
+          const stored = item.value as Activity, current = this.store.getActivity(item.id);
+          // Compare with creation-time authority, not two values under today's grant.
+          // Deletion preserves the frozen snapshot; its subsequent delta removes it.
+          if (current !== null && (this.authorization.cap(deviceId, current) !== cap ||
+              current.sensitivity !== stored.sensitivity || current.source.id !== stored.source.id)) throw new SyncReset("object_authorization_changed");
+        }
+        this.store.verifySnapshot(snapshot.id, revision);
       }
-      const position = offset + page.length; const complete = position === items.length;
+      const page = this.store.snapshotItems(snapshot.id, offset, limit).map(row => row.item);
+      const position = offset + page.length; const complete = position === snapshot.item_count;
       return { schema_version: "1.2.0", snapshot_id: snapshot.id, authorization: snapshot.fingerprint,
-        watermark: snapshot.watermark, offset, total: items.length, items: page, complete,
+        watermark: snapshot.watermark, offset, total: snapshot.item_count!, items: page, complete,
         next_page: complete ? null : this.token(deviceId, snapshot.fingerprint, "snapshot", position, snapshot.expires_at, snapshot.id),
-        cursor: complete ? this.token(deviceId, snapshot.fingerprint, "delta", snapshot.watermark, new Date(Date.parse(now) + CURSOR_TTL_MS).toISOString(), null, items.map((item) => `${item.kind}:${item.id}`)) : null,
+        cursor: complete ? this.token(deviceId, snapshot.fingerprint, "delta", snapshot.watermark, new Date(Date.parse(now) + CURSOR_TTL_MS).toISOString(), null, this.store.snapshotKeys(snapshot.id)) : null,
         expires_at: snapshot.expires_at };
     });
   }
@@ -104,15 +111,21 @@ export class ConsistentSync {
     this.validateLimit(limit);
     return this.store.runInTransaction(() => {
       const cursor = this.cursor(deviceId, token, "delta", now);
+      if (this.store.cursorPolicy(token) !== this.store.policyRevision()) throw new SyncReset("authorization_changed");
       this.prune(now);
       this.refreshTimedProjections(Date.parse(now));
       const high = this.watermark();
       const rows = this.store.changes(cursor.position, MAX_DELTA + 1);
       if (high < cursor.position || high - cursor.position > MAX_DELTA || rows.length > MAX_DELTA ||
           rows.some((row, index) => row.sequence !== cursor.position + index + 1) || (rows.length === 0 && high !== cursor.position)) throw new SyncReset("cursor_gap");
+      const revision = this.store.authorizationRevision(), proof = this.store.cursorProof(token);
+      if (high === cursor.position && proof?.watermark === high && proof.revision === revision && Date.parse(cursor.expires_at) - Date.parse(now) > TTL_MS) {
+        return { schema_version: "1.2.0", authorization: cursor.fingerprint, from: cursor.position, through: cursor.position,
+          changes: [], has_more: false, cursor: token };
+      }
       const changes = rows.slice(0, limit);
       const visible = new Map(this.items(deviceId, Date.parse(now)).map((item) => [`${item.kind}:${item.id}`, item.value]));
-      const known = new Set<string>(JSON.parse(cursor.visible_json) as string[]);
+      const known = new Set<string>(JSON.parse(this.store.cursorVisible(token)) as string[]);
       const projected = changes.flatMap((change): SyncChange[] => {
         const key = `${change.kind}:${change.id}`;
         const value = visible.get(`${change.kind}:${change.id}`);
@@ -129,9 +142,24 @@ export class ConsistentSync {
       const unchanged = changes.length === 0 && visible.size === known.size && [...known].every(key => visible.has(key));
       const next = unchanged && Date.parse(cursor.expires_at) - Date.parse(now) > TTL_MS ? token
         : this.token(deviceId, cursor.fingerprint, "delta", through, new Date(Date.parse(now) + CURSOR_TTL_MS).toISOString(), null, [...known]);
+      // Only a complete immutable membership can establish the no-projection proof.
+      const completeMembership = visible.size === known.size && [...known].every(key => visible.has(key));
+      if (through === high && !completeMembership) throw new SyncReset("object_authorization_changed");
+      if (through === high) this.store.proveCursor(next, this.store.authorizationRevision(), high);
       return { schema_version: "1.2.0", authorization: cursor.fingerprint, from: cursor.position, through,
         changes: projected, has_more: through < high,
         cursor: next };
+    });
+  }
+  /** Called only after the transport has verified a signed, connection-bound page receipt. */
+  receivedSnapshotPage(deviceId: string, id: string, offset: number, count: number, fingerprint: string): SyncItem[] {
+    return this.store.runInTransaction(() => {
+      const snapshot = this.store.snapshot(id);
+      if (!snapshot || snapshot.device_id !== deviceId || snapshot.expires_at <= new Date().toISOString() ||
+          snapshot.fingerprint !== fingerprint || snapshot.policy_revision !== this.store.policyRevision() || this.authorization.fingerprint(deviceId) !== fingerprint ||
+          !Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(count) || count < 0 || count > 200 ||
+          snapshot.item_count == null || offset + count > snapshot.item_count) throw new SyncReset("authorization_changed");
+      return this.store.snapshotItems(id, offset, count).map(row => row.item);
     });
   }
   private validateLimit(limit: number): void {

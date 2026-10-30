@@ -28,7 +28,8 @@ export async function personalExecutionHttp(method:string,url:URL,context:{servi
   // same request before invoking any service or setting a session cookie.
   context.owner();
   if(typeof action==='string'&&action.startsWith('integration.')&&await personalIntegrationOwnerHttp(body,{service,request:context.request,bearer:bearer(context.request),origin,owner:context.owner,reply:context.reply}))return true;
-  if(action==='registration.options'){assertOnlyKeys(body,['action','expected']);context.reply(200,await service.registrationOptions(parsePersonalWriteBoundary(body.expected)));}
+  if(action==='test.stop'){assertOnlyKeys(body,['action','expected','windowId']);const result=await service.stopBoundedOwnerTest(parsePersonalWriteBoundary(body.expected),requireText(body.windowId,'windowId',128));context.owner();context.reply(200,result);}
+  else if(action==='registration.options'){assertOnlyKeys(body,['action','expected']);context.reply(200,await service.registrationOptions(parsePersonalWriteBoundary(body.expected)));}
   else if(action==='registration.finish'){assertOnlyKeys(body,['action','expected','id','response']);context.reply(200,await service.registrationFinish(parsePersonalWriteBoundary(body.expected),requireText(body.id,'id',128),requireObject(body.response) as unknown as RegistrationResponseJSON));}
   else if(action==='login.options'){assertOnlyKeys(body,['action']);context.reply(200,await service.loginOptions());}
   else if(action==='login.finish'){
@@ -65,6 +66,8 @@ export async function personalExecutionHttp(method:string,url:URL,context:{servi
     assertOnlyKeys(body,['action','expected','csrf','userCode','keyThumbprint','capacity']);const capacity=requireObject(body.capacity),keys=['cpu_millis','memory_bytes','gpu_slots','processes','disk_bytes','bandwidth_bytes'];assertOnlyKeys(capacity,keys);
     const vector=Object.fromEntries(keys.map(key=>[key,requireText(capacity[key],key,32)])) as unknown as ResourceVector;
     context.reply(200,await service.hostPairingApprove(bearer(context.request),requireText(body.csrf,'csrf',128),origin,parsePersonalWriteBoundary(body.expected),{userCode:requireText(body.userCode,'userCode',32),keyThumbprint:requireText(body.keyThumbprint,'keyThumbprint',128),capacity:vector}));
+  }else if(action==='hosts.certificate.recover'){
+    assertOnlyKeys(body,['action','expected','csrf','request']);context.reply(200,await service.hostCertificateRecover(bearer(context.request),requireText(body.csrf,'csrf',128),origin,parsePersonalWriteBoundary(body.expected),body.request));
   }else if(action==='hosts.manage'){
     assertOnlyKeys(body,['action','expected','csrf','nodeId','operation','expectedRevision']);if(body.operation!=='drain'&&body.operation!=='resume'&&body.operation!=='revoke')throw new HttpError(400,'Host 操作无效');
     context.reply(200,await service.hostManage(bearer(context.request),requireText(body.csrf,'csrf',128),origin,parsePersonalWriteBoundary(body.expected),requireText(body.nodeId,'nodeId',256),body.operation,requireText(body.expectedRevision,'expectedRevision',64)));

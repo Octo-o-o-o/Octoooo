@@ -5,8 +5,7 @@ import {decodeIntegrationHistoryCommand,decodeIntegrationHistoryReceipt,integrat
 import {integrationHistoryArchives} from '../protocol/src/integration-history-runtime.js';
 const load=(version:string)=>JSON.parse(readFileSync(new URL(`../protocol/compatibility/integration/${version}/golden.json`,import.meta.url),'utf8'));
 
-test('original archived commands and schema-2 receipts retain their versions and identity without admission fallback',()=>{
-  for(const version of Object.keys(integrationHistoryArchives)){
+test.each(Object.keys(integrationHistoryArchives))('archive %s retains original commands and schema-2 receipt identity without admission fallback',(version)=>{
     const original=load(version);
     for(const command of original.requests){
       expect(decodeIntegrationHistoryCommand(command)).toBe(command);
@@ -25,7 +24,6 @@ test('original archived commands and schema-2 receipts retain their versions and
     expect(()=>integrationHistoryReceiptDigest({...receipt,result:{...receipt.result,cursor:'changed'}})).toThrow('RECEIPT_CONFLICT');
     const {operationUsage:_usage,...missing}=receipt;void _usage;
     expect(()=>decodeIntegrationHistoryReceipt(missing)).toThrow('INVALID_REQUEST');
-  }
 });
 
 test('history refuses unknown versions, forged schema pins and mismatched namespace labels',()=>{
@@ -44,13 +42,13 @@ test('the history entrypoint delegates current records to the unchanged strict c
   expect(decodeIntegrationHistoryReceipt(current.receipt)).toBe(current.receipt);
   expect(()=>decodeIntegrationHistoryReceipt({...current.receipt,unexpected:true})).toThrow();
 });
-test('current-version history cannot select a decoder using a previous or unknown schema digest',()=>{
-  const current=JSON.parse(readFileSync(new URL('../protocol/fixtures/integration/golden.json',import.meta.url),'utf8'));
-  for(const version of Object.keys(integrationHistoryArchives)){
+test.each(Object.keys(integrationHistoryArchives))('current-version history cannot select archive %s using its schema digest',(version)=>{
     const original=load(version);
     for(const command of original.requests)expect(()=>decodeIntegrationHistoryCommand({...command,contractVersion:INTEGRATION_CONTRACT_VERSION})).toThrow('PROTOCOL_INCOMPATIBLE');
     for(const receipt of [original.receiptIdentity.full,integrationHistoryMinimalReceipt(original.receiptIdentity.full)])expect(()=>decodeIntegrationHistoryReceipt({...receipt,contractVersion:INTEGRATION_CONTRACT_VERSION})).toThrow('PROTOCOL_INCOMPATIBLE');
-  }
+});
+test('current-version history refuses unknown schema digests and accepts strict current records',()=>{
+  const current=JSON.parse(readFileSync(new URL('../protocol/fixtures/integration/golden.json',import.meta.url),'utf8'));
   for(const schemaDigest of ['sha256:'+'0'.repeat(64),'sha256:'+'f'.repeat(64)]){
     expect(()=>decodeIntegrationHistoryCommand({...current.requests[0],schemaDigest})).toThrow('PROTOCOL_INCOMPATIBLE');
     expect(()=>decodeIntegrationHistoryReceipt({...current.receipt,schemaDigest})).toThrow('PROTOCOL_INCOMPATIBLE');

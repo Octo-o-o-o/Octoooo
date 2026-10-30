@@ -1,0 +1,21 @@
+{
+  "runtime": "v22.23.2",
+  "scope": "Pro R1 suggestions independently checked with actual source and synthetic files/events; no production data",
+  "expired_dsh": {
+    "files": 100,
+    "age_days": 8,
+    "history_days": 3,
+    "observations": 0,
+    "reads": 0,
+    "bytes": 0,
+    "elapsed_ms": 2.795959000000039
+  },
+  "pair_retry": {
+    "unrelated_events": 10000,
+    "list_events_calls": 0,
+    "hydrated_events": 0,
+    "elapsed_ms": 0.5064579999998386,
+    "same_event": true,
+    "same_challenge": true
+  }
+}

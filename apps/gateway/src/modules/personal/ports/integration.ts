@@ -3,8 +3,9 @@ import type { IntegrationOperation, IntegrationPayloads, IntegrationCapabilityMa
 import type {IntegrationHistoryCommand,IntegrationHistoryReceipt} from '@anyvia/contracts/integration-history';
 import type { IntegrationExecutionRefs, IntegrationOffer } from '../../execution/ports/integration.js';
 import type { TxScope } from '../../execution/ports/database.js';
+import type {BoundedOwnerTestReference} from '../../shared/bounded-owner-test.js';
 export interface IntegrationDraft { operationId: string; connectionId: string; workspaceId: string|null; operation: IntegrationOperation; objectId: string | null; expectedRevision: string | null; payload: IntegrationPayloads[IntegrationOperation]; deadline: number }
-export interface IntegrationActor { scope: TxScope; strongAuthAt: number; ownerBoundary: PersonalWriteBoundary; originalScopeGrantId?:string }
+export interface IntegrationActor { scope: TxScope; strongAuthAt: number; ownerBoundary: PersonalWriteBoundary; originalScopeGrantId?:string;boundedTestAuthorization?:BoundedOwnerTestReference }
 export interface IntegrationConnectionReference { connectionId: string; connectionEpoch: string; tenantId: string; actorId: string; deviceId: string; hostId: string; instanceId: string; authorityEpoch: string; personalSpaceId:string;namespaceTarget?:IntegrationNamespaceTarget;approval:IntegrationPairingApproval;manifest: IntegrationCapabilityManifest; execution: Omit<IntegrationExecutionRefs, 'personalDispatchId'>; state: 'active' | 'draining' | 'revoked'; originalScopeRef: string }
 export interface IntegrationIntentRecord { key: string; command: IntegrationHistoryCommand; refs: IntegrationExecutionRefs; binding: PersonalDispatchBinding | null; state: 'staged' | 'execution_attempted' | 'execution_recorded' | 'offered' | 'unknown'|'settled'; effectId: string | null; preExecutionEnd?:{reason:'deadline_expired';observedAt:number;commandDigest:string;dispatchRevision:number}; receipt?:{revision:string;digest:string;deliveryState:IntegrationReceipt['deliveryState'];executionState:IntegrationReceipt['executionState'];accounting:'pending'|'settled'} }
 export interface OriginalIntegrationIntents {

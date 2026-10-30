@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "identity": "primary-personal-chrome-yixiao",
+  "channel": "chrome",
+  "limit": 5,
+  "conversation": "https://chatgpt.com/c/6adf2836-9a6c-83ea-8efe-d40cfd3801b1",
+  "attempts": [
+    {
+      "id": "57a72328cfe6472eab9ba5b5aaafce55",
+      "state": "complete",
+      "reserved_at": "2026-10-26T10:15:09.877128+00:00",
+      "tab": "1168048533",
+      "pre_send_url": "https://chatgpt.com/",
+      "hashes": {
+        "native-materials/57a72328cfe6472eab9ba5b5aaafce55/prompt.txt": "6e7cdcc9ef7648f164428c51f7285bb96d0c9c0ca716a8ec8345d57330f00dce"
+      },
+      "files": [],
+      "message": "0ac866b2-dc82-457e-a889-0c268b5fdfd0",
+      "confirmed_at": "2026-10-26T10:16:30.183076+00:00",
+      "file_cards": [],
+      "renamed_cards": {},
+      "completed_at": "2026-10-26T10:36:51.751238+00:00",
+      "response_sha256": "702ef02d008593086fed3e4ee9e8d58f006eddfe2bc604249fbf5f472978ae27",
+      "evidence_sha256": "c4ea897dab78717438c2e206960873568fc26bd4b70b98e75c4cb66936f593b9",
+      "verification": "host-observed UI; not server model/quota proof"
+    },
+    {
+      "id": "dbd7d8ff87d941ab862fe74e179cd398",
+      "state": "complete",
+      "reserved_at": "2026-10-26T10:37:38.822684+00:00",
+      "tab": "1168048533",
+      "pre_send_url": "https://chatgpt.com/c/6adf2836-9a6c-83ea-8efe-d40cfd3801b1",
+      "hashes": {
+        "native-materials/dbd7d8ff87d941ab862fe74e179cd398/prompt.txt": "8f2a9164114431723ce54896c2f1f5fd59712ae02b814bc9e241553eed2b2658"
+      },
+      "files": [],
+      "message": "cec5cabc-edc1-4801-b231-b7677624730a",
+      "confirmed_at": "2026-10-26T10:38:14.166975+00:00",
+      "file_cards": [],
+      "renamed_cards": {},
+      "completed_at": "2026-10-26T10:45:03.248099+00:00",
+      "response_sha256": "2784a5c43f0fc154da093b1db398bea01870151ea910ef853217636a1eea2746",
+      "evidence_sha256": "0bc92b28d473c4f9005df5f787ad3b6fb43b64ebb464a8673e36ce5024ef7964",
+      "verification": "host-observed UI; not server model/quota proof"
+    }
+  ]
+}

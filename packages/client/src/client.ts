@@ -24,6 +24,9 @@ export class DeviceClient implements DeviceTransport {
   private cacheEpoch = this.cache.begin();
   private syncPending: Promise<void> | null = null;
   private syncDirty = false;
+  private syncSession: string | null = null;
+  private readonly pageReceipts = new WeakMap<object, string>();
+  enablePagedSync(session: string | null): void { this.syncSession = session; }
   private lifetime = new AbortController();
   private readonly base: URL;
   private readonly fetcher: typeof fetch;
@@ -52,12 +55,13 @@ export class DeviceClient implements DeviceTransport {
     this.identity = identity ? { ...identity } : null; this.invalidate();
   }
   invalidate(): void {
+    this.syncSession = null;
     this.generation++; this.lifetime.abort(); this.lifetime = new AbortController();
     this.cacheEpoch = this.cache.begin(); this.syncPending = null; this.syncDirty = false;
   }
   headers(): Record<string, string> {
     if (!this.identity) throw new ClientFailure("Device is not paired", 401);
-    return { Authorization: `Bearer ${this.identity.token}`, "X-Octo-Device-Id": this.identity.id, "Octoooo-Protocol-Version": "1.1.0" };
+    return { Authorization: `Bearer ${this.identity.token}`, "X-Octo-Device-Id": this.identity.id, "Octoooo-Protocol-Version": "1.1.0", ...(this.syncSession ? { "Octoooo-Sync-Session": this.syncSession } : {}) };
   }
   authMessage(protocol: string, capabilities: string[]): object {
     if (!this.identity) throw new ClientFailure("Device is not paired", 401);
@@ -131,6 +135,11 @@ export class DeviceClient implements DeviceTransport {
         : method === "POST" && pathname.endsWith("/renew") ? "renew"
         : (method === "POST" && /\/(previews|speech-jobs)$/.test(pathname)) || (method === "GET" && /\/speech-jobs\/[a-f0-9]{32}$/.test(pathname)) ? "job" : null;
       if (kind && !validPresentationContract(kind, body)) throw new ClientFailure("Invalid presentation response contract", 502);
+    }
+    if (pathname === "/v2/sync/snapshot" && this.syncSession && body && typeof body === "object") {
+      const receipt = response.headers.get("Octoooo-Sync-Receipt");
+      if (!receipt || receipt.length > 1024) throw new ClientFailure("Missing bound sync receipt", 502);
+      this.pageReceipts.set(body, receipt);
     }
     return body;
   }
@@ -244,10 +253,21 @@ export class DeviceClient implements DeviceTransport {
       }
     }
     let next: string | null = null;
+    const receipts: string[] = [];
     do {
       const page: SnapshotPage = await this.request<SnapshotPage>(`/v2/sync/snapshot${next ? `?page=${encodeURIComponent(next)}` : ""}`);
       if (generation !== this.generation || !this.cache.acceptSnapshot(this.cacheEpoch, page)) throw new ClientFailure("Invalid snapshot", 409);
+      const receipt = this.pageReceipts.get(page); if (receipt) receipts.push(receipt);
       next = page.next_page;
     } while (next);
+    // A completed cache generation has received these pages. Never acknowledge partial/late snapshots.
+    for (let offset = 0; offset < receipts.length; offset += 20) {
+      if (generation !== this.generation) throw new ClientFailure("Obsolete sync receipt", 0);
+      const batch = receipts.slice(offset, offset + 20);
+      const result = await this.request<{ received: number }>("/v2/sync/received", { method: "POST", body: JSON.stringify({ receipts: batch }) });
+      if (result.received !== batch.length) throw new ClientFailure("Invalid sync receipt response", 502);
+    }
+    if (receipts.length) this.syncDirty = true; // One finite delta pass observes delivery changes, even without a push.
+
   }
 }

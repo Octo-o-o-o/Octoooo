@@ -8,6 +8,8 @@ import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeF
 import { dirname, join, relative, resolve } from "node:path";
 import { build } from "esbuild";
 import { compileTypeScript } from "./compile-typescript.js";
+import { buildOwnerBrowserValidators } from "./build-owner-browser-validators.js";
+import { ownerHttpContractNames } from "../protocol/src/owner-contracts.js";
 
 import { AVATAR_TIER_LIMITS } from "../protocol/src/resources.js";
 import {integrationHistoryArchives,readIntegrationHistoryArchive} from '../protocol/src/integration-history-runtime.js';
@@ -190,8 +192,9 @@ await build({ absWorkingDir: root, entryPoints: [join(root, "protocol/src/owner-
     builder.onResolve({ filter: /^\.\/owner-schema-runtime\.js$/ }, () => ({ path: join(output, "browser/owner-runtime.js") }));
   } }],
 });
+const ownerLazyBuild = await buildOwnerBrowserValidators(browserAjv, ownerHttpContractNames, join(output, "browser"), root);
 const licensed = new Set<string>();
-for (const input of Object.keys(browserBuild.metafile!.inputs).filter((name) => name.includes("node_modules/"))) {
+for (const input of Object.keys({ ...browserBuild.metafile!.inputs, ...ownerLazyBuild!.inputs }).filter((name) => name.includes("node_modules/"))) {
   let directory = dirname(resolve(root,input));
   while (!readdirSync(directory).includes("package.json")) directory = dirname(directory);
   if (licensed.has(directory)) continue;

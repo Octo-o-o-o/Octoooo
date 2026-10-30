@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "apps/web/src/owner/main.tsx": "2e6395ed53ef0c3ea462d630e2f4df8b86c6a847d1813f446415b3bf99ffbe1f",
+    "apps/gateway/src/gateway/static.ts": "d48d43a5c243d2e9fe7800af434266371bb5b6d608a31c180f79e3f348954580",
+    "apps/gateway/src/gateway/static-assets.ts": "ce5404c3b684274c9bbd210df720b636386eb91469ac8383a1debf8ac24f12e1",
+    "scripts/build-static-assets.mjs": "97c856b973a3d0cabf50fec8ddd93ffac034994b29dbbcc22e123800fdcbc86f",
+    "tests/web-static-cache.test.ts": "a30f6243c783baba40c11fd4da1196141b112a42daaacc209653ffc4c31d68b3",
+    "tests/product-navigation-ui.test.ts": "6c6c15177d901b9f01686ce1a7ce4e55b571792fd0c350d48556f05c17237636",
+    "tests/personal-artifacts-ui.test.ts": "b1caa869b2923022180b71e2bc272a3fb40e683ce37b547379d6457507ac6bd8"
+  },
+  "ownerIndexSHA256": "77d2dad00a55cbd34a80326c41fa17461102655ac9337b2a6140038f53e4a48a",
+  "ownerManifestSHA256": "78f19e5217e918db7abbf34f8367188c2bf4e91923e2e51097cad0e614888e13",
+  "workers": {
+    "assets/pdf.worker.min-CjEcRF4W.mjs": {
+      "bytes": 1264342,
+      "sha256": "9536359f1b8367850d485731ca1d5e45c159a7b7a0912325e539937aa21ceb18",
+      "gzip": {
+        "file": "assets/pdf.worker.min-CjEcRF4W.mjs.gz",
+        "sha256": "9f87aba6900982a5490a6cf225bbfa1de72f69d4b51022af9f498c21372a5489",
+        "bytes": 375247
+      },
+      "br": {
+        "file": "assets/pdf.worker.min-CjEcRF4W.mjs.br",
+        "sha256": "072d831bd761201f84b6045438eec4aa1e63b5047b1a74f2993eb8cda0527838",
+        "bytes": 346290
+      }
+    },
+    "assets/personal-artifacts-document.worker-Cz_ENoSC.js": {
+      "bytes": 4628,
+      "sha256": "25ac9933f6848d511c17dbfb7c5831986a00ec5d0c41586d50b9963f1d78bc25",
+      "gzip": {
+        "file": "assets/personal-artifacts-document.worker-Cz_ENoSC.js.gz",
+        "sha256": "c82250c0b25c29a4e0dfe468d31f59285477ece2aaeadd1705c11c1faca3dd5c",
+        "bytes": 2432
+      },
+      "br": {
+        "file": "assets/personal-artifacts-document.worker-Cz_ENoSC.js.br",
+        "sha256": "8b6de85d4e076be3ca7ae0312aa4c1bda0ed7adda1e20b42b91ea80dea98e869",
+        "bytes": 2256
+      }
+    }
+  },
+  "loginMedianMs": {
+    "before": 313.9057499999999,
+    "after": 213.13679100000036
+  },
+  "reductionPercent": 32.10166076919571
+}

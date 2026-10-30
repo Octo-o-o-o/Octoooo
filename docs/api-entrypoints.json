@@ -467,7 +467,11 @@
         "sync_changes",
         "sync_timed_projections",
         "sync_snapshots",
-        "sync_cursors"
+        "sync_cursors",
+        "sync_snapshot_proofs",
+        "sync_snapshot_items",
+        "sync_cursor_proofs",
+        "sync_cursor_authorities"
       ],
       "sideEffects": [
         "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
@@ -487,7 +491,11 @@
         "sync_changes",
         "sync_timed_projections",
         "sync_snapshots",
-        "sync_cursors"
+        "sync_cursors",
+        "sync_snapshot_proofs",
+        "sync_snapshot_items",
+        "sync_cursor_proofs",
+        "sync_cursor_authorities"
       ],
       "sideEffects": [
         "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
@@ -7645,36 +7653,6 @@
       ]
     },
     {
-      "id": "execution.pairStatus",
-      "transport": "HTTP",
-      "method": "POST",
-      "entry": "/v1/execution/pairing/status",
-      "actor": "original_enrollment_key_proof",
-      "useCase": "execution.pairStatus",
-      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
-      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
-      "writes": [],
-      "sideEffects": [
-        "original-key authenticated read of the existing enrollment chain; no new enrollment or approval"
-      ]
-    },
-    {
-      "id": "execution.pairRenew",
-      "transport": "HTTP",
-      "method": "POST",
-      "entry": "/v1/execution/pairing/renew",
-      "actor": "same_key_expired_unapproved_original",
-      "useCase": "execution.pairRenew",
-      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
-      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
-      "writes": [
-        "collaboration.pairings"
-      ],
-      "sideEffects": [
-        "atomic original-chain metadata transaction"
-      ]
-    },
-    {
       "id": "execution.pairApprove",
       "transport": "HTTP",
       "method": "POST",
@@ -8391,6 +8369,55 @@
         "collaboration.deliveries",
         "collaboration.streams",
         "collaboration.audit"
+      ],
+      "sideEffects": [
+        "atomic original-chain metadata transaction"
+      ]
+    },
+    {
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v2/sync/received",
+      "actor": "device activity:view + active negotiated session + signed sent-page receipt",
+      "useCase": "sync.received",
+      "authority": "apps/gateway/src/modules/activity/application/device-query.ts",
+      "writes": [
+        "deliveries",
+        "events",
+        "sync_changes"
+      ],
+      "sideEffects": [
+        "idempotent delivery only for currently authorized original-sync eligible activities from received snapshot pages; append JSONL after commit"
+      ],
+      "id": "E_SYNC_RECEIVED",
+      "handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+      "routeRegistry": "apps/gateway/src/gateway/http-routes.ts"
+    },
+    {
+      "id": "execution.pairStatus",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/pairing/status",
+      "actor": "original_enrollment_key_proof",
+      "useCase": "execution.pairStatus",
+      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [],
+      "sideEffects": [
+        "original-key authenticated read of the existing enrollment chain; no new enrollment or approval"
+      ]
+    },
+    {
+      "id": "execution.pairRenew",
+      "transport": "HTTP",
+      "method": "POST",
+      "entry": "/v1/execution/pairing/renew",
+      "actor": "same_key_expired_unapproved_original",
+      "useCase": "execution.pairRenew",
+      "authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+      "handler": "apps/gateway/src/adapters/host-transport/server.ts",
+      "writes": [
+        "collaboration.pairings"
       ],
       "sideEffects": [
         "atomic original-chain metadata transaction"

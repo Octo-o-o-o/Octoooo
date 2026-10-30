@@ -4,7 +4,7 @@ import { mkdtempSync } from "../src/test-support/temp-directory.js";
 import { execFileSync, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -36,7 +36,8 @@ if (process.platform === "win32" && !process.env.ANYVIA_TEST_DELIVERY_WORKER) {
   process.exit(child.status ?? 1);
 }
 const evidence = await buildDelivery();
-const temporary = process.env.ANYVIA_TEST_DELIVERY_WORKER ?? mkdtempSync(join(tmpdir(), "anyvia-delivery-consumer-"));
+// Execution storage rejects aliased paths; use the physical temporary root on macOS too.
+const temporary = realpathSync(process.env.ANYVIA_TEST_DELIVERY_WORKER ?? mkdtempSync(join(tmpdir(), "anyvia-delivery-consumer-")));
 cpSync(evidence, temporary, { recursive: true });
 let gateway: GatewayType | undefined;
 let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;

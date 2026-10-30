@@ -174,7 +174,7 @@ export type AuthClass = (typeof authClasses)[number];
 export const protocolVersions = ["1.0.0", "1.1.0"] as const;
 export type ProtocolVersion = (typeof protocolVersions)[number];
 
-export const capabilityNames = ["device_profile", "presentation_tiers", "consumption_v1"] as const;
+export const capabilityNames = ["device_profile", "presentation_tiers", "consumption_v1", "paged_sync_v1"] as const;
 export type CapabilityName = (typeof capabilityNames)[number];
 
 export const profileFieldSources = [

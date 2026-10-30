@@ -12,6 +12,7 @@ import type { IntegrationConnector, IntegrationConnectionBinding, IntegrationOpe
 import {readHostFile} from './private-file.js';
 import {decodeIntegrationMemoryPrivateResponse,type IntegrationMemoryPrivatePoll,type IntegrationMemoryPrivateResponse} from '@anyvia/contracts/integration-memory-private-exchange';
 import {assertNativePrivateSourcePoll,assertNativePrivateSourceResponse,verifyNativePrivateSourcePage,verifyNativePrivateSourceAck} from './integration-private-source-transport.js';
+import {receiptConflict,withReceiptConflictReason} from './integration-receipt-conflict.js';
 
 export interface OctoDeskHostConfiguration {
   provider: 'octodesk'; instance_id: string; connector_revision: string; checkout_id: string; runtime_home: string;
@@ -43,7 +44,7 @@ export class OctoDeskIntegrationConnector implements IntegrationConnector {
   private readonly credential: Credential;
   private readonly sockets = new Set<Socket>();
   private stopped = false;
-  constructor(readonly config: OctoDeskHostConfiguration, private readonly now: () => number = Date.now) {
+  constructor(readonly config: OctoDeskHostConfiguration, private readonly now: () => number = Date.now,private readonly queryFinalCheck?:()=>void) {
     this.id = config.instance_id; this.binding = Object.freeze(structuredClone(config.binding));
     Object.freeze(this.binding.workspaceIdentities);if(this.binding.namespaceIdentities)Object.freeze(this.binding.namespaceIdentities);if(this.binding.namespaceTarget)Object.freeze(this.binding.namespaceTarget);
     if (config.provider !== 'octodesk' || config.control_scope.tenant_id !== this.binding.tenantId || config.instance_id !== this.binding.instanceId) throw new HostError('TARGET_CHANGED');
@@ -62,7 +63,7 @@ export class OctoDeskIntegrationConnector implements IntegrationConnector {
     return new Promise((resolve, reject) => {
       const socket = createConnection(this.config.endpoint); this.sockets.add(socket);
       socket.setTimeout(10000, () => socket.destroy(new HostError('NODE_UNAVAILABLE')));
-      socket.once('close', () => this.sockets.delete(socket));
+      socket.once('close', () => {this.sockets.delete(socket);reject(new HostError('AUTH_REVOKED'));});
       socket.once('error', reject); socket.once('connect', () => { socket.off('error', reject); socket.on('error', () => { /* Per-exchange listener rejects; idle socket is discarded. */ }); resolve(socket); });
     });
   }
@@ -132,17 +133,18 @@ export class OctoDeskIntegrationConnector implements IntegrationConnector {
   }
   private checkReceipt(command: IntegrationOperationHandle, receipt: IntegrationHistoryReceipt): void {
     const expectedSchema=command.schemaDigest??this.config.schemaDigest,expectedVersion=command.contractVersion??integrationVersionForSchema(expectedSchema);
-    if (!expectedVersion||receipt.contractVersion!==expectedVersion||receipt.connectionId !== command.connectionId || receipt.connectionEpoch !== command.connectionEpoch || receipt.operation !== command.operation || receipt.operationId !== command.operationId || receipt.payloadDigest !== command.payloadDigest || receipt.tenantId !== command.tenantId || receipt.actorId !== command.actorId || receipt.schemaDigest !== expectedSchema) throw new HostError('RECEIPT_CONFLICT');
+    if (!expectedVersion||receipt.contractVersion!==expectedVersion||receipt.connectionId !== command.connectionId || receipt.connectionEpoch !== command.connectionEpoch || receipt.operation !== command.operation || receipt.operationId !== command.operationId || receipt.payloadDigest !== command.payloadDigest || receipt.tenantId !== command.tenantId || receipt.actorId !== command.actorId || receipt.schemaDigest !== expectedSchema) throw receiptConflict('native_binding_mismatch');
   }
   async queryOperation(command: IntegrationOperationHandle): Promise<IntegrationHistoryReceipt | null> {
+    if(this.queryFinalCheck)synchronousFinalCheck(this.queryFinalCheck);
     const b = this.binding;
     if (command.tenantId !== b.tenantId || command.actorId !== b.actorId || command.deviceId !== b.deviceId || command.hostId !== b.hostId || command.octodeskInstanceId !== b.instanceId || command.connectionId !== b.connectionId || BigInt(decimal(command.connectionEpoch))>BigInt(decimal(b.connectionEpoch)) || BigInt(decimal(command.authorityEpoch))>BigInt(decimal(b.authorityEpoch)) || (command.workspaceId===null?!b.namespaceTarget:!!b.namespaceTarget||!Object.hasOwn(b.workspaceIdentities, command.workspaceId))) throw new HostError('TARGET_CHANGED');
     const expectedSchema=command.schemaDigest??this.config.schemaDigest,version=integrationVersionForSchema(expectedSchema);
     if(!version||command.contractVersion!==undefined&&command.contractVersion!==version)throw new HostError('PROTOCOL_INCOMPATIBLE');
-    const result = await this.exchange(await this.open(true), 'queryOperation', Object.fromEntries(['connectionId','connectionEpoch','tenantId','actorId','operationId','payloadDigest'].map(k => [k, command[k as keyof IntegrationOperationHandle]])));
+    const result = await this.exchange(await this.open(true), 'queryOperation', Object.fromEntries(['connectionId','connectionEpoch','tenantId','actorId','operationId','payloadDigest'].map(k => [k, command[k as keyof IntegrationOperationHandle]])),this.queryFinalCheck);
     if (result === null) return null;
-    const receipt = decodeIntegrationHistoryReceipt(result); this.checkReceipt(command, receipt);
-    return receipt.contractVersion!==INTEGRATION_CONTRACT_VERSION||command.connectionEpoch!==b.connectionEpoch||command.authorityEpoch!==b.authorityEpoch||this.credential.expiresAt<=this.now()?integrationHistoryMinimalReceipt(receipt):receipt;
+    const receipt = withReceiptConflictReason('native_receipt_integrity',()=>decodeIntegrationHistoryReceipt(result)); this.checkReceipt(command, receipt);
+    return receipt.contractVersion!==INTEGRATION_CONTRACT_VERSION||command.connectionEpoch!==b.connectionEpoch||command.authorityEpoch!==b.authorityEpoch||this.credential.expiresAt<=this.now()?withReceiptConflictReason('native_receipt_integrity',()=>integrationHistoryMinimalReceipt(receipt)):receipt;
   }
   async events(cursor: { streamId: string; streamEpoch: string; afterSequence: string }) {
     const result = await this.exchange(await this.open(), 'events', cursor);

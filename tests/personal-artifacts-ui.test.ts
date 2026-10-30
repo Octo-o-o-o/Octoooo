@@ -8,6 +8,30 @@ import {expect,it} from "vitest";
 import {resolveBrowserEngine} from "../src/test-support/browser-diagnostics.js";
 import {owner,r6Gateway} from "./helpers/r6-gateway.js";
 
+it("gateway embedded owner renders DOCX and PDF through the production worker routes", async()=>{
+  const gateway=await r6Gateway(),engine=resolveBrowserEngine(),browser=await({chromium,firefox,webkit})[engine].launch({headless:true});
+  const page=await browser.newPage();page.setDefaultTimeout(12000);
+  try{
+    expect((await gateway.request("/v3/owner/personal/vault",owner,"POST",{action:"initialize",passphrase:"PUBLIC embedded artifact preview recovery"})).status).toBe(200);
+    const workers:Array<{path:string;status:number}>=[],external:string[]=[];
+    page.on("response",response=>{if(/worker-.+\.(mjs|js)$/.test(response.url())||/pdf\.worker\.min-.+\.mjs$/.test(response.url()))workers.push({path:new URL(response.url()).pathname,status:response.status()});});
+    page.on("request",request=>{if(!request.url().startsWith(gateway.url)&&!request.url().startsWith("blob:")&&!request.url().startsWith("data:"))external.push(request.url());});
+    await page.goto(gateway.url+"/owner");await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+    await page.getByRole("button",{name:"成果",exact:true}).click();await page.getByRole("button",{name:"读取成果",exact:true}).waitFor();
+    const upload=async(name:string,mimeType:string,buffer:Buffer)=>{
+      await page.getByLabel("成果名称",{exact:true}).fill(name);await page.getByLabel("文件",{exact:true}).setInputFiles({name,mimeType,buffer});
+      await page.getByRole("button",{name:"保存为新成果",exact:true}).click();await page.getByRole("heading",{name,exact:true}).waitFor();await page.getByRole("button",{name:"只读预览",exact:true}).click();
+    };
+    await upload("embedded.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document",officeZip({"word/document.xml":"<w:document><w:p><w:t>PUBLIC embedded document worker</w:t></w:p></w:document>"}));
+    await expect.poll(()=>page.locator(".artifact-preview pre").textContent()).toContain("PUBLIC embedded document worker");
+    await upload("embedded.pdf","application/pdf",artifactPdf());
+    await expect.poll(()=>page.locator(".artifact-preview img").count(),{timeout:25000}).toBe(1);
+    await expect.poll(()=>page.locator(".artifact-preview img").evaluate(image=>(image as HTMLImageElement).naturalWidth)).toBeGreaterThan(100);
+    expect(workers).toHaveLength(2);expect(workers.every(worker=>worker.path.startsWith("/owner-assets/assets/")&&worker.status===200)).toBe(true);expect(external).toEqual([]);
+    await page.getByRole("button",{name:"锁定",exact:true}).click();expect(await page.locator(".artifact-preview").count()).toBe(0);
+  }finally{await browser.close();await gateway.close();}
+});
+
 it("UPGRADE.T11.946 real artifact page uploads immutable versions, renders hostile text safely, downloads exact bytes and restores after reload",{timeout:90000},async()=>{
   const root=resolve("apps/web/dist/owner"),server=createServer((request,response)=>{
     const pathname=new URL(request.url!,"http://localhost").pathname,file=resolve(root,"."+(pathname==="/"?"/index.html":pathname)),path=relative(root,file);

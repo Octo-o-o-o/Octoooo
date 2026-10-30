@@ -1,0 +1,139 @@
+{
+  "completed_at": "2026-10-23T14:09:30.524349+00:00",
+  "command": "pnpm gate:full",
+  "exit_code": 0,
+  "environment": {
+    "host": "macOS-27.2-arm64-arm-64bit",
+    "arch": "arm64",
+    "node": "v22.23.2",
+    "decoder_tag": "anyvia-avatar-decoder:gateway-perf-20261023",
+    "decoder_id": "sha256:01d47840a2bc09fc50468ff1404975b9c8548c503f08b3f80ca3cbb85ab26021",
+    "decoder_node": [
+      "NODE_VERSION=22.23.4"
+    ],
+    "test_env": {
+      "NODE_OPTIONS": "unset",
+      "NODE_USE_ENV_PROXY": "unset",
+      "ANYVIA_AVATAR_DECODER_IMAGE": "anyvia-avatar-decoder:gateway-perf-20261023"
+    },
+    "command": "pnpm gate:full",
+    "scope": "local macOS arm64, repository canonical full gate; no deployment, no remote CI, no Windows/Linux host acceptance"
+  },
+  "stages": {
+    "build": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "web_client": "passed",
+    "boundaries": "passed",
+    "upgrade_traceability": "passed",
+    "model_prices": "passed",
+    "node": {
+      "files_passed": 419,
+      "files_skipped": 13,
+      "passed": 2846,
+      "skipped": 61,
+      "duration_seconds": 360.4
+    },
+    "tooling": {
+      "files_passed": 3,
+      "passed": 311,
+      "duration_seconds": 4.85
+    },
+    "smoke": {
+      "files_passed": 1,
+      "passed": 1,
+      "duration_seconds": 0.51
+    },
+    "native": {
+      "files_passed": 8,
+      "passed": 10,
+      "duration_seconds": 11.58
+    },
+    "chromium": {
+      "files_passed": 45,
+      "files_skipped": 1,
+      "passed": 180,
+      "skipped": 4,
+      "duration_seconds": 312.5
+    },
+    "e2e": {
+      "status": "passed",
+      "chain": "source -> gateway -> two websocket surfaces -> test-inbox",
+      "visible_within_ms": 8,
+      "read_convergence_within_ms": 5,
+      "dismiss_convergence_within_ms": 1,
+      "offline_reconnect_converged": true,
+      "history_statuses": {
+        "1ce5cc83-8fbc-457c-933f-301ce13b3e46": "dismissed",
+        "b66325d0-ac94-447d-bcf9-033e2b29ab5a": "read",
+        "e5958b6f-6480-448a-aa06-b3b5fd0789e5": "read"
+      },
+      "pending_pairings_listed": true,
+      "quota_sync_received": true,
+      "quota_rest_ok": true,
+      "audio_recognized": true,
+      "activity_id": "e5958b6f-6480-448a-aa06-b3b5fd0789e5",
+      "reply_side_effect_allowed": false
+    }
+  },
+  "vitest_total": {
+    "passed": 3348,
+    "failed": 0,
+    "skipped": 65,
+    "files_passed": 476,
+    "files_skipped": 14
+  },
+  "additional_checks": {
+    "api_index": "passed",
+    "git_diff_check": "passed",
+    "decoder_targeted": {
+      "passed": 35,
+      "counted_in_full_total": false
+    }
+  },
+  "source_comparison": {
+    "head_unchanged": true,
+    "files_before": 2205,
+    "files_after": 2205,
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "attempts": [
+    {
+      "log": "gate-full-1.log",
+      "exit_code": 1,
+      "result": "Chromium revoke test raced its completion; E2E not run. Concurrent owner source changes mean this is not the final candidate."
+    },
+    {
+      "log": "gate-full-2.log",
+      "exit_code": 1,
+      "result": "New contract-split evidence scripts caused 5 lint errors; later stages not run."
+    },
+    {
+      "log": "gate-full-3.log",
+      "exit_code": 0,
+      "result": "All canonical full gate stages passed on the stable candidate."
+    }
+  ],
+  "logs_sha256": {
+    "api-index-check.log": "1db4d92b760bd1fc6b8bc257645e3d17bb5b08deecd0a2cd4d4e2d661087edae",
+    "api-index-final.log": "1db4d92b760bd1fc6b8bc257645e3d17bb5b08deecd0a2cd4d4e2d661087edae",
+    "decoder-build.log": "f0fa1d42cd1c541c238d65ee290e9de50fc4f3a9e281bbbada1e66a9a40a6bfc",
+    "decoder-tests.log": "20fac6f025b4b86420df891cc9d5fac066d8419fef7cdf30748c8fc69cb3db5b",
+    "diff-check-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gate-full-1.log": "af854aeae518ea60a439a26e1abdc801bd5ad7b871acbfb46299781f80105ba6",
+    "gate-full-2.log": "27e062704c58ebc19ba9241118b8097ca05707b86548bd2ec3268e16bc3d293d",
+    "gate-full-3.log": "c1d126085355a5e27f5413bd2b3cf065b42b860fbcf5e12725194f2c260f5f80",
+    "lint-1.log": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1",
+    "lint-2.log": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1",
+    "revoke-browser-recheck.log": "3e0806f1ff95253eb1a9b4f314a0855f1948ade660ab4f08f40f9c03feb38c4c"
+  },
+  "not_run": [
+    "remote CI",
+    "Windows/Linux host acceptance",
+    "Firefox/WebKit in this canonical gate",
+    "real multi-device capacity/HA/72-hour soak",
+    "production deployment acceptance"
+  ]
+}

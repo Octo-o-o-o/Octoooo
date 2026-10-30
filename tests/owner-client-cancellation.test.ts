@@ -43,7 +43,8 @@ it.each(["node", "fastify"] as const)("UPGRADE.T01.951 %s intentional cancellati
   }
 });
 
-it.each(["node", "fastify"] as const)("UPGRADE.T01.952 %s rebinding aborts a real binary-route error body and isolates the old response", async transport => {
+it.each(["node", "fastify"] as const)("UPGRADE.T01.952 %s rebinding aborts real JSON and binary bodies and isolates the old response", async transport => {
+ for (const kind of ["json", "binary"] as const) {
   const f = await r6Gateway(undefined, { transport }), target = new URL(f.url);
   let started!: () => void, held = true;
   const parsing = new Promise<void>(resolve => { started = resolve; });
@@ -67,7 +68,7 @@ it.each(["node", "fastify"] as const)("UPGRADE.T01.952 %s rebinding aborts a rea
   });
   const controller = new AbortController();
   try {
-    const result = client.downloadPersonalExport("/v3/owner/personal/export-content?spaceId=unified&format=json", { signal: controller.signal })
+    const result = (kind === "json" ? client.request("/v3/owner/personal/vault", { signal: controller.signal }) : client.downloadPersonalExport("/v3/owner/personal/export-content?spaceId=unified&format=json", { signal: controller.signal }))
       .then(() => "unexpected success", error => error instanceof Error ? error.message : String(error));
     await Promise.race([parsing, new Promise((_, reject) => { setTimeout(() => reject(new Error("Error-body parsing barrier not reached")), 5000).unref(); })]);
     client.bind(owner);
@@ -78,4 +79,5 @@ it.each(["node", "fastify"] as const)("UPGRADE.T01.952 %s rebinding aborts a rea
     controller.abort(); observe.mockRestore(); client.bind("");
     await new Promise<void>(resolve => { proxy.closeAllConnections(); proxy.close(() => resolve()); }); await f.close();
   }
+ }
 });

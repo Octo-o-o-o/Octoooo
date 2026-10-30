@@ -163,7 +163,7 @@ export class QueryAuthorization {
     const row = this.ensure(id);
     return createHash("sha256").update(JSON.stringify([
       row.binding_id, row.generation, device.token_hash, device.scopes,
-      device.presentation_cap, device.auth_class, device.occasion, device.target,
+      device.presentation_cap, device.auth_class, device.occasion, device.target, device.form_factor,
       device.scopes.includes("consumption:view") ? [device.protocol_version, device.capabilities.includes("consumption_v1")] : null,
       row.parent_id === null ? null : this.fingerprint(row.parent_id),
     ])).digest("hex");

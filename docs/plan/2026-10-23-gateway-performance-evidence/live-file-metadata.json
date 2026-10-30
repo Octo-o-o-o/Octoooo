@@ -1,0 +1,32 @@
+{
+  "scope": "metadata only from existing Gateway PID 96798; no database opened or content read",
+  "numeric_fd_count": 20,
+  "open_sqlite_files": [
+    {
+      "name": "octoooo.sqlite-shm",
+      "bytes": 32768,
+      "kind": "REG"
+    },
+    {
+      "name": "octoooo.sqlite.writer-lease.sqlite",
+      "bytes": 0,
+      "kind": "REG"
+    },
+    {
+      "name": "octoooo.sqlite",
+      "bytes": 594165760,
+      "kind": "REG"
+    },
+    {
+      "name": "octoooo.sqlite-wal",
+      "bytes": 4173592,
+      "kind": "REG"
+    },
+    {
+      "name": "octoooo.sqlite-shm",
+      "bytes": 32768,
+      "kind": "REG"
+    }
+  ],
+  "note": "Only currently open SQLite files; not full data-directory disk usage. Sizes include logical file length, not allocated disk blocks."
+}

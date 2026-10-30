@@ -1,0 +1,212 @@
+{
+  "runtime": "v22.23.2",
+  "scope": "synthetic local SQLite/files; no production data or network",
+  "sync": [
+    {
+      "n": 100,
+      "pages": 2,
+      "snapshot_ms": 9.06016600000001,
+      "max_page_ms": 8.777292000000017,
+      "gets": 0,
+      "lists": 1,
+      "caps": 200,
+      "projects": 100,
+      "empty_delta": {
+        "calls": 10,
+        "total_ms": 3.139250000000004,
+        "gets": 0,
+        "lists": 1,
+        "caps": 100,
+        "projects": 100,
+        "cursor_reused": true
+      }
+    },
+    {
+      "n": 1000,
+      "pages": 20,
+      "snapshot_ms": 31.936124999999976,
+      "max_page_ms": 29.573208000000022,
+      "gets": 0,
+      "lists": 1,
+      "caps": 2000,
+      "projects": 1000,
+      "empty_delta": {
+        "calls": 10,
+        "total_ms": 15.543709000000035,
+        "gets": 0,
+        "lists": 1,
+        "caps": 1000,
+        "projects": 1000,
+        "cursor_reused": true
+      }
+    },
+    {
+      "n": 3000,
+      "pages": 60,
+      "snapshot_ms": 86.56537500000002,
+      "max_page_ms": 79.097625,
+      "gets": 0,
+      "lists": 1,
+      "caps": 6000,
+      "projects": 3000,
+      "empty_delta": {
+        "calls": 10,
+        "total_ms": 43.667417,
+        "gets": 0,
+        "lists": 1,
+        "caps": 3000,
+        "projects": 3000,
+        "cursor_reused": true
+      }
+    }
+  ],
+  "workers": [
+    {
+      "stage": "current",
+      "name": "human",
+      "terminal_rows": 50000,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ],
+      "min_ms": 0.00024999999993724487,
+      "mean_ms": 0.000327050000004192,
+      "max_ms": 0.001042000000097687
+    },
+    {
+      "stage": "current",
+      "name": "native",
+      "terminal_rows": 50000,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ],
+      "min_ms": 0.00020799999992959783,
+      "mean_ms": 0.0002541000000178428,
+      "max_ms": 0.00037500000007639755
+    },
+    {
+      "stage": "candidate_index_in_memory_only",
+      "name": "human",
+      "terminal_rows": 50000,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX research_pending_dispatch (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ],
+      "min_ms": 0.00020800000004328467,
+      "mean_ms": 0.00043114999999147583,
+      "max_ms": 0.002207999999995991
+    },
+    {
+      "stage": "candidate_index_in_memory_only",
+      "name": "native",
+      "terminal_rows": 50000,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX research_pending_dispatch (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ],
+      "min_ms": 0.00016700000003311288,
+      "mean_ms": 0.00022315000001640328,
+      "max_ms": 0.0004999999999881766
+    }
+  ],
+  "token": [
+    {
+      "run": 1,
+      "files": 100,
+      "reads": 100,
+      "bytes": 13119300,
+      "elapsed_ms": 17.576167000000055,
+      "timer_delay_ms": 17.922083000000043,
+      "facts": [
+        {
+          "window": "token:24h",
+          "value": 15000
+        },
+        {
+          "window": "token:7d",
+          "value": 15000
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "files": 100,
+      "reads": 0,
+      "bytes": 0,
+      "elapsed_ms": 0.9174170000000004,
+      "timer_delay_ms": 2.0403330000000324,
+      "facts": [
+        {
+          "window": "token:24h",
+          "value": 15000
+        },
+        {
+          "window": "token:7d",
+          "value": 15000
+        }
+      ]
+    }
+  ],
+  "static": [
+    {
+      "requests": 10,
+      "reads": 1,
+      "bytes": 2097152,
+      "elapsed_ms": 1.6053750000000946,
+      "fixture_asset_bytes": 2097152
+    }
+  ]
+}

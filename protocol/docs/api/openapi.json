@@ -394,7 +394,11 @@
           "sync_changes",
           "sync_timed_projections",
           "sync_snapshots",
-          "sync_cursors"
+          "sync_cursors",
+          "sync_snapshot_proofs",
+          "sync_snapshot_items",
+          "sync_cursor_proofs",
+          "sync_cursor_authorities"
         ],
         "x-side-effects": [
           "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
@@ -436,7 +440,11 @@
           "sync_changes",
           "sync_timed_projections",
           "sync_snapshots",
-          "sync_cursors"
+          "sync_cursors",
+          "sync_snapshot_proofs",
+          "sync_snapshot_items",
+          "sync_cursor_proofs",
+          "sync_cursor_authorities"
         ],
         "x-side-effects": [
           "atomic snapshot/cursor response; full/page/projection semantics remain distinct"
@@ -11262,60 +11270,6 @@
         "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
       }
     },
-    "/v1/execution/pairing/status": {
-      "post": {
-        "operationId": "execution.pairStatus",
-        "summary": "execution.pairStatus",
-        "description": "Actor: original_enrollment_key_proof. Authorization and side-effect rules remain application checks.",
-        "parameters": [],
-        "x-use-case": "execution.pairStatus",
-        "x-actor": "original_enrollment_key_proof",
-        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
-        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
-        "x-write-upper-bound": [],
-        "x-side-effects": [
-          "original-key authenticated read of the existing enrollment chain; no new enrollment or approval"
-        ],
-        "responses": {
-          "2XX": {
-            "description": "Successful response. Protocol version negotiation and projection apply."
-          },
-          "default": {
-            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
-          }
-        },
-        "security": [],
-        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
-      }
-    },
-    "/v1/execution/pairing/renew": {
-      "post": {
-        "operationId": "execution.pairRenew",
-        "summary": "execution.pairRenew",
-        "description": "Actor: same_key_expired_unapproved_original. Authorization and side-effect rules remain application checks.",
-        "parameters": [],
-        "x-use-case": "execution.pairRenew",
-        "x-actor": "same_key_expired_unapproved_original",
-        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
-        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
-        "x-write-upper-bound": [
-          "collaboration.pairings"
-        ],
-        "x-side-effects": [
-          "atomic original-chain metadata transaction"
-        ],
-        "responses": {
-          "2XX": {
-            "description": "Successful response. Protocol version negotiation and projection apply."
-          },
-          "default": {
-            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
-          }
-        },
-        "security": [],
-        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
-      }
-    },
     "/v1/execution/pairing/approve": {
       "post": {
         "operationId": "execution.pairApprove",
@@ -12686,6 +12640,101 @@
           "collaboration.deliveries",
           "collaboration.streams",
           "collaboration.audit"
+        ],
+        "x-side-effects": [
+          "atomic original-chain metadata transaction"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v2/sync/received": {
+      "post": {
+        "operationId": "E_SYNC_RECEIVED",
+        "summary": "sync.received",
+        "description": "Actor: device activity:view + active negotiated session + signed sent-page receipt. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "sync.received",
+        "x-actor": "device activity:view + active negotiated session + signed sent-page receipt",
+        "x-authority": "apps/gateway/src/modules/activity/application/device-query.ts",
+        "x-handler": "apps/gateway/src/gateway/protocol-adapter.ts",
+        "x-write-upper-bound": [
+          "deliveries",
+          "events",
+          "sync_changes"
+        ],
+        "x-side-effects": [
+          "idempotent delivery only for currently authorized original-sync eligible activities from received snapshot pages; append JSONL after commit"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../contracts/http/sync-received.schema.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [
+          {
+            "deviceBearer": [],
+            "deviceId": []
+          }
+        ]
+      }
+    },
+    "/v1/execution/pairing/status": {
+      "post": {
+        "operationId": "execution.pairStatus",
+        "summary": "execution.pairStatus",
+        "description": "Actor: original_enrollment_key_proof. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.pairStatus",
+        "x-actor": "original_enrollment_key_proof",
+        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [],
+        "x-side-effects": [
+          "original-key authenticated read of the existing enrollment chain; no new enrollment or approval"
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Successful response. Protocol version negotiation and projection apply."
+          },
+          "default": {
+            "description": "Rejected request; status and payload are preserved by the application handler. No retry is implied."
+          }
+        },
+        "security": [],
+        "x-response-validation": "See the named runtime handler and contract index; this operation index does not invent a permissive response schema."
+      }
+    },
+    "/v1/execution/pairing/renew": {
+      "post": {
+        "operationId": "execution.pairRenew",
+        "summary": "execution.pairRenew",
+        "description": "Actor: same_key_expired_unapproved_original. Authorization and side-effect rules remain application checks.",
+        "parameters": [],
+        "x-use-case": "execution.pairRenew",
+        "x-actor": "same_key_expired_unapproved_original",
+        "x-authority": "apps/gateway/src/adapters/host-transport/enrollment.ts",
+        "x-handler": "apps/gateway/src/adapters/host-transport/server.ts",
+        "x-write-upper-bound": [
+          "collaboration.pairings"
         ],
         "x-side-effects": [
           "atomic original-chain metadata transaction"

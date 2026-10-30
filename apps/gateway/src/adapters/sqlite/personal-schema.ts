@@ -265,6 +265,7 @@ export function migratePersonalSchema(db: Database.Database): void {
       ('pending','admitted','acknowledged','unknown','cancelled','failed')),
       revision INTEGER NOT NULL, admitted_at INTEGER, updated_at INTEGER NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS personal_dispatches_pending ON personal_dispatches(id) WHERE state='pending';
   CREATE TABLE IF NOT EXISTS personal_data_grants(id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN('processor_read','recipient_disclosure')),space_id TEXT NOT NULL,object_id TEXT NOT NULL UNIQUE,revision INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('active','revoked')),quarantined INTEGER NOT NULL DEFAULT 0 CHECK(quarantined IN(0,1)));
 CREATE TABLE IF NOT EXISTS personal_data_grant_records(grant_id TEXT NOT NULL,record_id TEXT NOT NULL,record_revision INTEGER NOT NULL,PRIMARY KEY(grant_id,record_id));
 CREATE INDEX IF NOT EXISTS personal_data_grant_record_lookup ON personal_data_grant_records(record_id,grant_id);

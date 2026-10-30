@@ -16,7 +16,20 @@ const readOperations = integrationReadOperation;
 /** The original Execution effects table remains the sole native handoff authority.
  * Personal dispatch is an original-authority reference, never a replicated permission. */
 export class IntegrationExecutionTransactions {
+  private hostSelection:{tenantId:string|null;hostId:string;effectId:string;operationId:string;assertCurrent():void}|null=null;
+  get hostPollingRestricted():boolean{return this.hostSelection!==null;}
   constructor(readonly database: ExecutionDatabase, private readonly encryption: PayloadEncryption, private readonly signer: IntegrationTicketSigner,private readonly personalAuthority?:IntegrationPersonalAuthority) {}
+  /** A private, irreversible restriction, never a transport-supplied grant. */
+  restrictHostPolling(value:{tenantId:string|null;hostId:string;effectId:string;operationId:string;assertCurrent():void}):void{
+    if(this.hostSelection||!/^integration:[a-f0-9]{64}$/.test(value.effectId)||typeof value.assertCurrent!=='function')throw new HostError('AUTH_REVOKED');
+    identifier(value.hostId);identifier(value.operationId);this.hostSelection=Object.freeze({...value});
+  }
+  private selectedHostEffect(scope:TxScope,nodeId:string){
+    const selected=this.hostSelection;if(!selected)return null;
+    if(scope.tenant!==selected.tenantId||nodeId!==selected.hostId||!scope.service||scope.actor!==nodeId||selected.assertCurrent.constructor.name==='AsyncFunction')throw new HostError('AUTH_REVOKED');
+    const result:unknown=selected.assertCurrent();if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}
+    return selected;
+  }
   private id(command: IntegrationCommand): string { return 'integration:' + this.signer.digest([command.tenantId, command.actorId, command.connectionId, command.operationId]).slice(7); }
   private payloadScope(scope: TxScope, id: string) { return { tenant: scope.tenant, owner: scope.actor, vault: `private:${scope.actor}`, object: id, revision: '1' }; }
   private receiptOutboxId(effectId:string,revision:string){return'io:'+effectId+':integration:'+revision;}
@@ -80,7 +93,8 @@ export class IntegrationExecutionTransactions {
   }
   async offer(scope: TxScope, nodeId: string): Promise<IntegrationOffer[]> {
     if (!scope.service || scope.actor !== nodeId) throw new HostError('AUTH_REVOKED');
-    return this.database.transact(scope, { reads: [{name:'tenant',table:'tenants',where:{id:scope.tenant}},{ name: 'node', table: 'nodes', where: { id: nodeId } }, { name: 'effects', table: 'effects', where: { node_id: nodeId, state: 'integration_pending' }, limit: 1, truncate: true }, { name: 'origins', table: 'personal_dispatches', idsFrom: { read: 'effects', field: 'personal_dispatch_id' } }, { name: 'members', table: 'memberships', idsFrom: { read: 'effects', field: 'actor_id' } }, { name: 'devices', table: 'devices', idsFrom: { read: 'effects', field: 'device_id' } }, { name: 'vaults', table: 'vaults', idsFrom: { read: 'effects', field: 'actor_id', prefix: 'private:' } }, { name: 'grants', table: 'grants', idsFrom: { read: 'effects', field: 'integration_grant_refs.id' } },{name:'instances',table:'instances',idsFrom:{read:'effects',field:'instance_id'}},{name:'checkouts',table:'checkouts',idsFrom:{read:'effects',field:'checkout_id'}},{name:'profiles',table:'profiles',idsFrom:{read:'effects',field:'integration_profile_id'}},{name:'spaces',table:'spaces',idsFrom:{read:'checkouts',field:'space_id'}}], apply: (rows, time) => {
+    const selected=this.selectedHostEffect(scope,nodeId);
+    return this.database.transact(scope, { reads: [{name:'tenant',table:'tenants',where:{id:scope.tenant}},{ name: 'node', table: 'nodes', where: { id: nodeId } }, { name: 'effects', table: 'effects', where: { node_id: nodeId, state: 'integration_pending', ...(selected?{id:selected.effectId}:{}) }, limit: 1, truncate: true }, { name: 'origins', table: 'personal_dispatches', idsFrom: { read: 'effects', field: 'personal_dispatch_id' } }, { name: 'members', table: 'memberships', idsFrom: { read: 'effects', field: 'actor_id' } }, { name: 'devices', table: 'devices', idsFrom: { read: 'effects', field: 'device_id' } }, { name: 'vaults', table: 'vaults', idsFrom: { read: 'effects', field: 'actor_id', prefix: 'private:' } }, { name: 'grants', table: 'grants', idsFrom: { read: 'effects', field: 'integration_grant_refs.id' } },{name:'instances',table:'instances',idsFrom:{read:'effects',field:'instance_id'}},{name:'checkouts',table:'checkouts',idsFrom:{read:'effects',field:'checkout_id'}},{name:'profiles',table:'profiles',idsFrom:{read:'effects',field:'integration_profile_id'}},{name:'spaces',table:'spaces',idsFrom:{read:'checkouts',field:'space_id'}}], apply: (rows, time) => {
       const u = new ExecutionUnit(rows, scope, time), node = u.one('node');
       if (node.revoked_at !== null || node.draining === true) throw new HostError('AUTH_REVOKED');
       const transport=node.integration_transport as {protocol?:string;connectionEpoch?:string;bootId?:string}|undefined;if(transport?.protocol!=='anyvia.host/2'||transport.connectionEpoch!==node.connection_epoch||transport.bootId!==node.boot_id)throw new HostError('PROTOCOL_INCOMPATIBLE');
@@ -93,6 +107,7 @@ export class IntegrationExecutionTransactions {
           u.update('effects',effect,{state:'integration_unknown',reason:'previous_contract_drain_only',integration_contract_version:stored.contractVersion,integration_handle:{...effect.integration_handle as IntegrationOperationHandle,contractVersion:stored.contractVersion,schemaDigest:stored.schemaDigest}});continue;
         }
         const command=decodeIntegrationCommand(stored);
+        if(selected&&(command.operationId!==selected.operationId||command.operation!=='task.create'||this.id(command)!==selected.effectId))throw new HostError('TARGET_CHANGED');
         if(effect.integration_personal_reference){
           try{if(!this.personalAuthority)throw new HostError('AUTH_REVOKED');this.personalReference(effect.integration_personal_reference as IntegrationPersonalReference,command,origin.id);}
           catch(error){if(!(error instanceof HostError))throw error;u.update('effects',effect,{state:'integration_unknown',reason:'original_personal_reference_unavailable'});continue;}
@@ -124,6 +139,7 @@ export class IntegrationExecutionTransactions {
     decodeIntegrationReceipt(receipt);
     if(receipt.contractVersion!==INTEGRATION_CONTRACT_VERSION)receipt=integrationMinimalReceipt(receipt);
     if (!scope.service || scope.actor !== nodeId) throw new HostError('AUTH_REVOKED');
+    const selected=this.selectedHostEffect(scope,nodeId);if(selected&&(effectId!==selected.effectId||receipt.operationId!==selected.operationId||receipt.operation!=='task.create'))throw new HostError('AUTH_REVOKED');
     return this.database.transact(scope, { reads: [{ name: 'effect', table: 'effects', where: { id: effectId } }, { name: 'origin', table: 'personal_dispatches', idsFrom: { read: 'effect', field: 'personal_dispatch_id' } }, { name: 'task', table: 'tasks', idsFrom: { read: 'origin', field: 'task_id' } }, { name: 'receipt', table: 'receipts', where: { id: effectId + ':integration:' + receipt.revision } }, { name: 'grants', table: 'grants', idsFrom: { read: 'effect', field: 'integration_grant_refs.id' } },{name:'budgetLayers',table:'budgets',idsFrom:{read:'effect',field:'integration_budget_ids'}}], apply: (rows, time) => {
       const u = new ExecutionUnit(rows, scope, time), effect = u.one('effect'), origin = u.one('origin'), task = u.one('task');
       if(receipt.contractVersion!==(effect.integration_contract_version??integrationVersionForSchema(String(effect.integration_schema_digest))))throw new HostError('RECEIPT_CONFLICT');
@@ -168,15 +184,25 @@ export class IntegrationExecutionTransactions {
   }
   async personalReceipts(scope:TxScope,nodeId:string):Promise<Array<{effectId:string;dispatchId:string;receipt:IntegrationReceipt}>>{
     if(!scope.service||scope.actor!==nodeId)throw new HostError('AUTH_REVOKED');
-    return this.database.transact(scope,{readOnly:true,reads:[{name:'outbox',table:'integration_receipt_outbox',where:{node_id:nodeId,state:'pending'},limit:64,truncate:true},{name:'effects',table:'effects',idsFrom:{read:'outbox',field:'effect_id'}},{name:'receipts',table:'receipts',idsFrom:{read:'outbox',field:'native_receipt_id'}}],apply:rows=>({result:rows.get('outbox')!.map(row=>{const effect=rows.get('effects')!.find(e=>e.id===row.effect_id),native=rows.get('receipts')!.find(r=>r.id===row.native_receipt_id);if(!effect||!native||effect.node_id!==nodeId||native.effect_id!==effect.id||row.format!=='anyvia.integration.personal-receipt-outbox/1')throw new HostError('RECEIPT_CONFLICT');const receipt=native.format==='anyvia.integration.minimal-receipt/1'?decodeIntegrationReceipt(native.receipt):decodeIntegrationReceipt(this.encryption.open(this.payloadScope({...scope,actor:String(effect.actor_id)},effect.id+':receipt'),String(native.receipt)));if(native.source_digest!==integrationReceiptDigest(receipt)||row.id!==this.receiptOutboxId(effect.id,receipt.revision))throw new HostError('RECEIPT_CONFLICT');return{effectId:effect.id,dispatchId:String(effect.personal_dispatch_id),receipt:receipt.contractVersion===INTEGRATION_CONTRACT_VERSION?receipt:integrationMinimalReceipt(receipt)};}),writes:[]})});
+    const selected=this.selectedHostEffect(scope,nodeId);
+    return this.database.transact(scope,{readOnly:true,reads:[{name:'outbox',table:'integration_receipt_outbox',where:{node_id:nodeId,state:'pending',...(selected?{effect_id:selected.effectId}:{})},limit:64,truncate:true},{name:'effects',table:'effects',idsFrom:{read:'outbox',field:'effect_id'}},{name:'receipts',table:'receipts',idsFrom:{read:'outbox',field:'native_receipt_id'}}],apply:rows=>({result:rows.get('outbox')!.map(row=>{const effect=rows.get('effects')!.find(e=>e.id===row.effect_id),native=rows.get('receipts')!.find(r=>r.id===row.native_receipt_id);if(!effect||!native||effect.node_id!==nodeId||native.effect_id!==effect.id||row.format!=='anyvia.integration.personal-receipt-outbox/1')throw new HostError('RECEIPT_CONFLICT');const receipt=native.format==='anyvia.integration.minimal-receipt/1'?decodeIntegrationReceipt(native.receipt):decodeIntegrationReceipt(this.encryption.open(this.payloadScope({...scope,actor:String(effect.actor_id)},effect.id+':receipt'),String(native.receipt)));if(native.source_digest!==integrationReceiptDigest(receipt)||row.id!==this.receiptOutboxId(effect.id,receipt.revision))throw new HostError('RECEIPT_CONFLICT');return{effectId:effect.id,dispatchId:String(effect.personal_dispatch_id),receipt:receipt.contractVersion===INTEGRATION_CONTRACT_VERSION?receipt:integrationMinimalReceipt(receipt)};}),writes:[]})});
   }
   async confirmPersonalReceipt(scope:TxScope,nodeId:string,effectId:string,revision:string):Promise<void>{
     if(!scope.service||scope.actor!==nodeId)throw new HostError('AUTH_REVOKED');
+    const selected=this.selectedHostEffect(scope,nodeId);if(selected&&effectId!==selected.effectId)throw new HostError('AUTH_REVOKED');
     return this.database.transact(scope,{reads:[{name:'effect',table:'effects',where:{id:effectId}},{name:'outbox',table:'integration_receipt_outbox',where:{id:this.receiptOutboxId(effectId,revision)}}],apply:(rows,time)=>{const u=new ExecutionUnit(rows,scope,time),effect=u.one('effect'),outbox=u.one('outbox');if(effect.node_id!==nodeId||outbox.effect_id!==effectId||outbox.node_id!==nodeId||outbox.format!=='anyvia.integration.personal-receipt-outbox/1')throw new HostError('AUTH_REVOKED');if(outbox.state==='pending')u.update('integration_receipt_outbox',outbox,{state:'confirmed'});return{result:undefined,writes:u.writes};}});
   }
   async queries(scope: TxScope, nodeId: string): Promise<Array<{ effectId: string; handle: IntegrationOperationHandle }>> {
     if (!scope.service || scope.actor !== nodeId) throw new HostError('AUTH_REVOKED');
     const id='integration-query:'+nodeId,states=['integration_offered','integration_unknown','integration_received'];
+    const selected=this.selectedHostEffect(scope,nodeId);
+    if(selected)return this.database.transact(scope,{readOnly:true,reads:[{name:'effect',table:'effects',where:{id:selected.effectId,node_id:nodeId}}],apply:rows=>{
+      const effect=rows.get('effect')![0];if(!effect||!states.includes(String(effect.state)))return{result:[],writes:[]};
+      const handle=effect.integration_handle as IntegrationOperationHandle|undefined,schemaDigest=String(effect.integration_schema_digest),contractVersion=effect.integration_contract_version??integrationVersionForSchema(schemaDigest);
+      if(!handle||handle.operationId!==selected.operationId||handle.operation!=='task.create'||effect.integration_operation_id!==selected.operationId)throw new HostError('TARGET_CHANGED');
+      if(typeof contractVersion!=='string'||integrationVersionForSchema(schemaDigest)!==contractVersion)throw new HostError('PROTOCOL_INCOMPATIBLE');
+      return{result:[{effectId:effect.id,handle:{...handle,contractVersion,schemaDigest}}],writes:[]};
+    }});
     // This is a fair, bounded scan position, not an acknowledgement. A crash
     // after advancing it leaves every original effect eligible on the next
     // wrap. No unknown, quota reservation or receipt is removed here.

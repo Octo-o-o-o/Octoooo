@@ -1,3 +1,5 @@
+import { statSync, type Stats } from "node:fs";
+import { resolve } from "node:path";
 import type { UsageFact } from "../usage-facts.js";
 import {
   TOKEN_24H_MS,
@@ -14,7 +16,7 @@ import {
   openReadonlySqlite,
   opencodeDatabasePath,
   parseJsonl,
-  readTextFile,
+  readTextFileResult,
   type InnerAccount,
 } from "./session-local.js";
 
@@ -43,15 +45,28 @@ export function scanSessionTokens(input: {
     qoderProjects?: string[];
   };
   now?: number;
+  cache?: SessionTokenCache;
+  onIncomplete?: (sourceId: string) => void;
 }): UsageFact[] {
   const now = input.now ?? Date.now();
   const hits: TokenHit[] = [];
   const roots = input.roots;
-  for (const home of roots.dshHomes ?? []) hits.push(...dshTokens(home, now));
-  for (const root of roots.codebuddyProjects ?? []) hits.push(...codebuddyTokens(root, now));
+  const cache = input.cache ?? defaultTokenCache;
+  cache.prune();
+  for (const [sourceId, paths, scan] of [
+    ["dsh", roots.dshHomes, dshTokens], ["codebuddy", roots.codebuddyProjects, codebuddyTokens],
+    ["qwen", roots.qwenProjects, qwenTokens], ["qoder", roots.qoderProjects, qoderTokens],
+  ] as const) {
+    try {
+      const sourceHits = (paths ?? []).flatMap(path => scan(path, now, cache));
+      hits.push(...sourceHits);
+    } catch (error) {
+      if (!(error instanceof IncompleteTokenScan)) throw error;
+      // Do not replace the previous aggregate with a partial new observation.
+      input.onIncomplete?.(sourceId);
+    }
+  }
   for (const home of roots.opencodeHomes ?? []) hits.push(...opencodeTokens(home, now));
-  for (const root of roots.qwenProjects ?? []) hits.push(...qwenTokens(root, now));
-  for (const root of roots.qoderProjects ?? []) hits.push(...qoderTokens(root, now));
   return projectHits(hits, now);
 }
 
@@ -93,46 +108,77 @@ function addHit(hits: TokenHit[], sourceId: string, at: number, tokens: number, 
   hits.push({ at, sourceId, tokens, inner: normalizeInnerAccount(sourceId, rawProvider, model) });
 }
 
-function dshTokens(home: string, now: number): TokenHit[] {
+/** Parsed facts only: never cache the time-window aggregate or source transcript. */
+export class SessionTokenCache {
+  private entries = new Map<string, { revision: string; hits: TokenHit[]; bytes: number; at: number }>();
+  private bytes = 0;
+  constructor(private readonly maxEntries = 1024, private readonly maxBytes = 16 * 1024 * 1024,
+    private readonly ttlMs = 5 * 60_000, private readonly clock: () => number = Date.now) {}
+  clear(): void { this.entries.clear(); this.bytes = 0; }
+  private delete(key: string): void { const old = this.entries.get(key); if (old) this.bytes -= old.bytes; this.entries.delete(key); }
+  prune(): void {
+    const now = this.clock();
+    for (const [key, entry] of this.entries) if (now < entry.at || now - entry.at >= this.ttlMs) this.delete(key);
+  }
+  get(key: string, revision: string): TokenHit[] | undefined {
+    const entry = this.entries.get(key); if (!entry) return;
+    this.delete(key);
+    const now = this.clock();
+    if (entry.revision !== revision || now < entry.at || now - entry.at >= this.ttlMs) return;
+    this.entries.set(key, entry); this.bytes += entry.bytes;
+    return entry.hits;
+  }
+  put(key: string, revision: string, hits: TokenHit[]): void {
+    this.delete(key);
+    // Include object/string overhead conservatively; oversized facts are still returned to this scan.
+    const bytes = key.length * 2 + 256 + hits.reduce((sum, h) => sum + 192 + 2 * (h.sourceId.length + h.inner.account.length + h.inner.label.length), 0);
+    if (bytes > this.maxBytes || this.maxEntries < 1) return;
+    while (this.entries.size >= this.maxEntries || this.bytes + bytes > this.maxBytes) this.delete(this.entries.keys().next().value!);
+    this.entries.set(key, { revision, hits, bytes, at: this.clock() }); this.bytes += bytes;
+  }
+}
+const defaultTokenCache = new SessionTokenCache();
+function revision(stat: Stats): string {
+  return [stat.dev, stat.ino, stat.size, stat.mtimeMs, stat.ctimeMs].join(":");
+}
+class IncompleteTokenScan extends Error {}
+function fileTokens(file: string, sourceId: string, cache: SessionTokenCache): TokenHit[] {
+  let before: Stats;
+  try { before = statSync(file); if (!before.isFile()) throw new IncompleteTokenScan(); } catch { throw new IncompleteTokenScan(); }
+  const key = `${sourceId}:v1:${resolve(file)}`, stamp = revision(before);
+  const cached = cache.get(key, stamp); if (cached) return cached;
+  const text = readTextFileResult(file); if (text === null) throw new IncompleteTokenScan();
   const hits: TokenHit[] = [];
-  for (const file of listDshSessionFiles(home)) {
-    if (now - fileMtime(file) > TOKEN_7D_MS) continue;
-    for (const rec of parseJsonl(readTextFile(file))) {
-      const type = typeof rec.type === "string" ? rec.type : "";
-      if (type !== "assistant/message" && type !== "assistant") continue;
-      const data = asRec(rec.data);
-      const parts = extractTokenParts(rec) ?? (data ? extractTokenParts(data) : null);
-      if (!parts) continue;
-      const message = asRec(data?.message) ?? asRec(rec.message);
-      const source = asRec(message?.source);
-      addHit(
-        hits, "dsh", eventTime(rec, data) || fileMtime(file), billableTokens(parts),
-        stringOf(source?.provider ?? rec.provider),
-        stringOf(source?.model ?? rec.model),
-      );
-    }
+  for (const rec of parseJsonl(text)) {
+    const data = sourceId === "dsh" ? asRec(rec.data) : null;
+    if (sourceId === "dsh" ? rec.type !== "assistant/message" && rec.type !== "assistant"
+      : sourceId === "codebuddy" ? rec.type !== "message" && rec.role !== "assistant" : rec.type !== "assistant") continue;
+    const parts = extractTokenParts(rec) ?? (data ? extractTokenParts(data) : null);
+    if (!parts) continue;
+    const message = asRec(data?.message) ?? asRec(rec.message), source = asRec(message?.source), providerData = asRec(rec.providerData);
+    const provider = sourceId === "dsh" ? source?.provider ?? rec.provider
+      : sourceId === "codebuddy" ? providerData?.provider ?? rec.provider : rec.provider;
+    const model = sourceId === "dsh" ? source?.model ?? rec.model
+      : sourceId === "codebuddy" ? providerData?.model ?? rec.model : sourceId === "qoder" ? message?.model ?? rec.model : rec.model;
+    addHit(hits, sourceId, eventTime(rec, data) || before.mtimeMs, billableTokens(parts), stringOf(provider), stringOf(model));
+  }
+  try { if (revision(statSync(file)) !== stamp) throw new IncompleteTokenScan(); } catch { throw new IncompleteTokenScan(); }
+  cache.put(key, stamp, hits);
+  return hits;
+}
+function scanFiles(files: string[], sourceId: string, now: number, cache: SessionTokenCache): TokenHit[] {
+  const hits: TokenHit[] = [];
+  for (const file of files) {
+    const modified = fileMtime(file); if (!modified) throw new IncompleteTokenScan();
+    if (now - modified > TOKEN_7D_MS) continue;
+    hits.push(...fileTokens(file, sourceId, cache));
   }
   return hits;
 }
-
-function codebuddyTokens(root: string, now: number): TokenHit[] {
-  const hits: TokenHit[] = [];
-  for (const file of listProjectJsonl(root)) {
-    if (now - fileMtime(file) > TOKEN_7D_MS) continue;
-    for (const rec of parseJsonl(readTextFile(file))) {
-      if (rec.type !== "message" && rec.role !== "assistant") continue;
-      const providerData = asRec(rec.providerData);
-      const parts = extractTokenParts(rec);
-      if (!parts) continue;
-      addHit(
-        hits, "codebuddy", eventTime(rec) || fileMtime(file), billableTokens(parts),
-        stringOf(providerData?.provider ?? rec.provider),
-        stringOf(providerData?.model ?? rec.model),
-      );
-    }
-  }
-  return hits;
-}
+function dshTokens(home: string, now: number, cache: SessionTokenCache): TokenHit[] { return scanFiles(listDshSessionFiles(home), "dsh", now, cache); }
+function codebuddyTokens(root: string, now: number, cache: SessionTokenCache): TokenHit[] { return scanFiles(listProjectJsonl(root), "codebuddy", now, cache); }
+function qwenTokens(root: string, now: number, cache: SessionTokenCache): TokenHit[] { return scanFiles(listProjectJsonl(root, "chats"), "qwen", now, cache); }
+function qoderTokens(root: string, now: number, cache: SessionTokenCache): TokenHit[] { return scanFiles(listProjectJsonl(root), "qoder", now, cache); }
 
 function opencodeTokens(home: string, now: number): TokenHit[] {
   const hits: TokenHit[] = [];
@@ -158,39 +204,6 @@ function opencodeTokens(home: string, now: number): TokenHit[] {
     }
   } catch { /* missing table */ }
   db.close();
-  return hits;
-}
-
-function qwenTokens(root: string, now: number): TokenHit[] {
-  const hits: TokenHit[] = [];
-  for (const file of listProjectJsonl(root, "chats")) {
-    if (now - fileMtime(file) > TOKEN_7D_MS) continue;
-    for (const rec of parseJsonl(readTextFile(file))) {
-      if (rec.type !== "assistant") continue;
-      const parts = extractTokenParts(rec);
-      if (!parts) continue;
-      addHit(hits, "qwen", eventTime(rec) || fileMtime(file), billableTokens(parts), stringOf(rec.provider), stringOf(rec.model));
-    }
-  }
-  return hits;
-}
-
-function qoderTokens(root: string, now: number): TokenHit[] {
-  const hits: TokenHit[] = [];
-  for (const file of listProjectJsonl(root)) {
-    if (now - fileMtime(file) > TOKEN_7D_MS) continue;
-    for (const rec of parseJsonl(readTextFile(file))) {
-      if (rec.type !== "assistant") continue;
-      const parts = extractTokenParts(rec);
-      if (!parts) continue;
-      const message = asRec(rec.message);
-      addHit(
-        hits, "qoder", eventTime(rec) || fileMtime(file), billableTokens(parts),
-        stringOf(rec.provider),
-        stringOf(message?.model ?? rec.model),
-      );
-    }
-  }
   return hits;
 }
 

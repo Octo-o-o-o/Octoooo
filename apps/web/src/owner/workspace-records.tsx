@@ -40,6 +40,7 @@ function RecordScope({client,status,spaceId,onOpen}:{client:OwnerClient;status:P
     if(!live.current||document.hidden||inflight.current)return;
     const ticket=++turn.current,active=new AbortController();controller.current=active;inflight.current=true;setBusy(true);setError("");
     const current=()=>live.current&&turn.current===ticket&&!active.signal.aborted;
+    const timeout=setTimeout(()=>{if(current()){active.abort();inflight.current=false;controller.current=null;setBusy(false);setError("读取记录超时，请重新读取");}},15000);
     try{
       const before=await client.request<PersonalVaultStatus>("/v3/owner/personal/vault",{signal:active.signal});if(!current())return;
       if(workspaceLifetime(before)!==original){clear();setError("节点或权限已变化，请刷新空间后重新读取");return;}
@@ -48,7 +49,7 @@ function RecordScope({client,status,spaceId,onOpen}:{client:OwnerClient;status:P
       if(workspaceLifetime(after)!==original||page.scope.nodeId!==status.nodeId||page.scope.ownerId!==status.ownerId||page.scope.spaceId!==spaceId||page.scope.authorityEpoch!==status.authorityEpoch||page.scope.vaultGeneration!==status.vaultGeneration||page.scope.restrictionSequence!==status.restrictionSequence){clear();setError("记录返回的身份或权限已变化，请刷新空间");return;}
       setEvents(old=>cursor?[...old,...page.events]:page.events);setNext(page.nextCursor);setLoaded(true);
     }catch(cause){if(current())setError(String(cause));}
-    finally{if(current()){inflight.current=false;controller.current=null;setBusy(false);}}
+    finally{clearTimeout(timeout);if(current()){inflight.current=false;controller.current=null;setBusy(false);}}
   }
   useEffect(()=>{
     live.current=true;const invalidate=()=>clear(),unsubscribe=client.onInvalidated(invalidate);

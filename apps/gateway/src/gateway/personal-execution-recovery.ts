@@ -23,6 +23,7 @@ export class PersonalRecoveryHeadMismatch extends HostError {constructor(){super
  * The authority is independently installed; no local authority or proxy fallback. */
 export class PersonalExecutionRecovery implements RecoveryAnchor {
   private readonly anchors=new Map<string,PersonalRecoveryAuthorityClient>();private checkedAt:number|null=null;private checkedHistory:string|null=null;private checkedSource:string|null=null;
+  private headTransition:Promise<void>=Promise.resolve();private closed=false;
   private memoryProofRevision=0;
   private lastDiagnostic:string|null=null;
   private diagnose(error:unknown,stage:string):void{
@@ -36,6 +37,14 @@ export class PersonalExecutionRecovery implements RecoveryAnchor {
     }catch{/* Diagnostic access/output can fail; it must never alter authorization or the original error. */}
   }
   constructor(private readonly home:string,private readonly identity:RecoveryInstallationIdentity,private readonly database:ExecutionDatabase,private readonly signing:KeyObject,private readonly now:()=>number=Date.now,private readonly source?:PersonalRecoverySource,private readonly createAnchor:(config:RemoteRecoveryConfiguration,now:()=>number)=>PersonalRecoveryAuthorityClient=(config,clock)=>new RemoteRecoveryAnchor(config,clock)){}
+  /** Serialize this installation's remote-head/readback/local-ACK transition.
+   * UI status and business freshness checks may overlap, but cannot each commit
+   * the same tenant snapshot. No SQLite transaction spans an await and no
+   * business callback is retried after an unknown result. */
+  private transition<T>(action:()=>Promise<T>):Promise<T>{
+    const work=this.headTransition.then(async()=>{if(this.closed)throw new HostError('AUTH_REVOKED');const result=await action();if(this.closed){this.invalidateMemoryObservations();throw new HostError('AUTH_REVOKED');}return result;});
+    this.headTransition=work.then(()=>{},()=>{});return work;
+  }
   private invalidateMemoryObservations():void {
     this.memoryProofRevision++;this.checkedAt=null;this.checkedHistory=null;this.checkedSource=null;
   }
@@ -73,13 +82,17 @@ export class PersonalExecutionRecovery implements RecoveryAnchor {
   }
   private prepareSource(bundle:RecoveryPairBundle):PreparedPersonalRecoverySource|undefined{return this.source?.prepare({tenantId:this.identity.tenant,installationId:this.identity.id,authorityFingerprint:'sha256:'+recoveryPublicFingerprint(bundle.authorityPublicKey)});}
   private async syncSource(bundle:RecoveryPairBundle,prepared:PreparedPersonalRecoverySource,stage:(value:string)=>void=()=>{}):Promise<void>{
-    for(const record of prepared.records)if(!record.confirmed){stage('source_append');const receipt=await this.append(this.identity.tenant,record.id,record.value);stage('source_confirm');this.source!.confirm(record.id,record.value,receipt);}
+    for(const record of prepared.records)if(!record.confirmed){stage('source_append');const receipt=await this.appendCurrent(this.identity.tenant,record.id,record.value);stage('source_confirm');this.source!.confirm(record.id,record.value,receipt);}
     stage('source_sync_tenant');const tenant=await this.tenant();stage('source_sync_read');const page=await this.anchor(bundle).read(this.identity.tenant);
     stage('source_sync_history');this.checkRecords(bundle,page,String(tenant.recovery_watermark),String(tenant.recovery_digest));stage('source_sync_remote');this.source!.assertRemote(page.records,true);
     stage('source_sync_guard');this.source!.assertGuard(prepared.guard);this.checkedSource=prepared.guard;
   }
   async connect(input:unknown,expectedFingerprint:string,beforeCommit:()=>Promise<void>=async()=>{}):Promise<void>{
     this.invalidateMemoryObservations();
+    const bundle=parseRecoveryBundle(JSON.parse(canonicalHost(input)) as unknown,expectedFingerprint);this.assertRequest(bundle.request);
+    return this.transition(()=>this.connectCurrent(bundle,expectedFingerprint,beforeCommit));
+  }
+  private async connectCurrent(input:unknown,expectedFingerprint:string,beforeCommit:()=>Promise<void>):Promise<void>{
     const bundle=parseRecoveryBundle(input,expectedFingerprint),request=bundle.request;this.assertRequest(request);
     const original=parseRecoveryRequest(JSON.parse(readPrivateFileSync(join(this.directory(request.requestId),'request.json'))));if(recoveryDigest(original)!==recoveryDigest(request))throw new HostError('AUTH_REVOKED');
     const endpoint=new URL(bundle.endpoint),host=endpoint.hostname.replace(/^\[|\]$/g,'').toLowerCase();
@@ -109,6 +122,9 @@ export class PersonalExecutionRecovery implements RecoveryAnchor {
     }
   }
   async assertFresh():Promise<void>{
+    return this.transition(()=>this.assertFreshCurrent());
+  }
+  private async assertFreshCurrent():Promise<void>{
     let stage='idle';try{await this.checkFresh(value=>{stage=value;});this.lastDiagnostic=null;}catch(error){this.invalidateMemoryObservations();this.diagnose(error,stage);throw error;}
   }
   private async checkFresh(stage:(value:string)=>void):Promise<void>{
@@ -126,13 +142,13 @@ export class PersonalExecutionRecovery implements RecoveryAnchor {
     try{
       await this.assertFresh();const proofRevision=this.memoryProofRevision;
       const tenant=await this.tenant();
-      if(!this.source||!tenant.recovery_request_id||tenant.quarantined!==false||this.checkedAt===null)throw new HostError('RESTORE_QUARANTINED');
+      if(this.closed||!this.source||!tenant.recovery_request_id||tenant.quarantined!==false||this.checkedAt===null)throw new HostError('RESTORE_QUARANTINED');
       const bundle=this.bundle(String(tenant.recovery_request_id)),prepared=this.prepareSource(bundle)!;
       const history=bundle.request.requestId+':'+tenant.recovery_watermark+':'+tenant.recovery_digest,observedAt=this.checkedAt;
       const head=Object.freeze({authorityFingerprint:'sha256:'+recoveryPublicFingerprint(bundle.authorityPublicKey),sequence:String(tenant.recovery_watermark),recordsDigest:String(tenant.recovery_digest),observedAt,complete:true as const});
       const assertCurrent=()=>{
         const now=this.now();
-        if(proofRevision!==this.memoryProofRevision||this.checkedHistory!==history||this.checkedSource!==prepared.guard||this.checkedAt===null||this.checkedAt<observedAt||tenant.recovery_authority_fingerprint!==recoveryPublicFingerprint(bundle.authorityPublicKey)||now<observedAt||now-observedAt>=30000)throw new HostError('RESTORE_QUARANTINED');
+        if(this.closed||proofRevision!==this.memoryProofRevision||this.checkedHistory!==history||this.checkedSource!==prepared.guard||this.checkedAt===null||this.checkedAt<observedAt||tenant.recovery_authority_fingerprint!==recoveryPublicFingerprint(bundle.authorityPublicKey)||now<observedAt||now-observedAt>=30000)throw new HostError('RESTORE_QUARANTINED');
         this.source!.assertGuard(prepared.guard);
       };
       assertCurrent();return{head,assertCurrent};
@@ -177,6 +193,10 @@ export class PersonalExecutionRecovery implements RecoveryAnchor {
     // Validate and snapshot before the FIRST await. The original authorization,
     // durable intent, remote append and readback must all use identical bytes.
     value=JSON.parse(canonicalHost(value)) as unknown;
+    const snapshot=value;return this.transition(()=>this.appendCurrent(tenant,id,snapshot));
+  }
+  private async appendCurrent(tenant:string,id:string,value:unknown){
+    this.invalidateMemoryObservations();
     const current=await this.tenant();if(!current.recovery_request_id)throw new HostError('RESTORE_QUARANTINED');
     const bundle=this.bundle(String(current.recovery_request_id)),anchor=this.anchor(bundle),digest=recoveryDigest(value),outboxId='ra:'+recoveryDigest(id).slice(7);
     let page=await anchor.read(tenant);this.checkRecords(bundle,page);if(BigInt(page.sequence)<BigInt(String(current.recovery_watermark)))throw new HostError('RESTORE_QUARANTINED');
@@ -201,5 +221,5 @@ export class PersonalExecutionRecovery implements RecoveryAnchor {
     }});
     return{sequence:page.sequence,digest:page.digest};
   }
-  close(){this.invalidateMemoryObservations();for(const anchor of this.anchors.values())anchor.close();this.anchors.clear();}
+  close(){this.closed=true;this.invalidateMemoryObservations();for(const anchor of this.anchors.values())anchor.close();this.anchors.clear();}
 }

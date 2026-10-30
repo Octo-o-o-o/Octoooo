@@ -1,3 +1,4 @@
+import {takeBackupCallback} from "./backup-callback.js";
 import {useEffect,useRef,useState} from 'react';
 import type {OwnerClient} from './client.js';
 interface Profile{id:string;label:string;provider:string;maxBytes:number;maxTotalBytes:number;retentionCount:number;disabled:boolean;scopes:string[]}
@@ -5,9 +6,6 @@ interface Job{id:string;profileId:string;kind:string;phase:string;bytes:number;t
 interface Status{configured:boolean;archivedJobs?:number;profiles:Profile[];jobs:Job[];restrictionSequence:number|null;restrictionObservedAt:number|null;restrictionError?:string|null}
 interface Manifest{id:string;createdAt:number;dataSnapshotAt:number;restrictionSequence:number;restrictionObservedAt:number;bytes:number}
 const api='/v3/owner/personal/backup';
-let callback:{state:string;code:string;error:string|null}|null=null;
-/** Capture only in memory, then remove the OAuth code from the navigation history before rendering. */
-if(typeof window!=='undefined'&&location.pathname==='/owner'){const q=new URLSearchParams(location.search);if(q.has('state')&&(q.has('code')||q.has('error'))){callback={state:q.get('state')??'',code:q.get('code')??'',error:q.get('error')};history.replaceState(null,'',location.pathname+'#backup');}}
 const bytes=(n:number)=>(n/1024/1024).toFixed(1)+' MiB';
 const at=(n:number|null)=>n===null?'尚未核对':new Date(n).toLocaleString();
 const phase:Record<string,string>={pending:'准备中',snapshot:'建立封闭快照',sealing:'本机加密',uploading:'上传中',verifying:'重新读取云端校验',available:'已校验并发布备份清单',downloading:'下载中',decrypting:'认证、解封与隔离',prepared:'恢复副本已准备，尚未切换',paused:'已暂停',failed:'未完成，需核对'};
@@ -18,7 +16,7 @@ export function PersonalBackup({client}:{client:OwnerClient}){
  async function run(action:(signal:AbortSignal)=>Promise<void>){if(running.current)return;running.current=true;setBusy(true);setError('');const ticket=epoch.current,controller=new AbortController();active.current=controller;try{await action(controller.signal);}catch(e){if(ticket===epoch.current&&!controller.signal.aborted)setError(e instanceof Error?e.message:'备份操作未完成');}finally{if(ticket===epoch.current){setBusy(false);running.current=false;}if(active.current===controller)active.current=null;}}
  async function call<T>(body:unknown,signal:AbortSignal){return client.request<T>(api,{method:'POST',body:JSON.stringify(body),signal});}
  async function refresh(signal:AbortSignal){const ticket=epoch.current,value=await client.request<Status>(api,{signal});if(ticket!==epoch.current||signal.aborted)return;setStatus(value);setProfile(prior=>value.profiles.some(p=>p.id===prior)?prior:value.profiles[0]?.id??'');}
- async function load(){await run(async signal=>{if(callback){const saved=callback;callback=null;await call({action:'oauth-callback',...saved},signal);setNotice('官方授权回调已处理；请核对实际账户与容量。');}await refresh(signal);});}
+ async function load(){await run(async signal=>{const saved=takeBackupCallback();if(saved){await call({action:'oauth-callback',...saved},signal);setNotice('官方授权回调已处理；请核对实际账户与容量。');}await refresh(signal);});}
  async function action(name:string,extra:Record<string,unknown>={}){const secret=phrase;if(['backup','restore','resume'].includes(name))setPhrase('');setNotice('');await run(async signal=>{const result=await call<Record<string,unknown>>({action:name,...(['pause','resume'].includes(name)?{}:{profileId:profile}),...(['backup','restore','resume'].includes(name)?{phrase:secret}:{}),...extra},signal);if(signal.aborted)return;if(name==='authorize')setAuth(String(result.authorizationUrl));else if(name==='probe')setNotice(`目标核对成功，账户绑定 ${String(result.accountBinding).slice(0,12)}；${result.quotaRemaining===null?'服务未提供剩余容量':`剩余 ${bytes(Number(result.quotaRemaining))}`}。`);else if(name==='prune'){setConfirmPrune(false);setNotice(`已清理 ${(result.deleted as string[]).length} 个超过保留数量的备份。`);}await refresh(signal);});}
  async function readCatalog(){await run(async signal=>{const value=await client.request<{items:Manifest[]}>(api+'?'+new URLSearchParams({profileId:profile,catalog:'true'}),{signal});if(!signal.aborted)setCatalog(value.items);});}
  async function readHistory(){await run(async signal=>{const value=await client.request<{items:Job[];nextCursor:string|null}>(api+'?'+new URLSearchParams({history:'true',...(historyCursor?{after:historyCursor}:{})}),{signal});if(!signal.aborted){setArchived(prior=>[...prior,...value.items]);setHistoryCursor(value.nextCursor);}});}

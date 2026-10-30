@@ -1,0 +1,18 @@
+{
+  "scope": "actual isolated Gateway+WebSocket; synthetic activity rows pre-delivered; no production connection",
+  "runtime": "v22.23.2",
+  "activities": 2200,
+  "body_chars": 4000,
+  "frame_bytes": 10036471,
+  "configured_backpressure_bytes": 8388608,
+  "elapsed_ms": 224.63816700000007,
+  "sends": [
+    {
+      "type": "sync",
+      "activities": 2200,
+      "buffer_before": 0,
+      "buffer_after": 10036481,
+      "send_and_projection_ms": 95.09212500000012
+    }
+  ]
+}

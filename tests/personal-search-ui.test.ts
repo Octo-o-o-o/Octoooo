@@ -13,7 +13,7 @@ const cleanup: Array<() => Promise<void>> = [];
 const engine = resolveBrowserEngine();
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close(); });
 async function ownerWeb() {
-  const root = resolve("apps/web/dist/owner");
+  const root = resolve(process.env.ANYVIA_SEARCH_CANDIDATE_DIST ?? "apps/web/dist/owner");
   const server = createServer((request, response) => {
     const pathname = new URL(request.url!, "http://localhost").pathname;
     const file = resolve(root, `.${pathname === "/" ? "/index.html" : pathname}`), path = relative(root, file);
@@ -59,9 +59,25 @@ it("UPGRADE.T02.820 real owner search builds a bounded index, pages 25 records, 
     const searches = calls.filter(c => new URL(c.url).pathname === "/v3/owner/personal/record-search");
     expect(searches.every(c => new URL(c.url).searchParams.get("limit") === "20")).toBe(true);
     expect(searches.some(c => new URL(c.url).searchParams.has("cursor"))).toBe(true);
+    // A warm search keeps its prior result visible while waiting for the real response.
+    let releaseSearch!: () => void;
+    const searchHeld = new Promise<void>(done => { releaseSearch = done; });
+    await page.route("**/record-search?**", async route => {
+      if (new URL(route.request().url()).searchParams.get("query") === "独有检索词") await searchHeld;
+      await route.continue();
+    });
+    const searchStart = calls.length;
     await page.getByLabel("搜索正文或主题", { exact: true }).fill("独有检索词");
     await page.getByRole("button", { name: "搜索资料", exact: true }).click();
+    try {
+      await page.getByText("正在搜索…仍显示上次结果，搜索完成后更新。", { exact: true }).waitFor();
+      await expect.poll(() => calls.slice(searchStart).some(c => new URL(c.url).pathname.endsWith("/record-search"))).toBe(true);
+      expect(await page.locator(".personal-records article").count()).toBe(25);
+      expect(await page.locator(".personal-records button").evaluateAll(buttons => buttons.every(button => (button as HTMLButtonElement).disabled))).toBe(true);
+      expect(calls.slice(searchStart).filter(c => new URL(c.url).pathname === "/v3/owner/personal/spaces")).toHaveLength(0);
+    } finally { releaseSearch(); }
     await expect.poll(() => page.locator(".personal-records article").count()).toBe(1);
+    await page.unroute("**/record-search?**");
     expect(await page.locator(".personal-records").innerText()).toContain("独有检索词 成都茶馆");
     await page.getByRole("button", { name: "重建当前空间搜索索引", exact: true }).click();
     await page.getByTestId("personal-search-progress").waitFor();

@@ -36,11 +36,11 @@ export function applyCors(request: IncomingMessage, response: ServerResponse, al
   if (origin) {
     response.setHeader("Vary", "Origin");
     response.setHeader("Access-Control-Allow-Origin", origin);
-    response.setHeader("Access-Control-Expose-Headers", "Octoooo-Protocol-Version, Octoooo-Consumption-Version");
+    response.setHeader("Access-Control-Expose-Headers", "Octoooo-Protocol-Version, Octoooo-Consumption-Version, Octoooo-Sync-Receipt");
   }
   if (request.method !== "OPTIONS") return false;
   const methods = ["GET", "POST", "PUT", "PATCH", "DELETE"];
-  const headers = ["authorization", "content-type", "x-octo-device-id", "octoooo-protocol-version", "octoooo-consumption-version", "x-anyvia-personal-boundary"];
+  const headers = ["authorization", "content-type", "x-octo-device-id", "octoooo-protocol-version", "octoooo-consumption-version", "octoooo-sync-session", "x-anyvia-personal-boundary"];
   const requested = String(request.headers["access-control-request-headers"] ?? "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
   if (!origin || !methods.includes(String(request.headers["access-control-request-method"])) || requested.some((h) => !headers.includes(h))) {
     response.writeHead(403); response.end(); return true;

@@ -6,7 +6,8 @@ import type {HostIntegrationPairingFile} from './host-integration-pairing-file.j
 import type {PersonalMemoryOwnerRequest,PersonalMemoryOwnerResult} from './personal-integration-memory-owner.js';
 export type * from './personal-integration-memory-owner.js';
 export interface PersonalExecutionRecoveryStatus {state:'required'|'verified'|'unavailable'|'reconciliation_required';authorityFingerprint:string|null;faultDomain:string|null;watermark:string|null;checkedAt:number|null}
-export interface PersonalExecutionStatus {installed:true;engine:'sqlite';origin:string;tenantId:string;actorId:string;deviceId:string;strongAuthenticationRegistered:boolean;recoveryState:PersonalExecutionRecoveryStatus['state'];recovery:PersonalExecutionRecoveryStatus;identityLink:{state:'unlinked'|'active'|'revoked'|'stale';revision:number};executionAuthorized:false}
+export interface PersonalExecutionTestMode {kind:'bounded_owner_test';active:boolean;windowId:string;hardStopAtMs:number;finalModelReview:'human_required'}
+export interface PersonalExecutionStatus {testMode?:PersonalExecutionTestMode;installed:true;engine:'sqlite';origin:string;tenantId:string;actorId:string;deviceId:string;strongAuthenticationRegistered:boolean;recoveryState:PersonalExecutionRecoveryStatus['state'];recovery:PersonalExecutionRecoveryStatus;identityLink:{state:'unlinked'|'active'|'revoked'|'stale';revision:number};executionAuthorized:false}
 export interface PersonalExecutionRecoveryRequest {fileName:string;content:string;requestId:string;expiresAt:number}
 export interface PersonalHostBootstrapExport {fileName:string;bootstrap:PersonalHostBootstrap}
 export interface PersonalExecutionSession {authenticated:true;tenantId:string;actorId:string;deviceId:string;csrf:string;strongAuthAt:number}
@@ -23,7 +24,7 @@ export interface PersonalIntegrationPairingStatus {
  kind:'pairing_status';setupId:string;operationId:string;connectionId:string;hostId:string;instanceId:string;workspaceId:string|null;checkoutId:string;profileId:string;revision:number;
  state:'intent'|'proposed'|'completing'|'active';phase:'imported'|'probe_requested'|'approval_requested'|'profile_approved'|'activation_requested'|'registering'|'active'|null;
  grantExpiresAt:number;originalGrantState:'missing'|'active'|'expired'|'revoked'|'stale';probeExpiresAt:number|null;executionAuthorized:false;fileName:string;file:HostIntegrationPairingFile|null;
- contractVersion:string|null;inviteExpiresAt:number|null;recoveryOf:string|null;
+ contractVersion:string|null;inviteExpiresAt:number|null;recoveryOf:string|null;renewalOf?:string|null;
  recovery:{fenceId:string;fenceRevision:string;fencedAt:number;reason:'precondition_rejected'|'invite_expired';dispositionDigest:string;replacementSetupId:string|null;inputTemplate:Omit<PersonalIntegrationPairingInput,'operationId'|'grantExpiresAt'>}|null;
 }
 export interface PersonalIntegrationPairingList {kind:'pairing_list';items:PersonalIntegrationPairingStatus[];next:string|null}

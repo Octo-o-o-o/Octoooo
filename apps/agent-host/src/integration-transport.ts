@@ -46,11 +46,22 @@ export class IntegrationHostTransport {
     });
   }
   async flush(): Promise<void> {
-    for (const row of this.supervisor.journal.pending()) {
-      const ack = await this.http('/v1/execution/host/integration/receipt', { effectId: row.effectId, receipt: row.receipt }) as { durable?: boolean };
+    await this.flushRows(this.supervisor.journal.pending());
+  }
+  /** A one-shot recovery never publishes another operation's pending rows. */
+  async flushEffect(effectId:string,finalCheck:()=>void):Promise<number>{
+    this.checkRecovery(finalCheck);return this.flushRows(this.supervisor.journal.pending(effectId),finalCheck);
+  }
+  private checkRecovery(check:()=>void){if(check.constructor.name==='AsyncFunction')throw new HostError('AUTH_REVOKED');const result:unknown=check();if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}}
+  private async flushRows(rows:ReturnType<IntegrationHostSupervisor['journal']['pending']>,finalCheck?:()=>void):Promise<number>{
+    let acknowledged=0;
+    for (const row of rows) {
+      if(finalCheck)this.checkRecovery(finalCheck);
+      const ack = await this.http('/v1/execution/host/integration/receipt', { effectId: row.effectId, receipt: row.receipt },finalCheck) as { durable?: boolean };
       if (ack.durable !== true) throw new HostError('DELIVERY_UNKNOWN');
-      this.supervisor.journal.acknowledge(row.position);
+      if(finalCheck)this.checkRecovery(finalCheck);this.supervisor.journal.acknowledge(row.position);acknowledged++;
     }
+    return acknowledged;
   }
   async cycle(): Promise<void> {
     await this.flush();

@@ -1,0 +1,1996 @@
+{
+  "runtime": "v22.23.2",
+  "slow": {
+    "latencyMs": 80,
+    "bytesPerSecond": 200000,
+    "cpuMultiplier": 4
+  },
+  "result": [
+    {
+      "candidate": "baseline",
+      "slow": true,
+      "run": 0,
+      "loginReadyMs": 2256.1327499999998,
+      "recordsMs": 843.3164589999997,
+      "firstBackupMs": 866.7794169999997,
+      "visits": [
+        {
+          "id": "personal",
+          "readyMs": 848.1883749999997,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            }
+          ]
+        },
+        {
+          "id": "cases",
+          "readyMs": 838.4296249999998,
+          "writeMs": 334.7196249999997,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-DFR-iuHy.js",
+              "decoded": 99205,
+              "encoded": 24600,
+              "transfer": 24900
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            }
+          ]
+        },
+        {
+          "id": "human",
+          "readyMs": 812.5117920000012,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-DFR-iuHy.js",
+              "decoded": 99205,
+              "encoded": 24600,
+              "transfer": 24900
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-CAvIu4k9.js",
+              "decoded": 31310,
+              "encoded": 9507,
+              "transfer": 9807
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-C2zXRQrJ.css",
+              "decoded": 1123,
+              "encoded": 424,
+              "transfer": 724
+            }
+          ]
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "slow": true,
+      "run": 1,
+      "loginReadyMs": 2234.432041,
+      "recordsMs": 842.9536669999998,
+      "firstBackupMs": 852.5878750000011,
+      "visits": [
+        {
+          "id": "personal",
+          "readyMs": 844.7772079999995,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            }
+          ]
+        },
+        {
+          "id": "cases",
+          "readyMs": 827.3227499999994,
+          "writeMs": 337.38245800000004,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-DFR-iuHy.js",
+              "decoded": 99205,
+              "encoded": 24600,
+              "transfer": 24900
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            }
+          ]
+        },
+        {
+          "id": "human",
+          "readyMs": 827.9028330000019,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-DFR-iuHy.js",
+              "decoded": 99205,
+              "encoded": 24600,
+              "transfer": 24900
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-CAvIu4k9.js",
+              "decoded": 31310,
+              "encoded": 9507,
+              "transfer": 9807
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-C2zXRQrJ.css",
+              "decoded": 1123,
+              "encoded": 424,
+              "transfer": 724
+            }
+          ]
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ]
+    },
+    {
+      "candidate": "baseline",
+      "slow": true,
+      "run": 2,
+      "loginReadyMs": 2235.3356250000033,
+      "recordsMs": 838.0535829999972,
+      "firstBackupMs": 859.1552500000034,
+      "visits": [
+        {
+          "id": "personal",
+          "readyMs": 848.7388749999991,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            }
+          ]
+        },
+        {
+          "id": "cases",
+          "readyMs": 840.1318329999995,
+          "writeMs": 334.48425000000134,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-DFR-iuHy.js",
+              "decoded": 99205,
+              "encoded": 24600,
+              "transfer": 24900
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            }
+          ]
+        },
+        {
+          "id": "human",
+          "readyMs": 822.5390000000007,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+              "decoded": 5869453,
+              "encoded": 272070,
+              "transfer": 272370
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+              "decoded": 8925,
+              "encoded": 3376,
+              "transfer": 3676
+            },
+            {
+              "path": "/owner-assets/assets/personal-pWUjoHNz.js",
+              "decoded": 117914,
+              "encoded": 29712,
+              "transfer": 30012
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-DFR-iuHy.js",
+              "decoded": 99205,
+              "encoded": 24600,
+              "transfer": 24900
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-CAvIu4k9.js",
+              "decoded": 31310,
+              "encoded": 9507,
+              "transfer": 9807
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-C2zXRQrJ.css",
+              "decoded": 1123,
+              "encoded": 424,
+              "transfer": 724
+            }
+          ]
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/owner-CYoIjUK4.js",
+          "decoded": 5869453,
+          "encoded": 272070,
+          "transfer": 272370
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-pvhgNj7p.js",
+          "decoded": 8925,
+          "encoded": 3376,
+          "transfer": 3676
+        }
+      ]
+    },
+    {
+      "candidate": "candidate",
+      "slow": true,
+      "run": 0,
+      "loginReadyMs": 1432.3215410000012,
+      "recordsMs": 834.680042,
+      "firstBackupMs": 866.7285420000007,
+      "visits": [
+        {
+          "id": "personal",
+          "readyMs": 840.5944580000032,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            }
+          ]
+        },
+        {
+          "id": "cases",
+          "readyMs": 920.304417000003,
+          "writeMs": 320.17420800000036,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-ji9XcyP_.js",
+              "decoded": 99205,
+              "encoded": 24598,
+              "transfer": 24898
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-responsibility-validators-APZ4G2EH-CRi7ymHq.js",
+              "decoded": 888100,
+              "encoded": 42558,
+              "transfer": 42858
+            }
+          ]
+        },
+        {
+          "id": "human",
+          "readyMs": 813.0498329999973,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-ji9XcyP_.js",
+              "decoded": 99205,
+              "encoded": 24598,
+              "transfer": 24898
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-responsibility-validators-APZ4G2EH-CRi7ymHq.js",
+              "decoded": 888100,
+              "encoded": 42558,
+              "transfer": 42858
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-D9BzN26Y.js",
+              "decoded": 31310,
+              "encoded": 9507,
+              "transfer": 9807
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-C2zXRQrJ.css",
+              "decoded": 1123,
+              "encoded": 424,
+              "transfer": 724
+            }
+          ]
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+          "decoded": 2243779,
+          "encoded": 134181,
+          "transfer": 134481
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+          "decoded": 8925,
+          "encoded": 3374,
+          "transfer": 3674
+        },
+        {
+          "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+          "decoded": 237480,
+          "encoded": 13860,
+          "transfer": 14160
+        }
+      ]
+    },
+    {
+      "candidate": "candidate",
+      "slow": true,
+      "run": 1,
+      "loginReadyMs": 1458.8947079999998,
+      "recordsMs": 846.2892089999987,
+      "firstBackupMs": 858.2507499999992,
+      "visits": [
+        {
+          "id": "personal",
+          "readyMs": 845.4908750000031,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            }
+          ]
+        },
+        {
+          "id": "cases",
+          "readyMs": 936.2896249999976,
+          "writeMs": 336.09991699999955,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-ji9XcyP_.js",
+              "decoded": 99205,
+              "encoded": 24598,
+              "transfer": 24898
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-responsibility-validators-APZ4G2EH-CRi7ymHq.js",
+              "decoded": 888100,
+              "encoded": 42558,
+              "transfer": 42858
+            }
+          ]
+        },
+        {
+          "id": "human",
+          "readyMs": 814.5220000000045,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-ji9XcyP_.js",
+              "decoded": 99205,
+              "encoded": 24598,
+              "transfer": 24898
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-responsibility-validators-APZ4G2EH-CRi7ymHq.js",
+              "decoded": 888100,
+              "encoded": 42558,
+              "transfer": 42858
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-D9BzN26Y.js",
+              "decoded": 31310,
+              "encoded": 9507,
+              "transfer": 9807
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-C2zXRQrJ.css",
+              "decoded": 1123,
+              "encoded": 424,
+              "transfer": 724
+            }
+          ]
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+          "decoded": 2243779,
+          "encoded": 134181,
+          "transfer": 134481
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+          "decoded": 8925,
+          "encoded": 3374,
+          "transfer": 3674
+        },
+        {
+          "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+          "decoded": 237480,
+          "encoded": 13860,
+          "transfer": 14160
+        }
+      ]
+    },
+    {
+      "candidate": "candidate",
+      "slow": true,
+      "run": 2,
+      "loginReadyMs": 1439.7291659999973,
+      "recordsMs": 829.2735410000023,
+      "firstBackupMs": 861.9876250000016,
+      "visits": [
+        {
+          "id": "personal",
+          "readyMs": 840.4733340000021,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            }
+          ]
+        },
+        {
+          "id": "cases",
+          "readyMs": 892.2788750000036,
+          "writeMs": 317.91129199999705,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-ji9XcyP_.js",
+              "decoded": 99205,
+              "encoded": 24598,
+              "transfer": 24898
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-responsibility-validators-APZ4G2EH-CRi7ymHq.js",
+              "decoded": 888100,
+              "encoded": 42558,
+              "transfer": 42858
+            }
+          ]
+        },
+        {
+          "id": "human",
+          "readyMs": 819.0742919999975,
+          "resources": [
+            {
+              "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+              "decoded": 2243779,
+              "encoded": 134181,
+              "transfer": 134481
+            },
+            {
+              "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+              "decoded": 507,
+              "encoded": 328,
+              "transfer": 628
+            },
+            {
+              "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+              "decoded": 25939,
+              "encoded": 5659,
+              "transfer": 5959
+            },
+            {
+              "path": "/owner-assets/assets/client-DoXgcuZx.js",
+              "decoded": 238002,
+              "encoded": 69434,
+              "transfer": 69734
+            },
+            {
+              "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+              "decoded": 477,
+              "encoded": 273,
+              "transfer": 573
+            },
+            {
+              "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+              "decoded": 8925,
+              "encoded": 3374,
+              "transfer": 3674
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+              "decoded": 237480,
+              "encoded": 13860,
+              "transfer": 14160
+            },
+            {
+              "path": "/owner-assets/assets/personal-DCsTb9f7.js",
+              "decoded": 117914,
+              "encoded": 29714,
+              "transfer": 30014
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-BUSw3-c8.js",
+              "decoded": 11672,
+              "encoded": 4197,
+              "transfer": 4497
+            },
+            {
+              "path": "/owner-assets/assets/personal-record-drafts-jJoSvtIo.css",
+              "decoded": 393,
+              "encoded": 158,
+              "transfer": 458
+            },
+            {
+              "path": "/owner-assets/assets/personal-CJaXIgt9.css",
+              "decoded": 2628,
+              "encoded": 734,
+              "transfer": 1034
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-data-validators-6QQX6BO6-CxpqANFB.js",
+              "decoded": 645086,
+              "encoded": 28495,
+              "transfer": 28795
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-chunk-O4QYOELX-CloqFvxW.js",
+              "decoded": 1121,
+              "encoded": 530,
+              "transfer": 830
+            },
+            {
+              "path": "/owner-assets/assets/esm-Hsgpv40h.js",
+              "decoded": 8576,
+              "encoded": 2670,
+              "transfer": 2970
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-ji9XcyP_.js",
+              "decoded": 99205,
+              "encoded": 24598,
+              "transfer": 24898
+            },
+            {
+              "path": "/owner-assets/assets/personal-cases-BYOVanPL.css",
+              "decoded": 1369,
+              "encoded": 431,
+              "transfer": 731
+            },
+            {
+              "path": "/owner-assets/assets/owner-lazy-owner-responsibility-validators-APZ4G2EH-CRi7ymHq.js",
+              "decoded": 888100,
+              "encoded": 42558,
+              "transfer": 42858
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-D9BzN26Y.js",
+              "decoded": 31310,
+              "encoded": 9507,
+              "transfer": 9807
+            },
+            {
+              "path": "/owner-assets/assets/personal-human-C2zXRQrJ.css",
+              "decoded": 1123,
+              "encoded": 424,
+              "transfer": 724
+            }
+          ]
+        }
+      ],
+      "usedResources": [
+        {
+          "path": "/owner-assets/assets/owner-CMNOfrTZ.js",
+          "decoded": 2243779,
+          "encoded": 134181,
+          "transfer": 134481
+        },
+        {
+          "path": "/owner-assets/assets/jsx-runtime-DmyinQmY.js",
+          "decoded": 507,
+          "encoded": 328,
+          "transfer": 628
+        },
+        {
+          "path": "/owner-assets/assets/owner-DZOPM7GL.css",
+          "decoded": 25939,
+          "encoded": 5659,
+          "transfer": 5959
+        },
+        {
+          "path": "/owner-assets/assets/client-DoXgcuZx.js",
+          "decoded": 238002,
+          "encoded": 69434,
+          "transfer": 69734
+        },
+        {
+          "path": "/owner-assets/assets/anyvia-mark-CjMgJ8gM.svg",
+          "decoded": 477,
+          "encoded": 273,
+          "transfer": 573
+        },
+        {
+          "path": "/owner-assets/assets/personal-backup-B9nFtwKm.js",
+          "decoded": 8925,
+          "encoded": 3374,
+          "transfer": 3674
+        },
+        {
+          "path": "/owner-assets/assets/owner-lazy-owner-documents-validators-JUUI6NKX-BXl6uU9O.js",
+          "decoded": 237480,
+          "encoded": 13860,
+          "transfer": 14160
+        }
+      ]
+    }
+  ]
+}

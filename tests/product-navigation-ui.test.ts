@@ -7,7 +7,7 @@ import type { PersonalCase, PersonalVaultStatus } from "@anyvia/contracts/types"
 // Include the production bridge declaration without loading browser runtime in Node.
 import type {} from "../apps/web/src/shared/desktop.js";
 import { resolveBrowserEngine } from "../src/test-support/browser-diagnostics.js";
-import { owner } from "./helpers/r6-gateway.js";
+import { owner, r6Gateway } from "./helpers/r6-gateway.js";
 import { mcpIdentityGateway } from "./helpers/mcp-identity-gateway.js";
 const engine=resolveBrowserEngine(), cleanup:Array<()=>Promise<void>>=[];
 const evidenceRoot=resolve(process.env.ANYVIA_NAVIGATION_EVIDENCE_ROOT??"test-results/product-navigation",engine,Date.now()+"-"+crypto.randomUUID());mkdirSync(evidenceRoot,{recursive:true});
@@ -81,6 +81,139 @@ async function fixture(hash="",hideHuman=false,hostedHeader=false){
 }
 const navigate=async(page:Page,id:string)=>{await page.locator(`[data-nav="${id}"]`).click();await expect.poll(()=>page.locator(`[data-nav="${id}"]`).getAttribute("aria-pressed")).toBe("true");};
 const selected=async(page:Page,id:string)=>expect.poll(()=>page.locator(`[data-nav="${id}"]`).getAttribute("aria-pressed")).toBe("true");
+
+it("owner default records avoid feature validators and a failed lazy validator sends no OAuth write", async()=>{
+ const gateway=await r6Gateway();cleanup.push(gateway.close);
+ expect((await gateway.request("/v3/owner/personal/vault",owner,"POST",{action:"initialize",passphrase:"PUBLIC split validator recovery phrase"})).status).toBe(200);
+ const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());
+ const page=await browser.newPage();observed=page;page.setDefaultTimeout(12000);
+ const scripts:string[]=[],writes:string[]=[];
+ page.on("request",request=>{if(request.resourceType()==="script")scripts.push(request.url());if(request.method()==="POST"&&new URL(request.url()).pathname.endsWith("/backup"))writes.push(request.url());});
+ await page.goto(gateway.url+"/owner");await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+ await page.getByText("当前空间没有可显示的已保存记录。",{exact:true}).waitFor();
+ expect(scripts.some(url=>url.includes("owner-lazy-owner-"))).toBe(false);
+ await page.route("**/owner-lazy-owner-documents-validators-*.js",route=>route.abort());
+ await page.goto(gateway.url+"/owner?state=PUBLIC-lazy-state&code=PUBLIC-lazy-code");
+ await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+ await page.getByText("校验组件未能加载，本次请求尚未发送。请刷新页面后重试。",{exact:true}).waitFor();
+ expect(writes).toEqual([]);expect(await page.getByRole("button",{name:"锁定",exact:true}).isVisible()).toBe(true);
+ await page.getByRole("button",{name:"锁定",exact:true}).click();await page.getByLabel("Owner Token").waitFor();
+});
+
+it("locking while a validator chunk is pending prevents the old write after the chunk arrives", async()=>{
+ const gateway=await r6Gateway();cleanup.push(gateway.close);
+ expect((await gateway.request("/v3/owner/personal/vault",owner,"POST",{action:"initialize",passphrase:"PUBLIC held validator recovery phrase"})).status).toBe(200);
+ const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());
+ const page=await browser.newPage();observed=page;page.setDefaultTimeout(12000);
+ let release!:()=>void;const held=new Promise<void>(done=>{release=done;});let started=false,writes=0;
+ await page.route("**/owner-lazy-owner-documents-validators-*.js",async route=>{started=true;await held;await route.continue();});
+ page.on("request",request=>{if(request.method()==="POST"&&new URL(request.url()).pathname.endsWith("/backup"))writes++;});
+ try{
+  await page.goto(gateway.url+"/owner?state=PUBLIC-held-state&code=PUBLIC-held-code");await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+  await expect.poll(()=>started).toBe(true);expect(writes).toBe(0);
+  await page.getByRole("button",{name:"锁定",exact:true}).click();await page.getByLabel("Owner Token").waitFor();
+ }finally{release();}
+ await page.unrouteAll({behavior:"wait"});
+ await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+ await page.getByText(/此节点尚未配置备份目标/).waitFor();expect(writes).toBe(0);
+});
+
+it("owner unlock starts independent reads together and never unlocks on a failed vault read", async()=>{
+ const gateway=await r6Gateway();cleanup.push(gateway.close);
+ const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());
+ const page=await browser.newPage();observed=page;page.setDefaultTimeout(12000);
+ let release!:()=>void;const held=new Promise<void>(done=>{release=done;});let vaultReads=0,deviceReads=0,pairingReads=0;
+ await page.route("**/v1/devices",async route=>{deviceReads++;await held;await route.continue();});
+ await page.route("**/v1/pairings",async route=>{pairingReads++;await held;await route.continue();});
+ await page.route("**/v3/owner/personal/vault",async route=>{vaultReads++;await route.fulfill({status:503,json:{error:"PUBLIC fixture vault unavailable"}});});
+ try{
+  await page.goto(gateway.url+"/owner");await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+  await expect.poll(()=>({deviceReads,pairingReads,vaultReads}),{timeout:3000}).toEqual({deviceReads:1,pairingReads:1,vaultReads:1});
+  await expect.poll(()=>page.getByRole("button",{name:"解锁",exact:true}).isEnabled()).toBe(true);
+  expect(await page.locator('[data-nav="workspace"]').count()).toBe(0);
+ }finally{release();}
+ await page.unrouteAll({behavior:"wait"});
+ await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+ await page.getByRole("heading",{name:"开始使用 Anyvia",exact:true}).waitFor();
+});
+
+it("owner gateway loads routes on demand, reuses modules and keeps navigation usable on chunk failure", async()=>{
+ const gateway=await r6Gateway();cleanup.push(gateway.close);
+ expect((await gateway.request("/v3/owner/personal/vault",owner,"POST",{action:"initialize",passphrase:"PUBLIC lazy navigation recovery phrase"})).status).toBe(200);
+ const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());
+ const page=await browser.newPage();observed=page;page.setDefaultTimeout(12000);
+ const scripts:string[]=[];page.on("request",request=>{if(request.resourceType()==="script")scripts.push(new URL(request.url()).pathname);});
+ const open=async(id:string)=>{if(!await page.locator(`[data-nav="${id}"]`).isVisible())await page.getByLabel("更多功能与设置",{exact:true}).click();await navigate(page,id);};
+ await page.goto(gateway.url+"/owner");await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+ await page.getByRole("heading",{name:"记录",exact:true}).waitFor();
+ expect(scripts.some(path=>/\/personal-backup-[^/]+\.js$/.test(path))).toBe(false);
+ // Hold a genuinely missing destination module, so the loading state is observable.
+ let release!:()=>void;const held=new Promise<void>(done=>{release=done;});
+ await page.route("**/personal-backup-*.js",async route=>{await held;await route.continue();});
+ await open("backup");
+ try {await page.getByText("正在打开页面…",{exact:true}).waitFor();expect(await page.getByRole("heading",{name:"记录",exact:true}).count()).toBe(0);}
+ finally{release();}
+ await page.getByRole("heading",{name:"备份与恢复",exact:true}).waitFor();
+ expect(scripts.filter(path=>/\/personal-backup-[^/]+\.js$/.test(path))).toHaveLength(1);
+ await page.unroute("**/personal-backup-*.js");await open("workspace");await open("backup");
+ await page.getByRole("heading",{name:"备份与恢复",exact:true}).waitFor();
+ expect(scripts.filter(path=>/\/personal-backup-[^/]+\.js$/.test(path))).toHaveLength(1);
+ await page.route("**/studio-*.js",route=>route.abort());await open("studio");
+ await page.getByRole("heading",{name:"页面暂时无法打开",exact:true}).waitFor();
+ await navigate(page,"workspace");await page.getByRole("heading",{name:"记录",exact:true}).waitFor();
+ await page.getByRole("button",{name:"锁定",exact:true}).click();await page.getByLabel("Owner Token").waitFor();
+});
+
+it("owner gateway reuses hashed program assets from browser cache on a second visit", async()=>{
+ const gateway=await r6Gateway();cleanup.push(gateway.close);
+ const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());
+ const page=await browser.newPage();observed=page;page.setDefaultTimeout(12000);
+ const visit=async()=>{
+  await page.goto(gateway.url+"/owner");await page.getByLabel("Owner Token").waitFor();
+  return page.evaluate(()=>performance.getEntriesByType("resource").filter(entry=>new URL(entry.name).pathname.startsWith("/owner-assets/assets/")).map(entry=>{
+   const resource=entry as PerformanceResourceTiming;return{path:new URL(entry.name).pathname,transferSize:resource.transferSize,decodedBodySize:resource.decodedBodySize};
+  }));
+ };
+ const cold=await visit();await page.goto("about:blank");const warm=await visit();
+ expect(cold.some(entry=>entry.transferSize>0&&entry.path.endsWith(".js"))).toBe(true);
+ expect(warm.length).toBe(cold.length);
+ expect(warm.every(entry=>entry.transferSize===0&&entry.decodedBodySize>0)).toBe(true);
+ writeFileSync(resolve(evidenceRoot,"browser-cache.json"),JSON.stringify({engine,cold,warm},null,2));
+});
+
+it("lazy backup still captures and removes an OAuth return before owner unlock", async()=>{
+ const gateway=await r6Gateway();cleanup.push(gateway.close);
+ const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());
+ const page=await browser.newPage();observed=page;page.setDefaultTimeout(12000);
+ await page.goto(gateway.url+"/owner?state=PUBLIC-fixture-state&code=PUBLIC-fixture-code");
+ await page.getByLabel("Owner Token").waitFor();
+ expect(new URL(page.url()).search).toBe("");expect(new URL(page.url()).hash).toBe("#backup");
+ const callback=page.waitForRequest(request=>request.method()==="POST"&&new URL(request.url()).pathname==="/v3/owner/personal/backup");
+ await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+ expect((await callback).postDataJSON()).toEqual({action:"oauth-callback",state:"PUBLIC-fixture-state",code:"PUBLIC-fixture-code",error:null});
+ await page.getByRole("heading",{name:"备份与恢复",exact:true}).waitFor();
+ expect(await page.locator(".onboarding-page").evaluate(element=>getComputedStyle(element).maxWidth)).toBe(await page.locator("main").evaluate(element=>getComputedStyle(element).maxWidth));
+ expect(await page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}))).not.toContain("PUBLIC-fixture-code");
+});
+
+it("workspace history timeout releases the read button and allows an explicit retry", async()=>{
+ const gateway=await r6Gateway();cleanup.push(gateway.close);
+ expect((await gateway.request("/v3/owner/personal/vault",owner,"POST",{action:"initialize",passphrase:"PUBLIC history timeout recovery phrase"})).status).toBe(200);
+ const browser=await({chromium,firefox,webkit})[engine].launch({headless:true});cleanup.push(()=>browser.close());
+ const page=await browser.newPage();observed=page;page.setDefaultTimeout(12000);
+ let release!:()=>void;const held=new Promise<void>(done=>{release=done;});
+ await page.route("**/workspace-history?**",async route=>{await held;await route.continue();});
+ try{
+  await page.goto(gateway.url+"/owner");await page.getByLabel("Owner Token").fill(owner);await page.getByRole("button",{name:"解锁",exact:true}).click();
+  await page.getByText("正在读取节点记录…",{exact:true}).waitFor();
+  await page.getByText(/读取记录超时，请重新读取/).waitFor({timeout:20000});
+  expect(await page.getByRole("button",{name:"重新读取记录",exact:true}).isEnabled()).toBe(true);
+ }finally{release();}
+ await page.unrouteAll({behavior:"wait"});
+ await page.getByRole("button",{name:"重新读取记录",exact:true}).click();
+ await page.getByText("当前空间没有可显示的已保存记录。",{exact:true}).waitFor();
+ expect(await page.getByText(/读取记录超时，请重新读取/).count()).toBe(0);
+});
 
 it("approved palette reaches real Owner settings, navigation, button states and form controls",async()=>{
  const {page}=await fixture("#o-settings");

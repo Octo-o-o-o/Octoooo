@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "consumer": "/var/folders/g9/td5m11510gb69wv2d0wb9c280000gn/T/anyvia-owner-contract-consumer-hz755t",
+  "runtime": {
+    "contracts": 119,
+    "passed": true,
+    "externalImport": "file:///private/var/folders/g9/td5m11510gb69wv2d0wb9c280000gn/T/anyvia-owner-contract-consumer-hz755t/consumer.mjs"
+  },
+  "declarations": "passed",
+  "installedDependencies": false,
+  "files": [
+    "browser/owner-groups.json",
+    "browser/owner-lazy-chunk-FJLZXEOQ.js",
+    "browser/owner-lazy-chunk-GE46ZG3F.js",
+    "browser/owner-lazy-chunk-O4QYOELX.js",
+    "browser/owner-lazy-owner-connections-validators-VHWS2S5A.js",
+    "browser/owner-lazy-owner-data-validators-6QQX6BO6.js",
+    "browser/owner-lazy-owner-device-validators-4VDTLJJ4.js",
+    "browser/owner-lazy-owner-documents-validators-JUUI6NKX.js",
+    "browser/owner-lazy-owner-responsibility-validators-APZ4G2EH.js",
+    "browser/owner-lazy.d.ts",
+    "browser/owner-lazy.js"
+  ]
+}

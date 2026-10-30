@@ -1,0 +1,15 @@
+(node:50127) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50127) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"level":"error","event":"gateway.internal","message":"事件信封违反契约: [path]"}
+/Users/wangyixiao/WorkSpace/Octoooo/tests/helpers/r6-gateway.ts:18
+      const timer = setTimeout(() => { this.listeners.delete(check); reject(new Error(`等待 ${type} 超时`)); }, 3000);
+                                                                            ^
+
+Error: 等待 pairing.required 超时
+    at Timeout._onTimeout (/Users/wangyixiao/WorkSpace/Octoooo/tests/helpers/r6-gateway.ts:18:77)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+
+Node.js v22.23.2

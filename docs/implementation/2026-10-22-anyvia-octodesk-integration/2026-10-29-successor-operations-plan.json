@@ -1,0 +1,93 @@
+{
+  "format": "anyvia.successor-operations-plan/1",
+  "status": "INACTIVE_OFFLINE_PREPARATION",
+  "executionAuthorized": false,
+  "ownerStartAuthorized": false,
+  "actualWindow": null,
+  "actualPermit": null,
+  "canonicalPreparationPointerPromoted": false,
+  "original": {
+    "state": "RETAIN_UNRESOLVED",
+    "replay": false,
+    "automaticScheduling": false,
+    "receiptRewrite": false,
+    "refundUnknownReservation": false
+  },
+  "management": {
+    "requiresSeparateOwnerStart": true,
+    "tasks": 0,
+    "providerAttempts": 0,
+    "scope": [
+      "ordinary_unlock_if_needed",
+      "same_host_same_public_key_certificate_recovery",
+      "explicit_original_schema183_to184_backup_and_migration",
+      "existing_host_journal_schema_preparation",
+      "read_current_identity_remaining_limits_and_exact_candidate"
+    ],
+    "executionCredentialPreparation": false,
+    "ordinaryNativeScheduler": false
+  },
+  "successor": {
+    "requiresSeparateOwnerPermitAndStart": true,
+    "maximumNewTasks": 1,
+    "maximumProviderAttempts": 1,
+    "maxCostMicros": "20000",
+    "additionalBudgetMicros": null,
+    "firstAdmissionWithinMs": 120000,
+    "normalStopAfterMs": 2400000,
+    "hardStopAfterMs": 2700000,
+    "minimumTaskWorkRemainingMs": 480000,
+    "credentialPreparations": ["before_root_unlock", "after_renewal_before_host_ready"],
+    "credentialAuthority": "normal_current_process_only",
+    "legacyQuerySignerMayExecute": false,
+    "text": "只回答一行：ANYVIA_BOUNDARY_OK 17+25=42。不要使用工具、读取文件、联网或写文件。",
+    "maxOutputTokens": 256,
+    "maxTokens": "65792",
+    "maxDurationMs": 300000,
+    "maxIterations": 1,
+    "maxIdleIterations": 1,
+    "maxParallel": 1,
+    "maxToolCalls": 0,
+    "sources": [],
+    "memoryNamespaces": [],
+    "artifacts": [],
+    "continuation": null,
+    "thinking": "disabled",
+    "sdkRetries": 0,
+    "fallback": false,
+    "hardCostCap": true,
+    "finalNativeFullTextConfirmation": "owner_only_no_remember",
+    "reviewMaximumAgeMs": 90000,
+    "minimumAdmissionRemainingMs": 5000
+  },
+  "launch": {
+    "gatewaySupervisor": "scripts/bounded-successor-gateway-launch.py",
+    "gatewayRole": "gateway",
+    "hostSupervisor": "scripts/bounded-successor-gateway-launch.py",
+    "hostRole": "host",
+    "hostEntry": "scripts/bounded-successor-host-launch.mjs",
+    "hostOperations": "scripts/bounded-successor-host-operations.mjs",
+    "nativePackage": "exact_final_native_package_required",
+    "nativeTemporaryDirectory": "distinct_private_physical_directory_bound_to_exact_cli_endpoint",
+    "rawWindowAndCandidateHashesRequired": true,
+    "nodeExecArgv": [],
+    "nodeOptionsAllowed": false,
+    "restart": false
+  },
+  "stop": {
+    "normal": "shared_durable_stop_then_owned_process_SIGINT_and_exit_observation",
+    "termEscalation": "owned_child_only_at_hard_stop_minus_60000ms_if_alive",
+    "hardEscalation": "owned_child_only_kill_and_bounded_wait_if_alive",
+    "escalationIsNormalExit": false,
+    "stopWriteFailureMayOrphanChild": false,
+    "consumedAdmissionMayBeReopened": false,
+    "unknownOutcome": "preserve_and_account_same_operation_no_retry"
+  },
+  "realAcceptance": {
+    "originalProfileMigration": "NOT_RUN",
+    "originalKeychainReadability": "NOT_RUN",
+    "currentCertificate": "NOT_RUN",
+    "realTask": "NOT_RUN",
+    "providerAndBilling": "NOT_RUN"
+  }
+}

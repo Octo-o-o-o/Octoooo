@@ -76,6 +76,10 @@
       "types": "./generated/node/owner-contracts.d.ts",
       "default": "./generated/browser/owner.js"
     },
+    "./browser/owner-lazy": {
+      "types": "./generated/browser/owner-lazy.d.ts",
+      "default": "./generated/browser/owner-lazy.js"
+    },
     "./source-delivery": {
       "types": "./generated/node/source-delivery.d.ts",
       "node": "./generated/node/source-delivery.js"

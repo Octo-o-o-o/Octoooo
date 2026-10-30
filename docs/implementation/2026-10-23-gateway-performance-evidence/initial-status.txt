@@ -1,0 +1,15 @@
+ M apps/gateway/src/gateway/protocol-adapter.ts
+ M apps/gateway/src/gateway/static.ts
+ M apps/web/draft-offline-plugin.ts
+ M apps/web/src/owner/client.ts
+ M apps/web/src/owner/main.tsx
+ M apps/web/src/owner/personal.tsx
+ M apps/web/src/owner/workspace-records.tsx
+ M docs/README.md
+ M docs/review/2026-10-22-node-security-runtime-update.md
+ M scripts/runtime/README.md
+ M tests/owner-client-cancellation.test.ts
+ M tests/personal-search-ui.test.ts
+?? apps/web/src/shared/page-boundary.tsx
+?? docs/plan/2026-10-23-gateway-performance-evidence/
+?? docs/plan/2026-10-23-gateway-performance.md

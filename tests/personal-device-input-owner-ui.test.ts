@@ -35,7 +35,11 @@ it('UPGRADE.T10.373 Owner model consent binds paired device input to real HTTP a
   const input={id:randomUUID(),permissionId:permission.id,requestId:randomUUID(),draftId:randomUUID(),draftRevision:1,text:'question',route:{hostId:permission.target.hostId,connectionId:permission.target.connectionId}},body={action:'submit',input,expected:f.expected};
   const sent=await devicePost(body);expect(sent.status).toBe(200);expect(await sent.json()).toMatchObject({requestId:input.requestId,execution:'not_attested'});await expect.poll(()=>f.writes.filter(v=>v.path.endsWith('/prompt')).length).toBe(1);
   expect((await devicePost(body)).status).toBe(200);expect(f.writes.filter(v=>v.path.endsWith('/prompt'))).toHaveLength(1);
-  await panel.getByRole('button',{name:'撤销设备输入',exact:true}).click();await expect.poll(()=>panel.getByRole('button',{name:'撤销设备输入',exact:true}).isDisabled()).toBe(true);
+  // Disabled also means the revoke request is in flight; await its committed receipt and refreshed UI.
+  const revoked=page.waitForResponse(response=>response.url().endsWith('/v3/owner/personal/device-input')&&response.request().method()==='POST'&&response.request().postDataJSON()?.action==='revoke');
+  await panel.getByRole('button',{name:'撤销设备输入',exact:true}).click();
+  const revokeReceipt=await revoked;expect(revokeReceipt.status()).toBe(200);expect(await revokeReceipt.json()).toMatchObject({permission:{id:permission.id,state:'revoked'}});
+  await expect.poll(()=>panel.getByRole('listitem').filter({hasText:'Explicit model question'}).innerText()).toContain('已撤销');
   const blocked=await devicePost({...body,input:{...input,id:randomUUID(),requestId:randomUUID()}});expect(blocked.status).toBe(403);expect(f.writes.filter(v=>v.path.endsWith('/prompt'))).toHaveLength(1);
  }finally{const out=join('artifacts/w13-native-root-integration/model-browser',engine,randomUUID());mkdirSync(out,{recursive:true});writeFileSync(join(out,'page.txt'),await page.locator('body').innerText());await page.screenshot({path:join(out,'page.png'),fullPage:true});socket?.terminate();await browser.close();await f.close();}
 },90000);

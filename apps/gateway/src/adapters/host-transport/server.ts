@@ -149,7 +149,7 @@ export class ExecutionServer {
       const url = new URL(request.url ?? "/", "https://localhost"); const path = url.pathname;
       if (path === "/health") { this.json(response, 200, { ready: true, protocol: "anyvia.host/1" }); return; }
       if (path.startsWith("/v1/execution/host/")) { await this.hostHttp(request, response, url); return; }
-      if(this.deps.hostOnly&&!(request.method==='POST'&&['/v1/execution/pairing/start','/v1/execution/pairing/poll','/v1/execution/pairing/status','/v1/execution/pairing/renew'].includes(path)))throw new HostError('AUTH_REVOKED');
+      if(this.deps.hostOnly&&!(request.method==='POST'&&['/v1/execution/pairing/start','/v1/execution/pairing/poll','/v1/execution/pairing/status','/v1/execution/pairing/renew','/v1/execution/pairing/certificate/status'].includes(path)))throw new HostError('AUTH_REVOKED');
       const tenant = String(request.headers["x-anyvia-tenant"] ?? url.searchParams.get("tenant") ?? "");
       if (path.startsWith("/v1/execution/passkey/") && request.method === "POST") {
         if (!this.deps.passkeys) throw new HostError("CAPABILITY_UNVERIFIED"); const value = await body(request) as { tenant: string; device: string; id: string; token: string; response: unknown };
@@ -160,6 +160,7 @@ export class ExecutionServer {
         else this.json(response, 404, { error: "not_found" }); return;
       }
       if(path==='/v1/execution/pairing/renew'&&request.method==='POST'){if(!this.deps.enrollment)throw new HostError('CAPABILITY_UNVERIFIED');this.json(response,200,await this.deps.enrollment.renewDurable(await body(request)));return;}
+      if(path==='/v1/execution/pairing/certificate/status'&&request.method==='POST'){if(!this.deps.enrollment)throw new HostError('CAPABILITY_UNVERIFIED');this.json(response,200,await this.deps.enrollment.certificateRecoveryStatus(await body(request)));return;}
       if(path==='/v1/execution/pairing/status'&&request.method==='POST'){if(!this.deps.enrollment)throw new HostError('CAPABILITY_UNVERIFIED');this.json(response,200,await this.deps.enrollment.statusDurable(await body(request)));return;}
       if ((path === "/v1/execution/pairing/start" || path === "/v1/execution/pairing/poll") && request.method === "POST") { if (!this.deps.enrollment) throw new HostError("CAPABILITY_UNVERIFIED"); const proof = await body(request) as EnrollmentProof; this.json(response, 200, path.endsWith("/start") ? Object.hasOwn(proof,'format')?await this.deps.enrollment.startDurable(proof):await this.deps.enrollment.start(proof) : await this.deps.enrollment.poll(proof)); return; }
       if (path === "/v1/execution/login") { const started = await this.deps.sessions.begin(tenant, url.searchParams.get("device") ?? "", url.searchParams.get("invitation")); response.setHeader("set-cookie", `__Host-anyvia-login=${started.state_cookie}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600`); response.writeHead(302, { location: started.url }); response.end(); return; }
@@ -284,6 +285,7 @@ export class ExecutionServer {
       }
       throw new HostError('INVALID_REQUEST');
     }
+    if(this.deps.integration?.execution.hostPollingRestricted)throw new HostError('AUTH_REVOKED');
     if (url.pathname.endsWith("/hello") && request.method === "POST") { const hello = await body(request) as HostHandshake; const welcome = await this.deps.directory.connect(scope, identity, hello, this.hub); this.closeNode(identity.tenant, identity.node); this.pollConnections.set(`${identity.tenant}:${identity.node}`, { identity, epoch: welcome.connection_epoch, stream: welcome.stream_id, cursor: hello.cursor, prepares: [], wake: null }); this.json(response, 200, welcome); return; }
     if (url.pathname === "/v1/execution/host/probe/challenge" && request.method === "GET") { this.json(response, 200, await this.deps.directory.capabilityChallenge(scope, identity)); return; }
     if (url.pathname === "/v1/execution/host/probe" && request.method === "POST") { await this.deps.directory.recordCapabilityProbe(scope, identity, await body(request) as Parameters<HostDirectory["recordCapabilityProbe"]>[2]); this.json(response, 200, { recorded: true }); return; }
@@ -323,6 +325,7 @@ export class ExecutionServer {
       frameKind = String(value.kind ?? "handshake");
       if (!active) { const hello = value as unknown as HostHandshake; const welcome = await this.deps.directory.connect(this.scope(identity.tenant, identity.node, null, true), identity, hello, this.hub); this.closeNode(identity.tenant, identity.node); active = { epoch: welcome.connection_epoch, stream: welcome.stream_id, cursor: hello.cursor }; this.connections.set(`${identity.tenant}:${identity.node}`, { socket, identity, ...active }); socket.send(JSON.stringify({ kind: "welcome", ...welcome })); return; }
       if (value.connection_epoch !== active.epoch) throw new HostError("FENCE_STALE");
+      if(this.deps.integration?.execution.hostPollingRestricted&&value.kind!=='heartbeat')throw new HostError('AUTH_REVOKED');
       if (value.kind === "heartbeat") { const witness = await this.queuedHeartbeat(identity, active.epoch, value.stats); if (witness) { retired = true; this.deps.controlRetirement?.({ ...witness, tenant: identity.tenant, kind: "heartbeat", observed_at: observedAt, confirmed_at: (this.deps.now ?? Date.now)() }); socket.close(4403, "authorization_changed"); } }
       else if (value.kind === "ack") { await this.deps.delivery.acknowledge(this.scope(identity.tenant, identity.node, null, true), identity.node, active.epoch, active.stream, String(value.seq)); if (BigInt(String(value.seq)) > BigInt(active.cursor)) active.cursor = String(value.seq); const connection = this.connections.get(`${identity.tenant}:${identity.node}`); if (connection?.socket === socket) { connection.cursor = active.cursor; const sent = this.sentWindows.get(`${identity.tenant}:${identity.node}`); if (sent?.epoch === active.epoch && BigInt(active.cursor) >= BigInt(sent.sequence)) this.sentWindows.delete(`${identity.tenant}:${identity.node}`); } }
       else if (value.kind === "prepare.result") await this.recordPreparation(identity,active.epoch,String(value.request_id),value.result as { attempt_id: string; binding_digest: string; prepared_at: number });
@@ -334,6 +337,7 @@ export class ExecutionServer {
     socket.on("close", () => { const id = `${identity.tenant}:${identity.node}`; if (this.connections.get(id)?.socket === socket) { this.connections.delete(id); this.sentWindows.delete(id); } });
   }
   async requestPrepare(tenant: string, node: string, draft: unknown): Promise<{ attempt_id: string; binding_digest: string; prepared_at: number }> {
+    if(this.deps.integration?.execution.hostPollingRestricted)throw new HostError('AUTH_REVOKED');
     if (!this.connections.has(`${tenant}:${node}`) && !this.pollConnections.has(`${tenant}:${node}`) && this.deps.prepareQueue) {
       const id = await this.deps.prepareQueue.enqueue(tenant, node, draft as ExecutionTicket), until = performance.now() + 5000, key = `${tenant}:${node}`;
       while (performance.now() < until) {
@@ -376,6 +380,7 @@ export class ExecutionServer {
     await Promise.allSettled(work);
   }
   private async pumpTenant(tenant: string, nodes: Set<string>, fullScan: boolean): Promise<void> {
+    if(this.deps.integration?.execution.hostPollingRestricted)return;
     const connections = fullScan ? [...this.connections.values()].filter(value => value.identity.tenant === tenant) : [...nodes].map(node => this.connections.get(`${tenant}:${node}`)).filter((connection): connection is NonNullable<typeof connection> => !!connection);
     for (let offset = 0; offset < connections.length; offset += 512) {
       const group = connections.slice(offset, offset + 512); let windows: Awaited<ReturnType<HostDeliveryReader["windows"]>>;

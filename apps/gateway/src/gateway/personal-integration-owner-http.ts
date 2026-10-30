@@ -8,6 +8,7 @@ import type {PersonalExecutionRuntime} from './personal-execution.js';
 import {assertOnlyKeys,HttpError,requireObject,requireText} from './validation.js';
 import {parsePersonalWriteBoundary} from './personal-write-boundary-http.js';
 import {parsePersonalMemoryOwner} from './personal-integration-memory-owner-http.js';
+import type {PrivatePairingOwnerRequest} from './personal-integration-owner-private.js';
 
 /** Structural parsing only. The Original command decoder and permission
  * service validate every operation/payload before staging any intent. */
@@ -19,8 +20,22 @@ function draft(value:unknown):PersonalIntegrationDraft{
 }
 export async function personalIntegrationOwnerHttp(body:Record<string,unknown>,context:{service:PersonalExecutionRuntime;request:IncomingMessage;bearer:string;origin:string;owner():void;reply(status:number,value:unknown):void}):Promise<boolean>{
   if(typeof body.action!=='string'||!body.action.startsWith('integration.'))return false;
-  const action=body.action.slice('integration.'.length);let input:PersonalIntegrationOwnerRequest;
-  if(action==='pairing.prepare'){
+  const action=body.action.slice('integration.'.length);let input:PersonalIntegrationOwnerRequest|PrivatePairingOwnerRequest;
+  if(action==='pairing.renewal.get'){
+    assertOnlyKeys(body,['action','expected','csrf','setupId','connectionId']);input={action,setupId:requireText(body.setupId,'setupId',128),connectionId:requireText(body.connectionId,'connectionId',128)};
+  }else if(action==='pairing.renewal.prepare'||action==='pairing.renewal.reconcile'){
+    assertOnlyKeys(body,['action','expected','csrf','setupId','connectionId','operationId','grantExpiresAt','approvalDigest','context','confirmed','dispositionDigest']);
+    if(action==='pairing.renewal.prepare'&&body.confirmed!==true||!Number.isSafeInteger(body.grantExpiresAt))throw new HostError('AUTH_REVOKED');
+    const dispositionDigest=body.dispositionDigest===undefined?undefined:requireText(body.dispositionDigest,'dispositionDigest',80);
+    if(dispositionDigest!==undefined&&!/^sha256:[0-9a-f]{64}$/.test(dispositionDigest))throw new HostError('INVALID_REQUEST');
+    const request={setupId:requireText(body.setupId,'setupId',128),connectionId:requireText(body.connectionId,'connectionId',128),operationId:requireText(body.operationId,'operationId',128),grantExpiresAt:Number(body.grantExpiresAt),approvalDigest:requireText(body.approvalDigest,'approvalDigest',80),context:requireObject(body.context),...(dispositionDigest===undefined?{}:{dispositionDigest})};
+    input=action==='pairing.renewal.prepare'?{action,...request,confirmed:true}:{action,...request};
+  }else if(action==='pairing.task.get'){
+    assertOnlyKeys(body,['action','expected','csrf','setupId','connectionId']);input={action,setupId:requireText(body.setupId,'setupId',128),connectionId:requireText(body.connectionId,'connectionId',128)};
+  }else if(action==='pairing.task.authorize'){
+    assertOnlyKeys(body,['action','expected','csrf','setupId','connectionId','input','dispositionDigest','confirmed']);if(body.confirmed!==true)throw new HostError('AUTH_REVOKED');
+    input={action,setupId:requireText(body.setupId,'setupId',128),connectionId:requireText(body.connectionId,'connectionId',128),input:requireObject(body.input)as unknown as PersonalIntegrationPairingInput,dispositionDigest:requireText(body.dispositionDigest,'dispositionDigest',80),confirmed:true};
+  }else if(action==='pairing.prepare'){
     assertOnlyKeys(body,['action','expected','csrf','input']);input={action,input:requireObject(body.input) as unknown as PersonalIntegrationPairingInput};
   }else if(action==='pairing.reprepare'){
     assertOnlyKeys(body,['action','expected','csrf','setupId','input']);input={action,setupId:requireText(body.setupId,'setupId',128),input:requireObject(body.input) as unknown as PersonalIntegrationPairingInput};

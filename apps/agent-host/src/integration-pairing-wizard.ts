@@ -20,6 +20,7 @@ export async function hostIntegrationPairingWizard(home:string){
     const mode=await ask('1 创建邀请，2 导入已有邀请的 Native 批准，3 导入原邀请的 Native 封禁事实：');
     if(mode==='1'){
       const setup=await file('Anyvia Owner 下载的公开配对文件路径：'),health=await file('同机 OctoDesk 设置 → 系统 → Anyvia 的公开健康 JSON 文件路径：'),pin=await ask('从该 Native 设置页面独立核对并复制完整 sha256 指纹：'),result=prepareHostIntegrationInvitation(home,setup,health,pin);
+      if(result.renewalOf)stdout.write('这是原连接的同范围续期，保留原批准与额度历史。请在 Native 原连接卡片选择续期并核对新的有效期。\n');
       stdout.write('已由本机 Host 补签，Host 指纹：'+result.hostFingerprint+'\n在上述 OctoDesk 设置页面导入以下邀请，核对范围后由原用户批准：\n'+result.invitePath+'\n批准后导出公开 approval，再次运行本向导选择 2。\n');return{state:'awaiting_native_approval' as const,inviteId:result.invite.inviteId,invitePath:result.invitePath};
     }
     if(mode==='3'){

@@ -1,3 +1,4 @@
+import { StringDecoder } from "node:string_decoder";
 import { accessSync } from "./windows-private-fs.js";
 import { createHash } from "node:crypto";
 import {
@@ -1069,6 +1070,32 @@ export function readRegularFileBuffer(path: string): Buffer {
   } finally {
     closeSync(fd);
   }
+}
+
+/** Stream complete UTF-8 lines without weakening regular-file/identity checks.
+ * Memory follows the chunk and longest line, not the complete journal. */
+export function* regularFileLinesSync(path: string): Generator<string> {
+  const abs = resolve(path), expected = assertSafeReadableFile(abs);
+  const fd = wrapFs("持久化文件不是普通文件", () => openSync(abs, READ_NOFOLLOW_FLAGS));
+  const buffer = Buffer.alloc(64 * 1024), decoder = new StringDecoder("utf8");
+  try {
+    const before = fstatSync(fd);
+    if (!before.isFile() || before.nlink !== 1 || before.dev !== expected.dev || before.ino !== expected.ino) throw new Error("文件身份在读取前发生变化");
+    let pending = "", total = 0;
+    for (;;) {
+      const count = readSync(fd, buffer, 0, buffer.length, null);
+      if (!count) break;
+      total += count; pending += decoder.write(buffer.subarray(0, count));
+      let start = 0, end: number;
+      while ((end = pending.indexOf("\n", start)) >= 0) { yield pending.slice(start, end); start = end + 1; }
+      pending = pending.slice(start);
+    }
+    pending += decoder.end(); if (pending.length) yield pending;
+    const after = fstatSync(fd), current = assertSafeReadableFile(abs);
+    if (total !== before.size || after.size !== before.size || after.mtimeMs !== before.mtimeMs || after.ctimeMs !== before.ctimeMs ||
+        current.dev !== before.dev || current.ino !== before.ino || current.size !== before.size ||
+        current.mtimeMs !== before.mtimeMs || current.ctimeMs !== before.ctimeMs) throw new Error("文件在读取期间发生变化");
+  } finally { buffer.fill(0); closeSync(fd); }
 }
 
 /** Bounded file evidence; the inspected file must remain the opened, unchanged regular file. */

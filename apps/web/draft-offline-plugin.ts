@@ -7,15 +7,29 @@ import type { Plugin } from "vite";
 export function personalDraftOfflineShell(): Plugin {
   return { name: "personal-draft-static-offline-shell", enforce: "post", generateBundle(_options, bundle) {
     if (!bundle["offline/index.html"]) throw new Error("Owner offline HTML entry missing; refuse incomplete offline shell");
-    const files = Object.keys(bundle).filter(name => name === "offline/index.html" || /\.(?:js|css|woff2?|svg|png)$/.test(name));
+    // Cache the offline editor's dependency graph, not every management page.
+    const files = new Set<string>(["offline/index.html"]);
+    function include(name: string) {
+      if (files.has(name)) return;
+      const output = bundle[name];
+      if (!output) throw new Error(`Offline shell dependency missing: ${name}`);
+      files.add(name);
+      if (output.type !== "chunk") return;
+      for (const dependency of [...output.imports, ...output.dynamicImports]) include(dependency);
+      for (const css of output.viteMetadata?.importedCss ?? []) include(css);
+      for (const asset of output.viteMetadata?.importedAssets ?? []) include(asset);
+    }
+    const entry = Object.values(bundle).find(output => output.type === "chunk" && output.isEntry && output.name === "offline");
+    if (!entry) throw new Error("Offline editor entry chunk missing");
+    include(entry.fileName);
     const hash = createHash("sha256"); let size = 0;
-    for (const name of files.sort()) {
+    for (const name of [...files].sort()) {
       const output = bundle[name]!, content = output.type === "chunk" ? output.code : output.source;
       size += typeof content === "string" ? Buffer.byteLength(content) : content.byteLength;
       hash.update(name).update(content);
     }
     if (size > 32 * 1024 * 1024) throw new Error("Offline static shell exceeds 32 MiB build budget");
-    const urls = files.map(name => name.startsWith("offline/") ? `./${name.slice(8)}` : `../${name}`);
+    const urls = [...files].sort().map(name => name.startsWith("offline/") ? `./${name.slice(8)}` : `../${name}`);
     const worker = `const CACHE=${JSON.stringify(`anyvia-personal-draft-shell-${hash.digest("hex").slice(0, 20)}`)};
 const FILES=${JSON.stringify(urls)};
 const allowed=new Set(FILES.map(file=>new URL(file,self.registration.scope).href));

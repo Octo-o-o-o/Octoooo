@@ -1,4 +1,5 @@
-import { ownerResponseContract, validOwnerResponse } from "./responses.js";
+import { ownerResponseContract, validOwnerResponse } from "./response-policy.js";
+import { ownerResponseValidator } from "./response-validator.js";
 import { t } from "../shared/i18n.js";
 import { validConsumptionContract } from "@anyvia/contracts/browser";
 import { gatewayEndpoint } from "../shared/endpoint.js";
@@ -13,6 +14,8 @@ export class OwnerClient {
   constructor(base: string) { this.base = gatewayEndpoint(base); }
   bind(token: string): void { for (const stream of this.streams) stream.abort(); this.streams.clear(); this.token = token; this.generation++; }
   async request<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
+    // Freeze the routing/body/header choices before waiting for a feature's validator.
+    options = { ...options, headers: new Headers(options.headers), ...(options.body instanceof Uint8Array ? { body: options.body.slice() } : {}) };
     const url = new URL(path, this.base);
     const kind = ownerResponseContract((options.method ?? "GET").toUpperCase(), url.pathname);
     if (!kind) throw new Error("Not an owner API");
@@ -20,28 +23,38 @@ export class OwnerClient {
     const mandateSession=url.pathname==="/v3/owner/personal/mandate-preview"||(url.pathname==="/v3/owner/personal/mandate-actions"&&typeof options.body==="string"&&(JSON.parse(options.body) as {action?:unknown}).action==="activate");
     const humanSession=["decision-session","decision-auth","human-actions"].some(name=>url.pathname==="/v3/owner/personal/"+name)||url.pathname==='/v3/owner/personal/execution'&&(options.method??'GET')==='POST';
     if((humanSession||mandateSession)&&url.origin!==window.location.origin)throw new Error("本人回应会话需在与节点相同来源的页面打开");
-    const generation = this.generation, signal = options.signal ?? AbortSignal.timeout(15000);
-    const boundaryHeader = new Headers(options.headers).get("X-Anyvia-Personal-Boundary");
-    const response = await fetch(url, { ...options, signal, redirect: "error", credentials: (humanSession||mandateSession)?"same-origin":"omit", cache: "no-store", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": options.body instanceof Uint8Array || options.body instanceof Blob ? "application/octet-stream" : "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1", ...(boundaryHeader === null ? {} : { "X-Anyvia-Personal-Boundary": boundaryHeader }) } });
-    if (generation !== this.generation) throw new Error(t("owner.client.message002"));
-    if ([401, 403].includes(response.status)) { this.bind(""); for (const listener of this.invalidated) listener(); throw new Error(t("owner.client.message003")); }
-    let body: unknown;
-    try { body = await response.json(); }
-    catch (error) {
-      // User/navigation cancellation and deadlines are not an invalid server contract.
-      if (signal.aborted) throw error;
-      if (generation === this.generation) { this.bind(""); for (const listener of this.invalidated) listener(); }
-      throw new Error(t("owner.client.invalidContract"), { cause: error });
-    }
-    if (generation !== this.generation) throw new Error(t("owner.client.message004"));
-    if (!response.ok) throw new Error(body !== null && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : `HTTP ${response.status}`);
-    const valid = kind === "consumption" ? validConsumptionContract(body) : await validOwnerResponse(kind, url.pathname, body, options.body);
-    if (generation !== this.generation || signal.aborted) throw new Error(t("owner.client.message004"));
-    if (!valid) {
-      this.bind(""); for (const listener of this.invalidated) listener();
-      throw new Error(t("owner.client.invalidContract"));
-    }
-    return body as T;
+    const generation = this.generation, active = new AbortController();
+    this.streams.add(active);
+    const signal = AbortSignal.any([options.signal ?? AbortSignal.timeout(15000), active.signal]);
+    try {
+      signal.throwIfAborted();
+      const validate = kind === "consumption" ? validConsumptionContract : await ownerResponseValidator(kind, signal);
+      if (generation !== this.generation) throw new Error(t("owner.client.message002"));
+      signal.throwIfAborted();
+      const boundaryHeader = new Headers(options.headers).get("X-Anyvia-Personal-Boundary");
+      const response = await fetch(url, { ...options, signal, redirect: "error", credentials: (humanSession||mandateSession)?"same-origin":"omit", cache: "no-store", headers: { Authorization: `Bearer ${this.token}`, "Content-Type": options.body instanceof Uint8Array || options.body instanceof Blob ? "application/octet-stream" : "application/json", "Octoooo-Protocol-Version": "1.1.0", "Octoooo-Consumption-Version": "1", ...(boundaryHeader === null ? {} : { "X-Anyvia-Personal-Boundary": boundaryHeader }) } });
+      if (generation !== this.generation) throw new Error(t("owner.client.message002"));
+      if ([401, 403].includes(response.status)) { this.bind(""); for (const listener of this.invalidated) listener(); throw new Error(t("owner.client.message003")); }
+      let body: unknown;
+      try { body = await response.json(); }
+      catch (error) {
+        // User/navigation cancellation and deadlines are not an invalid server contract.
+        if (signal.aborted) throw error;
+        if (generation === this.generation) { this.bind(""); for (const listener of this.invalidated) listener(); }
+        throw new Error(t("owner.client.invalidContract"), { cause: error });
+      }
+      if (generation !== this.generation) throw new Error(t("owner.client.message004"));
+      signal.throwIfAborted();
+      if (!response.ok) throw new Error(body !== null && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : `HTTP ${response.status}`);
+      const valid = kind === "consumption" ? validate(body) : await validOwnerResponse(kind, url.pathname, body, options.body, validate);
+      if (generation !== this.generation) throw new Error(t("owner.client.message004"));
+      signal.throwIfAborted();
+      if (!valid) {
+        this.bind(""); for (const listener of this.invalidated) listener();
+        throw new Error(t("owner.client.invalidContract"));
+      }
+      return body as T;
+    } finally { this.streams.delete(active); }
   }
 
   async downloadAttachment(path: string, options: { signal: AbortSignal }): Promise<Response> {

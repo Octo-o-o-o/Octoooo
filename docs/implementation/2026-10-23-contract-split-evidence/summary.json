@@ -1,0 +1,199 @@
+{
+  "runtime": "v22.23.2",
+  "conditions": {
+    "latencyMs": 80,
+    "bytesPerSecond": 200000,
+    "cpuMultiplier": 4
+  },
+  "browser": [
+    {
+      "candidate": "baseline",
+      "slow": false,
+      "runs": 3,
+      "loginReadyMs": 101.665708,
+      "recordsMs": 111.45499999999993,
+      "firstBackupMs": 840.9232080000002,
+      "warmBackupMs": 55.669457999999395,
+      "revisitMs": 19.111832999999933,
+      "initialEncodedBytes": 347764,
+      "initialDecodedBytes": 6134378,
+      "afterBackupEncodedBytes": 351140,
+      "revisitTransferBytes": 0
+    },
+    {
+      "candidate": "baseline",
+      "slow": true,
+      "runs": 3,
+      "loginReadyMs": 2213.718417,
+      "recordsMs": 827.3795829999999,
+      "firstBackupMs": 858.3015830000004,
+      "warmBackupMs": 214.20008400000006,
+      "revisitMs": 182.57533300000068,
+      "initialEncodedBytes": 347764,
+      "initialDecodedBytes": 6134378,
+      "afterBackupEncodedBytes": 351140,
+      "revisitTransferBytes": 0
+    },
+    {
+      "candidate": "candidate",
+      "slow": false,
+      "runs": 3,
+      "loginReadyMs": 63.88654099999985,
+      "recordsMs": 101.45779100000073,
+      "firstBackupMs": 836.2804169999981,
+      "warmBackupMs": 55.24354200000016,
+      "revisitMs": 16.403666999998677,
+      "initialEncodedBytes": 209875,
+      "initialDecodedBytes": 2508704,
+      "afterBackupEncodedBytes": 227109,
+      "revisitTransferBytes": 0
+    },
+    {
+      "candidate": "candidate",
+      "slow": true,
+      "runs": 3,
+      "loginReadyMs": 1434.5337499999987,
+      "recordsMs": 839.3653330000016,
+      "firstBackupMs": 857.9563330000019,
+      "warmBackupMs": 214.65204200000153,
+      "revisitMs": 169.3791659999988,
+      "initialEncodedBytes": 209875,
+      "initialDecodedBytes": 2508704,
+      "afterBackupEncodedBytes": 227109,
+      "revisitTransferBytes": 0
+    }
+  ],
+  "session": [
+    {
+      "candidate": "baseline",
+      "runs": 3,
+      "loginReadyMs": 2235.3356250000033,
+      "visits": [
+        {
+          "id": "personal",
+          "readyMs": 848.1883749999997,
+          "encodedBytes": 385941
+        },
+        {
+          "id": "cases",
+          "readyMs": 838.4296249999998,
+          "encodedBytes": 413642,
+          "writeMs": 334.7196249999997
+        },
+        {
+          "id": "human",
+          "readyMs": 822.5390000000007,
+          "encodedBytes": 423573
+        }
+      ]
+    },
+    {
+      "candidate": "candidate",
+      "runs": 3,
+      "loginReadyMs": 1439.7291659999973,
+      "visits": [
+        {
+          "id": "personal",
+          "readyMs": 840.5944580000032,
+          "encodedBytes": 290937
+        },
+        {
+          "id": "cases",
+          "readyMs": 920.304417000003,
+          "encodedBytes": 361194,
+          "writeMs": 320.17420800000036
+        },
+        {
+          "id": "human",
+          "readyMs": 814.5220000000045,
+          "encodedBytes": 371125
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "baseline": {
+      "allJavascript": {
+        "decoded": 7020712,
+        "gzip": 833042,
+        "brotli": 596828
+      },
+      "ownerEntryAndDeferredValidators": {
+        "decoded": 5869453,
+        "gzip": 479601,
+        "brotli": 272070
+      }
+    },
+    "candidate": {
+      "allJavascript": {
+        "decoded": 7252717,
+        "gzip": 861369,
+        "brotli": 640113
+      },
+      "ownerEntryAndDeferredValidators": {
+        "decoded": 6101458,
+        "gzip": 507931,
+        "brotli": 315359
+      }
+    }
+  },
+  "groups": {
+    "connections": 30,
+    "documents": 3,
+    "responsibility": 32,
+    "startup": 5,
+    "data": 26,
+    "device": 23
+  },
+  "verification": {
+    "manifestFiles": 297,
+    "synchronousEntriesByteIdentical": 7,
+    "measuredAssetNamesAndSizesMatch": true,
+    "generatedLazyFiles": [
+      {
+        "path": "browser/owner-groups.json",
+        "sha256": "ec6e5e9d9fb151772caafd4547496af2b9a1375f03d9a6e4e6d6ea45cdf2fd7c"
+      },
+      {
+        "path": "browser/owner-lazy-chunk-FJLZXEOQ.js",
+        "sha256": "fb43212b5211638da36fe5a115779f209624723578148b334107926d78153e9b"
+      },
+      {
+        "path": "browser/owner-lazy-chunk-GE46ZG3F.js",
+        "sha256": "29bab1f5553defb41e123a4abdae74433f97eadcb47366d849d52516b5e6c038"
+      },
+      {
+        "path": "browser/owner-lazy-chunk-O4QYOELX.js",
+        "sha256": "fcfc8aadc62463c56045564dc192cb9b709aadc765c9558d58d408954dbb9511"
+      },
+      {
+        "path": "browser/owner-lazy-owner-connections-validators-VHWS2S5A.js",
+        "sha256": "e132504de99d02dadc79d24f0ba66180d02921bfcddd32b3d95b8c1054fec8d1"
+      },
+      {
+        "path": "browser/owner-lazy-owner-data-validators-6QQX6BO6.js",
+        "sha256": "c6d6927359483f9c04c4b3f0fb947caab9b9cc01f25fcaeec56132f84e3b5854"
+      },
+      {
+        "path": "browser/owner-lazy-owner-device-validators-4VDTLJJ4.js",
+        "sha256": "47d473283d387331da52d9dd288234e187b191a6a72fde34991d4aea53c86806"
+      },
+      {
+        "path": "browser/owner-lazy-owner-documents-validators-JUUI6NKX.js",
+        "sha256": "f0f49a2c0ec937851ad7a1d12e5a48d55382ac936c748fbb8807a2785caaac7d"
+      },
+      {
+        "path": "browser/owner-lazy-owner-responsibility-validators-APZ4G2EH.js",
+        "sha256": "b6e8cdc73b120d0e4715660d5dfbf7a06f04ab5985492dc9d9b08245e3c5ae33"
+      },
+      {
+        "path": "browser/owner-lazy.d.ts",
+        "sha256": "373f6a059cc58210302c604fe753c8cdce97a12c4e98cf3a664df35157952e4b"
+      },
+      {
+        "path": "browser/owner-lazy.js",
+        "sha256": "e63af95af51abdd5f35a4ee553b1577d166afa5bd495d833bae1b2527844ec67"
+      }
+    ]
+  }
+}

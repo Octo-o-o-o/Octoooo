@@ -1,0 +1,1245 @@
+{
+  "scope": "actual current schema and SQL, isolated in-memory 50k rows; no product DB changed",
+  "cases": [
+    {
+      "distribution": "terminal",
+      "analyze": false,
+      "name": "human",
+      "after": "",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.0009625000000028194,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": false,
+      "name": "human",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.0005375000000015006,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": false,
+      "name": "human",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.0003145499999959611,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": false,
+      "name": "native",
+      "after": "",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.0002562500000010459,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": false,
+      "name": "native",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.00027290000000448347,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": false,
+      "name": "native",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.0002583000000015545,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": true,
+      "name": "human",
+      "after": "",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.006599999999997408,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": true,
+      "name": "human",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.006274999999999409,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": true,
+      "name": "human",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.006152099999997063,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": true,
+      "name": "native",
+      "after": "",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.005593749999997044,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": true,
+      "name": "native",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.005772899999999481,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "terminal",
+      "analyze": true,
+      "name": "native",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.015529149999997572,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": false,
+      "name": "human",
+      "after": "",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00000000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00001000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00002000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00003000",
+          "request_id": "r",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.0019354500000019926,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": false,
+      "name": "human",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00026000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00027000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00028000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00029000",
+          "request_id": "r",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.0016042000000027201,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": false,
+      "name": "human",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.00027290000000448347,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": false,
+      "name": "native",
+      "after": "",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00001000",
+          "space_id": "s"
+        },
+        {
+          "id": "00002000",
+          "space_id": "s"
+        },
+        {
+          "id": "00004000",
+          "space_id": "s"
+        },
+        {
+          "id": "00005000",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.001604149999997162,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": false,
+      "name": "native",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00026000",
+          "space_id": "s"
+        },
+        {
+          "id": "00029000",
+          "space_id": "s"
+        },
+        {
+          "id": "00031000",
+          "space_id": "s"
+        },
+        {
+          "id": "00032000",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.0017792000000042662,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": false,
+      "name": "native",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.0002312500000016371,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": true,
+      "name": "human",
+      "after": "",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00000000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00001000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00002000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00003000",
+          "request_id": "r",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.007974999999999,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 68,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": true,
+      "name": "human",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00026000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00027000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00028000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00029000",
+          "request_id": "r",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.007681249999995999,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 59,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": true,
+      "name": "human",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.00606040000000121,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 30,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": true,
+      "name": "native",
+      "after": "",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00001000",
+          "space_id": "s"
+        },
+        {
+          "id": "00002000",
+          "space_id": "s"
+        },
+        {
+          "id": "00004000",
+          "space_id": "s"
+        },
+        {
+          "id": "00005000",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.0073417000000006285,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 68,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": true,
+      "name": "native",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00026000",
+          "space_id": "s"
+        },
+        {
+          "id": "00029000",
+          "space_id": "s"
+        },
+        {
+          "id": "00031000",
+          "space_id": "s"
+        },
+        {
+          "id": "00032000",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.007485450000001492,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 59,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "sparse",
+      "analyze": true,
+      "name": "native",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.005491649999999027,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 30,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": false,
+      "name": "human",
+      "after": "",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00000000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00000001",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00000002",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00000003",
+          "request_id": "r",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.0017520500000046014,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": false,
+      "name": "human",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00025001",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00025002",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00025003",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00025004",
+          "request_id": "r",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.027514550000000783,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": false,
+      "name": "human",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.00029789999999820795,
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 47,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_personal_human_requests_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": false,
+      "name": "native",
+      "after": "",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00000001",
+          "space_id": "s"
+        },
+        {
+          "id": "00000002",
+          "space_id": "s"
+        },
+        {
+          "id": "00000003",
+          "space_id": "s"
+        },
+        {
+          "id": "00000004",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.0013270999999917877,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": false,
+      "name": "native",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00025001",
+          "space_id": "s"
+        },
+        {
+          "id": "00025002",
+          "space_id": "s"
+        },
+        {
+          "id": "00025003",
+          "space_id": "s"
+        },
+        {
+          "id": "00025004",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.0012166999999976725,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": false,
+      "name": "native",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.000252100000000155,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 182,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": true,
+      "name": "human",
+      "after": "",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00000000",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00000001",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00000002",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00000003",
+          "request_id": "r",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.007979199999999765,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 167,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": true,
+      "name": "human",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00025001",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00025002",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00025003",
+          "request_id": "r",
+          "space_id": "s"
+        },
+        {
+          "id": "00025004",
+          "request_id": "r",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.007866649999994025,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 159,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": true,
+      "name": "human",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.006566649999990659,
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 130,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 12,
+          "detail": "SCAN r USING COVERING INDEX personal_workspace_human_scope"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH h USING INDEX sqlite_autoindex_personal_human_attempts_1 (dispatch_id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": true,
+      "name": "native",
+      "after": "",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00000001",
+          "space_id": "s"
+        },
+        {
+          "id": "00000002",
+          "space_id": "s"
+        },
+        {
+          "id": "00000003",
+          "space_id": "s"
+        },
+        {
+          "id": "00000004",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.00689794999999549,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 167,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": true,
+      "name": "native",
+      "after": "00025000",
+      "equivalent": true,
+      "rows": [
+        {
+          "id": "00025001",
+          "space_id": "s"
+        },
+        {
+          "id": "00025002",
+          "space_id": "s"
+        },
+        {
+          "id": "00025003",
+          "space_id": "s"
+        },
+        {
+          "id": "00025004",
+          "space_id": "s"
+        }
+      ],
+      "mean_ms": 0.006781249999994543,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 159,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    },
+    {
+      "distribution": "dense",
+      "analyze": true,
+      "name": "native",
+      "after": "00049999",
+      "equivalent": true,
+      "rows": [],
+      "mean_ms": 0.00548750000000382,
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 130,
+          "detail": "SEARCH d USING COVERING INDEX personal_dispatches_pending (id>?)"
+        },
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 43,
+          "detail": "SEARCH a USING INDEX sqlite_autoindex_personal_native_status_attempts_1 (id=?)"
+        }
+      ]
+    }
+  ]
+}
