@@ -14,7 +14,11 @@ import {migratePersonalIntegrationIndex} from './personal-integration-schema.js'
 import type {IntegrationExecutionRefs,IntegrationPersonalReference} from '../../modules/execution/ports/integration.js';
 import {ClientError} from '../../modules/shared/client-error.js';
 import {integrationNeedsStrongAuthentication} from '../../modules/personal/ports/integration-strong-auth.js';
+import {OriginalBoundedOwnerGoals,readBoundedOwnerGoal} from './personal-bounded-owner-goal.js';
+import type {BoundedOwnerTestReference} from '../../modules/shared/bounded-owner-test.js';
+import {assertBoundedOwnerSuccessorCurrent,readBoundedOwnerSuccessor} from './personal-bounded-owner-successor.js';
 export interface IntegrationOriginalPermission {
+  claimBoundedTestTask?(actor:IntegrationActor,draft:IntegrationDraft):void;
   assertPairing(actor:IntegrationActor,connection:IntegrationConnectionReference,invite:IntegrationPairingInvite):void;
   assert(actor: IntegrationActor, connection: IntegrationConnectionReference, draft: IntegrationDraft): void;
   /** Compiles Memory disclosure via the original data-access authority, never caller flags. */
@@ -26,6 +30,7 @@ class ExistingIntegrationIntent extends Error{constructor(readonly record:Integr
 export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
   constructor(private readonly db: Database.Database, private readonly vault: PersonalVault, private readonly dispatch: PersonalDispatch, private readonly permission: IntegrationOriginalPermission, private readonly now: () => number = Date.now) {
     if (!vault.usesDatabase(db) || !dispatch.usesDatabase(db)) throw new Error('Original Personal authority database mismatch');
+    dispatch.installBoundedOwnerGoalFence(new OriginalBoundedOwnerGoals(db,vault));
     migratePersonalIntegrationIndex(db);
   }
   private key(tenant: string, actor: string, connection: string, operation: string) { return 'integration:' + integrationDigest([tenant, actor, connection, operation]).slice(7); }
@@ -42,6 +47,49 @@ export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
    * authority before exposing a directory result or preparing a disclosure. */
   connectionMetadata(id:string):IntegrationConnectionReference {
     return this.vault.withObservedTime(()=>this.db.transaction(()=>structuredClone(this.connection(id))).immediate());
+  }
+  /** Original transaction gate for a same-connection new authorization. An
+   * absent remote row or an accounting-only projection never clears unknown. */
+  assertRenewalClosed(connectionId:string,source?:BoundedOwnerTestReference):void{
+    if(source&&readBoundedOwnerSuccessor(this.db,this.vault,connectionId)){
+      const successor=assertBoundedOwnerSuccessorCurrent(this.db,this.vault,connectionId,source,this.now()),goal=readBoundedOwnerGoal(this.db,this.vault,connectionId);
+      if(!goal||goal.operationId!==successor.intent.permit.original.operationId)throw new HostError('TARGET_CHANGED');
+      this.assertHistoryClosed(connectionId,goal);return;
+    }
+    this.assertHistoryClosed(connectionId);
+  }
+  /** Once D is registered, only its SAME Original permanent goal may be in
+   * flight. Older/other/unknown work remains a renewal blocker. */
+  assertBoundedContinuationHistoryClosed(connectionId:string,source:BoundedOwnerTestReference):void{
+    const goal=readBoundedOwnerGoal(this.db,this.vault,connectionId);if(goal&&integrationDigest(goal.reference)!==integrationDigest(source))throw new HostError('DELIVERY_UNKNOWN');
+    this.assertHistoryClosed(connectionId,goal??undefined);
+  }
+  private assertHistoryClosed(connectionId:string,allowed?:{operationId:string;inputDigest:string}):void{
+    if(!this.db.inTransaction)throw new HostError('AUTH_REVOKED');
+    const rows=this.db.prepare('SELECT id FROM personal_integration_operations WHERE connection_id=?').all(connectionId)as Array<{id:string}>;
+    for(const row of rows){const r=this.workerRecord(row.id),c=r.command;
+      if(allowed&&c.operationId===allowed.operationId){const draft:IntegrationDraft={operationId:c.operationId,connectionId:c.connectionId,workspaceId:c.workspaceId,operation:c.operation,objectId:c.objectId,expectedRevision:c.expectedRevision,payload:c.payload,deadline:c.deadline};if(c.connectionId!==connectionId||c.operation!=='task.create'||integrationDigest(draft)!==allowed.inputDigest)throw new HostError('TARGET_CHANGED');continue;}
+      if(c.connectionId!==connectionId||r.state!=='settled'||!r.effectId||!r.receipt||r.receipt.deliveryState==='unknown'||r.receipt.accounting!=='settled'||!['acknowledged','failed'].includes(this.dispatch.inspect(r.key).state))throw new HostError('DELIVERY_UNKNOWN');}
+    // Check orphan ciphertexts too; a missing technical index cannot prove
+    // there is no earlier operation after a partial restore.
+    for(const row of this.db.prepare("SELECT id FROM personal_objects WHERE id GLOB 'integration-intent:*'").all()as Array<{id:string}>){
+      const r=this.vault.readServiceObject<IntegrationIntentRecord>('integration',row.id)?.value;if(!r)throw new HostError('RESTORE_QUARANTINED');
+      if(r.command.connectionId===connectionId&&!rows.some(x=>x.id===r.key))throw new HostError('RESTORE_QUARANTINED');
+    }
+  }
+  /** Same epoch renewal is a separately confirmed replacement of the live
+   * reference, while the immutable parent setup keeps the prior approval. */
+  renew(actor:IntegrationActor,connection:IntegrationConnectionReference,invite:IntegrationPairingInvite,parent:IntegrationConnectionReference):void{
+    if(!this.db.inTransaction)throw new HostError('AUTH_REVOKED');
+    this.vault.assertOwnerWriteBoundary(actor.ownerBoundary);this.permission.assertPairing(actor,connection,invite);
+    const current=this.connection(connection.connectionId);
+    if(integrationDigest(current)===integrationDigest(connection))return;
+    if(integrationDigest(current)!==integrationDigest(parent)||parent.state!=='active'||connection.state!=='active'||connection.originalScopeRef===parent.originalScopeRef)throw new HostError('FENCE_STALE');
+    for(const k of ['connectionId','connectionEpoch','tenantId','actorId','deviceId','hostId','instanceId','authorityEpoch','personalSpaceId','execution']as const)if(integrationDigest(parent[k])!==integrationDigest(connection[k]))throw new HostError('TARGET_CHANGED');
+    for(const k of ['operations','workspaces','namespaces','receivers','purposes']as const)if(integrationDigest(parent.approval[k])!==integrationDigest(connection.approval[k]))throw new HostError('AUTH_REVOKED');
+    this.assertRenewalClosed(connection.connectionId,actor.boundedTestAuthorization);
+    const id='integration-connection:'+integrationDigest(connection.connectionId).slice(7),old=this.vault.readServiceObject<IntegrationConnectionReference>('integration',id)!;
+    this.vault.writeServiceObject('integration',id,old.revision+1,connection);this.vault.recordIntegrationMemoryMetadata(id,actor.ownerBoundary);
   }
   /** Internal startup discovery only. An encrypted connection is a fact, not
    * authority: workers still obtain the current Original delegated actor and
@@ -120,7 +168,7 @@ export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
       if(!record||record.key!==key||record.state!=='execution_attempted'||record.effectId!==null||integrationDigest(record.command)!==integrationDigest(command)||integrationDigest(record.refs)!==integrationDigest(refs)||integrationDigest(refs)!==integrationDigest({...c.execution,personalDispatchId:key}))throw new HostError('AUTH_REVOKED');
       const scope=this.dispatch.inspectGrant(c.originalScopeRef).integrationScope;
       if(!scope)throw new HostError('AUTH_REVOKED');
-      const actor:IntegrationActor={scope:{tenant:c.tenantId,actor:c.actorId,device:c.deviceId,service:false,requestId:command.traceId,observedAt:this.now()},strongAuthAt:scope.activatedStrongAuthAt,ownerBoundary:structuredClone(scope.expected),originalScopeGrantId:c.originalScopeRef};
+      const actor:IntegrationActor={scope:{tenant:c.tenantId,actor:c.actorId,device:c.deviceId,service:false,requestId:command.traceId,observedAt:this.now()},strongAuthAt:scope.activatedStrongAuthAt,ownerBoundary:structuredClone(scope.expected),originalScopeGrantId:c.originalScopeRef,...(scope.boundedTestAuthorization?{boundedTestAuthorization:structuredClone(scope.boundedTestAuthorization)}:{})};
       this.permission.assert(actor,c,command);
       });
       return{kind:'original_personal_dispatch' as const,dispatchId:key,...reference,commandDigest:integrationDigest(command)};
@@ -128,6 +176,7 @@ export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
   }
   /** Internal completion of the strong-authenticated pairing/probe workflow. HTTP cannot write arbitrary bindings. */
   register(actor: IntegrationActor, connection: IntegrationConnectionReference,invite:IntegrationPairingInvite): void {
+    if(actor.boundedTestAuthorization)throw new HostError('AUTH_REVOKED');
     this.vault.withObservedTime(time => this.db.transaction(() => {
       this.vault.assertOwnerWriteBoundary(actor.ownerBoundary);
       this.permission.assertPairing(actor,connection,invite);
@@ -189,6 +238,7 @@ export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
     if (budget.hardCostCap && c.manifest.capabilities.hardBudget !== 'enforced') throw new HostError('BUDGET_UNENFORCEABLE');
     const template = { ...draft, protocolVersion: 'anyvia.integration/1', contractVersion: INTEGRATION_CONTRACT_VERSION, schemaDigest: c.manifest.schemaDigest, connectionEpoch: c.connectionEpoch, tenantId: c.tenantId, actorId: c.actorId, deviceId: c.deviceId, hostId: c.hostId, octodeskInstanceId: c.instanceId, authorityEpoch: c.authorityEpoch, grantRef: 'pending-original-personal-grant', traceId: actor.scope.requestId, payloadDigest: integrationDigest(null) } as IntegrationCommand;
     decodeIntegrationCommand(template);
+    if(actor.boundedTestAuthorization){const claim=this.permission.claimBoundedTestTask;if(typeof claim!=='function'||claim.constructor.name==='AsyncFunction')throw new HostError('AUTH_REVOKED');const result:unknown=claim.call(this.permission,actor,draft);if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}}
     const data = this.permission.dataGrant(actor,c,draft), maxCostMicros = Number(budget.maximumCost);
     if(integrationNeedsStrongAuthentication(draft.operation)){
       const consume=this.permission.consumeAuthentication;
@@ -211,6 +261,10 @@ export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
       if(row.state!=='staged'||record.state!=='staged'||record.effectId!==null)return false;
       const command=decodeIntegrationCommand(record.command),connection=this.connection(command.connectionId);
       if(record.preExecutionEnd)return false;
+      // A retained predecessor is queryable but can never be advanced by a
+      // successor runtime, including a previously staged orphan.
+      const successor=readBoundedOwnerSuccessor(this.db,this.vault,command.connectionId);
+      if(successor&&command.operationId===successor.intent.permit.original.operationId)throw new HostError('AUTH_REVOKED');
       // Check expiry before committing the once-call boundary. An already
       // expired preparation must not acquire a false attempted/unknown state.
       if(command.deadline<=time)throw new HostError('AUTH_REVOKED');
@@ -231,6 +285,7 @@ export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
       if(cursor&&(!Number.isSafeInteger(cursor.last_rowid)||cursor.last_rowid<0))throw new HostError('RESTORE_QUARANTINED');
       const read=(after:number)=>this.db.prepare("SELECT rowid,id,object_id,state,contract_version,schema_digest FROM personal_integration_operations WHERE state IN ('staged','execution_attempted') AND tenant_id=? AND actor_id=? AND connection_id=? AND rowid>? ORDER BY rowid LIMIT ?").all(actor.scope.tenant,actor.scope.actor,connectionId,after,limit) as Array<{rowid:number;id:string;object_id:string;state:string;contract_version:string|null;schema_digest:string|null}>;
       let rows=read(cursor?.last_rowid??0);if(!rows.length&&cursor?.last_rowid)rows=read(0);
+      const successor=readBoundedOwnerSuccessor(this.db,this.vault,connectionId);
       for(const row of rows){
         if(!Number.isSafeInteger(row.rowid)||row.rowid<1)throw new HostError('RESTORE_QUARANTINED');
         const record=this.vault.readServiceObject<IntegrationIntentRecord>('integration',row.object_id)?.value;
@@ -242,7 +297,7 @@ export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
         // Reading an intent is not admission. An expired staged grant must not
         // roll back the scan cursor or block query-only recovery of its peers.
         // beginExecution rechecks the original permission for each new effect.
-        if(!effective.preExecutionEnd)result.push(effective);
+        if(!effective.preExecutionEnd&&command.operationId!==successor?.intent.permit.original.operationId)result.push(effective);
       }
       this.db.prepare('INSERT INTO personal_integration_outbox_cursors VALUES(?,?,?,?) ON CONFLICT(tenant_id,actor_id,connection_id) DO UPDATE SET last_rowid=excluded.last_rowid').run(actor.scope.tenant,actor.scope.actor,connectionId,rows.at(-1)?.rowid??0);
       return result;
@@ -302,7 +357,7 @@ export class PersonalIntegrationIntents implements OriginalIntegrationIntents {
     this.vault.withObservedTime(()=>this.db.transaction(()=>{
     const c=this.connection(command.connectionId),scope=this.dispatch.inspectGrant(c.originalScopeRef).integrationScope;
     if(!scope)throw new HostError('AUTH_REVOKED');
-    const actor:IntegrationActor={scope:{tenant:c.tenantId,actor:c.actorId,device:c.deviceId,requestId:command.traceId,observedAt:this.now(),service:false},strongAuthAt:scope.activatedStrongAuthAt,ownerBoundary:structuredClone(scope.expected),originalScopeGrantId:c.originalScopeRef};
+    const actor:IntegrationActor={scope:{tenant:c.tenantId,actor:c.actorId,device:c.deviceId,requestId:command.traceId,observedAt:this.now(),service:false},strongAuthAt:scope.activatedStrongAuthAt,ownerBoundary:structuredClone(scope.expected),originalScopeGrantId:c.originalScopeRef,...(scope.boundedTestAuthorization?{boundedTestAuthorization:structuredClone(scope.boundedTestAuthorization)}:{})};
     this.permission.assert(actor,c,command);
     }).immediate());
   }

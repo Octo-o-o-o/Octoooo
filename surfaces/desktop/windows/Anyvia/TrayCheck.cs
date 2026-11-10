@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Win32;
 
 namespace Anyvia;
 
@@ -49,13 +50,28 @@ internal static class TrayCheck
             if(state.Badge(false)!=TrayBadge.Pending)throw new InvalidDataException("Resolved warning must reveal pending");
             state.Failed();state.Failed();state.Failed();state.Accept(new(1,"fixture","ready",0,0,0,null,true));
             if(state.Badge(false)!=TrayBadge.None || !state.Fresh)throw new InvalidDataException("Reconnect must clear sync failure");
+            state.Failed(true); if (!state.EndpointMissing) throw new InvalidDataException("Missing endpoint was not retained");
+            state.Accept(new(1,"fixture","setup",0,0,0,null,false));
+            if (state.EndpointMissing || state.Badge(false)!=TrayBadge.None) throw new InvalidDataException("Successful setup summary did not clear endpoint failure");
             try { state.Accept(new(1,"fixture","ready",-1,0,0,null,true));throw new Exception("Accepted malformed data"); } catch(InvalidDataException) { }
         }
         sheet.Save(Path.Combine(output,"tray-states.png"));
         CheckDetails();
         CheckPolling().GetAwaiter().GetResult();
         CheckPairing().GetAwaiter().GetResult();
+        CheckStartupPreference();
         File.WriteAllText(Path.Combine(output,"results.json"),JsonSerializer.Serialize(new{passed=true,cases=results,transitions=true,malformedRejected=true,detailChecks=true,asyncPolling=true,pairingReminders=true},new JsonSerializerOptions{WriteIndented=true}));
+    }
+    private static void CheckStartupPreference()
+    {
+        var preference = new GatewayStartupPreference(Path.Combine(Path.GetTempPath(), "anyvia-startup-check-" + Guid.NewGuid()));
+        try {
+            if (!preference.Read()) throw new InvalidDataException("Automatic gateway startup must default to enabled");
+            preference.Write(false);
+            if (preference.Read()) throw new InvalidDataException("Disabled startup was not persisted");
+            preference.Write(true);
+            if (!preference.Read()) throw new InvalidDataException("Enabled startup was not persisted");
+        } finally { Registry.CurrentUser.DeleteSubKeyTree(preference.KeyPath, false); }
     }
     private static void CheckDetails()
     {
@@ -116,6 +132,9 @@ internal static class TrayCheck
         var first=state.Poll(host,Read);await state.Poll(host,Read);Check(reads==1,"Pairing poll overlapped");
         host.Ready=false;host.StateGeneration++;response.SetResult(summary);await first;Check(!state.Fresh,"Stop accepted pairing response");
         host.Ready=true;host.StateGeneration++;now=now.AddSeconds(6);await state.Poll(host,()=>Task.FromResult(summary));Check(state.NewKeys.Length==1,"Restart lost request");
+        now=now.AddSeconds(6);await state.Poll(host,()=>Task.FromException<PairingAttentionSummary>(new HttpRequestException("missing",null,System.Net.HttpStatusCode.NotFound)));
+        Check(state.EndpointMissing && state.Failures==1,"Missing pairing endpoint was not retained");
+        now=now.AddSeconds(6);await state.Poll(host,()=>Task.FromResult(summary));Check(!state.EndpointMissing && state.Failures==0,"Pairing recovery did not clear endpoint failure");
         state.Dispose();Check(state.NewKeys.Length==0,"Disposed state notified");
     }
     private static async Task CheckPolling()

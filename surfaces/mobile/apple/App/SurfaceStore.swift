@@ -334,6 +334,8 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
     @Published var linkPhase: SurfaceLinkPhase = .unpaired
     @Published var status = "尚未配对"
     @Published var pairingCode: String?
+    @Published var pairingInProgress = false
+    @Published var pairingCompleted = false
     @Published var scopes: Set<String> = []
     @Published var connected = false { didSet { if !connected { clearPersonalSummaries(); clearPersonalInput() } } }
     @Published var isMock = true
@@ -374,6 +376,7 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
     private var credentials: DeviceCredentials?
     private var endpoint: DeviceEndpoint?
     private var pendingID = ""
+    private var pairingReceiptAwaitingAuth = false
     #if os(iOS)
     var agentFixture: AgentVoiceFixture?
     #endif
@@ -449,11 +452,19 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
         session += 1; transport.invalidateAndCancel(); transport = URLSession(configuration: .ephemeral, delegate: NoRedirectDelegate(), delegateQueue: nil); receiver?.cancel(); poller?.cancel(); socket?.cancel(with:.goingAway, reason:nil)
         receiver = nil; poller = nil; socket = nil; syncing = false; connected = false; linkPhase = .unpaired
         cache.invalidate(); items = []; scopes = []; pairingCode = nil; lastSync = nil
+        pairingInProgress = false; pairingCompleted = false; pairingReceiptAwaitingAuth = false
         #if os(iOS)
         agentFixture = nil
         #endif
     }
     func clearPairing() async { await disablePush(clearPairing: true) }
+    func cancelPairing() {
+        guard pairingInProgress else { return }
+        let savedApproval = pairingReceiptAwaitingAuth
+        stop(); credentials = nil; endpoint = nil; isMock = false
+        status = savedApproval ? "配对已保存，可稍后恢复连接" : "已取消配对"
+    }
+    func acknowledgePairing() { pairingCompleted = false }
     func disconnect() { agentConversationID = nil; pushToken = nil; stop(); credentials = nil; endpoint = nil; CredentialVault.clear(); status = "已清除本机配对" }
     func restoreIfPaired() {
         guard socket == nil, reconnect == nil else { return }
@@ -708,7 +719,9 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
         connect(saved.endpoint, existing: saved)
     }
     func connect(_ text: String, existing: DeviceCredentials? = nil) {
+        let resumingApprovedPairing = existing != nil && pairingReceiptAwaitingAuth && credentials?.deviceID == existing?.deviceID
         stop(); isMock = false; error = nil; credentials = nil
+        pairingReceiptAwaitingAuth = resumingApprovedPairing
         #if DEBUG
         let allowLoopback = ProcessInfo.processInfo.arguments.contains("--mock-gateway")
         #else
@@ -718,6 +731,7 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
         catch { linkPhase = .failed; status = "地址无效"; self.error = "请输入 HTTPS 网关根地址"; return }
         rememberEndpoint(text)
         credentials = existing
+        pairingInProgress = existing == nil || resumingApprovedPairing
         lastVerifiedAt = existing.flatMap { UserDefaults.standard.object(forKey: connectionHistoryKey($0)) as? Date }
         pendingID = existing?.deviceID ?? "apple-\(UUID().uuidString.lowercased())"
         let generation = session
@@ -750,7 +764,8 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
                 self.clearConsumption()
                 self.cache.invalidate(); self.items = []; self.scopes = []; self.connected = false
                 self.linkPhase = self.credentials == nil ? .failed : .reconnecting
-                self.status = "连接中断 · 正在重连"; self.poller?.cancel()
+                self.pairingInProgress = self.credentials != nil && self.pairingReceiptAwaitingAuth
+                self.status = self.credentials == nil ? "连接中断 · 请重新配对" : "连接中断 · 正在重连"; self.poller?.cancel()
                 if self.credentials != nil {
                     let wait = min(1 << min(self.reconnectAttempt, 4), 15)
                     self.reconnectAttempt += 1
@@ -776,6 +791,7 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
             task.cancel(with: .goingAway, reason: nil); self.socket = nil
             self.connectionDeadline = nil
             self.linkPhase = self.credentials == nil ? .failed : .reconnecting
+            self.pairingInProgress = self.credentials != nil && self.pairingReceiptAwaitingAuth
             self.status = "网关暂未响应，请检查网络后重试"
             if let saved = self.credentials {
                 self.reconnect = Task { [weak self] in
@@ -813,7 +829,8 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
             let saved = DeviceCredentials(endpoint:endpointText, deviceID:id, token:token)
             do { try CredentialVault.save(saved) }
             catch { stop(); linkPhase = .failed; status = "设备凭据存储不可用（\((error as NSError).code)）"; return }
-            credentials = saved; pairingCode = nil; linkPhase = .verifying
+            credentials = saved; pairingReceiptAwaitingAuth = true; pairingCode = nil; linkPhase = .verifying
+            status = "网关已同意，正在验证授权"
             armConnectionDeadline(generation: generation, task: task)
             do { try await send(["type":"auth", "device_id":id, "token":token, "protocol_version":"1.1.0", "capabilities":negotiatedCapabilities], task:task) }
             catch { stop(); linkPhase = .failed; status = "配对已保存，请恢复本机连接" }
@@ -825,6 +842,8 @@ enum SurfaceLinkPhase: String { case unpaired, connecting, verifying, pairing, r
             }
             reconnectAttempt = 0
             if case .array(let values) = value["device"]["scopes"] { scopes = Set(values.compactMap(\.string)) }
+            let completedPairing = pairingReceiptAwaitingAuth
+            pairingReceiptAwaitingAuth = false; pairingInProgress = false; pairingCompleted = completedPairing
             connected = true; linkPhase = .ready; status = "已连接 · 仅设备授权范围"
             if !readonly, !UserDefaults.standard.bool(forKey:"octoooo.push.enabled") { Task { await disablePush() } }
             else if let pushToken { Task { await registerPush(pushToken) } }

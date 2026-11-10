@@ -30,6 +30,7 @@ internal sealed class PairingAttention : IDisposable
     public PairingAttention(Func<DateTimeOffset>? clock = null) { now = clock ?? (() => DateTimeOffset.UtcNow); }
     public int PendingCount { get; private set; }
     public int Failures { get; private set; }
+    public bool EndpointMissing { get; private set; }
     public bool Complete { get; private set; } = true;
     public bool Fresh { get; private set; }
     public string[] NewKeys => Fresh && now() - acceptedAt < TimeSpan.FromSeconds(15)
@@ -42,14 +43,14 @@ internal sealed class PairingAttention : IDisposable
     internal void Accept(PairingAttentionSummary value)
     {
         value.Validate(); requests = value.requests; PendingCount = value.pendingCount; Complete = value.complete;
-        Fresh = true; Failures = 0; acceptedAt = now();
+        Fresh = true; Failures = 0; EndpointMissing = false; acceptedAt = now();
         foreach (var key in seen.Where(p => p.Value <= now()).Select(p => p.Key).ToArray()) seen.Remove(key);
     }
     public void Observe(ITrayHost host)
     {
         var current = host.Origin + "\n" + host.OwnerToken;
-        if (identity != current) { identity = current; seen.Clear(); requests = []; PendingCount = Failures = 0; Complete = true; Fresh = false; nextPoll = default; }
-        if (!host.Ready) { Fresh = false; PendingCount = 0; Failures = 0; Complete = true; }
+        if (identity != current) { identity = current; seen.Clear(); requests = []; PendingCount = Failures = 0; Complete = true; Fresh = false; EndpointMissing = false; nextPoll = default; }
+        if (!host.Ready) { Fresh = false; PendingCount = 0; Failures = 0; Complete = true; EndpointMissing = false; }
     }
     public async Task Poll(ITrayHost host, Func<Task<PairingAttentionSummary>> read)
     {
@@ -62,7 +63,8 @@ internal sealed class PairingAttention : IDisposable
             if (!await host.Probe()) throw new IOException("网关身份未验证");
             if (!Current()) return;
             var value = await read(); if (Current()) Accept(value);
-        } catch { if (Current()) { Fresh = false; Failures++; } }
+        } catch (HttpRequestException error) { if (Current()) { Fresh = false; Failures++; EndpointMissing = error.StatusCode == System.Net.HttpStatusCode.NotFound; } }
+        catch { if (Current()) { Fresh = false; Failures++; EndpointMissing = false; } }
         finally { polling = false; }
     }
     public void Dispose() { disposed = true; Fresh = false; }

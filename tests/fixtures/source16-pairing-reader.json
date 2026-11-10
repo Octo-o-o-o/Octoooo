@@ -1,0 +1,7 @@
+{
+  "revision": "5874626b36fc90318f8266a3783ae0a7a8b956f1",
+  "source": "apps/gateway/src/adapters/sqlite/personal-integration-pairing.ts",
+  "sourceSha256": "a375bc1f6da26ee956d89254d5187d017cd472f70b4ea4047693718106fe52cd",
+  "fixtureSha256": "823befa2bc4b44b47790212c74be3e1112227b01f60693742822832312f107bc",
+  "transformation": "Only relative import specifiers rebased to repository source; Source16 reader logic unchanged. Dependencies use current compatible source and are not claimed fully frozen."
+}

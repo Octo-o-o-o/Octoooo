@@ -45,9 +45,10 @@ export class IntegrationHostSupervisor {
       return null;
     } finally { prepared.discard(); }
   }
-  async reconcile(effectId: string): Promise<IntegrationHistoryReceipt | null> {
+  async reconcile(effectId: string,finalCheck?:()=>void): Promise<IntegrationHistoryReceipt | null> {
     const entry = this.journal.get(effectId); if (!entry) throw new HostError('DELIVERY_UNKNOWN');
     const receipt = await this.context.connector(entry.command.octodeskInstanceId,entry.command.connectionId).queryOperation(entry.command);
+    if(finalCheck){if(finalCheck.constructor.name==='AsyncFunction')throw new HostError('AUTH_REVOKED');const result:unknown=finalCheck();if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}}
     if (receipt) this.journal.record(effectId, receipt); return receipt?this.journal.get(effectId)!.receipt:null;
   }
   async reconcileHandle(effectId: string, handle: IntegrationOperationHandle): Promise<void> {

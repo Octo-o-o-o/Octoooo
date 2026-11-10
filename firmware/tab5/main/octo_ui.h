@@ -19,6 +19,9 @@ typedef enum {
     OCTO_UI_ACTION_REPLY_TEXT,
     OCTO_UI_ACTION_AUDIO_UPLOAD,
     OCTO_UI_ACTION_PERSONAL_REFRESH,
+    OCTO_UI_ACTION_PAIR_CANCEL,
+    OCTO_UI_ACTION_PAIR_RETRY,
+    OCTO_UI_ACTION_PAIR_ACK,
 } octo_ui_action_t;
 
 /* 设备端自由文本回发的长度上限（字符数，不含结尾 NUL）。网关上限是 4000，
@@ -84,6 +87,10 @@ typedef void (*octo_ui_action_handler_t)(octo_ui_action_t action, const char *ac
 esp_err_t octo_ui_start(octo_ui_action_handler_t action_handler);
 void octo_ui_set_status(const char *status, bool online);
 void octo_ui_show_pairing(const char *code, const char *expires_at);
+void octo_ui_pairing_cancelled(bool approval_saved);
+void octo_ui_pairing_cancel_failed(void);
+void octo_ui_pairing_retry_failed(void);
+void octo_ui_pairing_success(void);
 void octo_ui_show_list(const octo_ui_activity_summary_t *items, size_t count);
 void octo_ui_return_to_list(const octo_ui_activity_summary_t *items, size_t count);
 void octo_ui_show_detail(const char *id, const char *title, const char *body, const char *created_at);

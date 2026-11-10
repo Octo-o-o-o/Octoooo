@@ -61,7 +61,8 @@ static const char *const LONG_REPLY =
  "另有 58 条未读事项（事项不是任务，可以说“查看未读事项”）。";
 static int submitted, last_action;
 static unsigned personal_reads;
-static void action(octo_ui_action_t a, const char *id, const char *text) { (void)text;if(a==OCTO_UI_ACTION_PERSONAL_REFRESH){assert(id==NULL);++personal_reads;return;}assert(id&&strlen(id)==36);last_action=a;++submitted; }
+static unsigned pair_actions[3];
+static void action(octo_ui_action_t a, const char *id, const char *text) { (void)text;if(a==OCTO_UI_ACTION_PERSONAL_REFRESH){assert(id==NULL);++personal_reads;return;}if(a>=OCTO_UI_ACTION_PAIR_CANCEL&&a<=OCTO_UI_ACTION_PAIR_ACK){assert(id==NULL);++pair_actions[a-OCTO_UI_ACTION_PAIR_CANCEL];return;}assert(id&&strlen(id)==36);last_action=a;++submitted; }
 static void press(bsp_btn_t button, bsp_btn_ev_t event) { on_key(button,event,NULL);tick(NULL);lv_obj_update_layout(lv_screen_active()); }
 static void deliver(oac_event_kind_t kind, const char *code, const char *text) {
  static oac_event_t ev;memset(&ev,0,sizeof(ev));ev.kind=kind;
@@ -126,7 +127,11 @@ int main(void) {
  font_check_file("../main/font-characters.txt",&lv_font_passport_16);
  font_check_file("../main/small-font-characters.txt",&lv_font_passport_small);
  shot("01-connecting");octo_ui_show_pairing("123456","2026-09-12T12:00:00Z");shot("02-pairing");
- octo_ui_set_status("已安全连接",true);assert(render_pending);tick(NULL);assert(!render_pending);assert(page==BADGE);press(BSP_BTN_DOWN,BSP_BTN_CLICK);
+  octo_ui_pairing_success();octo_ui_set_status("已安全连接",true);assert(render_pending);tick(NULL);
+  assert(!render_pending&&page==PAIR&&pair_state==PAIR_SUCCESS);
+  press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page==VOICE);
+  press(BSP_BTN_UP,BSP_BTN_LONG);assert(page==ITEMS);
+  press(BSP_BTN_UP,BSP_BTN_LONG);assert(page==BADGE);press(BSP_BTN_DOWN,BSP_BTN_CLICK);
  octo_quota_snapshot_t q={.sampler_configured=true,.account_count=1};
  strcpy(q.accounts[0].provider,"Codex");strcpy(q.accounts[0].label,"主账号");strcpy(q.accounts[0].account,"account-1");q.accounts[0].window_count=2;
  q.accounts[0].windows[0].window_minutes=300;q.accounts[0].windows[0].has_value=true;q.accounts[0].windows[0].used_percent=38;strcpy(q.accounts[0].windows[0].resets_at,"2026-09-12T20:00:00Z");

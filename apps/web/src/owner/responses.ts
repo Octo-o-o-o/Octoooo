@@ -129,6 +129,20 @@ export function ownerResponseContract(method: string, path: string): OwnerHttpCo
 }
 
 export function validOwnerResponse(kind: OwnerHttpContract, path: string, value: unknown, input?: BodyInit | null): boolean | Promise<boolean> {
+  // This same-origin BFF status is private to the Owner product. It does not
+  // add an SDK operation or weaken the public response validator.
+  if(kind==='personal-execution'&&typeof input==='string'){
+    const request=JSON.parse(input)as Record<string,unknown>;
+    if(request.action==='integration.pairing.renewal.reconcile'){
+      if(!value||typeof value!=='object'||Array.isArray(value))return false;const r=value as Record<string,unknown>;
+      return Object.keys(r).sort().join(',')==='connectionId,disposition,kind,operationId,setupId,successorSetupId'&&r.kind==='pairing_renewal_request'&&r.setupId===request.setupId&&r.connectionId===request.connectionId&&r.operationId===request.operationId&&(r.disposition==='unpublished_expired'?r.successorSetupId===null:r.disposition==='existing'&&typeof r.successorSetupId==='string');
+    }
+    if(request.action==='integration.pairing.renewal.get'){
+      if(!value||typeof value!=='object'||Array.isArray(value))return false;const r=value as Record<string,unknown>,p=r.inputTemplate as Record<string,unknown>|null;
+      const text=(x:unknown)=>typeof x==='string'&&x.length>0,strings=(x:unknown)=>Array.isArray(x)&&x.every(text);
+      return Object.keys(r).filter(k=>k!=='dispositionDigest').sort().join(',')==='approvalDigest,blockedReason,connectionId,inputTemplate,kind,setupId,successorSetupId'&&(r.dispositionDigest===undefined||r.dispositionDigest===null||typeof r.dispositionDigest==='string'&&/^sha256:[0-9a-f]{64}$/.test(r.dispositionDigest))&&r.kind==='pairing_renewal'&&r.setupId===request.setupId&&r.connectionId===request.connectionId&&typeof r.approvalDigest==='string'&&/^sha256:[0-9a-f]{64}$/.test(r.approvalDigest)&&(r.successorSetupId===null||text(r.successorSetupId))&&(r.blockedReason===null?!!p&&typeof p==='object'&&text(p.hostId)&&text(p.instancePublicKey)&&text(p.confirmedInstanceFingerprint)&&text(p.workspaceId)&&!!p.manifest&&typeof p.manifest==='object'&&['namespaceIds','operations','receivers','purposes'].every(k=>strings(p[k]))&&Number.isSafeInteger(p.maxCalls)&&Number(p.maxCalls)>0&&Number.isSafeInteger(p.maxCostMicros)&&Number(p.maxCostMicros)>=0:p===null&&text(r.blockedReason));
+    }
+  }
   if (!validOwnerHttpContract(kind, value)) return false;
   const body = value as Record<string, unknown>;
   const segments = path.split("/");
@@ -143,9 +157,16 @@ export function validOwnerResponse(kind: OwnerHttpContract, path: string, value:
   if(kind==='personal-execution'){
     if(typeof input!=='string')return body.installed===true;
     const request=JSON.parse(input) as Record<string,unknown>;
+    if(request.action==='test.stop')return body.kind==='bounded_owner_test_stopped'&&body.windowId===request.windowId&&body.executionAuthorized===false;
     if(typeof request.action==='string'&&request.action.startsWith('integration.a2a.'))return personalA2AResponse(body,request);
     if(typeof request.action==='string'&&request.action.startsWith('integration.memory.'))return personalMemoryResponse(body as unknown as PersonalMemoryOwnerResult,{...request,action:request.action.slice('integration.'.length)} as PersonalMemoryOwnerRequest);
     if(request.action==='integration.pairing.list')return body.kind==='pairing_list'&&Array.isArray(body.items);
+    if(request.action==='integration.pairing.renewal.prepare')return body.kind==='pairing_status'&&body.connectionId===request.connectionId&&body.operationId===request.operationId&&body.setupId!==request.setupId&&body.grantExpiresAt===request.grantExpiresAt&&body.executionAuthorized===false;
+    if(request.action==='integration.pairing.task.get')return body.kind==='pairing_list'&&body.next===null&&Array.isArray(body.items)&&body.items.length<=1&&body.items.every(v=>v&&typeof v==='object'&&(v as Record<string,unknown>).connectionId===request.connectionId&&(v as Record<string,unknown>).executionAuthorized===false);
+    if(request.action==='integration.pairing.task.authorize'){
+      const input=request.input as {operationId?:unknown;hostId?:unknown;manifest?:{instanceId?:unknown}}|undefined;
+      return !!input&&body.kind==='pairing_status'&&body.connectionId===request.connectionId&&body.recoveryOf===null&&body.operationId===input.operationId&&body.hostId===input.hostId&&body.instanceId===input.manifest?.instanceId&&body.executionAuthorized===false;
+    }
     if(['integration.pairing.get','integration.pairing.resume','integration.pairing.import','integration.pairing.disposition.import'].includes(String(request.action)))return body.kind==='pairing_status'&&body.setupId===request.setupId&&body.executionAuthorized===false;
     if(request.action==='integration.pairing.reprepare'){
       const input=request.input as {operationId?:unknown;hostId?:unknown;manifest?:{instanceId?:unknown}}|undefined;
@@ -182,6 +203,7 @@ export function validOwnerResponse(kind: OwnerHttpContract, path: string, value:
     if(request.action==='hosts.bootstrap')return body.fileName==='anyvia-host.anyvia-host'&&typeof body.bootstrap==='object'&&body.bootstrap!==null;
     if(request.action==='hosts.restore')return typeof body.ticketPublicKey==='string'&&!!body.address;
     if(request.action==='hosts.pairing.approve')return typeof body.node_id==='string';
+    if(request.action==='hosts.certificate.recover'){const input=(request.request as {input?:{nodeId?:unknown}}|undefined)?.input;return !!input&&body.node_id===input.nodeId;}
     if(request.action==='hosts.manage')return body.nodeId===request.nodeId&&body.operation===request.operation&&body.recorded===true;
     if(request.action==='hosts.start'){const network=request.network as {bind?:unknown;port?:unknown}|undefined,address=body.address as {host?:unknown;port?:unknown}|undefined;return !!network&&!!address&&address.host===network.bind&&(network.port===0||address.port===network.port)&&typeof body.ticketPublicKey==='string';}
     if(request.action==='recovery.connect')return body.configured===true;

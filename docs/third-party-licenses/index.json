@@ -6,5 +6,13 @@
     "packageReadme": "https://github.com/jsumners/abstract-logging/blob/80dfaef91ee87008f4ed2b6e78921d383bccd406/Readme.md",
     "retrieved": "2026-09-29",
     "note": "Full notice from the published package Readme license link; upstream page uses current year. No project license reclassification."
+  },
+  "qrcode.react@4.2.0": {
+    "file": "nayuki-qr-code-generator-mit.txt",
+    "sha256": "5268a84dde283b89e0b810f958a6cc7a04adc6f5a435905d45a9d808685b5db3",
+    "source": "https://github.com/nayuki/QR-Code-generator/blob/d524de615364fe630040b208b4caa14b6cd8e526/Readme.markdown#license",
+    "packageReadme": "https://github.com/zpao/qrcode.react/blob/v4.2.0/CHANGELOG.md",
+    "retrieved": "2026-11-05",
+    "note": "Additional MIT notice for the QR Code Generator bundled inside qrcode.react; the package's own ISC license remains included separately."
   }
 }

@@ -86,11 +86,11 @@ it.skipIf(resolveBrowserEngine()!=='chromium').each(['unknown_prepare','unknown_
   await f.panel.getByRole('button',{name:'退出执行身份',exact:true}).click();await expect.poll(()=>panel.count()).toBe(0);
  }finally{await original.close();await f.close();}
 });
-it.skipIf(resolveBrowserEngine()!=='chromium')('keeps Original control recovery and pre-attempt cancellation reachable after scope expiry on the ordinary mobile page',async()=>{
- const f=await fixture(),original=await originalExecutionFixture();try{
+it.skipIf(resolveBrowserEngine()!=='chromium')('preserves a strict cost request from the ordinary mobile page and recovers that same unsubmitted control after scope expiry',async()=>{
+ const f=await fixture(),original=await originalExecutionFixture(Date.now());try{
   const a={...original.actor,scope:{...original.actor.scope,session:{id:'fixture-session',generation:'1'}}},authority={assert:async()=>{},assertCurrent:()=>{}},controls=new PersonalIntegrationOwnerControls(original.db,original.vault,authority,original.intents,original.permissions,original.commands,()=>null,()=>a.strongAuthAt);
-  const prepared=await controls.prepare(a,{action:'command.submit',draft:original.draft('PUBLIC-revoked-preview')});original.dispatch.revokeOwnerGrant(original.grant.id,original.grant.revision,original.expected);const current=original.vault.status();a.ownerBoundary={nodeId:current.nodeId!,authorityEpoch:current.authorityEpoch,vaultGeneration:current.vaultGeneration,restrictionSequence:current.restrictionSequence};
-  const status:PersonalIntegrationPairingStatus={kind:'pairing_status',setupId:'PUBLIC-control-ui',operationId:'PUBLIC-control-pair',connectionId:original.connection.connectionId,hostId:original.connection.hostId,instanceId:original.connection.instanceId,workspaceId:original.connection.manifest.workspaces[0]!.id,checkoutId:'PUBLIC-checkout',profileId:'PUBLIC-profile',revision:3,state:'active',phase:'active',grantExpiresAt:Date.now()-1,originalGrantState:'expired',probeExpiresAt:null,executionAuthorized:false,contractVersion:null,inviteExpiresAt:null,recoveryOf:null,recovery:null,fileName:'PUBLIC.json',file:null},calls:string[]=[];
+  const status:PersonalIntegrationPairingStatus={kind:'pairing_status',setupId:'PUBLIC-control-ui',operationId:'PUBLIC-control-pair',connectionId:original.connection.connectionId,hostId:original.connection.hostId,instanceId:original.connection.instanceId,workspaceId:original.connection.manifest.workspaces[0]!.id,checkoutId:'PUBLIC-checkout',profileId:'PUBLIC-profile',revision:3,state:'active',phase:'active',grantExpiresAt:original.grant.expiresAt,originalGrantState:'active',probeExpiresAt:null,executionAuthorized:false,contractVersion:null,inviteExpiresAt:null,recoveryOf:null,recovery:null,fileName:'PUBLIC.json',file:JSON.parse(readFileSync(new URL('../protocol/fixtures/host-integration-pairing-file.json',import.meta.url),'utf8')).file},calls:string[]=[];
+  status.file!.proposal.body.operations=['task.create','task.get'];status.file!.proposal.body.workspaces=original.connection.manifest.workspaces;
   await f.page.route('**/v3/owner/personal/execution',async route=>{
    if(route.request().method()==='GET'){const response=await route.fetch(),body=await response.json();return route.fulfill({response,json:{...body,recoveryState:'verified',recovery:{...body.recovery,state:'verified'},identityLink:{state:'active',revision:1}}});}
    const body=route.request().postDataJSON();
@@ -104,15 +104,24 @@ it.skipIf(resolveBrowserEngine()!=='chromium')('keeps Original control recovery 
    // in the browser Gateway and invalidate the actual login with a 403.
    if(body.action==='integration.memory.intents.list')return route.fulfill({json:{kind:'memory_intents',items:[],next:null}});
    if(!body.action.startsWith('integration.control.'))return route.continue();calls.push(body.action);
-   expect(body.connectionId).toBe(status.connectionId);let intent;
-   if(body.action==='integration.control.get')intent=await controls.get(a,status.connectionId);
+   let intent;
+   if(body.action==='integration.control.prepare'){expect(body.input.draft.connectionId).toBe(status.connectionId);intent=await controls.prepare(a,body.input);}
+   else if(body.action==='integration.control.get'){expect(body.connectionId).toBe(status.connectionId);intent=await controls.get(a,status.connectionId);}
    else if(body.action==='integration.control.cancel')intent=await controls.cancel(a,status.connectionId,body.id,body.expectedRevision);
    else throw Error('PUBLIC unexpected admission from recovery');
    return route.fulfill({json:{kind:'control_intent',connectionId:status.connectionId,intent}});
   });
   const cdp=await f.page.context().newCDPSession(f.page);await cdp.send('WebAuthn.enable');await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
   await f.panel.getByRole('button',{name:'登记本人认证器',exact:true}).click();await f.panel.getByText('已登记本人认证器。',{exact:true}).waitFor();await f.panel.getByRole('button',{name:'验证本人身份',exact:true}).click();
-  const recovery=f.panel.getByRole('region',{name:'继续已有配对',exact:true});await recovery.getByRole('button').filter({hasText:status.instanceId}).click();const controlsUi=recovery.getByRole('region',{name:'待处理控制恢复',exact:true});await controlsUi.getByRole('button',{name:'查询原控制记录',exact:true}).click();await expect.poll(()=>controlsUi.innerText()).toContain(prepared.operationId);await controlsUi.getByRole('button',{name:'取消尚未提交的控制',exact:true}).click();await expect.poll(()=>controlsUi.innerText()).toContain('cancelled');expect(calls).toEqual(['integration.control.get','integration.control.cancel']);expect(original.intents.inspect(a,status.connectionId,prepared.operationId)).toBeNull();
+  const recovery=f.panel.getByRole('region',{name:'继续已有配对',exact:true});await recovery.getByRole('button').filter({hasText:status.instanceId}).click();await recovery.getByRole('button',{name:'创建有界任务',exact:true}).click();
+  const editor=recovery.getByRole('region',{name:'任务、会话、计划与循环控制',exact:true}),strict=editor.getByLabel('要求严格执行费用上限',{exact:true});
+  expect(await strict.isChecked()).toBe(false);await editor.getByLabel('本次输入',{exact:true}).fill('PUBLIC bounded preview only');await editor.getByLabel('费用上限（微计费单位）',{exact:true}).fill('100');await strict.check();await editor.getByRole('button',{name:'核对本次操作',exact:true}).click();await editor.locator('pre').waitFor();
+  const preview=JSON.parse((await editor.locator('pre').textContent())!);expect(preview).toMatchObject({input:{text:'PUBLIC bounded preview only',memoryPackets:[],artifactRefs:[]},target:original.connection.manifest.workspaces[0],budget:{hardCostCap:true,maxCostMicros:'100',maxParallel:1}});
+  const prepared=(await controls.get(a,status.connectionId))!;expect(prepared.state).toBe('prepared');expect(original.intents.inspect(a,status.connectionId,prepared.operationId)).toBeNull();expect(calls.filter(v=>v==='integration.control.prepare')).toHaveLength(1);
+  expect(await f.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  original.dispatch.revokeOwnerGrant(original.grant.id,original.grant.revision,original.expected);const current=original.vault.status();a.ownerBoundary={nodeId:current.nodeId!,authorityEpoch:current.authorityEpoch,vaultGeneration:current.vaultGeneration,restrictionSequence:current.restrictionSequence};status.grantExpiresAt=Date.now()-1;status.originalGrantState='expired';status.file=null;
+  await f.page.reload();await f.page.getByLabel('Owner Token',{exact:true}).fill(owner);await f.page.getByRole('button',{name:'解锁',exact:true}).click();await f.panel.getByRole('button',{name:'验证本人身份',exact:true}).click();await recovery.getByRole('button').filter({hasText:status.instanceId}).click();
+  calls.length=0;const controlsUi=recovery.getByRole('region',{name:'待处理控制恢复',exact:true});await controlsUi.getByRole('button',{name:'查询原控制记录',exact:true}).click();await expect.poll(()=>controlsUi.innerText()).toContain(prepared.operationId);await controlsUi.getByRole('button',{name:'取消尚未提交的控制',exact:true}).click();await expect.poll(()=>controlsUi.innerText()).toContain('cancelled');expect(calls).toEqual(['integration.control.get','integration.control.cancel']);expect(original.intents.inspect(a,status.connectionId,prepared.operationId)).toBeNull();
  }finally{await original.close();await f.close();}
 });
 async function fixture(){
@@ -128,6 +137,14 @@ async function fixture(){
 }
 it('renders ordinary installation in mobile navigation and clears its setup surface after original Personal lock',async()=>{
   const f=await fixture();try{expect(await f.panel.innerText()).toContain('需要设置独立恢复节点');expect(await f.panel.getByRole('button',{name:'下载公开配对请求'}).count()).toBe(0);expect(await f.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect((await f.api('vault',{action:'lock'})).status).toBe(200);await expect.poll(()=>f.panel.count(),{timeout:15000}).toBe(0);}finally{await f.close();}
+});
+it('labels temporary automatic setup and restores ordinary confirmation with the exact Owner stop',async()=>{
+  const f=await fixture();try{
+    let active=true;const actions:string[]=[],windowId='PUBLIC-browser-test-window';
+    await f.page.route('**/v3/owner/personal/execution',async route=>{const request=route.request();if(request.method()==='GET'){const response=await route.fetch(),body=await response.json();return route.fulfill({response,json:{...body,testMode:{kind:'bounded_owner_test',active,windowId,hardStopAtMs:Date.now()+2700000,finalModelReview:'human_required'}}});}const body=request.postDataJSON()as {action:string;windowId?:string};actions.push(body.action);expect(body.action).toBe('test.stop');expect(body.windowId).toBe(windowId);active=false;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({kind:'bounded_owner_test_stopped',windowId,executionAuthorized:false})});});
+    await f.page.reload();await f.page.getByLabel('Owner Token',{exact:true}).fill(owner);await f.page.getByRole('button',{name:'解锁',exact:true}).click();await f.panel.getByRole('heading',{name:'临时联调已开启',exact:true}).waitFor();expect(await f.panel.getByRole('button',{name:'登记本人认证器',exact:true}).count()).toBe(0);expect(await f.panel.innerText()).toContain('最终模型请求的全文确认仍由本人完成');
+    await f.panel.getByRole('button',{name:'停止临时联调并恢复前置确认',exact:true}).click();await f.panel.getByRole('heading',{name:'临时联调已停止，前置确认已恢复',exact:true}).waitFor();await f.panel.getByRole('button',{name:'登记本人认证器',exact:true}).waitFor();expect(actions).toEqual(['test.stop']);expect(await f.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }finally{await f.close();}
 });
 // Presentation-only overlay after real browser login. This does not claim a
 // Recovery, Native approval, Host probe, or execution authorization occurred.
@@ -214,6 +231,30 @@ it.skipIf(resolveBrowserEngine()!=='chromium')('registers and logs in with actua
     expect(await hosts.getByRole('button',{name:'启用连接',exact:true}).isDisabled()).toBe(true);expect(await hosts.getByText('完成独立恢复节点和本人身份链接后，可以启用和管理执行设备。',{exact:true}).count()).toBe(1);
     expect(await f.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     const downloaded=f.page.waitForEvent('download');await f.panel.getByRole('button',{name:'下载公开配对请求',exact:true}).click();const file=await downloaded,path=await file.path();expect(path).not.toBeNull();const content=readFileSync(path!,'utf8');expect(JSON.parse(content).format).toBe('anyvia.recovery.pair-request/1');expect(content).not.toContain('PRIVATE KEY');expect(content).not.toContain(owner);
+    // Host recovery presentation uses the same real login; the approval and
+    // directory overlay below is synthetic. Real certificate/Owner transaction
+    // and TLS coverage lives in integration-host-certificate-recovery.test.ts.
+    const identity=await(await f.api('execution')).json(),recoveryFile={format:'anyvia.host.certificate-recovery/1',input:{nodeId:'PUBLIC-recovery-host',operationId:'PUBLIC-recovery-operation',previousCertificateThumbprint:Array(32).fill('AB').join(':'),issuedAt:Date.now()},enrollment:{input:{tenant:identity.tenantId,actorId:identity.actorId,deviceId:identity.deviceId}}};let recoveryCalls=0;
+    await f.page.route('**/v3/owner/personal/execution',async route=>{
+      if(route.request().method()==='GET'){const response=await route.fetch(),body=await response.json();return route.fulfill({response,json:{...body,recoveryState:'verified',recovery:{...body.recovery,state:'verified'},identityLink:{state:'active',revision:1}}});}
+      const body=route.request().postDataJSON();
+      if(body.action==='hosts.status')return route.fulfill({json:{state:'listening',identity:{certificate:'PUBLIC-fixture-certificate',installationId:'PUBLIC-fixture-installation',ticketPublicKey:'PUBLIC-fixture-ticket-key',fingerprint:Array(32).fill('CD').join(':'),address:{host:'127.0.0.1',port:12345}},reason:null,addresses:[]}});
+      if(body.action==='hosts.list')return route.fulfill({json:{observedAt:Date.now(),pending:[],nodes:[{nodeId:recoveryFile.input.nodeId,revision:'1',os:'darwin',arch:'arm64',keyThumbprint:'PUBLIC-fixture-key',state:'offline',lastSeenAt:0,connectionEpoch:'0'}]}});
+      if(body.action==='integration.pairing.list')return route.fulfill({json:{kind:'pairing_list',items:[],next:null}});
+      if(body.action==='hosts.certificate.recover'){recoveryCalls++;if(body.request.input.operationId==='PUBLIC-recovery-confirmed')return route.fulfill({json:{node_id:recoveryFile.input.nodeId}});expect(body.request).toEqual(recoveryFile);return route.abort('failed');}
+      return route.continue();
+    });
+    await f.panel.getByRole('button',{name:'重新核验最新水位',exact:true}).click();
+    const upload=hosts.getByLabel('原 Host 恢复请求文件',{exact:true}),recover=hosts.getByRole('button',{name:'确认恢复原 Host 证书',exact:true});
+    const confirmedFile={...recoveryFile,input:{...recoveryFile.input,operationId:'PUBLIC-recovery-confirmed'}};
+    await upload.setInputFiles({name:'confirmed-host-recovery.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(confirmedFile))});await recover.waitFor();expect(await recover.isDisabled()).toBe(true);
+    await hosts.getByLabel('已核对这是原 Host，仅恢复同一公钥的到期证书',{exact:true}).check();await recover.click();await expect.poll(()=>recoveryCalls).toBe(1);await hosts.getByText('已提交本次恢复。请在原 Host 查询同一恢复请求；未知结果不重新提交。',{exact:true}).waitFor();expect(await recover.count()).toBe(0);
+    await expect.poll(()=>upload.isEnabled()).toBe(true);expect(await hosts.getByRole('alert').count()).toBe(0);
+    await upload.setInputFiles({name:'host-recovery.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(recoveryFile))});await recover.waitFor();expect(await recover.isDisabled()).toBe(true);
+    await hosts.getByLabel('已核对这是原 Host，仅恢复同一公钥的到期证书',{exact:true}).check();await recover.click();await expect.poll(()=>recoveryCalls).toBe(2);await hosts.getByText('已提交本次恢复。请在原 Host 查询同一恢复请求；未知结果不重新提交。',{exact:true}).waitFor();expect(await recover.count()).toBe(0);
+    expect(await f.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await f.page.reload();await f.page.getByLabel('Owner Token',{exact:true}).fill(owner);await f.page.getByRole('button',{name:'解锁',exact:true}).click();await f.panel.getByRole('button',{name:'验证本人身份',exact:true}).click();
+    await upload.setInputFiles({name:'same-host-recovery.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(recoveryFile))});await hosts.getByText('已提交本次恢复。请在原 Host 查询同一恢复请求；未知结果不重新提交。',{exact:true}).waitFor();expect(await recover.count()).toBe(0);expect(recoveryCalls).toBe(2);
     await f.panel.getByRole('button',{name:'退出执行身份',exact:true}).click();await expect.poll(()=>f.panel.getByRole('button',{name:'下载公开配对请求',exact:true}).count()).toBe(0);expect(await hosts.count()).toBe(0);expect((await f.api('execution')).status).toBe(200);
     const status=await(await f.api('execution')).json();expect(status).toMatchObject({identityLink:{state:'unlinked',revision:0},recoveryState:'required',executionAuthorized:false});
   }finally{await f.close();}
@@ -293,6 +334,39 @@ it.skipIf(resolveBrowserEngine()!=='chromium')('ordinary Memory UI reconciles a 
 // Presentation fixture for the durable parent/child recovery handshake. Real
 // Original/Execution transaction and signature tests are separate; this is no
 // physical authenticator, actual Native fence or joint approval evidence.
+it.skipIf(resolveBrowserEngine()!=='chromium').each(['absent','persisted']as const)('first task authorization keeps a lost %s result query-only across browser reload',async outcome=>{
+ const f=await fixture();try{
+  const golden=JSON.parse(readFileSync(new URL('../protocol/fixtures/host-integration-pairing-file.json',import.meta.url),'utf8')),packet=golden.dispositionFile,invite=packet.invite,nativeKey=JSON.parse(readFileSync(new URL('../protocol/fixtures/integration/golden.json',import.meta.url),'utf8')).pairing.pinnedInstanceKey;
+  // The general disposition golden intentionally has no selected workspace.
+  // This presentation-only fixture must supply the first-task target explicitly.
+  packet.publicManifest.workspaces=structuredClone(invite.workspaces);
+  const parent:PersonalIntegrationPairingStatus={kind:'pairing_status',setupId:invite.inviteId,operationId:'PUBLIC-first-task-parent',connectionId:invite.connectionId,hostId:invite.hostId,instanceId:invite.octodeskInstanceId,workspaceId:invite.workspaces[0].id,checkoutId:golden.file.placement.checkoutId,profileId:golden.file.placement.profileId,revision:2,state:'proposed',phase:null,grantExpiresAt:invite.maxGrantExpiresAt,originalGrantState:'expired',probeExpiresAt:null,executionAuthorized:false,fileName:'PUBLIC-old.json',file:null,contractVersion:invite.contractVersion,inviteExpiresAt:invite.expiresAt,recoveryOf:null,recovery:{fenceId:packet.disposition.fenceId,fenceRevision:packet.disposition.fenceRevision,fencedAt:packet.disposition.fencedAt,reason:packet.disposition.reason,dispositionDigest:integrationDigest(packet),replacementSetupId:null,inputTemplate:{hostId:invite.hostId,manifest:packet.publicManifest,instancePublicKey:nativeKey,confirmedInstanceFingerprint:packet.publicManifest.instanceFingerprint,workspaceId:invite.workspaces[0].id,namespaceIds:[],operations:['task.get'],receivers:[],purposes:['user-request'],maxCalls:16,maxCostMicros:0}}};
+  let child:PersonalIntegrationPairingStatus|null=null;const posts:unknown[]=[],calls:string[]=[];
+  await f.page.route('**/v3/owner/personal/execution',async route=>{
+   const req=route.request();if(req.method()==='GET'){const response=await route.fetch(),body=await response.json();return route.fulfill({response,json:{...body,recoveryState:'verified',recovery:{...body.recovery,state:'verified'},identityLink:{state:'active',revision:1}}});}
+   const body=req.postDataJSON();if(body.action==='hosts.status')return route.fulfill({json:{state:'stopped',identity:null,reason:null,addresses:[]}});if(body.action==='hosts.list')return route.fulfill({json:{observedAt:Date.now(),nodes:[],pending:[]}});
+   if(!String(body.action).startsWith('integration.pairing.'))return route.continue();calls.push(body.action);
+   if(body.action==='integration.pairing.list')return route.fulfill({json:{kind:'pairing_list',items:[parent],next:null}});
+   if(body.action==='integration.pairing.get')return route.fulfill({json:body.setupId===parent.setupId?parent:child});
+   if(body.action==='integration.pairing.task.get'){expect(body.connectionId).toBe(parent.connectionId);return route.fulfill({json:{kind:'pairing_list',items:child?[child]:[],next:null}});}
+   if(body.action==='integration.pairing.task.authorize'){
+    posts.push(body);expect(body.confirmed).toBe(true);expect(body.setupId).toBe(parent.setupId);expect(body.connectionId).toBe(parent.connectionId);expect(body.dispositionDigest).toBe(parent.recovery!.dispositionDigest);expect(body.input).toMatchObject({operations:['task.get','task.create','task.cancel'],receivers:[invite.workspaces[0].modelId],namespaceIds:[],maxCalls:16,maxCostMicros:20000});
+    if(outcome==='persisted')child={...parent,setupId:'PUBLIC-first-task-epoch-2',operationId:body.input.operationId,revision:1,state:'intent',originalGrantState:'missing',grantExpiresAt:body.input.grantExpiresAt,recovery:null,inviteExpiresAt:null};
+    return route.fulfill({status:409,json:{error:'PUBLIC unknown first task authorization'}});
+   }
+   throw Error('Unexpected first task action '+body.action);
+  });
+  const cdp=await f.page.context().newCDPSession(f.page);await cdp.send('WebAuthn.enable');await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
+  await f.panel.getByRole('button',{name:'登记本人认证器',exact:true}).click();await f.panel.getByText('已登记本人认证器。',{exact:true}).waitFor();await f.panel.getByRole('button',{name:'验证本人身份',exact:true}).click();
+  const recovery=f.panel.getByRole('region',{name:'继续已有配对',exact:true});await recovery.getByRole('button').filter({hasText:parent.instanceId}).click();
+  const section=recovery.getByRole('region',{name:'原连接的首次任务授权',exact:true}),prepare=section.getByRole('button',{name:'准备原连接的新任务授权',exact:true});
+  expect(await prepare.isDisabled()).toBe(true);await section.getByRole('checkbox').check();await prepare.click();await recovery.getByRole('alert').filter({hasText:'PUBLIC unknown first task authorization'}).waitFor();expect(posts).toHaveLength(1);expect(await prepare.isDisabled()).toBe(true);
+  await f.page.reload();await f.page.getByLabel('Owner Token',{exact:true}).fill(owner);await f.page.getByRole('button',{name:'解锁',exact:true}).click();await f.panel.getByRole('button',{name:'验证本人身份',exact:true}).click();await recovery.getByRole('button').filter({hasText:parent.instanceId}).click();
+  expect(await prepare.isDisabled()).toBe(true);expect(await section.getByRole('checkbox').isChecked()).toBe(false);await section.getByRole('button',{name:'查询原任务授权准备结果',exact:true}).click();
+  if(outcome==='persisted')await recovery.getByText('原准备意图已保存，尚未发布邀请',{exact:true}).waitFor();else expect(await prepare.isDisabled()).toBe(true);
+  expect(posts).toHaveLength(1);expect(calls).not.toContain('integration.pairing.reprepare');expect(calls).not.toContain('integration.pairing.prepare');expect(parent.recovery!.replacementSetupId).toBeNull();
+ }finally{await f.close();}
+});
 it.skipIf(resolveBrowserEngine()!=='chromium').each(['expired','stale'] as const)('ordinary %s recovery queries the same child after a lost replacement response and never republishes the old invite',async originalGrantState=>{
  const f=await fixture();try{
   const golden=JSON.parse(readFileSync(new URL('../protocol/fixtures/host-integration-pairing-file.json',import.meta.url),'utf8')),packet=golden.dispositionFile,invite=packet.invite,nativeKey=JSON.parse(readFileSync(new URL('../protocol/fixtures/integration/golden.json',import.meta.url),'utf8')).pairing.pinnedInstanceKey;

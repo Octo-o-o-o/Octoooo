@@ -20,6 +20,7 @@ export function PersonalExecutionSetup({client,expected}:{client:OwnerClient;exp
     return()=>{controller.abort();off();WebAuthnAbortService.cancelCeremony();};
   },[client,expected.nodeId,expected.authorityEpoch,expected.vaultGeneration,expected.restrictionSequence]);
   useEffect(()=>{if(!session)return;const timer=setTimeout(()=>{setSession(null);setConfirmed(false);},Math.max(0,session.strongAuthAt+300000-Date.now()));return()=>clearTimeout(timer);},[session]);
+  useEffect(()=>{if(!status?.testMode?.active)return;const controller=lifetime.current;if(!controller)return;const timer=setInterval(()=>{if(!inflight.current)void refresh(controller).catch(e=>{if(!controller.signal.aborted)setError(String(e));});},2000);return()=>clearInterval(timer);},[status?.testMode?.windowId,status?.testMode?.active,client]);
   function assertCurrent(controller:AbortController){if(controller.signal.aborted||lifetime.current!==controller)throw Error(t('owner.execution.changed'));}
   async function request<T>(body:object,controller:AbortController):Promise<T>{assertCurrent(controller);const result=await client.request<T>(path,{method:'POST',body:JSON.stringify(body),signal:controller.signal});assertCurrent(controller);return result;}
   async function refresh(controller:AbortController){assertCurrent(controller);const next=await client.request<PersonalExecutionStatus>(path,{signal:controller.signal});assertCurrent(controller);setStatus(next);}
@@ -28,7 +29,10 @@ export function PersonalExecutionSetup({client,expected}:{client:OwnerClient;exp
   async function login(controller:AbortController){const ceremony=await request<{id:string;options:PublicKeyCredentialRequestOptionsJSON}>({action:'login.options'},controller),response=await startAuthentication({optionsJSON:ceremony.options});assertCurrent(controller);const next=await request<PersonalExecutionSession>({action:'login.finish',id:ceremony.id,response},controller);setSession(next);setConfirmed(false);}
   async function downloadRequest(controller:AbortController){if(!session)throw Error(t('owner.execution.changed'));const file=await request<PersonalExecutionRecoveryRequest>({action:'recovery.request',expected,csrf:session.csrf},controller);const url=URL.createObjectURL(new Blob([file.content],{type:'application/json'})),link=document.createElement('a');try{link.href=url;link.download=file.fileName;link.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),0);}}
   const sameOrigin=!!status&&status.origin===window.location.origin;
+  const automatic=status?.testMode?.active===true;
   return <section className="personal-execution" aria-label={t('owner.execution.title')}><h2>{t('owner.execution.title')}</h2><p>{t('owner.execution.intro')}</p>{error&&<p role="alert">{error}</p>}{status&&<>
+    {status.testMode&&<div role="status"><h3>{automatic?t('owner.execution.testActive'):t('owner.execution.testStopped')}</h3>{automatic&&<p>{t('owner.execution.testInstructions')}</p>}<p>{t('owner.execution.testDeadline',{p1:new Date(status.testMode.hardStopAtMs).toLocaleTimeString()})}</p>{automatic&&<button disabled={busy} onClick={()=>void run(async controller=>{await request({action:'test.stop',expected,windowId:status.testMode!.windowId},controller);setSession(null);setConfirmed(false);await refresh(controller);})}>{t('owner.execution.testStop')}</button>}</div>}
+    {!automatic&&<>
     <p>{status.strongAuthenticationRegistered?t('owner.execution.registered'):t('owner.execution.registerRequired')}</p>
     {!sameOrigin?<p>{t('owner.execution.sameOrigin')} <a href={status.origin+'/owner#o-connections'} rel="noreferrer">{t('owner.execution.openStrong')}</a></p>:<fieldset disabled={busy}><legend>{t('owner.execution.auth')}</legend>{!status.strongAuthenticationRegistered?<button onClick={()=>void run(register)}>{t('owner.execution.register')}</button>:<button onClick={()=>void run(login)}>{t('owner.execution.login')}</button>}{session&&<button onClick={()=>void run(async controller=>{await request({action:'session.logout',csrf:session.csrf},controller);setSession(null);setConfirmed(false);})}>{t('owner.execution.logout')}</button>}</fieldset>}
     <p role="status">{status.recoveryState==='verified'?t('owner.execution.recoveryVerified'):status.recoveryState==='required'?t('owner.execution.recoveryRequired'):t('owner.execution.recoveryUnavailable')}</p>
@@ -38,5 +42,6 @@ export function PersonalExecutionSetup({client,expected}:{client:OwnerClient;exp
     {sameOrigin&&<PersonalIntegrationAuthenticators client={client} expected={expected}/>}
     {session&&sameOrigin&&<PersonalExecutionHosts client={client} expected={expected} session={session} ready={status.recoveryState==='verified'&&status.identityLink.state==='active'}/>}
     {session&&sameOrigin&&<PersonalExecutionOctodesk client={client} expected={expected} session={session} ready={status.recoveryState==='verified'&&status.identityLink.state==='active'}/>}
+    </>}
   </>}</section>;
 }

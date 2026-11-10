@@ -24,7 +24,7 @@ class PersonalOnDeviceSpeech(private val context:Context,private val publish:(St
  fun cancel(){main();fence.cancel();release();publish("","本次语音已取消，未修改草稿",false)}
  fun start(){
   main();fence.cancel();release()
-  if(!available()){publish("","此系统没有可用的本机识别；未切换到远端转写",false);return}
+  if(Build.VERSION.SDK_INT<31 || !available()){publish("","此系统没有可用的本机识别；未切换到远端转写",false);return}
   if(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){publish("","麦克风权限未授予；未录音",false);return}
   val ticket=fence.begin()
   try{

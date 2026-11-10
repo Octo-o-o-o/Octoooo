@@ -3,6 +3,7 @@ import { pnpmInvocation } from "../src/test-support/toolchain.js";
 import { runtimePackages } from "./native-runtime.js";
 import { copyRuntimeDependencies } from "./copy-runtime-dependencies.js";
 import { compileTypeScript } from "./compile-typescript.js";
+import { appendSupplementalLicense, type SupplementalLicense } from "./supplemental-license.js";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { cpSync, existsSync, lstatSync, readlinkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, readdirSync, writeFileSync } from "node:fs";
@@ -91,15 +92,9 @@ for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>{void gateway
       const text = readme ? readFileSync(join(dir, readme), "utf8") : "";
       if (/(?:^|\n)License\s*\n[-=]+/u.test(text) && text.includes("Permission is hereby granted, free of charge") && text.includes("THE SOFTWARE IS PROVIDED")) texts = `${readme} (contains the package's full MIT notice)\n${text}`;
     }
-    if (!texts) {
-      const supplied = JSON.parse(readFileSync("docs/third-party-licenses/index.json", "utf8")) as Record<string, { file: string; sha256: string; source: string }>;
-      const notice = supplied[`${metadata.name}@${metadata.version}`];
-      if (notice) {
-        const bytes = readFileSync(join("docs/third-party-licenses", notice.file));
-        if (createHash("sha256").update(bytes).digest("hex") !== notice.sha256) throw new Error("Third-party notice snapshot drift");
-        texts = `Upstream license notice: ${notice.source}\n${bytes.toString("utf8")}`;
-      }
-    }
+    const supplied = JSON.parse(readFileSync("docs/third-party-licenses/index.json", "utf8")) as Record<string, SupplementalLicense>;
+    const notice = supplied[`${metadata.name}@${metadata.version}`];
+    texts = appendSupplementalLicense(texts, notice, "docs/third-party-licenses");
     if (!texts) throw new Error(`Missing third-party license text: ${metadata.name}@${metadata.version}`);
     components.set(`${metadata.name}@${metadata.version}`, { type: "library", name: metadata.name, version: metadata.version, licenses: [{ expression: metadata.license ?? "NOASSERTION" }] });
     notices.set(`${metadata.name}@${metadata.version}`, `${metadata.name}@${metadata.version} (${metadata.license ?? "see package"})\n${texts}`);

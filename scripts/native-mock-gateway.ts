@@ -1,7 +1,7 @@
 import { consumptionConfig, consumptionReader } from "../tests/helpers/consumption.js";
 import { createServer } from "node:http";
 import { createServer as createTcpServer, connect, type Socket } from "node:net";
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -9,10 +9,12 @@ import { Gateway } from "../src/gateway.js";
 import { UsageFacts, usageKey } from "../src/usage-facts.js";
 import { sourceIdentityKey } from "../src/source-observations.js";
 import { validR6Contract } from "../src/contracts-r6.js";
+import { ensurePrivateDirectory } from "../apps/gateway/src/private-fs.js";
 
 // Standalone synthetic server. Never imports local-env or connects a provider.
 // 真实 Gateway 已提供 POST /v1/assistant/turns 与 /v1/assistant/confirmations，配对后即可给 App Intents 使用。
-const dir = mkdtempSync(join(tmpdir(), "octoooo-native-mock-"));
+const dir = join(tmpdir(), `octoooo-native-mock-${randomUUID()}`);
+ensurePrivateDirectory(dir);
 const owner = "native-fixture-owner-0123456789012345";
 const source = "native-fixture-source-0123456789012345";
 const faultProxy = process.argv.includes("--fault-proxy");
@@ -46,7 +48,7 @@ const exportIndex = process.argv.indexOf("--export-golden");
 const exportDir = exportIndex < 0 ? null : resolve(process.argv[exportIndex + 1] ?? "");
 if (exportDir !== null) mkdirSync(exportDir, { recursive: true });
 const goldenBindings = new Map<string, { token: string; cursor: string }>();
-const granted = new Set<string>(); let pairingApprovals = 0; let pairingBusy = false; let shuttingDown = false;
+const granted = new Set<string>(); let pairingApprovals = 0; let pairingBusy = false; let pairingPaused = false; let shuttingDown = false;
 const grant = {source_ids:[],activity_ids:activityIDs,source_keys:[sourceIdentityKey(observation,observation.native_id),usageKey(usage)],include_history:true};
 async function ownerRequest(path: string, method: string, body: unknown) {
   const response = await fetch(address.url+path,{method,headers:{Authorization:`Bearer ${owner}`,"Content-Type":"application/json","Octoooo-Protocol-Version":"1.1.0"},body:JSON.stringify(body)});
@@ -54,9 +56,14 @@ async function ownerRequest(path: string, method: string, body: unknown) {
   return response;
 }
 const timer = setInterval(() => { void (async () => {
-  if (pairingBusy || shuttingDown) return; pairingBusy = true;
+  if (pairingBusy || pairingPaused || shuttingDown) return; pairingBusy = true;
   try {
+    const pendingResponse = await fetch(address.url+"/v1/pairings",{headers:{Authorization:`Bearer ${owner}`}});
+    if (!pendingResponse.ok) throw new Error("fixture pairing list failed");
+    const pending = await pendingResponse.json() as {pairings:Array<{code:string}>};
+    const liveCodes = new Set(pending.pairings.map(row=>row.code));
     for (const pairing of gateway.store.listPendingPairings(new Date().toISOString())) {
+      if (!liveCodes.has(pairing.code)) continue;
       if (!["apple-", "android-", "display-", "harmony-"].some(prefix => pairing.device_id.startsWith(prefix))) continue;
       const profile = pairing.requested_profile === null ? {} : JSON.parse(pairing.requested_profile) as Record<string,string>;
       const readonly = ["wearable","ambient","iot"].includes(profile.form_factor ?? "");
@@ -92,6 +99,10 @@ const timer = setInterval(() => { void (async () => {
 })(); },200);
 const control = createServer((req,res)=>{ void (async()=>{
   res.setHeader("Content-Type","application/json");res.setHeader("Cache-Control","no-store");
+  if (req.method === "POST" && ["/pairing-pause", "/pairing-resume"].includes(req.url ?? "")) {
+    pairingPaused = req.url === "/pairing-pause";
+    res.end(JSON.stringify({ pairingPaused })); return;
+  }
   if (faultProxy && req.method === "POST" && ["/offline", "/online"].includes(req.url ?? "")) {
     offline = req.url === "/offline";
     if (offline) for (const socket of proxySockets) socket.destroy();
@@ -104,7 +115,10 @@ const control = createServer((req,res)=>{ void (async()=>{
       if (!response.ok || !validR6Contract("delta-page",delta)) throw new Error("Invalid exported delta");
       writeFileSync(join(exportDir,"delta-read.json"),JSON.stringify(delta,null,2));
     }
-    res.end(JSON.stringify({paired:granted.size,pairing_approvals:pairingApprovals,read:activityIDs.filter(id=>gateway.store.getActivity(id)?.read_at!=null).length,dismissed:activityIDs.filter(id=>gateway.store.getActivity(id)?.status==="dismissed").length,source_status:gateway.observations.list()[0]?.status}));return;
+    const pendingResponse=await fetch(address.url+"/v1/pairings",{headers:{Authorization:`Bearer ${owner}`}});
+    if(!pendingResponse.ok)throw new Error("fixture pairing list failed");
+    const pending=await pendingResponse.json() as {pairings:unknown[]};
+    res.end(JSON.stringify({paired:granted.size,pairing_approvals:pairingApprovals,pending_pairings:pending.pairings.length,read:activityIDs.filter(id=>gateway.store.getActivity(id)?.read_at!=null).length,dismissed:activityIDs.filter(id=>gateway.store.getActivity(id)?.status==="dismissed").length,source_status:gateway.observations.list()[0]?.status}));return;
   }
   if(req.method === "POST" && req.url === "/revoke") {
     for(const id of granted) await ownerRequest(`/v1/owner/devices/${id}/query-grant`,"PUT",{source_ids:[],activity_ids:[],source_keys:[],include_history:false});

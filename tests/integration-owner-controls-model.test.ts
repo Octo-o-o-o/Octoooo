@@ -26,6 +26,13 @@ it('renews the independent actual lease revision and resumes only the exact reco
  expect(renew.draft).toMatchObject({objectId:f.entity.id,expectedRevision:'19'});expect(lease).toEqual({...f.entity.lease,revision:'7',issuedAt:f.now,expiresAt:Math.min(f.now+f.entity.lease.budget.maxDurationMs,f.connection.grantExpiresAt)});
  const resumed=buildOwnerControl(f.connection,'loop.resume',f.entity,{...f.fields,maxTokens:'999999'},f.now,()=> 'PUBLIC-resume');expect(resumed.draft.payload).toEqual({lease:f.entity.lease,checkpoint:f.entity.checkpoint,strongAuthRef:'pending-original-authentication'});
 });
+it('preserves the explicit hard cost requirement in a new task without treating the amount alone as a hard limit',()=>{
+ const f=fixture(),soft=buildOwnerControl(f.connection,'task.create',null,f.fields,f.now,()=> 'PUBLIC-soft-task');
+ expect((soft.draft.payload as IntegrationCommand<'task.create'>['payload']).budget).toMatchObject({hardCostCap:false,maxCostMicros:'1000'});
+ const hard=buildOwnerControl(f.connection,'task.create',null,{...f.fields,hardCostCap:true},f.now,()=> 'PUBLIC-hard-task');
+ expect((hard.draft.payload as IntegrationCommand<'task.create'>['payload']).budget).toEqual({...f.entity.lease.budget,maxIterations:1,maxIdleIterations:1,maxDurationMs:60000,maxTokens:'256',maxCostMicros:'1000',maxToolCalls:0,maxParallel:1,hardCostCap:true});
+ expect(()=>buildOwnerControl(f.connection,'task.create',null,{...f.fields,hardCostCap:undefined as unknown as boolean},f.now)).toThrow('INVALID_REQUEST');
+});
 it('refuses plan resume without a Native lease projection instead of inventing it from object revision',()=>{
  const f=fixture(),plan:IntegrationEntity={entityType:'plan',id:'plan/原对象',revision:'99',nativeIds:{...f.entity.nativeIds,loopId:null,planId:'plan/原对象'},updatedAt:f.now,title:'PUBLIC plan',state:'paused',steps:[],budget:f.entity.lease.budget,lease:null,progress:{phase:'paused',completed:0,total:1,updatedAt:f.now,stale:false,summary:''},checkpoint:f.entity.checkpoint,stopUnconfirmed:false};
  expect(()=>buildOwnerControl(f.connection,'plan.resume',plan,f.fields,f.now)).toThrow('NATIVE_PLAN_LEASE_REQUIRED');

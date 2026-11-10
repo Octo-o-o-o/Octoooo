@@ -11,6 +11,7 @@ import type {IntegrationPairingSetup} from '../adapters/sqlite/personal-integrat
 import type {PairingApprovalIntent,PairingProbeIntent,PairingDirectoryEvidence} from '../adapters/sqlite/personal-integration-pairing-completion-types.js';
 import type {PersonalIntegrationPairingPlacement} from './personal-integration-pairing-placement.js';
 import {personalOwnerExecutionDatabase} from './personal-execution-owner-database.js';
+import {boundedTestDirectoryAuthorization} from './personal-integration-test-placement.js';
 
 /** Original scope is checked again at the actual Execution commit, after
  * any queued transaction. Directory facts do not grant Native execution. */
@@ -54,14 +55,16 @@ export class PersonalIntegrationPairingCompletionPlacement implements Integratio
   }
   async beginProbe(actor:IntegrationActor,setup:IntegrationPairingSetup,intent:PairingProbeIntent){
     await this.identities.assert(actor,true);this.assertCurrent(actor,setup,false);
-    await new IntegrationHostDirectory(this.owner(actor,setup)).beginPairingProbe(actor.scope,setup.host.hostId,setup.selection,actor.strongAuthAt,{...intent,setupId:setup.id});
+    const input={...intent,setupId:setup.id,...(setup.renewalOf?{renewal:true as const}:{})};
+    await new IntegrationHostDirectory(this.owner(actor,setup),boundedTestDirectoryAuthorization(actor,this.identities.ownerCommitFence(actor),setup,'beginPairingProbe',{input:setup.selection,intent:input})).beginPairingProbe(actor.scope,setup.host.hostId,setup.selection,actor.strongAuthAt,input);
   }
   async approve(actor:IntegrationActor,setup:IntegrationPairingSetup,intent:PairingApprovalIntent){
     await this.identities.assert(actor,true);this.assertCurrent(actor,setup,false);
-    await new IntegrationHostDirectory(this.owner(actor,setup)).approve(actor.scope,setup.host.hostId,intent,actor.strongAuthAt);
+    await new IntegrationHostDirectory(this.owner(actor,setup),boundedTestDirectoryAuthorization(actor,this.identities.ownerCommitFence(actor),setup,'approve',intent)).approve(actor.scope,setup.host.hostId,intent,actor.strongAuthAt);
   }
   async activate(actor:IntegrationActor,setup:IntegrationPairingSetup){
     await this.identities.assert(actor,true);this.assertCurrent(actor,setup,false);
-    await new IntegrationHostDirectory(this.owner(actor,setup)).activateProfile(actor.scope,setup.host.hostId,{setupId:setup.id,profileId:setup.profileId,selection:setup.selection},actor.strongAuthAt);
+    const input={setupId:setup.id,profileId:setup.profileId,selection:setup.selection};
+    await new IntegrationHostDirectory(this.owner(actor,setup),boundedTestDirectoryAuthorization(actor,this.identities.ownerCommitFence(actor),setup,'activateProfile',input)).activateProfile(actor.scope,setup.host.hostId,input,actor.strongAuthAt);
   }
 }

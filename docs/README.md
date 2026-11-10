@@ -1,8 +1,54 @@
 # Anyvia 文档入口
 
+[Android 与 Windows 配对反馈验证记录（11-06）](implementation/2026-11-06-android-windows-pairing-feedback.md)：记录手机扫码、取消、成功确认及 Windows 托盘退出的真实测试，并区分其他设备模拟验证和未完成项。
+
+[圆屏无线配网与设备配对设计候选（11-06，未完成）](implementation/2026-11-06-round-wireless-pairing.md)：记录电池独立使用、无线首次配置和设备专用局域网入口的交互与安全边界；尚未实现或真机验收。
+
 [Code Simplifier 分阶段梳理（10-25）](plan/2026-10-25-code-simplifier.md) · [后续批次与验证（10-25）](implementation/2026-10-25-code-simplifier-continuation.md)：用量、统计、Host 版本及原生托盘的行为等价整理；本轮本机整合记录见清理报告，历史验证与未验范围保持原状态。
 
+[Source15确认框修复及新三端续期整链：独立复核通过（10-29）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-29-source15-renewal-ui-offline-result.md)：新case12同GUI两次准备、实际续期与旧准备失效、Host探针/Root激活及正常退出通过；四图和几何数据证明1100宽及800×600下凭据确认框完整可核对。Windows原87项专项已通过，未重跑完整gate。当前原实例目录设备号变化后的受限恢复管理入口仍需补齐/核实，不能直接叫本人重复选目录；原实例迁移/证书/系统凭据及真实单次许可未完成，`READY_FOR_OWNER_TEST=false`。0真实新Task/provider，不开45分钟窗口，旧任务与预留保持。
+
+[三端续期整链与Windows权限：离线验证通过（10-29）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-29-joint-renewal-offline-result.md)：同一冻结候选和同一轮公共实例实际完成Root→Host→Native续期、同GUI两次凭据准备、旧准备失效、新探针/Root激活及正常停止；旧七类Native记录和Root/Host预留保持，0真实新Task/provider。Windows原87项全部专项复测通过。仍需处理确认弹窗长摘要裁切及原实例证书/迁移/系统凭据，真实单次许可和模型正文未批准，`READY_FOR_OWNER_TEST=false`；不开真实45分钟窗口。下方构建报告是前一阶段证据，其整链NOT_RUN和87项FAIL由本条补充当前结果，历史日志不改写。
+
+[Windows 87项权限失败：当前专项验证通过（10-29）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-29-windows-permission-validation.md)：同一固定Node下，普通进程三个符号链接探针均EPERM，管理员桥均成功；四套290 PASS、2项既有macOS SKIP，87个旧失败全名逐项映射到当前PASS并独立复核。未修改系统权限或门禁，旧完整gate退出1仍保留，本次不是完整门禁重跑。三端续期结果另行记录。
+
+[Native构建、GUI与未激活操作包：离线交付（10-29）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-29-native-build-gui-offline-result.md)：新增18项构建失败已通过依赖拆分和实测预算分配处理，固定总量/首屏上限不提高；Native普通构建、实际公共恢复与追加GUI、两次正常准备、管理与停止路径已有证据。最终Root C5-D4与Native Source14-4/Runtime14-3及未激活操作包通过四份完整安装树核验。完整三端产品续期、原实例证书/迁移/系统凭据和最终单次模型尚未验收，Windows完整gate的87项既有EPERM失败保留，`READY_FOR_OWNER_TEST=false`。不开真实45分钟窗口，旧任务未决、不重放、不自动调度；下方252项FAIL为之前候选的历史记录。
+
+[追加许可、184恢复与正常凭据：离线功能验证完成（10-29）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-29-追加许可与184恢复离线实施)：追加许可、184恢复/停止、旧任务隔离及正常凭据准备已实施，实际Electron公共完整Task路径独立复跑通过，最终消费3.36秒低于原5秒限制。Native正常build仍有252项体积预算失败（相对Source11新增18项），真实操作包、证书/迁移/系统凭据与最终模型正文尚未验收，`READY_FOR_OWNER_TEST=false`。未开启新的45分钟窗口；旧 Task/Goal/unknown 与费用预留保留。Q11实际新 Task/新尝试及预算仍待具体准备后集中确认。下列 READY 记录均为相应日期与候选的历史准备，不代表当前可启动真实模型测试。
+
+[C10 / OPS3原任务核实准备完成（10-27）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-c10与ops3原任务核实准备完成)：限定READY_FOR_OWNER_RECONCILIATION。双端实现、独立P1/P2复评、Mac加载及同一false模板准备通过；新窗口只查询原任务，0新Task/0模型，旧unknown/费用pending及已消耗Goal保留。完整门禁Windows前置失败和Native237项体积FAIL未改绿；需本人新的明确开始，真实原实例/业务/费用仍未验。
+
+[Native source8产品复评通过，零执行操作仍在准备（10-27，NOT_READY）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-native-source8产品复评与零执行操作准备)：严格空Source准备、恢复专用Main及窗口IPC修复完成独立窄复评；Mac运行清单45212文件实际比对无漂移，隔离冷启动正常。完整build仍237项体积FAIL；共同操作包尚未就绪，原Task unknown/费用pending及永久Goal保留，禁止第二Task或模型尝试。
+
+[原任务回执恢复 C10：软件验证通过，整体仍 NOT_READY（10-27）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-c10原任务单次回执核实的软件验证)：Host只查询原effect并提交其回执，主动中断慢响应；Mac 133项、Windows40项相关用例及构建/types/lint/边界/共同检查通过，独立复评闭环实际发现的P1。Native空Source准备路径与恢复资格仍在实施；原Task1/provider0/费用pending及永久Goal不变，不自动开窗或创建第二任务。
+
+[第六窗：续期激活完成，原任务待核实（10-27，当前 NOT_READY）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-第六窗续期激活与已接纳任务保留)：同连接续期及 Root 激活实际成功，唯一任务已创建；知识库外发确认先于最终模型全文卡片出现，未批准，provider 尝试为 0。任务超时后保留 unknown/reconciling、费用待核实，双方正常停止、窗口永久关闭。正在离线修复准备路径并补齐仅查询原任务的正式结案流程；永久 Goal 已消耗，不准创建第二个任务。下方 READY v6 为开窗前的历史准备结论。
+
+[原连接自动流程：集中测试准备 READY v6（10-27）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-c9与native-v9集中测试准备)：C9补齐正式批准意图未应用的承接与失败阶段，Native v9精确处理第五窗故障lease；124项相关测试、新独立源码23项和操作16项、两端冻结/合同/冷检通过。旧窗口永久关闭，当前无服务/新Task/模型；新模板false，需本人新的45分钟开始，普通解锁和最终全文本人确认保留。
+
+[第五窗停止与承接修复期间记录（历史，10-27）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-第五窗停止与持久化批准意图承接)：本窗 Root AUTH_REVOKED、双方正常退出，Native 原 C 租约承接与 89 表准入实际通过，退出后 14 表查询仍 C 且无新 context/D/Task/provider。该阶段为 NOT_READY；后续完成情况见上方 READY v6，不复用本窗或重放 C。
+
+[原连接自动流程：集中测试准备 READY v5（10-27）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-c8与native-v8最终集中测试准备)：C8恢复并发与已批准C承接已完成，Native v8精确故障lease操作冻结；软件验证、两端独立复核与最终只读冷检通过。新模板仍false，服务停止、真实模型0；需本人新的45分钟开始，普通解锁及最终全文本人确认保留，历史全仓门禁红项与真实未验状态不升级。
+
+[恢复并发与已批准续期承接：离线验证通过，操作冻结中（10-27）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-并发恢复与已批准未完成续期的离线验证)：C8 Mac构建、types、边界、lint及102项相关测试通过，后继语义和唯一Task提交另有独立复核；当前仍NOT_READY，等待两端精确故障lease操作及最终冻结复核，未开新真实窗口或调用模型。
+
+[自动前置实测：批准与探测已完成，激活前保护性停止（10-27）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-自动续期实测与激活前停止)：第四窗无Task/provider；Recovery并发P1已独立复现，保留已提交审批、schema183及故障lease，正在修复并准备正式后继。旧READY v4为历史，当前NOT_READY，不复活旧scope或自动开窗。
+
+[前置确认自动化：测试准备 READY v4（10-27）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-27-有界自动前置流程的测试准备)：默认关闭的同连接测试授权已补齐；Owner/Native前置续期、文件往返与探测自动，普通解锁和最后模型全文本人确认保留。永久Goal、共同停止、实际操作依赖及独立窄复核通过；旧窗口关闭，新模板false，实际模型0，完整门禁红项和联合未验状态分列。
+
+[Anyvia 企业版：能力对应、价值假设与竞品格局（10-26）](research/anyvia-2192/report.md)：八类企业需求四态映射、4 条价值假设、13 个竞品逐页核对、差异化裁决与 6 条反向证据。结论为不做企业版平台，只保留「受监管/气隙环境的自托管 Agent 端点与注意力层」窄场景；企业线须为独立发行版、不改个人版数据模型。Pro 第 1 轮因网页通道终态检测失败未取回，现场与取回方式见文内 §10。
+
+[原拒绝已结案：续期测试准备 READY v3（10-26）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-26-已结案原拒绝后的续期测试准备)：从精确已结案negative继续的9模块操作候选已完成102项定向验证、独立复评及实际只读冷检，84表基线/17类零执行足迹匹配；最终包一致性复核通过。原进程仍停止，新模板false/null，无新真实窗口。下次从同连接续期开始，不再negative M140；真实续期与唯一模型任务仍未完成，42项Native构建预算FAIL保留。
+
+[原操作已正式拒绝并完成四处入账（10-26第二窗口）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-26-1642至1726原操作拒绝与入账)：本人完成negative M140，Native rejected、Host回收及ACK、Execution终态会计、Personal原命令settled均已有实际证据。正式续期预检通过，原范围10ops/namespace0/purpose0，剩余16次/$0.02；未创建新grant或Task，模型尝试仍0。窗口硬截止前正常收口；正在补齐从已结案拒绝继续的窄准入准备，不重复M140、不自动开窗。
+
+[原连接续期：第二次本人测试准备（10-26）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md#2026-10-26-首窗修复后的第二次本人测试准备)：首窗阻断后，正式桌面网络修复及启动观测、preview归属、脱敏与旧控制器对账准备已完成，独立复核通过，工程状态为 READY_FOR_OWNER_TEST v2。原窗口已永久关闭，新模板仍未启用；再次明确开始后才建新45分钟窗口。原 unknown、真实M140、续期及模型任务仍未完成，构建预算FAIL保留。
+
+[三个阻断的最小生产恢复增量（10-25，实施中）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-minimal-production-recovery.md)：原 Host 到期证书的 Owner 确认与只读结果恢复已补源码；Native 原目录及云端最终请求仍在原会话协作。软件验证、部署和真实任务分别记录，尚无模型调用，不扩 SDK45/Source17。
+
 > 2026-10-25 收拢公开投影：个人路径、实机地址及已知运行身份使用占位名。原始字节与原有哈希记录保留在同机受限恢复包；本投影不改变历史验收结论。继续执行前读取本机 `artifacts/local-consolidation-20261025/runtime-map.private.json`，禁止把占位名当真实授权对象。
+
+[原连接恢复与一次有界任务准备（10-25，真实任务未执行）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-bounded-task-recovery.md)：原 Gateway 已恢复；Host 历史证据恢复与 Owner 严格费用控件通过软件验证。原 Host 证书到期、Native 原 workspace 绑定变化及云模型最终预算/Source 接线仍阻断；模型调用 0，30 项联合验收仍 NOT_RUN。下方“服务已停止”为此前保全时状态，当前边界以本条记录为准。
 
 [两仓保全、整合与恢复（10-25）](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-consolidation-and-recovery.md) · [gate25 与只读链收口](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-gate25-readonly-closeout.md) · [唯一续做 Prompt：一次有界真实任务](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-ONE-BOUNDED-TASK-CONTINUE.md)：在途源码已推保全分支，私有状态同机保全并验证恢复后清理冗余；本轮改为不发包的开发源码主线整合，发布类延期及实际main回执见[最新收口](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-25-development-merge-closeout.md)。Gateway/Host及Native窗口已正常停止。原只读链仍阻断于INVITE_EXPIRED，signed probe/激活未运行，整体仍实施中。
 

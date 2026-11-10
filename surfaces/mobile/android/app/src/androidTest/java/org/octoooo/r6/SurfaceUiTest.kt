@@ -36,7 +36,7 @@ class SurfaceUiTest {
     private fun tapPairAfterLayoutSettles() {
         // IME/inset changes can clip the button after scrolling. Wait for a
         // nonempty stable target, then send real touchscreen events to the
-        // full-screen settings window. Keep screenshots and server assertions.
+        // pairing page. Keep screenshots and server assertions.
         val pair = compose.onNodeWithTag("pair")
         pair.performScrollTo().assertIsEnabled()
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -87,6 +87,39 @@ class SurfaceUiTest {
         }
     }
     private fun scenario(name:String){compose.onNodeWithTag("settings").performClick();compose.onNodeWithTag("mock-$name").performScrollTo().performClick()}
+    @Test fun firstConnectionAndSettingsOpenTheSamePairingPage(){
+        compose.onNodeWithTag("state-primary-action").performClick()
+        compose.onNodeWithTag("pairing-page").assertIsDisplayed()
+        compose.onNodeWithTag("scan-pairing").assertIsDisplayed()
+        compose.onNodeWithTag("settings-pairing").assertDoesNotExist()
+        compose.onNodeWithTag("pairing-back").performClick()
+        compose.onNodeWithTag("settings").performClick()
+        compose.onNodeWithTag("settings-pairing").performScrollTo().performClick()
+        compose.onNodeWithTag("pairing-page").assertIsDisplayed()
+        compose.onNodeWithTag("pairing-back").performClick()
+        compose.onNodeWithTag("settings-pairing").assertExists()
+    }
+    @Test fun pendingPairingCanBeCancelledAndClosedWithoutAuthorizing() {
+        control("pairing-pause", "POST")
+        try {
+            val approvalsBefore=control("evidence").getInt("pairing_approvals")
+            compose.onNodeWithTag("state-primary-action").performClick()
+            compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+            hideKeyboard();tapPairAfterLayoutSettles()
+            compose.waitUntil(15000){compose.onAllNodesWithTag("pairing-code").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("pairing-waiting").assertIsDisplayed()
+            compose.onNodeWithTag("pairing-cancel").performClick()
+            compose.onNodeWithTag("pairing-page").assertIsDisplayed()
+            assertNull(CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load())
+            tapPairAfterLayoutSettles()
+            compose.waitUntil(15000){compose.onAllNodesWithTag("pairing-code").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("pairing-close").performClick()
+            compose.onNodeWithTag("pairing-waiting").assertDoesNotExist()
+            assertNull(CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load())
+            compose.waitUntil(10000){control("evidence").getInt("pending_pairings")==0}
+            assertEquals(approvalsBefore,control("evidence").getInt("pairing_approvals"))
+        } finally { control("pairing-resume", "POST") }
+    }
     @Test fun mockAttentionExplicitReadAndReturn(){
         scenario("attention")
         compose.onNodeWithTag("usage-value").assertTextEquals("已用 42%")
@@ -131,6 +164,7 @@ class SurfaceUiTest {
     }
     @Test fun consumptionNavigationAndRevocation(){
         compose.onNodeWithTag("settings").performClick()
+        compose.onNodeWithTag("settings-pairing").performScrollTo().performClick()
         compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
         hideKeyboard()
         compose.onNodeWithTag("pair").performScrollTo().assertIsDisplayed()
@@ -139,8 +173,9 @@ class SurfaceUiTest {
         tapPairAfterLayoutSettles()
         waitForPairing(approvalsBefore)
         compose.waitUntil(10000) { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load() != null }
-        compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
-        returnFromSettings()
+        compose.waitUntil(30000){compose.onAllNodesWithTag("pairing-success").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("配对成功").assertIsDisplayed()
+        compose.onNodeWithTag("pairing-done").performClick()
         compose.onNodeWithTag("tab-3").performClick()
         compose.waitUntil(15000){compose.onAllNodesWithText("$0.24").fetchSemanticsNodes().isNotEmpty()}
         screenshot("consumption-native.png")
@@ -157,6 +192,7 @@ class SurfaceUiTest {
     }
     @Test fun syntheticCorePairingPaginationReadAndGrantRemoval(){
         compose.onNodeWithTag("settings").performClick()
+        compose.onNodeWithTag("settings-pairing").performScrollTo().performClick()
         compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
         hideKeyboard()
         compose.onNodeWithTag("pair").performScrollTo().assertIsDisplayed()
@@ -165,8 +201,8 @@ class SurfaceUiTest {
         tapPairAfterLayoutSettles()
         waitForPairing(approvalsBefore)
         compose.waitUntil(10000) { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).load() != null }
-        compose.waitUntil(30000){compose.onAllNodesWithText("已同步 · 设备授权范围").fetchSemanticsNodes().isNotEmpty()}
-        returnFromSettings()
+        compose.waitUntil(30000){compose.onAllNodesWithTag("pairing-success").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("pairing-done").performClick()
         compose.waitUntil(15000){compose.onAllNodesWithTag("usage-value").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("usage-value").assertTextEquals("已用 42%")
         compose.onNodeWithTag("attention-banner").performClick()

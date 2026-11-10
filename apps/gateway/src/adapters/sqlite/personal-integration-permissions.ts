@@ -29,10 +29,10 @@ export class PersonalIntegrationPermissions implements IntegrationOriginalPermis
     if(typeof prepare!=='function'||prepare.constructor.name==='AsyncFunction'||typeof committed!=='function'||committed.constructor.name==='AsyncFunction')throw new HostError('INVALID_REQUEST');
     await this.actors.assert(actor,true);
     return this.vault.withObservedTime(time=>{
-    const current=()=>{const wall=this.now();if(!Number.isSafeInteger(wall)||wall<time||actor.strongAuthAt>wall||actor.strongAuthAt+300000<=wall)throw new HostError('AUTH_REVOKED');assertIntegrationActorCurrent(this.actors,actor,true);};
+    const current=()=>{const wall=this.now();if(!Number.isSafeInteger(wall)||wall<time||actor.strongAuthAt>wall||!actor.boundedTestAuthorization&&actor.strongAuthAt+300000<=wall)throw new HostError('AUTH_REVOKED');assertIntegrationActorCurrent(this.actors,actor,true);};
     return this.dispatch.createOwnerGrantAtomic(()=>{
     current();const input=prepare();if(input instanceof Promise){void input.catch(()=>{});throw new HostError('INVALID_REQUEST');}const{scope,limits}=structuredClone(input);
-    if(scope.tenantId!==actor.scope.tenant||scope.actorId!==actor.scope.actor||scope.deviceId!==actor.scope.device||scope.activatedStrongAuthAt!==actor.strongAuthAt||integrationDigest(scope.expected)!==integrationDigest(actor.ownerBoundary)||integrationKeyFingerprint(createPublicKey(scope.hostPublicKey))!==scope.hostFingerprint||integrationKeyFingerprint(createPublicKey(scope.instancePublicKey))!==scope.instanceFingerprint)throw new HostError('TARGET_CHANGED');
+    if(integrationDigest(scope.boundedTestAuthorization??null)!==integrationDigest(actor.boundedTestAuthorization??null)||scope.tenantId!==actor.scope.tenant||scope.actorId!==actor.scope.actor||scope.deviceId!==actor.scope.device||scope.activatedStrongAuthAt!==actor.strongAuthAt||integrationDigest(scope.expected)!==integrationDigest(actor.ownerBoundary)||integrationKeyFingerprint(createPublicKey(scope.hostPublicKey))!==scope.hostFingerprint||integrationKeyFingerprint(createPublicKey(scope.instancePublicKey))!==scope.instanceFingerprint)throw new HostError('TARGET_CHANGED');
     if(scope.namespaceTarget&&(scope.workspaces.length||scope.namespaceTarget.kind!=='native_memory_namespace_set'||scope.namespaceTarget.namespaceSetDigest!==integrationNamespaceSetDigest(scope.namespaces.filter(n=>n.ownerSystem==='octodesk'))||scope.operations.some(op=>!integrationAllowsNamespaceTarget(op))))throw new HostError('TARGET_CHANGED');
     return{integrationScope:structuredClone(scope),hostId:scope.hostId,connectionId:scope.connectionId,sessionId:scope.connectionId,nativeRequestId:null,spaceId:scope.personalSpaceId,purpose:'integration-scope',recordIds:[],parameterDigest:dispatchEffectDigest(scope),expiresAt:scope.independentWorkExpiresAt,maxCalls:limits.maxCalls,maxCostMicros:limits.maxCostMicros,costUnit:'microusd'};
     },actor.ownerBoundary,grant=>{const result:unknown=committed(grant);if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('INVALID_REQUEST');}current();});
@@ -42,10 +42,18 @@ export class PersonalIntegrationPermissions implements IntegrationOriginalPermis
     return this.vault.withObservedTime(time=>{
     if(actor.originalScopeGrantId&&actor.originalScopeGrantId!==c.originalScopeRef)throw new HostError('AUTH_REVOKED');
     this.vault.assertOwnerWriteBoundary(actor.ownerBoundary);const grant=this.dispatch.inspectGrant(c.originalScopeRef),s=grant.integrationScope;
+    if(s)this.dispatch.assertBoundedOwnerTestScope(s);
+    if(s&&integrationDigest(s.boundedTestAuthorization??null)!==integrationDigest(actor.boundedTestAuthorization??null))throw new HostError('AUTH_REVOKED');
     if(!s||!grant.active||grant.expiresAt<=time||s.tenantId!==actor.scope.tenant||s.actorId!==actor.scope.actor||s.deviceId!==actor.scope.device||s.hostId!==c.hostId||s.instanceId!==c.instanceId||s.connectionId!==c.connectionId||s.connectionEpoch!==c.connectionEpoch||s.authorityEpoch!==c.authorityEpoch||s.personalSpaceId!==c.personalSpaceId||s.executionSpaceId!==c.execution.spaceId||integrationDigest(s.expected)!==integrationDigest(actor.ownerBoundary))throw new HostError('AUTH_REVOKED');
     if(integrationDigest(s.namespaceTarget??null)!==integrationDigest(c.namespaceTarget??null)||s.namespaceTarget&&s.namespaceTarget.targetId!==c.execution.checkoutId)throw new HostError('TARGET_CHANGED');
     return{grant,s,time};
     },this.now);
+  }
+  claimBoundedTestTask(actor:IntegrationActor,draft:IntegrationDraft):void{
+    if(!actor.boundedTestAuthorization)return;
+    const claim=this.actors.claimBoundedTestTask;
+    if(typeof claim!=='function'||claim.constructor.name==='AsyncFunction')throw new HostError('AUTH_REVOKED');
+    const result:unknown=claim.call(this.actors,actor,draft);if(result!==undefined){if(result instanceof Promise)void result.catch(()=>{});throw new HostError('AUTH_REVOKED');}
   }
   assertPairing(actor:IntegrationActor,c:IntegrationConnectionReference,input:IntegrationPairingInvite){
     assertIntegrationActorCurrent(this.actors,actor,true);

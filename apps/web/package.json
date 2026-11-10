@@ -20,11 +20,12 @@
   },
   "dependencies": {
     "@anyvia/client": "workspace:*",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
     "@anyvia/contracts": "workspace:*",
     "@simplewebauthn/browser": "14.0.0",
-    "pdfjs-dist": "6.4.299"
+    "pdfjs-dist": "6.4.299",
+    "qrcode.react": "4.2.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

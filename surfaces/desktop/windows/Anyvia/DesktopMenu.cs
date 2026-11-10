@@ -55,7 +55,7 @@ internal sealed class DesktopMenu : ContextMenuStrip
         }
     }
 
-    public void RefreshState(GatewayHost host, bool busy, bool expanded, bool hotKey)
+    public void RefreshState(GatewayHost host, bool busy, bool expanded, bool hotKey, bool quitting = false)
     {
         Status.Text = "Anyvia · " + host.Status;
         Compact.Checked = !expanded; Full.Checked = expanded;
@@ -64,7 +64,8 @@ internal sealed class DesktopMenu : ContextMenuStrip
         StartGateway.Text = host.OwnerToken.Length == 0 ? "初始化并启动 (&R)" : "启动网关 (&R)";
         StopGateway.Enabled = !busy && host.Ready;
         HotKey.Checked = hotKey; HotKey.Enabled = !busy;
-        Quit.Enabled = !busy;
+        OpenWindow.Enabled = Compact.Enabled = !quitting;
+        Quit.Enabled = !quitting;
     }
 
     private sealed class MenuColors : ProfessionalColorTable

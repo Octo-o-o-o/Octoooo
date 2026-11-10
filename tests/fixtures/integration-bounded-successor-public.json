@@ -1,0 +1,59 @@
+{
+  "format": "anyvia.public-successor-fixture/1",
+  "syntheticOnly": true,
+  "bindings": {
+    "connectionId": "PUBLIC-connection",
+    "connectionEpoch": "2",
+    "nativeInstanceId": "PUBLIC-native",
+    "nativeFingerprint": "sha256:c2718d2efe64f801529a63ce045d5710a6124b15176dfdcfdcdec69158d518b6",
+    "nativeActorId": "PUBLIC-native-owner",
+    "nativeTenantId": null,
+    "hostId": "PUBLIC-host",
+    "hostFingerprint": "sha256:05e288366072b1538ac89c763b94864d7f1802d02b3ef4384bd84b54c89b9667",
+    "tenantId": "PUBLIC-tenant",
+    "actorId": "PUBLIC-owner",
+    "deviceId": "PUBLIC-device",
+    "workspaceId": "PUBLIC-workspace",
+    "agentId": "PUBLIC-agent",
+    "modelId": "PUBLIC-model"
+  },
+  "permit": {
+    "format": "anyvia.bounded-owner-successor/1",
+    "permitId": "f1100000-0000-4000-8000-000000000001",
+    "connectionId": "PUBLIC-connection",
+    "bindingsDigest": "sha256:47364b464a6b2dcdf48aa1978851f0f15da63e8ff5c5dbbf6d5b3c2674b8bd12",
+    "original": {
+      "goalDigest": "sha256:a99b48208f09b8ca5876ade0973da7c607e60e307e07b87f97d214ff9293462c",
+      "goalClaimDigest": "sha256:84100fd59838d3326d4139c0875dd8388bd7a2be977544b5f8a6dfed170249ff",
+      "authorizationDigest": "sha256:644e648da44c1941421ab226f94dc6132ae5fd4ba011db9c6138183d992a579d",
+      "operationId": "f1100000-0000-4000-8000-000000000002",
+      "taskId": "PUBLIC-old-task",
+      "runId": "PUBLIC-old-run",
+      "effectId": "PUBLIC-old-effect",
+      "scopeGrantId": "PUBLIC-old-scope"
+    },
+    "candidate": {
+      "anyviaSourceDigest": "sha256:984241ee4f1bcdfaf24789f4aacd95d1f4f44c6f9b9eca2bea92fef9954f4501",
+      "anyviaRuntimeDigest": "sha256:e3bdb3155091ae6cdd1289ee85e419d5bda3370901c08f50cca4fc2201ca1294",
+      "nativeSourceDigest": "sha256:30e86502f16aced1a78e92f33e76bf3701af47a020d369678f7b494d29e67079",
+      "nativeRuntimeDigest": "sha256:29b7006547e637c31a25dc2a59b1ca895511fceee7e8d5109964b6198901f249"
+    },
+    "approval": {
+      "kind": "explicit_owner_chat",
+      "threadId": "f1100000-0000-4000-8000-000000000003",
+      "turnId": "f1100000-0000-4000-8000-000000000004",
+      "text": "PUBLIC 合成许可：最多追加1个Task、1次新的provider尝试和$0.02；旧任务和费用预留仍未决，不重放。",
+      "textDigest": "sha256:a948b3edf6a64ecd9cd5c28ca658a3b0d42bd72f3684463868f33c122a8cf655",
+      "approvedAt": 1800000000000,
+      "maximumNewTasks": 1,
+      "maximumProviderAttempts": 1,
+      "additionalCostMicros": "20000"
+    },
+    "operationId": "f1100000-0000-4000-8000-000000000005",
+    "issuedAt": 1800000000000,
+    "expiresAt": 1800002700000,
+    "maxCostMicros": "20000"
+  },
+  "canonical": "{\"approval\":{\"additionalCostMicros\":\"20000\",\"approvedAt\":1800000000000,\"kind\":\"explicit_owner_chat\",\"maximumNewTasks\":1,\"maximumProviderAttempts\":1,\"text\":\"PUBLIC 合成许可：最多追加1个Task、1次新的provider尝试和$0.02；旧任务和费用预留仍未决，不重放。\",\"textDigest\":\"sha256:a948b3edf6a64ecd9cd5c28ca658a3b0d42bd72f3684463868f33c122a8cf655\",\"threadId\":\"f1100000-0000-4000-8000-000000000003\",\"turnId\":\"f1100000-0000-4000-8000-000000000004\"},\"bindingsDigest\":\"sha256:47364b464a6b2dcdf48aa1978851f0f15da63e8ff5c5dbbf6d5b3c2674b8bd12\",\"candidate\":{\"anyviaRuntimeDigest\":\"sha256:e3bdb3155091ae6cdd1289ee85e419d5bda3370901c08f50cca4fc2201ca1294\",\"anyviaSourceDigest\":\"sha256:984241ee4f1bcdfaf24789f4aacd95d1f4f44c6f9b9eca2bea92fef9954f4501\",\"nativeRuntimeDigest\":\"sha256:29b7006547e637c31a25dc2a59b1ca895511fceee7e8d5109964b6198901f249\",\"nativeSourceDigest\":\"sha256:30e86502f16aced1a78e92f33e76bf3701af47a020d369678f7b494d29e67079\"},\"connectionId\":\"PUBLIC-connection\",\"expiresAt\":1800002700000,\"format\":\"anyvia.bounded-owner-successor/1\",\"issuedAt\":1800000000000,\"maxCostMicros\":\"20000\",\"operationId\":\"f1100000-0000-4000-8000-000000000005\",\"original\":{\"authorizationDigest\":\"sha256:644e648da44c1941421ab226f94dc6132ae5fd4ba011db9c6138183d992a579d\",\"effectId\":\"PUBLIC-old-effect\",\"goalClaimDigest\":\"sha256:84100fd59838d3326d4139c0875dd8388bd7a2be977544b5f8a6dfed170249ff\",\"goalDigest\":\"sha256:a99b48208f09b8ca5876ade0973da7c607e60e307e07b87f97d214ff9293462c\",\"operationId\":\"f1100000-0000-4000-8000-000000000002\",\"runId\":\"PUBLIC-old-run\",\"scopeGrantId\":\"PUBLIC-old-scope\",\"taskId\":\"PUBLIC-old-task\"},\"permitId\":\"f1100000-0000-4000-8000-000000000001\"}",
+  "digest": "sha256:9ac5e5872996c208d10be5531d1508a66c85bc424a6808eb5ab30753e71370b3"
+}

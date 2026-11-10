@@ -26,12 +26,25 @@ public enum CredentialVault {
 
     public static func save(_ value: DeviceCredentials) throws {
         let data = try JSONEncoder().encode(value)
-        deleteAll()
-        var query = baseQuery(includeGroup: true)
-        query[kSecValueData as String] = data
-        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        let status = SecItemAdd(query as CFDictionary, nil)
-        guard status == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
+        let query = baseQuery(includeGroup: true)
+        try replaceCredential(update: {
+            SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        }, add: {
+            var item = query
+            item[kSecValueData as String] = data
+            item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            return SecItemAdd(item as CFDictionary, nil)
+        })
+    }
+
+    // Updating in place preserves the previous credential when Keychain rejects a write.
+    static func replaceCredential(update: () -> OSStatus, add: () -> OSStatus) throws {
+        var result = update()
+        if result == errSecItemNotFound {
+            result = add()
+            if result == errSecDuplicateItem { result = update() }
+        }
+        guard result == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(result)) }
     }
 
     public static func clear() { deleteAll() }

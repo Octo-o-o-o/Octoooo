@@ -58,6 +58,12 @@ internal static class Walkthrough
                     await Task.Delay(1500);
                     Require((await Eval("String(window.__ANYVIA_DESKTOP__===true && sessionStorage.getItem('octoooo.ownerToken')===null && localStorage.getItem('octoooo.ownerToken')===null && window.__ANYVIA_DESKTOP_BRIDGE__.takeOwnerToken()==='')")).Contains("true"),"Owner bootstrap missing");
                 });
+                await Check("desktop-pairing-address-offer",async()=>{
+                    await panel!.OpenDeviceAuthorization();
+                    await panel.OfferPairingAddress("https://gateway.example.test/");
+                    await WaitFor("document.querySelector('#pairing-qr-endpoint')?.value === 'https://gateway.example.test/'");
+                    Require(await Eval("Boolean(document.querySelector('[aria-label=\"网关地址二维码\"]'))")=="true","Pairing QR was not rendered");
+                });
                 await Check("single-window-expand-collapse-preserves-handle-page-and-unsent-input",async()=>{
                     var handle=shell.Handle;var viewHandle=panel!.Handle;
                     shell.RefreshState(host,false);

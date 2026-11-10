@@ -3,6 +3,15 @@
   "scope": "Direct AST skip/runIf/todo/only members, exact predicates and counts. Aliased or computed helper conditions require independent review. External prerequisites are NOT_RUN until separately evidenced.",
   "conditions": [
     {
+      "file": "tests/integration-host-macos-endpoint.test.ts",
+      "mode": "skipIf",
+      "condition": "process . platform !== 'darwin'",
+      "count": 1,
+      "classification": "platform-capability",
+      "reason": "Uses the actual macOS root-owned /tmp alias and a private Unix socket; other platforms cannot certify this filesystem behavior. No Native profile, grant or model is used.",
+      "owner": "anyvia-octodesk-A03"
+    },
+    {
       "file": "tests/acp-connections-http.test.ts",
       "mode": "runIf",
       "condition": "process . platform === \"darwin\"",
@@ -494,9 +503,9 @@
       "file": "tests/integration-execution-ui.test.ts",
       "mode": "skipIf",
       "condition": "resolveBrowserEngine ( ) !== 'chromium'",
-      "count": 7,
+      "count": 8,
       "classification": "platform-capability",
-      "reason": "Browser WebAuthn login, pairing recovery, exported workspace model selection, Memory unknown-response recovery, expired-scope Original control cancellation and A2A credential cold-reload/unknown-revoke/external-revoke recovery use Chromium CDP virtual authenticators. The Source16 parent/child recovery case adds one explicit condition for the same CDP authenticator and runs in Chromium; it checks per-setup confirmation, fixed duration, lost responses and querying the original child. The ordinary mobile rendering/lock test still runs on every engine. Physical UV and real Native pairing are separate acceptance items.",
+      "reason": "Browser WebAuthn login, pairing recovery, exported workspace model selection, Memory unknown-response recovery, expired-scope Original control cancellation and A2A credential cold-reload/unknown-revoke/external-revoke recovery use Chromium CDP virtual authenticators. The Source16 parent/child recovery case adds one explicit condition for the same CDP authenticator and runs in Chromium; it checks per-setup confirmation, fixed duration, lost responses and querying the original child. First task authorization adds one condition for two cases using the same CDP authenticator: unknown before persistence and unknown after persistence remain query-only after reload. The ordinary mobile rendering/lock test still runs on every engine. Physical UV and real Native pairing are separate acceptance items.",
       "owner": "anyvia-octodesk-A03"
     }
   ]

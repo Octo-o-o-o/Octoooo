@@ -4499,7 +4499,7 @@
     {
       "id": "urn:octoooo:schema:owner-personal-execution:1",
       "schema": "../contracts/owner/personal-execution.schema.json",
-      "sha256": "d4c9b643ad46d81eb68bc2990549b8fbbf36d231128d3292b029e5a2834588ef",
+      "sha256": "3f19f865f4ed670d8110c2927e73b63e319b88bac90ffbbc341aedd70360cd0c",
       "consumers": [
         "apps/gateway/src/gateway/personal-execution-http.ts",
         "apps/gateway/src/gateway/personal-integration-owner-http.ts",

@@ -88,6 +88,7 @@ import { isCanonicalLoopbackHost } from "./endpoint.js";
 import { EventJournal, type EventJournalHooks } from "./events.js";
 import { composePresentation, composeServices } from "./gateway/composition.js";
 import {PersonalExecutionRuntime} from './gateway/personal-execution.js';
+import {loadBoundedOwnerTestWindow} from './adapters/bounded-owner-test-window.js';
 import {createHash} from 'node:crypto';
 import { applyCors } from "./gateway/origin.js";
 import { GatewayProtocolAdapter } from "./gateway/protocol-adapter.js";
@@ -725,8 +726,9 @@ export class Gateway {
       tracker = new PrivateCreationTracker();
       await this.initializePersistence(tracker);
       if(this.config.personalExecutionHome&&this.personal&&this.personalDispatch&&this.personalData&&this.storeInternal){
+        const boundedTestWindow=loadBoundedOwnerTestWindow();
         const origin=this.config.personalWebAuthn?.origin??`${this.config.desktopTls?'https':'http'}://localhost:${this.address().port}`;
-        this.personalExecution=await PersonalExecutionRuntime.open(this.config.personalExecutionHome,origin,this.storeInternal.database,this.personal,this.personalDispatch,()=>createHash('sha256').update(this.config.ownerToken).digest('hex'),this.personalData);
+        this.personalExecution=await PersonalExecutionRuntime.open(this.config.personalExecutionHome,origin,this.storeInternal.database,this.personal,this.personalDispatch,()=>createHash('sha256').update(this.config.ownerToken).digest('hex'),this.personalData,boundedTestWindow);
         if(this.personalHuman)this.personalExecution.attachHuman(this.personalHuman);
       }
       if (this.stopped) return this.address();

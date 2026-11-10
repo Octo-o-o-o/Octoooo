@@ -100,7 +100,9 @@ try {
   await deviceOnly.goto(`${first.url}/`);
   await deviceOnly.getByRole("heading", { name: "配对此设备", exact: true }).waitFor();
   await page.getByRole("button", { name: "刷新设备", exact: true }).click();
-  await page.getByRole("button", { name: "批准为 Web 设备", exact: true }).click();
+  await page.getByRole("button", { name: "同意配对", exact: true }).click();
+  await deviceOnly.getByRole("heading", { name: "配对成功", exact: true }).waitFor();
+  await deviceOnly.getByRole("button", { name: "完成", exact: true }).click();
   await deviceOnly.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
   const sent = execFileSync(cli, ["cli", "--home", home, "send", "Fresh install walkthrough"], { cwd: temporary, env, timeout: 15000, stdio: "pipe", encoding: "utf8" });
   const activity = (JSON.parse(sent) as { activity: { title: string; id: string } }).activity;

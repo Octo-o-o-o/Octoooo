@@ -5,7 +5,6 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {integrationDigest,signIntegrationPairingApproval,verifyIntegrationPairingApproval} from '@anyvia/contracts/integration-digest';
 import {counterSignHostIntegrationPairingProposal} from '@anyvia/contracts/host-integration-pairing';
-import type {PersonalIntegrationOwnerRequest} from '@anyvia/contracts/personal-execution';
 import {Gateway} from '../apps/gateway/src/gateway.js';
 import type {PersonalExecutionRuntime} from '../apps/gateway/src/gateway/personal-execution.js';
 import {personalIntegrationOwnerHttp} from '../apps/gateway/src/gateway/personal-integration-owner-http.js';
@@ -16,7 +15,7 @@ import {fixtureTime} from './multi-device-fixture.js';
 // Parser-only capture. This port deliberately supplies no authentication or
 // execution evidence; the real HTTP checks below must still reject its cookie.
 it.each(['auth.prepare','auth.renew','command.submit'] as const)('Owner %s preserves Native opaque code points without changing Host identifier limits',async action=>{
- const calls:PersonalIntegrationOwnerRequest[]=[],ownerIntegration:PersonalExecutionRuntime['ownerIntegration']=async(...args)=>{calls.push(args[5]);};
+ const calls:Parameters<PersonalExecutionRuntime['ownerIntegration']>[5][]=[],ownerIntegration:PersonalExecutionRuntime['ownerIntegration']=async(...args)=>{calls.push(args[5]);};
  const context={service:{ownerIntegration} as PersonalExecutionRuntime,request:{headers:{}} as IncomingMessage,bearer:'PUBLIC-not-a-session',origin:'http://localhost',owner:()=>{},reply:()=>{}};
  const expected={nodeId:'PUBLIC-original',authorityEpoch:1,vaultGeneration:1,restrictionSequence:1};
  const native='😀'.repeat(256),draft={operationId:'PUBLIC-operation',connectionId:'PUBLIC-connection',workspaceId:native,objectId:'PUBLIC/native/'+ '🚀'.repeat(129),operation:'task.get',expectedRevision:'1',payload:{},deadline:Date.now()+60000};
@@ -55,6 +54,10 @@ it.each(['node','fastify'] as const)('%s reads a legal signed completion larger 
   const body=JSON.stringify({action:'integration.pairing.import',expected,csrf:'PUBLIC-csrf',...completion});
   const response=await fetch(url,{method:'POST',headers,body});
   expect(response.status).toBe(401);expect(await response.json()).toMatchObject({code:'AUTH_REVOKED'});
+  for(const action of ['integration.pairing.task.get','integration.pairing.task.authorize']){
+   const taskBody={action,expected,csrf:'PUBLIC-csrf',setupId:completion.setupId,connectionId:completion.file.invite.connectionId,...(action.endsWith('authorize')?{input:{},dispositionDigest:'sha256:'+'0'.repeat(64),confirmed:true}:{})};
+   const rejected=await fetch(url,{method:'POST',headers,body:JSON.stringify(taskBody)});expect(rejected.status).toBe(401);expect(await rejected.json()).toMatchObject({code:'AUTH_REVOKED'});
+  }
   const memoryInput={action:'memory.keys.create',operationId:'PUBLIC-owner-key',spaceId:'unified',notAfter:Date.now()+60000};
   const memoryBody=JSON.stringify({action:'integration.memory.intents.stage',expected,csrf:'PUBLIC-csrf',id:'PUBLIC-owner-key-intent',connectionId:'PUBLIC-original-connection',input:memoryInput});
   const memoryResponse=await fetch(url,{method:'POST',headers,body:memoryBody});expect(memoryResponse.status).toBe(401);expect(await memoryResponse.json()).toMatchObject({code:'AUTH_REVOKED'});

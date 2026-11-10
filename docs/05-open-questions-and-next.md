@@ -158,6 +158,7 @@ r6 的跨项目原生端与弱屏软件实现中，原生手机/手表部分现�
 | Q8 手表优先 | **已裁定**（owner 2026-09-01：手表为最优先注意力面提前实施；Apple Watch S9 先行实测，安卓系手表逐家验证；v1 = 通知镜像面 + v1.5 轻输入面【腕上语音速记走现有 `/v1/replies`、裁决按钮一律 draft】，均零手表端代码） | 不阻塞 docs/10/11 既有阶段；canonical：[16](16-watch-surface-plan.md) |
 | Q9 接入 E1 前置三问 | **待决**（2026-09-02 从 docs/15 §9 升格：①伪造网关防护形态【fp 校验 / PAKE / 强制 wss】；②自动批默认 role/target/scope 档位及与呈现档位联动；③`octoooo://join` URI 规范实体化） | **阻塞 docs/15 E1 施工合同**；不阻塞 E0/手表 spike |
 | Q10 个人多端外网试用 | **两批视觉方向已认可，r6 软件实现已整合**（owner 2026-09-09：任务＋用量常驻；原14目标＋Q10兼容；已有设备优先） | [多端计划 r6](plan/2026-09-09-personal-multi-surface-integration-plan.md)及[平台边界](profiles/r6-surfaces.md)：主仓软件已整合，原生端源码分属其他项目。GT3 暂缓；真实来源、签名/推送、实体安装和七天验收仍待完成。Q7 延续、Q8 历史不改、Q9 仍限制 E1 |
+| Q11 Anyvia × OctoDesk 追加一次测试许可 | **Source15公共整链、确认框显示及Windows 87项专项通过；原实例管理和真实追加测试待决（2026-10-29）**，暂不开真实45分钟窗口 | [最新结果及后续安排](implementation/2026-10-22-anyvia-octodesk-integration/2026-10-29-source15-renewal-ui-offline-result.md)：新case12同GUI两次准备、实际续期、旧准备失效及正常停止通过，独立核七表/预留及四图长摘要完整显示；0真实新Task/provider，旧任务不重放、不自动调度。Windows原87项专项映射通过，非完整gate重跑。原目录设备号变化后的受限恢复管理入口尚待补齐/核实，不能直接让本人重复picker；原实例证书/184迁移/系统凭据及真实模型/账单仍未验，`READY_FOR_OWNER_TEST=false`。原操作包和HOLD保留，待管理路径可用再形成新操作包和集中本人步骤。72小时collector接线另列，不加入单次Task必经门禁，不从单次许可推导长稳执行 |
 
 **方案引用（2026-09-08，不改上表裁定）**：[docs/21](21-daily-use-convergence-plan-Astra.md) /
 [docs/22](22-daily-use-convergence-IMPL-PROMPT-Astra.md) 为 r3 日用闭环与 Watch Lite 方案及施工合同。

@@ -17,6 +17,8 @@ public sealed class OwnerPanel : Form
     private readonly Label loadingNote = new() { Dock = DockStyle.Fill, Text = "正在连接完整面板…", TextAlign = ContentAlignment.MiddleCenter, BackColor = DesktopStyle.Paper, ForeColor = DesktopStyle.Muted };
     private Task? loading;
     private string? bootstrap;
+    private string? offeredPairingAddress;
+    private long offeredPairingGeneration;
     private Task persistence = Task.CompletedTask;
     private readonly Dictionary<string, JsonElement> pendingPreferences = [];
     private bool preferenceDrain;
@@ -41,6 +43,17 @@ public sealed class OwnerPanel : Form
         view.CoreWebView2.Navigate(HomeUrl + "#o-devices");
         if (Trusted(view.CoreWebView2.Source)) await view.CoreWebView2.ExecuteScriptAsync("window.dispatchEvent(new Event('anyvia:device-authorization'))");
     }
+    public async Task OfferPairingAddress(string address) {
+        offeredPairingAddress = address;
+        offeredPairingGeneration = host.StateGeneration;
+        await EnsureLoaded();
+        await DeliverPairingAddress();
+    }
+    private async Task DeliverPairingAddress() {
+        if (offeredPairingAddress is null || offeredPairingGeneration != host.StateGeneration || IsDisposed || view.CoreWebView2 is null || !Trusted(view.CoreWebView2.Source)) return;
+        string value = JsonSerializer.Serialize(offeredPairingAddress);
+        await view.CoreWebView2.ExecuteScriptAsync($"window.__ANYVIA_PAIRING_ADDRESS__={value};window.dispatchEvent(new Event('anyvia:pairing-address'))");
+    }
     internal async Task OpenHeaderSearch()
     {
         if (IsDisposed || !Visible || HeaderSearchKind is null || !Loaded || closingPreferences) return;
@@ -56,22 +69,55 @@ public sealed class OwnerPanel : Form
     internal async Task ProbeNavigationIsolation(string remoteOrigin)
     {
         var core=view.CoreWebView2;var environment=core.Environment;
+        await persistence;
+        if (failed || IsDisposed || !Trusted(core.Source)) throw new InvalidOperationException("Panel is not ready for the navigation isolation probe");
+        async Task WaitForBlock(int before, string operation) {
+            for (int attempt = 0; attempt < 100; attempt++) {
+                if (BlockedNavigations > before) return;
+                await Task.Delay(100);
+            }
+            throw new InvalidOperationException(operation + " was not blocked");
+        }
         int before=BlockedNavigations;
-        core.Navigate(remoteOrigin+"/direct");await Task.Delay(400);
+        core.Navigate(remoteOrigin+"/direct");
+        await WaitForBlock(before, "Direct navigation");
+        await Task.Delay(200);
+        var fetchInjected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         EventHandler<CoreWebView2WebResourceRequestedEventArgs> redirect=(_,e)=>{
-            if(e.Request.Uri==host.Origin+"/__anyvia-redirect-test") e.Response=environment.CreateWebResourceResponse(Stream.Null,302,"Found","Location: "+remoteOrigin+"/redirected\r\n");
+            if(e.Request.Uri==host.Origin+"/__anyvia-redirect-test") {
+                e.Response=environment.CreateWebResourceResponse(Stream.Null,302,"Found","Location: "+remoteOrigin+"/redirected\r\n");
+                fetchInjected.TrySetResult();
+            }
         };
         core.WebResourceRequested+=redirect;
         try {
-            await Evaluate("fetch('/__anyvia-redirect-test',{headers:{Authorization:'Bearer '+"+JsonSerializer.Serialize(host.OwnerToken)+"}}).catch(()=>{})");
-            await Task.Delay(700);
+            await Evaluate("window.__anyviaRedirectProbe='pending';void fetch('/__anyvia-redirect-test',{headers:{Authorization:'Bearer '+"+JsonSerializer.Serialize(host.OwnerToken)+"}}).then(()=>window.__anyviaRedirectProbe='resolved',()=>window.__anyviaRedirectProbe='rejected')");
+            await fetchInjected.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            // Chromium may reject a redirected fetch itself before raising a
+            // second WebResourceRequested event. Require a real rejection;
+            // the caller separately checks the receiver saw no HTTP bytes.
+            bool rejected = false;
+            for (int attempt = 0; attempt < 100; attempt++) {
+                if (await Evaluate("window.__anyviaRedirectProbe==='rejected'") == "true") { rejected = true; break; }
+                if (await Evaluate("window.__anyviaRedirectProbe==='resolved'") == "true") throw new InvalidOperationException("Fetch redirect resolved");
+                await Task.Delay(100);
+            }
+            if (!rejected) throw new InvalidOperationException("Fetch redirect did not finish");
         } finally {core.WebResourceRequested-=redirect;}
+        int afterFetch=BlockedNavigations;
+        var mainInjected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         EventHandler<CoreWebView2WebResourceRequestedEventArgs> mainRedirect=(_,e)=>{
-            if(e.ResourceContext==CoreWebView2WebResourceContext.Document && e.Request.Uri==host.Origin+"/owner")e.Response=environment.CreateWebResourceResponse(Stream.Null,302,"Found","Location: "+remoteOrigin+"/main-redirect\r\n");
+            if(e.ResourceContext==CoreWebView2WebResourceContext.Document && e.Request.Uri==host.Origin+"/owner") {
+                e.Response=environment.CreateWebResourceResponse(Stream.Null,302,"Found","Location: "+remoteOrigin+"/main-redirect\r\n");
+                mainInjected.TrySetResult();
+            }
         };
         core.WebResourceRequested+=mainRedirect;
-        try {core.Navigate(host.Origin+"/owner");await Task.Delay(700);}finally{core.WebResourceRequested-=mainRedirect;}
-        if(BlockedNavigations<before+3)throw new InvalidOperationException("Navigation/redirect isolation was not enforced");
+        try {
+            core.Reload();
+            await mainInjected.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await WaitForBlock(afterFetch, "Main-frame redirect");
+        } finally {core.WebResourceRequested-=mainRedirect;}
         core.Navigate(host.Origin+"/owner");await Task.Delay(1200);
     }
     public async Task CapturePanel(string path) { using var output=File.Create(path); await view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,output); }
@@ -166,11 +212,12 @@ public sealed class OwnerPanel : Form
             for (int i = e.MenuItems.Count - 1; i >= 0; i--) if (!allowed.Contains(e.MenuItems[i].Name)) e.MenuItems.RemoveAt(i);
             if (e.MenuItems.Count == 0) e.Handled = true;
         };
-        core.NavigationCompleted += (_, e) => {
+        core.NavigationCompleted += async (_, e) => {
             if (IsDisposed) return;
             navigationReady.TrySetResult();
             loadingNote.Visible = !e.IsSuccess && !Trusted(core.Source);
             if (loadingNote.Visible) loadingNote.Text = "面板连接失败，请返回简洁面板检查网关后重试。";
+            if (e.IsSuccess) try { await DeliverPairingAddress(); } catch { /* A closing or navigating panel can reject a pending offer. */ }
         };
         core.NavigationStarting += (_,e) => {
             if (failed || !Trusted(e.Uri)) { e.Cancel=true; BlockedNavigations++; return; }

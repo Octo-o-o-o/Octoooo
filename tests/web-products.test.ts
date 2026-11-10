@@ -80,6 +80,23 @@ it("renders authorized consumption with exact microusd, partial warnings and key
   } finally { await browser.close(); await gateway.close(); await Promise.all([device.close(), ownerWeb.close()]); }
 });
 
+it("closing Web pairing ends the live request without granting a device", { timeout: 60_000 }, async () => {
+  const site = await web("device"), gateway = await r6Gateway(undefined, { allowedOrigins: [site.url] });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto(site.url); await page.getByLabel("Gateway 地址").fill(gateway.url);
+    await page.getByRole("button", { name: "连接", exact: true }).click();
+    await page.getByRole("heading", { name: "配对此设备" }).waitFor();
+    await page.getByRole("button", { name: "设置", exact: true }).click();
+    await page.getByRole("heading", { name: "配对此设备" }).waitFor();
+    await page.getByRole("button", { name: "取消配对", exact: true }).click();
+    await page.getByLabel("Gateway 地址").waitFor();
+    await expect.poll(async () => (await (await gateway.request("/v1/pairings", owner)).json() as {pairings:unknown[]}).pairings.length).toBe(0);
+    expect(gateway.gateway.store.listDevices()).toEqual([]);
+  } finally { await browser.close(); await gateway.close(); await site.close(); }
+});
+
 it("independent React origins pair, read, revoke and isolate owner credentials under CSP", { timeout: 60_000 }, async () => {
   const device = await web("device"), consoleWeb = await web("owner");
   const gateway = await r6Gateway(undefined, { allowedOrigins: [device.url, consoleWeb.url] });
@@ -93,7 +110,9 @@ it("independent React origins pair, read, revoke and isolate owner credentials u
     await screen.getByRole("heading", { name: "配对此设备" }).waitFor();
     await consolePage.goto(consoleWeb.url); await consolePage.getByLabel("Gateway 地址").fill(gateway.url); await consolePage.getByRole("button", { name: "连接", exact: true }).click();
     await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(consolePage, "配对与设备");
-    await consolePage.getByRole("button", { name: "批准为 Web 设备" }).click();
+    await consolePage.getByRole("button", { name: "同意配对" }).click();
+    await screen.getByRole("heading", { name: "配对成功" }).waitFor();
+    await screen.getByRole("button", { name: "完成", exact: true }).click();
     await screen.getByRole("heading", { name: "收件箱" }).waitFor();
     const activity = await gateway.request("/v1/events", source, "POST", { title: "React 跨 Origin 事项", body: "由真实隔离 Gateway 传递", sensitivity: "low" });
     expect(activity.status).toBe(201);
@@ -281,9 +300,19 @@ it("Owner can choose pairing target/quota and rotate a device credential without
     await device.getByRole("heading", { name: "配对此设备" }).waitFor();
     await consolePage.goto(ownerWeb.url); await consolePage.getByLabel("Gateway 地址").fill(gateway.url); await consolePage.getByRole("button", { name: "连接", exact: true }).click();
     await consolePage.getByLabel("Owner Token").fill(owner); await consolePage.getByRole("button", { name: "解锁", exact: true }).click(); await openOwnerPage(consolePage, "配对与设备");
-    await consolePage.getByLabel("批准后的逻辑目标").selectOption("mac-notification");
+    const qrAddress = consolePage.getByLabel("设备 HTTPS 网关地址");
+    await qrAddress.fill("https://127.0.0.1:8787");
+    expect(await consolePage.getByRole("img", { name: "网关地址二维码" }).count()).toBe(0);
+    await qrAddress.fill("https://gateway.example.test/?token=secret");
+    expect(await consolePage.getByRole("img", { name: "网关地址二维码" }).count()).toBe(0);
+    await qrAddress.fill("https://gateway.example.test:8443");
+    await consolePage.getByRole("img", { name: "网关地址二维码" }).waitFor();
+    await device.getByRole("heading", { name: "配对此设备" }).waitFor();
+    await consolePage.getByLabel("设备用途").selectOption("mac-notification");
     await consolePage.getByLabel("允许查看账号用量", { exact: true }).check();
-    await consolePage.getByRole("button", { name: "批准为 Mac 通知设备", exact: true }).click();
+    await consolePage.getByRole("button", { name: "同意配对", exact: true }).click();
+    await device.getByRole("heading", { name: "配对成功", exact: true }).waitFor();
+    await device.getByRole("button", { name: "完成", exact: true }).click();
     await device.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
     const identity = await device.evaluate(base => JSON.parse(localStorage.getItem(`anyvia.device.v1:${base}`)!) as { id: string; token: string }, gateway.url);
     expect(gateway.gateway.store.getDevice(identity.id)).toMatchObject({ target: "mac-notification", scopes: expect.arrayContaining(["quota:view"]) });
@@ -854,6 +883,8 @@ it("React pairs and submits a single reply when randomUUID is unavailable", { ti
     const code = (await page.locator(".pairing-digits").innerText()).trim();
     const response = await gateway.request(`/v1/pairings/${code}/approve`, owner, "POST", { role: "surface", target: "web-surface", scopes: ["activity:view", "activity:read", "reply:create"] });
     expect(response.status).toBe(200);
+    await page.getByRole("heading", { name: "配对成功", exact: true }).waitFor();
+    await page.getByRole("button", { name: "完成", exact: true }).click();
     await page.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
     await page.getByLabel("回复内容", { exact: true }).fill("缺少原生 UUID 的单次回复");
     await page.getByRole("button", { name: "提交回复", exact: true }).click();

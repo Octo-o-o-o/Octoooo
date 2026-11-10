@@ -47,9 +47,18 @@ class WearActivity:ComponentActivity(){
             val pager=rememberPagerState(pageCount={3})
             var clock by remember{mutableStateOf(LocalTime.now())}
             LaunchedEffect(Unit){while(true){clock=LocalTime.now();delay(60000)}}
-            HorizontalPager(state=pager,modifier=Modifier.testTag("watch-pager")){page->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=28.dp,vertical=24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
+            if(state.pairingCompleted) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp).testTag("pairing-success"),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                Text("配对成功",fontSize=20.sp);Text("手表已连接网关",fontSize=12.sp,textAlign=TextAlign.Center)
+                Button(onClick={client.acknowledgePairing()},modifier=Modifier.testTag("pairing-done")){Text("完成")}
+            } else if(state.pairingInProgress) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp).testTag("pairing-waiting"),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(if(state.pairingCode==null)"正在连接" else "等待网关同意",fontSize=16.sp,textAlign=TextAlign.Center)
+                state.pairingCode?.let{Text(it,fontSize=22.sp,modifier=Modifier.testTag("pairing-code"))}
+                Text(state.status,fontSize=11.sp,textAlign=TextAlign.Center)
+                Button(onClick={client.cancelPairing()},modifier=Modifier.testTag("pairing-cancel")){Text("取消配对")}
+                Button(onClick={client.cancelPairing()},modifier=Modifier.testTag("pairing-close")){Text("关闭")}
+            } else HorizontalPager(state=pager,modifier=Modifier.testTag("watch-pager")){page->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=28.dp,vertical=24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
                 if(page==0){
-                    Text("OCTOOOO",fontSize=12.sp)
+                    Text("ANYVIA",fontSize=12.sp)
                     if (avatarOn) poster?.let { Image(it.asImageBitmap(), "已授权形象", Modifier.size(64.dp)) }
                     Button(onClick={avatarOn = !avatarOn}) { Text(if(avatarOn) "形象开" else "形象关") }
                     Text("语音未验证，只显示状态",fontSize=11.sp)
@@ -74,7 +83,10 @@ class WearActivity:ComponentActivity(){
     }
     private fun pairDialog(){
         val input=EditText(this);input.hint="HTTPS 网关地址"
-        AlertDialog.Builder(this).setTitle("独立只读身份").setMessage("主人端须批准并绑定父设备").setView(input).setPositiveButton("配对"){_,_->client.connect(input.text.toString())}.setNeutralButton("恢复"){_,_->client.restore()}.setNegativeButton("清除"){_,_->client.disconnect()}.show()
+        AlertDialog.Builder(this).setTitle("独立只读身份").setMessage("主人端须批准并绑定父设备").setView(input).setPositiveButton("配对"){_,_->client.connect(input.text.toString())}.setNeutralButton("恢复"){_,_->client.restore()}.setNegativeButton("清除"){_,_->
+            AlertDialog.Builder(this).setTitle("清除本机配对？").setMessage("再次连接需要网关重新批准。")
+                .setPositiveButton("确认清除"){_,_->client.disconnect()}.setNegativeButton("取消",null).show()
+        }.show()
     }
     override fun onStart(){super.onStart();if(hasStarted && !client.state.value.connected)client.restore();hasStarted=true}
     override fun onStop(){if(::client.isInitialized)client.stop();super.onStop()}

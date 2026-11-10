@@ -236,6 +236,37 @@ private extension SettingsPane {
     }
 }
 
+struct PairingFeedbackView: View {
+    @ObservedObject var store: SurfaceStore
+    var onDone: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if store.pairingCompleted {
+                    Image(systemName: "checkmark.circle").font(.largeTitle).foregroundStyle(AnyviaTheme.accent)
+                    Text("配对成功").font(.largeTitle.bold())
+                    Text("这台设备已连接到你的网关。你可以在网关中管理设备的访问范围。")
+                        .foregroundStyle(AnyviaTheme.muted)
+                    Button("完成", action: onDone).buttonStyle(.borderedProminent).accessibilityIdentifier("pairing-done")
+                } else {
+                    Button("关闭") { store.cancelPairing() }.accessibilityIdentifier("pairing-close")
+                    Text(store.pairingCode == nil ? "正在连接网关" : "等待网关同意").font(.largeTitle.bold())
+                    if let code = store.pairingCode {
+                        Text("请在电脑上核对相同的配对码，然后同意这台设备。")
+                        Text(code).font(.largeTitle.monospaced()).accessibilityIdentifier("pairing-code")
+                    } else { ProgressView() }
+                    Text(store.status).foregroundStyle(AnyviaTheme.muted)
+                    Button("取消配对") { store.cancelPairing() }.buttonStyle(.bordered).accessibilityIdentifier("pairing-cancel")
+                }
+            }.frame(maxWidth: 600, alignment: .leading).padding(24)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AnyviaTheme.canvas)
+        .accessibilityIdentifier(store.pairingCompleted ? "pairing-success" : "pairing-waiting")
+    }
+}
+
 private extension String {
     func ifEmpty(_ fallback: String) -> String { isEmpty ? fallback : self }
 }

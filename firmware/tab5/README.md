@@ -177,8 +177,10 @@ pnpm exec tsx src/cli.ts pair approve <code> \
   --scopes activity:view,activity:read,reply:create,quota:view
 ```
 
-设备 token 只保存在 P4 的 `octoooo` NVS namespace，串口日志不会输出 token。批准后 UI 应显示
-“已安全连接”，随后进入未读列表。
+设备 token 只保存在 P4 的 `octoooo` NVS namespace，串口日志不会输出 token。设备保存凭据并
+认证成功后显示“配对成功”，点击“完成”进入首页。等待期间可取消或关闭配对，设备会停止本次
+连接；取消后可重新连接。若取消与电脑批准同时发生，请在电脑上核对授权状态，已保存的凭据
+不会因为取消被静默删除。上述交互增量的真机验证仍待执行。
 
 若网关明确拒绝已保存凭据，固件不会静默删除它。确认确实需要重新配对后，只擦除 P4 的 `nvs`
 分区，再重启并重新批准：

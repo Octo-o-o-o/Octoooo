@@ -4,7 +4,7 @@ import {createPrivateKey,randomUUID,X509Certificate} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,resolve,sep} from 'node:path';
 import Database from 'better-sqlite3';
 import {HostError} from '@anyvia/contracts/host';
 import {integrationDigest} from '@anyvia/contracts/integration-digest';
@@ -86,6 +86,73 @@ class FixtureAuthority implements PersonalRecoveryAuthorityClient {
   async append(_tenant:string,id:string,value:unknown){this.head();this.appendCalls++;const previous=this.records.find(record=>record.id===id);if(previous&&recoveryDigest(previous.value)!==recoveryDigest(value))throw new HostError('IDEMPOTENCY_CONFLICT');if(!previous)this.records.push({id,value:structuredClone(value)});if(this.loseNextAck){this.loseNextAck=false;throw Error('PUBLIC ACK lost after metadata commit');}return this.head();}
   close(){}
 }
+
+function recoveryLatch(){let release!:()=>void;const promise=new Promise<void>(done=>{release=done;});return{promise,release};}
+async function withConcurrentRecovery(check:(fixture:{db:Database.Database;vault:PersonalVault;source:SqlitePersonalRecoverySource;recovery:PersonalExecutionRecovery;authority:FixtureAuthority;execution:PersonalExecutionRuntime;metadata:(prepare?:boolean)=>{id:string;value:unknown}})=>Promise<void>){
+  const root=mkdtempSync(join(tmpdir(),'recovery-head-concurrency-'));if(!resolve(root).startsWith(resolve(tmpdir())+sep))throw Error('PUBLIC fixture outside temp');ensurePrivateDirectory(root);const db=new Database(':memory:'),vault=new PersonalVault(db);await vault.initialize('PUBLIC concurrent recovery');
+  const home=join(root,'execution'),execution=await PersonalExecutionRuntime.open(home,'http://localhost:18787',db,vault,new PersonalDispatch(db,vault),()=> 'PUBLIC-owner'),authority=new FixtureAuthority(),source=new SqlitePersonalRecoverySource(db,vault),recovery=new PersonalExecutionRecovery(home,execution.identity,execution.database,createPrivateKey(readFileSync(join(home,'ticket.key'))),Date.now,source,()=>authority);
+  try{
+    const openssl=execFileSync(process.platform==='win32'?'where.exe':'/usr/bin/which',['openssl'],{encoding:'utf8'}).trim().split(/\r?\n/)[0]!,request=await recovery.request(),requestPath=join(root,'request.anyvia-pair'),csr=join(root,'bootstrap.csr');writePrivateFileExclusive(requestPath,request.content);writePrivateFileExclusive(csr,parseRecoveryRequest(JSON.parse(request.content)).clientCsr);
+    const installed=installRecoveryAuthority({home:join(root,'authority'),openssl,bind:'127.0.0.1',port:18445,sans:['recovery.fixture.invalid'],tenant:'PUBLIC-bootstrap',clientCsr:csr,clientCertificateOutput:join(root,'bootstrap.pem'),businessBackupRoots:[home]}),output=join(root,'approved.anyvia-pair'),issued=issueRecoveryPairBundle(installed.home,requestPath,output,'https://recovery.fixture.invalid:18445/',openssl),bundle=parseRecoveryBundle(JSON.parse(readFileSync(output,'utf8')),issued.authorityFingerprint);
+    await recovery.connect(bundle,issued.authorityFingerprint);await recovery.assertFresh();
+    const metadata=(prepare=true)=>{
+      const id='integration-memory-key:'+integrationDigest(randomUUID()).slice(7),s=vault.status(),expected={nodeId:s.nodeId!,authorityEpoch:s.authorityEpoch,vaultGeneration:s.vaultGeneration,restrictionSequence:s.restrictionSequence};
+      vault.withObservedTime(()=>db.transaction(()=>{vault.writeServiceObject('integration',id,1,{format:'PUBLIC concurrency metadata'});vault.recordIntegrationMemoryMetadata(id,expected);}).immediate());
+      if(!prepare){const row=db.prepare('SELECT sequence FROM personal_recovery_metadata_state WHERE singleton=1').get() as {sequence:number};return{id:'personal-source-metadata:'+row.sequence,value:null};}
+      return source.prepare({tenantId:execution.identity.tenant,installationId:execution.identity.id,authorityFingerprint:'sha256:'+issued.authorityFingerprint}).records.at(-1)!;
+    };
+    await check({db,vault,source,recovery,authority,execution,metadata});
+    expect(execution.database.db.prepare('SELECT count(*) n FROM collaboration_tasks').get()).toEqual({n:0});expect(execution.database.db.prepare('SELECT count(*) n FROM collaboration_effects').get()).toEqual({n:0});
+  }finally{vi.restoreAllMocks();recovery.close();await execution.close();vault.dispose();db.close();rmSync(root,{recursive:true,force:true});}
+}
+
+it('serializes concurrent UI freshness checks against one pending Source record without duplicate remote append or a stale tenant ACK',async()=>withConcurrentRecovery(async({db,recovery,authority,metadata})=>{
+  const record=metadata(),entered=recoveryLatch(),gate=recoveryLatch(),append=authority.append.bind(authority),before=authority.appendCalls;
+  vi.spyOn(authority,'append').mockImplementation(async(...args)=>{entered.release();await gate.promise;return append(...args);});
+  const first=recovery.assertFresh();await entered.promise;const second=recovery.assertFresh();gate.release();
+  await expect(Promise.all([first,second])).resolves.toEqual([undefined,undefined]);expect(authority.appendCalls-before).toBe(1);expect(authority.records.filter(v=>v.id===record.id)).toHaveLength(1);expect(db.prepare("SELECT count(*) n FROM personal_recovery_source_outbox WHERE state='prepared'").get()).toEqual({n:0});
+}),60000);
+
+it('serializes direct append with freshness sync, keeps queued bytes immutable and confirms an exact existing receipt without resending it',async()=>withConcurrentRecovery(async({db,source,recovery,authority,execution,metadata})=>{
+  const record=metadata(),caller=structuredClone(record.value) as Record<string,unknown>,entered=recoveryLatch(),gate=recoveryLatch(),append=authority.append.bind(authority),before=authority.appendCalls;
+  vi.spyOn(authority,'append').mockImplementation(async(...args)=>{entered.release();await gate.promise;return append(...args);});
+  const direct=recovery.append(execution.identity.tenant,record.id,caller);await entered.promise;caller.valueDigest=integrationDigest('PUBLIC changed caller');const fresh=recovery.assertFresh();gate.release();const receipt=await direct;await fresh;
+  expect(authority.appendCalls-before).toBe(1);expect(authority.records.find(v=>v.id===record.id)?.value).toEqual(record.value);source.confirm(record.id,record.value,receipt);expect(db.prepare("SELECT count(*) n FROM personal_recovery_source_outbox WHERE state='prepared'").get()).toEqual({n:0});
+}),60000);
+
+it('still rejects a Source guard changed during await, then verifies a separately queued fresh graph without replaying a business callback',async()=>withConcurrentRecovery(async({db,recovery,authority,metadata})=>{
+  const firstRecord=metadata(),entered=recoveryLatch(),gate=recoveryLatch(),append=authority.append.bind(authority),before=authority.appendCalls;let blocked=false;
+  vi.spyOn(authority,'append').mockImplementation(async(...args)=>{if(!blocked){blocked=true;entered.release();await gate.promise;}return append(...args);});
+  const first=recovery.assertFresh();await entered.promise;const nextRecord=metadata(false),second=recovery.assertFresh(),observed=Promise.allSettled([first,second]);gate.release();const results=await observed;
+  expect(results[0]).toMatchObject({status:'rejected',reason:{code:'FENCE_STALE'}});expect(results[1]).toMatchObject({status:'fulfilled'});
+  expect(authority.appendCalls-before).toBe(2);expect(authority.records.filter(v=>[firstRecord.id,nextRecord.id].includes(v.id))).toHaveLength(2);expect(db.prepare("SELECT count(*) n FROM personal_recovery_source_outbox WHERE state='prepared'").get()).toEqual({n:0});
+}),60000);
+
+it('preserves the first lost ACK error and lets a queued query reconcile the same record without a second append',async()=>withConcurrentRecovery(async({db,recovery,authority,metadata})=>{
+  metadata();authority.loseNextAck=true;const entered=recoveryLatch(),gate=recoveryLatch(),append=authority.append.bind(authority),before=authority.appendCalls;
+  vi.spyOn(authority,'append').mockImplementation(async(...args)=>{entered.release();await gate.promise;return append(...args);});
+  const first=recovery.assertFresh();await entered.promise;const second=recovery.assertFresh(),observed=Promise.allSettled([first,second]);gate.release();const results=await observed;
+  expect(results[0]).toMatchObject({status:'rejected',reason:{message:expect.stringContaining('PUBLIC ACK lost')}});expect(results[1]).toMatchObject({status:'fulfilled'});expect(authority.appendCalls-before).toBe(1);expect(db.prepare("SELECT count(*) n FROM personal_recovery_source_outbox WHERE state='prepared'").get()).toEqual({n:0});
+}),60000);
+
+it('does not start queued head transitions or return an in-flight fresh permission after service close',async()=>withConcurrentRecovery(async({recovery,authority,metadata})=>{
+  metadata();const entered=recoveryLatch(),gate=recoveryLatch(),append=authority.append.bind(authority),before=authority.appendCalls;
+  vi.spyOn(authority,'append').mockImplementation(async(...args)=>{entered.release();await gate.promise;return append(...args);});
+  const first=recovery.assertFresh();await entered.promise;const second=recovery.assertFresh(),observed=Promise.allSettled([first,second]);recovery.close();gate.release();const results=await observed;
+  expect(results).toHaveLength(2);for(const result of results){expect(result.status).toBe('rejected');if(result.status==='rejected')expect(result.reason).toMatchObject({code:'AUTH_REVOKED'});}expect(authority.appendCalls-before).toBe(1);
+}),60000);
+
+it('invalidates an issued Memory Source proof on close and rejects a proof whose tenant read finishes after close',async()=>withConcurrentRecovery(async({recovery,execution})=>{
+  const issued=await recovery.memorySourceHead();expect(()=>issued.assertCurrent()).not.toThrow();
+  const entered=recoveryLatch(),gate=recoveryLatch(),transact=execution.database.transact.bind(execution.database);
+  vi.spyOn(execution.database,'transact').mockImplementation((scope,plan)=>{
+    const result=transact(scope,plan);
+    if(new Error().stack?.includes('PersonalExecutionRecovery.memorySourceHead')&&plan.reads?.length===1&&plan.reads[0]!.table==='tenants')return result.then(async value=>{entered.release();await gate.promise;return value;});
+    return result;
+  });
+  const pending=recovery.memorySourceHead();await entered.promise;recovery.close();gate.release();
+  await expect(pending).rejects.toMatchObject({code:'RESTORE_QUARANTINED'});expect(()=>issued.assertCurrent()).toThrow('RESTORE_QUARANTINED');
+}),60000);
 
 it('holds admission until source anchoring, reconciles a lost ACK by the original ID and rejects rollback of both business databases',async()=>{
   const root=mkdtempSync(join(tmpdir(),'personal-source-recovery-'));ensurePrivateDirectory(root);const db=new Database(':memory:'),vault=new PersonalVault(db);await vault.initialize('PUBLIC independent source recovery');

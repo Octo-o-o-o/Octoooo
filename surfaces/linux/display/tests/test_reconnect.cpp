@@ -211,11 +211,49 @@ private slots:
     void pairing_wait_has_no_auth_timeout() {
         session_->start(endpoint_);
         QTRY_VERIFY(session_->daily_ok());
+        session_->clear_pair();
         session_->request_pair();
         QTRY_COMPARE(session_->pairing_code(), QStringLiteral("123456"));
         QTest::qWait(12000);
         QCOMPARE(session_->pairing_code(), QStringLiteral("123456"));
         QCOMPARE(peers_.size(), 2);
+    }
+    void requesting_pair_preserves_an_existing_binding() {
+        session_->start(endpoint_);
+        QTRY_VERIFY(session_->daily_ok());
+        const auto before = load_credentials(dir_.filePath("credentials.json").toStdString());
+        QVERIFY(before.has_value());
+        session_->request_pair();
+        QVERIFY(session_->paired());
+        const auto after = load_credentials(dir_.filePath("credentials.json").toStdString());
+        QVERIFY(after.has_value());
+        QCOMPARE(QString::fromStdString(after->token), QString::fromStdString(before->token));
+        QCOMPARE(auth_count_, 1);
+    }
+    void pairing_cancel_closes_the_request() {
+        session_->start(endpoint_);
+        QTRY_VERIFY(session_->daily_ok());
+        session_->clear_pair(); session_->request_pair();
+        QTRY_COMPARE(session_->pairing_code(), QStringLiteral("123456"));
+        QVERIFY(session_->pairing_in_progress());
+        session_->cancel_pairing();
+        QVERIFY(!session_->pairing_in_progress());
+        QVERIFY(session_->pairing_code().isEmpty());
+        QVERIFY(!session_->paired());
+        QTest::qWait(1200);
+        QCOMPARE(peers_.size(), 2);
+    }
+    void pairing_success_requires_acknowledgement() {
+        session_->start(endpoint_);
+        QTRY_VERIFY(session_->daily_ok());
+        session_->clear_pair(); session_->request_pair();
+        QTRY_COMPARE(session_->pairing_code(), QStringLiteral("123456"));
+        peers_.last()->sendTextMessage(QStringLiteral("{\"type\":\"pairing.approved\",\"device_id\":\"test-display\",\"token\":\"new-token\"}"));
+        QTRY_VERIFY(session_->is_authenticated());
+        QVERIFY(session_->pairing_completed());
+        session_->acknowledge_pairing();
+        QVERIFY(!session_->pairing_completed());
+        QVERIFY(session_->is_authenticated());
     }
     void consumptionPermissionAndLateResponse() {
         session_->start(endpoint_);
