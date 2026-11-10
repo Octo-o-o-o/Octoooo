@@ -56,6 +56,7 @@ struct SurfaceView: View {
         Group {
             #if os(watchOS)
             NavigationStack { watchContent }
+                .onChange(of: store.pairingInProgress) { _, active in if active { settings = false } }
                 .task(id: "\(store.connectionEpoch):\(store.connected):\(watchAvatarOn)") {
                     watchPoster = nil
                     guard watchAvatarOn, store.connected, !store.isMock else { return }
@@ -93,6 +94,14 @@ struct SurfaceView: View {
         .sheet(isPresented: $voice) {
             VoiceSheet(store: store, media: media, stage: stage, origin: tab.title, startsWithKeyboard: voiceKeyboard)
         }
+        .fullScreenCover(isPresented: Binding(get: { store.pairingInProgress || store.pairingCompleted }, set: { shown in
+            if !shown && store.pairingInProgress { store.cancelPairing() }
+        })) {
+            PairingFeedbackView(store: store, onDone: {
+                store.acknowledgePairing(); tab = coerceTab(.usage); idleTick = 0
+            })
+            .interactiveDismissDisabled()
+        }
         .onChange(of: voice) { _, shown in if !shown { voiceKeyboard = false } }
         .overlay(alignment: .topLeading) {
             if let frame = stage.frame, !voice {
@@ -119,7 +128,7 @@ struct SurfaceView: View {
             stage.bind(store)
             tab = coerceTab(tab)
             if address.isEmpty {
-                address = store.lastEndpoint.isEmpty ? "https://macbook-pro.tail5fc6fc.ts.net:10000" : store.lastEndpoint
+                address = store.lastEndpoint
             }
             if store.connected { stage.armHitl(store); Task { await stage.reloadAvatar() } }
         }
@@ -498,7 +507,23 @@ struct SurfaceView: View {
 
     #if os(watchOS)
     @ViewBuilder private var watchContent: some View {
-        if focusExperience {
+        if store.pairingCompleted {
+            VStack(spacing: 10) {
+                Image(systemName: "checkmark.circle").font(.title)
+                Text("配对成功").font(.headline)
+                Button("完成") { store.acknowledgePairing() }.accessibilityIdentifier("pairing-done")
+            }.accessibilityIdentifier("pairing-success")
+        } else if store.pairingInProgress {
+            ScrollView {
+                VStack(spacing: 8) {
+                    Text(store.pairingCode == nil ? "正在连接网关" : "等待网关同意").font(.headline)
+                    if let code = store.pairingCode { Text(code).monospaced().accessibilityIdentifier("pairing-code") }
+                    Text(store.status).font(.caption2)
+                    Button("取消配对") { store.cancelPairing() }.accessibilityIdentifier("pairing-cancel")
+                    Button("关闭") { store.cancelPairing() }.accessibilityIdentifier("pairing-close")
+                }
+            }.accessibilityIdentifier("pairing-waiting")
+        } else if focusExperience {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("ANYVIA / 现在").font(.caption2).foregroundStyle(blue)

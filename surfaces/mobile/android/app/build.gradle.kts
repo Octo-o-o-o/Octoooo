@@ -31,6 +31,7 @@ dependencies {
     "companionImplementation"(platform("com.google.firebase:firebase-bom:34.19.0"))
     "companionImplementation"("com.google.firebase:firebase-messaging")
     implementation("androidx.fragment:fragment:1.8.9")
+    "companionImplementation"("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation(project(":core"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")

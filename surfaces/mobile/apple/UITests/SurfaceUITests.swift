@@ -9,6 +9,12 @@ final class SurfaceUITests: XCTestCase {
         let selected=expectation(for:NSPredicate(format:"label == %@","切换页面，当前"+title),evaluatedWith:menu)
         wait(for:[selected],timeout:5)
     }
+    @MainActor private func finishPairing(in app: XCUIApplication) {
+        let done = app.buttons["pairing-done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 30), "The approved device should show a success confirmation: " + app.debugDescription)
+        done.tap()
+        XCTAssertFalse(done.exists)
+    }
     @MainActor private func expandVoice(in app: XCUIApplication) {
         let expand = app.buttons["voice-expand"]
         if expand.waitForExistence(timeout: 2) { expand.tap() }
@@ -204,6 +210,7 @@ final class SurfaceUITests: XCTestCase {
     }
     @MainActor func testConsumptionNavigationAndRevocation() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
+        finishPairing(in: app)
         navigate("消耗", in: app)
         XCTAssertTrue(app.staticTexts["$0.12"].firstMatch.waitForExistence(timeout:20), app.debugDescription)
         let shot = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); shot.name = "consumption-native"; shot.lifetime = .keepAlways; add(shot)
@@ -219,8 +226,55 @@ final class SurfaceUITests: XCTestCase {
         _ = try await URLSession.shared.data(for:request)
         await fulfillment(of:[expectation(for:NSPredicate(format:"exists == false"),evaluatedWith:app.staticTexts["$0.12"].firstMatch)], timeout:20)
     }
+    @MainActor func testPairingCanBeCancelledOrClosedWithoutApproval() async throws {
+        func post(_ path: String) async throws {
+            var request = URLRequest(url: URL(string: "http://127.0.0.1:19342/" + path)!)
+            request.httpMethod = "POST"
+            let (_, response) = try await URLSession.shared.data(for: request)
+            XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+        }
+        func evidence() async throws -> [String: Any] {
+            let (data, _) = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:19342/evidence")!)
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        }
+        try await post("pairing-pause")
+        do {
+            let before = try await evidence()
+            let approvals = try XCTUnwrap(before["pairing_approvals"] as? Int)
+            for action in ["pairing-cancel", "pairing-close"] {
+                let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
+                XCTAssertTrue(app.staticTexts["pairing-code"].waitForExistence(timeout: 30))
+                XCTAssertTrue(app.buttons["pairing-cancel"].exists)
+                XCTAssertTrue(app.buttons["pairing-close"].exists)
+                app.buttons[action].tap()
+                await fulfillment(of: [expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.staticTexts["pairing-code"])], timeout: 10)
+                let deadline = Date().addingTimeInterval(10)
+                while Date() < deadline {
+                    let current = try await evidence()
+                    if current["pending_pairings"] as? Int == 0 { break }
+                    try await Task.sleep(for: .milliseconds(100))
+                }
+                let after = try await evidence()
+                XCTAssertEqual(after["pending_pairings"] as? Int, 0)
+                XCTAssertEqual(after["pairing_approvals"] as? Int, approvals)
+                app.terminate()
+            }
+        } catch {
+            try? await post("pairing-resume")
+            throw error
+        }
+        try await post("pairing-resume")
+    }
+    @MainActor func testPairingSuccessReturnsToHomeAfterConfirmation() {
+        let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
+        finishPairing(in: app)
+        let menu = app.buttons["page-menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        XCTAssertEqual(menu.label, "切换页面，当前用量")
+    }
     @MainActor func testSyntheticGatewayDisconnectReconnectKeepsBinding() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
+        finishPairing(in: app)
         navigate("用量", in: app)
         XCTAssertTrue(app.staticTexts["已用 42%"].waitForExistence(timeout:30))
         let (beforeData, _) = try await URLSession.shared.data(from:URL(string:"http://127.0.0.1:19342/evidence")!)
@@ -243,6 +297,7 @@ final class SurfaceUITests: XCTestCase {
 
     @MainActor func testRealSyntheticGatewayPairingPaginationReadAndGrantRemoval() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
+        finishPairing(in: app)
         let usage = app.staticTexts["已用 42%"]; let deadline = Date().addingTimeInterval(30)
         while !usage.exists && Date() < deadline { navigate("用量", in: app); _ = usage.waitForExistence(timeout:3) }
         XCTAssertTrue(usage.exists)

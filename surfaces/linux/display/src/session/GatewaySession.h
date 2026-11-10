@@ -65,6 +65,8 @@ public:
 
     void start(const QString& endpoint);
     void request_pair();
+    void cancel_pairing();
+    void acknowledge_pairing();
     void clear_pair();
     void refresh_personal_inputs();
     void show_summaries(bool visible);
@@ -123,6 +125,8 @@ public:
     QString inbox_line() const { return inbox_line_; }
     QString task_line() const { return task_line_; }
     bool is_authenticated() const { return authenticated_; }
+    bool pairing_in_progress() const { return running_ && !authenticated_ && (token_.isEmpty() || pairing_receipt_pending_); }
+    bool pairing_completed() const { return pairing_completed_; }
     bool paired() const { return !token_.isEmpty(); }
     QString device_id() const { return identity_.device_id; }
     QString device_token() const { return token_; }
@@ -213,6 +217,8 @@ private:
     int retry_ms_ = 1000;
     bool running_ = false;
     bool authenticated_ = false;
+    bool pairing_receipt_pending_ = false;
+    bool pairing_completed_ = false;
     bool handshake_done_ = false;
     QString endpoint_;
     QString token_;

@@ -1,5 +1,9 @@
 # Anyvia 文档入口
 
+[Android 与 Windows 配对反馈验证记录（11-06）](implementation/2026-11-06-android-windows-pairing-feedback.md)：记录手机扫码、取消、成功确认及 Windows 托盘退出的真实测试，并区分其他设备模拟验证和未完成项。
+
+[圆屏无线配网与设备配对设计候选（11-06，未完成）](implementation/2026-11-06-round-wireless-pairing.md)：记录电池独立使用、无线首次配置和设备专用局域网入口的交互与安全边界；尚未实现或真机验收。
+
 [Code Simplifier 分阶段梳理（10-25）](plan/2026-10-25-code-simplifier.md) · [后续批次与验证（10-25）](implementation/2026-10-25-code-simplifier-continuation.md)：用量、统计、Host 版本及原生托盘的行为等价整理；本轮本机整合记录见清理报告，历史验证与未验范围保持原状态。
 
 

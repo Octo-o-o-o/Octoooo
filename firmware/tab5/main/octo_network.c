@@ -1,6 +1,7 @@
 #include <stdatomic.h>
 #include "bounded_text.h"
 #include "../../shared/consumption_glance.h"
+#include "../../shared/pairing_task.h"
 #include "../../shared/personal_summary.h"
 #include "presentation_avatar_esp.h"
 #include "octo_network.h"
@@ -103,6 +104,8 @@ static EventGroupHandle_t s_wifi_events;
 static QueueHandle_t s_action_queue;
 static SemaphoreHandle_t s_send_mutex;
 static esp_websocket_client_handle_t s_websocket;
+static octo_pairing_control_t s_pairing = {0};
+static atomic_bool s_ws_begun, s_ws_finished;
 static bool s_authenticated;
 static unsigned s_projection_epoch;
 static SemaphoreHandle_t s_projection_mutex;
@@ -1056,6 +1059,10 @@ static void handle_message(const char *payload)
         cJSON_Delete(message);
         return;
     }
+    if (atomic_load(&s_pairing.cancel_requested)) {
+        cJSON_Delete(message);
+        return;
+    }
     const char *server_time = json_string(message, "server_time");
     if (server_time != NULL) {
         apply_server_time(server_time);
@@ -1075,7 +1082,8 @@ static void handle_message(const char *payload)
         if (token == NULL || save_device_token(token) != ESP_OK) {
             octo_ui_set_status("配对凭据保存失败", false);
         } else {
-            send_authentication();
+            octo_pairing_save_receipt(&s_pairing);
+            if (!atomic_load(&s_pairing.cancel_requested)) send_authentication();
         }
     } else if (strcmp(type, "auth.ok") == 0) {
         xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
@@ -1085,6 +1093,7 @@ static void handle_message(const char *payload)
         presentation_avatar_bind(s_device_token, octo_ui_presentation_poster);
         xSemaphoreGive(s_projection_mutex);
         octo_ui_set_status("已安全连接 · 正在读取分页快照", true);
+        if (octo_pairing_authenticated(&s_pairing)) octo_ui_pairing_success();
         octo_network_submit_action(OCTO_UI_ACTION_PAGE_FIRST, NULL, NULL);
         octo_network_assistant_request_status();
         octo_network_agent_catalog();
@@ -1181,20 +1190,26 @@ static void websocket_event_handler(void *handler_args, esp_event_base_t base, i
     (void)base;
     esp_websocket_event_data_t *data = (esp_websocket_event_data_t *)event_data;
     switch (event_id) {
+    case WEBSOCKET_EVENT_BEGIN:
+        atomic_store(&s_ws_begun, true);
+        break;
+    case WEBSOCKET_EVENT_FINISH:
+        atomic_store(&s_ws_finished, true);
+        break;
     case WEBSOCKET_EVENT_CONNECTED:
-        octo_ui_set_status("正在认证", false);
+        if (!atomic_load(&s_pairing.cancel_requested)) octo_ui_set_status("正在认证", false);
         break;
     case WEBSOCKET_EVENT_DISCONNECTED:
     case WEBSOCKET_EVENT_CLOSED: /* 正常关闭握手只发 CLOSED */
         invalidate_projection(true);
-        octo_ui_set_status("网关断开，正在重连", false);
+        if (!atomic_load(&s_pairing.cancel_requested)) octo_ui_set_status("网关断开，正在重连", false);
         break;
     case WEBSOCKET_EVENT_DATA:
         collect_ws_data(data);
         break;
     case WEBSOCKET_EVENT_ERROR:
         invalidate_projection(true);
-        octo_ui_set_status("WebSocket 连接错误", false);
+        if (!atomic_load(&s_pairing.cancel_requested)) octo_ui_set_status("WebSocket 连接错误", false);
         break;
     default:
         break;
@@ -2103,11 +2118,37 @@ static void personal_fetch(void)
     free(snapshot);
 }
 
+/* Stop from the action task, never from the WebSocket callback itself. */
+static bool pairing_stop(void *unused)
+{
+    (void)unused;
+    const esp_err_t result = esp_websocket_client_stop(s_websocket);
+    /* In the pinned client, an already finished worker returns ESP_FAIL. */
+    return result == ESP_OK || atomic_load(&s_ws_finished);
+}
+static void pairing_clear(void *unused)
+{
+    (void)unused;
+    free(s_ws_payload); s_ws_payload = NULL; s_ws_payload_length = 0;
+    invalidate_projection(true);
+}
+static bool pairing_start(void *unused) { (void)unused; return esp_websocket_client_start(s_websocket) == ESP_OK; }
+static bool pairing_has_token(void *unused) { (void)unused; return s_device_token[0] != '\0'; }
+static void pairing_cancelled(void *unused, bool saved) { (void)unused; octo_ui_pairing_cancelled(saved); }
+static void pairing_cancel_failed(void *unused) { (void)unused; octo_ui_pairing_cancel_failed(); }
+static void pairing_retry_failed(void *unused) { (void)unused; octo_ui_pairing_retry_failed(); }
+static const octo_pairing_task_ops_t PAIRING_OPS = {
+    pairing_stop, pairing_clear, pairing_start, pairing_has_token,
+    pairing_cancelled, pairing_cancel_failed, pairing_retry_failed,
+};
+
 static void action_task(void *argument)
 {
     (void)argument;
     octo_action_message_t action;
+    octo_pairing_task_t pairing_task = { &s_pairing, &s_ws_begun, &s_ws_finished, false };
     while (true) {
+        octo_pairing_task_step(&pairing_task, &PAIRING_OPS, NULL);
         xSemaphoreTake(s_projection_mutex, portMAX_DELAY);
         const bool expired = s_projection_has_lease &&
             (TickType_t)(xTaskGetTickCount() - s_projection_fetched) >= pdMS_TO_TICKS(60000);
@@ -2118,6 +2159,7 @@ static void action_task(void *argument)
             fetch_snapshot_page(false);
         }
         if (xQueueReceive(s_action_queue, &action, pdMS_TO_TICKS(1000)) != pdTRUE) continue;
+        if (action.action == OCTO_UI_ACTION_PAIR_CANCEL || action.action == OCTO_UI_ACTION_PAIR_RETRY) continue;
         if(action.action==OCTO_UI_ACTION_PERSONAL_REFRESH){personal_fetch();continue;}
         if (action.assistant_command != ASSISTANT_COMMAND_NONE) {
             assistant_command(action.assistant_command);
@@ -2218,6 +2260,14 @@ void octo_network_submit_action(octo_ui_action_t action, const char *activity_id
                                 const char *text)
 {
     if (s_action_queue == NULL) {
+        return;
+    }
+    if (action == OCTO_UI_ACTION_PAIR_ACK) { octo_pairing_acknowledge(&s_pairing); return; }
+    if (action == OCTO_UI_ACTION_PAIR_CANCEL || action == OCTO_UI_ACTION_PAIR_RETRY) {
+        if (action == OCTO_UI_ACTION_PAIR_CANCEL) octo_pairing_request_cancel(&s_pairing);
+        else octo_pairing_request_retry(&s_pairing);
+        const octo_action_message_t wake = { .action = action };
+        (void)xQueueSend(s_action_queue, &wake, 0); /* periodic wake handles a full queue */
         return;
     }
     if (action == OCTO_UI_ACTION_PERSONAL_REFRESH || action == OCTO_UI_ACTION_BACK || action == OCTO_UI_ACTION_PAGE_FIRST || action == OCTO_UI_ACTION_PAGE_NEXT || action == OCTO_UI_ACTION_HISTORY) {

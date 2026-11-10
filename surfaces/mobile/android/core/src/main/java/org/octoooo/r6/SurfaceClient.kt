@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 
 enum class SurfaceLinkPhase { UNPAIRED, VERIFYING, PAIRING, RECONNECTING, READY, FAILED, REVOKED }
 
-data class SurfaceState(val linkPhase: SurfaceLinkPhase = SurfaceLinkPhase.UNPAIRED, val personalSummaries:List<PersonalDeviceSummary> = emptyList(), val personalSummaryStatus:String = "仅显示本人明确共享的摘要",val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
+data class SurfaceState(val linkPhase: SurfaceLinkPhase = SurfaceLinkPhase.UNPAIRED, val personalSummaries:List<PersonalDeviceSummary> = emptyList(), val personalSummaryStatus:String = "仅显示本人明确共享的摘要",val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val pairingInProgress: Boolean = false, val pairingCompleted: Boolean = false, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
 class SurfaceClient(context: Context, val readonly: Boolean = false, private val formFactor: String = "mobile", private val allowEmulator: Boolean = false, identity: SurfaceIdentity? = null) {
     private val identity = identity ?: if (readonly) SurfaceIdentity.wear() else SurfaceIdentity.companion(formFactor)
     private val appContext = context.applicationContext
@@ -84,6 +84,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     val personalArtifacts=PersonalNativeArtifactController(readonly,{credentials.takeUnless{mutable.value.mock}},{generation},{mutable.value.connected&&!mutable.value.mock})
     val personalInput=PersonalNativeInputController(appContext,readonly,{credentials.takeUnless{mutable.value.mock}},{generation},{mutable.value.connected&&!mutable.value.mock})
     private var pendingId = ""
+    private var pairingReceiptAwaitingAuth = false
     private var pushToken: String? = null
     private var reconnectJob: Job? = null
     private var reconnectAttempt = 0
@@ -100,8 +101,16 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         assistant.reset()
         generation++; poller?.cancel(); poller=null; websocket?.cancel(); websocket=null
         http.dispatcher.cancelAll(); cache.invalidate(); refreshing=false
+        pairingReceiptAwaitingAuth=false
         mutable.value=SurfaceState(status="连接已停止",mock=mutable.value.mock)
     }
+    fun cancelPairing() {
+        if (!mutable.value.pairingInProgress) return
+        val savedApproval=pairingReceiptAwaitingAuth
+        reconnectJob?.cancel();reconnectAttempt=0;stop();credentials=null;endpoint=null
+        mutable.value=SurfaceState(status=if(savedApproval) "配对已保存，可稍后恢复连接" else "已取消配对",mock=false)
+    }
+    fun acknowledgePairing() { mutable.value=mutable.value.copy(pairingCompleted=false) }
     fun disconnect() {
         reconnectJob?.cancel(); reconnectAttempt = 0; pushToken=null; stop(); credentials=null; endpoint=null;vault.clear()
         mutable.value=SurfaceState(status="已清除本机配对",mock=false)
@@ -126,8 +135,10 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         else if (scenario == "long-content") mutable.value=mutable.value.copy(items=items + (1..8).map { SyncItem("activity","visual-$it",JSONObject().put("title","跨设备界面适配与一段很长的项目任务标题，检查窄屏换行和状态完整展示 $it").put("body","这是一段合成详情，用于检查阅读与操作布局。").put("status","unread").put("read_at",JSONObject.NULL)) })
     }
     fun connect(text: String, existing: DeviceCredentials? = null) {
+        val resumingApprovedPairing=existing!=null && pairingReceiptAwaitingAuth && credentials?.deviceId==existing.deviceId
         reconnectJob?.cancel()
-        stop();credentials=null;mutable.value=SurfaceState(status=if(existing==null) "正在连接" else "正在验证设备授权",mock=false,linkPhase=SurfaceLinkPhase.VERIFYING)
+        stop();credentials=null;pairingReceiptAwaitingAuth=resumingApprovedPairing
+        mutable.value=SurfaceState(status=if(existing==null) "正在连接" else "正在验证设备授权",mock=false,linkPhase=SurfaceLinkPhase.VERIFYING,pairingInProgress=existing==null||resumingApprovedPairing)
         val remote=try{DeviceEndpoint(text,allowEmulator,identity.allowLanHttp)}catch(_:Exception){mutable.value=SurfaceState(status=if(identity.allowLanHttp)"地址无效，请输入网关根地址"else"地址无效，请输入 HTTPS 根地址",mock=false);return}
         endpoint=remote;credentials=existing;pendingId=existing?.deviceId?:"${identity.devicePrefix}-${UUID.randomUUID()}"
         val g=generation
@@ -150,8 +161,9 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         clearConsumption()
         assistant.reset()
         cache.invalidate();poller?.cancel()
-        val bound = vault.load() != null
-        mutable.value=mutable.value.copy(items=emptyList(),scopes=emptySet(),connected=false,linkPhase=if(bound)SurfaceLinkPhase.RECONNECTING else SurfaceLinkPhase.FAILED,pairingCode=null,status=if(bound)"连接中断 · 正在重连" else "连接中断 · 内容已清除",lastSync=null)
+        // A previous saved binding must not silently replace a new pairing attempt.
+        val bound = credentials != null && vault.load() != null
+        mutable.value=mutable.value.copy(items=emptyList(),scopes=emptySet(),connected=false,linkPhase=if(bound)SurfaceLinkPhase.RECONNECTING else SurfaceLinkPhase.FAILED,pairingCode=null,pairingInProgress=bound&&pairingReceiptAwaitingAuth,status=if(bound&&pairingReceiptAwaitingAuth)"配对已保存，正在重新验证连接" else if(bound)"连接中断 · 正在重连" else "连接中断 · 请重新配对",lastSync=null)
         if(bound) scheduleRestore()
     }
     private fun scheduleRestore() {
@@ -182,12 +194,15 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
                 if(v.getString("device_id")!=pendingId)return
                 val binding=DeviceCredentials(endpointText,pendingId,v.getString("token"))
                 try{vault.save(binding)}catch(_:Exception){stop();mutable.value=SurfaceState(status="无法安全保存设备凭据",mock=false);return}
-                credentials=binding;mutable.value=mutable.value.copy(pairingCode=null);auth(ws,binding)
+                credentials=binding;pairingReceiptAwaitingAuth=true
+                mutable.value=mutable.value.copy(pairingCode=null,linkPhase=SurfaceLinkPhase.VERIFYING,status="网关已同意，正在验证授权");auth(ws,binding)
             }
             "auth.ok"->{
                 reconnectAttempt=0;reconnectJob?.cancel()
                 val values=v.getJSONObject("device").getJSONArray("scopes");val scopes=(0 until values.length()).map{values.getString(it)}.toSet()
-                mutable.value=mutable.value.copy(scopes=scopes,connected=true,linkPhase=SurfaceLinkPhase.READY,status="已连接 · 设备授权范围")
+                val completedPairing=pairingReceiptAwaitingAuth
+                pairingReceiptAwaitingAuth=false
+                mutable.value=mutable.value.copy(scopes=scopes,connected=true,linkPhase=SurfaceLinkPhase.READY,pairingInProgress=false,pairingCompleted=completedPairing,status="已连接 · 设备授权范围")
                 if(identity.enablePush){
                     if(!readonly && !appContext.getSharedPreferences("octoooo-push",Context.MODE_PRIVATE).getBoolean("enabled",false))scope.launch{disablePush()}
                     else pushToken?.let { registerPushToken("fcm",it) }
@@ -279,7 +294,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
                 check(response.isSuccessful)
                 val body = response.body ?: error("Missing poster")
                 check(body.contentLength() <= 512 * 1024)
-                val data = body.byteStream().readNBytes(512 * 1024 + 1)
+                val data = readBounded(body.byteStream(), 512 * 1024)
                 check(data.size <= 512 * 1024)
                 data
             }

@@ -39,6 +39,7 @@ internal sealed class TrayState : IDisposable
     public bool Complete { get; private set; }
     public string Availability { get; private set; } = "unknown";
     public int Failures { get; private set; }
+    public bool EndpointMissing { get; private set; }
     private string identity = "";
     private bool polling, disposed;
     private int healthFailures;
@@ -69,17 +70,17 @@ internal sealed class TrayState : IDisposable
     public void Suspend() { Fresh = false; Failures = 0; healthFailures = 0; }
     internal void Accept(TraySummary value)
     {
-        value.Validate(); Availability = value.availability; Failures = 0;
+        value.Validate(); Availability = value.availability; Failures = 0; EndpointMissing = false;
         Fresh = value.availability == "ready"; Complete = value.complete;
         // Do not expose cached private counts after an explicit vault lock.
         PendingCount = value.pendingCount; WarningCount = value.warningCount;
         McpPendingCount = value.mcpPendingCount; McpRequestId = value.mcpRequestId;
     }
-    internal void Failed() { Fresh = false; Failures++; }
+    internal void Failed(bool endpointMissing = false) { Fresh = false; Failures++; EndpointMissing = endpointMissing; }
     public void ObserveIdentity(string token)
     {
         if (identity == token) return;
-        identity = token; PendingCount = WarningCount = McpPendingCount = Failures = healthFailures = 0;
+        identity = token; PendingCount = WarningCount = McpPendingCount = Failures = healthFailures = 0; EndpointMissing = false;
         McpRequestId = null; Availability = "unknown"; Complete = false; nextPoll = DateTime.MinValue; Invalidate();
     }
     public async Task Poll(ITrayHost host)
@@ -102,7 +103,8 @@ internal sealed class TrayState : IDisposable
             if (host.ConnectionLost) { host.MarkConnectionRestored(); generation = host.StateGeneration; }
             var summary = await host.ReadTraySummary();
             if (Current()) Accept(summary);
-        } catch { if (Current()) Failed(); }
+        } catch (HttpRequestException error) { if (Current()) Failed(error.StatusCode == System.Net.HttpStatusCode.NotFound); }
+        catch { if (Current()) Failed(); }
         finally { polling = false; }
     }
     public void Dispose() { disposed = true; }

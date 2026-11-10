@@ -3,6 +3,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.app.KeyguardManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -193,6 +194,24 @@ class MainActivity:ComponentActivity(){
     LaunchedEffect(focusExperience) { speaker.stop() }
     var selected by rememberSaveable{mutableStateOf<String?>(null)}
     var settings by rememberSaveable{mutableStateOf(false)}
+    var pairing by rememberSaveable{mutableStateOf(false)}
+    var pairingFromSettings by rememberSaveable{mutableStateOf(false)}
+    var scannedEndpoint by remember { mutableStateOf<String?>(null) }
+    var scanError by remember { mutableStateOf<String?>(null) }
+    val scanPairing = rememberPairingScanner { result ->
+        result?.let { contents ->
+            scannedEndpoint = try { PairingQr.endpoint(contents) } catch (_: IllegalArgumentException) {
+                scanError = "这不是可用的 HTTPS 网关地址，请扫描网关显示的配对码。"; null
+            }
+        }
+    }
+    fun openPairing(fromSettings: Boolean) { pairingFromSettings=fromSettings; settings=false; pairing=true }
+    fun closePairing() {
+        if(state.pairingInProgress)client.cancelPairing()
+        pairing=false; settings=pairingFromSettings; pairingFromSettings=false
+    }
+    fun finishPairing() { client.acknowledgePairing();pairing=false;settings=false;pairingFromSettings=false;tab=0;selected=null }
+    BackHandler(enabled=pairing) { if(state.pairingCompleted)finishPairing() else closePairing() }
     LaunchedEffect(draftEntry){if(draftEntry!=null){tab=6;settings=false;selected=null}}
     var endpoint by rememberSaveable{mutableStateOf("")}
     var eink by rememberSaveable{mutableStateOf(false)}
@@ -213,7 +232,7 @@ class MainActivity:ComponentActivity(){
     SideEffect { generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window?.let{window->WindowCompat.getInsetsController(window,window.decorView).apply{isAppearanceLightStatusBars=eink||isLight;isAppearanceLightNavigationBars=eink||isLight}} }
     LaunchedEffect(eink){client.setManualRefresh(eink)}
     MaterialTheme(colorScheme=colors){
-        Scaffold(bottomBar={if(!focusExperience)Column {
+        Scaffold(bottomBar={if(!focusExperience && !pairing)Column {
             if(tab != 5) Button(onClick={tab=5;settings=false;selected=null}, modifier=Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=8.dp).heightIn(min=52.dp).testTag("voice-fab")) {
                 Icon(Icons.Outlined.Mic, null);Spacer(Modifier.width(8.dp));Text("问 Anyvia",style=MaterialTheme.typography.titleMedium)
             }
@@ -224,7 +243,13 @@ class MainActivity:ComponentActivity(){
                     label={Text(page.title,maxLines=1)},modifier=Modifier.testTag("tab-${page.tabIndex}"))
             }}
         }}){padding->
-            Column(Modifier.padding(padding).fillMaxSize().background(colors.background)){
+            if (pairing) when {
+                state.pairingCompleted -> PairingSuccessPage(onDone={finishPairing()},modifier=Modifier.padding(padding))
+                state.pairingInProgress -> PairingWaitingPage(state,onCancel={client.cancelPairing()},onClose={closePairing()},modifier=Modifier.padding(padding))
+                else -> PairingPage(state, endpoint, { endpoint=it }, onBack={closePairing()}, onConnect={client.connect(endpoint)},
+                    onScan=scanPairing, onRestore={client.restore()}, onClearPairing=onClearPairing, modifier=Modifier.padding(padding))
+            }
+            else Column(Modifier.padding(padding).fillMaxSize().background(colors.background)){
                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("Anyvia",style=MaterialTheme.typography.titleMedium,color=colors.onSurface);TextButton(onClick={settings=true},modifier=Modifier.testTag("settings")){Text("连接设置")}}
                 if(focusExperience) Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween){
                     TextButton(onClick={tab=-1;selected=null}){Text("现在")}
@@ -241,12 +266,12 @@ class MainActivity:ComponentActivity(){
                 if(requiredScope != null && (!state.presentationReady || requiredScope !in state.scopes)) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
                         Text(SurfacePage.byTab(tab)?.title.orEmpty(),style=MaterialTheme.typography.headlineLarge)
-                        if(!state.presentationReady) SurfaceConnectionCard(state){settings=true}
+                        if(!state.presentationReady) SurfaceConnectionCard(state){openPairing(false)}
                         else SurfaceStateCard("尚未授权查看${SurfacePage.byTab(tab)?.title.orEmpty()}","设备已连接。请在网关管理页授予相应范围，授权后再刷新。",Icons.Outlined.Lock,actionTitle="查看连接设置",action={settings=true})
                     }
                 } else when(tab){
-                    -1->PersonalSummaryScreen(client,state,draftEntry,focused=true){settings=true}
-                    6->PersonalSummaryScreen(client,state,draftEntry){settings=true}
+                    -1->PersonalSummaryScreen(client,state,draftEntry,focused=true){openPairing(false)}
+                    6->PersonalSummaryScreen(client,state,draftEntry){openPairing(false)}
                     3->ConsumptionPane(client,state,!settings,display=false)
                     5->CompanionVoicePane(client,onRequestMic)
                     0->UsageScreen(state,eink){tab=if(!pages.isHidden(SurfacePage.Inbox))SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull{it!=SurfacePage.Settings}?:SurfacePage.Usage).tabIndex}
@@ -279,17 +304,7 @@ class MainActivity:ComponentActivity(){
                 }
             }
             Text("设备配对",style=MaterialTheme.typography.headlineSmall)
-            Text("在主人端核对配对码并批准来源和用量范围。",style=MaterialTheme.typography.bodySmall)
-            val endpointFocus = LocalFocusManager.current
-            val endpointKeyboard = LocalSoftwareKeyboardController.current
-            OutlinedTextField(value=endpoint,onValueChange={endpoint=it},label={Text("HTTPS 网关地址")},singleLine=true,
-                keyboardOptions=KeyboardOptions(imeAction=ImeAction.Done),
-                keyboardActions=KeyboardActions(onDone={endpointFocus.clearFocus();endpointKeyboard?.hide()}),
-                modifier=Modifier.fillMaxWidth().testTag("endpoint"))
-            Button(onClick={client.connect(endpoint)},modifier=Modifier.testTag("pair")){Text("请求配对")}
-            state.pairingCode?.let{Text(it,fontSize=32.sp,modifier=Modifier.testTag("pairing-code"))}
-            Text(state.status,modifier=Modifier.testTag("connection-status"))
-            Row{TextButton(onClick={client.restore()}){Text("恢复配对")};TextButton(onClick=onClearPairing){Text("清除配对")}}
+            TextButton(onClick={openPairing(true)},modifier=Modifier.testTag("settings-pairing")){Text("连接或管理网关配对")}
             Text(state.pushStatus,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("push-status"))
             Row{TextButton(onClick=onEnablePush,enabled=!state.mock && state.connected){Text("启用系统提醒")};TextButton(onClick=onDisablePush){Text("停用系统提醒")}}
             Text("提醒仅显示有更新；打开后重新取数，不自动已读。手表使用手机通知镜像。",style=MaterialTheme.typography.bodySmall)
@@ -315,10 +330,56 @@ class MainActivity:ComponentActivity(){
             listOf("calm" to "平静用量","running" to "任务运行","attention" to "需要查看","stale" to "过期采样","unknown" to "未知用量","unpaired" to "尚未配对","verifying" to "验证授权","pairing" to "等待配对","offline" to "离线重连","revoked" to "授权失效","empty" to "空白数据","no-permission" to "缺少权限","long-content" to "长内容").forEach{(id,label)->TextButton(onClick={client.mock(id);settings=false},modifier=Modifier.testTag("mock-$id")){Text(label)}}
             Spacer(Modifier.height(24.dp))
         }}}
+        scannedEndpoint?.let { address -> AlertDialog(onDismissRequest={scannedEndpoint=null},title={Text("连接此网关？")},
+            text={Text("$address\n\n请确认这是你的网关。连接后还需在电脑上核对配对码并同意。")},
+            confirmButton={TextButton(onClick={endpoint=address;scannedEndpoint=null;client.connect(address)}){Text("请求配对")}},
+            dismissButton={TextButton(onClick={scannedEndpoint=null}){Text("取消")}}) }
+        scanError?.let { message -> AlertDialog(onDismissRequest={scanError=null},title={Text("无法识别配对码")},text={Text(message)},confirmButton={TextButton(onClick={scanError=null}){Text("知道了")}}) }
         if (state.attentionNotice && state.error == null) AlertDialog(onDismissRequest={client.clearAttentionNotice()},
             title={Text("有事项需要查看")}, text={Text("请打开未读事项查看详情。Agent 操作请回到原工具处理，关闭此提醒不会回答或批准。")},
             confirmButton={TextButton(onClick={client.clearAttentionNotice()}){Text("知道了")}})
         state.error?.let{message->AlertDialog(onDismissRequest={client.clearError()},title={Text("请求未完成")},text={Text(message)},confirmButton={TextButton(onClick={client.clearError()}){Text("知道了")}})}
+    }
+}
+@Composable private fun PairingPage(state:SurfaceState,endpoint:String,onEndpoint:(String)->Unit,onBack:()->Unit,onConnect:()->Unit,onScan:()->Unit,onRestore:()->Unit,onClearPairing:()->Unit,modifier:Modifier=Modifier){
+    val focus=LocalFocusManager.current
+    val keyboard=LocalSoftwareKeyboardController.current
+    var confirmClear by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(24.dp).testTag("pairing-page"),verticalArrangement=Arrangement.spacedBy(18.dp)) {
+        TextButton(onClick=onBack,modifier=Modifier.testTag("pairing-back")){Text("返回")}
+        Text("连接我的网关",style=MaterialTheme.typography.headlineLarge)
+        Text("扫描电脑上显示的二维码，或输入网关地址。然后在电脑上核对配对码并同意。",color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Button(onClick=onScan,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("scan-pairing")){Icon(Icons.Outlined.QrCodeScanner,null);Spacer(Modifier.width(8.dp));Text("扫描二维码")}
+        OutlinedTextField(value=endpoint,onValueChange=onEndpoint,label={Text("HTTPS 网关地址")},singleLine=true,
+            keyboardOptions=KeyboardOptions(imeAction=ImeAction.Done),keyboardActions=KeyboardActions(onDone={focus.clearFocus();keyboard?.hide()}),
+            modifier=Modifier.fillMaxWidth().testTag("endpoint"))
+        OutlinedButton(onClick=onConnect,enabled=endpoint.isNotBlank(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("pair")){Text("请求配对")}
+        state.pairingCode?.let { Text(it,fontSize=32.sp,modifier=Modifier.testTag("pairing-code"));Text("请在电脑上核对相同的配对码并同意。") }
+        Text(state.status,modifier=Modifier.testTag("connection-status"),color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick=onRestore){Text("恢复配对")};TextButton(onClick={confirmClear=true}){Text("清除配对")}}
+    }
+    if(confirmClear)AlertDialog(onDismissRequest={confirmClear=false},title={Text("清除这台设备的配对？")},text={Text("本机保存的网关凭据将被清除；再次连接需要重新获得网关批准。")},confirmButton={TextButton(onClick={confirmClear=false;onClearPairing()}){Text("清除配对")}},dismissButton={TextButton(onClick={confirmClear=false}){Text("取消")}})
+}
+@Composable private fun PairingWaitingPage(state:SurfaceState,onCancel:()->Unit,onClose:()->Unit,modifier:Modifier=Modifier){
+    val code=state.pairingCode
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(24.dp).testTag("pairing-waiting"),verticalArrangement=Arrangement.spacedBy(18.dp)) {
+        TextButton(onClick=onClose,modifier=Modifier.testTag("pairing-close")){Text("关闭")}
+        Text(if(code==null) "正在连接网关" else "等待网关同意",style=MaterialTheme.typography.headlineLarge)
+        if(code==null) CircularProgressIndicator(modifier=Modifier.size(32.dp))
+        else {
+            Text("请在电脑上核对相同的配对码，然后同意这台设备。",color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(code,fontSize=36.sp,modifier=Modifier.testTag("pairing-code"))
+        }
+        Text(state.status,modifier=Modifier.testTag("connection-status"),color=MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick=onCancel,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("pairing-cancel")){Text("取消配对")}
+    }
+}
+@Composable private fun PairingSuccessPage(onDone:()->Unit,modifier:Modifier=Modifier){
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(24.dp).testTag("pairing-success"),verticalArrangement=Arrangement.spacedBy(18.dp)) {
+        Icon(Icons.Outlined.CheckCircle,null,modifier=Modifier.size(48.dp),tint=MaterialTheme.colorScheme.primary)
+        Text("配对成功",style=MaterialTheme.typography.headlineLarge)
+        Text("这台设备已连接到你的网关。你可以在网关中管理设备的访问范围。",color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Button(onClick=onDone,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("pairing-done")){Text("完成")}
     }
 }
 @Composable private fun UsageScreen(state:SurfaceState,eink:Boolean,attention:()->Unit){

@@ -495,11 +495,15 @@ protected:
             return;
         }
         p.fillRect(0, 0, w, h, kBg);
+        if (session_->pairing_completed()) {
+            draw_pairing(&p, w, h);
+            return;
+        }
         if (public_standby_ || ambient_studio_.editing()) {
             draw_public(&p, w, h);
             return;
         }
-        if (!session_->paired() && page_ != Page::Settings) {
+        if ((session_->pairing_in_progress() || !session_->paired()) && page_ != Page::Settings) {
             draw_pairing(&p, w, h);
             return;
         }
@@ -1002,6 +1006,10 @@ private:
 
     void handle_tap(const QPoint& pt, int w, int h) {
         privacy_idle_ms_ = 0;
+        if (session_->pairing_completed()) {
+            if (pair_btn_.contains(pt)) { session_->acknowledge_pairing(); public_standby_ = false; page_ = coerce_page(Page::Usage); }
+            return;
+        }
         if (public_standby_ || ambient_studio_.editing()) {
             ambient_studio_.tap(pt);
             return;
@@ -1019,13 +1027,14 @@ private:
             }
             return;
         }
+        if ((session_->pairing_in_progress() || !session_->paired()) && page_ != Page::Settings) {
+            if (pair_btn_.contains(pt)) {
+                if (session_->pairing_in_progress()) session_->cancel_pairing(); else session_->request_pair();
+            } else if (settings_link_.contains(pt)) { session_->cancel_pairing(); page_ = Page::Settings; }
+            return;
+        }
         if (!voice_open_ && !pages_editor_ && !motion_picker_ && !preview_active_ && pt.y()>=h-kNav) {
             if(hit_navigation(pt,w,h))return;
-        }
-        if (!session_->paired() && page_ != Page::Settings) {
-            if (pair_btn_.contains(pt)) session_->request_pair();
-            else if (settings_link_.contains(pt)) page_ = Page::Settings;
-            return;
         }
         if (artifacts_->active()) { hit_artifacts(pt); return; }
         if (voice_open_) {
@@ -1272,28 +1281,30 @@ private:
 
     void draw_pairing(QPainter* p, int w, int h) {
         const auto code = session_->pairing_code();
+        const bool completed = session_->pairing_completed();
+        const bool waiting = session_->pairing_in_progress();
         p->setFont(face(20));
         p->setPen(kSecondary);
-        p->drawText(QRect(0, 160, w, dim(36)), Qt::AlignHCenter, code.isEmpty() ? QStringLiteral("未连接") : QStringLiteral("配对码"));
+        p->drawText(QRect(0, 160, w, dim(36)), Qt::AlignHCenter, completed ? QStringLiteral("配对成功") : code.isEmpty() ? (waiting ? QStringLiteral("正在连接网关") : QStringLiteral("未连接")) : QStringLiteral("配对码"));
         p->setFont(raw_face(116, QFont::Light));
         p->setPen(kInk);
         p->drawText(QRect(0, 210, w, 160), Qt::AlignHCenter | Qt::AlignVCenter,
-                    code.isEmpty() ? QStringLiteral("— — —") : format_pair_code(code));
+                    completed ? QStringLiteral("✓") : code.isEmpty() ? QStringLiteral("— — —") : format_pair_code(code));
         p->fillRect(w / 2 - 32, 390, 64, 2, kMeta);
         p->setFont(face(26));
         p->setPen(kSecondary);
-        p->drawText(QRect(80, 410, w - 160, dim(40)), Qt::AlignHCenter, QStringLiteral("到电脑核对，只批查看"));
+        p->drawText(QRect(80, 410, w - 160, dim(40)), Qt::AlignHCenter, completed ? QStringLiteral("设备已连接到网关") : QStringLiteral("到电脑核对，只批查看"));
         p->setFont(face(17));
         p->setPen(kQuiet);
         p->drawText(QRect(80, 456, w - 160, dim(28)), Qt::AlignHCenter,
-                    code.isEmpty() ? QStringLiteral("本机未配对") : QStringLiteral("等待电脑确认"));
+                    completed ? session_->status() : waiting ? (code.isEmpty() ? session_->status() : QStringLiteral("等待电脑确认")) : QStringLiteral("本机未配对"));
         pair_btn_ = QRect(w / 2 - dim(90), 500, dim(180), dim(56));
         fill_round(p, pair_btn_, kButtonFill, 12);
         p->setFont(face(19));
         p->setPen(kButtonText);
-        p->drawText(pair_btn_, Qt::AlignCenter, QStringLiteral("请求配对"));
+        p->drawText(pair_btn_, Qt::AlignCenter, completed ? QStringLiteral("完成") : waiting ? QStringLiteral("取消配对") : QStringLiteral("请求配对"));
         settings_link_ = QRect(kGutter, h - 60, 160, 48);
-        draw_quiet(p, settings_link_, QStringLiteral("连接设置"), true);
+        if (!completed) draw_quiet(p, settings_link_, waiting ? QStringLiteral("关闭") : QStringLiteral("连接设置"), true);
         p->setFont(face(18));
         p->setPen(kQuiet);
         p->drawText(QRect(0, h - 60, w, 48), Qt::AlignCenter, QStringLiteral("智慧屏"));
@@ -2566,9 +2577,15 @@ private:
 
     void hit_settings(const QPoint& pt) {
         for(int i=0;i<2;i++)if(style_row_[i].contains(pt)){set_console(i==1);return;}
-        if (pair_btn_.contains(pt) || restore_btn_.contains(pt)) {
+        if (pair_btn_.contains(pt)) {
             clear_armed_ = false;
             session_->request_pair();
+            if (!session_->paired()) { public_standby_ = false; page_ = coerce_page(Page::Usage); }
+            return;
+        }
+        if (restore_btn_.contains(pt)) {
+            clear_armed_ = false;
+            session_->start(session_->endpoint());
             return;
         }
         if (clear_btn_.contains(pt)) {

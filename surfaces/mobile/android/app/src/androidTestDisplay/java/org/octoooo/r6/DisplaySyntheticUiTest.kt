@@ -35,6 +35,8 @@ class DisplaySyntheticUiTest {
         compose.onNodeWithTag("endpoint").performClick()
         compose.onNodeWithTag("endpoint-sheet").performTextReplacement("http://10.0.2.2:19341")
         compose.onNodeWithTag("pair-sheet").performClick()
+        compose.waitUntil(30000) { visible("pairing-success") }
+        compose.onNodeWithTag("pairing-done").performClick()
         compose.waitUntil(30000) { visible("tab-0") }
         compose.onNodeWithTag("tab-0").performClick()
         compose.waitUntil(15000) { visible("usage-value") }

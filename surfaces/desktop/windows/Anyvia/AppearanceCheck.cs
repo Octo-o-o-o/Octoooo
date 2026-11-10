@@ -76,8 +76,11 @@ internal static class AppearanceCheck
                     if (Math.Abs(card.Height - card.Padding.Vertical - content.Height) > 2 || Math.Abs(content.Height - bottom) > 2)
                         throw new InvalidDataException("Card reserves blank space after its last visible control at layout scale " + scale + ": " + JsonSerializer.Serialize(new {card=card.Height,padding=card.Padding.Vertical,content=content.Height,bottom,rows=(content as TableLayoutPanel)?.GetRowHeights(),children=content.Controls.Cast<Control>().Select(child=>new{child.Text,child.Visible,child.Bounds,child.Margin,child.MinimumSize,preferred=child.GetPreferredSize(new(Math.Max(1,content.ClientSize.Width-child.Margin.Horizontal),0))})}));
                 }
-                if (form.LoginStartup.Height < 44 * scale - 1 || Math.Abs(form.LoginStartup.Font.Size - form.Font.Size) > .01)
-                    throw new InvalidDataException("Startup checkbox loses its shared text size or target height");
+                foreach (var option in new[] { form.LoginStartup, form.AutoStartGateway }) {
+                    if (option.Height < 44 * scale - 1 || Math.Abs(option.Font.Size - form.Font.Size) > .01 || option.Right > option.Parent!.ClientSize.Width + 1)
+                        throw new InvalidDataException("Startup checkbox loses its shared text size, target height or available width");
+                }
+                if (form.LoginStartup.Parent != form.AutoStartGateway.Parent) throw new InvalidDataException("Startup options do not share a wrapping row");
                 var directoryLabel = Descendants(form).Single(control => control.Name == "DataDirectoryLabel");
                 var directoryPath = Descendants(form).Single(control => control.Name == "DataDirectoryPath");
                 if (directoryLabel.Left != directoryPath.Left || directoryPath.Left != form.LoginStartup.Left || Math.Abs(directoryPath.Font.Size - form.Font.Size) > .01)
@@ -88,7 +91,7 @@ internal static class AppearanceCheck
                     children = card.Controls.Cast<Control>().Select(child => new { type = child.GetType().Name, bounds = child.Bounds.ToString(), preferred = child.PreferredSize.ToString(), rows = (child as TableLayoutPanel)?.GetRowHeights(),
                         children = child.Controls.Cast<Control>().Select(nested => new { type = nested.GetType().Name, text = nested.Text, visible = nested.Visible, bounds = nested.Bounds.ToString(), margin = nested.Margin.ToString(), preferred = nested.PreferredSize.ToString() }) })
                 }), new JsonSerializerOptions { WriteIndented = true }));
-                foreach (var button in new[] { form.StartGateway, form.StopGateway, form.RestoreBackup }) {
+                foreach (var button in new[] { form.StartGateway, form.StopGateway, form.AddDevice, form.RestoreBackup }) {
                     var text = TextRenderer.MeasureText(button.Text, button.Font);
                     if (button.Height < 44 * scale - 1 || text.Width > button.Width - 8 || text.Height > button.Height - 4 ||
                         button.Left < 0 || button.Right > button.Parent!.ClientSize.Width + 1)
@@ -289,9 +292,9 @@ internal static class AppearanceCheck
                     foreach (string text in new[] { @"C:\PUBLIC\" + new string('x', 180), @"C:\Users\PUBLIC\AppData\Local\Anyvia" }) {
                         path.Text = text; form.PerformLayout(); Application.DoEvents();
                         var viewport = Descendants(form).OfType<QuietScrollPanel>().Single(); viewport.Content.ScrollControlIntoView(form.LoginStartup);
-                        var content = form.LoginStartup.Parent!; var card = (BrandCard)content.Parent!;
-                        if (Math.Abs(card.Height - content.Top - form.LoginStartup.Bottom - card.Padding.Bottom) > 2)
-                            throw new InvalidDataException($"Metadata card keeps a stale height after path wrapping, scroll or width changes: width={width}, text={text.Length}, card={card.Bounds}, content={content.Bounds}, checkbox={form.LoginStartup.Bounds}, padding={card.Padding}, rows={string.Join(',', ((TableLayoutPanel)content).GetRowHeights())}");
+                        var row = form.LoginStartup.Parent!; var content = row.Parent!; var card = (BrandCard)content.Parent!;
+                        if (Math.Abs(card.Height - content.Top - row.Bottom - card.Padding.Bottom) > 2)
+                            throw new InvalidDataException($"Metadata card keeps a stale height after path wrapping, scroll or width changes: width={width}, text={text.Length}, card={card.Bounds}, content={content.Bounds}, startupRow={row.Bounds}, padding={card.Padding}, rows={string.Join(',', ((TableLayoutPanel)content).GetRowHeights())}");
                     }
                 }
                 checks.Add(new { name = "metadata-card-remeasures-long-short-paths-and-scrolled-window-resizes", passed = true });
@@ -322,7 +325,9 @@ internal static class AppearanceCheck
             menu.RefreshState(host, false, false, false);
             if (menu.Full.Enabled || menu.Current.Enabled || menu.StopGateway.Enabled || !menu.StartGateway.Enabled || !menu.Compact.Checked) throw new InvalidDataException("Stopped menu exposes unavailable actions");
             menu.RefreshState(host, true, false, false);
-            if (menu.StartGateway.Enabled || menu.Quit.Enabled || menu.HotKey.Enabled) throw new InvalidDataException("Busy menu exposes conflicting actions");
+            if (menu.StartGateway.Enabled || !menu.Quit.Enabled || menu.HotKey.Enabled) throw new InvalidDataException("Busy menu must permit a queued exit without exposing conflicting actions");
+            menu.RefreshState(host, true, false, false, true);
+            if (menu.Quit.Enabled || menu.OpenWindow.Enabled || menu.Compact.Enabled) throw new InvalidDataException("A pending exit exposes window or repeated exit actions");
             checks.Add(new { name = "tray-menu-stopped-and-busy-states", passed = true });
             using var menuWindow = new GatewaySetupForm(host.Home);
             menuWindow.Show(); menu.RefreshState(host, false, false, false);

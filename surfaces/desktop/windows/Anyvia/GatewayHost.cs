@@ -163,6 +163,19 @@ public sealed class GatewayHost : IDisposable, ITrayHost
         AllowAutoRedirect = false, UseProxy = false,
         ServerCertificateCustomValidationCallback = (request, certificate, _, _) => certificate is not null && request.RequestUri is not null && MatchesCertificate(request.RequestUri.AbsoluteUri, certificate)
     }) { Timeout = TimeSpan.FromSeconds(2) };
+    public async Task<string?> ActiveTailscaleAddress()
+    {
+        if (!Ready) return null;
+        long generation = StateGeneration;
+        using var json = JsonDocument.Parse(await Tool("tailscale-access", "{\"action\":\"preview\"}"));
+        var result = json.RootElement;
+        if (!Ready || generation != StateGeneration || !result.TryGetProperty("supported", out var supported) || !supported.GetBoolean() ||
+            !result.GetProperty("owned").GetBoolean() || !result.GetProperty("ready").GetBoolean()) return null;
+        var value = result.GetProperty("url").GetString();
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.UserInfo.Length != 0 ||
+            uri.AbsolutePath != "/" || uri.Query.Length != 0 || uri.Fragment.Length != 0 || uri.IsLoopback) return null;
+        return uri.GetLeftPart(UriPartial.Authority) + "/";
+    }
     public async Task Start()
     {
         await operations.WaitAsync();

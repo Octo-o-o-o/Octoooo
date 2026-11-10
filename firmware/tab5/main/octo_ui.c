@@ -181,6 +181,10 @@ static lv_obj_t *s_voice_back_button;
 static lv_timer_t *s_voice_timer;
 static lv_obj_t *s_pair;
 static lv_obj_t *s_pair_meta;
+static lv_obj_t *s_pair_digits, *s_pair_cancel, *s_pair_close, *s_pair_retry, *s_pair_done;
+typedef enum { PAIR_WAITING, PAIR_CANCELLING, PAIR_CANCELLED, PAIR_SUCCESS } pair_ui_state_t;
+static pair_ui_state_t s_pair_state = PAIR_WAITING;
+static bool s_pair_has_code, s_pair_approval_saved, s_pair_cancel_error, s_pair_retry_error;
 static lv_obj_t *s_digit_labels[6];
 static lv_obj_t *s_footer;
 static lv_obj_t *s_read_button;
@@ -1211,12 +1215,11 @@ static void show_list_locked(const octo_ui_activity_summary_t *items, size_t cou
     hide_banner();
     ingest_list(items, count);
     /* 待机页、设置与关于不被新事项打断：只更新缓存与计数。 */
-    if ((is_root_view(s_view) && s_view != OCTO_VIEW_LIST) || s_view == OCTO_VIEW_ABOUT) {
+    if ((is_root_view(s_view) && s_view != OCTO_VIEW_LIST) || s_view == OCTO_VIEW_ABOUT || s_view == OCTO_VIEW_PAIRING) {
         return;
     }
     render_inbox();
-    /* 配对完成后的落地页是用量待机页；其余情况（如下层页事项被移除）回列表。 */
-    octo_ui_set_view(coerce_view(s_view == OCTO_VIEW_PAIRING ? OCTO_VIEW_USAGE : OCTO_VIEW_LIST));
+    octo_ui_set_view(coerce_view(OCTO_VIEW_LIST));
 }
 
 /* 顶栏时钟：仅在 SNTP 校时成功后显示真实时间（time() 早于 2026 年视为未校时），
@@ -2766,6 +2769,57 @@ static void voice_panel_back_event(lv_event_t *event)
     set_voice_state(VOICE_STATE_IDLE, NULL);
 }
 
+/* Caller holds the LVGL lock. A small device keeps the pending or successful
+ * pairing visible until the user explicitly cancels or acknowledges it. */
+static void render_pair_view(void)
+{
+    const bool waiting = s_pair_state == PAIR_WAITING;
+    const bool cancelled = s_pair_state == PAIR_CANCELLED;
+    const bool success = s_pair_state == PAIR_SUCCESS;
+    set_hidden(s_pair_digits, !waiting || !s_pair_has_code);
+    set_hidden(s_pair_meta, !waiting || !s_pair_has_code);
+    set_hidden(s_pair_cancel, !waiting);
+    set_hidden(s_pair_close, !waiting);
+    set_hidden(s_pair_retry, !cancelled);
+    set_hidden(s_pair_done, !success);
+    lv_label_set_text(s_pair_title, success ? "配对成功" : cancelled ? "已取消配对" :
+                      s_pair_state == PAIR_CANCELLING ? "正在取消配对" :
+                      s_pair_has_code ? "等待网关同意" : "正在连接网关");
+    lv_label_set_text(s_pair_sub, success ? "这台设备已连接网关" : cancelled ?
+                      (s_pair_approval_saved ? "网关已同意，凭据已保存" : "如果电脑刚刚同意，请在电脑核对授权") :
+                      s_pair_cancel_error ? "取消未完成，请重试" :
+                      s_pair_has_code ? "请在电脑上核对配对码并同意" : "请稍候");
+    lv_label_set_text(s_pair_foot, success ? "确认后返回首页" : cancelled ?
+                      (s_pair_retry_error ? "连接未启动，请重试" : "可重新连接") :
+                      s_pair_state == PAIR_CANCELLING ? "正在关闭连接" : "可取消或关闭配对");
+}
+
+static void pair_cancel_event(lv_event_t *event)
+{
+    (void)event;
+    if (s_pair_state != PAIR_WAITING) return;
+    s_pair_state = PAIR_CANCELLING; s_pair_cancel_error = false; render_pair_view();
+    submit(OCTO_UI_ACTION_PAIR_CANCEL, NULL, NULL);
+}
+
+static void pair_retry_event(lv_event_t *event)
+{
+    (void)event;
+    if (s_pair_state != PAIR_CANCELLED) return;
+    s_pair_state = PAIR_WAITING; s_pair_has_code = false; s_pair_cancel_error = false;
+    s_pair_retry_error = false; render_pair_view();
+    submit(OCTO_UI_ACTION_PAIR_RETRY, NULL, NULL);
+}
+
+static void pair_done_event(lv_event_t *event)
+{
+    (void)event;
+    if (s_pair_state != PAIR_SUCCESS) return;
+    s_pair_state = PAIR_WAITING;
+    submit(OCTO_UI_ACTION_PAIR_ACK, NULL, NULL);
+    render_inbox(); octo_ui_set_view(coerce_view(OCTO_VIEW_USAGE));
+}
+
 static void create_pair_view(lv_obj_t *screen)
 {
     s_pair = make_container(screen, 1200, 464);
@@ -2773,14 +2827,14 @@ static void create_pair_view(lv_obj_t *screen)
     lv_obj_set_flex_flow(s_pair, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(s_pair, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(s_pair, 20, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(s_pair, 10, LV_PART_MAIN);
     lv_obj_add_flag(s_pair, LV_OBJ_FLAG_HIDDEN);
 
     s_pair_ring = make_ring(s_pair, 48);
     s_pair_title = make_label(s_pair, "连接到你的设备", COLOR_INK);
     s_pair_sub = make_label(s_pair, "在电脑上批准这个配对码", COLOR_MUTED);
 
-    lv_obj_t *digits = make_container(s_pair, 812, 128);
+    lv_obj_t *digits = make_container(s_pair, 812, 128); s_pair_digits = digits;
     lv_obj_set_flex_flow(digits, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(digits, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
@@ -2801,7 +2855,16 @@ static void create_pair_view(lv_obj_t *screen)
     }
 
     s_pair_meta = make_label(s_pair, "", COLOR_FAINT);
-    s_pair_foot = make_label(s_pair, "批准并连接后进入语音首页", COLOR_FAINT);
+    s_pair_foot = make_label(s_pair, "", COLOR_FAINT);
+    lv_obj_t *actions = make_container(s_pair, 560, 60);
+    lv_obj_set_flex_flow(actions, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(actions, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(actions, 16, LV_PART_MAIN);
+    s_pair_cancel = make_button(actions, "取消配对", false, 200, pair_cancel_event, NULL);
+    s_pair_close = make_button(actions, "关闭", false, 160, pair_cancel_event, NULL);
+    s_pair_retry = make_button(actions, "重新连接", true, 220, pair_retry_event, NULL);
+    s_pair_done = make_button(actions, "完成", true, 180, pair_done_event, NULL);
+    render_pair_view();
 }
 
 static void refresh_settings(void)
@@ -4087,6 +4150,9 @@ static void handle_key(const octo_key_event_t *event)
         return;
     }
     if (s_view == OCTO_VIEW_PAIRING) {
+        if (event->id == OCTO_KEY_ESC) pair_cancel_event(NULL);
+        else if (event->id == OCTO_KEY_ENTER && s_pair_state == PAIR_CANCELLED) pair_retry_event(NULL);
+        else if (event->id == OCTO_KEY_ENTER && s_pair_state == PAIR_SUCCESS) pair_done_event(NULL);
         return;
     }
     if (s_view == OCTO_VIEW_PERSONAL) {
@@ -4236,7 +4302,12 @@ void octo_ui_set_status(const char *status, bool online)
     if (!s_ready || s_status == NULL || !bsp_display_lock(1000)) {
         return;
     }
-    if(!online){memset(&s_personal,0,sizeof(s_personal));render_personal();}
+    if(!online){
+        memset(&s_personal,0,sizeof(s_personal));render_personal();
+        if(s_view==OCTO_VIEW_PAIRING && s_pair_state==PAIR_SUCCESS){
+            s_pair_state=PAIR_WAITING;s_pair_has_code=false;render_pair_view();
+        }
+    }
     set_status_locked(status, online);
     bsp_display_unlock();
 #else
@@ -4251,9 +4322,11 @@ void octo_ui_show_pairing(const char *code, const char *expires_at)
     if (!s_ready || !bsp_display_lock(1000)) {
         return;
     }
+    if (s_view==OCTO_VIEW_PAIRING && s_pair_state==PAIR_CANCELLING) { bsp_display_unlock(); return; }
     s_detail_id[0] = '\0';
     hide_banner();
     octo_ui_set_view(OCTO_VIEW_PAIRING);
+    s_pair_state = PAIR_WAITING; s_pair_has_code = true; s_pair_cancel_error = false;
 
     const bool six_digits = code != NULL && strlen(code) == 6;
     for (int index = 0; index < 6; ++index) {
@@ -4269,10 +4342,50 @@ void octo_ui_show_pairing(const char *code, const char *expires_at)
     } else {
         lv_label_set_text_fmt(s_pair_meta, "有效至 %s", expires_at);
     }
+    render_pair_view();
     bsp_display_unlock();
 #else
     (void)code;
     (void)expires_at;
+#endif
+}
+
+void octo_ui_pairing_cancelled(bool approval_saved)
+{
+#if CONFIG_OCTO_UI_STAGE_FULL
+    if (!s_ready || !bsp_display_lock(1000)) return;
+    s_pair_state = PAIR_CANCELLED; s_pair_approval_saved = approval_saved; s_pair_retry_error = false;
+    octo_ui_set_view(OCTO_VIEW_PAIRING); render_pair_view(); bsp_display_unlock();
+#else
+    (void)approval_saved;
+#endif
+}
+
+void octo_ui_pairing_cancel_failed(void)
+{
+#if CONFIG_OCTO_UI_STAGE_FULL
+    if (!s_ready || !bsp_display_lock(1000)) return;
+    s_pair_state = PAIR_WAITING; s_pair_cancel_error = true;
+    octo_ui_set_view(OCTO_VIEW_PAIRING); render_pair_view(); bsp_display_unlock();
+#endif
+}
+
+void octo_ui_pairing_retry_failed(void)
+{
+#if CONFIG_OCTO_UI_STAGE_FULL
+    if (!s_ready || !bsp_display_lock(1000)) return;
+    s_pair_state = PAIR_CANCELLED; s_pair_retry_error = true;
+    octo_ui_set_view(OCTO_VIEW_PAIRING); render_pair_view(); bsp_display_unlock();
+#endif
+}
+
+void octo_ui_pairing_success(void)
+{
+#if CONFIG_OCTO_UI_STAGE_FULL
+    if (!s_ready || !bsp_display_lock(1000)) return;
+    if (s_view==OCTO_VIEW_PAIRING && (s_pair_state==PAIR_CANCELLING || s_pair_state==PAIR_CANCELLED)) { bsp_display_unlock(); return; }
+    s_pair_state = PAIR_SUCCESS;
+    octo_ui_set_view(OCTO_VIEW_PAIRING); render_pair_view(); bsp_display_unlock();
 #endif
 }
 

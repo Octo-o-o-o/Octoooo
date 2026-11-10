@@ -1,5 +1,6 @@
 #include "session/GatewaySession.h"
 #include <cmath>
+#include <exception>
 
 #include "audio/PcmMix.h"
 #include "platform/Endpoint.h"
@@ -144,6 +145,8 @@ void GatewaySession::start(const QString& endpoint) {
     socket_.abort();
     suppress_close_ = false;
     authenticated_ = false;
+    pairing_receipt_pending_ = false;
+    pairing_completed_ = false;
     voice_appending_=false;append_base_.clear();
     consumption_ = {}; consumption_pending_ = false;
     endpoint_ = endpoint;
@@ -158,8 +161,9 @@ void GatewaySession::start(const QString& endpoint) {
     clear_personal_view();
     if (const auto saved = load_credentials(creds_file_.toStdString())) {
         if (saved->device_id == identity_.device_id.toStdString()) {
-            token_ = QString::fromStdString(saved->token);
             if (endpoint_.isEmpty()) endpoint_ = QString::fromStdString(saved->endpoint);
+            // A saved device token belongs only to the gateway that issued it.
+            if (endpoint_ == QString::fromStdString(saved->endpoint)) token_ = QString::fromStdString(saved->token);
         }
     }
     const auto parsed = parse_endpoint(endpoint_.toStdString());
@@ -174,11 +178,26 @@ void GatewaySession::start(const QString& endpoint) {
 }
 
 void GatewaySession::request_pair() {
-    ++epoch_;
-    clear_credentials(creds_file_.toStdString());
-    token_.clear();
+    if (!token_.isEmpty()) {
+        status_ = QStringLiteral("已有配对，请先明确清除后再重新配对");
+        emit changed();
+        return;
+    }
     start(endpoint_);
 }
+
+void GatewaySession::cancel_pairing() {
+    if (!pairing_in_progress()) return;
+    const bool saved = pairing_receipt_pending_;
+    running_ = false; reconnect_timer_.stop(); health_timer_.stop();
+    ++epoch_; ++snap_epoch_; abort_http();
+    suppress_close_ = true; socket_.abort(); suppress_close_ = false;
+    pairing_code_.clear(); pairing_receipt_pending_ = false;
+    status_ = saved ? QStringLiteral("配对已保存，可在设置中恢复连接") : QStringLiteral("已取消配对");
+    emit changed();
+}
+
+void GatewaySession::acknowledge_pairing() { pairing_completed_ = false; emit changed(); }
 
 void GatewaySession::clear_pair() {
     pending_request_.clear(); pending_request_session_.clear(); pending_request_body_ = {};
@@ -186,6 +205,7 @@ void GatewaySession::clear_pair() {
     emit speech_cancelled();
     running_ = false;
     authenticated_ = false;
+    pairing_receipt_pending_ = false; pairing_completed_ = false;
     consumption_ = {}; consumption_pending_ = false;
     reconnect_timer_.stop();
     health_timer_.stop();
@@ -379,10 +399,17 @@ void GatewaySession::handle(const QJsonObject& object) {
         const auto id = json_text(object, "device_id");
         const auto token = json_text(object, "token");
         if (id != identity_.device_id || token.isEmpty()) return;
-        token_ = token;
+        try {
+            save_credentials(creds_file_.toStdString(),
+                             Credentials{endpoint_.toStdString(), identity_.device_id.toStdString(), token.toStdString()});
+        } catch (const std::exception&) {
+            running_ = false; health_timer_.stop(); reconnect_timer_.stop();
+            suppress_close_ = true; socket_.abort(); suppress_close_ = false;
+            pairing_code_.clear(); status_ = QStringLiteral("配对已获批准，但凭据保存失败，请在网关核对");
+            emit changed(); return;
+        }
+        token_ = token; pairing_receipt_pending_ = true;
         pairing_code_.clear();
-        save_credentials(creds_file_.toStdString(),
-                         Credentials{endpoint_.toStdString(), identity_.device_id.toStdString(), token.toStdString()});
         handshake_done_ = false;
         attempt_clock_.restart();
         send_auth();
@@ -392,6 +419,7 @@ void GatewaySession::handle(const QJsonObject& object) {
     }
     if (type == QLatin1String("auth.ok")) {
         authenticated_ = true;
+        pairing_completed_ = pairing_receipt_pending_; pairing_receipt_pending_ = false;
         handshake_done_ = true;
         retry_ms_ = 1000;
         qInfo() << "gateway authenticated, local address" << socket_.localAddress().toString();

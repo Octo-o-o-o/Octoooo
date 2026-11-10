@@ -304,6 +304,9 @@ static lv_obj_t *set_val[6];
 static lv_obj_t *dev_root, *dev_name_l, *dev_sub_l, *dev_intro_l, *dev_qr_label, *dev_qr_card, *dev_qr_img, *dev_links, *dev_hint;
 static lv_obj_t *dial_root[4], *dial_arc[4], *dial_name[4], *dial_value[4], *dial_window[4];
 static page_t page = BADGE;
+typedef enum { PAIR_WAITING, PAIR_CANCELLING, PAIR_CANCELLED, PAIR_SUCCESS } pair_ui_state_t;
+static pair_ui_state_t pair_state = PAIR_WAITING;
+static bool pair_has_code, pair_approval_saved, pair_cancel_error, pair_retry_error;
 static octo_glance_t consumption;
 static octo_glance_widget_t consumption_widget;
 static unsigned consumption_mode;
@@ -843,17 +846,30 @@ static void render_content(void)
     lv_obj_set_style_text_align(hero_label, LV_TEXT_ALIGN_LEFT, 0);
     lv_obj_remove_flag(body_label, LV_OBJ_FLAG_HIDDEN);
     if (page == PAIR) {
-        lv_label_set_text(title_label, "连接电脑");
-        lv_label_set_text(caption_label, "在电脑端批准这台设备");
-        lv_obj_remove_flag(caption_label, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(hero_label, pair_code);
-        lv_obj_set_style_text_color(hero_label, lv_color_hex(theme->hero_pair), 0);
-        lv_obj_set_pos(hero_label, 0, 50);
-        lv_obj_remove_flag(hero_label, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_set_pos(body_label, 0, 122);
         lv_obj_set_style_text_font(body_label, &lv_font_passport_small, 0);
-        lv_label_set_text(body_label, "AI Passport\n每台设备独立授权");
-        lv_label_set_text(hint_label, "配对码有效期 10 分钟");
+        if (pair_state == PAIR_WAITING && pair_has_code) {
+            lv_label_set_text(title_label, "等待网关同意");
+            lv_label_set_text(caption_label, "请在电脑核对配对码");
+            lv_obj_remove_flag(caption_label, LV_OBJ_FLAG_HIDDEN);
+            lv_label_set_text(hero_label, pair_code);
+            lv_obj_set_style_text_color(hero_label, lv_color_hex(theme->hero_pair), 0);
+            lv_obj_set_pos(hero_label, 0, 50); lv_obj_remove_flag(hero_label, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_pos(body_label, 0, 122);
+            lv_label_set_text(body_label, pair_cancel_error ? "取消未完成\n请重试" : "每台设备独立授权");
+            lv_label_set_text(hint_label, pair_cancel_error ? "取消失败 请再按上键" : "上键取消配对");
+        } else {
+            lv_obj_set_pos(body_label, 0, 28);
+            lv_label_set_text(title_label, pair_state == PAIR_SUCCESS ? "配对成功" :
+                              pair_state == PAIR_CANCELLED ? "已取消配对" :
+                              pair_state == PAIR_CANCELLING ? "正在取消" : "正在连接");
+            lv_label_set_text(body_label, pair_state == PAIR_SUCCESS ? "已连接网关\n确认后进入首页" :
+                              pair_state == PAIR_CANCELLED ? (pair_approval_saved ? "网关已同意\n凭据已保存" : "如电脑刚同意\n请在电脑核对") :
+                              pair_state == PAIR_CANCELLING ? "正在关闭连接" :
+                              pair_cancel_error ? "取消未完成\n请再按上键" : "等待网关连接");
+            lv_label_set_text(hint_label, pair_state == PAIR_SUCCESS ? "中键 完成" :
+                              pair_state == PAIR_CANCELLED ? (pair_retry_error ? "连接失败 中键重试" : "中键 重新连接") :
+                              pair_state == PAIR_WAITING ? "上键取消配对" : "请稍候");
+        }
     } else if (page == QUOTA_DETAIL) {
         detail_known = false;
         lv_label_set_text(title_label, "用量详情");
@@ -1584,6 +1600,14 @@ static void on_key(bsp_btn_t button, bsp_btn_ev_t event, void *ctx)
     }
 }
 
+static void enter_voice_home(void)
+{
+    passport_speech_set_ui_muted(true);
+    focus_home_entered = true; page = VOICE; voice_return_page = BADGE;
+    voice_phase = V_READY; voice_target_chosen = false;
+    octo_voice_agent_catalog(); octo_voice_request_status();
+}
+
 /* Bounded local navigation shares the existing UI tick. No extra task/stack
  * competes with the C3's TLS headroom, and no command can grant or send. */
 static void local_views_tick(void){
@@ -1694,7 +1718,18 @@ static void tick(lv_timer_t *timer)
         }
         if (!reveal_active) set_backlight(65);
         if (key.event == BSP_BTN_PRESS || key.event == BSP_BTN_DOUBLE) continue;
-        if (page == PAIR) continue;
+        if (page == PAIR) {
+            if (key.event == BSP_BTN_CLICK && key.button == BSP_BTN_UP && pair_state == PAIR_WAITING) {
+                pair_state = PAIR_CANCELLING; pair_cancel_error = false;
+                handler(OCTO_UI_ACTION_PAIR_CANCEL, NULL, NULL);
+            } else if (key.event == BSP_BTN_CLICK && key.button == BSP_BTN_OK && pair_state == PAIR_CANCELLED) {
+                pair_state = PAIR_WAITING; pair_has_code = false; pair_cancel_error = false; pair_retry_error = false;
+                handler(OCTO_UI_ACTION_PAIR_RETRY, NULL, NULL);
+            } else if (key.event == BSP_BTN_CLICK && key.button == BSP_BTN_OK && pair_state == PAIR_SUCCESS) {
+                pair_state = PAIR_WAITING; handler(OCTO_UI_ACTION_PAIR_ACK, NULL, NULL); enter_voice_home();
+            }
+            render(); wait_tick(NULL); continue;
+        }
         notice = NOTICE_NONE;
         if (page == CONSUMPTION && key.event == BSP_BTN_CLICK) {
             if (key.button == BSP_BTN_OK) { consumption_widget.day=-1; consumption_mode=(consumption_mode+1)%(consumption.count+1); }
@@ -2079,15 +2114,11 @@ void octo_ui_set_status(const char *s, bool connected)
         authenticated = false;
         memset(&personal,0,sizeof(personal));
         if (pending_action.active) pending_action.uncertain = true;
+        if (page == PAIR && pair_state == PAIR_SUCCESS) { pair_state = PAIR_WAITING; pair_has_code = false; }
     }
     if (!strcmp(s, "已安全连接")) {
         authenticated = true;
-        if (!focus_home_entered || page == PAIR) {
-            passport_speech_set_ui_muted(true);
-            focus_home_entered = true; page = VOICE; voice_return_page = BADGE;
-            voice_phase = V_READY; voice_target_chosen = false;
-            octo_voice_agent_catalog(); octo_voice_request_status();
-        }
+        if (!focus_home_entered && page != PAIR) enter_voice_home();
     }
     render_pending = true; bsp_lvgl_unlock();
     ESP_LOGI("passport", "status: %s", s);
@@ -2117,9 +2148,37 @@ void octo_ui_open_usage(void){local_view(QUOTA);}
 void octo_ui_open_voice(void){local_view(VOICE);}
 void octo_ui_show_pairing(const char *code, const char *expiry)
 {
-    bsp_lvgl_lock(-1); strlcpy(pair_code, code, sizeof(pair_code)); strlcpy(expires, expiry, sizeof(expires));
+    bsp_lvgl_lock(-1);
+    if(page==PAIR && pair_state==PAIR_CANCELLING){bsp_lvgl_unlock();return;}
+    strlcpy(pair_code, code, sizeof(pair_code)); strlcpy(expires, expiry, sizeof(expires));
+    pair_state = PAIR_WAITING; pair_has_code = true; pair_cancel_error = false;
     page = PAIR; render_pending = true; bsp_lvgl_unlock();
     ESP_LOGI("passport", "pairing required; code displayed on device");
+}
+void octo_ui_pairing_cancelled(bool approval_saved)
+{
+    if(!bsp_lvgl_lock(-1))return;
+    pair_state=PAIR_CANCELLED;pair_approval_saved=approval_saved;pair_retry_error=false;page=PAIR;render_pending=true;
+    bsp_lvgl_unlock();
+}
+void octo_ui_pairing_cancel_failed(void)
+{
+    if(!bsp_lvgl_lock(-1))return;
+    pair_state=PAIR_WAITING;pair_cancel_error=true;page=PAIR;render_pending=true;
+    bsp_lvgl_unlock();
+}
+void octo_ui_pairing_retry_failed(void)
+{
+    if(!bsp_lvgl_lock(-1))return;
+    pair_state=PAIR_CANCELLED;pair_retry_error=true;page=PAIR;render_pending=true;
+    bsp_lvgl_unlock();
+}
+void octo_ui_pairing_success(void)
+{
+    if(!bsp_lvgl_lock(-1))return;
+    if(page==PAIR && (pair_state==PAIR_CANCELLING || pair_state==PAIR_CANCELLED)){bsp_lvgl_unlock();return;}
+    pair_state=PAIR_SUCCESS;page=PAIR;render_pending=true;
+    bsp_lvgl_unlock();
 }
 void octo_ui_show_list(const octo_ui_activity_summary_t *list, size_t n)
 {

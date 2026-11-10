@@ -18,11 +18,11 @@ data class SurfaceIdentity(
             mobility = "mobile",
             presentationCap = "full",
             authClass = "strong",
-            label = "Octoooo Android",
+            label = "Anyvia Android",
             devicePrefix = "android",
             allowLanHttp = false,
             enablePush = true,
-            demoOnStart = true,
+            demoOnStart = false,
         )
 
         fun display() = SurfaceIdentity(
@@ -42,11 +42,11 @@ data class SurfaceIdentity(
             mobility = "mobile",
             presentationCap = "summary",
             authClass = "weak",
-            label = "Octoooo Wear",
+            label = "Anyvia Wear",
             devicePrefix = "android",
             allowLanHttp = false,
             enablePush = false,
-            demoOnStart = true,
+            demoOnStart = false,
         )
     }
 }

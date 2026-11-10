@@ -69,7 +69,9 @@ export async function testReactDelivery(directory: string, evidence: string, com
     const devicesPage = consolePage.getByRole("button", { name: "配对与设备", exact: true });
     if (!(await devicesPage.isVisible())) await consolePage.getByLabel("更多功能与设置", { exact: true }).click();
     await devicesPage.click();
-    await consolePage.getByRole("button", { name: "批准为 Web 设备", exact: true }).click();
+    await consolePage.getByRole("button", { name: "同意配对", exact: true }).click();
+    await page.getByRole("heading", { name: "配对成功", exact: true }).waitFor();
+    await page.getByRole("button", { name: "完成", exact: true }).click();
     await page.getByRole("heading", { name: "收件箱", exact: true }).waitFor();
     const identity = await page.evaluate(base => JSON.parse(localStorage.getItem(`anyvia.device.v1:${base}`)!) as { id: string }, gatewayUrl);
     await admin(`/v1/owner/devices/${identity.id}/query-grant`, { source_ids: [], activity_ids: [], source_keys: [sourceKey], include_history: true }, "PUT");

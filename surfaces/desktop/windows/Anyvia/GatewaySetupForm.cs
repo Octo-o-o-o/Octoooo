@@ -5,6 +5,7 @@ internal sealed class GatewaySetupForm : Form
     public NumericUpDown Port { get; } = new() { Minimum = 1, Maximum = 65535, Value = 8787, Width = 112 };
     public Button StartGateway { get; } = new BrandButton("初始化并启动", true);
     public Button StopGateway { get; } = new BrandButton("停止网关");
+    public Button AddDevice { get; } = new BrandButton("添加设备…");
     public PanelModeSwitch ModeSwitch { get; } = new();
     internal BrandButton HeaderSearch { get; } = new("搜索页面") { Name = "HeaderSearch", Margin = Padding.Empty, Enabled = false, AccessibleDescription = "搜索当前可用页面（Ctrl+K）" };
     private readonly Label headerConnection = DesktopStyle.Label("", DesktopStyle.CaptionSize, muted: true);
@@ -24,6 +25,7 @@ internal sealed class GatewaySetupForm : Form
     public Button RollbackRecovery { get; } = new BrandButton("启动前回退原配置");
     public Button CancelRecovery { get; } = new BrandButton("取消恢复，保留现场");
     public CheckBox LoginStartup { get; } = new BrandCheckBox() { Text = "登录 Windows 时启动", AutoSize = true, MinimumSize = new(0, 44), Margin = new(0, 8, 0, 0), TextAlign = ContentAlignment.MiddleLeft, CheckAlign = ContentAlignment.MiddleLeft };
+    public CheckBox AutoStartGateway { get; } = new BrandCheckBox() { Text = "启动后自动运行网关", AutoSize = true, MinimumSize = new(0, 44), Margin = new(16, 8, 0, 0), TextAlign = ContentAlignment.MiddleLeft, CheckAlign = ContentAlignment.MiddleLeft };
     private readonly Label status = DesktopStyle.Label("尚未初始化", DesktopStyle.TitleSize, true);
     private readonly Label address = DesktopStyle.Label("初始化后可连接本机网关。", muted: true);
     private readonly Label recoveryNote = DesktopStyle.Label("从备份恢复资料，或核对上次未完成的恢复任务。", muted: true);
@@ -107,7 +109,7 @@ internal sealed class GatewaySetupForm : Form
         Port.BorderStyle = BorderStyle.FixedSingle; Port.Margin = new(0, 0, 16, 0); Port.AccessibleName = "本机端口"; Port.Anchor = AnchorStyles.Left;
         var local = DesktopStyle.Label("仅本机连接", muted: true); local.Margin = Padding.Empty; local.Anchor = AnchorStyles.Left;
         portRow.Controls.Add(portLabel, 0, 0); portRow.Controls.Add(Port, 1, 0); portRow.Controls.Add(local, 2, 0); gateway.Controls.Add(portRow);
-        gateway.Controls.Add(Actions(StartGateway, StopGateway));
+        gateway.Controls.Add(Actions(StartGateway, StopGateway, AddDevice));
         gateway.Controls.Add(Wrap(DesktopStyle.Label("首次连接可查看事项、标为已读及测试回发。默认不扫描会话，不启用语音或模型。", muted: true)));
 
         var preferences = Section("本机设置");
@@ -115,7 +117,9 @@ internal sealed class GatewaySetupForm : Form
         var directoryLabel = DesktopStyle.Label("数据目录", DesktopStyle.CaptionSize, muted: true); directoryLabel.Name = "DataDirectoryLabel"; directoryLabel.Margin = new(0, 8, 0, 8);
         preferences.Controls.Add(directoryLabel);
         var directory = DesktopStyle.Label(home); directory.Name = "DataDirectoryPath"; directory.Margin = Padding.Empty; directory.AutoEllipsis = false;
-        preferences.Controls.Add(Wrap(directory)); preferences.Controls.Add(LoginStartup);
+        preferences.Controls.Add(Wrap(directory));
+        var startupOptions = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, WrapContents = true, Margin = Padding.Empty, BackColor = DesktopStyle.Panel };
+        startupOptions.Controls.Add(LoginStartup); startupOptions.Controls.Add(AutoStartGateway); preferences.Controls.Add(startupOptions);
 
         var recovery = Section("备份与恢复");
         recovery.Controls.Add(Wrap(recoveryNote)); recovery.Controls.Add(Actions(CreateBackup, RestoreBackup, RestoreLegacy));
@@ -371,13 +375,14 @@ internal sealed class GatewaySetupForm : Form
     public void RefreshState(GatewayHost host, bool busy)
     {
         status.Text = host.Status;
-        status.ForeColor = host.Ready ? DesktopStyle.Accent : DesktopStyle.Ink;
+        status.ForeColor = host.GatewayWarning ? DesktopStyle.Accent : DesktopStyle.Ink;
         address.Text = host.Origin.Length > 0 ? host.Origin : "初始化后可连接本机网关。";
         StartGateway.Text = busy ? "正在处理…" : host.Ready ? "网关运行中" : host.OwnerToken.Length == 0 ? "初始化并启动" : "启动网关";
         StartGateway.Enabled = !busy && !host.Ready && host.Recovery is null;
         StartGateway.Visible = !host.Ready;
         StopGateway.Enabled = !busy && host.Ready;
         StopGateway.Visible = host.Ready;
+        AddDevice.Enabled = !busy && host.Ready;
         ModeSwitch.SetAvailability(host.Ready, busy);
         headerInteractionAllowed = host.Ready && !busy;
         HeaderSearch.Enabled = headerInteractionAllowed && panelContainer.Controls.OfType<OwnerPanel>().FirstOrDefault()?.HeaderSearchKind is not null;

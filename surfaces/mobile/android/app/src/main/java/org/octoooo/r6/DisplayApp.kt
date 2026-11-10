@@ -239,11 +239,11 @@ fun DisplayApp(
             delay(if (saverShown) 1_000 else 15_000)
         }
     }
-    LaunchedEffect(voiceOpen, pairingToSettings, ambient.idleSec, saverShown, state.connected) {
+    LaunchedEffect(voiceOpen, pairingToSettings, ambient.idleSec, saverShown, state.connected, state.pairingCompleted) {
         while (true) {
             delay(1_000)
             val firstPair = !state.connected && !client.hasBinding()
-            if (voiceOpen || firstPair || saverShown || ambient.idleSec <= 0) {
+            if (voiceOpen || firstPair || state.pairingCompleted || saverShown || ambient.idleSec <= 0) {
                 if (voiceOpen || firstPair) {
                     idleSeconds = 0
                     if (saverIndex >= 0 && pagerState.currentPage == saverIndex) {
@@ -292,7 +292,7 @@ fun DisplayApp(
     val slice = visible.drop(safePage * PAGE_LIMIT).take(PAGE_LIMIT)
     val sliceGroups = visibleGroups.drop(safePage * PAGE_LIMIT).take(PAGE_LIMIT)
     val selectedItem = activities.firstOrNull { it.id == selected }
-    val pairingScreen = !state.connected && !pairingToSettings
+    val pairingScreen = state.pairingCompleted || (!state.connected && !pairingToSettings)
     val detailScreen = state.connected && selectedItem != null
     val onLockPage = saverIndex >= 0 && pagerState.currentPage == saverIndex
     val showNav = !pairingScreen && !detailScreen && !onLockPage && !saverShown
@@ -375,6 +375,9 @@ fun DisplayApp(
                             if (voiceRecording) confirmVoiceCancel = true else { voiceOpen = false; voiceTaskKey = null }
                         },
                     )
+                    state.pairingCompleted -> DisplayPairingSuccess(onDone = {
+                        client.acknowledgePairing();pairingToSettings=false;selectTab(TAB_USAGE)
+                    })
                     pairingScreen -> PairingPane(
                         state = state,
                         hasBinding = client.hasBinding(),
@@ -384,6 +387,8 @@ fun DisplayApp(
                         },
                         onRestore = { client.restore() },
                         onSettings = { pairingToSettings = true; tab = TAB_SETTINGS },
+                        onCancel = { client.cancelPairing() },
+                        onClose = { client.cancelPairing(); pairingToSettings = true; tab = TAB_SETTINGS },
                     )
                     detailScreen -> DetailPane(
                         client = client,
@@ -702,15 +707,16 @@ private fun QuietAction(label: String, enabled: Boolean = true, tag: String? = n
 }
 
 @Composable
-private fun PairingPane(state: SurfaceState, hasBinding: Boolean, onPair: () -> Unit, onRestore: () -> Unit, onSettings: () -> Unit) {
+private fun PairingPane(state: SurfaceState, hasBinding: Boolean, onPair: () -> Unit, onRestore: () -> Unit, onSettings: () -> Unit, onCancel: () -> Unit, onClose: () -> Unit) {
     val code = state.pairingCode
-    val reconnecting = code == null && hasBinding
+    val reconnecting = !state.pairingInProgress && code == null && hasBinding
     Column(Modifier.fillMaxSize().padding(horizontal = PageGutter)) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     when {
                         code != null -> "配对码"
+                        state.pairingInProgress -> "正在连接网关"
                         reconnecting -> "连接中断"
                         else -> "未连接"
                     },
@@ -730,14 +736,15 @@ private fun PairingPane(state: SurfaceState, hasBinding: Boolean, onPair: () -> 
                 )
                 Box(Modifier.padding(top = 46.dp, bottom = 29.dp).width(64.dp).height(2.dp).background(palette().staleBar.copy(alpha = 0.65f)))
                 Text(
-                    if (reconnecting) "已保存配对，正在重新连接" else "到电脑核对，只批查看",
+                    if (reconnecting) "已保存配对，正在重新连接" else if(state.pairingInProgress && code==null) state.status else "到电脑核对，只批查看",
                     color = palette().secondary,
                     fontSize = 26.sp,
                     fontFamily = platformSans,
                 )
                 Spacer(Modifier.height(38.dp))
-                if (code != null) {
+                if (state.pairingInProgress) {
                     Text("等待电脑确认", color = palette().quiet, fontSize = 17.sp, fontFamily = platformSans)
+                    QuietAction("取消配对", tag = "pairing-cancel", onClick = onCancel)
                 } else if (reconnecting) {
                     Text(if (state.status.contains("重连")) "正在重连网关" else "可恢复已保存的配对", color = palette().quiet, fontSize = 17.sp, fontFamily = platformSans)
                     Box(
@@ -758,11 +765,27 @@ private fun PairingPane(state: SurfaceState, hasBinding: Boolean, onPair: () -> 
             }
         }
         Row(Modifier.fillMaxWidth().height(60.dp), verticalAlignment = Alignment.CenterVertically) {
-            QuietAction("连接设置", tag = "endpoint") { onSettings() }
+            if(state.pairingInProgress) QuietAction("关闭", tag = "pairing-close", onClick = onClose)
+            else QuietAction("连接设置", tag = "endpoint") { onSettings() }
             Spacer(Modifier.weight(1f))
             Text("智慧屏", color = palette().quiet, fontSize = 18.sp, fontFamily = platformSans)
             Spacer(Modifier.weight(1f))
             Box(Modifier.width(72.dp))
+        }
+    }
+}
+
+@Composable
+private fun DisplayPairingSuccess(onDone: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = PageGutter).testTag("pairing-success"),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("配对成功", color = palette().ink, fontSize = 42.sp, fontFamily = platformSans)
+        Spacer(Modifier.height(20.dp))
+        Text("这台智慧屏已连接到网关。", color = palette().secondary, fontSize = 24.sp, fontFamily = platformSans)
+        Box(Modifier.padding(top = 32.dp).clip(RoundedCornerShape(12.dp)).background(palette().buttonFill)
+            .heightIn(min = 56.dp).clickable(onClick = onDone).testTag("pairing-done").padding(horizontal = 32.dp),
+            contentAlignment = Alignment.Center) {
+            Text("完成", color = palette().buttonText, fontSize = 20.sp, fontFamily = platformSans)
         }
     }
 }
