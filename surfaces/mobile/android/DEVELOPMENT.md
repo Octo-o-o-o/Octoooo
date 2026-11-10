@@ -85,6 +85,32 @@ python3 surfaces/scripts/android-ui-run.py --display
 
 合成网关使用既有 19341/19342 端口；占用会导致测试失败，不能杀掉已有服务腾端口。共享 SDK 内的工具更新、AVD 迁移都应先核对运行进程。
 
+## USB 真机验证
+
+手机、平板和折叠屏安装 `companion`，包名 `org.octoooo.r6.android`。先用 `adb devices -l` 明确目标、检查目标是否已有该应用；已有日用配对或草稿时不能套用模拟器脚本中的 `pm clear`，也不能直接运行会清理 `CredentialVault` 的用例。应先隔离测试身份和应用数据。真机安装应从本轮源码重新构建，分别记录源码提交/未提交文件、APK SHA256、调试或正式签名、安装及启动结果；静态 `versionName` 不能证明源码新旧。
+
+`SurfaceUiTest` 和 `SurfaceLifecycleTest` 接受 `nativeGatewayUrl`、`nativeControlUrl` instrumentation 参数；默认仍为模拟器的 `10.0.2.2`。USB 测试使用两个明确归属本轮的 reverse 端口，不需要开放局域网监听或放宽产品鉴权：
+
+```sh
+# 使用项目要求的 Node；独立终端启动，确认两端口未被其他进程占用。
+node --import tsx scripts/native-mock-gateway.ts --fault-proxy
+# 下列 <serial> 必须替换为已经核实的目标；不得使用另一台设备的身份。
+adb -s <serial> reverse tcp:19341 tcp:19341
+adb -s <serial> reverse tcp:19342 tcp:19342
+adb -s <serial> shell am start -W -n org.octoooo.r6.android/org.octoooo.r6.MainActivity
+adb -s <serial> shell am instrument -w -r \
+  -e nativeGatewayUrl http://127.0.0.1:19341 \
+  -e nativeControlUrl http://127.0.0.1:19342 \
+  -e class 'org.octoooo.r6.SurfaceLifecycleTest#networkLossClearsContentAndReconnectsWithoutNewPairing' \
+  org.octoooo.r6.android.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+合成网关使用临时数据库和合成事项，没有真实模型、账号或 Agent 验收含义。`SurfaceLifecycleTest` 验证真实传输中断时清空内容、恢复后复用配对，以及前后台/Activity 重建。`MicrophoneHardwareTest` 的两个方法须分别在拒绝、授予 `RECORD_AUDIO` 权限时执行；只在内存采集并销毁 PCM，不保存或上传音频，测试后恢复原权限。实际 STT、TTS 内容和 FCM 到达各自需要配置与独立证据。
+
+2026-10-30 的 vivo Android 17 真机中，连续多用例运行曾停在下一次 ActivityScenario 启动处。逐用例独立运行、每次先用 shell 将目标 Activity 启到前台后，通过相同业务断言；原中断记录保留，未将主动停止测试产生的 `Process crashed` 当作产品崩溃。此观察不代表已确定系统根因或所有 Android 17 设备都需要该方式。
+
+折叠屏须记录实际 `cmd device_state print-state`、`dumpsys device_state` 中的 base state、屏幕尺寸及切换前后界面/服务端已读计数。`wm size` 或 device-state override 只能证明模拟尺寸/状态，不能记作物理折叠通过。测试结束只移除自己新建的 reverse，停止自己的合成网关，恢复旋转、USB 常亮和权限；保留应用安装及失败/未运行证据。
+
 ## 本次验证与恢复
 
 2026-10-08 整理在隔离候选中验证后同步到主仓工作文件，尚未 commit/push。最终 10 项 Android 构建/单测/lint/测试 APK 任务通过；手机、API 36 平板、API 31 平板各 9/9，Wear 与 display 各 1/1 instrumentation 通过。验证期间旧 r6 SDK/AVD 路径被隔离，四种设备均完成独立 adb 连接、APK 安装、Activity 启动及进程检查。

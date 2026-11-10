@@ -17,6 +17,10 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 @RunWith(AndroidJUnit4::class)
 class SurfaceUiTest {
+    private val gatewayUrl: String
+        get() = InstrumentationRegistry.getArguments().getString("nativeGatewayUrl") ?: "http://10.0.2.2:19341"
+    private val controlUrl: String
+        get() = InstrumentationRegistry.getArguments().getString("nativeControlUrl") ?: "http://10.0.2.2:19342"
     val compose=createAndroidComposeRule<MainActivity>()
     @get:Rule val isolatedActivity: org.junit.rules.TestRule = org.junit.rules.RuleChain.outerRule(object : org.junit.rules.ExternalResource() {
         override fun before() { CredentialVault(InstrumentationRegistry.getInstrumentation().targetContext).clear() }
@@ -104,7 +108,7 @@ class SurfaceUiTest {
         try {
             val approvalsBefore=control("evidence").getInt("pairing_approvals")
             compose.onNodeWithTag("state-primary-action").performClick()
-            compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+            compose.onNodeWithTag("endpoint").performTextInput(gatewayUrl)
             hideKeyboard();tapPairAfterLayoutSettles()
             compose.waitUntil(15000){compose.onAllNodesWithTag("pairing-code").fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithTag("pairing-waiting").assertIsDisplayed()
@@ -165,7 +169,7 @@ class SurfaceUiTest {
     @Test fun consumptionNavigationAndRevocation(){
         compose.onNodeWithTag("settings").performClick()
         compose.onNodeWithTag("settings-pairing").performScrollTo().performClick()
-        compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+        compose.onNodeWithTag("endpoint").performTextInput(gatewayUrl)
         hideKeyboard()
         compose.onNodeWithTag("pair").performScrollTo().assertIsDisplayed()
         val approvalsBefore = control("evidence").getInt("pairing_approvals")
@@ -193,7 +197,7 @@ class SurfaceUiTest {
     @Test fun syntheticCorePairingPaginationReadAndGrantRemoval(){
         compose.onNodeWithTag("settings").performClick()
         compose.onNodeWithTag("settings-pairing").performScrollTo().performClick()
-        compose.onNodeWithTag("endpoint").performTextInput("http://10.0.2.2:19341")
+        compose.onNodeWithTag("endpoint").performTextInput(gatewayUrl)
         hideKeyboard()
         compose.onNodeWithTag("pair").performScrollTo().assertIsDisplayed()
         val approvalsBefore = control("evidence").getInt("pairing_approvals")
@@ -249,7 +253,7 @@ class SurfaceUiTest {
         } finally {release.countDown();blocker.join(5000);clearing.await();withContext(Dispatchers.Main){client.close()}}
     }
     private fun control(path:String,method:String="GET"):JSONObject{
-        val connection=URL("http://10.0.2.2:19342/$path").openConnection() as HttpURLConnection
+        val connection=URL("${controlUrl.trimEnd('/')}/$path").openConnection() as HttpURLConnection
         connection.requestMethod=method;connection.connectTimeout=10000;connection.readTimeout=10000
         try{assertEquals(200,connection.responseCode);return JSONObject(connection.inputStream.bufferedReader().use{it.readText()})}finally{connection.disconnect()}
     }

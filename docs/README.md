@@ -4,6 +4,8 @@
 
 [圆屏无线配网与设备配对设计候选（11-06，未完成）](implementation/2026-11-06-round-wireless-pairing.md)：记录电池独立使用、无线首次配置和设备专用局域网入口的交互与安全边界；尚未实现或真机验收。
 
+[Android 折叠屏安装与真机验证（10-30 至 10-31）](implementation/2026-10-30-android-foldable-device-validation.md)：本机当前源码 companion Debug 已安装到 vivo Android 17；52 项核心单测、内外屏各 16 项真机用例及受控物理合上/展开通过，选择与读态保留，临时资源和测试包已清理。主应用保留、日用网关未配对；真实模型/语音、FCM 到达及长稳未验。
+
 [Code Simplifier 分阶段梳理（10-25）](plan/2026-10-25-code-simplifier.md) · [后续批次与验证（10-25）](implementation/2026-10-25-code-simplifier-continuation.md)：用量、统计、Host 版本及原生托盘的行为等价整理；本轮本机整合记录见清理报告，历史验证与未验范围保持原状态。
 
 
