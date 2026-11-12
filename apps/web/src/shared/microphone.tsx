@@ -24,7 +24,7 @@ function release(capture: Capture): void {
   if (capture.node) { capture.node.port.onmessage = null; capture.node.port.close(); }
   if (capture.context && capture.context.state !== "closed") void capture.context.close().catch(() => undefined);
 }
-export function Microphone({ session, disabled, onText, onActiveChange }: { session: DeviceSession | null; disabled: boolean; onText(text: string): void; onActiveChange?(active: boolean): void }) {
+export function Microphone({ session, disabled, onText, onActiveChange, formatError }: { session: Pick<DeviceSession, "transcribe"> | null; disabled: boolean; onText(text: string): void; onActiveChange?(active: boolean): void; formatError?(error: unknown): string }) {
   const current = useRef<Capture | null>(null);
   const [state, setState] = useState("idle"), [message, setMessage] = useState("");
   const [feedback, setFeedback] = useState({ level: 0, elapsed: 0 });
@@ -52,7 +52,7 @@ export function Microphone({ session, disabled, onText, onActiveChange }: { sess
       if (current.current !== capture) return;
       onText(text); setMessage(t("shared.microphone.message003"));
     } catch (error) {
-      if (current.current === capture) setMessage(error instanceof Error ? error.message : t("shared.microphone.message004"));
+      if (current.current === capture) setMessage(formatError?.(error) ?? (error instanceof Error ? error.message : t("shared.microphone.message004")));
     } finally { if (current.current === capture) { current.current = null; setState("idle"); } }
   }
   async function start() {
@@ -90,7 +90,7 @@ export function Microphone({ session, disabled, onText, onActiveChange }: { sess
       capture.timer = setTimeout(() => void finish(capture), 180000);
     } catch (error) {
       release(capture);
-      if (current.current === capture) { current.current = null; setState("idle"); setMessage(error instanceof Error ? error.message : t("shared.microphone.message008")); }
+      if (current.current === capture) { current.current = null; setState("idle"); setMessage(formatError?.(error) ?? (error instanceof Error ? error.message : t("shared.microphone.message008"))); }
     }
   }
   return <section aria-label={t("shared.microphone.message009")}><div className="action-row">

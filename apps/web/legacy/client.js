@@ -410575,6 +410575,18 @@ var DeviceClient = class {
   fetcher;
   requestTimeoutMs;
   authorizationFailures = /* @__PURE__ */ new Set();
+  invalidations = /* @__PURE__ */ new Set();
+  onInvalidation(listener) {
+    this.invalidations.add(listener);
+    return () => {
+      this.invalidations.delete(listener);
+    };
+  }
+  /** Share fail-closed invalidation with authenticated non-HTTP transports. Never grants access. */
+  authorizationFailed(status) {
+    this.invalidate();
+    for (const listener of this.authorizationFailures) listener(status);
+  }
   onAuthorizationFailure(listener) {
     this.authorizationFailures.add(listener);
     return () => {
@@ -410600,9 +410612,9 @@ var DeviceClient = class {
   bind(identity2) {
     if (identity2?.id === this.identity?.id && identity2?.token === this.identity?.token) return;
     this.identity = identity2 ? { ...identity2 } : null;
-    this.invalidate();
+    this.invalidate("identity");
   }
-  invalidate() {
+  invalidate(reason = "projection") {
     this.syncSession = null;
     this.generation++;
     this.lifetime.abort();
@@ -410610,6 +410622,7 @@ var DeviceClient = class {
     this.cacheEpoch = this.cache.begin();
     this.syncPending = null;
     this.syncDirty = false;
+    for (const listener of this.invalidations) listener(reason);
   }
   headers() {
     if (!this.identity) throw new ClientFailure("Device is not paired", 401);
@@ -410653,8 +410666,8 @@ var DeviceClient = class {
     }
     if (response.status === 401 || response.status === 403 || response.status === 423) {
       await response.body?.cancel();
-      this.invalidate();
-      for (const listener of this.authorizationFailures) listener(response.status);
+      if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
+      this.authorizationFailed(response.status);
       throw new ClientFailure("\u8BBE\u5907\u6388\u6743\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u8FDE\u63A5", response.status);
     }
     const body = await response.json();
@@ -410711,10 +410724,7 @@ var DeviceClient = class {
       await response.body?.cancel();
       throw new ClientFailure("Obsolete media response", 0);
     }
-    if ([401, 403, 423].includes(response.status)) {
-      this.invalidate();
-      for (const listener of this.authorizationFailures) listener(response.status);
-    }
+    if (response.status === 401 || response.status === 403 || response.status === 423) this.authorizationFailed(response.status);
     if (!response.ok) {
       await response.body?.cancel();
       throw new ClientFailure(`Media HTTP ${response.status}`, response.status);
@@ -410797,11 +410807,23 @@ var DeviceClient = class {
     return message;
   }
   async submit(input) {
+    input = structuredClone(input);
+    const generation = this.generation;
     const { request_id, session_id } = input;
+    if (!!input.project_id === !!session_id || input.project_id && !input.workspace_revision) throw new ClientFailure("Explicit project revision or session required", 400);
     const message = await this.request("/v2/agent-input/requests", { method: "POST", body: JSON.stringify(input) });
-    if (message.id !== request_id || message.session_id !== session_id) {
+    if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
+    if (message.id !== request_id || session_id !== void 0 && message.session_id !== session_id || message.text !== input.text) {
       this.invalidate();
       throw new ClientFailure("Agent submission binding mismatch; outcome unknown", 502);
+    }
+    if (input.project_id !== void 0) {
+      const catalog = await this.catalog();
+      if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
+      if (!catalog.sessions.some((session) => session.id === message.session_id && session.project_id === input.project_id)) {
+        this.invalidate();
+        throw new ClientFailure("Agent project binding mismatch; outcome unknown", 502);
+      }
     }
     return message;
   }

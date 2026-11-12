@@ -39,6 +39,7 @@ try {
   writeFileSync(join(consumer, "consumer.mjs"), `
 import assert from 'node:assert/strict';
 import { DeviceClient, SyncCache } from '@anyvia/client';
+import { OnDemandClient, OnDemandAudio, pocketProfile, shortResult } from '@anyvia/client/on-demand';
 import { activityStatuses } from '@anyvia/contracts/types';
 import { validOwnerHttpContract } from '@anyvia/contracts/owner';
 assert.equal(validOwnerHttpContract('granted', {granted:true}),true);
@@ -79,6 +80,12 @@ const client = new DeviceClient({baseUrl:'http://127.0.0.1:12345'});
 assert.equal(client.socketUrl(),'ws://127.0.0.1:12345/ws');
 await assert.rejects(client.request('/v2/owner/usage'),/Not a device API/);
 assert.equal(new SyncCache().cursor,null);
+let demandFetches=0;
+const demandDevice=new DeviceClient({baseUrl:'http://127.0.0.1:1',fetch:async()=>{demandFetches++;throw Error('unexpected network');}});
+const demand=new OnDemandClient(demandDevice,{binding:'isolated-consumer',journal:{read:async()=>null,replace:async()=>{throw Error('not submitting');}}});
+await demand.restore(); assert.equal(demandFetches,0); assert.equal(pocketProfile.pageSize,16);
+assert.deepEqual(shortResult('中文🙂abcd',3),{text:'中文🙂…',truncated:true});
+new OnDemandAudio(demandDevice).cancel(); demand.dispose();
 const registry = new ConnectorRegistry();
 assert.throws(()=>registry.connect('missing'),e=>e instanceof ConnectorError && e.code==='unsupported_capability');
 let closed=false;
@@ -137,7 +144,7 @@ console.log('OpenCode adapter imports outside repository using only public expor
 `);
   run("external-opencode-import", process.execPath, ["opencode-import.mjs"], consumer);
 
-  writeFileSync(join(consumer, "consumer.mts"), `import { DeviceClient } from '@anyvia/client';\nimport type { ControlConnector } from '@anyvia/connector-api';\nimport type { PublicDevice } from '@anyvia/contracts/types';\nimport type { ConnectorDefinition } from '@anyvia/connector-api/sources';\nexport type PublicSource = ConnectorDefinition;\nimport { openCodeConnector } from './opencode.mjs';\nexport type PublicSurface = PublicDevice;\nexport const factory = openCodeConnector;\n// @ts-expect-error private storage fields are not protocol fields\ntype PrivateHash = PublicDevice['token_hash'];\nexport const client = new DeviceClient({baseUrl:'http://127.0.0.1:1'});\nexport type ExternalConnector = ControlConnector;\n`);
+  writeFileSync(join(consumer, "consumer.mts"), `import { DeviceClient } from '@anyvia/client';\nimport type { ControlConnector } from '@anyvia/connector-api';\nimport type { PublicDevice } from '@anyvia/contracts/types';\nimport type { ConnectorDefinition } from '@anyvia/connector-api/sources';\nexport type PublicSource = ConnectorDefinition;\nimport { openCodeConnector } from './opencode.mjs';\nexport type PublicSurface = PublicDevice;\nexport const factory = openCodeConnector;\n// @ts-expect-error private storage fields are not protocol fields\ntype PrivateHash = PublicDevice['token_hash'];\nexport const client = new DeviceClient({baseUrl:'http://127.0.0.1:1'});\nexport type ExternalConnector = ControlConnector;\nimport { OnDemandClient, OnDemandAudio, type OnDemandJournal } from '@anyvia/client/on-demand';\nimport type { AgentInputTarget } from '@anyvia/client';\nexport type PublicJournal = OnDemandJournal;\nexport const demandTypes = [OnDemandClient, OnDemandAudio];\nexport const newTarget: AgentInputTarget = {project_id:'p',workspace_revision:'r'};\nexport const followTarget: AgentInputTarget = {session_id:'s'};\n// @ts-expect-error mutually exclusive targets remain exclusive for external consumers\nexport const mixedTarget: AgentInputTarget = {project_id:'p',workspace_revision:'r',session_id:'s'};\n`);
   writeFileSync(join(consumer, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ES2022", module: "NodeNext", strict: true, noEmit: true, types: [] }, files: ["consumer.mts"] }));
   run("declarations", process.execPath, [join(root, "node_modules/@typescript/native/bin/tsc"), "-p", join(consumer, "tsconfig.json")], consumer);
   passed = true;

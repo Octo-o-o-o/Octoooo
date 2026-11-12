@@ -1,5 +1,7 @@
 # Anyvia 文档入口
 
+[按需客户端通用策略](profiles/on-demand-clients.md) · [按需主动发起型客户端与小智墨伴（11-12，软件候选／真机未验）](implementation/2026-11-12-on-demand-clients/README.md)：HTTP 按需查询/新建/续问、有限缓存与明确回执；墨伴仅 USB 枚举和官方源码核对，未打开串口或刷机。Web 参考客户端、软件测试与真机/真实服务分别记录，跨屏原请求回执的权限缺口不冒充已打通。
+
 [Android 与 Windows 配对反馈验证记录（11-06）](implementation/2026-11-06-android-windows-pairing-feedback.md)：记录手机扫码、取消、成功确认及 Windows 托盘退出的真实测试，并区分其他设备模拟验证和未完成项。
 
 [圆屏无线配网与设备配对设计候选（11-06，未完成）](implementation/2026-11-06-round-wireless-pairing.md)：记录电池独立使用、无线首次配置和设备专用局域网入口的交互与安全边界；尚未实现或真机验收。

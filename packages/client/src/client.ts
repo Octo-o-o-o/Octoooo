@@ -15,6 +15,9 @@ export type { DeltaPage, SnapshotPage, SyncItem } from "./sync-types.js";
 export class ClientFailure extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
+export type AgentInputTarget = { session_id: string; project_id?: never; workspace_revision?: never }
+  | { project_id: string; workspace_revision: string; session_id?: never };
+export type AgentInputRequest = AgentInputTarget & { request_id: string; text: string };
 export interface DeviceIdentity { id: string; token: string }
 export interface ClientOptions { baseUrl: string; fetch?: typeof fetch; requestTimeoutMs?: number }
 export class DeviceClient implements DeviceTransport {
@@ -32,6 +35,14 @@ export class DeviceClient implements DeviceTransport {
   private readonly fetcher: typeof fetch;
   private readonly requestTimeoutMs: number;
   private readonly authorizationFailures = new Set<(status: number) => void>();
+  private readonly invalidations = new Set<(reason: "identity" | "projection") => void>();
+  onInvalidation(listener: (reason: "identity" | "projection") => void): () => void {
+    this.invalidations.add(listener); return () => { this.invalidations.delete(listener); };
+  }
+  /** Share fail-closed invalidation with authenticated non-HTTP transports. Never grants access. */
+  authorizationFailed(status: 401 | 403 | 423): void {
+    this.invalidate(); for (const listener of this.authorizationFailures) listener(status);
+  }
   onAuthorizationFailure(listener: (status: number) => void): () => void {
     this.authorizationFailures.add(listener); return () => { this.authorizationFailures.delete(listener); };
   }
@@ -52,12 +63,13 @@ export class DeviceClient implements DeviceTransport {
   socketUrl(): string { return this.url("/ws").replace(/^http/u, "ws"); }
   bind(identity: DeviceIdentity | null): void {
     if (identity?.id === this.identity?.id && identity?.token === this.identity?.token) return;
-    this.identity = identity ? { ...identity } : null; this.invalidate();
+    this.identity = identity ? { ...identity } : null; this.invalidate("identity");
   }
-  invalidate(): void {
+  invalidate(reason: "identity" | "projection" = "projection"): void {
     this.syncSession = null;
     this.generation++; this.lifetime.abort(); this.lifetime = new AbortController();
     this.cacheEpoch = this.cache.begin(); this.syncPending = null; this.syncDirty = false;
+    for (const listener of this.invalidations) listener(reason);
   }
   headers(): Record<string, string> {
     if (!this.identity) throw new ClientFailure("Device is not paired", 401);
@@ -85,8 +97,8 @@ export class DeviceClient implements DeviceTransport {
     if (generation !== this.generation) { await response.body?.cancel(); throw new ClientFailure("Obsolete device response", 0); }
     if (response.status === 401 || response.status === 403 || response.status === 423) {
       await response.body?.cancel();
-      this.invalidate();
-      for (const listener of this.authorizationFailures) listener(response.status);
+      if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
+      this.authorizationFailed(response.status);
       throw new ClientFailure("设备授权已失效，请重新连接", response.status);
     }
     const body = await response.json() as T & { error?: string };
@@ -150,7 +162,7 @@ export class DeviceClient implements DeviceTransport {
     const generation = this.generation, signal = AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(10000), ...(options.signal ? [options.signal] : [])]);
     const response = await this.fetcher(this.url(path), { credentials: "omit", cache: "no-store", redirect: "error", signal, headers: this.headers() });
     if (generation !== this.generation) { await response.body?.cancel(); throw new ClientFailure("Obsolete media response", 0); }
-    if ([401, 403, 423].includes(response.status)) { this.invalidate(); for (const listener of this.authorizationFailures) listener(response.status); }
+    if (response.status === 401 || response.status === 403 || response.status === 423) this.authorizationFailed(response.status);
     if (!response.ok) { await response.body?.cancel(); throw new ClientFailure(`Media HTTP ${response.status}`, response.status); }
     if (response.headers.get("content-type")?.split(";")[0] !== options.type || !response.body) { await response.body?.cancel(); throw new ClientFailure("Invalid media type", 502); }
     const reader = response.body.getReader(), parts: Uint8Array<ArrayBuffer>[] = []; let size = 0;
@@ -211,12 +223,23 @@ export class DeviceClient implements DeviceTransport {
     if (message.id !== request) throw new ClientFailure("Agent receipt binding mismatch; outcome unknown", 502);
     return message;
   }
-  async submit(input: { request_id: string; session_id: string; text: string }): Promise<AgentMessageView> {
+  async submit(input: AgentInputRequest): Promise<AgentMessageView> {
+    input = structuredClone(input);
+    const generation = this.generation;
     const { request_id, session_id } = input;
+    if (!!input.project_id === !!session_id || (input.project_id && !input.workspace_revision)) throw new ClientFailure("Explicit project revision or session required", 400);
     const message = await this.request<AgentMessageView>("/v2/agent-input/requests", { method: "POST", body: JSON.stringify(input) });
-    if (message.id !== request_id || message.session_id !== session_id) {
+    if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
+    if (message.id !== request_id || (session_id !== undefined && message.session_id !== session_id) || message.text !== input.text) {
       this.invalidate();
       throw new ClientFailure("Agent submission binding mismatch; outcome unknown", 502);
+    }
+    if (input.project_id !== undefined) {
+      const catalog = await this.catalog();
+      if (generation !== this.generation) throw new ClientFailure("Obsolete device response", 0);
+      if (!catalog.sessions.some(session => session.id === message.session_id && session.project_id === input.project_id)) {
+        this.invalidate(); throw new ClientFailure("Agent project binding mismatch; outcome unknown", 502);
+      }
     }
     return message;
   }
