@@ -10,11 +10,11 @@
     <Version>0.1.3</Version>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets/anyvia.ico</ApplicationIcon>
+    <ApplicationIcon>Assets/anyvia-app.ico</ApplicationIcon>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="Assets/anyvia.ico" /><EmbeddedResource Include="Assets/anyvia-tray-light.ico" /><EmbeddedResource Include="Assets/anyvia-tray-dark.ico" /><EmbeddedResource Include="Assets/anyvia-header.png" /><EmbeddedResource Include="Assets/anyvia-header-dark.png" /><EmbeddedResource Include="Assets/anyvia-header-mono.png" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Assets/anyvia.ico" /><EmbeddedResource Include="Assets/anyvia-app.ico" /><EmbeddedResource Include="Assets/anyvia-app-dark.ico" /><EmbeddedResource Include="Assets/anyvia-tray-light.ico" /><EmbeddedResource Include="Assets/anyvia-tray-dark.ico" /><EmbeddedResource Include="Assets/anyvia-header.png" /><EmbeddedResource Include="Assets/anyvia-header-dark.png" /><EmbeddedResource Include="Assets/anyvia-header-mono.png" /></ItemGroup>
   <Target Name="RemoveUnusedWpfWebView" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" /></ItemGroup>
   </Target>

@@ -33,6 +33,29 @@ try{
   for(const [index,size]of expected.entries()){const at=6+index*16,width=data[at]||256,offset=data.readUInt32LE(at+12),length=data.readUInt32LE(at+8);assert.equal(width,size);const image=data.subarray(offset,offset+length);assert.equal(image.subarray(1,4).toString(),'PNG');const result=await pixels(image);assert.equal(result.width,size);assert(result.transparent>0&&result.copper>0);}
   checked('ico-'+name,{sizes:expected,encoding:'32-bit transparent PNG frames'});
  }
+ for(const name of ['anyvia-app.ico','anyvia-app-dark.ico']){
+  const data=read('surfaces/desktop/windows/Anyvia/Assets/'+name);assert.equal(data.readUInt16LE(2),1);assert.equal(data.readUInt16LE(4),expected.length);
+  const dark=name.includes('dark');
+  for(const [index,size]of expected.entries()){const at=6+index*16,width=data[at]||256,offset=data.readUInt32LE(at+12),length=data.readUInt32LE(at+8);assert.equal(width,size);const image=data.subarray(offset,offset+length);assert.equal(image.subarray(1,4).toString(),'PNG');const result=await pixels(image);assert.equal(result.width,size);assert(result.copper>0);if(size>=20){assert(result.transparent>0);assert.equal(result.corner[3],0);}else assert(result.corner[3]<255);if(size>=128)assert(result.opaque>size*size*0.8);}
+  checked('ico-'+name,{sizes:expected,encoding:'32-bit plated PNG frames',plate:dark?'#202320':'#F7F5F0'});
+ }
+ const iconJson=JSON.parse(read('surfaces/desktop/macos/Assets/AppIcon.icon/icon.json'));
+ assert.equal(iconJson['supported-platforms'].squares[0],'macOS');
+ for(const name of ['mark-light.svg','mark-dark.svg','mark-tinted.svg'])assert(existsSync(resolve(root,'surfaces/desktop/macos/Assets/AppIcon.icon/Assets/'+name)));
+ assert(!read('surfaces/desktop/macos/Assets/AppIcon.icon/Assets/mark-light.svg').toString().includes('rx='),'Icon Composer marks must not pre-bake rounded plates');
+ checked('macos-icon-composer',{appearances:['light','dark','tinted'],preBakedCorners:false});
+ for(const app of ['app','wear']){
+  assert(read(`surfaces/mobile/android/${app}/src/main/res/drawable-night/ic_launcher_background.xml`).toString().includes('#202320'));
+  assert(read(`surfaces/mobile/android/${app}/src/main/res/drawable-night/ic_launcher_foreground.xml`).toString().includes('#F7F5F0'));
+ }
+ checked('android-night-launcher',{apps:['app','wear'],background:'#202320',foreground:'reverse'});
+ const faviconDark=await pixels(read('anyvia-site/assets/favicon-32-dark.png'));
+ assert.equal(faviconDark.width,32);assert(faviconDark.transparent>0);assert(faviconDark.copper>0);assert.equal(faviconDark.corner[3],0);
+ checked('favicon-32-dark',faviconDark);
+ const brand=JSON.parse(read('surfaces/desktop/windows/Anyvia/Assets/windows-brand.json'));
+ assert.equal(brand.shell.file,'anyvia-app.ico');assert.equal(brand.mark.file,'anyvia.ico');
+ checked('windows-shell-uses-plated-app-icon',{shell:brand.shell,mark:brand.mark.file});
+
  const icns=read('surfaces/desktop/macos/Assets/Anyvia.icns');assert.equal(icns.subarray(0,4).toString(),'icns');assert.equal(icns.readUInt32BE(4),icns.length);assert(icns.equals(read(source+'platforms/macos/A/app.icns')));let position=8;const chunks=[];while(position<icns.length){const length=icns.readUInt32BE(position+4);assert(length>=8&&position+length<=icns.length);chunks.push(icns.subarray(position,position+4).toString());position+=length;}assert.equal(position,icns.length);checked('icns-approved-bytes',{chunks});
  for(const role of ['Micro','Small','Compact']){const assets='surfaces/mobile/apple/Assets.xcassets/AnyviaMark'+role+'.imageset/';const content=JSON.parse(read(assets+'Contents.json'));assert.equal(content.images.length,6);for(const image of content.images){assert(existsSync(resolve(root,assets+image.filename)));assert.equal(image.appearances?.[0]?.value,image.filename.includes('reverse')?'dark':undefined);}}
  checked('apple-dynamic-image-sets',{roles:3,images:18,density:'1x/2x/3x; logical role retained'});

@@ -71,7 +71,7 @@ internal static class DesktopShell
 
     static byte[] ReadIcon()
     {
-        using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("Anyvia.Assets.anyvia.ico")!;
+        using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("Anyvia.Assets.anyvia-app.ico")!;
         using var result = new MemoryStream(); source.CopyTo(result); return result.ToArray();
     }
     public static void InitializeProcess() => Marshal.ThrowExceptionForHR(SetCurrentProcessExplicitAppUserModelID(AppId));

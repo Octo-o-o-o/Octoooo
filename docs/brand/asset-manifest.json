@@ -799,9 +799,9 @@
     },
     {
       "path": "surfaces/desktop/windows/Anyvia/Assets/windows-brand.json",
-      "bytes": 974,
-      "sha256": "7e550bba7ec6ad6e6e39335c20045a2f10bc9300eb9096286169260e321d121a",
-      "source": "generated from approved A"
+      "bytes": 1181,
+      "sha256": "95d471095416bc46c84b0cb74c3e66178f8b07121e731f9868fae5c33af31562",
+      "source": "plated shell icons plus unchanged transparent mark and trays"
     },
     {
       "path": "firmware/tab5/main/octo_brand.h",
@@ -820,6 +820,108 @@
       "bytes": 64008,
       "sha256": "7db2123175e297ac583f974c5260caa01c5d4937df9ce75750a734659aa5268c",
       "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/anyvia-app.ico",
+      "bytes": 27581,
+      "sha256": "52a44af7462bf9f70536b886138bf4580005a71f0ce29fe2525b814ef503f2e9",
+      "source": "plated shell icon from approved A; radius matches platforms/windows/A/app.ico"
+    },
+    {
+      "path": "surfaces/desktop/windows/Anyvia/Assets/anyvia-app-dark.ico",
+      "bytes": 27465,
+      "sha256": "7ef1940026ee482cce4050c83d3fe755c51791c7379c10e21719eb092eb4a619",
+      "source": "plated shell icon from approved A; radius matches platforms/windows/A/app.ico"
+    },
+    {
+      "path": "surfaces/desktop/macos/Assets/AppIcon.icon/icon.json",
+      "bytes": 981,
+      "sha256": "26402e22b96fea4c65aa4d6e1bf6743e7e652afe3092742dd6d7c86abf817eda",
+      "source": "Icon Composer catalog; no pre-baked corners"
+    },
+    {
+      "path": "surfaces/desktop/macos/Assets/AppIcon.icon/Assets/mark-light.svg",
+      "bytes": 671,
+      "sha256": "73564e3f933e3024e3b7ec9407bf505250ed7786b549627aa4eb4981182cc1bf",
+      "source": "core/standard/svg/color/A.svg"
+    },
+    {
+      "path": "surfaces/desktop/macos/Assets/AppIcon.icon/Assets/mark-dark.svg",
+      "bytes": 671,
+      "sha256": "5a3faaddf8400126d640e818c250527a93d45c169fa222d673b8fa07ce96620c",
+      "source": "core/standard/svg/reverse/A.svg"
+    },
+    {
+      "path": "surfaces/desktop/macos/Assets/AppIcon.icon/Assets/mark-tinted.svg",
+      "bytes": 671,
+      "sha256": "303d7644c767022a1aca22b6d27f22cad37cc1d240c9a90e4ae25aadca352565",
+      "source": "core/standard/svg/mono-black/A.svg"
+    },
+    {
+      "path": "docs/brand/export/anyvia-mac-icon-light.svg",
+      "bytes": 671,
+      "sha256": "73564e3f933e3024e3b7ec9407bf505250ed7786b549627aa4eb4981182cc1bf",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-mac-icon-dark.svg",
+      "bytes": 671,
+      "sha256": "5a3faaddf8400126d640e818c250527a93d45c169fa222d673b8fa07ce96620c",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "docs/brand/export/anyvia-mac-icon-tinted.svg",
+      "bytes": 671,
+      "sha256": "303d7644c767022a1aca22b6d27f22cad37cc1d240c9a90e4ae25aadca352565",
+      "source": "generated from approved A"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/res/drawable-night/ic_launcher_background.xml",
+      "bytes": 179,
+      "sha256": "399be9487d9ff0c65ec040794957043b8b2f165d94a72604fa35f842512c1d58",
+      "source": "night launcher plate #202320"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/res/drawable-night/ic_launcher_foreground.xml",
+      "bytes": 896,
+      "sha256": "055baf16cd95fede1768b2a1b1e015ad89323c4e2265cd0fcfaad406313549a9",
+      "source": "night reverse mark, same adaptive transform"
+    },
+    {
+      "path": "surfaces/mobile/android/app/src/main/res/mipmap-night-anydpi-v26/ic_launcher.xml",
+      "bytes": 344,
+      "sha256": "ada31da9e23f4520f3753e71ca23799a107431473daa3774b6cecac26847260c",
+      "source": "night adaptive icon uses drawable-night via the same names"
+    },
+    {
+      "path": "surfaces/mobile/android/wear/src/main/res/drawable-night/ic_launcher_background.xml",
+      "bytes": 179,
+      "sha256": "399be9487d9ff0c65ec040794957043b8b2f165d94a72604fa35f842512c1d58",
+      "source": "night launcher plate #202320"
+    },
+    {
+      "path": "surfaces/mobile/android/wear/src/main/res/drawable-night/ic_launcher_foreground.xml",
+      "bytes": 896,
+      "sha256": "055baf16cd95fede1768b2a1b1e015ad89323c4e2265cd0fcfaad406313549a9",
+      "source": "night reverse mark, same adaptive transform"
+    },
+    {
+      "path": "surfaces/mobile/android/wear/src/main/res/mipmap-night-anydpi-v26/ic_launcher.xml",
+      "bytes": 344,
+      "sha256": "ada31da9e23f4520f3753e71ca23799a107431473daa3774b6cecac26847260c",
+      "source": "night adaptive icon uses drawable-night via the same names"
+    },
+    {
+      "path": "anyvia-site/assets/favicon-32-dark.png",
+      "bytes": 588,
+      "sha256": "f42e13aeae971a0647ec7ee4b02c8f6d6d16136c981833f6fb62e6503c3e401f",
+      "source": "core/ui/png/reverse/32/A.png"
+    },
+    {
+      "path": "docs/brand/export/anyvia-favicon-32-dark.png",
+      "bytes": 588,
+      "sha256": "f42e13aeae971a0647ec7ee4b02c8f6d6d16136c981833f6fb62e6503c3e401f",
+      "source": "core/ui/png/reverse/32/A.png"
     }
   ]
 }

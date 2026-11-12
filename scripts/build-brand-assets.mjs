@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 
 const root=resolve(import.meta.dirname,'..'), source=join(root,'docs/brand/source/brand01');
-const check=process.argv.includes('--check'),windowsOnly=process.argv.includes('--windows');
+const check=process.argv.includes('--check'),windowsOnly=process.argv.includes('--windows'),appearancesOnly=process.argv.includes('--appearances-only');
+const auditDir=process.argv.includes('--audit-dir')?resolve(process.argv[process.argv.indexOf('--audit-dir')+1]):'';
 const evidence=join(root,'artifacts/brand01-ui-20261022'), outputs=[];
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const read=path=>{const file=resolve(source,path);if(!file.startsWith(source+String.fromCharCode(92))&&!file.startsWith(source+'/'))throw new Error('Invalid handoff path');return readFileSync(file);};
@@ -39,7 +40,130 @@ async function png(svg,width,height=width){
 function ico(frames){const header=Buffer.alloc(6+16*frames.length);header.writeUInt16LE(1,2);header.writeUInt16LE(frames.length,4);let offset=header.length;for(const [i,{size,data}]of frames.entries()){const at=6+i*16;header[at]=header[at+1]=size===256?0:size;header.writeUInt16LE(1,at+4);header.writeUInt16LE(32,at+6);header.writeUInt32LE(data.length,at+8);header.writeUInt32LE(offset,at+12);offset+=data.length;}return Buffer.concat([header,...frames.map(frame=>frame.data)]);}
 function adaptiveFavicon(){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box(ui('color','micro'))}"><style>.reverse{display:none}@media(prefers-color-scheme:dark){.color{display:none}.reverse{display:inline}}</style><g class="color">${inside(ui('color','micro'))}</g><g class="reverse">${inside(ui('reverse','micro'))}</g></svg>\n`;}
 function vector(variant,adaptive=false){const svg=adaptive?standard(variant):ui(variant,'compact'),[x,y,w,h]=box(svg).split(' ').map(Number);const scale=adaptive?64/200:1;const tx=adaptive?22-x*scale:-x,ty=adaptive?22-y*scale:-y;return `<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="${adaptive?108:48}dp" android:height="${adaptive?108:48}dp" android:viewportWidth="${adaptive?108:w}" android:viewportHeight="${adaptive?108:h}"><group android:translateX="${tx}" android:translateY="${ty}" android:scaleX="${scale}" android:scaleY="${scale}">${paths(svg).map(path=>`<path android:fillColor="${path.fill}" android:pathData="${path.d}"/>`).join('')}</group></vector>\n`;}
+
+const appearancePrefix=[
+ 'surfaces/desktop/windows/Anyvia/Assets/anyvia-app.ico',
+ 'surfaces/desktop/windows/Anyvia/Assets/anyvia-app-dark.ico',
+ 'surfaces/desktop/macos/Assets/AppIcon.icon/',
+ 'surfaces/mobile/android/app/src/main/res/drawable-night/',
+ 'surfaces/mobile/android/wear/src/main/res/drawable-night/',
+ 'surfaces/mobile/android/app/src/main/res/mipmap-night-anydpi-v26/',
+ 'surfaces/mobile/android/wear/src/main/res/mipmap-night-anydpi-v26/',
+ 'anyvia-site/assets/favicon-32-dark.png',
+ 'docs/brand/export/anyvia-favicon-32-dark.png',
+ 'docs/brand/export/anyvia-mac-icon-light.svg',
+ 'docs/brand/export/anyvia-mac-icon-dark.svg',
+ 'docs/brand/export/anyvia-mac-icon-tinted.svg'
+];
+const isAppearance=path=>appearancePrefix.some(prefix=>path===prefix||path.startsWith(prefix));
+function platedSvg(variant,size){
+ const fill=variant==='reverse'?'#202320':'#F7F5F0';
+ const mark=standard(variant);
+ const radius=size*47/256, inset=size*61/1024, inner=size*902/1024;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="${fill}"/><svg x="${inset}" y="${inset}" width="${inner}" height="${inner}" viewBox="${box(mark)}">${inside(mark)}</svg></svg>`;
+}
+function iconComposerMark(variant){
+ const svg=variant==='tinted'?standard('mono-black'):standard(variant==='dark'?'reverse':'color');
+ return svg.replace(/^\s*/,'').endsWith('\n')?svg:svg+'\n';
+}
+function iconComposerJson(){
+ return JSON.stringify({
+  "fill-specializations":[
+   {value:{solid:"srgb:0.96863,0.96078,0.94118,1.00000"}},
+   {appearance:"dark",value:{solid:"srgb:0.12549,0.13725,0.12549,1.00000"}}
+  ],
+  groups:[{
+   layers:[{
+    glass:true,
+    "image-name":"mark-light.svg",
+    "image-name-specializations":[
+     {value:"mark-light.svg"},
+     {appearance:"dark",value:"mark-dark.svg"},
+     {appearance:"tinted",value:"mark-tinted.svg"}
+    ],
+    name:"Mark"
+   }],
+   shadow:{kind:"neutral",opacity:0.5},
+   translucency:{enabled:true,value:0.35}
+  }],
+  "supported-platforms":{squares:["macOS"]}
+ },null,2)+'\n';
+}
+const nightBackground=`<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n    <solid android:color="#202320" />\n</shape>\n`;
+const adaptiveXml=`<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@drawable/ic_launcher_background" />\n    <foreground android:drawable="@drawable/ic_launcher_foreground" />\n    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n</adaptive-icon>\n`;
+async function writeAppearances(){
+ const win='surfaces/desktop/windows/Anyvia/Assets';
+ for(const [name,variant] of [['anyvia-app.ico','color'],['anyvia-app-dark.ico','reverse']]){
+  const frames=[];for(const size of [16,20,24,30,32,36,40,48,60,64,72,80,96,128,256])frames.push({size,data:await png(platedSvg(variant,size),size)});
+  put(win+'/'+name,ico(frames),'plated shell icon from approved A; radius matches platforms/windows/A/app.ico');
+ }
+ put(win+'/windows-brand.json',JSON.stringify({schema:4,source:'docs/brand/source/brand01',masterSHA256:sha(standard('color')),geometry:'approved paths and viewBox unchanged',logo:{ink:'#202320',reverse:'#F7F5F0',copper:'#B76546'},mark:{file:'anyvia.ico',transparent:true,roles:'micro <=24, small <=32, compact <=96, standard above'},shell:{file:'anyvia-app.ico',darkFile:'anyvia-app-dark.ico',plate:{light:'#F7F5F0',dark:'#202320'},radius:'47/256',inset:'61/1024'},trayLight:{file:'anyvia-tray-light.ico',logicalRole:'micro'},trayDark:{file:'anyvia-tray-dark.ico',logicalRole:'micro',copperUnchanged:true},header:{file:'anyvia-header.png',darkFile:'anyvia-header-dark.png',monoFile:'anyvia-header-mono.png',logicalRole:'compact',logicalSize:48,exportPixels:256},sizes:[16,20,24,30,32,36,40,48,60,64,72,80,96,128,256]},null,2)+'\n','plated shell icons plus unchanged transparent mark and trays');
+
+ const iconRoot='surfaces/desktop/macos/Assets/AppIcon.icon';
+ put(iconRoot+'/icon.json',iconComposerJson(),'Icon Composer catalog; no pre-baked corners');
+ put(iconRoot+'/Assets/mark-light.svg',iconComposerMark('light'),'core/standard/svg/color/A.svg');
+ put(iconRoot+'/Assets/mark-dark.svg',iconComposerMark('dark'),'core/standard/svg/reverse/A.svg');
+ put(iconRoot+'/Assets/mark-tinted.svg',iconComposerMark('tinted'),'core/standard/svg/mono-black/A.svg');
+ put('docs/brand/export/anyvia-mac-icon-light.svg',iconComposerMark('light'));
+ put('docs/brand/export/anyvia-mac-icon-dark.svg',iconComposerMark('dark'));
+ put('docs/brand/export/anyvia-mac-icon-tinted.svg',iconComposerMark('tinted'));
+ for(const app of ['app','wear']){
+  const res=`surfaces/mobile/android/${app}/src/main/res`;
+  put(res+'/drawable-night/ic_launcher_background.xml',nightBackground,'night launcher plate #202320');
+  put(res+'/drawable-night/ic_launcher_foreground.xml',vector('reverse',true),'night reverse mark, same adaptive transform');
+  put(res+'/mipmap-night-anydpi-v26/ic_launcher.xml',adaptiveXml,'night adaptive icon uses drawable-night via the same names');
+ }
+ const faviconDark=read('core/ui/png/reverse/32/A.png');
+ put('anyvia-site/assets/favicon-32-dark.png',faviconDark,'core/ui/png/reverse/32/A.png');
+ put('docs/brand/export/anyvia-favicon-32-dark.png',faviconDark,'core/ui/png/reverse/32/A.png');
+ if(auditDir)await writeAuditSheets();
+}
+async function writeAuditSheets(){
+ mkdirSync(auditDir,{recursive:true});
+ const samples=[
+  ['ios-light','docs/brand/source/brand01/platforms/ios/A/AppIcon.appiconset/icon-1024.png'],
+  ['ios-dark','docs/brand/source/brand01/platforms/ios/A/AppIcon.appiconset/icon-1024-dark.png'],
+  ['ios-tinted','docs/brand/source/brand01/platforms/ios/A/AppIcon.appiconset/icon-1024-tinted.png'],
+  ['mac-icns-light','docs/brand/source/brand01/platforms/macos/A/app-icon-1024.png'],
+  ['harmony-fg-light','surfaces/mobile/harmonyos/AppScope/resources/base/media/foreground.png'],
+  ['harmony-bg-dark','surfaces/mobile/harmonyos/AppScope/resources/dark/media/background.png'],
+  ['harmony-fg-dark','surfaces/mobile/harmonyos/AppScope/resources/dark/media/foreground.png'],
+  ['pwa-512','apps/web/public/icons/icon-512.png'],
+  ['favicon-32','anyvia-site/assets/favicon-32.png'],
+  ['favicon-32-dark','anyvia-site/assets/favicon-32-dark.png']
+ ];
+ const generated={
+  'win-app-light':platedSvg('color',256),
+  'win-app-dark':platedSvg('reverse',256),
+  'win-mark':standard('color'),
+  'win-tray-dark':ui('reverse','micro'),
+  'mac-mark-light':iconComposerMark('light'),
+  'mac-mark-dark':iconComposerMark('dark'),
+  'android-night-mark':standard('reverse')
+ };
+ async function sheet(bg,name){
+  const cell=200,cols=5,items=[...samples.map(([label,path])=>({label,png:existsSync(join(root,path))?readFileSync(join(root,path)):null})),
+   ...await Promise.all(Object.entries(generated).map(async([label,svg])=>({label,png:await png(typeof svg==='string'&&svg.includes('<svg')?svg:`<svg>${svg}</svg>`,256)})))];
+  const present=items.filter(item=>item.png);
+  const rows=Math.ceil(present.length/cols);
+  const width=cols*cell+(cols+1)*16,height=rows*(cell+36)+48;
+  const images=present.map((item,i)=>{
+   const b64=Buffer.isBuffer(item.png)?item.png.toString('base64'):item.png.toString('base64');
+   const x=16+(i%cols)*(cell+16), y=32+Math.floor(i/cols)*(cell+36);
+   return `<g transform="translate(${x} ${y})"><rect width="${cell}" height="${cell}" fill="${bg}" rx="16"/><image href="data:image/png;base64,${b64}" x="20" y="20" width="160" height="160" preserveAspectRatio="xMidYMid meet"/><text x="0" y="${cell+22}" font-size="12" font-family="sans-serif" fill="${bg==='#111413'?'#F7F5F0':'#202320'}">${item.label}</text></g>`;
+  }).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="${bg}"/>${images}</svg>`;
+  const file=join(auditDir,name);
+  writeFileSync(file,await png(svg,width,height));
+  return file;
+ }
+ await sheet('#F7F5F0','anyvia-light.png');
+ await sheet('#111413','anyvia-dark.png');
+}
+
+
 try{
+ if(!appearancesOnly){
  for(const [name,variant]of [['anyvia-mark.svg','color'],['anyvia-mark-white-on-black.svg','reverse'],['anyvia-mark-black.svg','mono-black'],['anyvia-mark-white.svg','mono-white']])put('docs/brand/'+name,standard(variant),`core/standard/svg/${variant}/A.svg`);
  for(const variant of ['color','reverse','mono-black','mono-white'])for(const name of ['micro','small','compact']){
   const svg=ui(variant,name);
@@ -112,6 +236,17 @@ try{
  // A deterministic vector social card replaces the previous bitmap source.
  const social=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#F7F5F0"/><svg x="68" y="70" width="112" height="112" viewBox="${box(standard('color'))}">${inside(standard('color'))}</svg><g fill="#202320" font-family="Microsoft YaHei UI,PingFang SC,Noto Sans SC,sans-serif"><text x="198" y="145" font-size="50" font-weight="700">Anyvia</text><text x="92" y="308" font-size="60" font-weight="700">你的设备，你的 AI 分身。</text><text x="94" y="390" font-size="30" fill="#5E625D">自己的设备、记忆与授权。随处连接，处处执行。</text><text x="94" y="540" font-size="22" fill="#5E625D">anyvia.octoooo.com</text></g></svg>`;
  put('anyvia-site/assets/og.svg',social);put('anyvia-site/assets/og.png',await png(social,1200,630));
- if(!windowsOnly)put('docs/brand/asset-manifest.json',JSON.stringify({schema:1,source:'source/brand01',masterSHA256:sha(standard('color')),geometryLocked:true,uiColorsApplied:existsSync(join(root,'docs/brand/ui-palette.json')),outputs},null,2)+'\n');
- console.log(JSON.stringify({mode:check?'check':'generate',windowsOnly,outputs:outputs.length,masterSHA256:sha(standard('color'))}));
+ }
+ await writeAppearances();
+ if(!windowsOnly){
+  if(appearancesOnly){
+   const file=join(root,'docs/brand/asset-manifest.json');
+   const prev=JSON.parse(readFileSync(file,'utf8'));
+   const byPath=new Map(prev.outputs.map(o=>[o.path,o]));
+   for(const o of outputs)byPath.set(o.path,o);
+   prev.outputs=[...byPath.values()];
+   writeFileSync(file,JSON.stringify(prev,null,2)+'\n');
+  }else put('docs/brand/asset-manifest.json',JSON.stringify({schema:1,source:'source/brand01',masterSHA256:sha(standard('color')),geometryLocked:true,uiColorsApplied:existsSync(join(root,'docs/brand/ui-palette.json')),outputs},null,2)+'\n');
+ }
+ console.log(JSON.stringify({mode:check?'check':'generate',windowsOnly,appearancesOnly,outputs:outputs.length,masterSHA256:sha(standard('color'))}));
 }finally{await browser.close();}

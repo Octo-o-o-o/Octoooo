@@ -1,17 +1,27 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "docs/brand/source/brand01",
   "masterSHA256": "b544df7bc2b37dd1f270178a3739ec028d89e2e2ffe2e7b9147b03d2049a6d75",
-  "transparent": true,
   "geometry": "approved paths and viewBox unchanged",
   "logo": {
     "ink": "#202320",
     "reverse": "#F7F5F0",
     "copper": "#B76546"
   },
-  "shell": {
+  "mark": {
     "file": "anyvia.ico",
+    "transparent": true,
     "roles": "micro <=24, small <=32, compact <=96, standard above"
+  },
+  "shell": {
+    "file": "anyvia-app.ico",
+    "darkFile": "anyvia-app-dark.ico",
+    "plate": {
+      "light": "#F7F5F0",
+      "dark": "#202320"
+    },
+    "radius": "47/256",
+    "inset": "61/1024"
   },
   "trayLight": {
     "file": "anyvia-tray-light.ico",

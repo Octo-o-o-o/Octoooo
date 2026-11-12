@@ -46,6 +46,41 @@ internal static class AppearanceCheck
                     checks.Add(new { name = "transparent-icon", resource = name, size = entry.size, markWidth = right - left + 1, passed = true });
                 }
             }
+            foreach (string name in new[] { "anyvia-app.ico", "anyvia-app-dark.ico" }) {
+                using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("Anyvia.Assets." + name)!;
+                using var reader = new BinaryReader(source);
+                if (reader.ReadUInt16() != 0 || reader.ReadUInt16() != 1 || reader.ReadUInt16() != 15) throw new InvalidDataException("Missing plated icon sizes");
+                var entries = new List<(int size, int bytes, int offset)>();
+                int[] sizes = [16,20,24,30,32,36,40,48,60,64,72,80,96,128,256];
+                for (int i = 0; i < sizes.Length; i++) {
+                    int width = reader.ReadByte(), height = reader.ReadByte(); reader.ReadBytes(2);
+                    if (height != width || reader.ReadUInt16() != 1 || reader.ReadUInt16() != 32) throw new InvalidDataException("Plated ICO frame must be square 32-bit RGBA");
+                    if ((width == 0 ? 256 : width) != sizes[i]) throw new InvalidDataException("Wrong plated frame size");
+                    entries.Add((width == 0 ? 256 : width, reader.ReadInt32(), reader.ReadInt32()));
+                }
+                foreach (var entry in entries) {
+                    source.Position = entry.offset;
+                    using var png = new MemoryStream(reader.ReadBytes(entry.bytes));
+                    using var bitmap = new Bitmap(png);
+                    int pixels = 0, plate = 0, copper = 0;
+                    var plateColor = ColorTranslator.FromHtml(name.Contains("dark") ? "#202320" : "#F7F5F0");
+                    var copperColor = ColorTranslator.FromHtml("#B76546");
+                    for (int y = 0; y < bitmap.Height; y++) for (int x = 0; x < bitmap.Width; x++) {
+                        var pixel = bitmap.GetPixel(x, y);
+                        if (pixel.A < 128) continue;
+                        pixels++;
+                        if (Math.Abs(pixel.R-plateColor.R) <= 8 && Math.Abs(pixel.G-plateColor.G) <= 8 && Math.Abs(pixel.B-plateColor.B) <= 8) plate++;
+                        if (Math.Abs(pixel.R-copperColor.R) <= 8 && Math.Abs(pixel.G-copperColor.G) <= 8 && Math.Abs(pixel.B-copperColor.B) <= 8) copper++;
+                    }
+                    bool clearCorner = entry.size >= 20 && bitmap.GetPixel(0, 0).A == 0 && bitmap.GetPixel(entry.size - 1, entry.size - 1).A == 0;
+                    bool softCorner = entry.size < 20 && bitmap.GetPixel(0, 0).A < 255 && bitmap.GetPixel(entry.size - 1, entry.size - 1).A < 255;
+                    if (bitmap.Width != entry.size || !(clearCorner || softCorner) ||
+                        pixels < entry.size * entry.size * 0.75 || plate == 0 || copper == 0)
+                        throw new InvalidDataException("Plated icon is missing its plate or mark: " + name + "/" + entry.size);
+                    if (entry.size == 256) bitmap.Save(Path.Combine(output, name + ".png"));
+                    checks.Add(new { name = "plated-icon", resource = name, size = entry.size, passed = true });
+                }
+            }
             using var tray = DesktopStyle.CreateTrayIcon();
             if (tray.Width != DesktopShell.TrayIconSize) throw new InvalidDataException("Tray icon uses the wrong taskbar metric");
             checks.Add(new { name = "tray-system-metric", size = tray.Width, passed = true });
