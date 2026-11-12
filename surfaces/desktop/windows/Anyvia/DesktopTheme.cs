@@ -35,8 +35,8 @@ internal static class DesktopTheme
 
     internal static void Register(Form form)
     {
-        Icon? caption=null;
-        void Caption() { if(!form.IsHandleCreated||form.IsDisposed)return;int size=Math.Max(16,(int)(16*form.DeviceDpi/96f));var next=DesktopStyle.LoadIcon(DesktopStyle.Paper.GetBrightness()<.5f?"anyvia-tray-dark.ico":"anyvia-tray-light.ico",new(size,size));SendMessage(form.Handle,0x80,IntPtr.Zero,next.Handle);caption?.Dispose();caption=next; }
+        Icon? caption=null, captionLarge=null;
+        void Caption() { if(!form.IsHandleCreated||form.IsDisposed)return;int small=Math.Max(16,(int)(16*form.DeviceDpi/96f));int large=Math.Max(32,(int)(32*form.DeviceDpi/96f));string name=DesktopStyle.AppIconName;var next=DesktopStyle.LoadIcon(name,new(small,small));var big=DesktopStyle.LoadIcon(name,new(large,large));SendMessage(form.Handle,0x80,IntPtr.Zero,next.Handle);SendMessage(form.Handle,0x80,new(1),big.Handle);if(!form.IsDisposed){var previous=form.Icon;form.Icon=DesktopStyle.AppIcon;previous?.Dispose();}caption?.Dispose();caption=next;captionLarge?.Dispose();captionLarge=big; }
         void Change(UiPalette previous, UiPalette next) { if (form.IsDisposed) return; if (form.InvokeRequired) form.BeginInvoke(()=>Change(previous,next)); else { Recolor(form,previous,next); Caption(); } }
         void Attach(Control control) {
             control.HandleCreated+=(_,_)=>Native(control);
@@ -47,7 +47,7 @@ internal static class DesktopTheme
             control.ControlAdded+=(_,e)=>{if(e.Control is not null)Attach(e.Control);};foreach(Control child in control.Controls)Attach(child);
         }
         Attach(form);form.HandleCreated+=(_,_)=>Caption();form.DpiChanged+=(_,_)=>Caption();
-        Changed += Change; form.Disposed += (_,_)=>{Changed -= Change;caption?.Dispose();};
+        Changed += Change; form.Disposed += (_,_)=>{Changed -= Change;caption?.Dispose();captionLarge?.Dispose();};
         form.Shown += (_,_)=>Recolor(form,Palette,Palette);
     }
 

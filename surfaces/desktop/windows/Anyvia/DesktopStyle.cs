@@ -26,7 +26,8 @@ internal static class DesktopStyle
     public const float CaptionSize = 10.5f;
     public const float TitleSize = 18;
     public static Font UiFont { get; } = new("Microsoft YaHei UI", BodySize);
-    public static Icon AppIcon { get; } = LoadIcon("anyvia.ico", new(256, 256));
+    public static string AppIconName => DesktopTheme.Dark ? "anyvia-app-dark.ico" : "anyvia-app.ico";
+    public static Icon AppIcon => LoadIcon(AppIconName, new(256, 256));
 
     internal static Icon LoadIcon(string name, Size size)
     {

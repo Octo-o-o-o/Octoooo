@@ -5,10 +5,29 @@ import { pathToFileURL } from "node:url";
 import { sqliteBinding } from "./native-runtime.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildInstaller } from "./build-installer.js";
 import { desktopNodeRuntime } from "./desktop-node-runtime.js";
+
+
+function packageIconComposer(directory: string, resources: string): boolean {
+  const composer = "surfaces/desktop/macos/Assets/AppIcon.icon";
+  if (!existsSync(composer)) return false;
+  try {
+    const version = execFileSync("xcrun", ["actool", "--version"], { encoding: "utf8", timeout: 15000, stdio: ["ignore", "pipe", "pipe"] });
+    const match = version.match(/(\d+)(?:\.\d+)*/);
+    if (!match || Number(match[1]) < 26) return false;
+    const compiled = mkdtempSync(join(directory, "icon-"));
+    execFileSync("xcrun", ["actool", composer, "--compile", compiled, "--app-icon", "AppIcon", "--output-partial-info-plist", join(compiled, "icon-partial.plist"), "--platform", "macosx", "--minimum-deployment-target", "26.0"], { timeout: 120000, stdio: "pipe" });
+    const car = join(compiled, "Assets.car");
+    if (!existsSync(car)) return false;
+    cpSync(car, join(resources, "Assets.car"));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export async function buildDesktop(): Promise<{ app: string; dmg: string; directory: string }> {
   if (process.platform !== "darwin" || !["arm64", "x64"].includes(process.arch)) throw new Error("Desktop build requires macOS arm64/x64");
@@ -38,6 +57,7 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
   const sources = readdirSync("surfaces/desktop/macos").filter((name) => name.endsWith(".swift") && name !== "McpCredentialLauncher.swift").map((name) => join("surfaces/desktop/macos", name));
   execFileSync("xcrun", ["swiftc", "-swift-version", "5", "-O", "-target", `${arch}-apple-macosx13.0`, ...sources, "-framework", "AppKit", "-framework", "SwiftUI", "-framework", "WebKit", "-framework", "ServiceManagement", "-o", join(contents, "MacOS/Anyvia")], { timeout: 180000, stdio: "pipe" });
   cpSync("surfaces/desktop/macos/Assets/Anyvia.icns", join(resources, "AppIcon.icns"));
+  const iconName = packageIconComposer(directory, resources);
   writeFileSync(join(contents, "Info.plist"), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -45,7 +65,7 @@ export async function buildDesktop(): Promise<{ app: string; dmg: string; direct
 <key>CFBundleName</key><string>Anyvia</string><key>CFBundleDisplayName</key><string>Anyvia</string>
 <key>CFBundleExecutable</key><string>Anyvia</string><key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string><key>CFBundleVersion</key><string>1</string>
+${iconName ? "<key>CFBundleIconName</key><string>AppIcon</string>\n" : ""}<key>CFBundleShortVersionString</key><string>0.1.0</string><key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string><key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>

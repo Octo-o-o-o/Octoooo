@@ -25,7 +25,7 @@
 
 同一几何还用于官网 `anyvia-site/assets/`（含 og 图）和网关 Web Surface 的 `web/icons/`。
 
-统一生成器是 `scripts/build-brand-assets.mjs`，Windows 的 PowerShell 入口委托给它，删除旧的手绘路径实现。`asset-manifest.json` 记录 136 个派生文件及 SHA256，加上清单自身共 137 个输出。生成前逐文件验证交接包 manifest，不手改生成物。
+统一生成器是 `scripts/build-brand-assets.mjs`，Windows 的 PowerShell 入口委托给它，删除旧的手绘路径实现。`asset-manifest.json` 记录派生文件及 SHA256。生成前逐文件验证交接包 manifest，不手改生成物。暗色应用图标可用 `--appearances-only` 只重绘新增输出，并用 `--audit-dir <dir>` 导出浅/深色对照表。
 
 ```sh
 node scripts/build-brand-assets.mjs
@@ -36,9 +36,11 @@ node scripts/check-brand-assets.mjs
 
 需要 Node 22、项目依赖及 Playwright Chromium。`--check` 只校验、不修复；`--windows` 只生成 Windows 资源。源码接线与平台边界见 [盘点](brand01-inventory.md)。
 
-shell 版 `anyvia.ico` 用于 EXE、窗口、任务栏、安装器与快捷方式；托盘所有导出密度都从 micro 生成；窗口页头按 48px 逻辑角色使用独立 compact 图。macOS ICNS 使用附件批准的完整字节，系统模板图与视图图像由同一生成器维护。HarmonyOS 深色反白启动图与深色启动背景成对使用。
+透明底 `anyvia.ico` 仍是标准标志稿，不用于深色任务栏上的 EXE / 快捷方式。EXE、安装器、快捷方式和窗口图标改用带 Paper / Ink 底板的 `anyvia-app.ico` 与 `anyvia-app-dark.ico`（圆角半径对齐批准的 `platforms/windows/A/app.ico`）；运行中的窗口按当前皮肤在两张底板之间切换。托盘仍只用 micro 的 `anyvia-tray-light.ico` / `anyvia-tray-dark.ico`。窗口页头按 48px 逻辑角色使用独立 compact 图。
 
-三个 ICO 都包含 16、20、24、30、32、36、40、48、60、64、72、80、96、128、256px 原生 32-bit 帧；`windows-brand.json` 记录角色与占比。托盘按实际主任务栏 DPI 选择尺寸，并响应主题变化。进程、窗口和产品快捷方式使用稳定 `Anyvia.Desktop` 身份；快捷方式显式引用 `icons/anyvia-shell-<SHA256>.ico,0`，内容改变即换路径，并只通知更新 Anyvia 自有条目。已有桌面与任务栏固定链接保持目标、参数和工作目录；没有桌面链接时不主动创建。
+macOS 保留附件批准的 `Anyvia.icns` 作为 13+ 回退（预烘焙浅色圆角板）。深色与 tinted Dock 外观放在 `Assets/AppIcon.icon`（Icon Composer 源，标志本身不预烘焙圆角）；`scripts/build-desktop.ts` 在 Xcode / actool 26+ 上编译为 `Assets.car` 并写入 `CFBundleIconName`，旧工具链只打包 ICNS。HarmonyOS 深色反白启动图与深色启动背景（`#171C18`）已成对使用。Android 启动器在 `drawable-night` / `mipmap-night-anydpi-v26` 提供 Ink 底 + reverse 前景；现有浅色自适应图标（Paper 底、现行 A 前景与 monochrome）保持不变。官网 `favicon.svg` 已随系统外观切换；`favicon-32-dark.png` 作为 PNG 回退。PWA / apple-touch 方图仍是浅色 Paper 底板，系统没有稳定的深色清单字段。
+
+五个 Windows ICO 都包含 16、20、24、30、32、36、40、48、60、64、72、80、96、128、256px 原生 32-bit 帧；`windows-brand.json` 记录角色与占比。托盘按实际主任务栏 DPI 选择尺寸，并响应主题变化。进程、窗口和产品快捷方式使用稳定 `Anyvia.Desktop` 身份；快捷方式显式引用 `icons/anyvia-shell-<SHA256>.ico,0`，内容改变即换路径，并只通知更新 Anyvia 自有条目。已有桌面与任务栏固定链接保持目标、参数和工作目录；没有桌面链接时不主动创建。
 
 ## 规范与策略
 

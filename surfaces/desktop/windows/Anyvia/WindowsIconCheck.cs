@@ -66,6 +66,9 @@ internal static class WindowsIconCheck
             results.Add(Render(DesktopStyle.AppIcon.Handle,DesktopStyle.AppIcon.Width,"runtime-app-loader",output));
             foreach(int size in new[]{16,20,24,30,32,36,40,48,60,64,72,80,96,128,256})
                 using(var icon=DesktopStyle.LoadIcon("anyvia.ico",new(size,size)))results.Add(Render(icon.Handle,icon.Width,"window-"+size,output));
+            foreach(string name in new[]{"anyvia-app.ico","anyvia-app-dark.ico"})
+                foreach(int size in new[]{16,32,48,256})
+                    using(var icon=DesktopStyle.LoadIcon(name,new(size,size)))results.Add(Render(icon.Handle,icon.Width,name.Replace(".ico","")+"-"+size,output));
             foreach(bool dark in new[]{false,true}) using(var icon=DesktopStyle.LoadIcon(dark?"anyvia-tray-dark.ico":"anyvia-tray-light.ico",new(DesktopShell.TrayIconSize,DesktopShell.TrayIconSize)))
                 results.Add(Render(icon.Handle,icon.Width,dark?"tray-dark":"tray-light",output,true,dark));
         }catch(Exception error){passed=false;results.Add(new{passed=false,error=error.ToString()});Environment.ExitCode=1;}

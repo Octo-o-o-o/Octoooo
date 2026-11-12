@@ -18,7 +18,13 @@ for(const path of ['anyvia-site/index.html','anyvia-site/guide.html','anyvia-sit
   if(!text.includes(name))text=inHead(text,`<link rel="stylesheet" href="${name}">`);
   text=text.replace(new RegExp(name.replaceAll('.','\\.')+'(?:\\?v=[a-f0-9]+)?','g'),name+'?v='+hash('anyvia-site/'+name));
  }
- for(const name of ['favicon.svg','favicon-32.png','apple-touch-icon.png','og.png'])text=text.replace(new RegExp(`assets/${name.replace('.','\\.')}(?:\\?v=[a-f0-9]+)?`,'g'),`assets/${name}?v=${hash('anyvia-site/assets/'+name)}`);
+ if(existsSync(resolve(root,'anyvia-site/assets/favicon-32-dark.png')) && text.includes('favicon-32.png') && !text.includes('favicon-32-dark.png')){
+  text=text.replace(/<link\b[^>]*sizes="32x32"[^>]*>/,`<link rel="icon" sizes="32x32" href="assets/favicon-32.png" media="(prefers-color-scheme: light)">\n<link rel="icon" sizes="32x32" href="assets/favicon-32-dark.png" media="(prefers-color-scheme: dark)">`);
+ }
+ for(const name of ['favicon.svg','favicon-32.png','favicon-32-dark.png','apple-touch-icon.png','og.png']){
+  if(!existsSync(resolve(root,'anyvia-site/assets/'+name)))continue;
+  text=text.replace(new RegExp(`assets/${name.replace('.','\\.')}(?:\\?v=[a-f0-9]+)?`,'g'),`assets/${name}?v=${hash('anyvia-site/assets/'+name)}`);
+ }
  text=text.replace(/href="assets\/brand\/anyvia-mark\.svg"/g,`href="assets/brand/anyvia-mark.svg?v=${hash('anyvia-site/assets/brand/anyvia-mark.svg')}"`);
  write(path,text);
 }
