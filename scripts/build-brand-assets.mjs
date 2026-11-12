@@ -41,21 +41,6 @@ function ico(frames){const header=Buffer.alloc(6+16*frames.length);header.writeU
 function adaptiveFavicon(){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box(ui('color','micro'))}"><style>.reverse{display:none}@media(prefers-color-scheme:dark){.color{display:none}.reverse{display:inline}}</style><g class="color">${inside(ui('color','micro'))}</g><g class="reverse">${inside(ui('reverse','micro'))}</g></svg>\n`;}
 function vector(variant,adaptive=false){const svg=adaptive?standard(variant):ui(variant,'compact'),[x,y,w,h]=box(svg).split(' ').map(Number);const scale=adaptive?64/200:1;const tx=adaptive?22-x*scale:-x,ty=adaptive?22-y*scale:-y;return `<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="${adaptive?108:48}dp" android:height="${adaptive?108:48}dp" android:viewportWidth="${adaptive?108:w}" android:viewportHeight="${adaptive?108:h}"><group android:translateX="${tx}" android:translateY="${ty}" android:scaleX="${scale}" android:scaleY="${scale}">${paths(svg).map(path=>`<path android:fillColor="${path.fill}" android:pathData="${path.d}"/>`).join('')}</group></vector>\n`;}
 
-const appearancePrefix=[
- 'surfaces/desktop/windows/Anyvia/Assets/anyvia-app.ico',
- 'surfaces/desktop/windows/Anyvia/Assets/anyvia-app-dark.ico',
- 'surfaces/desktop/macos/Assets/AppIcon.icon/',
- 'surfaces/mobile/android/app/src/main/res/drawable-night/',
- 'surfaces/mobile/android/wear/src/main/res/drawable-night/',
- 'surfaces/mobile/android/app/src/main/res/mipmap-night-anydpi-v26/',
- 'surfaces/mobile/android/wear/src/main/res/mipmap-night-anydpi-v26/',
- 'anyvia-site/assets/favicon-32-dark.png',
- 'docs/brand/export/anyvia-favicon-32-dark.png',
- 'docs/brand/export/anyvia-mac-icon-light.svg',
- 'docs/brand/export/anyvia-mac-icon-dark.svg',
- 'docs/brand/export/anyvia-mac-icon-tinted.svg'
-];
-const isAppearance=path=>appearancePrefix.some(prefix=>path===prefix||path.startsWith(prefix));
 function platedSvg(variant,size){
  const fill=variant==='reverse'?'#202320':'#F7F5F0';
  const mark=standard(variant);
@@ -221,7 +206,6 @@ try{
  put(win+'/anyvia-header.png',await png(ui('color','compact'),256));
  put(win+'/anyvia-header-dark.png',await png(ui('reverse','compact'),256));
  put(win+'/anyvia-header-mono.png',await png(ui('mono-black','compact'),256));
- put(win+'/windows-brand.json',JSON.stringify({schema:3,source:'docs/brand/source/brand01',masterSHA256:sha(standard('color')),transparent:true,geometry:'approved paths and viewBox unchanged',logo:{ink:'#202320',reverse:'#F7F5F0',copper:'#B76546'},shell:{file:'anyvia.ico',roles:'micro <=24, small <=32, compact <=96, standard above'},trayLight:{file:'anyvia-tray-light.ico',logicalRole:'micro'},trayDark:{file:'anyvia-tray-dark.ico',logicalRole:'micro',copperUnchanged:true},header:{file:'anyvia-header.png',darkFile:'anyvia-header-dark.png',monoFile:'anyvia-header-mono.png',logicalRole:'compact',logicalSize:48,exportPixels:256},sizes},null,2)+'\n');
  // Firmware retains its 48x38 layout box; the SVG's aspect ratio is preserved.
  const firmwareFile=join(root,'firmware/tab5/main/octo_brand.h');let firmware=readFileSync(firmwareFile,'utf8');
  for(const index of [0,1]){
