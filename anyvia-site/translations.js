@@ -231,4 +231,4 @@ window.ANYVIA_EN={
   "模拟：先补齐报价，再请我确认外发。本页未发送。": "Demo: complete the quote, then ask me to approve sending. Nothing was sent."
 };
 
-Object.assign(window.ANYVIA_EN,{"关于 Anyvia":"About Anyvia","关闭":"Close","关闭 ×":"Close ×","让一台自己的设备，成为记得你、带着你的授权、帮你接着办事的 AI 分身。":"Give your AI self a device of your own — with your memory, your permissions, and the context to keep things moving.","第三方图标与名称用于识别相应产品，不表示合作或已验证接入。":"Third-party names and icons identify their products; they do not imply partnership or verified integration.","查看接入指南 ↗":"Read the connection guide ↗"});
+Object.assign(window.ANYVIA_EN,{"关于 Anyvia":"About Anyvia","关闭":"Close","关闭 ×":"Close ×","让一台自己的设备，成为记得你、带着你的授权、帮你接着办事的 AI 分身。":"Give your AI self a device of your own — with your memory, your permissions, and the context to keep things moving.","第三方图标与名称用于识别相应产品，不表示合作或已验证接入。":"Third-party names and icons identify their products; they do not imply partnership or verified integration.","查看接入指南 ↗":"Read the connection guide ↗","备案主体":"ICP registrant"});
