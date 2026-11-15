@@ -17,7 +17,7 @@ export function sourceFreshMs(status: SourceStatus): number | null {
   return null;
 }
 export function genericObservationTitle(title: string): boolean {
-  return /^(来源任务|(Claude Code|Codex|Cursor|Grok|Kimi|GLM|Devin|DeepSeek Harness|CodeBuddy|WorkBuddy|OpenCode|Qwen|Qoder)( 任务| 导出观测)?)$/u.test(title.trim());
+  return /^(来源任务|(Antigravity|Claude Code|Codex|Cursor|Grok|Kimi|GLM|Devin|DeepSeek Harness|CodeBuddy|WorkBuddy|OpenCode|Qwen|Qoder)( 任务| 导出观测)?)$/u.test(title.trim());
 }
 export function identityText(value: unknown): string {
   if (typeof value !== "string" || !/^[A-Za-z0-9_.:-]{1,256}$/.test(value)) throw new ApplicationError("来源身份无效");

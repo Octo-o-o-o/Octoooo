@@ -30,6 +30,7 @@ private fun brandKey(id: String, name: String = ""): String {
         "grok" in hay || "xai" in hay -> "grok"
         "glm" in hay || "zai" in hay || "zhipu" in hay -> "glm"
         "devin" in hay || "cognition" in hay -> "devin"
+        "antigravity" in hay || "agy" in hay -> "antigravity"
         "gemini" in hay -> "gemini"
         "perplexity" in hay -> "perplexity"
         "qwen" in hay || "tongyi" in hay -> "qwen"
@@ -54,6 +55,7 @@ private fun brandColor(id: String, name: String, bg: Color): Color {
         "grok-bot" -> if (light) Color(0xFF111111) else Color(0xFFF4F4F4)
         "glm" -> Color(0xFF3859FF)
         "devin" -> if (light) Color(0xFF111111) else Color(0xFFF4F4F4)
+        "antigravity" -> Color(0xFF4285F4)
         "gemini" -> Color(0xFF6C8CFF)
         "perplexity" -> Color(0xFF20808D)
         "qwen" -> Color(0xFF615CED)

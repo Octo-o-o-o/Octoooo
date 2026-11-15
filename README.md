@@ -77,6 +77,7 @@ python3 scripts/r6-isolated.py pnpm gate:full
   `GET /api/oauth/usage`。不刷新 token，不读浏览器 cookie，也不定期拉起 `claude`。没有这份登录态时，才退回已经在跑的状态栏快照
   （`OCTO_CLAUDE_USAGE_FILE`，超过 15 分钟视为没有会话）。状态栏快照由 `scripts/claude-usage-statusline.mjs`
   产生（作为 Claude Code statusLine 命令运行，支持 `OCTO_STATUSLINE_NEXT` 透传）。
+- Antigravity：在检测到 `~/.gemini/{antigravity,antigravity-cli,antigravity-ide}` 本地状态且已安装官方 `agy` CLI（或设置 `OCTO_ANTIGRAVITY_CLI`）时，只读调用 `agy --print /usage --output-format json` 采样 Gemini 与 Claude/GPT 的 5 小时 / 7 天配额窗口。不读浏览器 cookie，也不保存凭据；可选的实时任务与提问提醒 Hook 见 [examples/antigravity/README.md](examples/antigravity/README.md)。
 - DeepSeek Harness：用官方 API key 读余额。DeepSeek Harness 自己保存的平台登录若仍然有效，再读当天消费金额。官方余额接口没有按天消费。
 - Kimi Code：`KIMI_CODE_API_KEY`，或只读官方 CLI 尚未过期的 access token。不读浏览器 cookie，也不刷新 token。
 - Grok Build：先问 `grok agent stdio` 的 `x.ai/billing`。这个方法不存在时，改用官方 CLI 登录态调用它自己的 billing 接口，不读浏览器 cookie。

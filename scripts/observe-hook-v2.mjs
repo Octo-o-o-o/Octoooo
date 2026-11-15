@@ -6,7 +6,7 @@ if(process.argv[2]!=="--worker") {
   const child=spawn(process.execPath,[script,"--worker",process.argv[2]??""],{detached:true,windowsHide:true,stdio:["inherit","ignore","ignore"]});
   child.on("error",()=>{});child.unref();
 } else {
-  const allowed=new Set(["claude-hook","codex-hook","cursor-hook","kimi-hook","kimi-claude-hook","glm-claude-hook","qwen-hook","qoder-hook","codebuddy-hook","opencode-event"]);
+  const allowed=new Set(["claude-hook","codex-hook","cursor-hook","antigravity-hook","kimi-hook","kimi-claude-hook","glm-claude-hook","qwen-hook","qoder-hook","codebuddy-hook","opencode-event"]);
   let child;const deadline=setTimeout(()=>{child?.kill();process.exit(0);},5000);
   try {
     if(!allowed.has(process.argv[3]))throw new Error();

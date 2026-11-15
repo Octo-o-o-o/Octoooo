@@ -3,10 +3,11 @@ import type { ControlConnector, SessionState, TargetRef } from "@anyvia/connecto
 import { AcpTransport } from "./acp-transport.js";
 import { AcpHumanRequests } from "./acp-human-requests.js";
 
-export type AcpProfile = "generic-acp" | "gemini-cli-acp" | "cursor-cli-acp" | "hermes-acp" | "grok-build-acp";
+export type AcpProfile = "generic-acp" | "antigravity-cli-acp" | "gemini-cli-acp" | "cursor-cli-acp" | "hermes-acp" | "grok-build-acp";
 export const acpProfiles = {
   "grok-build-acp": { args: ["agent", "--no-leader", "stdio"], documentation: "https://docs.x.ai/build/cli/headless-scripting" },
   "generic-acp": { args: [] as string[], documentation: "https://agentclientprotocol.com/protocol/v1/initialization" },
+  "antigravity-cli-acp": { args: ["acp"], documentation: "https://antigravity.google/docs/cli/reference" },
   "gemini-cli-acp": { args: ["--acp"], documentation: "https://geminicli.com/docs/cli/acp-mode/" },
   "cursor-cli-acp": { args: ["acp"], documentation: "https://prod.cursor.com/docs/cli/acp" },
   "hermes-acp": { args: ["acp"], documentation: "https://hermes-agent.nousresearch.com/docs/user-guide/features/acp" },

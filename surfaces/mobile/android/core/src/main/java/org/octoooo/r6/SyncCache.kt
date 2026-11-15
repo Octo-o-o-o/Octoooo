@@ -197,7 +197,11 @@ object UsageText {
         val title = item.value.optString("title").trim()
         if (title.isNotEmpty()) return title
         val duration = minutesLabel(item)
-        if (item.value.optString("provider").equals("cursor", ignoreCase = true)) {
+        val provider = item.value.optString("provider")
+        if (provider.equals("antigravity", ignoreCase = true) && window.startsWith("extra:")) {
+            return if (duration == "窗口未知") humanizeExtra(window) else "Claude/GPT · $duration"
+        }
+        if (provider.equals("cursor", ignoreCase = true)) {
             if (window.startsWith("extra:")) return humanizeExtra(window)
             val slot = when (window) {
                 "primary" -> "主要"
@@ -226,7 +230,9 @@ object UsageText {
     }
     private fun humanizeExtra(window: String): String {
         val id = window.removePrefix("extra:")
-        val trimmed = id.replace(Regex("^(cursor|codex|claude|kimi|devin|grok)-"), "")
+        if (id == "antigravity-3p-5h") return "Claude/GPT · 5 小时"
+        if (id == "antigravity-3p-weekly") return "Claude/GPT · 7 天"
+        val trimmed = id.replace(Regex("^(antigravity|cursor|codex|claude|kimi|devin|grok)-"), "")
         val words = trimmed.split('-').filter { it.isNotEmpty() }
         if (words.isEmpty()) return id.ifEmpty { "窗口未知" }
         return words.joinToString(" ") { part -> part.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() } }
@@ -254,10 +260,11 @@ object UsageText {
 object UsageBoard {
     data class Card(val id: String, val name: String, val rows: List<Pair<String, SyncItem>>, val account: String = "")
 
-    private val priority = listOf("claude", "codex", "cursor", "grok", "kimi", "glm", "zai", "devin", "grok-bot", "dsh", "opencode", "codebuddy", "qwen", "qoder", "workbuddy")
-    private val subscriptionProviders = setOf("kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin")
+    private val priority = listOf("claude", "codex", "antigravity", "cursor", "grok", "kimi", "glm", "zai", "devin", "grok-bot", "dsh", "opencode", "codebuddy", "qwen", "qoder", "workbuddy")
+    private val subscriptionProviders = setOf("antigravity", "kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin")
 
     fun displayName(provider: String): String = when (provider.lowercase()) {
+        "antigravity" -> "Antigravity"
         "grok" -> "Grok Build"
         "glm", "zai" -> "GLM"
         "dsh" -> "DeepSeek Harness"

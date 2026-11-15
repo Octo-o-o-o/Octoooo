@@ -81,6 +81,7 @@
                       "enum": [
                         "codex",
                         "generic-acp",
+                        "antigravity-cli-acp",
                         "gemini-cli-acp",
                         "cursor-cli-acp",
                         "hermes-acp",

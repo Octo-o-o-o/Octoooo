@@ -11,7 +11,7 @@ interface Intent {
 }
 
 const labels: Record<string, string> = {
-  codex: "Codex", "claude-code": "Claude Code", cursor: "Cursor", grok: "Grok Build",
+  antigravity: "Antigravity", codex: "Codex", "claude-code": "Claude Code", cursor: "Cursor", grok: "Grok Build",
   kimi: "Kimi", glm: "GLM", devin: "Devin", dsh: "DeepSeek Harness", codebuddy: "CodeBuddy",
   workbuddy: "WorkBuddy", opencode: "OpenCode", qwen: "Qwen", qoder: "Qoder",
 };

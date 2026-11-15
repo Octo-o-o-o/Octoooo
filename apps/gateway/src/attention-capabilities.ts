@@ -1,6 +1,7 @@
 /** Parser capability, never proof that a hook is installed or a native prompt is visible. */
 export const attentionCapabilities = [
   { source: "claude-code", adapter: "claude-hook", events: ["PermissionRequest", "Notification", "AskUserQuestion", "ExitPlanMode", "Elicitation"], limitation: "原生配置和展示待验；通知无 ID 时仅为观察提醒" },
+  { source: "antigravity", adapter: "antigravity-hook", events: ["ask_question"], limitation: "需在 ~/.gemini/antigravity/hooks/hooks.json 等目录显式启用；仅提问与生命周期观察，无远程回填" },
   { source: "codex", adapter: "codex-hook", events: ["PermissionRequest", "request_user_input"], limitation: "CLI hook 与 Desktop 运行时需分别验证；MCP/其他审批仅状态观察" },
   { source: "cursor", adapter: "cursor-hook", events: [], limitation: "生命周期可观测；原生提问/审批捕获尚未验证，不能用普通 PreToolUse 代替" },
   { source: "kimi", adapter: "kimi-hook", events: ["PermissionRequest", "AskUserQuestion", "ExitPlanMode"], limitation: "官方 Kimi hooks 格式；旧 Claude 包装实例需用 kimi-claude-hook" },

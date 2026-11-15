@@ -47,6 +47,7 @@ export function parseOrdinal(normalized: string): number | null {
 
 export function parseUsageProvider(text: string): string | undefined {
   const normalized = normalizeUtterance(text);
+  if (/(antigravity|\bagy\b)/u.test(normalized)) return "antigravity";
   if (/(claude|克劳德)/u.test(normalized)) return "claude";
   if (/cursor/u.test(normalized)) return "cursor";
   if (/openai/u.test(normalized)) return "openai";

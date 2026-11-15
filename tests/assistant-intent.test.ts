@@ -59,6 +59,8 @@ describe("助手意图解析（确定性、不可信文本）", () => {
 
   it("用量话语里的 provider 只作过滤，不改变意图", () => {
     expect(parseIntent("克劳德用量怎么样").kind).toBe("usage.overview");
+    expect(parseUsageProvider("Antigravity 用量怎么样")).toBe("antigravity");
+    expect(parseUsageProvider("agy 还剩多少")).toBe("antigravity");
     expect(parseUsageProvider("克劳德用量怎么样")).toBe("claude");
     expect(parseUsageProvider("Cursor 额度")).toBe("cursor");
     expect(parseUsageProvider("OpenAI 配额")).toBe("openai");

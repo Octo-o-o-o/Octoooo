@@ -4,7 +4,7 @@ import type { UsageMetric, UsageFact } from "@anyvia/contracts/resources";
 export const priority: Record<string, number> = { "provider-api": 100, "codexbar-cli": 50, "session-scan": 40, "aindle-snapshot": 25, fixture: 0 };
 export const METRICS = new Set<UsageMetric>(["used_percent", "token_count"]);
 /** 订阅产品只投影 CodexBar 百分比；本机 token 不是付费口径。 */
-const SUBSCRIPTION_USAGE_PROVIDERS = new Set(["kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"]);
+const SUBSCRIPTION_USAGE_PROVIDERS = new Set(["antigravity", "kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"]);
 export function subscriptionUsageProvider(provider: string): boolean {
   return SUBSCRIPTION_USAGE_PROVIDERS.has(provider.toLowerCase());
 }

@@ -138,6 +138,7 @@ const HOOK_ADAPTERS: Record<string, { sourceId: string; observe: HookObserve }> 
   "claude-hook": { sourceId: "claude-code", observe: claudeHookObservation },
   "codex-hook": { sourceId: "codex", observe: (identity, input, at, id) => agentHookObservation("codex", identity, input, at, id) },
   "cursor-hook": { sourceId: "cursor", observe: (identity, input, at, id) => agentHookObservation("cursor", identity, input, at, id) },
+  "antigravity-hook": { sourceId: "antigravity", observe: (identity, input, at, id) => agentHookObservation("antigravity", identity, input, at, id) },
 };
 
 /** 只记录事件名与顶层字段名，便于核对各工具实际的 hook 输入格式；不写任何字段值。 */
@@ -145,7 +146,12 @@ function recordHookDiagnostic(env: NodeJS.ProcessEnv, adapter: string, input: un
   const path = env.OCTO_OBSERVE_DIAG;
   if (path === undefined || path.length === 0 || !input || typeof input !== "object" || Array.isArray(input)) return;
   const record = input as Record<string, unknown>;
-  const event = typeof record.hook_event_name === "string" ? record.hook_event_name.slice(0, 64) : null;
+  const rawEvent = typeof record.hook_event_name === "string"
+    ? record.hook_event_name
+    : typeof record.hookEventName === "string"
+      ? record.hookEventName
+      : null;
+  const event = rawEvent ? rawEvent.slice(0, 64) : null;
   try {
     appendFileSync(path, `${JSON.stringify({ at: new Date().toISOString(), adapter, event, reason, keys: Object.keys(record).slice(0, 40) })}\n`, { mode: 0o600 });
   } catch {

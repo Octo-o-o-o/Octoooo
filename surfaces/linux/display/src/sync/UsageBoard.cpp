@@ -43,7 +43,9 @@ std::string minutes_label(const UsageWindow& item) {
 
 std::string humanize_extra(const std::string& window) {
     std::string id = window.size() > 6 && window.compare(0, 6, "extra:") == 0 ? window.substr(6) : window;
-    const char* prefixes[] = {"cursor-", "codex-", "claude-", "kimi-", "devin-", "grok-"};
+    if (id == "antigravity-3p-5h") return "Claude/GPT · 5 小时";
+    if (id == "antigravity-3p-weekly") return "Claude/GPT · 7 天";
+    const char* prefixes[] = {"antigravity-", "cursor-", "codex-", "claude-", "kimi-", "devin-", "grok-"};
     for (const char* prefix : prefixes) {
         const std::size_t n = std::char_traits<char>::length(prefix);
         if (id.compare(0, n, prefix) == 0) {
@@ -160,19 +162,19 @@ std::string board_id(const std::string& provider) {
 }
 
 int card_rank(const std::string& id) {
-    static const char* priority[] = {"claude", "codex", "cursor", "grok",   "kimi",      "glm",
-                                     "zai",    "devin", "grok-bot", "dsh", "opencode", "codebuddy",
-                                     "qwen",   "qoder", "workbuddy"};
+    static const char* priority[] = {"claude", "codex", "antigravity", "cursor", "grok",      "kimi",
+                                     "glm",    "zai",   "devin",       "grok-bot", "dsh",     "opencode",
+                                     "codebuddy", "qwen", "qoder", "workbuddy"};
     std::string key = lower(id);
     const auto cut = key.find(":tokens");
     if (cut != std::string::npos) key = key.substr(0, cut);
-    for (int i = 0; i < 15; ++i) {
-        if (key == priority[i]) return i;
+    for (std::size_t i = 0; i < sizeof(priority) / sizeof(priority[0]); ++i) {
+        if (key == priority[i]) return static_cast<int>(i);
     }
     return 100;
 }
 
-const std::set<std::string> kSubscription{"kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"};
+const std::set<std::string> kSubscription{"antigravity", "kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"};
 
 bool seven_day(const UsageWindow& item) {
     if (item.window == "token:7d") return true;
@@ -236,6 +238,9 @@ std::string usage_window_name(const UsageWindow& item) {
     if (item.window.rfind("money:balance", 0) == 0) return "余额";
     if (item.window.rfind("money:today", 0) == 0) return "今日";
     const auto duration = minutes_label(item);
+    if (lower(item.provider) == "antigravity" && item.window.compare(0, 6, "extra:") == 0) {
+        return duration == "窗口未知" ? humanize_extra(item.window) : std::string("Claude/GPT · ") + duration;
+    }
     if (lower(item.provider) == "cursor") {
         if (item.window.compare(0, 6, "extra:") == 0) return humanize_extra(item.window);
         const char* slot = item.window == "primary"     ? "主要"
@@ -255,6 +260,7 @@ std::string usage_duration_label(const UsageWindow& item) {
 
 std::string usage_display_name(const std::string& provider) {
     const auto key = lower(provider);
+    if (key == "antigravity") return "Antigravity";
     if (key == "grok") return "Grok Build";
     if (key == "glm" || key == "zai") return "GLM";
     if (key == "dsh") return "DeepSeek Harness";

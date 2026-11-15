@@ -15,7 +15,7 @@ signal.alarm(5)
 child = None
 try:
     root, adapter = sys.argv[1:3]
-    if adapter not in ("claude-hook", "codex-hook", "cursor-hook", "kimi-hook", "kimi-claude-hook", "glm-claude-hook", "qwen-hook", "qoder-hook", "codebuddy-hook", "opencode-event"):
+    if adapter not in ("claude-hook", "codex-hook", "cursor-hook", "antigravity-hook", "kimi-hook", "kimi-claude-hook", "glm-claude-hook", "qwen-hook", "qoder-hook", "codebuddy-hook", "opencode-event"):
         raise ValueError()
     payload = sys.stdin.buffer.read(65537)
     if len(payload) > 65536:

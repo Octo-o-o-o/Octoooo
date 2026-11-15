@@ -89,7 +89,7 @@ export class AgentAttention {
         const result = this.repository.transaction(() => {
           // Materialization and its durable reference commit together. A crash cannot duplicate the Activity.
           if (row.activity_id && row.event_id) return { activity: this.activities.get(row.activity_id)!, event: this.repository.event(row.event_id)! };
-          const labels: Record<string, string> = { codex: "Codex", "claude-code": "Claude Code", cursor: "Cursor",
+          const labels: Record<string, string> = { antigravity: "Antigravity", codex: "Codex", "claude-code": "Claude Code", cursor: "Cursor",
             grok: "Grok Build", kimi: "Kimi", glm: "GLM", devin: "Devin", dsh: "DeepSeek Harness",
             codebuddy: "CodeBuddy", workbuddy: "WorkBuddy", opencode: "OpenCode", qwen: "Qwen", qoder: "Qoder" };
           const created = this.activities.createInTransaction({

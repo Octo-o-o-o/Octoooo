@@ -49,6 +49,7 @@ export interface SessionScanRoots {
   qwenProjects?: string[];
   qoderProjects?: string[];
   devinHomes?: string[];
+  antigravityHomes?: string[];
 }
 
 export interface SessionScanConfig {
@@ -101,6 +102,11 @@ export function defaultSessionRoots(home: string): SessionScanRoots {
     qwenProjects: [join(home, ".qwen", "projects")],
     qoderProjects: [join(home, ".qoder", "projects")],
     devinHomes: devinDataHomes(home),
+    antigravityHomes: [
+      join(home, ".gemini", "antigravity"),
+      join(home, ".gemini", "antigravity-cli"),
+      join(home, ".gemini", "antigravity-ide"),
+    ],
   };
 }
 
@@ -129,6 +135,7 @@ export function scanSessions(input: ScanSessionsInput): ObservationInput[] {
   found.push(...scanQwen(input.roots.qwenProjects ?? [], input.identity, now, historyMs));
   found.push(...scanQoder(input.roots.qoderProjects ?? [], input.identity, now, historyMs));
   for (const home of input.roots.devinHomes ?? []) found.push(...scanDevin(home, input.identity, now, historyMs));
+  found.push(...scanAntigravity(input.roots.antigravityHomes ?? [], input.identity, now, historyMs));
   return found
     .sort((a, b) => b.source_observed_at.localeCompare(a.source_observed_at))
     .slice(0, MAX_SESSIONS);
@@ -1005,6 +1012,187 @@ function scanDevin(
   return out;
 }
 
+interface AntigravitySummaryRow {
+  conversation_id: string;
+  title: string | null;
+  workspace_uris: string | null;
+  status: string | null;
+  parent_conversation_id: string | null;
+  not_fully_idle: number | null;
+  killed: number | null;
+  last_modified_time: string | number | null;
+  last_user_input_time: string | number | null;
+}
+
+function antigravitySummaryRows(path: string): AntigravitySummaryRow[] {
+  const db = openReadonlySqlite(path);
+  if (!db) return [];
+  try {
+    const info = db.prepare("PRAGMA table_info(conversation_summaries)").all() as Array<{ name?: string }>;
+    const columns = new Set(info.map((item) => item.name ?? ""));
+    if (!columns.has("conversation_id")) return [];
+    const pick = (name: string) => (columns.has(name) ? name : `NULL AS ${name}`);
+    const query = `SELECT conversation_id, ${pick("title")}, ${pick("workspace_uris")}, ${pick("status")},
+      ${pick("parent_conversation_id")}, ${pick("not_fully_idle")}, ${pick("killed")},
+      ${pick("last_modified_time")}, ${pick("last_user_input_time")}
+      FROM conversation_summaries`;
+    return db.prepare(query).all() as AntigravitySummaryRow[];
+  } catch { /* missing table */ }
+  finally { db.close(); }
+  return [];
+}
+
+function antigravityTimestamp(raw: unknown): number {
+  if (typeof raw === "number") return fieldTime(raw);
+  if (typeof raw !== "string") return 0;
+  const trimmed = raw.trim();
+  if (!trimmed) return 0;
+  const normalized = trimmed
+    .replace(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})/u, "$1T$2")
+    .replace(/\.(\d{3})\d+/u, ".$1");
+  const parsed = Date.parse(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function antigravityWorkspaceProject(raw: unknown): string {
+  if (typeof raw !== "string" || !raw.trim()) return "";
+  let first = raw.trim();
+  if (first.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(first) as unknown;
+      if (Array.isArray(parsed)) {
+        const entry = parsed.find((item): item is string => typeof item === "string" && item.trim().length > 0);
+        first = entry?.trim() ?? "";
+      }
+    } catch { /* fallback to plain split */ }
+  } else {
+    first = first.split(/[\r\n,]+/u)[0]?.trim() ?? "";
+  }
+  if (!first) return "";
+  let cleaned = first.replace(/^file:\/\/\/?/iu, "");
+  try { cleaned = decodeURIComponent(cleaned); } catch { /* keep raw */ }
+  cleaned = cleaned.replace(/^\/([A-Za-z]:)/u, "$1");
+  return cleaned;
+}
+
+function antigravityTitle(rawTitle: string | null | undefined, workspaceUris: string | null | undefined, parentId?: string | null): string {
+  const project = antigravityWorkspaceProject(workspaceUris);
+  const label = parentId ? "子会话" : "Antigravity";
+  const cleaned = clipTitle(rawTitle ?? "");
+  if (!cleaned || promptLikeTitle(cleaned)) return fallbackTitle(label, project);
+  return namedTitle(cleaned, project, label);
+}
+
+function antigravityTranscriptFile(home: string, id: string): string {
+  return join(home, "brain", id, ".system_generated", "logs", "transcript.jsonl");
+}
+
+function listAntigravityBrainIds(home: string): string[] {
+  const root = join(home, "brain");
+  if (!existsSync(root)) return [];
+  try {
+    return readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && existsSync(antigravityTranscriptFile(home, entry.name)))
+      .map((entry) => entry.name);
+  } catch {
+    return [];
+  }
+}
+
+function antigravityTranscriptState(file: string, now: number): { at: number; waiting: boolean; parentId?: string } {
+  const size = statSize(file);
+  if (size <= 0) return { at: 0, waiting: false };
+  const mtime = fileMtime(file);
+  let latest = 0;
+  let parentId: string | undefined;
+  const pending = new Set<string>();
+  const tail = parseLines(readSlice(file, Math.max(0, size - TAIL_BYTES), TAIL_BYTES));
+  for (const rec of tail) {
+    const ts = antigravityTimestamp(rec.created_at ?? rec.timestamp);
+    if (ts > latest) latest = ts;
+    const effectiveTs = ts || latest || mtime;
+    const type = typeof rec.type === "string" ? rec.type : "";
+    const source = typeof rec.source === "string" ? rec.source : "";
+    if (typeof rec.parent_conversation_id === "string" && rec.parent_conversation_id.trim() && !parentId) {
+      parentId = rec.parent_conversation_id.trim();
+    }
+    if (type === "USER_INPUT" || source === "USER_EXPLICIT" || type === "TOOL_RESPONSE" || type === "TOOL_RESULT") {
+      pending.clear();
+      continue;
+    }
+    if (type === "PLANNER_RESPONSE") {
+      pending.clear();
+      if (rec.status === "ERROR") continue;
+      const calls = Array.isArray(rec.tool_calls) ? rec.tool_calls : [];
+      for (const item of calls) {
+        const call = asRec(item);
+        const fn = asRec(call?.function);
+        const name = String(call?.name ?? call?.tool_name ?? call?.declaration_name ?? fn?.name ?? "");
+        if (name === "ask_question" && effectiveTs > 0 && now - effectiveTs <= SESSION_WAIT_MS) {
+          pending.add(String(call?.id ?? call?.tool_call_id ?? effectiveTs));
+        }
+      }
+    }
+  }
+  return { at: Math.max(latest, mtime), waiting: pending.size > 0, ...(parentId ? { parentId } : {}) };
+}
+
+function scanAntigravity(
+  homes: string[],
+  identity: Pick<SourceIdentity, "instance_id" | "host_id">,
+  now: number,
+  historyMs: number,
+): ObservationInput[] {
+  const best = new Map<string, { at: number; item: ObservationInput }>();
+  const put = (key: string, at: number, item: ObservationInput) => {
+    const prev = best.get(key);
+    if (!prev || at >= prev.at) best.set(key, { at, item });
+  };
+  for (const home of homes) {
+    if (!home || !existsSync(home)) continue;
+    const seenInHome = new Set<string>();
+    for (const row of antigravitySummaryRows(join(home, "conversation_summaries.db"))) {
+      const id = row.conversation_id?.trim();
+      if (!id) continue;
+      seenInHome.add(id);
+      const dbAt = Math.max(antigravityTimestamp(row.last_modified_time), antigravityTimestamp(row.last_user_input_time));
+      const transcript = antigravityTranscriptFile(home, id);
+      const mtime = existsSync(transcript) ? fileMtime(transcript) : 0;
+      const roughAt = Math.max(dbAt, mtime);
+      if (!roughAt || now - roughAt > historyMs) continue;
+      const state = mtime > 0 && now - roughAt <= SESSION_WAIT_MS
+        ? antigravityTranscriptState(transcript, now)
+        : { at: mtime, waiting: false };
+      const at = Math.max(dbAt, state.at);
+      if (!at || now - at > historyMs) continue;
+      const rawStatus = (row.status ?? "").toUpperCase();
+      const parent = row.parent_conversation_id?.trim() || state.parentId;
+      let status: SourceStatus;
+      if (row.killed) status = "completed";
+      else if (state.waiting) status = "needs_attention";
+      else if (rawStatus.includes("ERROR") || rawStatus.includes("FAILED")) status = "failed";
+      else if ((rawStatus.includes("RUNNING") || Boolean(row.not_fully_idle)) && now - at <= SESSION_IDLE_MS) status = "running";
+      else status = stateFromAge(now - at, false);
+      const title = antigravityTitle(row.title, row.workspace_uris, parent);
+      put(nativeId(id), at, observation(who("antigravity", identity), id, at, status, title, now, parent));
+    }
+    for (const id of listAntigravityBrainIds(home)) {
+      if (seenInHome.has(id)) continue;
+      const transcript = antigravityTranscriptFile(home, id);
+      const mtime = fileMtime(transcript);
+      if (!mtime || now - mtime > historyMs) continue;
+      const state = now - mtime <= SESSION_WAIT_MS
+        ? antigravityTranscriptState(transcript, now)
+        : { at: mtime, waiting: false };
+      const at = Math.max(mtime, state.at);
+      if (!at || now - at > historyMs) continue;
+      const title = fallbackTitle(state.parentId ? "子会话" : "Antigravity");
+      put(nativeId(id), at, observation(who("antigravity", identity), id, at, stateFromAge(now - at, state.waiting), title, now, state.parentId));
+    }
+  }
+  return [...best.values()].map((entry) => entry.item);
+}
+
 export function knownClaudeLikeKeys(roots: SessionScanRoots): Set<string> {
   const out = new Set<string>();
   const add = (sourceId: string, native: string) => {
@@ -1036,6 +1224,12 @@ export function knownClaudeLikeKeys(roots: SessionScanRoots): Set<string> {
   }
   for (const home of roots.devinHomes ?? []) {
     for (const row of devinSessionRows(join(home, "sessions.db"))) add("devin", row.id);
+  }
+  for (const home of roots.antigravityHomes ?? []) {
+    for (const row of antigravitySummaryRows(join(home, "conversation_summaries.db"))) {
+      if (row.conversation_id?.trim()) add("antigravity", row.conversation_id.trim());
+    }
+    for (const id of listAntigravityBrainIds(home)) add("antigravity", id);
   }
   return out;
 }
@@ -1186,6 +1380,16 @@ export function resolveSessionTitles(
       for (const row of devinSessionRows(join(home, "sessions.db"))) {
         if (!devin.has(row.id) && !devin.has(nativeId(row.id))) continue;
         put("devin", row.id, devinTitle(row.title, row.working_directory));
+      }
+    }
+  }
+  const antigravity = wanted.get("antigravity");
+  if (antigravity) {
+    for (const home of roots.antigravityHomes ?? []) {
+      for (const row of antigravitySummaryRows(join(home, "conversation_summaries.db"))) {
+        const id = row.conversation_id?.trim();
+        if (!id || (!antigravity.has(id) && !antigravity.has(nativeId(id)))) continue;
+        put("antigravity", id, antigravityTitle(row.title, row.workspace_uris, row.parent_conversation_id));
       }
     }
   }

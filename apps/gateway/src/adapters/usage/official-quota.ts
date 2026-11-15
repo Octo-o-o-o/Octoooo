@@ -5,6 +5,7 @@ import { delimiter, join } from "node:path";
 import Database from "better-sqlite3";
 import type { QuotaWindowRow } from "../../modules/usage/domain/quota.js";
 import {
+  antigravityWindows,
   claudeOAuthWindows,
   claudeStatuslineWindows,
   codexWindows,
@@ -443,7 +444,86 @@ async function readDeepseek(deps: OfficialQuotaDeps): Promise<{ amounts: MoneyAm
   return { amounts, refreshed: true };
 }
 
+function antigravityInvocation(env: NodeJS.ProcessEnv, home: string): [string, string[]] | null {
+  const args = ["--print", "/usage", "--output-format", "json"];
+  const explicit = env.OCTO_ANTIGRAVITY_CLI?.trim();
+  if (explicit) {
+    return /\.(?:c|m)?js$/iu.test(explicit) ? [process.execPath, [explicit, ...args]] : [explicit, args];
+  }
+  const hasLocalState = ["antigravity", "antigravity-cli", "antigravity-ide"]
+    .some((dir) => existsSync(join(home, ".gemini", dir)));
+  if (!hasLocalState) return null;
+  if (process.platform === "win32") {
+    try {
+      return officialClientInvocation("agy", args, env);
+    } catch (error) {
+      if (!absentClient(error)) throw error;
+    }
+    const localAppData = env.LOCALAPPDATA?.trim() || join(home, "AppData", "Local");
+    const candidate = join(localAppData, "agy", "bin", "agy.exe");
+    return existsSync(candidate) ? [candidate, args] : null;
+  }
+  for (const directory of (env.PATH ?? env.Path ?? "").split(delimiter).filter(Boolean)) {
+    const candidate = join(directory, "agy");
+    if (existsSync(candidate)) return [candidate, args];
+  }
+  const localBin = join(home, ".local", "bin", "agy");
+  return existsSync(localBin) ? [localBin, args] : null;
+}
+
+async function readAntigravity(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
+  const env = deps.env ?? process.env;
+  const home = deps.home ?? homedir();
+  const launch = antigravityInvocation(env, home);
+  if (launch === null) return [];
+  deps.signal.throwIfAborted();
+  const { code, stdout, stderr } = await new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+    const child = spawn(launch[0], launch[1], {
+      env: clientEnv({ ...env, HOME: env.HOME || home, USERPROFILE: env.USERPROFILE || home }),
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let out = "";
+    let err = "";
+    let settled = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      deps.signal.removeEventListener("abort", onAbort);
+      fn();
+    };
+    const kill = () => { child.kill("SIGTERM"); setTimeout(() => child.kill("SIGKILL"), 1000).unref(); };
+    const timer = setTimeout(() => { kill(); finish(() => reject(new Error("Antigravity 用量请求超时"))); }, deps.timeoutMs);
+    const onAbort = () => { kill(); finish(() => reject(new Error("Antigravity 用量请求已取消"))); };
+    deps.signal.addEventListener("abort", onAbort, { once: true });
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      out += chunk;
+      if (out.length > 200_000) { kill(); finish(() => reject(new Error("Antigravity 输出过大"))); }
+    });
+    child.stderr.on("data", (chunk: string) => {
+      if (err.length < 16_384) err += chunk;
+    });
+    child.on("error", (error) => finish(() => reject(error)));
+    child.on("close", (exitCode) => finish(() => resolve({ code: exitCode, stdout: out.trim(), stderr: err.trim() })));
+  });
+  const combined = `${stdout}\n${stderr}`;
+  if (/not logged in|not signed in|sign in|login required|unauthenticated/iu.test(combined)) return [];
+  if (code !== 0 || !stdout) throw new Error("Antigravity 用量命令失败");
+  let parsed: unknown;
+  try { parsed = JSON.parse(stdout); } catch { throw new Error("Antigravity 用量输出不是合法 JSON"); }
+  const root = asRecord(parsed);
+  if (root && typeof root.status === "string" && root.status.toUpperCase() !== "SUCCESS") {
+    const msg = typeof root.error === "string" ? root.error : typeof root.message === "string" ? root.message : "";
+    if (/not logged in|not signed in|sign in|login required|unauthenticated/iu.test(msg)) return [];
+    throw new Error("Antigravity 用量命令返回失败状态");
+  }
+  return antigravityWindows(parsed, deps.now ?? new Date().toISOString());
+}
+
 const readers: Array<[string, (deps: OfficialQuotaDeps) => Promise<QuotaWindowRow[]> | QuotaWindowRow[]]> = [
+  ["Antigravity", readAntigravity],
   ["Codex", readCodex],
   ["Claude", readClaude],
   ["Kimi", readKimi],

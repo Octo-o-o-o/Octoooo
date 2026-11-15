@@ -27,7 +27,7 @@ export interface ProviderOnboardingServices {
 export class PersonalProviderOnboardingEvidence {
  constructor(private db:Database.Database,private vault:PersonalVault,private services:ProviderOnboardingServices){if(!vault.usesDatabase(db)||Object.values(services).some(s=>s&&!s.invocations.usesDatabase(db)))throw Error("Provider onboarding evidence database mismatch");}
  usesDatabase(db:unknown){return db===this.db;}
- private kind(c:PersonalConnection){if(c.provider==="opencode-server")return "openCode" as const;if(c.provider==="openclaw-gateway")return "openClaw" as const;if(c.provider==="claude-agent-sdk")return "claude" as const;if(["generic-acp","gemini-cli-acp","cursor-cli-acp","hermes-acp","grok-build-acp"].includes(c.provider))return "acp" as const;return null;}
+ private kind(c:PersonalConnection){if(c.provider==="opencode-server")return "openCode" as const;if(c.provider==="openclaw-gateway")return "openClaw" as const;if(c.provider==="claude-agent-sdk")return "claude" as const;if(["generic-acp","antigravity-cli-acp","gemini-cli-acp","cursor-cli-acp","hermes-acp","grok-build-acp"].includes(c.provider))return "acp" as const;return null;}
  private table(c:PersonalConnection){const k=this.kind(c);return k==="openCode"?"personal_opencode_invocations":k==="openClaw"?"personal_openclaw_invocations":k==="claude"?"personal_claude_invocations":k==="acp"?"personal_acp_invocations":null;}
  private record(c:PersonalConnection,id:string,expected:PersonalWriteBoundary){
   const table=this.table(c),kind=this.kind(c);if(!table||!kind||!this.services[kind])throw new ClientError("该产品的独立调用证据服务尚未接通",409);

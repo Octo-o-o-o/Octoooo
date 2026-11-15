@@ -396,3 +396,84 @@ function isoText(value: unknown): string | null {
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null;
 }
+
+function antigravityWindowMinutes(spec: unknown): number | null {
+  if (typeof spec !== "string") return null;
+  const normalized = spec.trim().toLowerCase();
+  if (normalized === "5h") return 300;
+  if (normalized === "weekly" || normalized === "7d") return 10080;
+  if (normalized === "daily" || normalized === "24h" || normalized === "1d") return 1440;
+  const match = normalized.match(/^(\d+)\s*([mhdw])$/u);
+  if (!match) return null;
+  const count = Number.parseInt(match[1]!, 10);
+  if (!Number.isSafeInteger(count) || count <= 0) return null;
+  const unit = match[2];
+  const factor = unit === "m" ? 1 : unit === "h" ? 60 : unit === "d" ? 1440 : 10080;
+  return count * factor;
+}
+
+function antigravityBucketMeta(id: string, groupName: string, minutes: number | null, index: number): { key: string; title: string | null } {
+  if (id === "gemini-5h") return { key: "primary", title: "Gemini · 5 小时" };
+  if (id === "gemini-weekly") return { key: "secondary", title: "Gemini · 7 天" };
+  if (id === "3p-5h") return { key: "extra:antigravity-3p-5h", title: "Claude/GPT · 5 小时" };
+  if (id === "3p-weekly") return { key: "extra:antigravity-3p-weekly", title: "Claude/GPT · 7 天" };
+  const clean = slug(id || groupName) || `bucket-${index}`;
+  const duration = minutes === 300 ? "5 小时" : minutes === 10080 ? "7 天" : minutes === 1440 ? "24 小时" : "";
+  const prefix = /claude|gpt|third/iu.test(groupName) ? "Claude/GPT" : /gemini/iu.test(groupName) ? "Gemini" : groupName.trim();
+  const title = prefix && duration ? `${prefix} · ${duration}` : prefix || id || null;
+  return { key: `extra:antigravity-${clean}`, title };
+}
+
+/** 官方 `agy --print /usage --output-format json`。 */
+export function antigravityWindows(payload: unknown, sampledAt: string, fallbackAccount = "default"): QuotaWindowRow[] {
+  const root = asRecord(payload);
+  if (root === null) return [];
+  if (typeof root.status === "string" && root.status.toUpperCase() !== "SUCCESS") return [];
+  const command = asRecord(root.command);
+  const data = asRecord(command?.data) ?? root;
+  const groups = Array.isArray(data?.groups) ? data.groups : [];
+  const rawAccount = typeof data?.email === "string" && data.email.trim()
+    ? data.email.trim()
+    : typeof data?.account === "string" && data.account.trim()
+      ? data.account.trim()
+      : fallbackAccount;
+  const out: QuotaWindowRow[] = [];
+  const seenKeys = new Set<string>();
+  let index = 0;
+  for (const groupItem of groups) {
+    const group = asRecord(groupItem);
+    const groupName = typeof group?.group_name === "string" ? group.group_name : "";
+    const buckets = Array.isArray(group?.buckets) ? group.buckets : [];
+    for (const bucketItem of buckets) {
+      const bucket = asRecord(bucketItem);
+      if (!bucket) continue;
+      const directPercent = typeof bucket.used_percent === "number" ? clampPercent(bucket.used_percent) : null;
+      const remaining = typeof bucket.remaining_fraction === "number" && Number.isFinite(bucket.remaining_fraction)
+        ? bucket.remaining_fraction : null;
+      const percent = directPercent ?? (remaining === null ? null : clampPercent(Math.round(Math.max(0, (1 - remaining) * 100) * 100) / 100));
+      if (percent === null) continue;
+      const id = typeof bucket.id === "string" ? bucket.id.trim() : "";
+      const minutes = antigravityWindowMinutes(bucket.window);
+      const meta = antigravityBucketMeta(id, groupName, minutes, index++);
+      if (seenKeys.has(meta.key)) continue;
+      seenKeys.add(meta.key);
+      const description = typeof bucket.description === "string" && bucket.description.trim()
+        ? bucket.description.trim() : null;
+      const made = row({
+        provider: "antigravity",
+        account: rawAccount,
+        label: "Antigravity",
+        key: meta.key,
+        title: meta.title,
+        percent,
+        minutes,
+        resetsAt: isoText(bucket.reset_time ?? bucket.resets_at),
+        sampledAt,
+        receivedAt: sampledAt,
+        description,
+      });
+      if (made) out.push(made);
+    }
+  }
+  return out;
+}

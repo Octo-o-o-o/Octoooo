@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { collectOfficialQuota } from "../apps/gateway/src/adapters/usage/official-quota.js";
 import {
+  antigravityWindows,
   claudeOAuthWindows,
   claudeStatuslineWindows,
   codexWindows,
@@ -210,5 +211,76 @@ describe("官方用量窗口", () => {
       { provider: "dsh", account: "deepseek", label: "DeepSeek", window: "money:balance:cny", title: "余额", value: 370.72, windowMinutes: null },
     ]);
     expect(sample.refreshedProviders).toEqual(["dsh"]);
+  });
+
+  it("Antigravity 官方 CLI 用量窗口映射 Gemini 与 Claude/GPT 分组", () => {
+    const rows = antigravityWindows({
+      status: "SUCCESS",
+      command: {
+        name: "usage",
+        data: {
+          groups: [
+            {
+              group_name: "Gemini Models",
+              buckets: [
+                { id: "gemini-5h", window: "5h", remaining_fraction: 0.85, reset_time: "2026-09-30T18:00:00Z", description: "5h Gemini quota" },
+                { id: "gemini-weekly", window: "weekly", remaining_fraction: 0.6, reset_time: "2026-10-07T00:00:00Z" },
+              ],
+            },
+            {
+              group_name: "Claude and GPT models",
+              buckets: [
+                { id: "3p-5h", window: "5h", remaining_fraction: 0.9, reset_time: "2026-09-30T18:00:00Z" },
+                { id: "3p-weekly", window: "weekly", remaining_fraction: 0.25, reset_time: "2026-10-07T00:00:00Z" },
+              ],
+            },
+          ],
+        },
+      },
+    }, now);
+    expect(rows.map((row) => [row.provider, row.window_key, row.title, row.used_percent, row.window_minutes])).toEqual([
+      ["antigravity", "primary", "Gemini · 5 小时", 15, 300],
+      ["antigravity", "secondary", "Gemini · 7 天", 40, 10080],
+      ["antigravity", "extra:antigravity-3p-5h", "Claude/GPT · 5 小时", 10, 300],
+      ["antigravity", "extra:antigravity-3p-weekly", "Claude/GPT · 7 天", 75, 10080],
+    ]);
+    expect(antigravityWindows({ status: "ERROR", error: "failed" }, now)).toEqual([]);
+  });
+
+  it("从显式指定的 Antigravity CLI 采集用量，未登录时静默返回空行", async () => {
+    const home = mkdtempSync(join(tmpdir(), "antigravity-quota-"));
+    const script = join(home, "fake-agy.mjs");
+    writeFileSync(script, [
+      "process.stdout.write(JSON.stringify({ status: 'SUCCESS', command: { name: 'usage', data: { groups: [",
+      "  { group_name: 'Gemini Models', buckets: [{ id: 'gemini-5h', window: '5h', remaining_fraction: 0.75, reset_time: '2026-09-30T18:00:00Z' }] }",
+      "] } } }));",
+    ].join("\n"));
+
+    const ok = await collectOfficialQuota({
+      timeoutMs: 3000,
+      signal: AbortSignal.timeout(3000),
+      now,
+      env: { PATH: "/nonexistent", OCTO_ANTIGRAVITY_CLI: script },
+      home,
+      claudeUsageFile: null,
+      fetch: () => Promise.reject(new Error("不应发起网络请求")),
+    });
+    expect(ok.unavailable).toEqual([]);
+    expect(ok.rows.filter((row) => row.provider === "antigravity")).toMatchObject([
+      { provider: "antigravity", label: "Antigravity", window_key: "primary", used_percent: 25, window_minutes: 300 },
+    ]);
+
+    writeFileSync(script, "process.stderr.write('Not signed in to Antigravity\\n'); process.exit(1);\n");
+    const signedOut = await collectOfficialQuota({
+      timeoutMs: 3000,
+      signal: AbortSignal.timeout(3000),
+      now,
+      env: { PATH: "/nonexistent", OCTO_ANTIGRAVITY_CLI: script },
+      home,
+      claudeUsageFile: null,
+      fetch: () => Promise.reject(new Error("不应发起网络请求")),
+    });
+    expect(signedOut.rows).toEqual([]);
+    expect(signedOut.unavailable).toEqual([]);
   });
 });

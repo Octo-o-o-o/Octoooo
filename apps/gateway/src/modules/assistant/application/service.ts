@@ -121,6 +121,7 @@ export function formatActionSpeech(text: string): string {
 }
 
 function sourceLabel(sourceId: string): string {
+  if (sourceId === "antigravity") return "Antigravity";
   if (sourceId === "codex") return "Codex";
   if (sourceId === "claude-code") return "Claude Code";
   if (sourceId === "cursor") return "Cursor";
@@ -139,6 +140,7 @@ function sourceLabel(sourceId: string): string {
 
 function usageProviderLabel(provider: string): string {
   const lower = provider.toLowerCase();
+  if (lower === "antigravity") return "Antigravity";
   if (lower === "codex") return "Codex";
   if (lower === "claude" || lower === "claude-code") return "Claude";
   if (lower === "cursor") return "Cursor";

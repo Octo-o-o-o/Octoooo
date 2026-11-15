@@ -36,8 +36,8 @@ export class SourceTaskGroup {
 
 const THIRD_PARTY = ['grok', 'claude', 'gemini', 'gpt', 'openai', 'sonnet', 'haiku', 'opus', 'kimi', 'qwen',
   'deepseek', 'llama', 'mistral', 'fable', 'devin'];
-const PRIORITY = ['claude', 'codex', 'cursor', 'grok', 'kimi', 'glm', 'zai', 'devin', 'grok-bot'];
-const SUBSCRIPTION = ['kimi', 'glm', 'zai', 'claude', 'codex', 'cursor', 'grok', 'devin'];
+const PRIORITY = ['claude', 'codex', 'antigravity', 'cursor', 'grok', 'kimi', 'glm', 'zai', 'devin', 'grok-bot'];
+const SUBSCRIPTION = ['antigravity', 'kimi', 'glm', 'zai', 'claude', 'codex', 'cursor', 'grok', 'devin'];
 
 function text(item: SyncItem, key: string): string {
   const value = item.value;
@@ -71,6 +71,7 @@ function lower(value: string): string {
 
 export function displayName(provider: string): string {
   const id = lower(provider);
+  if (id === 'antigravity') return 'Antigravity';
   if (id === 'grok') return 'Grok Build';
   if (id === 'glm' || id === 'zai') return 'GLM';
   return provider.length === 0 ? '订阅' : provider[0].toUpperCase() + provider.slice(1);
@@ -119,6 +120,9 @@ export function windowName(item: SyncItem): string {
   const title = text(item, 'title').trim();
   if (title.length > 0) return title;
   const duration = minutesLabel(item);
+  if (lower(text(item, 'provider')) === 'antigravity' && window.startsWith('extra:')) {
+    return duration === '窗口未知' ? 'Claude/GPT' : `Claude/GPT · ${duration}`;
+  }
   return duration === '窗口未知' ? '额度' : duration;
 }
 

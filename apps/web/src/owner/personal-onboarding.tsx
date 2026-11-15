@@ -9,7 +9,7 @@ const api="/v3/owner/personal/";
 // These are product choices, not claims that a runtime or an account is ready.
 const providers:Array<{id:OnboardingProvider;name:string}>=[
  {id:"codex",name:"Codex"},{id:"claude-agent-sdk",name:"Claude"},
- {id:"gemini-cli-acp",name:"Gemini CLI"},{id:"cursor-cli-acp",name:"Cursor CLI"},
+ {id:"antigravity-cli-acp",name:"Antigravity"},{id:"gemini-cli-acp",name:"Gemini CLI"},{id:"cursor-cli-acp",name:"Cursor CLI"},
  {id:"hermes-acp",name:"Hermes"},{id:"grok-build-acp",name:"Grok Build"},{id:"opencode-server",name:"OpenCode"},
  {id:"openclaw-gateway",name:"OpenClaw"},{id:"saydo-local-pipe",name:"SayDo"},
  {id:"generic-acp",name:"其他 ACP Agent"},

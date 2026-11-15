@@ -570,3 +570,75 @@ describe("Devin CLI session scan", () => {
   });
 });
 
+function antigravityRoots(home: string) {
+  return {
+    ...roots(home),
+    antigravityHomes: [
+      join(home, ".gemini", "antigravity"),
+      join(home, ".gemini", "antigravity-cli"),
+      join(home, ".gemini", "antigravity-ide"),
+    ],
+  };
+}
+
+describe("Antigravity session scan", () => {
+  it("reads conversation_summaries.db, links subagents, detects ask_question waits and falls back to brain transcripts", () => {
+    const home = tempDir();
+    const appDir = join(home, ".gemini", "antigravity");
+    const cliDir = join(home, ".gemini", "antigravity-cli");
+    mkdirSync(appDir, { recursive: true });
+    mkdirSync(cliDir, { recursive: true });
+
+    const db = new Database(join(appDir, "conversation_summaries.db"));
+    db.exec(`CREATE TABLE conversation_summaries (
+      conversation_id TEXT PRIMARY KEY,
+      title TEXT,
+      workspace_uris TEXT,
+      status TEXT,
+      parent_conversation_id TEXT,
+      not_fully_idle INTEGER,
+      killed INTEGER,
+      last_modified_time TEXT,
+      last_user_input_time TEXT
+    )`);
+    const insert = db.prepare(`INSERT INTO conversation_summaries VALUES (?,?,?,?,?,?,?,?,?)`);
+    const goStamp = (ms: number) => new Date(ms).toISOString().replace("T", " ").replace("Z", "3989435+00:00");
+    insert.run("ag-parent", "接入 Antigravity 能力", JSON.stringify(["file:///c%3A/WorkSpace/Octoooo"]), "CASCADE_RUN_STATUS_RUNNING", null, 1, 0, goStamp(now - 30_000), goStamp(now - 45_000));
+    insert.run("ag-subagent", "协议调研", JSON.stringify(["file:///c%3A/WorkSpace/Octoooo"]), "CASCADE_RUN_STATUS_IDLE", "ag-parent", 0, 0, goStamp(now - 4 * 60_000), null);
+    insert.run("ag-killed", "已终止子代理", JSON.stringify(["file:///c%3A/WorkSpace/Octoooo"]), "CASCADE_RUN_STATUS_RUNNING", "ag-parent", 1, 1, goStamp(now - 20_000), null);
+    insert.run("ag-waiting", "等待用户回答", JSON.stringify(["file:///Users/demo/WorkSpace/OctoDesk"]), "CASCADE_RUN_STATUS_IDLE", null, 0, 0, goStamp(now - 5 * 60_000), null);
+    insert.run("ag-answered", "已回答问题", JSON.stringify(["file:///Users/demo/WorkSpace/OctoDesk"]), "CASCADE_RUN_STATUS_IDLE", null, 0, 0, goStamp(now - 5 * 60_000), null);
+    db.close();
+
+    writeSession(join(appDir, "brain", "ag-waiting", ".system_generated", "logs", "transcript.jsonl"), [
+      { step_index: 0, source: "USER_EXPLICIT", type: "USER_INPUT", created_at: new Date(now - 6 * 60_000).toISOString(), content: "SECRET_AG_USER_PROMPT" },
+      { step_index: 1, source: "MODEL", type: "PLANNER_RESPONSE", status: "DONE", created_at: new Date(now - 5 * 60_000).toISOString(), tool_calls: [{ id: "q-1", name: "ask_question", args: { secret: "SECRET_AG_ARGS" } }] },
+    ], now - 5 * 60_000);
+
+    writeSession(join(appDir, "brain", "ag-answered", ".system_generated", "logs", "transcript.jsonl"), [
+      { step_index: 0, source: "MODEL", type: "PLANNER_RESPONSE", status: "DONE", created_at: new Date(now - 6 * 60_000).toISOString(), tool_calls: [{ id: "q-2", name: "ask_question" }] },
+      { step_index: 1, source: "USER_EXPLICIT", type: "USER_INPUT", created_at: new Date(now - 5 * 60_000).toISOString(), content: "SECRET_AG_REPLY" },
+    ], now - 5 * 60_000);
+
+    writeSession(join(cliDir, "brain", "ag-cli-only", ".system_generated", "logs", "transcript.jsonl"), [
+      { step_index: 0, source: "USER_EXPLICIT", type: "USER_INPUT", created_at: new Date(now - 20_000).toISOString(), content: "SECRET_CLI_ONLY" },
+    ], now - 20_000);
+
+    const r = antigravityRoots(home);
+    const observations = scanSessions({ identity, roots: r, now });
+    const byNative = Object.fromEntries(observations.map((item) => [item.native_id, item]));
+    expect(observations.every((item) => item.source_id === "antigravity")).toBe(true);
+    expect(byNative["ag-parent"]).toMatchObject({ title: "接入 Antigravity 能力 · Octoooo", status: "running" });
+    expect(byNative["ag-subagent"]).toMatchObject({ title: "协议调研 · Octoooo", parent_native_id: "ag-parent", status: "idle" });
+    expect(byNative["ag-killed"]).toMatchObject({ status: "completed", parent_native_id: "ag-parent" });
+    expect(byNative["ag-waiting"]).toMatchObject({ title: "等待用户回答 · OctoDesk", status: "needs_attention" });
+    expect(byNative["ag-answered"]).toMatchObject({ status: "idle" });
+    expect(byNative["ag-cli-only"]).toMatchObject({ title: "Antigravity", status: "running" });
+    expect(JSON.stringify(observations)).not.toContain("SECRET_");
+    expect([...knownClaudeLikeKeys(r)]).toEqual(expect.arrayContaining([
+      "antigravity:ag-parent", "antigravity:ag-subagent", "antigravity:ag-cli-only",
+    ]));
+    expect(resolveSessionTitle({ source_id: "antigravity", native_id: "ag-parent" }, r)).toBe("接入 Antigravity 能力 · Octoooo");
+  });
+});
+

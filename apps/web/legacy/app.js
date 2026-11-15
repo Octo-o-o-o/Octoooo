@@ -1714,7 +1714,7 @@ function renderQuota() {
     }
     container.append(card);
   }
-  const subscriptionProviders = new Set(["kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"]);
+  const subscriptionProviders = new Set(["antigravity", "kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"]);
   const tokens = (state.tokenFacts || []).filter((fact) => fact.metric === "token_count" && !subscriptionProviders.has(String(fact.provider || "").toLowerCase()));
   const groups = new Map();
   for (const fact of tokens) {

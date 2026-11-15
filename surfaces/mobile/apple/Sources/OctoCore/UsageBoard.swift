@@ -108,7 +108,11 @@ public enum UsageText {
         let title = item.value.text("title").trimmingCharacters(in: .whitespacesAndNewlines)
         if !title.isEmpty { return title }
         let duration = minutesLabel(item)
-        if item.value.text("provider").lowercased() == "cursor" {
+        let provider = item.value.text("provider").lowercased()
+        if provider == "antigravity" && window.hasPrefix("extra:") {
+            return duration == "窗口未知" ? humanizeExtra(window) : "Claude/GPT · \(duration)"
+        }
+        if provider == "cursor" {
             if window.hasPrefix("extra:") { return humanizeExtra(window) }
             let slot: String? = switch window {
             case "primary": "主要"
@@ -139,7 +143,9 @@ public enum UsageText {
 
     private static func humanizeExtra(_ window: String) -> String {
         let id = window.replacingOccurrences(of: "extra:", with: "", options: [.anchored])
-        let trimmed = id.replacingOccurrences(of: "^(cursor|codex|claude|kimi|devin|grok)-", with: "", options: .regularExpression)
+        if id == "antigravity-3p-5h" { return "Claude/GPT · 5 小时" }
+        if id == "antigravity-3p-weekly" { return "Claude/GPT · 7 天" }
+        let trimmed = id.replacingOccurrences(of: "^(antigravity|cursor|codex|claude|kimi|devin|grok)-", with: "", options: .regularExpression)
         let words = trimmed.split(separator: "-").filter { !$0.isEmpty }
         if words.isEmpty { return id.isEmpty ? "窗口未知" : id }
         return words.map { part in
@@ -185,15 +191,16 @@ public enum UsageBoard {
     }
 
     private static let priority = [
-        "claude", "codex", "cursor", "grok", "kimi", "glm", "zai", "devin", "grok-bot",
+        "claude", "codex", "antigravity", "cursor", "grok", "kimi", "glm", "zai", "devin", "grok-bot",
         "dsh", "opencode", "codebuddy", "qwen", "qoder", "workbuddy",
     ]
     private static let subscriptionProviders: Set<String> = [
-        "kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin",
+        "antigravity", "kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin",
     ]
 
     public static func displayName(_ provider: String) -> String {
         switch provider.lowercased() {
+        case "antigravity": return "Antigravity"
         case "grok": return "Grok Build"
         case "glm", "zai": return "GLM"
         case "dsh": return "DeepSeek Harness"

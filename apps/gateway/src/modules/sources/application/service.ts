@@ -6,7 +6,7 @@ import { identityText, observationInput, genericObservationTitle, sourceFreshMs,
 import type { SourceRepository, SourceAuthorization } from "../ports/repository.js";
 export type ObservationTitleResolver = (pending: SourceObservation[]) => Map<string, string>;
 export type ObservationSessionIndex = () => Set<string>;
-const CLAUDE_LIKE_SOURCES = new Set(["claude-code", "kimi", "glm", "dsh", "codebuddy", "workbuddy", "opencode", "qwen", "qoder", "devin"]);
+const CLAUDE_LIKE_SOURCES = new Set(["antigravity", "claude-code", "kimi", "glm", "dsh", "codebuddy", "workbuddy", "opencode", "qwen", "qoder", "devin"]);
 
 export class SourceObservations {
   constructor(
@@ -62,7 +62,7 @@ export class SourceObservations {
     this.repository.pruneHooks(Date.now() - historyMs);
     const hook = this.repository.hook(sourceIdentityKey(input, input.native_id));
     // Dated Claude/Codex activity distinguishes actual input from transcript bookkeeping.
-    const graceMs = ["claude-code", "codex", "kimi", "glm"].includes(input.source_id) ? 0 : 30_000;
+    const graceMs = ["antigravity", "claude-code", "codex", "kimi", "glm"].includes(input.source_id) ? 0 : 30_000;
     return hook !== undefined && hook.status !== input.status && (activityAt === undefined || activityAt <= hook.observed_at + graceMs);
   }
   /** `previous` is the status of the observation that was current for this task before this call (null when first seen). */

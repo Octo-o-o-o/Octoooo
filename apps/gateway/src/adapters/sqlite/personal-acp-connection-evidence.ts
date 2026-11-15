@@ -6,7 +6,7 @@ import type {PersonalVault} from './personal-vault.js';
 import {dispatchEffectDigest} from './personal-dispatch.js';
 /** Read-only, bounded projection of saved receipts. Never exposes prompts, replies, native IDs or credentials. */
 export function acpConnectionEvidence(db:Database.Database,vault:PersonalVault,c:PersonalConnection):ConnectionEvidence|null {
- if(!['generic-acp','gemini-cli-acp','cursor-cli-acp','hermes-acp','grok-build-acp'].includes(c.provider)||vault.status().restoreQuarantined)return null;
+ if(!['generic-acp','antigravity-cli-acp','gemini-cli-acp','cursor-cli-acp','hermes-acp','grok-build-acp'].includes(c.provider)||vault.status().restoreQuarantined)return null;
  try{vault.assertOwnerWriteBoundary(c.expected);}catch{return null;}
  const rows=db.prepare("SELECT id,case_id,object_id FROM personal_acp_invocations WHERE space_id=? AND connection_id=? AND queued=1 AND quarantined=0 AND erased=0 ORDER BY rowid DESC LIMIT 100").all(c.spaceId,c.id) as Array<{id:string;case_id:string;object_id:string}>;
  for(const row of rows){

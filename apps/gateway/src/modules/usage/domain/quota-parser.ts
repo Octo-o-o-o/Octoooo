@@ -2,6 +2,7 @@ import type { QuotaWindowRow } from "./quota.js";
 const MAX_TEXT_LENGTH = 512;
 export interface QuotaParseResult { rows: QuotaWindowRow[]; skippedProviders: number }
 export function quotaProviderLabel(provider: string): string {
+  if (provider === "antigravity") return "Antigravity";
   if (provider === "devin") return "Devin";
   if (provider === "grok") return "Grok Build";
   if (provider === "zai" || provider === "glm") return "GLM";

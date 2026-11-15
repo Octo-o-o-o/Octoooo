@@ -54,6 +54,7 @@ it("does not revive a delayed pre-event after session end or failed question", a
   expect(obs.list().every(o => o.status !== "needs_attention")).toBe(true);
 });
 it("reports every scanner source without claiming deployment or remote control", () => {
-  expect(new Set(attentionCapabilities.map(x => x.source)).size).toBe(13);
+  expect(new Set(attentionCapabilities.map(x => x.source)).size).toBe(14);
+  expect(attentionCapabilities.some(x => x.source === "antigravity" && x.adapter === "antigravity-hook")).toBe(true);
   expect(attentionCapabilities.every(x => !x.native_verified && !x.remote_reply && x.installed === "unknown")).toBe(true);
 });

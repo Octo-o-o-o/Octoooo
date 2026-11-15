@@ -160,6 +160,7 @@ struct ProviderMark: View {
     }
     private var tone: Color {
         switch (id.lowercased().split(separator: ":").first.map(String.init) ?? id.lowercased()) {
+        case "antigravity": return Color(red: 0.26, green: 0.52, blue: 0.96)
         case "claude": return Color(red: 0.85, green: 0.45, blue: 0.28)
         case "codex": return Color(red: 0.20, green: 0.62, blue: 0.45)
         case "cursor": return Color(red: 0.18, green: 0.20, blue: 0.24)

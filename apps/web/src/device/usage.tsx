@@ -28,7 +28,7 @@ export function UsagePanel({ client, items, allowed }: { client: DeviceClient; i
     finally { flight.current = false; if (live.current) setBusy(false); }
   }
   useEffect(() => { live.current = true; void refresh(); const timer = setInterval(() => { if (!document.hidden) void refresh(); }, 60000); return () => { live.current = false; clearInterval(timer); }; }, [client, allowed]);
-  const subscriptions = new Set(["kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"]);
+  const subscriptions = new Set(["antigravity", "kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"]);
   const tokens = items.filter(item => item.kind === "usage").map(item => item.value as UsageView).filter(fact => fact.metric === "token_count" && !subscriptions.has(fact.provider.toLowerCase()));
   return <section><h1>{t("device.usage.message002")}</h1><p>{t("device.usage.message003")}</p>{!allowed ? <p>{t("device.usage.message004")}</p> : null}<button className="btn" disabled={!allowed || busy} onClick={() => void refresh()}>{t("device.usage.message005")}</button>
     {quota ? <><p>{quota.sampler.configured ? t("device.usage.message006", { p0: Math.round(quota.sampler.interval_ms / 60000) }) : t("device.usage.message007")} · {quota.sampler.last_success_at ? t("device.usage.message008", { p0: new Date(quota.sampler.last_success_at).toLocaleString() }) : t("device.usage.message009")}</p>{quota.sampler.last_error ? <p role="status">{quota.sampler.last_error}</p> : null}

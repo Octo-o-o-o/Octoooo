@@ -1,7 +1,7 @@
 import type {PersonalWriteBoundary} from "./personal-node.js";
 
 export type OnboardingStep="data"|"agent"|"trial"|"preferences";
-export type OnboardingProvider="codex"|"generic-acp"|"gemini-cli-acp"|"cursor-cli-acp"|"hermes-acp"|"grok-build-acp"|"opencode-server"|"openclaw-gateway"|"claude-agent-sdk"|"saydo-local-pipe"|"chatgpt-dot-plugin"|"grok-personal-bot-mcp"|"grok-team-bot-mcp"|"meta-muse-connector"|"claude-duet-connector";
+export type OnboardingProvider="codex"|"generic-acp"|"antigravity-cli-acp"|"gemini-cli-acp"|"cursor-cli-acp"|"hermes-acp"|"grok-build-acp"|"opencode-server"|"openclaw-gateway"|"claude-agent-sdk"|"saydo-local-pipe"|"chatgpt-dot-plugin"|"grok-personal-bot-mcp"|"grok-team-bot-mcp"|"meta-muse-connector"|"claude-duet-connector";
 export interface OnboardingTarget {provider:OnboardingProvider;connectionId:string|null;instanceId:string|null;accountBindingId:string|null;connectionEpoch:number|null}
 export interface PersonalOnboardingProgress {
  schemaVersion:1;nodeId:string;ownerId:string;revision:number;step:OnboardingStep;

@@ -15,7 +15,7 @@ const basic={root:path,executable:path,hostId:'replace-me',maxRuntimes:1};
 export const agentProfileKinds=[
  {key:'ANYVIA_CODEX_CONNECTIONS_FILE',label:'Codex',template:{...basic,binaryVersion:'codex-cli 0.0.0',binarySHA256:'',schemaDigest:''}},
  {key:'ANYVIA_CLAUDE_CONNECTIONS_FILE',label:'Claude',template:[{id:'replace-me',...basic}]},
- {key:'ANYVIA_ACP_CONNECTIONS_FILE',label:'ACP / Gemini / Cursor / Hermes / Grok',template:[{id:'replace-me',provider:'generic-acp',...basic,args:[],version:'replace-me',files:[{path,sha256:''}]}],optional:{grok:{credentialFile:path,maxOutputTokens:1024}},nestedOptional:{grok:{proxy:'http://127.0.0.1:8080'}}},
+ {key:'ANYVIA_ACP_CONNECTIONS_FILE',label:'ACP / Antigravity / Gemini / Cursor / Hermes / Grok',template:[{id:'replace-me',provider:'generic-acp',...basic,args:[],version:'replace-me',files:[{path,sha256:''}]}],optional:{grok:{credentialFile:path,maxOutputTokens:1024}},nestedOptional:{grok:{proxy:'http://127.0.0.1:8080'}}},
  {key:'ANYVIA_OPENCODE_CONNECTION_FILE',label:'OpenCode',template:basic},
  {key:'ANYVIA_OPENCLAW_CONNECTION_FILE',label:'OpenClaw',template:{url:'wss://replace-me.invalid',hostId:'replace-me',token:'',bindingKey:''}},
  {key:'ANYVIA_CONTROLLED_CODEX_FILE',label:'受管 Codex · Linux',platform:'linux',template:{root:path,codex:path,bridge:path,hostId:'replace-me'}},
