@@ -1,6 +1,8 @@
+import { createCipheriv, randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 import { collectOfficialQuota } from "../apps/gateway/src/adapters/usage/official-quota.js";
 import {
@@ -282,5 +284,134 @@ describe("官方用量窗口", () => {
     });
     expect(signedOut.rows).toEqual([]);
     expect(signedOut.unavailable).toEqual([]);
+  });
+
+  it("支持 Windows Cursor safeStorage 加密令牌、ZCode / DSH 凭证与 Kimi 零值回退", async () => {
+    const home = mkdtempSync(join(tmpdir(), "win-providers-quota-"));
+    const cursorRoot = join(home, "AppData", "Roaming", "Cursor");
+    const cursorStorage = join(cursorRoot, "User", "globalStorage");
+    mkdirSync(cursorStorage, { recursive: true });
+
+    const masterKey = randomBytes(32);
+    const fakeDpapiBlob = Buffer.from("dpapi-wrapped-key");
+    writeFileSync(join(cursorRoot, "Local State"), JSON.stringify({
+      os_crypt: { encrypted_key: Buffer.concat([Buffer.from("DPAPI"), fakeDpapiBlob]).toString("base64") },
+    }));
+
+    const jwtPayload = Buffer.from(JSON.stringify({
+      sub: "google-oauth2|user_01TESTCURSOR",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    })).toString("base64url");
+    const plainJwt = `eyJhbGciOiJIUzI1NiJ9.${jwtPayload}.sig`;
+    const nonce = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", masterKey, nonce);
+    const encrypted = Buffer.concat([Buffer.from("v10"), nonce, cipher.update(plainJwt, "utf8"), cipher.final(), cipher.getAuthTag()]);
+    const db = new Database(join(cursorStorage, "state.vscdb"));
+    try {
+      db.exec("CREATE TABLE ItemTable (key TEXT PRIMARY KEY, value BLOB)");
+      db.prepare("INSERT INTO ItemTable VALUES (?, ?)").run("cursorAuth/accessToken", `cursor-safe-storage:v1:${encrypted.toString("base64")}`);
+    } finally {
+      db.close();
+    }
+
+    mkdirSync(join(home, ".zcode", "v2"), { recursive: true });
+    writeFileSync(join(home, ".zcode", "v2", "provider_config.json"), JSON.stringify({
+      schemaVersion: 1,
+      config: {
+        providerConfigRules: {
+          providerRules: [{
+            providerId: "zai-standard-api",
+            templateId: "zai-standard-api",
+            config: { access: { type: "api-key", apiKey: "expired-zcode-key" } },
+          }],
+        },
+      },
+    }));
+
+    mkdirSync(join(home, ".dsh"), { recursive: true });
+    writeFileSync(join(home, ".dsh", ".credentials.yaml"), [
+      "refs:",
+      "  ZAI_API_KEY: valid-dsh-zai-key",
+      "  KIMI_CODING_API_KEY: valid-dsh-kimi-key",
+      "",
+    ].join("\r\n"));
+
+    mkdirSync(join(home, ".grok"), { recursive: true });
+    writeFileSync(join(home, ".grok", "auth.json"), JSON.stringify({
+      "https://auth.x.ai::demo": { key: "valid-grok-key", expires_at: new Date(Date.now() + 3600_000).toISOString() },
+    }));
+
+    const sample = await collectOfficialQuota({
+      timeoutMs: 3000,
+      signal: AbortSignal.timeout(5000),
+      now,
+      env: { PATH: "/nonexistent" },
+      home,
+      claudeUsageFile: null,
+      unprotectDpapi: (blob) => (blob.equals(fakeDpapiBlob) ? masterKey : null),
+      fetch: async (url, init) => {
+        const href = String(url);
+        const headers = new Headers(init?.headers);
+        if (href === "https://cursor.com/api/usage-summary") {
+          expect(headers.get("cookie")).toContain("WorkosCursorSessionToken=user_01TESTCURSOR%3A%3A");
+          return new Response(JSON.stringify({
+            billingCycleStart: "2026-09-01T00:00:00.000Z",
+            billingCycleEnd: "2026-10-01T00:00:00.000Z",
+            individualUsage: { plan: { totalPercentUsed: 27.5, apiPercentUsed: 100, autoPercentUsed: 25 } },
+          }), { status: 200 });
+        }
+        if (href === "https://cursor.com/api/dashboard/get-sand-usage-status") {
+          return new Response(JSON.stringify({
+            hasNonZeroIncludedLimit: true, usagePercent: 93.8, nextResetTimestampUtc: "2026-10-07T00:00:00.000Z",
+          }), { status: 200 });
+        }
+        if (href === "https://api.z.ai/api/monitor/usage/quota/limit") {
+          if (headers.get("authorization") === "Bearer expired-zcode-key") {
+            return new Response(JSON.stringify({ code: 401, success: false }), { status: 200 });
+          }
+          expect(headers.get("authorization")).toBe("Bearer valid-dsh-zai-key");
+          return new Response(JSON.stringify({
+            code: 200,
+            data: {
+              limits: [
+                { type: "TOKENS_LIMIT", unit: 3, number: 5, percentage: 1, nextResetTime: Date.parse("2026-09-30T18:00:00.000Z") },
+                { type: "TIME_LIMIT", unit: 5, number: 1, usage: 100, currentValue: 100, remaining: 0, percentage: 100, nextResetTime: Date.parse("2026-10-10T00:00:00.000Z") },
+              ],
+            },
+          }), { status: 200 });
+        }
+        if (href === "https://api.kimi.com/coding/v1/usages") {
+          expect(headers.get("authorization")).toBe("Bearer valid-dsh-kimi-key");
+          return new Response(JSON.stringify({
+            usage: { limit: "100", used: "25", remaining: "75", resetTime: "2026-10-07T00:00:00.000Z" },
+            limits: [{ window: { duration: 300, timeUnit: "TIME_UNIT_MINUTE" }, detail: { limit: "100", remaining: "100", resetTime: "2026-09-30T18:00:00.000Z" } }],
+            usages: { limit_5h: { used_ratio: 0 }, limit_7d: { used_ratio: 0.25 } },
+          }), { status: 200 });
+        }
+        if (href.startsWith("https://cli-chat-proxy.grok.com/v1/billing")) {
+          return new Response(JSON.stringify({ config: { creditUsagePercent: 18, currentPeriod: { end: "2026-10-07T00:00:00.000Z" } } }), { status: 200 });
+        }
+        return new Response("no", { status: 404 });
+      },
+    });
+
+    expect(sample.unavailable).toEqual([]);
+    expect(sample.rows.filter((r) => r.provider === "cursor").map((r) => [r.window_key, r.used_percent])).toEqual([
+      ["primary", 27.5],
+      ["secondary", 100],
+      ["tertiary", 25],
+      ["extra:cursor-grok-bot", 93.8],
+    ]);
+    expect(sample.rows.filter((r) => r.provider === "zai").map((r) => [r.window_key, r.used_percent, r.window_minutes])).toEqual([
+      ["primary", 1, 300],
+      ["extra:mcp", 100, null],
+    ]);
+    expect(sample.rows.filter((r) => r.provider === "kimi").map((r) => [r.window_key, r.used_percent, r.window_minutes])).toEqual([
+      ["primary", 0, 300],
+      ["secondary", 25, 10080],
+    ]);
+    expect(sample.rows.filter((r) => r.provider === "grok").map((r) => [r.window_key, r.used_percent])).toEqual([
+      ["primary", 18],
+    ]);
   });
 });

@@ -123,9 +123,12 @@ export function claudeStatuslineWindows(snapshot: unknown, now: string, freshMs:
 
 function kimiPercent(detail: Record<string, unknown> | null): number | null {
   if (detail === null) return null;
-  const used = Number(detail.used);
   const limit = Number(detail.limit);
-  if (!Number.isFinite(used) || !Number.isFinite(limit) || limit <= 0) return null;
+  if (!Number.isFinite(limit) || limit <= 0) return null;
+  const used = detail.used !== undefined ? Number(detail.used)
+    : detail.remaining !== undefined ? limit - Number(detail.remaining)
+    : Number.NaN;
+  if (!Number.isFinite(used)) return null;
   return clampPercent((used / limit) * 100);
 }
 
@@ -141,10 +144,16 @@ function kimiMinutes(window: Record<string, unknown> | null): number | null {
 export function kimiWindows(payload: unknown, sampledAt: string): QuotaWindowRow[] {
   const root = asRecord(payload);
   const usage = asRecord(root?.usage);
+  const usages = asRecord(root?.usages);
   const slots: Array<{ key: string; percent: number | null; minutes: number | null; resets: string | null }> = [];
   const top = kimiPercent(usage);
   if (top !== null) {
-    slots.push({ key: "primary", percent: top, minutes: null, resets: typeof usage?.resetTime === "string" ? usage.resetTime : null });
+    slots.push({
+      key: "primary",
+      percent: top,
+      minutes: asRecord(usages?.limit_7d) !== null ? 10080 : null,
+      resets: typeof usage?.resetTime === "string" ? usage.resetTime : null,
+    });
   }
   const limits = Array.isArray(root?.limits) ? root.limits : [];
   for (const item of limits) {
@@ -280,7 +289,7 @@ export function zaiWindows(payload: unknown, sampledAt: string): QuotaWindowRow[
   if (mcp) {
     const made = row({
       provider: "zai", account: "default", label: "GLM", key: "extra:mcp", title: "MCP",
-      percent: mcp.percent, minutes: mcp.minutes, resetsAt: mcp.resets, sampledAt, receivedAt: sampledAt,
+      percent: mcp.percent, minutes: null, resetsAt: mcp.resets, sampledAt, receivedAt: sampledAt,
     });
     if (made) out.push(made);
   }

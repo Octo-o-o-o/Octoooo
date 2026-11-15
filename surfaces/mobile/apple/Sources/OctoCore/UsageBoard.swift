@@ -128,6 +128,7 @@ public enum UsageText {
             if let slot { return duration == "窗口未知" ? slot : "\(slot) · \(duration)" }
             return duration
         }
+        if window.hasPrefix("extra:") { return humanizeExtra(window) }
         return duration == "窗口未知" ? "额度" : duration
     }
 
@@ -148,6 +149,7 @@ public enum UsageText {
 
     private static func humanizeExtra(_ window: String) -> String {
         let id = window.replacingOccurrences(of: "extra:", with: "", options: [.anchored])
+        if id.lowercased() == "mcp" { return "MCP" }
         if id == "antigravity-3p-5h" { return "Claude/GPT · 5 小时" }
         if id == "antigravity-3p-weekly" { return "Claude/GPT · 7 天" }
         let trimmed = id.replacingOccurrences(of: "^(antigravity|cursor|codex|claude|kimi|devin|grok)-", with: "", options: .regularExpression)

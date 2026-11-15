@@ -88,6 +88,7 @@ export function defaultSessionRoots(home: string): SessionScanRoots {
     cursorHome: join(home, ".cursor"),
     cursorAppSupport: [
       join(home, "Library/Application Support/Cursor"),
+      join(process.env.APPDATA?.trim() || join(home, "AppData", "Roaming"), "Cursor"),
       join(home, ".config/Cursor"),
     ],
     grokSessions: [join(home, ".grok", "sessions")],

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "../src/test-support/fs-fixtures.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { zstdCompressSync } from "node:zlib";
 import Database from "better-sqlite3";
 import { Store } from "../src/store.js";
 import { UsageFacts, formatUsageValue, usageWindowLabel } from "../src/usage-facts.js";
@@ -184,6 +185,40 @@ describe("scanSessionTokens", () => {
     expect(pair(facts, "glm", "glm").h24).toBeUndefined();
     expect(pair(facts, "codebuddy", "hunyuan").h24?.value).toBe(17);
   });
+
+  it("decompresses multi-frame zstd DSH sessions in-process without external zstd CLI", () => {
+    const home = tempDir();
+    const recent = now - hour;
+    const older = now - 2 * day;
+    const zstdFile = join(home, ".dsh", "sessions", "--C-Users-demo--", "session-zstd-1", "session.v4.jsonl.zstd");
+    mkdirSync(join(zstdFile, ".."), { recursive: true });
+    const frames = [
+      { type: "session", id: "session-zstd-1", time: older },
+      {
+        type: "assistant/message",
+        time: older,
+        data: {
+          usage: { inputTokens: 200, outputTokens: 50, cacheReadTokens: 100 },
+          message: { source: { model: "deepseek-v4.1-flash", provider: "opencode-go" } },
+        },
+      },
+      {
+        type: "assistant/message",
+        time: recent,
+        data: {
+          usage: { inputTokens: 40, outputTokens: 10, reasoningTokens: 5 },
+          message: { source: { model: "deepseek-v4.1-flash", provider: "opencode-go" } },
+        },
+      },
+    ].map((line) => zstdCompressSync(Buffer.from(`${JSON.stringify(line)}\n`, "utf8")));
+    writeFileSync(zstdFile, Buffer.concat(frames));
+    touch(zstdFile, recent);
+
+    const facts = scanSessionTokens({ roots: roots(home), now });
+    const dsh = pair(facts, "dsh", "deepseek");
+    expect(dsh.h24?.value).toBe(55);
+    expect(dsh.d7?.value).toBe(305);
+  });
 });
 
 describe("token facts coexist with subscription windows", () => {
@@ -229,5 +264,6 @@ describe("token facts coexist with subscription windows", () => {
     expect(usageWindowLabel("secondary", 10080, "antigravity")).toBe("Gemini · 7 天");
     expect(usageWindowLabel("extra:antigravity-3p-5h", 300, "antigravity")).toBe("Claude/GPT · 5 小时");
     expect(usageWindowLabel("extra:antigravity-3p-weekly", 10080, "antigravity")).toBe("Claude/GPT · 7 天");
+    expect(usageWindowLabel("extra:mcp", null, "zai")).toBe("MCP");
   });
 });

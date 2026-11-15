@@ -42,6 +42,7 @@ export function usageWindowLabel(window: string, windowMinutes?: number | null, 
   if (window === "token:24h") return "24 小时";
   if (window === "token:7d") return "7 天";
   const duration = durationFromMinutes(windowMinutes);
+  if (window === "extra:mcp") return "MCP";
   if (window === "extra:antigravity-3p-5h") return "Claude/GPT · 5 小时";
   if (window === "extra:antigravity-3p-weekly") return "Claude/GPT · 7 天";
   if (provider?.toLowerCase() === "antigravity" && (window === "primary" || window === "secondary")) {

@@ -1,7 +1,8 @@
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { createDecipheriv } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import Database from "better-sqlite3";
 import type { QuotaWindowRow } from "../../modules/usage/domain/quota.js";
 import {
@@ -29,12 +30,16 @@ export interface OfficialQuotaDeps {
   env?: NodeJS.ProcessEnv;
   fetch?: typeof fetch;
   home?: string;
+  unprotectDpapi?: (blob: Buffer) => Buffer | null;
 }
 
 interface Rpc {
   request(method: string, params?: unknown): Promise<unknown>;
   notify(method: string, params?: unknown): void;
 }
+
+let cachedWindowsCodexAppx: string | null | undefined;
+const dpapiMasterKeyCache = new Map<string, Buffer>();
 
 function clientEnv(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
@@ -58,9 +63,81 @@ function officialClientInvocation(command: string, args: string[], env: NodeJS.P
   throw Object.assign(new Error(`官方客户端 ${command} 需要 PATH 中的原生 executable${command === "codex" ? " 或官方 npm CLI" : ""}`), { code: "ENOENT" });
 }
 
-async function stdioRpc(command: string, args: string[], timeoutMs: number, signal: AbortSignal, env: NodeJS.ProcessEnv, talk: (rpc: Rpc) => Promise<void>): Promise<void> {
+function findExtensionCodexExe(home: string): string | null {
+  for (const root of [
+    join(home, ".vscode", "extensions"),
+    join(home, ".cursor", "extensions"),
+    join(home, ".gemini", "antigravity", "extensions"),
+  ]) {
+    if (!existsSync(root)) continue;
+    let dirs: string[];
+    try { dirs = readdirSync(root).filter((name) => name.toLowerCase().startsWith("openai.chatgpt-")).sort().reverse(); } catch { continue; }
+    for (const dir of dirs) {
+      const binRoot = join(root, dir, "bin");
+      if (!existsSync(binRoot)) continue;
+      let platforms: string[];
+      try { platforms = readdirSync(binRoot).filter((name) => name.toLowerCase().startsWith("windows-")).sort(); } catch { continue; }
+      for (const platform of platforms) {
+        const exe = join(binRoot, platform, "codex.exe");
+        if (existsSync(exe)) return exe;
+      }
+    }
+  }
+  return null;
+}
+
+function resolveWindowsAppxCodexExe(): string | null {
+  if (cachedWindowsCodexAppx !== undefined && (cachedWindowsCodexAppx === null || existsSync(cachedWindowsCodexAppx))) {
+    return cachedWindowsCodexAppx;
+  }
+  try {
+    const installDir = execFileSync(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", "(Get-AppxPackage OpenAI.Codex | Sort-Object Version -Descending | Select-Object -First 1).InstallLocation"],
+      { encoding: "utf8", timeout: 4000, stdio: ["ignore", "pipe", "ignore"] },
+    ).trim();
+    const candidate = installDir ? join(installDir, "app", "resources", "codex.exe") : "";
+    cachedWindowsCodexAppx = candidate && existsSync(candidate) ? candidate : null;
+  } catch {
+    cachedWindowsCodexAppx = null;
+  }
+  return cachedWindowsCodexAppx;
+}
+
+function codexInvocation(args: string[], env: NodeJS.ProcessEnv, home: string): [string, string[]] {
+  const explicit = env.OCTO_CODEX_CLI?.trim();
+  if (explicit) {
+    return /\.(?:c|m)?js$/iu.test(explicit) ? [process.execPath, [explicit, ...args]] : [explicit, args];
+  }
+  try {
+    return officialClientInvocation("codex", args, env);
+  } catch (error) {
+    if (process.platform !== "win32" || !absentClient(error)) throw error;
+    const codexHome = env.CODEX_HOME?.trim() || join(home, ".codex");
+    if (!existsSync(codexHome)) throw error;
+    const appData = env.APPDATA?.trim() || join(home, "AppData", "Roaming");
+    const npmScript = join(appData, "npm", "node_modules", "@openai", "codex", "bin", "codex.js");
+    if (existsSync(npmScript)) return [process.execPath, [npmScript, ...args]];
+    const extExe = findExtensionCodexExe(home);
+    if (extExe) return [extExe, args];
+    if (process.env.VITEST !== "true" || env.OCTO_CODEX_WINDOWS_APPX === "1") {
+      const appxExe = resolveWindowsAppxCodexExe();
+      if (appxExe) return [appxExe, args];
+    }
+    throw error;
+  }
+}
+
+async function stdioRpc(
+  commandOrLaunch: string | [string, string[]],
+  args: string[],
+  timeoutMs: number,
+  signal: AbortSignal,
+  env: NodeJS.ProcessEnv,
+  talk: (rpc: Rpc) => Promise<void>,
+): Promise<void> {
   signal.throwIfAborted();
-  const launch = officialClientInvocation(command, args, env);
+  const launch = Array.isArray(commandOrLaunch) ? commandOrLaunch : officialClientInvocation(commandOrLaunch, args, env);
   const child = spawn(launch[0], launch[1], { env: clientEnv(env), stdio: ["pipe", "pipe", "pipe"] });
   let buffer = "";
   const waiters = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
@@ -138,10 +215,14 @@ async function stdioRpc(command: string, args: string[], timeoutMs: number, sign
 }
 
 async function readCodex(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
+  deps.signal.throwIfAborted();
   const env = deps.env ?? process.env;
+  const home = deps.home ?? homedir();
+  const args = ["app-server", "--listen", "stdio://", "-c", "approval_policy=\"never\"", "-c", "sandbox_mode=\"read-only\""];
+  const launch = codexInvocation(args, env, home);
   let account = "default";
   let limits: unknown;
-  await stdioRpc("codex", ["app-server", "--listen", "stdio://", "-c", "approval_policy=\"never\"", "-c", "sandbox_mode=\"read-only\""], deps.timeoutMs, deps.signal, env, async (rpc) => {
+  await stdioRpc(launch, args, deps.timeoutMs, deps.signal, { ...env, HOME: env.HOME || home, USERPROFILE: env.USERPROFILE || home }, async (rpc) => {
     await rpc.request("initialize", { clientInfo: { name: "octoooo", title: "Octoooo", version: "0" }, capabilities: { experimentalApi: false } });
     rpc.notify("initialized");
     const identity = await rpc.request("account/read").catch(() => null);
@@ -257,18 +338,35 @@ function grokAccessToken(home: string): string | null {
   return null;
 }
 
+function dshCredentialsText(home: string): string {
+  try { return readFileSync(join(home, ".dsh", ".credentials.yaml"), "utf8"); } catch { return ""; }
+}
+
 async function readKimi(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
   const env = deps.env ?? process.env;
   const home = deps.home ?? homedir();
-  const apiKey = env.KIMI_CODE_API_KEY?.trim();
-  const token = apiKey || kimiAccessToken(env.KIMI_CODE_HOME?.trim() || join(home, ".kimi-code"));
-  if (!token) return [];
-  const response = await (deps.fetch ?? fetch)("https://api.kimi.com/coding/v1/usages", {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    signal: AbortSignal.any([deps.signal, AbortSignal.timeout(deps.timeoutMs)]),
-  });
-  if (!response.ok) throw new Error(`Kimi 用量接口返回 ${response.status}`);
-  return kimiWindows(await response.json(), deps.now ?? new Date().toISOString());
+  const dshText = dshCredentialsText(home);
+  const candidates = [...new Set([
+    env.KIMI_CODE_API_KEY?.trim() ?? "",
+    env.KIMI_CODING_API_KEY?.trim() ?? "",
+    kimiAccessToken(env.KIMI_CODE_HOME?.trim() || join(home, ".kimi-code")) ?? "",
+    yamlScalar(dshText, "KIMI_CODING_API_KEY"),
+    yamlScalar(dshText, "KIMI_CODE_API_KEY"),
+  ].filter(Boolean))];
+  if (candidates.length === 0) return [];
+  const signal = AbortSignal.any([deps.signal, AbortSignal.timeout(deps.timeoutMs)]);
+  const now = deps.now ?? new Date().toISOString();
+  for (const token of candidates) {
+    const response = await (deps.fetch ?? fetch)("https://api.kimi.com/coding/v1/usages", {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      signal,
+    });
+    if (response.status === 401 || response.status === 403) continue;
+    if (!response.ok) throw new Error(`Kimi 用量接口返回 ${response.status}`);
+    const rows = kimiWindows(await response.json(), now);
+    if (rows.length > 0) return rows;
+  }
+  return [];
 }
 
 async function readGrok(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
@@ -284,8 +382,7 @@ async function readGrok(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
     const rows = grokWindows(payload, now);
     if (rows.length > 0) return rows;
   } catch (error) {
-    const missing = error instanceof Error && /method not found|-32601/iu.test(error.message);
-    if (!missing) throw error;
+    if (!absentClient(error)) throw error;
   }
   const token = grokAccessToken(home);
   if (!token) return [];
@@ -297,17 +394,77 @@ async function readGrok(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
   return grokWindows(await response.json(), now);
 }
 
-function cursorToken(databasePath: string): { user: string; token: string } | null {
+function unprotectWindowsDpapi(blob: Buffer): Buffer | null {
+  if (process.platform !== "win32" || process.env.VITEST === "true") return null;
+  try {
+    const out = execFileSync(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "Add-Type -AssemblyName System.Security; $b = [Convert]::FromBase64String([Console]::In.ReadToEnd().Trim()); [Convert]::ToBase64String([System.Security.Cryptography.ProtectedData]::Unprotect($b, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser))",
+      ],
+      { input: blob.toString("base64"), encoding: "utf8", timeout: 5000, stdio: ["pipe", "pipe", "ignore"] },
+    ).trim();
+    return out ? Buffer.from(out, "base64") : null;
+  } catch {
+    return null;
+  }
+}
+
+function decryptCursorSafeStorage(
+  rawToken: string,
+  databasePath: string,
+  unprotect?: (blob: Buffer) => Buffer | null,
+): string | null {
+  if (!rawToken.startsWith("cursor-safe-storage:")) return rawToken;
+  const segments = rawToken.split(":");
+  const encoded = segments.at(-1) ?? "";
+  if (!encoded) return null;
+  let cipher: Buffer;
+  try { cipher = Buffer.from(encoded, "base64"); } catch { return null; }
+  if (cipher.length <= 3 + 12 + 16 || cipher.subarray(0, 3).toString("utf8") !== "v10") return null;
+  const localStatePath = join(dirname(dirname(dirname(databasePath))), "Local State");
+  let encryptedKeyB64 = "";
+  try {
+    const parsed = asRecord(JSON.parse(readFileSync(localStatePath, "utf8")));
+    const osCrypt = asRecord(parsed?.os_crypt);
+    if (typeof osCrypt?.encrypted_key === "string") encryptedKeyB64 = osCrypt.encrypted_key.trim();
+  } catch {
+    return null;
+  }
+  if (!encryptedKeyB64) return null;
+  let masterKey = dpapiMasterKeyCache.get(encryptedKeyB64) ?? null;
+  if (!masterKey) {
+    const keyBlob = Buffer.from(encryptedKeyB64, "base64");
+    if (keyBlob.length <= 5 || keyBlob.subarray(0, 5).toString("utf8") !== "DPAPI") return null;
+    masterKey = (unprotect ?? unprotectWindowsDpapi)(keyBlob.subarray(5));
+    if (!masterKey || masterKey.length !== 32) return null;
+    dpapiMasterKeyCache.set(encryptedKeyB64, masterKey);
+  }
+  try {
+    const decipher = createDecipheriv("aes-256-gcm", masterKey, cipher.subarray(3, 15));
+    decipher.setAuthTag(cipher.subarray(cipher.length - 16));
+    return Buffer.concat([decipher.update(cipher.subarray(15, cipher.length - 16)), decipher.final()]).toString("utf8").trim();
+  } catch {
+    return null;
+  }
+}
+
+function cursorToken(databasePath: string, unprotect?: (blob: Buffer) => Buffer | null): { user: string; token: string } | null {
   const db = new Database(databasePath, { readonly: true, fileMustExist: true });
   try {
     const row = db.prepare("SELECT value FROM ItemTable WHERE key = ?").get("cursorAuth/accessToken") as { value: string | Buffer } | undefined;
     if (row === undefined) return null;
     const raw = Buffer.isBuffer(row.value) ? row.value : Buffer.from(row.value);
     const text = raw.includes(0) ? raw.toString("utf16le").replaceAll("\u0000", "") : raw.toString("utf8");
-    const token = text.trim();
+    const token = decryptCursorSafeStorage(text.trim(), databasePath, unprotect);
+    if (!token) return null;
     const parts = token.split(".");
     if (parts.length < 2) return null;
-    const payload = JSON.parse(Buffer.from(parts[1] ?? "", "base64url").toString("utf8")) as { sub?: string; exp?: number };
+    let payload: { sub?: string; exp?: number };
+    try { payload = JSON.parse(Buffer.from(parts[1] ?? "", "base64url").toString("utf8")) as { sub?: string; exp?: number }; } catch { return null; }
     if (typeof payload.exp === "number" && payload.exp * 1000 <= Date.now() + 60_000) return null;
     const subject = typeof payload.sub === "string" ? payload.sub.split("|").at(-1) ?? "" : "";
     if (!/^[A-Za-z0-9._-]{1,128}$/u.test(subject)) return null;
@@ -317,12 +474,27 @@ function cursorToken(databasePath: string): { user: string; token: string } | nu
   }
 }
 
+function cursorStateDbPath(env: NodeJS.ProcessEnv, home: string): string | null {
+  const explicit = env.OCTO_CURSOR_STATE_DB?.trim();
+  if (explicit) return existsSync(explicit) ? explicit : null;
+  const appData = env.APPDATA?.trim() || join(home, "AppData", "Roaming");
+  const xdgConfig = env.XDG_CONFIG_HOME?.trim() || join(home, ".config");
+  for (const candidate of [
+    join(home, "Library/Application Support/Cursor/User/globalStorage/state.vscdb"),
+    join(appData, "Cursor", "User", "globalStorage", "state.vscdb"),
+    join(xdgConfig, "Cursor", "User", "globalStorage", "state.vscdb"),
+  ]) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
 async function readCursor(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
   const env = deps.env ?? process.env;
   const home = deps.home ?? homedir();
-  const database = env.OCTO_CURSOR_STATE_DB?.trim() || join(home, "Library/Application Support/Cursor/User/globalStorage/state.vscdb");
-  if (!existsSync(database)) return [];
-  const session = cursorToken(database);
+  const database = cursorStateDbPath(env, home);
+  if (!database) return [];
+  const session = cursorToken(database, deps.unprotectDpapi);
   if (session === null) return [];
   const headers = {
     Cookie: `WorkosCursorSessionToken=${session.user}%3A%3A${session.token}`,
@@ -338,36 +510,79 @@ async function readCursor(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
   return cursorWindows(await summary.json(), sandJson, session.user, deps.now ?? new Date().toISOString());
 }
 
-function zaiKey(env: NodeJS.ProcessEnv, home: string): { token: string; host: string } | null {
-  const global = env.Z_AI_API_KEY?.trim();
-  if (global) return { token: global, host: "https://api.z.ai" };
+function zcodeProviderKeys(zcodeHome: string): Array<{ token: string; host: string }> {
+  const out: Array<{ token: string; host: string }> = [];
+  for (const rel of [join("v2", "provider_config.json"), "provider_config.json"]) {
+    let parsed: unknown;
+    try { parsed = JSON.parse(readFileSync(join(zcodeHome, rel), "utf8")); } catch { continue; }
+    const config = asRecord(asRecord(parsed)?.config);
+    const rules = asRecord(config?.providerConfigRules)?.providerRules;
+    if (!Array.isArray(rules)) continue;
+    for (const item of rules) {
+      const rule = asRecord(item);
+      const id = `${typeof rule?.providerId === "string" ? rule.providerId : ""} ${typeof rule?.templateId === "string" ? rule.templateId : ""}`.trim();
+      if (!/^(?:zai|glm|zhipu|bigmodel)/iu.test(id)) continue;
+      const access = asRecord(asRecord(rule?.config)?.access);
+      const apiKey = typeof access?.apiKey === "string" ? access.apiKey.trim() : "";
+      if (!apiKey) continue;
+      out.push({ token: apiKey, host: /^zai/iu.test(id) ? "https://api.z.ai" : "https://open.bigmodel.cn" });
+    }
+  }
+  return out;
+}
+
+function zaiKeys(env: NodeJS.ProcessEnv, home: string): Array<{ token: string; host: string }> {
+  const out: Array<{ token: string; host: string }> = [];
+  const push = (token: string | undefined, host: string) => {
+    const trimmed = token?.trim();
+    if (trimmed && !out.some((item) => item.token === trimmed && item.host === host)) out.push({ token: trimmed, host });
+  };
+  push(env.Z_AI_API_KEY, "https://api.z.ai");
   for (const name of ["BIGMODEL_API_KEY", "ZHIPU_API_KEY", "ZHIPUAI_API_KEY", "GLM_API_KEY"]) {
-    const value = env[name]?.trim();
-    if (value) return { token: value, host: "https://open.bigmodel.cn" };
+    push(env[name], "https://open.bigmodel.cn");
   }
   for (const path of [join(home, ".config/bigmodel/api_key"), join(home, ".config/zhipu/api_key")]) {
     try {
-      const value = readFileSync(path, "utf8").trim().split("\n")[0]?.trim();
-      if (value) return { token: value, host: "https://open.bigmodel.cn" };
+      push(readFileSync(path, "utf8").trim().split(/\r?\n/u)[0], "https://open.bigmodel.cn");
     } catch { /* 没有这份本机 key */ }
   }
-  return null;
+  for (const item of zcodeProviderKeys(env.ZCODE_HOME?.trim() || join(home, ".zcode"))) {
+    push(item.token, item.host);
+  }
+  const dshText = dshCredentialsText(home);
+  if (dshText) {
+    push(yamlScalar(dshText, "ZAI_API_KEY"), "https://api.z.ai");
+    for (const name of ["GLM_API_KEY", "BIGMODEL_API_KEY", "ZHIPU_API_KEY", "ZHIPUAI_API_KEY"]) {
+      push(yamlScalar(dshText, name), "https://open.bigmodel.cn");
+    }
+  }
+  return out;
 }
 
 async function readZai(deps: OfficialQuotaDeps): Promise<QuotaWindowRow[]> {
   const env = deps.env ?? process.env;
-  const key = zaiKey(env, deps.home ?? homedir());
-  if (key === null) return [];
-  const response = await (deps.fetch ?? fetch)(`${key.host}/api/monitor/usage/quota/limit`, {
-    headers: { authorization: `Bearer ${key.token}`, accept: "application/json" },
-    signal: AbortSignal.any([deps.signal, AbortSignal.timeout(deps.timeoutMs)]),
-  });
-  if (!response.ok) throw new Error(`GLM 用量接口返回 ${response.status}`);
-  return zaiWindows(await response.json(), deps.now ?? new Date().toISOString());
+  const candidates = zaiKeys(env, deps.home ?? homedir());
+  if (candidates.length === 0) return [];
+  const signal = AbortSignal.any([deps.signal, AbortSignal.timeout(deps.timeoutMs)]);
+  const now = deps.now ?? new Date().toISOString();
+  for (const key of candidates) {
+    const response = await (deps.fetch ?? fetch)(`${key.host}/api/monitor/usage/quota/limit`, {
+      headers: { authorization: `Bearer ${key.token}`, accept: "application/json" },
+      signal,
+    });
+    if (response.status === 401 || response.status === 403) continue;
+    if (!response.ok) throw new Error(`GLM 用量接口返回 ${response.status}`);
+    const payload = await response.json();
+    const code = asRecord(payload)?.code;
+    if (code === 401 || code === 403) continue;
+    const rows = zaiWindows(payload, now);
+    if (rows.length > 0) return rows;
+  }
+  return [];
 }
 
 function yamlScalar(text: string, key: string): string {
-  for (const line of text.split("\n")) {
+  for (const line of text.split(/\r?\n/u)) {
     const trimmed = line.trim();
     if (!trimmed.startsWith(`${key}:`)) continue;
     return trimmed.slice(key.length + 1).trim().replace(/^['"]|['"]$/gu, "");
@@ -376,12 +591,12 @@ function yamlScalar(text: string, key: string): string {
 }
 
 function platformToken(text: string): string {
-  const lines = text.split("\n");
+  const lines = text.split(/\r?\n/u);
   let inside = false;
   for (const line of lines) {
     if (/^ {2}deepseek-account-platform\/default:/u.test(line)) { inside = true; continue; }
     if (inside && /^ {2}\S/u.test(line)) break;
-    if (inside && /^ {6}token:/u.test(line)) return line.trim().slice("token:".length).trim();
+    if (inside && /^ {6}token:/u.test(line)) return line.trim().slice("token:".length).trim().replace(/^['"]|['"]$/gu, "");
   }
   return "";
 }

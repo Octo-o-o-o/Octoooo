@@ -212,5 +212,10 @@ final class UsageBoardTests: XCTestCase {
         XCTAssertEqual(agyCards.map(\.account), ["", ""])
         XCTAssertEqual(agyCards[0].rows.map(\.label), ["5 小时", "7 天"])
         XCTAssertEqual(agyCards[1].rows.map(\.label), ["5 小时", "7 天"])
+        let zaiCards = UsageBoard.cards([
+            usage("zm1", ["provider": .string("zai"), "window": .string("primary"), "window_minutes": .number(300), "value": .number(1)]),
+            usage("zm2", ["provider": .string("zai"), "window": .string("extra:mcp"), "value": .number(100)]),
+        ])
+        XCTAssertEqual(zaiCards.first?.rows.map(\.label), ["5 小时", "MCP"])
     }
 }

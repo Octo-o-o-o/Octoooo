@@ -43,6 +43,7 @@ std::string minutes_label(const UsageWindow& item) {
 
 std::string humanize_extra(const std::string& window) {
     std::string id = window.size() > 6 && window.compare(0, 6, "extra:") == 0 ? window.substr(6) : window;
+    if (lower(id) == "mcp") return "MCP";
     if (id == "antigravity-3p-5h") return "Claude/GPT · 5 小时";
     if (id == "antigravity-3p-weekly") return "Claude/GPT · 7 天";
     const char* prefixes[] = {"antigravity-", "cursor-", "codex-", "claude-", "kimi-", "devin-", "grok-"};
@@ -263,6 +264,7 @@ std::string usage_window_name(const UsageWindow& item) {
         if (slot != nullptr) return duration == "窗口未知" ? slot : std::string(slot) + " · " + duration;
         return duration;
     }
+    if (item.window.compare(0, 6, "extra:") == 0) return humanize_extra(item.window);
     return duration == "窗口未知" ? "额度" : duration;
 }
 

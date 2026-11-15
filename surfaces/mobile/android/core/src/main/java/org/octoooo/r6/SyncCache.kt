@@ -212,6 +212,7 @@ object UsageText {
             }
             return if (slot != null && duration != "窗口未知") "$slot · $duration" else slot ?: duration
         }
+        if (window.startsWith("extra:")) return humanizeExtra(window)
         return if (duration == "窗口未知") "额度" else duration
     }
     fun durationLabel(item: SyncItem): String {
@@ -231,6 +232,7 @@ object UsageText {
     }
     private fun humanizeExtra(window: String): String {
         val id = window.removePrefix("extra:")
+        if (id.equals("mcp", ignoreCase = true)) return "MCP"
         if (id == "antigravity-3p-5h") return "Claude/GPT · 5 小时"
         if (id == "antigravity-3p-weekly") return "Claude/GPT · 7 天"
         val trimmed = id.replace(Regex("^(antigravity|cursor|codex|claude|kimi|devin|grok)-"), "")

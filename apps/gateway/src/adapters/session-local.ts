@@ -1,12 +1,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
+import { zstdDecompressSync } from "node:zlib";
 import Database from "better-sqlite3";
 
 export const TOKEN_24H_MS = 24 * 60 * 60_000;
 export const TOKEN_7D_MS = 7 * 24 * 60 * 60_000;
 export const MAX_TOKEN_FILE_BYTES = 8 * 1024 * 1024;
-const MAX_ZSTD_BYTES = 4 * 1024 * 1024;
+const MAX_ZSTD_INPUT_BYTES = 32 * 1024 * 1024;
+const MAX_ZSTD_BYTES = 64 * 1024 * 1024;
 
 export interface TokenParts {
   input: number;
@@ -178,7 +180,65 @@ export function openReadonlySqlite(path: string): Database.Database | null {
   }
 }
 
+export function decompressZstdFrames(buf: Buffer, maxOutputBytes = MAX_ZSTD_BYTES): string | null {
+  if (typeof zstdDecompressSync !== "function") return null;
+  const out: Buffer[] = [];
+  let total = 0;
+  let offset = 0;
+  while (offset < buf.length) {
+    if (offset + 4 > buf.length) return null;
+    const magic = buf.readUInt32LE(offset);
+    if ((magic & 0xfffffff0) === 0x184d2a50) {
+      if (offset + 8 > buf.length) return null;
+      offset += 8 + buf.readUInt32LE(offset + 4);
+      continue;
+    }
+    if (magic !== 0xfd2fb528) return null;
+    let pos = offset + 4;
+    if (pos >= buf.length) return null;
+    const fhd = buf[pos++]!;
+    const fcsFlag = fhd >>> 6;
+    const singleSegment = (fhd >>> 5) & 1;
+    const checksumFlag = (fhd >>> 2) & 1;
+    const dictIdFlag = fhd & 3;
+    if (!singleSegment) pos += 1;
+    pos += [0, 1, 2, 4][dictIdFlag]!;
+    pos += fcsFlag === 0 ? (singleSegment ? 1 : 0) : (1 << fcsFlag);
+    if (pos > buf.length) return null;
+    while (true) {
+      if (pos + 3 > buf.length) return null;
+      const bh = buf[pos]! | (buf[pos + 1]! << 8) | (buf[pos + 2]! << 16);
+      pos += 3;
+      const lastBlock = bh & 1;
+      const blockType = (bh >>> 1) & 3;
+      const blockSize = bh >>> 3;
+      if (blockType === 3) return null;
+      pos += blockType === 1 ? 1 : blockSize;
+      if (pos > buf.length) return null;
+      if (lastBlock) break;
+    }
+    if (checksumFlag) pos += 4;
+    if (pos > buf.length || total >= maxOutputBytes) return null;
+    try {
+      const chunk = zstdDecompressSync(buf.subarray(offset, pos), { maxOutputLength: maxOutputBytes - total });
+      total += chunk.length;
+      out.push(chunk);
+    } catch {
+      return null;
+    }
+    offset = pos;
+  }
+  return Buffer.concat(out).toString("utf8");
+}
+
 function decompressZstd(file: string): string | null {
+  try {
+    const size = statSync(file).size;
+    if (size <= MAX_ZSTD_INPUT_BYTES) {
+      const builtin = decompressZstdFrames(readFileSync(file));
+      if (builtin !== null) return builtin;
+    }
+  } catch { /* 回退命令行 */ }
   // launchd 的 PATH 只有系统目录，Homebrew 的 zstd 不在其中。
   const bins = ["zstd", "/opt/homebrew/bin/zstd", "/usr/local/bin/zstd"];
   for (const bin of bins) {

@@ -177,6 +177,11 @@ class SyncCacheTest {
         assertEquals(listOf("",""), agyCards.map{it.account})
         assertEquals(listOf("5 小时","7 天"), agyCards[0].rows.map{it.first})
         assertEquals(listOf("5 小时","7 天"), agyCards[1].rows.map{it.first})
+        val zaiMcp=listOf(
+            SyncItem("usage","zm1",JSONObject().put("provider","zai").put("window","primary").put("window_minutes",300).put("value",1)),
+            SyncItem("usage","zm2",JSONObject().put("provider","zai").put("window","extra:mcp").put("value",100)),
+        )
+        assertEquals(listOf("5 小时","MCP"), UsageBoard.cards(zaiMcp).single().rows.map{it.first})
     }
     @Test fun endpointsRequireTlsWithoutCredentials() {
         for (url in listOf("http://example.org","https://user:secret@example.org","https://example.org/owner","https://example.org?token=x")) {
