@@ -225,5 +225,9 @@ describe("token facts coexist with subscription windows", () => {
     expect(formatUsageValue("used_percent", 12)).toBe("已用 12%");
     expect(usageWindowLabel("token:24h", 1440)).toBe("24 小时");
     expect(usageWindowLabel("token:7d", 10080)).toBe("7 天");
+    expect(usageWindowLabel("primary", 300, "antigravity")).toBe("Gemini · 5 小时");
+    expect(usageWindowLabel("secondary", 10080, "antigravity")).toBe("Gemini · 7 天");
+    expect(usageWindowLabel("extra:antigravity-3p-5h", 300, "antigravity")).toBe("Claude/GPT · 5 小时");
+    expect(usageWindowLabel("extra:antigravity-3p-weekly", 10080, "antigravity")).toBe("Claude/GPT · 7 天");
   });
 });

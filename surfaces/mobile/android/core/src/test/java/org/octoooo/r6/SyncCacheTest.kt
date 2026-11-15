@@ -78,6 +78,7 @@ class SyncCacheTest {
         assertEquals("09-20 周日",DisplayTime.nowDate(Instant.parse("2026-09-20T00:00:00Z")))
         val now=Instant.parse("2026-09-20T00:00:00Z")
         assertEquals("2 时 15 分后重置",UsageText.resetCountdown(JSONObject().put("resets_at","2026-09-20T02:15:00Z").let{SyncItem("usage","r",it)},now))
+        assertEquals("5 天 7 时后重置",UsageText.resetCountdown(JSONObject().put("resets_at","2026-09-25T07:00:00Z").let{SyncItem("usage","r",it)},now))
         assertEquals("已到期，等待重置",UsageText.resetCountdown(JSONObject().put("resets_at","2026-09-19T23:00:00Z").let{SyncItem("usage","r",it)},now))
         assertEquals("",UsageText.resetCountdown(SyncItem("usage","r",JSONObject()),now))
         val claude=listOf(
@@ -160,15 +161,22 @@ class SyncCacheTest {
         )
         assertEquals(listOf("OpenCode","OpenCode"), UsageBoard.cards(open).map{it.name})
         assertEquals(listOf("Anthropic","DeepSeek"), UsageBoard.cards(open).map{it.account})
+        val agyHash="a".repeat(64)
         val agy=listOf(
-            SyncItem("usage","ag1",JSONObject().put("provider","antigravity").put("account","db655fd0c084acbe5eac49a5f7ef3d4e6de52c4d8d8dda226de8d9f23f0aca42").put("window","primary").put("window_minutes",300).put("value",12)),
-            SyncItem("usage","ag2",JSONObject().put("provider","antigravity").put("account","db655fd0c084acbe5eac49a5f7ef3d4e6de52c4d8d8dda226de8d9f23f0aca42").put("window","secondary").put("window_minutes",10080).put("value",24)),
-            SyncItem("usage","ag3",JSONObject().put("provider","antigravity").put("account","db655fd0c084acbe5eac49a5f7ef3d4e6de52c4d8d8dda226de8d9f23f0aca42").put("window","extra:antigravity-3p-5h").put("window_minutes",300).put("value",0)),
-            SyncItem("usage","ag4",JSONObject().put("provider","antigravity").put("account","db655fd0c084acbe5eac49a5f7ef3d4e6de52c4d8d8dda226de8d9f23f0aca42").put("window","extra:antigravity-3p-weekly").put("window_minutes",10080).put("value",28.9)),
+            SyncItem("usage","ag1",JSONObject().put("provider","antigravity").put("account",agyHash).put("window","primary").put("window_minutes",300).put("value",12)),
+            SyncItem("usage","ag2",JSONObject().put("provider","antigravity").put("account",agyHash).put("window","secondary").put("window_minutes",10080).put("value",24)),
+            SyncItem("usage","ag3",JSONObject().put("provider","antigravity").put("account",agyHash).put("window","extra:antigravity-3p-5h").put("window_minutes",300).put("value",0)),
+            SyncItem("usage","ag4",JSONObject().put("provider","antigravity").put("account",agyHash).put("window","extra:antigravity-3p-weekly").put("window_minutes",10080).put("value",28.9)),
         )
         assertEquals("Antigravity", UsageBoard.displayName("antigravity"))
         assertEquals("", UsageBoard.accountLabel(agy[0]))
         assertEquals(listOf("Gemini · 5 小时","Gemini · 7 天","Claude/GPT · 5 小时","Claude/GPT · 7 天"), agy.map{UsageText.windowName(it)})
+        val agyCards=UsageBoard.cards(agy)
+        assertEquals(listOf("Antigravity · Gemini","Antigravity · Claude/GPT"), agyCards.map{it.name})
+        assertEquals(listOf("antigravity","antigravity:3p"), agyCards.map{it.id})
+        assertEquals(listOf("",""), agyCards.map{it.account})
+        assertEquals(listOf("5 小时","7 天"), agyCards[0].rows.map{it.first})
+        assertEquals(listOf("5 小时","7 天"), agyCards[1].rows.map{it.first})
     }
     @Test fun endpointsRequireTlsWithoutCredentials() {
         for (url in listOf("http://example.org","https://user:secret@example.org","https://example.org/owner","https://example.org?token=x")) {

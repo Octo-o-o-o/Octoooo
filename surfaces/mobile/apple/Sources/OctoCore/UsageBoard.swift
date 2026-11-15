@@ -109,8 +109,13 @@ public enum UsageText {
         if !title.isEmpty { return title }
         let duration = minutesLabel(item)
         let provider = item.value.text("provider").lowercased()
-        if provider == "antigravity" && window.hasPrefix("extra:") {
-            return duration == "窗口未知" ? humanizeExtra(window) : "Claude/GPT · \(duration)"
+        if provider == "antigravity" {
+            if window.hasPrefix("extra:") {
+                return duration == "窗口未知" ? humanizeExtra(window) : "Claude/GPT · \(duration)"
+            }
+            if window == "primary" || window == "secondary" {
+                return duration == "窗口未知" ? "Gemini" : "Gemini · \(duration)"
+            }
         }
         if provider == "cursor" {
             if window.hasPrefix("extra:") { return humanizeExtra(window) }
@@ -157,9 +162,14 @@ public enum UsageText {
         guard let stamp = item.value.text("resets_at").nilIfEmpty, let reset = parsedDate(stamp) else { return "" }
         let diff = reset.timeIntervalSince(now)
         if diff <= 0 { return "已到期，等待重置" }
-        let hours = Int(diff) / 3600
+        let totalHours = Int(diff) / 3600
         let minutes = (Int(diff) % 3600) / 60
-        if hours > 0 { return "\(hours) 时 \(minutes) 分后重置" }
+        if totalHours >= 24 {
+            let days = totalHours / 24
+            let hours = totalHours % 24
+            return hours > 0 ? "\(days) 天 \(hours) 时后重置" : "\(days) 天后重置"
+        }
+        if totalHours > 0 { return "\(totalHours) 时 \(minutes) 分后重置" }
         return "\(max(minutes, 1)) 分后重置"
     }
 
@@ -266,7 +276,19 @@ public enum UsageBoard {
                     $0.value.text("metric") == "token_count" && !$0.value.text("window").hasPrefix("money:") && !subscriptionProviders.contains(provider)
                 }
                 let percentAccount = percents.first.map(accountLabel) ?? account
-                if provider == "cursor" {
+                if provider == "antigravity" {
+                    let gemini = percents.filter { !$0.value.text("window").hasPrefix("extra:") }
+                        .sorted { $0.value.int("window_minutes", default: Int.max) < $1.value.int("window_minutes", default: Int.max) }
+                    let thirdParty = percents.filter { $0.value.text("window").hasPrefix("extra:") }
+                        .sorted { $0.value.int("window_minutes", default: Int.max) < $1.value.int("window_minutes", default: Int.max) }
+                    if !gemini.isEmpty {
+                        let title = thirdParty.isEmpty ? displayName("antigravity") : "Antigravity · Gemini"
+                        out.append(Card(id: "antigravity", name: title, rows: gemini.map { UsageRow(label: UsageText.durationLabel($0), item: $0) }, account: percentAccount))
+                    }
+                    if !thirdParty.isEmpty {
+                        out.append(Card(id: "antigravity:3p", name: "Antigravity · Claude/GPT", rows: thirdParty.map { UsageRow(label: UsageText.durationLabel($0), item: $0) }, account: percentAccount))
+                    }
+                } else if provider == "cursor" {
                     let featuredRows = UsageText.featured(provider: provider, windows: percents)
                     if !featuredRows.isEmpty {
                         out.append(Card(id: "cursor", name: displayName("cursor"), rows: featuredRows, account: percentAccount))
@@ -311,6 +333,7 @@ public enum UsageBoard {
         return out.sorted {
             if rank($0.id) != rank($1.id) { return rank($0.id) < rank($1.id) }
             if $0.account.lowercased() != $1.account.lowercased() { return $0.account.lowercased() < $1.account.lowercased() }
+            if subRank($0.id) != subRank($1.id) { return subRank($0.id) < subRank($1.id) }
             return $0.name.lowercased() < $1.name.lowercased()
         }
     }
@@ -335,6 +358,14 @@ public enum UsageBoard {
     private static func rank(_ id: String) -> Int {
         let key = id.lowercased().split(separator: ":", maxSplits: 1).first.map(String.init) ?? id.lowercased()
         return priority.firstIndex(of: key) ?? 100
+    }
+
+    private static func subRank(_ id: String) -> Int {
+        if !id.contains(":") { return 0 }
+        if id.hasSuffix(":3p") { return 1 }
+        if id.hasSuffix(":money") { return 2 }
+        if id.hasSuffix(":tokens") { return 3 }
+        return 1
     }
 }
 

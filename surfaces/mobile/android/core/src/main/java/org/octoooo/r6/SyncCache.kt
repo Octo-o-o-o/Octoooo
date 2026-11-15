@@ -243,9 +243,15 @@ object UsageText {
         return try {
             val reset = Instant.parse(item.value.getString("resets_at"))
             val diff = Duration.between(now, reset)
+            val totalHours = diff.toHours()
             when {
                 diff.isZero || diff.isNegative -> "已到期，等待重置"
-                diff.toHours() > 0 -> "${diff.toHours()} 时 ${diff.toMinutes() % 60} 分后重置"
+                totalHours >= 24 -> {
+                    val days = diff.toDays()
+                    val hours = totalHours % 24
+                    if (hours > 0) "$days 天 $hours 时后重置" else "$days 天后重置"
+                }
+                totalHours > 0 -> "$totalHours 时 ${diff.toMinutes() % 60} 分后重置"
                 else -> "${diff.toMinutes().coerceAtLeast(1)} 分后重置"
             }
         } catch (_: Exception) {
@@ -332,7 +338,19 @@ object UsageBoard {
                     it.value.optString("metric") == "token_count" && !it.value.optString("window").startsWith("money:") && provider !in subscriptionProviders
                 }
                 val percentAccount = percents.firstOrNull()?.let { accountLabel(it) } ?: account
-                if (provider == "cursor") {
+                if (provider == "antigravity") {
+                    val gemini = percents.filter { !it.value.optString("window").startsWith("extra:") }
+                        .sortedBy { if (it.value.isNull("window_minutes")) Int.MAX_VALUE else it.value.optInt("window_minutes") }
+                    val thirdParty = percents.filter { it.value.optString("window").startsWith("extra:") }
+                        .sortedBy { if (it.value.isNull("window_minutes")) Int.MAX_VALUE else it.value.optInt("window_minutes") }
+                    if (gemini.isNotEmpty()) {
+                        val title = if (thirdParty.isNotEmpty()) "Antigravity · Gemini" else displayName("antigravity")
+                        out.add(Card("antigravity", title, gemini.map { UsageText.durationLabel(it) to it }, percentAccount))
+                    }
+                    if (thirdParty.isNotEmpty()) {
+                        out.add(Card("antigravity:3p", "Antigravity · Claude/GPT", thirdParty.map { UsageText.durationLabel(it) to it }, percentAccount))
+                    }
+                } else if (provider == "cursor") {
                     val featured = UsageText.featured(provider, percents)
                     if (featured.isNotEmpty()) out.add(Card("cursor", displayName("cursor"), featured, percentAccount))
                     percents.filter { UsageText.cursorLane(it) == UsageText.CursorLane.ThirdParty }
@@ -360,7 +378,7 @@ object UsageBoard {
                 }
             }
         }
-        return out.sortedWith(compareBy<Card> { rank(it.id) }.thenBy { it.account.lowercase() }.thenBy { it.name.lowercase() })
+        return out.sortedWith(compareBy<Card> { rank(it.id) }.thenBy { it.account.lowercase() }.thenBy { subRank(it.id) }.thenBy { it.name.lowercase() })
     }
 
     private fun boardId(provider: String): String = when (provider.lowercase()) {
@@ -379,7 +397,15 @@ object UsageBoard {
     }
 
     private fun rank(id: String): Int {
-        val index = priority.indexOf(id.lowercase().substringBefore(":tokens"))
+        val index = priority.indexOf(id.lowercase().substringBefore(":"))
         return if (index >= 0) index else 100
+    }
+
+    private fun subRank(id: String): Int = when {
+        ":" !in id -> 0
+        id.endsWith(":3p") -> 1
+        id.endsWith(":money") -> 2
+        id.endsWith(":tokens") -> 3
+        else -> 1
     }
 }

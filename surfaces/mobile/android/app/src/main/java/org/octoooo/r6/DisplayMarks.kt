@@ -23,6 +23,7 @@ import org.octoooo.r6.app.R
 private fun brandKey(id: String, name: String = ""): String {
     val hay = "$id $name".lowercase()
     return when {
+        "antigravity" in hay || "agy" in hay -> "antigravity"
         "claude" in hay || "anthropic" in hay -> "claude"
         "chatgpt" in hay || "openai" in hay || "codex" in hay -> "codex"
         "kimi" in hay || "moonshot" in hay -> "kimi"
@@ -30,7 +31,6 @@ private fun brandKey(id: String, name: String = ""): String {
         "grok" in hay || "xai" in hay -> "grok"
         "glm" in hay || "zai" in hay || "zhipu" in hay -> "glm"
         "devin" in hay || "cognition" in hay -> "devin"
-        "antigravity" in hay || "agy" in hay -> "antigravity"
         "gemini" in hay -> "gemini"
         "perplexity" in hay -> "perplexity"
         "qwen" in hay || "tongyi" in hay -> "qwen"

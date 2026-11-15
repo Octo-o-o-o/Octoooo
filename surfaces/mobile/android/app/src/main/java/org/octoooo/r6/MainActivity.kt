@@ -48,6 +48,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -385,27 +389,46 @@ class MainActivity:ComponentActivity(){
 @Composable private fun UsageScreen(state:SurfaceState,eink:Boolean,attention:()->Unit){
     var clock by remember{mutableStateOf(LocalTime.now())}
     LaunchedEffect(eink){while(!eink){clock=LocalTime.now();delay(60000)}}
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(22.dp)){
+    val tickNow=remember(clock){java.time.Instant.now()}
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)){
         Text("用量",style=MaterialTheme.typography.headlineLarge)
         Text(if(eink)"页面时间 · 手动刷新"else state.status,style=MaterialTheme.typography.bodySmall)
         if(state.items.any{it.kind=="activity" && it.value.isNull("read_at")})OutlinedButton(onClick=attention,modifier=Modifier.fillMaxWidth().testTag("attention-banner")){Text("有事项待查看")}
         val running=state.items.count{it.kind=="source" && it.value.optString("status")=="running"}
         if(running>0)Text("$running 个来源任务运行中")
         Text("订阅窗口",style=MaterialTheme.typography.titleLarge)
-        val usage=state.items.filter{it.kind=="usage"}.sortedWith(compareBy<SyncItem>{it.value.optString("provider").lowercase()}.thenBy{UsageText.windowRank(it)}.thenBy{if(it.value.isNull("window_minutes"))Int.MAX_VALUE else it.value.optInt("window_minutes")})
-        if(usage.isEmpty())SurfaceStateCard("还没有用量采样","当前查看权限已就绪。来源产生有效采样后会显示在这里。",Icons.Outlined.BarChart,modifier=Modifier.testTag("empty-usage"))
-        usage.forEach{item->Card(Modifier.fillMaxWidth()){
-            Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(UsageBoard.displayName(item.value.optString("provider","订阅")));Text(usageWindowTitle(item))}
-                Text(UsageText.label(item),fontSize=36.sp,modifier=Modifier.testTag("usage-value"))
-                val value=item.value.optDouble("value",Double.NaN)
-                if(item.value.optString("metric","used_percent")=="used_percent" && value.isFinite() && value>=0)LinearProgressIndicator(progress={value.coerceIn(0.0,100.0).toFloat()/100},modifier=Modifier.fillMaxWidth())
-                Text(if(UsageText.stale(item))"旧采样 · 非实时"else "采样有效",style=MaterialTheme.typography.labelMedium)
-                val account=UsageBoard.accountLabel(item)
-                if(account.isNotEmpty())Text(account,style=MaterialTheme.typography.labelSmall)
+        val usage=state.items.filter{it.kind=="usage"}
+        val cards=UsageBoard.cards(usage)
+        if(cards.isEmpty())SurfaceStateCard("还没有用量采样","当前查看权限已就绪。来源产生有效采样后会显示在这里。",Icons.Outlined.BarChart,modifier=Modifier.testTag("empty-usage"))
+        cards.forEach{card->Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
+            Column(Modifier.padding(horizontal=20.dp,vertical=18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                    AgentMark(card.id,card.name,24.dp)
+                    Text(card.name,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+                    if(card.account.isNotEmpty())Text(card.account,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
+                }
+                card.rows.forEachIndexed{index,(rowLabel,item)->
+                    if(index>0)HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.45f))
+                    val stale=UsageText.stale(item,tickNow)
+                    val countdown=if(eink)"" else UsageText.resetCountdown(item,tickNow)
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
+                            Column(Modifier.weight(1f).padding(end=12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)){
+                                Text(rowLabel,style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.Medium)
+                                if(countdown.isNotEmpty())Text(countdown,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(UsageText.label(item),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,modifier=Modifier.testTag("usage-value"))
+                        }
+                        val value=item.value.optDouble("value",Double.NaN)
+                        if(item.value.optString("metric","used_percent")=="used_percent" && value.isFinite() && value>=0){
+                            LinearProgressIndicator(progress={value.coerceIn(0.0,100.0).toFloat()/100f},modifier=Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)))
+                        }
+                        if(stale)Text("旧采样 · 非实时",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.error)
+                    }
+                }
             }
         }}
-        Text("账号与窗口分别显示。重置后等待新采样，不自动归零。",style=MaterialTheme.typography.bodySmall)
+        Text("账号与窗口分别显示。重置后等待新采样，不自动归零。",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 @Composable private fun ActivityList(items:List<SyncItem>,select:(String)->Unit,modifier:Modifier){

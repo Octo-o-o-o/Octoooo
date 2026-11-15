@@ -28,12 +28,28 @@ export function formatUsageValue(metric: string, value: number | null, window = 
   return `已用 ${rounded}%`;
 }
 
-export function usageWindowLabel(window: string, windowMinutes?: number | null): string {
-  void windowMinutes;
+function durationFromMinutes(windowMinutes?: number | null): string | null {
+  if (typeof windowMinutes !== "number" || !Number.isFinite(windowMinutes) || windowMinutes <= 0) return null;
+  if (windowMinutes === 1440) return "今日";
+  if (windowMinutes % 1440 === 0) return `${windowMinutes / 1440} 天`;
+  if (windowMinutes < 1440 && windowMinutes % 60 === 0) return `${windowMinutes / 60} 小时`;
+  return `${windowMinutes} 分钟`;
+}
+
+export function usageWindowLabel(window: string, windowMinutes?: number | null, provider?: string): string {
   if (window.startsWith("money:balance")) return "余额";
   if (window.startsWith("money:today")) return "今日";
   if (window === "token:24h") return "24 小时";
   if (window === "token:7d") return "7 天";
+  const duration = durationFromMinutes(windowMinutes);
+  if (window === "extra:antigravity-3p-5h") return "Claude/GPT · 5 小时";
+  if (window === "extra:antigravity-3p-weekly") return "Claude/GPT · 7 天";
+  if (provider?.toLowerCase() === "antigravity" && (window === "primary" || window === "secondary")) {
+    return duration ? `Gemini · ${duration}` : "Gemini";
+  }
+  if ((window === "primary" || window === "secondary" || window === "tertiary") && duration) {
+    return duration;
+  }
   return window;
 }
 export function usageKey(fact: Pick<UsageFact, "provider" | "account" | "window" | "metric">): string {

@@ -166,12 +166,20 @@ int card_rank(const std::string& id) {
                                      "glm",    "zai",   "devin",       "grok-bot", "dsh",     "opencode",
                                      "codebuddy", "qwen", "qoder", "workbuddy"};
     std::string key = lower(id);
-    const auto cut = key.find(":tokens");
+    const auto cut = key.find(':');
     if (cut != std::string::npos) key = key.substr(0, cut);
     for (std::size_t i = 0; i < sizeof(priority) / sizeof(priority[0]); ++i) {
         if (key == priority[i]) return static_cast<int>(i);
     }
     return 100;
+}
+
+int card_sub_rank(const std::string& id) {
+    if (id.find(':') == std::string::npos) return 0;
+    if (id.size() >= 3 && id.compare(id.size() - 3, 3, ":3p") == 0) return 1;
+    if (id.size() >= 6 && id.compare(id.size() - 6, 6, ":money") == 0) return 2;
+    if (id.size() >= 7 && id.compare(id.size() - 7, 7, ":tokens") == 0) return 3;
+    return 1;
 }
 
 const std::set<std::string> kSubscription{"antigravity", "kimi", "glm", "zai", "claude", "codex", "cursor", "grok", "devin"};
@@ -238,8 +246,13 @@ std::string usage_window_name(const UsageWindow& item) {
     if (item.window.rfind("money:balance", 0) == 0) return "余额";
     if (item.window.rfind("money:today", 0) == 0) return "今日";
     const auto duration = minutes_label(item);
-    if (lower(item.provider) == "antigravity" && item.window.compare(0, 6, "extra:") == 0) {
-        return duration == "窗口未知" ? humanize_extra(item.window) : std::string("Claude/GPT · ") + duration;
+    if (lower(item.provider) == "antigravity") {
+        if (item.window.compare(0, 6, "extra:") == 0) {
+            return duration == "窗口未知" ? humanize_extra(item.window) : std::string("Claude/GPT · ") + duration;
+        }
+        if (item.window == "primary" || item.window == "secondary") {
+            return duration == "窗口未知" ? std::string("Gemini") : std::string("Gemini · ") + duration;
+        }
     }
     if (lower(item.provider) == "cursor") {
         if (item.window.compare(0, 6, "extra:") == 0) return humanize_extra(item.window);
@@ -343,7 +356,32 @@ std::vector<UsageCard> usage_cards(const std::vector<UsageWindow>& items) {
                 }
             }
             const auto percent_account = percents.empty() ? account : usage_account_label(percents.front());
-            if (provider == "cursor") {
+            if (provider == "antigravity") {
+                std::vector<UsageWindow> gemini;
+                std::vector<UsageWindow> third_party;
+                for (const auto& item : percents) {
+                    if (item.window.compare(0, 6, "extra:") == 0) third_party.push_back(item);
+                    else gemini.push_back(item);
+                }
+                auto by_minutes = [](const UsageWindow& a, const UsageWindow& b) {
+                    const int ma = a.window_minutes <= 0 ? 2147483647 : a.window_minutes;
+                    const int mb = b.window_minutes <= 0 ? 2147483647 : b.window_minutes;
+                    return ma < mb;
+                };
+                std::sort(gemini.begin(), gemini.end(), by_minutes);
+                std::sort(third_party.begin(), third_party.end(), by_minutes);
+                if (!gemini.empty()) {
+                    std::vector<std::pair<std::string, UsageWindow>> rows;
+                    for (const auto& item : gemini) rows.push_back({usage_duration_label(item), item});
+                    const auto title = third_party.empty() ? usage_display_name("antigravity") : std::string("Antigravity · Gemini");
+                    out.push_back({"antigravity", title, percent_account, rows});
+                }
+                if (!third_party.empty()) {
+                    std::vector<std::pair<std::string, UsageWindow>> rows;
+                    for (const auto& item : third_party) rows.push_back({usage_duration_label(item), item});
+                    out.push_back({"antigravity:3p", "Antigravity · Claude/GPT", percent_account, rows});
+                }
+            } else if (provider == "cursor") {
                 const auto featured_rows = featured(provider, percents);
                 if (!featured_rows.empty()) {
                     out.push_back({"cursor", usage_display_name("cursor"), percent_account, featured_rows});
@@ -391,6 +429,9 @@ std::vector<UsageCard> usage_cards(const std::vector<UsageWindow>& items) {
         const int rb = card_rank(b.id);
         if (ra != rb) return ra < rb;
         if (lower(a.account) != lower(b.account)) return lower(a.account) < lower(b.account);
+        const int sa = card_sub_rank(a.id);
+        const int sb = card_sub_rank(b.id);
+        if (sa != sb) return sa < sb;
         return lower(a.name) < lower(b.name);
     });
     return out;

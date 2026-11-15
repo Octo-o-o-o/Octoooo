@@ -102,18 +102,17 @@ struct UsagePane: View {
                     .tint(usageTone(percent: percent, stale: stale))
                     .accessibilityLabel(percent == nil ? "未知" : "已用 \(Int(percent!)) 百分比")
             }
-            HStack {
-                Text(UsageBoard.accountLabel(item).ifEmpty(item.value.text("account").ifEmpty("受限账号")))
-                Spacer()
-                Text(stale ? "旧采样 · 非实时" : "采样有效")
+            let countdown = UsageText.resetCountdown(item)
+            if stale || !countdown.isEmpty {
+                HStack {
+                    if !countdown.isEmpty { Text(countdown) }
+                    Spacer()
+                    if stale { Text("旧采样 · 非实时") }
+                }
+                .font(.caption)
+                .foregroundStyle(AnyviaTheme.muted)
             }
-            .font(.caption)
-            .foregroundStyle(AnyviaTheme.muted)
         }
     }
-}
-
-private extension String {
-    func ifEmpty(_ fallback: String) -> String { isEmpty ? fallback : self }
 }
 #endif

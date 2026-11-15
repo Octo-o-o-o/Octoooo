@@ -199,6 +199,18 @@ final class UsageBoardTests: XCTestCase {
         XCTAssertEqual(DisplayTime.nowDate(sunday), "09-20 周日")
         let resetNow = parsedDate("2026-09-20T00:00:00Z")!
         XCTAssertEqual(UsageText.resetCountdown(usage("r", ["resets_at": .string("2026-09-20T02:15:00Z")]), now: resetNow), "2 时 15 分后重置")
+        XCTAssertEqual(UsageText.resetCountdown(usage("r", ["resets_at": .string("2026-09-25T07:00:00Z")]), now: resetNow), "5 天 7 时后重置")
         XCTAssertEqual(UsageText.resetCountdown(usage("r", ["resets_at": .string("2026-09-19T23:00:00Z")]), now: resetNow), "已到期，等待重置")
+        let agyHash = String(repeating: "a", count: 64)
+        let agyCards = UsageBoard.cards([
+            usage("ag1", ["provider": .string("antigravity"), "account": .string(agyHash), "window": .string("primary"), "window_minutes": .number(300), "value": .number(12)]),
+            usage("ag2", ["provider": .string("antigravity"), "account": .string(agyHash), "window": .string("secondary"), "window_minutes": .number(10080), "value": .number(24)]),
+            usage("ag3", ["provider": .string("antigravity"), "account": .string(agyHash), "window": .string("extra:antigravity-3p-5h"), "window_minutes": .number(300), "value": .number(0)]),
+            usage("ag4", ["provider": .string("antigravity"), "account": .string(agyHash), "window": .string("extra:antigravity-3p-weekly"), "window_minutes": .number(10080), "value": .number(28.9)]),
+        ])
+        XCTAssertEqual(agyCards.map(\.name), ["Antigravity · Gemini", "Antigravity · Claude/GPT"])
+        XCTAssertEqual(agyCards.map(\.account), ["", ""])
+        XCTAssertEqual(agyCards[0].rows.map(\.label), ["5 小时", "7 天"])
+        XCTAssertEqual(agyCards[1].rows.map(\.label), ["5 小时", "7 天"])
     }
 }
