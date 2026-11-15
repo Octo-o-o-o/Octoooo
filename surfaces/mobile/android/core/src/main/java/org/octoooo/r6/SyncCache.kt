@@ -198,8 +198,9 @@ object UsageText {
         if (title.isNotEmpty()) return title
         val duration = minutesLabel(item)
         val provider = item.value.optString("provider")
-        if (provider.equals("antigravity", ignoreCase = true) && window.startsWith("extra:")) {
-            return if (duration == "窗口未知") humanizeExtra(window) else "Claude/GPT · $duration"
+        if (provider.equals("antigravity", ignoreCase = true)) {
+            if (window.startsWith("extra:")) return if (duration == "窗口未知") humanizeExtra(window) else "Claude/GPT · $duration"
+            if (window == "primary" || window == "secondary") return if (duration == "窗口未知") "Gemini" else "Gemini · $duration"
         }
         if (provider.equals("cursor", ignoreCase = true)) {
             if (window.startsWith("extra:")) return humanizeExtra(window)

@@ -288,9 +288,9 @@ class MainActivity:ComponentActivity(){
                     }
                     2->LazyColumn(contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)){
                         item{TextButton(onClick={tab=1}){Text("返回事项")};Text("来源",style=MaterialTheme.typography.headlineLarge);Text("读态不改变来源任务状态",color=colors.onSurfaceVariant)}
-                        val sources=state.items.filter{it.kind=="source"}
+                        val sources=state.items.filter{it.kind=="source"}.sortedWith(compareBy<SyncItem>{sourceOrder(it)}.thenByDescending{it.value.optString("source_observed_at")})
                         if(sources.isEmpty())item{SurfaceStateCard("暂无已授权来源","已连接的来源任务会显示在这里。",Icons.Outlined.AccountTree)}
-                        items(sources,key={it.key}){item->Card{Column(Modifier.padding(20.dp)){Text(item.value.optString("title","受限来源"));Text(sourceLabel(item.value.optString("status")));Text(item.value.optString("availability","合成观测"),style=MaterialTheme.typography.labelSmall)}}}
+                        items(sources,key={it.key}){item->Card{Column(Modifier.padding(20.dp)){Text(item.value.optString("title","受限来源"));Text(sourceLabel(item.value.optString("status")));Text(availabilityLabel(item.value.optString("availability","合成观测")),style=MaterialTheme.typography.labelSmall)}}}
                     }
                 }
             }
@@ -392,16 +392,17 @@ class MainActivity:ComponentActivity(){
         val running=state.items.count{it.kind=="source" && it.value.optString("status")=="running"}
         if(running>0)Text("$running 个来源任务运行中")
         Text("订阅窗口",style=MaterialTheme.typography.titleLarge)
-        val usage=state.items.filter{it.kind=="usage"}
+        val usage=state.items.filter{it.kind=="usage"}.sortedWith(compareBy<SyncItem>{it.value.optString("provider").lowercase()}.thenBy{UsageText.windowRank(it)}.thenBy{if(it.value.isNull("window_minutes"))Int.MAX_VALUE else it.value.optInt("window_minutes")})
         if(usage.isEmpty())SurfaceStateCard("还没有用量采样","当前查看权限已就绪。来源产生有效采样后会显示在这里。",Icons.Outlined.BarChart,modifier=Modifier.testTag("empty-usage"))
         usage.forEach{item->Card(Modifier.fillMaxWidth()){
             Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(item.value.optString("provider","订阅"));Text(item.value.optString("window","窗口未知"))}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(UsageBoard.displayName(item.value.optString("provider","订阅")));Text(usageWindowTitle(item))}
                 Text(UsageText.label(item),fontSize=36.sp,modifier=Modifier.testTag("usage-value"))
                 val value=item.value.optDouble("value",Double.NaN)
                 if(item.value.optString("metric","used_percent")=="used_percent" && value.isFinite() && value>=0)LinearProgressIndicator(progress={value.coerceIn(0.0,100.0).toFloat()/100},modifier=Modifier.fillMaxWidth())
                 Text(if(UsageText.stale(item))"旧采样 · 非实时"else "采样有效",style=MaterialTheme.typography.labelMedium)
-                Text(item.value.optString("account","受限账号"),style=MaterialTheme.typography.labelSmall)
+                val account=UsageBoard.accountLabel(item)
+                if(account.isNotEmpty())Text(account,style=MaterialTheme.typography.labelSmall)
             }
         }}
         Text("账号与窗口分别显示。重置后等待新采样，不自动归零。",style=MaterialTheme.typography.bodySmall)
@@ -428,7 +429,20 @@ class MainActivity:ComponentActivity(){
         }
     }
 }
+internal fun usageWindowTitle(item:SyncItem):String{
+    val raw=item.value.optString("window","窗口未知")
+    return if(item.value.optString("title").isNotBlank()||raw in setOf("primary","secondary","tertiary")||raw.startsWith("extra:")||raw.startsWith("token:")||raw.startsWith("money:")) UsageText.windowName(item) else raw
+}
+internal fun sourceOrder(item:SyncItem)=when{
+    item.value.optString("status")=="needs_attention"->0
+    item.value.optString("status")=="running"->1
+    item.value.optString("status")=="failed"->2
+    item.value.optString("availability","healthy")!="healthy"->3
+    item.value.optString("status")=="idle"->4
+    else->5
+}
 internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"
+internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stale" to "观测已过期","unreachable" to "来源不可达","authentication_failed" to "认证失败","unconfigured" to "尚未配置","partial_failure" to "部分异常")[s]?:s
 
 @Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null,focused:Boolean=false,settings:()->Unit){
     var now by remember { mutableStateOf(System.currentTimeMillis()) }

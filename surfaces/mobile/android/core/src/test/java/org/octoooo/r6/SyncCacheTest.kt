@@ -160,6 +160,15 @@ class SyncCacheTest {
         )
         assertEquals(listOf("OpenCode","OpenCode"), UsageBoard.cards(open).map{it.name})
         assertEquals(listOf("Anthropic","DeepSeek"), UsageBoard.cards(open).map{it.account})
+        val agy=listOf(
+            SyncItem("usage","ag1",JSONObject().put("provider","antigravity").put("account","db655fd0c084acbe5eac49a5f7ef3d4e6de52c4d8d8dda226de8d9f23f0aca42").put("window","primary").put("window_minutes",300).put("value",12)),
+            SyncItem("usage","ag2",JSONObject().put("provider","antigravity").put("account","db655fd0c084acbe5eac49a5f7ef3d4e6de52c4d8d8dda226de8d9f23f0aca42").put("window","secondary").put("window_minutes",10080).put("value",24)),
+            SyncItem("usage","ag3",JSONObject().put("provider","antigravity").put("account","db655fd0c084acbe5eac49a5f7ef3d4e6de52c4d8d8dda226de8d9f23f0aca42").put("window","extra:antigravity-3p-5h").put("window_minutes",300).put("value",0)),
+            SyncItem("usage","ag4",JSONObject().put("provider","antigravity").put("account","db655fd0c084acbe5eac49a5f7ef3d4e6de52c4d8d8dda226de8d9f23f0aca42").put("window","extra:antigravity-3p-weekly").put("window_minutes",10080).put("value",28.9)),
+        )
+        assertEquals("Antigravity", UsageBoard.displayName("antigravity"))
+        assertEquals("", UsageBoard.accountLabel(agy[0]))
+        assertEquals(listOf("Gemini · 5 小时","Gemini · 7 天","Claude/GPT · 5 小时","Claude/GPT · 7 天"), agy.map{UsageText.windowName(it)})
     }
     @Test fun endpointsRequireTlsWithoutCredentials() {
         for (url in listOf("http://example.org","https://user:secret@example.org","https://example.org/owner","https://example.org?token=x")) {
