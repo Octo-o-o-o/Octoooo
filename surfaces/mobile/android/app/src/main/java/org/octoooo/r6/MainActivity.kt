@@ -29,7 +29,6 @@ import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
@@ -566,9 +565,8 @@ class MainActivity:ComponentActivity(){
     val collapsed by remember(scroll, thresholdPx) { derivedStateOf { scroll.value > thresholdPx } }
     LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "设置" else null) }
     DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
-    val cardBorder = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f))
     val cardShape = RoundedCornerShape(20.dp)
-    val cardColors = CardDefaults.cardColors(containerColor = colors.surface)
+    val dividerColor = colors.outlineVariant.copy(alpha = 0.45f)
     val mockItems = remember {
         listOf(
             "calm" to "平静用量",
@@ -588,68 +586,76 @@ class MainActivity:ComponentActivity(){
     }
 
     @Composable
-    fun PairingAndPushCard(modifier: Modifier = Modifier) {
-        Card(modifier = modifier, shape = cardShape, colors = cardColors, border = cardBorder) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("设备配对", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(state.status, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalButton(onClick = onOpenPairing, modifier = Modifier.testTag("settings-pairing")) {
-                        Text("连接或管理网关配对")
+    fun PairingAndPushSection(modifier: Modifier = Modifier) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("设备配对", style = MaterialTheme.typography.titleLarge)
+            Card(Modifier.fillMaxWidth(), shape = cardShape) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FilledTonalButton(
+                        onClick = onOpenPairing,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp).testTag("settings-pairing"),
+                    ) {
+                        Text("连接或管理网关配对", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    TextButton(onClick = onRefreshAndReturn) {
-                        Text("刷新并返回")
+                    HorizontalDivider(color = dividerColor)
+                    Text("系统提醒", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(state.pushStatus, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("push-status"))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = onEnablePush, enabled = !state.mock && state.connected) { Text("启用系统提醒", maxLines = 1) }
+                        TextButton(onClick = onDisablePush) { Text("停用系统提醒", maxLines = 1) }
                     }
+                    Text("提醒仅显示有更新；打开后重新取数，不自动已读。手表使用手机通知镜像。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
-                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.45f))
-                Text("系统提醒", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
-                Text(state.pushStatus, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("push-status"))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onEnablePush, enabled = !state.mock && state.connected) { Text("启用系统提醒") }
-                    TextButton(onClick = onDisablePush) { Text("停用系统提醒") }
-                }
-                Text("提醒仅显示有更新；打开后重新取数，不自动已读。手表使用手机通知镜像。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
         }
     }
 
     @Composable
-    fun AppearanceAndVoiceCard(modifier: Modifier = Modifier) {
-        Card(modifier = modifier, shape = cardShape, colors = cardColors, border = cardBorder) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("外观", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    listOf(DisplaySkin.Light, DisplaySkin.Dark).forEach { option ->
-                        FilterChip(
-                            selected = skin == option,
-                            onClick = { onSkin(option) },
-                            label = { Text(option.title) },
-                            modifier = Modifier.testTag("skin-${option.id}"),
-                        )
+    fun AppearanceAndVoiceSection(modifier: Modifier = Modifier) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("外观与语音", style = MaterialTheme.typography.titleLarge)
+            Card(Modifier.fillMaxWidth(), shape = cardShape) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("外观", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(DisplaySkin.Light, DisplaySkin.Dark).forEach { option ->
+                            FilterChip(
+                                selected = skin == option,
+                                onClick = { onSkin(option) },
+                                label = { Text(option.title, maxLines = 1) },
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = skin == option,
+                                    borderColor = colors.outlineVariant.copy(alpha = 0.5f),
+                                ),
+                                modifier = Modifier.testTag("skin-${option.id}"),
+                            )
+                        }
                     }
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("BOOX 黑白 / 手动刷新", style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = eink, onCheckedChange = onEink, modifier = Modifier.testTag("eink"))
-                }
-                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.45f))
-                Text("语音与形象", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("两项独立、默认关闭。朗读服务与外发预算请在主人端配置。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
-                        onClick = onToggleAvatar,
-                        enabled = state.connected && !state.mock && avatarConfigurable,
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(if (!avatarConfigurable) "形象由主人端设置" else if (avatarDesired) "形象开" else "形象关")
+                        Text("BOOX 黑白 / 手动刷新", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                        Switch(checked = eink, onCheckedChange = onEink, modifier = Modifier.testTag("eink"))
                     }
-                    TextButton(onClick = onStopSpeech) { Text("停止朗读") }
-                }
-                OutlinedButton(onClick = onEnableFocusHome, modifier = Modifier.testTag("enable-focus-home")) {
-                    Text("体验当前意图首页")
+                    HorizontalDivider(color = dividerColor)
+                    Text("语音与形象", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("两项独立、默认关闭。朗读服务与外发预算请在主人端配置。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = onToggleAvatar,
+                            enabled = state.connected && !state.mock && avatarConfigurable,
+                        ) {
+                            Text(if (!avatarConfigurable) "形象由主人端设置" else if (avatarDesired) "形象开" else "形象关", maxLines = 1)
+                        }
+                        TextButton(onClick = onStopSpeech) { Text("停止朗读", maxLines = 1) }
+                    }
+                    HorizontalDivider(color = dividerColor)
+                    TextButton(onClick = onEnableFocusHome, modifier = Modifier.testTag("enable-focus-home")) {
+                        Text("体验当前意图首页", maxLines = 1)
+                    }
                 }
             }
         }
@@ -662,64 +668,87 @@ class MainActivity:ComponentActivity(){
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier
-                    .widthIn(max = 1040.dp)
+                    .widthIn(max = 1080.dp)
                     .fillMaxSize()
                     .verticalScroll(scroll)
-                    .padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = if (wideShell) 96.dp else 28.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = if (wideShell) 96.dp else 24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Text("设置", style = MaterialTheme.typography.headlineLarge)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("设置", style = MaterialTheme.typography.headlineLarge)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            state.status,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(end = 12.dp),
+                        )
+                        TextButton(onClick = onRefreshAndReturn, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+                            Text("刷新并返回", maxLines = 1)
+                        }
+                    }
+                }
                 if (twoColumns) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-                        PairingAndPushCard(Modifier.weight(1f))
-                        AppearanceAndVoiceCard(Modifier.weight(1f))
+                        PairingAndPushSection(Modifier.weight(1f))
+                        AppearanceAndVoiceSection(Modifier.weight(1f))
                     }
                 } else {
-                    PairingAndPushCard(Modifier.fillMaxWidth())
-                    AppearanceAndVoiceCard(Modifier.fillMaxWidth())
+                    PairingAndPushSection(Modifier.fillMaxWidth())
+                    AppearanceAndVoiceSection(Modifier.fillMaxWidth())
                 }
-                Card(Modifier.fillMaxWidth(), shape = cardShape, colors = cardColors, border = cardBorder) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("页面", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("调整页面顺序与展示。来源任务从事项进入，语音固定在底部。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                        Spacer(Modifier.height(4.dp))
-                        orderedPages.forEachIndexed { index, page ->
-                            if (index > 0) {
-                                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.35f))
-                            }
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text("${index + 1}", modifier = Modifier.width(28.dp), color = colors.onSurfaceVariant)
-                                Text(page.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                                TextButton(onClick = { onUpdatePages { it.move(page, -1) } }, enabled = index > 0, modifier = Modifier.testTag("page-up-${page.id}")) { Text("上移") }
-                                TextButton(onClick = { onUpdatePages { it.move(page, 1) } }, enabled = index < orderedPages.size - 1, modifier = Modifier.testTag("page-down-${page.id}")) { Text("下移") }
-                                if (page.canHide) {
-                                    Switch(checked = !pages.isHidden(page), onCheckedChange = { show -> onUpdatePages { it.setHidden(page, !show) } }, modifier = Modifier.testTag("page-toggle-${page.id}"))
-                                } else {
-                                    Text("常驻", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("页面", style = MaterialTheme.typography.titleLarge)
+                    Card(Modifier.fillMaxWidth(), shape = cardShape) {
+                        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("调整页面顺序与展示。来源任务从事项进入，语音固定在底部。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            Spacer(Modifier.height(4.dp))
+                            orderedPages.forEachIndexed { index, page ->
+                                if (index > 0) {
+                                    HorizontalDivider(color = dividerColor)
+                                }
+                                Row(
+                                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text("${index + 1}", modifier = Modifier.width(28.dp), color = colors.onSurfaceVariant)
+                                    Text(page.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                                    TextButton(onClick = { onUpdatePages { it.move(page, -1) } }, enabled = index > 0, modifier = Modifier.testTag("page-up-${page.id}")) { Text("上移", maxLines = 1) }
+                                    TextButton(onClick = { onUpdatePages { it.move(page, 1) } }, enabled = index < orderedPages.size - 1, modifier = Modifier.testTag("page-down-${page.id}")) { Text("下移", maxLines = 1) }
+                                    if (page.canHide) {
+                                        Switch(checked = !pages.isHidden(page), onCheckedChange = { show -> onUpdatePages { it.setHidden(page, !show) } }, modifier = Modifier.testTag("page-toggle-${page.id}"))
+                                    } else {
+                                        Text("常驻", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                Card(Modifier.fillMaxWidth(), shape = cardShape, colors = cardColors, border = cardBorder) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("合成演示 · 无真实来源", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        val mockCols = if (twoColumns) 4 else 2
-                        mockItems.chunked(mockCols).forEach { rowItems ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                rowItems.forEach { (id, label) ->
-                                    TextButton(
-                                        onClick = { onSelectMock(id) },
-                                        modifier = Modifier.weight(1f).testTag("mock-$id"),
-                                    ) {
-                                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("合成演示 · 无真实来源", style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
+                    Card(Modifier.fillMaxWidth(), shape = cardShape) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val mockCols = if (twoColumns) 4 else 2
+                            mockItems.chunked(mockCols).forEach { rowItems ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    rowItems.forEach { (id, label) ->
+                                        TextButton(
+                                            onClick = { onSelectMock(id) },
+                                            modifier = Modifier.weight(1f).testTag("mock-$id"),
+                                        ) {
+                                            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
                                     }
-                                }
-                                repeat(mockCols - rowItems.size) {
-                                    Spacer(Modifier.weight(1f))
+                                    repeat(mockCols - rowItems.size) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
                                 }
                             }
                         }
