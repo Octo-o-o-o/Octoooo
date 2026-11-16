@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
@@ -212,9 +213,9 @@ class MainActivity:ComponentActivity(){
         }
     }
     var tab by rememberSaveable{mutableIntStateOf(0)}
+    var previousTab by rememberSaveable{mutableIntStateOf(0)}
     LaunchedEffect(focusExperience) { speaker.stop() }
     var selected by rememberSaveable{mutableStateOf<String?>(null)}
-    var settings by rememberSaveable{mutableStateOf(false)}
     var pairing by rememberSaveable{mutableStateOf(false)}
     var pairingFromSettings by rememberSaveable{mutableStateOf(false)}
     var scannedEndpoint by remember { mutableStateOf<String?>(null) }
@@ -226,24 +227,40 @@ class MainActivity:ComponentActivity(){
             }
         }
     }
-    fun openPairing(fromSettings: Boolean) { pairingFromSettings=fromSettings; settings=false; pairing=true }
-    fun closePairing() {
-        if(state.pairingInProgress)client.cancelPairing()
-        pairing=false; settings=pairingFromSettings; pairingFromSettings=false
-    }
-    fun finishPairing() { client.acknowledgePairing();pairing=false;settings=false;pairingFromSettings=false;tab=0;selected=null }
-    BackHandler(enabled=pairing) { if(state.pairingCompleted)finishPairing() else closePairing() }
-    LaunchedEffect(draftEntry){if(draftEntry!=null){tab=6;settings=false;selected=null}}
-    var endpoint by rememberSaveable{mutableStateOf("")}
-    var eink by rememberSaveable{mutableStateOf(false)}
     val view=LocalView.current
     val appContext=remember{view.context.applicationContext}
+    var pages by remember{mutableStateOf(loadPageConfig(appContext,SurfacePage.values().toList(),{it.id},{it.canHide}))}
+    fun selectTab(next: Int) {
+        if (next == 4 && tab != 4) previousTab = tab
+        else if (next != 4) previousTab = next
+        tab = next
+        selected = null
+    }
+    fun exitSettingsToContent() {
+        val candidate = SurfacePage.byTab(previousTab)?.takeIf { it != SurfacePage.Settings && !pages.isHidden(it) }
+            ?: pages.visible().firstOrNull { it != SurfacePage.Settings }
+            ?: SurfacePage.Usage
+        tab = candidate.tabIndex
+        selected = null
+    }
+    fun openPairing(fromSettings: Boolean) { pairingFromSettings = fromSettings; pairing = true }
+    fun closePairing() {
+        if(state.pairingInProgress)client.cancelPairing()
+        pairing = false
+        if (pairingFromSettings) tab = 4
+        pairingFromSettings = false
+    }
+    fun finishPairing() { client.acknowledgePairing();pairing=false;pairingFromSettings=false;tab=0;previousTab=0;selected=null }
+    BackHandler(enabled=pairing) { if(state.pairingCompleted)finishPairing() else closePairing() }
+    BackHandler(enabled=!pairing && tab == 4 && previousTab != 4) { exitSettingsToContent() }
+    LaunchedEffect(draftEntry){if(draftEntry!=null){tab=6;previousTab=6;selected=null}}
+    var endpoint by rememberSaveable{mutableStateOf("")}
+    var eink by rememberSaveable{mutableStateOf(false)}
     var skin by remember{mutableStateOf(DisplaySkinStore.load(appContext))}
     val p=displayPalette(skin)
     val isLight=skin==DisplaySkin.Light||skin==DisplaySkin.Mist
     val baseColors=if(isLight) lightColorScheme() else darkColorScheme()
     val colors=if(eink)lightColorScheme(primary=Color.Black,background=Color.White,surface=Color.White,onBackground=Color.Black,onSurface=Color.Black,surfaceContainer=Color.White,surfaceContainerHigh=Color(0xFFF0F0F0),surfaceContainerHighest=Color(0xFFF0F0F0),secondaryContainer=Color(0xFFE0E0E0),onSecondaryContainer=Color.Black,onSurfaceVariant=Color.DarkGray,secondary=Color.DarkGray)else baseColors.copy(primary=p.accent,onPrimary=p.onAccent,background=p.bg,onBackground=p.ink,surface=p.card,onSurface=p.ink,surfaceVariant=p.track,onSurfaceVariant=p.meta,surfaceContainer=p.bg,surfaceContainerLow=p.card,surfaceContainerHigh=p.card,surfaceContainerHighest=p.track,secondaryContainer=p.buttonFill,onSecondaryContainer=p.buttonText,secondary=p.accent,outline=p.line,outlineVariant=p.line)
-    var pages by remember{mutableStateOf(loadPageConfig(appContext,SurfacePage.values().toList(),{it.id},{it.canHide}))}
     fun updatePages(mutate:(PageOrderConfig<SurfacePage>)->Unit){
         val next=pages.copy();mutate(next);pages=next;savePageConfig(appContext,next)
         SurfacePage.byTab(tab)?.let{current->
@@ -272,7 +289,7 @@ class MainActivity:ComponentActivity(){
                 floatingActionButton = {
                     if (wideShell && !focusExperience && !pairing && tab != 5) {
                         ExtendedFloatingActionButton(
-                            onClick = { tab = 5; settings = false; selected = null },
+                            onClick = { selectTab(5) },
                             icon = { Icon(Icons.Outlined.Mic, null) },
                             text = { Text("问 Anyvia", style = MaterialTheme.typography.titleMedium) },
                             containerColor = colors.primary,
@@ -284,7 +301,7 @@ class MainActivity:ComponentActivity(){
                 bottomBar = {
                     if (!wideShell && !focusExperience && !pairing) Column {
                         if (tab != 5) Button(
-                            onClick = { tab = 5; settings = false; selected = null },
+                            onClick = { selectTab(5) },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 52.dp).testTag("voice-fab"),
                         ) {
                             Icon(Icons.Outlined.Mic, null); Spacer(Modifier.width(8.dp)); Text("问 Anyvia", style = MaterialTheme.typography.titleMedium)
@@ -292,8 +309,8 @@ class MainActivity:ComponentActivity(){
                         NavigationBar {
                             navPages.forEach { page ->
                                 NavigationBarItem(
-                                    selected = if (page == SurfacePage.Settings) settings else tab == page.tabIndex && !settings,
-                                    onClick = { if (page == SurfacePage.Settings) settings = true else { tab = page.tabIndex; settings = false }; selected = null },
+                                    selected = tab == page.tabIndex,
+                                    onClick = { selectTab(page.tabIndex) },
                                     icon = { Icon(navIcon(page), null) },
                                     label = { Text(page.title, maxLines = 1) },
                                     modifier = Modifier.testTag("tab-${page.tabIndex}"),
@@ -334,8 +351,8 @@ class MainActivity:ComponentActivity(){
                             Spacer(Modifier.height(6.dp))
                             navPages.forEach { page ->
                                 NavigationRailItem(
-                                    selected = if (page == SurfacePage.Settings) settings else tab == page.tabIndex && !settings,
-                                    onClick = { if (page == SurfacePage.Settings) settings = true else { tab = page.tabIndex; settings = false }; selected = null },
+                                    selected = tab == page.tabIndex,
+                                    onClick = { selectTab(page.tabIndex) },
                                     icon = { Icon(navIcon(page), null) },
                                     label = { Text(page.title, maxLines = 1) },
                                     modifier = Modifier.testTag("tab-${page.tabIndex}"),
@@ -351,16 +368,16 @@ class MainActivity:ComponentActivity(){
                             eink = eink,
                             showBrand = !wideShell || focusExperience,
                             onDark = darkChrome,
-                            showSettings = true,
-                            onSettings = { settings = true },
+                            showSettings = tab != 4,
+                            onSettings = { selectTab(4) },
                         )
                         if (focusExperience) Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { tab = -1; selected = null }) { Text("现在") }
+                            TextButton(onClick = { selectTab(-1) }) { Text("现在") }
                             Box {
                                 TextButton(onClick = { focusMenu = true }) { Text("其他功能") }
                                 DropdownMenu(expanded = focusMenu, onDismissRequest = { focusMenu = false }) {
-                                    pages.visible().filter { it != SurfacePage.Settings }.forEach { page -> DropdownMenuItem(text = { Text(page.title) }, onClick = { tab = page.tabIndex; selected = null; focusMenu = false }) }
-                                    DropdownMenuItem(text = { Text("返回原首页") }, onClick = { focusExperience = false; tab = 0; focusMenu = false })
+                                    pages.visible().forEach { page -> DropdownMenuItem(text = { Text(page.title) }, onClick = { selectTab(page.tabIndex); focusMenu = false }) }
+                                    DropdownMenuItem(text = { Text("返回原首页") }, onClick = { focusExperience = false; selectTab(0); focusMenu = false })
                                 }
                             }
                         }
@@ -376,19 +393,43 @@ class MainActivity:ComponentActivity(){
                                 Column(Modifier.widthIn(max = 720.dp).fillMaxSize().verticalScroll(gateScroll).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                                     Text(gateTitle, style = MaterialTheme.typography.headlineLarge)
                                     if (!state.presentationReady) SurfaceConnectionCard(state) { openPairing(false) }
-                                    else SurfaceStateCard("尚未授权查看$gateTitle", "设备已连接。请在网关管理页授予相应范围，授权后再刷新。", Icons.Outlined.Lock, actionTitle = "查看连接设置", action = { settings = true })
+                                    else SurfaceStateCard("尚未授权查看$gateTitle", "设备已连接。请在网关管理页授予相应范围，授权后再刷新。", Icons.Outlined.Lock, actionTitle = "查看连接设置", action = { selectTab(4) })
                                 }
                             }
                         } else when (tab) {
                             -1 -> PersonalSummaryScreen(client, state, draftEntry, focused = true, onTitleCollapsed = { collapsedTitle = it }) { openPairing(false) }
                             6 -> PersonalSummaryScreen(client, state, draftEntry, onTitleCollapsed = { collapsedTitle = it }) { openPairing(false) }
-                            3 -> ConsumptionPane(client, state, !settings, display = false, onTitleCollapsed = { collapsedTitle = it })
+                            3 -> ConsumptionPane(client, state, true, display = false, onTitleCollapsed = { collapsedTitle = it })
                             5 -> CompanionVoicePane(client, onRequestMic, onTitleCollapsed = { collapsedTitle = it })
+                            4 -> SettingsScreen(
+                                state = state,
+                                skin = skin,
+                                eink = eink,
+                                pages = pages,
+                                avatarConfigurable = avatarConfigurable,
+                                avatarDesired = avatarDesired,
+                                onSkin = { nextSkin -> skin = nextSkin; DisplaySkinStore.save(appContext, nextSkin) },
+                                onEink = { eink = it },
+                                onOpenPairing = { openPairing(true) },
+                                onEnablePush = onEnablePush,
+                                onDisablePush = onDisablePush,
+                                onToggleAvatar = {
+                                    client.presentationCredentials()?.let { credentials ->
+                                        speechScope.launch(Dispatchers.IO) { speaker.toggleAvatar(credentials) }
+                                    }
+                                },
+                                onStopSpeech = { speaker.stop() },
+                                onUpdatePages = { updatePages(it) },
+                                onRefreshAndReturn = { client.refresh(); exitSettingsToContent() },
+                                onEnableFocusHome = { focusExperience = true; tab = -1; previousTab = -1; selected = null },
+                                onSelectMock = { id -> client.mock(id); exitSettingsToContent() },
+                                onTitleCollapsed = { collapsedTitle = it },
+                            )
                             0 -> UsageScreen(state, eink, onTitleCollapsed = { collapsedTitle = it }) {
-                                tab = if (!pages.isHidden(SurfacePage.Inbox)) SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull { it != SurfacePage.Settings } ?: SurfacePage.Usage).tabIndex
+                                selectTab(if (!pages.isHidden(SurfacePage.Inbox)) SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull { it != SurfacePage.Settings } ?: SurfacePage.Usage).tabIndex)
                             }
                             1 -> Column(Modifier.fillMaxSize()) {
-                                if (!pages.isHidden(SurfacePage.Sources)) TextButton(onClick = { tab = 2 }, modifier = Modifier.padding(horizontal = 16.dp).testTag("tab-2")) { Icon(Icons.Outlined.AccountTree, null); Spacer(Modifier.width(8.dp)); Text("查看来源任务") }
+                                if (!pages.isHidden(SurfacePage.Sources)) TextButton(onClick = { selectTab(2) }, modifier = Modifier.padding(horizontal = 16.dp).testTag("tab-2")) { Icon(Icons.Outlined.AccountTree, null); Spacer(Modifier.width(8.dp)); Text("查看来源任务") }
                                 BoxWithConstraints(Modifier.fillMaxSize()) {
                                     val activities = state.items.filter { it.kind == "activity" }
                                     if (maxWidth >= 600.dp) {
@@ -412,47 +453,12 @@ class MainActivity:ComponentActivity(){
                                     }
                                 }
                             }
-                            2 -> SourcesScreen(state, colors, onBack = { tab = 1 }, onTitleCollapsed = { collapsedTitle = it })
+                            2 -> SourcesScreen(state, colors, onBack = { selectTab(1) }, onTitleCollapsed = { collapsedTitle = it })
                         }
                     }
                 }
             }
         }
-        if(settings){ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),sheetMaxWidth=640.dp,onDismissRequest={settings=false}){Column(Modifier.fillMaxWidth().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
-            Button(onClick={focusExperience=true;tab=-1;settings=false;selected=null},modifier=Modifier.testTag("enable-focus-home")){Text("体验当前意图首页")}
-            Text("外观",style=MaterialTheme.typography.headlineSmall)
-            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                listOf(DisplaySkin.Light,DisplaySkin.Dark).forEach { option ->
-                    FilterChip(selected=skin==option,onClick={skin=option;DisplaySkinStore.save(appContext,option)},label={Text(option.title)},modifier=Modifier.testTag("skin-${option.id}"))
-                }
-            }
-            Text("设备配对",style=MaterialTheme.typography.headlineSmall)
-            TextButton(onClick={openPairing(true)},modifier=Modifier.testTag("settings-pairing")){Text("连接或管理网关配对")}
-            Text(state.pushStatus,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("push-status"))
-            Row{TextButton(onClick=onEnablePush,enabled=!state.mock && state.connected){Text("启用系统提醒")};TextButton(onClick=onDisablePush){Text("停用系统提醒")}}
-            Text("提醒仅显示有更新；打开后重新取数，不自动已读。手表使用手机通知镜像。",style=MaterialTheme.typography.bodySmall)
-            Text("语音与形象",style=MaterialTheme.typography.headlineSmall)
-            Text("两项独立、默认关闭。朗读服务与外发预算请在主人端配置。")
-            TextButton(onClick={client.presentationCredentials()?.let { credentials -> speechScope.launch(Dispatchers.IO) { speaker.toggleAvatar(credentials) } }},enabled=state.connected&&!state.mock&&avatarConfigurable){Text(if(!avatarConfigurable) "形象由主人端设置" else if(avatarDesired) "形象开" else "形象关")}
-            TextButton(onClick={speaker.stop()}){Text("停止朗读")}
-            Text("页面",style=MaterialTheme.typography.headlineSmall)
-            Text("调整页面顺序与展示。来源任务从事项进入，语音固定在底部。",style=MaterialTheme.typography.bodySmall)
-            pages.effectiveOrder().forEachIndexed{index,page->
-                Row(verticalAlignment=Alignment.CenterVertically){
-                    Text("${index+1}",modifier=Modifier.width(28.dp),color=colors.onSurfaceVariant)
-                    Text(page.title,modifier=Modifier.weight(1f))
-                    TextButton(onClick={updatePages{it.move(page,-1)}},enabled=index>0,modifier=Modifier.testTag("page-up-${page.id}")){Text("上移")}
-                    TextButton(onClick={updatePages{it.move(page,1)}},enabled=index<pages.effectiveOrder().size-1,modifier=Modifier.testTag("page-down-${page.id}")){Text("下移")}
-                    if(page.canHide)Switch(checked=!pages.isHidden(page),onCheckedChange={show->updatePages{it.setHidden(page,!show)}},modifier=Modifier.testTag("page-toggle-${page.id}"))
-                    else Text("常驻",style=MaterialTheme.typography.bodySmall)
-                }
-            }
-            Row{Switch(checked=eink,onCheckedChange={eink=it},modifier=Modifier.testTag("eink"));Text("BOOX 黑白 / 手动刷新")}
-            TextButton(onClick={client.refresh();settings=false}){Text("刷新并返回")}
-            Text("合成演示 · 无真实来源",style=MaterialTheme.typography.titleMedium)
-            listOf("calm" to "平静用量","running" to "任务运行","attention" to "需要查看","stale" to "过期采样","unknown" to "未知用量","unpaired" to "尚未配对","verifying" to "验证授权","pairing" to "等待配对","offline" to "离线重连","revoked" to "授权失效","empty" to "空白数据","no-permission" to "缺少权限","long-content" to "长内容").forEach{(id,label)->TextButton(onClick={client.mock(id);settings=false},modifier=Modifier.testTag("mock-$id")){Text(label)}}
-            Spacer(Modifier.height(24.dp))
-        }}}
         scannedEndpoint?.let { address -> AlertDialog(onDismissRequest={scannedEndpoint=null},title={Text("连接此网关？")},
             text={Text("$address\n\n请确认这是你的网关。连接后还需在电脑上核对配对码并同意。")},
             confirmButton={TextButton(onClick={endpoint=address;scannedEndpoint=null;client.connect(address)}){Text("请求配对")}},
@@ -530,6 +536,196 @@ class MainActivity:ComponentActivity(){
         }
         if (!collapsedTitle.isNullOrBlank()) {
             HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
+        }
+    }
+}
+
+@Composable private fun SettingsScreen(
+    state: SurfaceState,
+    skin: DisplaySkin,
+    eink: Boolean,
+    pages: PageOrderConfig<SurfacePage>,
+    avatarConfigurable: Boolean,
+    avatarDesired: Boolean,
+    onSkin: (DisplaySkin) -> Unit,
+    onEink: (Boolean) -> Unit,
+    onOpenPairing: () -> Unit,
+    onEnablePush: () -> Unit,
+    onDisablePush: () -> Unit,
+    onToggleAvatar: () -> Unit,
+    onStopSpeech: () -> Unit,
+    onUpdatePages: ((PageOrderConfig<SurfacePage>) -> Unit) -> Unit,
+    onRefreshAndReturn: () -> Unit,
+    onEnableFocusHome: () -> Unit,
+    onSelectMock: (String) -> Unit,
+    onTitleCollapsed: (String?) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val scroll = rememberScrollState()
+    val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
+    val collapsed by remember(scroll, thresholdPx) { derivedStateOf { scroll.value > thresholdPx } }
+    LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "设置" else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    val cardBorder = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f))
+    val cardShape = RoundedCornerShape(20.dp)
+    val cardColors = CardDefaults.cardColors(containerColor = colors.surface)
+    val mockItems = remember {
+        listOf(
+            "calm" to "平静用量",
+            "running" to "任务运行",
+            "attention" to "需要查看",
+            "stale" to "过期采样",
+            "unknown" to "未知用量",
+            "unpaired" to "尚未配对",
+            "verifying" to "验证授权",
+            "pairing" to "等待配对",
+            "offline" to "离线重连",
+            "revoked" to "授权失效",
+            "empty" to "空白数据",
+            "no-permission" to "缺少权限",
+            "long-content" to "长内容",
+        )
+    }
+
+    @Composable
+    fun PairingAndPushCard(modifier: Modifier = Modifier) {
+        Card(modifier = modifier, shape = cardShape, colors = cardColors, border = cardBorder) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("设备配对", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(state.status, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalButton(onClick = onOpenPairing, modifier = Modifier.testTag("settings-pairing")) {
+                        Text("连接或管理网关配对")
+                    }
+                    TextButton(onClick = onRefreshAndReturn) {
+                        Text("刷新并返回")
+                    }
+                }
+                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.45f))
+                Text("系统提醒", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                Text(state.pushStatus, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("push-status"))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onEnablePush, enabled = !state.mock && state.connected) { Text("启用系统提醒") }
+                    TextButton(onClick = onDisablePush) { Text("停用系统提醒") }
+                }
+                Text("提醒仅显示有更新；打开后重新取数，不自动已读。手表使用手机通知镜像。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+        }
+    }
+
+    @Composable
+    fun AppearanceAndVoiceCard(modifier: Modifier = Modifier) {
+        Card(modifier = modifier, shape = cardShape, colors = cardColors, border = cardBorder) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("外观", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    listOf(DisplaySkin.Light, DisplaySkin.Dark).forEach { option ->
+                        FilterChip(
+                            selected = skin == option,
+                            onClick = { onSkin(option) },
+                            label = { Text(option.title) },
+                            modifier = Modifier.testTag("skin-${option.id}"),
+                        )
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("BOOX 黑白 / 手动刷新", style = MaterialTheme.typography.bodyMedium)
+                    Switch(checked = eink, onCheckedChange = onEink, modifier = Modifier.testTag("eink"))
+                }
+                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.45f))
+                Text("语音与形象", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("两项独立、默认关闭。朗读服务与外发预算请在主人端配置。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = onToggleAvatar,
+                        enabled = state.connected && !state.mock && avatarConfigurable,
+                    ) {
+                        Text(if (!avatarConfigurable) "形象由主人端设置" else if (avatarDesired) "形象开" else "形象关")
+                    }
+                    TextButton(onClick = onStopSpeech) { Text("停止朗读") }
+                }
+                OutlinedButton(onClick = onEnableFocusHome, modifier = Modifier.testTag("enable-focus-home")) {
+                    Text("体验当前意图首页")
+                }
+            }
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val twoColumns = maxWidth >= 680.dp
+        val wideShell = maxWidth >= 600.dp
+        val orderedPages = pages.effectiveOrder()
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier
+                    .widthIn(max = 1040.dp)
+                    .fillMaxSize()
+                    .verticalScroll(scroll)
+                    .padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = if (wideShell) 96.dp else 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text("设置", style = MaterialTheme.typography.headlineLarge)
+                if (twoColumns) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+                        PairingAndPushCard(Modifier.weight(1f))
+                        AppearanceAndVoiceCard(Modifier.weight(1f))
+                    }
+                } else {
+                    PairingAndPushCard(Modifier.fillMaxWidth())
+                    AppearanceAndVoiceCard(Modifier.fillMaxWidth())
+                }
+                Card(Modifier.fillMaxWidth(), shape = cardShape, colors = cardColors, border = cardBorder) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("页面", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("调整页面顺序与展示。来源任务从事项进入，语音固定在底部。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        Spacer(Modifier.height(4.dp))
+                        orderedPages.forEachIndexed { index, page ->
+                            if (index > 0) {
+                                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.35f))
+                            }
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("${index + 1}", modifier = Modifier.width(28.dp), color = colors.onSurfaceVariant)
+                                Text(page.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                TextButton(onClick = { onUpdatePages { it.move(page, -1) } }, enabled = index > 0, modifier = Modifier.testTag("page-up-${page.id}")) { Text("上移") }
+                                TextButton(onClick = { onUpdatePages { it.move(page, 1) } }, enabled = index < orderedPages.size - 1, modifier = Modifier.testTag("page-down-${page.id}")) { Text("下移") }
+                                if (page.canHide) {
+                                    Switch(checked = !pages.isHidden(page), onCheckedChange = { show -> onUpdatePages { it.setHidden(page, !show) } }, modifier = Modifier.testTag("page-toggle-${page.id}"))
+                                } else {
+                                    Text("常驻", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+                Card(Modifier.fillMaxWidth(), shape = cardShape, colors = cardColors, border = cardBorder) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("合成演示 · 无真实来源", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        val mockCols = if (twoColumns) 4 else 2
+                        mockItems.chunked(mockCols).forEach { rowItems ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                rowItems.forEach { (id, label) ->
+                                    TextButton(
+                                        onClick = { onSelectMock(id) },
+                                        modifier = Modifier.weight(1f).testTag("mock-$id"),
+                                    ) {
+                                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                                repeat(mockCols - rowItems.size) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
