@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -296,6 +298,8 @@ fun DisplayApp(
     val detailScreen = state.connected && selectedItem != null
     val onLockPage = saverIndex >= 0 && pagerState.currentPage == saverIndex
     val showNav = !pairingScreen && !detailScreen && !onLockPage && !saverShown
+    var collapsedTitle by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(pagerState.currentPage, detailScreen, pairingScreen, voiceOpen) { collapsedTitle = null }
     fun selectTab(index: Int) {
         voiceOpen = false
         confirmVoiceCancel = false
@@ -351,7 +355,7 @@ fun DisplayApp(
     ) {
         Column(Modifier.fillMaxSize()) {
             if (!onLockPage && !saverShown) {
-                DisplayHeader(state = state, clock = clock, date = date, skin = skin)
+                DisplayHeader(state = state, clock = clock, date = date, skin = skin, collapsedTitle = collapsedTitle)
                 avatar?.let { frame ->
                     Image(
                         frame.asImageBitmap(),
@@ -396,6 +400,7 @@ fun DisplayApp(
                         item = selectedItem,
                         onClose = { selected = null },
                         onVoice = { voiceTaskKey = null; voiceOpen = true },
+                        onTitleCollapsed = { collapsedTitle = it },
                     )
                     else -> Box(Modifier.fillMaxSize()) {
                         HorizontalPager(
@@ -455,7 +460,12 @@ fun DisplayApp(
                                     onTasks = { showTasks = true; taskFilter = "all"; page = 0 },
                                     onVoice = { voiceTaskKey = null; voiceOpen = true },
                                 )
-                                DisplayPage.Consumption -> ConsumptionPane(client, state, pageAtIndex(pagerState.settledPage) == DisplayPage.Consumption && !voiceOpen)
+                                DisplayPage.Consumption -> ConsumptionPane(
+                                    client,
+                                    state,
+                                    pageAtIndex(pagerState.settledPage) == DisplayPage.Consumption && !voiceOpen,
+                                    onTitleCollapsed = { if (pageAtIndex(pagerState.currentPage) == DisplayPage.Consumption) collapsedTitle = it },
+                                )
                                 DisplayPage.Settings -> SettingsPane(
                                     state = state,
                                     skin = skin,
@@ -507,7 +517,12 @@ fun DisplayApp(
                                     pages = pageConfig,
                                     onPages = { updatePages(it) },
                                 )
-                                else -> UsagePane(usage, state.scopes, onVoice = { voiceTaskKey = null; voiceOpen = true })
+                                else -> UsagePane(
+                                    usage,
+                                    state.scopes,
+                                    onVoice = { voiceTaskKey = null; voiceOpen = true },
+                                    onTitleCollapsed = { if (pageAtIndex(pagerState.currentPage) == DisplayPage.Usage) collapsedTitle = it },
+                                )
                             }
                         }
                     }
@@ -563,7 +578,7 @@ fun DisplayApp(
 }
 
 @Composable
-private fun DisplayHeader(state: SurfaceState, clock: String, date: String, skin: DisplaySkin) {
+private fun DisplayHeader(state: SurfaceState, clock: String, date: String, skin: DisplaySkin, collapsedTitle: String? = null) {
     val stampStyle = TextStyle(
         color = palette().ink,
         fontSize = 24.sp,
@@ -575,13 +590,29 @@ private fun DisplayHeader(state: SurfaceState, clock: String, date: String, skin
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.weight(1f).padding(end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Image(
                 painter = painterResource(if ((skin == DisplaySkin.Mist || skin == DisplaySkin.Light)) org.octoooo.r6.app.R.drawable.ic_anyvia else org.octoooo.r6.app.R.drawable.ic_anyvia_dark),
                 contentDescription = "Anyvia",
                 modifier = Modifier.height(30.dp).width(42.dp).testTag("anyvia-mark"),
             )
             Text("ANYVIA", color = palette().secondary, fontSize = 21.sp, letterSpacing = 3.6.sp, fontFamily = platformSans)
+            if (!collapsedTitle.isNullOrBlank()) {
+                Text("·", color = palette().meta, fontSize = 20.sp, fontFamily = platformSans)
+                Text(
+                    collapsedTitle,
+                    color = palette().ink,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = platformSans,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(Icons.Outlined.Sync, contentDescription = null, tint = palette().meta, modifier = Modifier.size(18.dp))
@@ -791,11 +822,20 @@ private fun DisplayPairingSuccess(onDone: () -> Unit) {
 }
 
 @Composable
-private fun UsagePane(usage: List<SyncItem>, scopes: Set<String>, onVoice: () -> Unit) {
+private fun UsagePane(usage: List<SyncItem>, scopes: Set<String>, onVoice: () -> Unit, onTitleCollapsed: (String?) -> Unit = {}) {
     val cards = UsageBoard.cards(usage)
     val rows = UsageBoard.pack(cards)
-    val scrolling = cards.size > 12
-    Column(Modifier.fillMaxSize()) {
+    val scrolling = cards.size > 8
+    val scrollState = rememberScrollState()
+    val thresholdPx = with(LocalDensity.current) { 56.dp.roundToPx() }
+    val collapsed by remember(scrolling, scrollState, thresholdPx) {
+        derivedStateOf { scrolling && scrollState.value > thresholdPx }
+    }
+    LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "用量总览" else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    Column(
+        Modifier.fillMaxSize().then(if (scrolling) Modifier.verticalScroll(scrollState) else Modifier),
+    ) {
         PageHeading("用量总览", trailing = { VoiceButton(false, onVoice) })
         if (usage.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = PageGutter), contentAlignment = Alignment.Center) {
@@ -811,8 +851,8 @@ private fun UsagePane(usage: List<SyncItem>, scopes: Set<String>, onVoice: () ->
             return
         }
         Column(
-            Modifier.weight(1f).fillMaxWidth().padding(horizontal = PageGutter).padding(bottom = 20.dp)
-                .then(if (scrolling) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+            (if (scrolling) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth())
+                .padding(horizontal = PageGutter).padding(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             rows.forEach { row ->
@@ -1180,11 +1220,23 @@ private fun InboxRow(item: SyncItem, onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun DetailPane(client: SurfaceClient, state: SurfaceState, item: SyncItem, onClose: () -> Unit, onVoice: () -> Unit) {
+private fun DetailPane(
+    client: SurfaceClient,
+    state: SurfaceState,
+    item: SyncItem,
+    onClose: () -> Unit,
+    onVoice: () -> Unit,
+    onTitleCollapsed: (String?) -> Unit = {},
+) {
     val unread = item.value.isNull("read_at") && item.value.optString("status") != "read"
-    Column(Modifier.fillMaxSize()) {
+    val scrollState = rememberScrollState()
+    val thresholdPx = with(LocalDensity.current) { 56.dp.roundToPx() }
+    val collapsed by remember(scrollState, thresholdPx) { derivedStateOf { scrollState.value > thresholdPx } }
+    LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "事项详情" else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
         PageHeading("事项详情", trailing = { VoiceButton(false, onVoice) })
-        Column(Modifier.weight(1f).padding(horizontal = PageGutter).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = PageGutter)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("打开不会自动已读", color = palette().meta, fontSize = 17.sp, fontFamily = platformSans)
             Text(DisplayTime.hhmm(item.value.optString("created_at")), color = palette().meta, fontSize = 17.sp, fontFamily = platformSans)

@@ -852,6 +852,11 @@ it("React quota preserves unknown and over-budget values in DND and clears a del
     await page.getByRole("button", { name: "刷新用量", exact: true }).click(); await (await dndRefresh).finished();
     await expect.poll(() => page.getByRole("button", { name: "刷新用量", exact: true }).isEnabled()).toBe(true);
     await page.getByText("已用 132%", { exact: true }).waitFor();
+    expect(await page.locator(".usage-card .agent-mark").count()).toBe(2);
+    expect(await page.locator(".usage-card").evaluateAll(els => { const b = els.map(e => e.getBoundingClientRect()); return b.length === 2 && Math.abs(b[0]!.left - b[1]!.left) < 2 && b[1]!.top > b[0]!.bottom && Math.abs(b[0]!.height - b[1]!.height) < 1; })).toBe(true);
+    await page.setViewportSize({ width: 800, height: 900 });
+    expect(await page.locator(".usage-card").evaluateAll(els => { const b = els.map(e => e.getBoundingClientRect()); return b.length === 2 && Math.abs(b[0]!.top - b[1]!.top) < 6 && b[0]!.right < b[1]!.left && Math.abs(b[0]!.height - b[1]!.height) < 1; })).toBe(true);
+    await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain("quota-private-account");
     let captured!: () => void; const ready = new Promise<void>(resolve => { captured = resolve; });

@@ -20,9 +20,16 @@ struct SettingsPane: View {
     @AppStorage("anyvia.reply.autoSpeak") private var autoSpeakReplies = false
     @AppStorage(AnyviaTheme.defaultsKey) private var appearance = "light"
     @AppStorage(FontStep.defaultsKey) private var fontStepRaw = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var titleCollapsed = false
 
     var body: some View {
         Form {
+            Section {
+                AnyviaLargeTitle(title: "设置", collapsed: $titleCollapsed)
+            }
+            .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+            .listRowBackground(Color.clear)
             Section("外观") {
                 Picker("主题", selection: $appearance) {
                     Text("Light · 浅色").tag("light")
@@ -170,8 +177,11 @@ struct SettingsPane: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .frame(maxWidth: 920)
+        .frame(maxWidth: .infinity)
         .background(AnyviaTheme.canvas)
-        .navigationTitle("设置")
+        .anyviaScrollTracking(collapsed: $titleCollapsed, reduceMotion: reduceMotion)
+        .anyviaCollapsingNavigation(title: "设置", collapsed: $titleCollapsed)
         .buttonStyle(.borderless)
         .fullScreenCover(isPresented: $showPhotoPicker, onDismiss: {
             let requests = pendingPhotos

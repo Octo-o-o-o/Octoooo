@@ -20,6 +20,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,7 +37,12 @@ private enum class CompanionPhase { Ready, Recording, Recognizing, Sending, Fail
 private data class VoiceLine(val id: String, val role: String, val text: String, val source: String, val state: String)
 
 @Composable
-fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit) -> Unit), modifier: Modifier = Modifier) {
+fun CompanionVoicePane(
+    client: SurfaceClient,
+    onRequestMic: (((Boolean) -> Unit) -> Unit),
+    modifier: Modifier = Modifier,
+    onTitleCollapsed: (String?) -> Unit = {},
+) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("anyvia-agent-input", android.content.Context.MODE_PRIVATE) }
@@ -296,7 +302,13 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
     }
 
     val listState = rememberLazyListState()
-    LaunchedEffect(lines.size) { if (lines.isNotEmpty()) listState.animateScrollToItem(lines.size - 1) }
+    val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
+    val collapsed by remember(listState, thresholdPx) {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > thresholdPx }
+    }
+    LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "语音" else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    LaunchedEffect(lines.size) { if (lines.isNotEmpty()) listState.animateScrollToItem(lines.size) }
 
     val beginVoice by rememberUpdatedState({ startRecording() })
     val finishVoice by rememberUpdatedState({ finishRecording() })
@@ -304,7 +316,8 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
     val sendText by rememberUpdatedState({ submitText(text) })
     val canBeginVoice by rememberUpdatedState(live && !unknownDelivery && targetReady)
 
-    Column(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    Column(Modifier.widthIn(max = 880.dp).fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { picker = true }, enabled = !permissionPending && !recording && !busy, modifier = Modifier.testTag("voice-target")) {
                 Text("${targetLabel()} ▾")
@@ -318,6 +331,9 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
         }
         if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall, color = if (phase == CompanionPhase.Failed) colors.error else colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item(key = "voice-heading") {
+                Text("语音", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(bottom = 4.dp))
+            }
             items(lines, key = { it.id }) { line ->
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = if (line.role == "user") Alignment.End else Alignment.Start) {
                     Surface(
@@ -455,6 +471,7 @@ fun CompanionVoicePane(client: SurfaceClient, onRequestMic: (((Boolean) -> Unit)
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             )
         }
+    }
     }
 
     if (picker) {

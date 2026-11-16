@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -195,7 +196,13 @@ private fun ConsumptionPlot(series: List<DaySlot>, focus: Int, onPick: (Int) -> 
 }
 
 @Composable
-internal fun ConsumptionPane(client: SurfaceClient, state: SurfaceState, active: Boolean, display: Boolean = true) {
+internal fun ConsumptionPane(
+    client: SurfaceClient,
+    state: SurfaceState,
+    active: Boolean,
+    display: Boolean = true,
+    onTitleCollapsed: (String?) -> Unit = {},
+) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var foreground by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
     DisposableEffect(lifecycle, client) {
@@ -218,28 +225,43 @@ internal fun ConsumptionPane(client: SurfaceClient, state: SurfaceState, active:
     val chosen = if (selected == "all") state.consumption else state.consumption.filter { it.optString("tool") == selected }
     val series = consumptionWindow(chosen)
     val today = series.last()
-    Column(Modifier.fillMaxSize().testTag("consumption-page")) {
-        if (display) PageHeading("消耗")
-        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(if (display) 56.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            if (!display) Text("消耗", style = MaterialTheme.typography.headlineLarge)
-            if (state.consumption.isEmpty()) {
-                SurfaceStateCard(if(state.consumptionStatus.contains("读取")) "正在读取消耗" else if(state.consumptionStatus.contains("不可用")) "暂时无法读取消耗" else "还没有消耗记录",state.consumptionStatus,busy=state.consumptionStatus.contains("读取"))
-            } else {
-                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SourceChip("全部", selected == "all", "consumption-source-all") { source = "all" }
-                    tools.forEach { tool -> SourceChip(toolName(tool), selected == tool, "consumption-source-$tool") { source = tool } }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("今日 Token", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(tokenText(today.tokens), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("consumption-today-token"))
+    val scrollState = rememberScrollState()
+    val thresholdPx = with(LocalDensity.current) { (if (display) 56.dp else 36.dp).roundToPx() }
+    val collapsed by remember(scrollState, thresholdPx) { derivedStateOf { scrollState.value > thresholdPx } }
+    LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "消耗" else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    Column(Modifier.fillMaxSize().testTag("consumption-page"), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(scrollState),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (display) PageHeading("消耗")
+            Column(
+                Modifier
+                    .then(if (display) Modifier.fillMaxWidth().padding(horizontal = 56.dp, vertical = 20.dp) else Modifier.widthIn(max = 1120.dp).fillMaxWidth().padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 88.dp)),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                if (!display) Text("消耗", style = MaterialTheme.typography.headlineLarge)
+                if (state.consumption.isEmpty()) {
+                    SurfaceStateCard(if(state.consumptionStatus.contains("读取")) "正在读取消耗" else if(state.consumptionStatus.contains("不可用")) "暂时无法读取消耗" else "还没有消耗记录",state.consumptionStatus,busy=state.consumptionStatus.contains("读取"))
+                } else {
+                    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SourceChip("全部", selected == "all", "consumption-source-all") { source = "all" }
+                        tools.forEach { tool -> SourceChip(toolName(tool), selected == tool, "consumption-source-$tool") { source = tool } }
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("今日参考金额", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(costText(today.micro), style = MaterialTheme.typography.displaySmall, modifier = Modifier.testTag("consumption-today-money"))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (display) 28.dp else 16.dp)) {
+                        val cardModifier = if (display) Modifier.weight(1f) else Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 20.dp, vertical = 16.dp)
+                        Column(cardModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("今日 Token", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tokenText(today.tokens), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("consumption-today-token"))
+                        }
+                        Column(cardModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("今日参考金额", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(costText(today.micro), style = MaterialTheme.typography.displaySmall, modifier = Modifier.testTag("consumption-today-money"))
+                        }
                     }
+                    ConsumptionPlot(series, focus, { index -> focus = if (focus == index) -1 else index }, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.outlineVariant)
                 }
-                ConsumptionPlot(series, focus, { index -> focus = if (focus == index) -1 else index }, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.outlineVariant)
             }
         }
     }

@@ -8,6 +8,7 @@ export interface Projection {
   account_label?: string;
   window?: string;
   window_minutes?: number;
+  resets_at?: string;
   metric?: string;
   value?: number | null;
   observed_at?: string;

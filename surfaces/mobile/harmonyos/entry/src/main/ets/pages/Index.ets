@@ -4,14 +4,14 @@ import { ConsumptionFact, ConsumptionDay, consumptionTokens, consumptionMoney } 
 import { SurfaceClient, SurfaceState, ProjectTarget, SessionTarget, QueueMessage, SubmitResult } from '../model/SurfaceClient';
 import { VoiceCapture } from '../model/VoiceCapture';
 import { VoicePendingStore, PendingVoiceRequest, VoiceRequest } from '../model/VoicePending';
-import { copyItem, SyncItem, usageLabel, usageStale } from '../model/SyncCache';
+import { copyItem, SyncItem, usageStale } from '../model/SyncCache';
 import {
   CardPack, LockTask, SaverRow, UsageCard, UsageRow,
   activityClosed, cycleIdle, formatPairingCode, headerStatus, idleLabel,
   familyObservedAt, familyStatus, joinMeta, LockBattery, lockBatteryText, lockBatteryTone, lockBatteryVisible, lockMetrics, LockMetrics, lockTasks,
   sourceTaskGroups, SourceTaskGroup,
-  nowClock, nowDate, nowLockDate, nowWeekday, packCards, relativeTime,
-  portraitUsageWidth, saverRows, saverTitle, stacksPortraitUsage, taskStatusLabel, usageCards, usagePercent, usageValueText, weatherText
+  nowClock, nowDate, nowLockDate, nowWeekday, packCards, relativeTime, resetCountdown,
+  portraitUsageWidth, saverRows, saverTitle, stacksPortraitUsage, taskStatusLabel, usageCards, usageCardValueText, usagePercent, usageValueText, weatherText
 } from '../model/DisplayBoard';
 import { GT3Bridge } from '../model/GT3Bridge';
 import { DisplayLibrary } from '../model/DisplayLibrary';
@@ -76,11 +76,19 @@ struct Index {
   @State consumptionDays: number = 30;
   @State consumptionExpanded: string = '';
   private consumptionPageChanged(): void {
+    this.collapsedPages = this.collapsedPages.filter((p: number): boolean => p !== this.page);
     this.client?.clearConsumption();
     if (this.page === PAGE_CONSUMPTION) this.client?.refreshConsumption(this.consumptionDays);
     if (this.page === PAGE_VOICE) this.voiceEnter();
     else if (this.voicePhase === 'recording' || this.voicePhase === 'starting') this.voiceCancel();
   }
+  @State collapsedPages: number[] = [];
+  private usageScroller: Scroller = new Scroller();
+  private gatedScroller: Scroller = new Scroller();
+  private inboxScroller: Scroller = new Scroller();
+  private settingsScroller: Scroller = new Scroller();
+  private voiceScroller: Scroller = new Scroller();
+  private consumptionScroller: Scroller = new Scroller();
   @State selected: string = '';
   @State address: string = '';
   @State viewportWidth: number = 400;
@@ -338,9 +346,45 @@ struct Index {
   private isLandscape(): boolean { return this.lockCanvas().landscape; }
   private isPortrait(): boolean { return this.viewportHeight > this.viewportWidth && this.viewportWidth > 0; }
   private isShortWide(): boolean { return this.lockCanvas().wide; }
-  private usageColumns(): number { return this.viewportWidth < 600 ? 1 : (this.isShortWide() ? 3 : 2); }
-  private cardWidth(): string { return this.usageColumns() === 1 ? '100%' : (this.usageColumns() === 3 ? '32%' : '48%'); }
+  private wideShell(): boolean { return this.viewportWidth >= 600; }
+  private contentPaneWidth(): number { return this.wideShell() ? Math.max(320, this.viewportWidth - 136) : this.viewportWidth; }
+  private usageColumns(): number {
+    const w = this.contentPaneWidth();
+    if (w < 520) return 1;
+    if (w >= 960) return 3;
+    return 2;
+  }
   private rows(): CardPack[] { return packCards(this.cards(), this.usageColumns()); }
+  private rowSpacers(cardCount: number): number[] {
+    const missing = Math.max(0, this.usageColumns() - cardCount);
+    const out: number[] = [];
+    for (let i = 0; i < missing; i++) out.push(i);
+    return out;
+  }
+  private isDarkSkin(): boolean { return this.skin === 'dark' || this.skin === 'night' || this.skin === 'matrix'; }
+  private currentPageTitle(): string {
+    if (this.page === PAGE_USAGE) return '用量';
+    if (this.page === PAGE_INBOX) return '事项';
+    if (this.page === PAGE_CONSUMPTION) return '消耗';
+    if (this.page === PAGE_SETTINGS) return '设备配对';
+    if (this.page === PAGE_VOICE) return '问 Anyvia';
+    return '';
+  }
+  private isHeaderCollapsed(): boolean { return this.collapsedPages.includes(this.page); }
+  private updateScrollCollapse(pageId: number, scroller: Scroller): void {
+    let collapsed = false;
+    try {
+      collapsed = scroller.currentOffset().yOffset >= 34;
+    } catch (_) {
+      collapsed = false;
+    }
+    const has = this.collapsedPages.includes(pageId);
+    if (collapsed && !has) {
+      this.collapsedPages = this.collapsedPages.concat([pageId]);
+    } else if (!collapsed && has) {
+      this.collapsedPages = this.collapsedPages.filter((p: number): boolean => p !== pageId);
+    }
+  }
   private lockClock(): number { return Math.round(this.lockCanvas().clock); }
   private lockPad(): number { return Math.round(this.lockCanvas().insetX); }
   private lockPadEnd(): number { return Math.round(this.lockCanvas().insetEnd); }
@@ -641,13 +685,14 @@ struct Index {
     }.width('100%').padding(24).backgroundColor(this.page === PAGE_LOCK ? '#E61B202B' : this.card()).borderRadius(24).alignItems(HorizontalAlign.Start).id('connection-state-card')
   }
   @Builder GatedPage(title: string, scope: string) {
-    Scroll() {
+    Scroll(this.gatedScroller) {
       Column({ space: 24 }) {
         Text(title).fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
         if (!this.presentationReady()) { this.ConnectionCard() }
         else { this.StateCard(`尚未授权查看${title}`, '设备已连接。请在网关管理页授予对应范围，授权后再刷新。', false, true) }
       }.width('100%').padding(24).alignItems(HorizontalAlign.Start)
     }.align(Alignment.TopStart).width('100%').height('100%')
+      .onDidScroll((): void => { this.updateScrollCollapse(this.page, this.gatedScroller); })
   }
   @Builder LockPage() {
     AmbientStandby({ editOnOpen: this.ambientEdit, clock: this.clock, date: joinMeta(this.lockDate, this.weekday), weather: this.weather,
@@ -844,49 +889,172 @@ struct Index {
         .hitTestBehavior(HitTestMode.None).margin({ top: 12 }).id('harmony-lock-avatar')
     }
   }
+  @Builder AnyviaMarkView(size: number) {
+    if (this.isDarkSkin()) {
+      Image($rawfile('marks/anyvia_dark.svg')).width(size).height(size).objectFit(ImageFit.Contain).draggable(false)
+    } else {
+      Image($rawfile('marks/anyvia.svg')).width(size).height(size).objectFit(ImageFit.Contain).draggable(false)
+    }
+  }
+  private agentBrandKey(rawId: string, name: string): string {
+    const hay = `${rawId} ${name}`.toLowerCase();
+    if (hay.includes('antigravity') || hay.includes('agy')) return 'antigravity';
+    if (hay.includes('claude') || hay.includes('anthropic')) return 'claude';
+    if (hay.includes('codex') || hay.includes('openai') || hay.includes('chatgpt')) return 'codex';
+    if (hay.includes('kimi') || hay.includes('moonshot')) return 'kimi';
+    if (hay.includes('grok-bot') || (hay.includes('grok') && hay.includes('bot'))) return 'grok_bot';
+    if (hay.includes('grok') || hay.includes('xai')) return 'grok';
+    if (hay.includes('glm') || hay.includes('zai') || hay.includes('zhipu') || hay.includes('zcode')) return 'glm';
+    if (hay.includes('devin') || hay.includes('cognition')) return 'devin';
+    if (hay.includes('gemini')) return 'gemini';
+    if (hay.includes('perplexity')) return 'perplexity';
+    if (hay.includes('qwen') || hay.includes('tongyi')) return 'qwen';
+    if (hay.includes('deepseek') || hay.includes('dsh') || hay.includes('harness')) return 'deepseek';
+    if (hay.includes('opencode')) return 'opencode';
+    if (hay.includes('cursor')) return 'cursor';
+    return '';
+  }
+  private monoMarkTint(): string {
+    return this.isDarkSkin() ? '#F4F4F4' : '#111111';
+  }
+  @Builder AgentMarkView(cardId: string, cardName: string, size: number) {
+    if (this.agentBrandKey(cardId, cardName) === 'antigravity') {
+      Image($rawfile('marks/antigravity.svg')).width(size).height(size).objectFit(ImageFit.Contain).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'gemini') {
+      Image($rawfile('marks/gemini.svg')).width(size).height(size).objectFit(ImageFit.Contain).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'kimi') {
+      Image(this.isDarkSkin() ? $rawfile('marks/kimi_on_dark.svg') : $rawfile('marks/kimi.svg')).width(size).height(size).objectFit(ImageFit.Contain).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'claude') {
+      Image($rawfile('marks/claude.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor('#D97757').draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'codex') {
+      Image($rawfile('marks/codex.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor('#10A37F').draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'cursor') {
+      Image($rawfile('marks/cursor.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor(this.monoMarkTint()).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'glm') {
+      Image($rawfile('marks/glm.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor(this.monoMarkTint()).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'deepseek') {
+      Image($rawfile('marks/deepseek.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor('#4D6BFE').draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'opencode') {
+      Image($rawfile('marks/opencode.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor(this.monoMarkTint()).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'grok_bot') {
+      Image($rawfile('marks/grok_bot.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor(this.monoMarkTint()).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'grok') {
+      Image($rawfile('marks/grok.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor(this.monoMarkTint()).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'devin') {
+      Image($rawfile('marks/devin.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor(this.monoMarkTint()).draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'perplexity') {
+      Image($rawfile('marks/perplexity.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor('#20808D').draggable(false)
+    } else if (this.agentBrandKey(cardId, cardName) === 'qwen') {
+      Image($rawfile('marks/qwen.svg')).width(size).height(size).objectFit(ImageFit.Contain).fillColor('#615CED').draggable(false)
+    } else {
+      Row() {
+        Text(cardName.length > 0 ? cardName.substring(0, 1).toUpperCase() : '·').fontSize(Math.round(size * 0.5)).fontWeight(FontWeight.Medium).fontColor(this.accent())
+      }.width(size).height(size).borderRadius(Math.round(size * 0.28)).backgroundColor(this.buttonFill()).justifyContent(FlexAlign.Center)
+    }
+  }
+  private meterBarWidth(item: SyncItem): string {
+    const pct = usagePercent(item);
+    if (!Number.isFinite(pct) || pct <= 0) return '0%';
+    return `${Math.min(100, Math.max(2, Math.round(pct)))}%`;
+  }
+  @Builder UsageWindowSlot(row: UsageRow, isPrimaryCell: boolean) {
+    Column({ space: 4 }) {
+      Row() {
+        Text(row.label).fontSize(this.fs(14)).fontWeight(FontWeight.Medium).fontColor(this.ink())
+          .layoutWeight(1).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (isPrimaryCell) {
+          Text(usageCardValueText(row.item)).fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink())
+            .fontFeature('"tnum" 1').maxLines(1).margin({ left: 8 }).id('usage-value')
+        } else {
+          Text(usageCardValueText(row.item)).fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink())
+            .fontFeature('"tnum" 1').maxLines(1).margin({ left: 8 })
+        }
+      }.width('100%').alignItems(VerticalAlign.Center)
+      Row() {
+        Text(resetCountdown(row.item).length > 0 ? resetCountdown(row.item) : ' ')
+          .fontSize(this.fs(12)).fontColor(this.meta()).fontFeature('"tnum" 1')
+          .layoutWeight(1).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (usageStale(row.item)) {
+          Text('旧采样 · 非实时').fontSize(this.fs(12)).fontColor(this.meta()).maxLines(1).margin({ left: 8 })
+        }
+      }.width('100%').alignItems(VerticalAlign.Center)
+      Stack({ alignContent: Alignment.Start }) {
+        Row().width('100%').height(6).backgroundColor(this.line()).borderRadius(99)
+        if (Number.isFinite(usagePercent(row.item)) && usagePercent(row.item) > 0) {
+          Row().width(this.meterBarWidth(row.item)).height(6).backgroundColor(this.accent()).borderRadius(99)
+        }
+      }.width('100%').height(6).margin({ top: 2 })
+    }.width('100%').alignItems(HorizontalAlign.Start)
+  }
   @Builder UsagePage() {
-    Scroll() {
-      Column({ space: this.isShortWide() ? 12 : 20 }) {
-        Text('用量').fontSize(this.fs(this.isShortWide() ? 22 : 28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
-        Text(`${this.dateLine}  ${this.weekday}${this.weather.length > 0 ? `  ${this.weather}` : ''}`).fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
-        Text(this.state.status).fontSize(this.fs(13)).fontColor(this.meta()).width('100%').id('connection-status')
+    Scroll(this.usageScroller) {
+      Column({ space: this.isShortWide() ? 14 : 18 }) {
+        Text('用量').fontSize(this.fs(this.isShortWide() ? 24 : 28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
+        Row() {
+          Text(this.state.status).fontSize(this.fs(13)).fontColor(this.meta()).layoutWeight(1).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).id('connection-status')
+          if (this.rankedSources().filter((s: SyncItem): boolean => s.value.status === 'running').length > 0) {
+            Text(`${this.rankedSources().filter((s: SyncItem): boolean => s.value.status === 'running').length} 个来源任务运行中`)
+              .fontSize(this.fs(13)).fontColor(this.ink()).fontFeature('"tnum" 1').margin({ left: 12 })
+          } else {
+            Text(`${this.dateLine}  ${this.weekday}${this.weather.length > 0 ? `  ${this.weather}` : ''}`)
+              .fontSize(this.fs(13)).fontColor(this.meta()).margin({ left: 12 })
+          }
+        }.width('100%').alignItems(VerticalAlign.Center)
         if (this.unread().length > 0) {
-          Button('有事项待查看').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).width('100%').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.page = this.coercePage(PAGE_INBOX); this.touch(); }).id('attention-banner')
+          Button('有事项待查看').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).width('100%').onClick(() => { this.page = this.coercePage(PAGE_INBOX); this.touch(); }).id('attention-banner')
         }
         if (this.usage().length === 0) { this.StateCard('还没有用量采样', '当前查看权限已就绪。来源产生有效采样后会显示在这里。') }
-        if (this.usage().length > 0) { Text(usageLabel(this.usage()[0])).fontSize(this.fs(this.isShortWide() ? 14 : 16)).fontColor(this.ink()).width('100%').id('usage-value') }
-        ForEach(this.rows(), (row: CardPack) => {
-          Row({ space: 12 }) {
-            ForEach(row.cards, (card: UsageCard) => {
-              Column({ space: 8 }) {
-                Text(card.account.length > 0 ? `${card.name} · ${card.account}` : card.name).fontSize(this.fs(15)).fontColor(this.ink()).width('100%')
-                ForEach(card.rows, (item: UsageRow) => {
-                  Row() {
-                    Text(item.label).fontSize(this.fs(12)).fontColor(this.meta())
-                    Blank()
-                    Text(usageValueText(item.item)).fontSize(this.fs(this.isShortWide() ? 18 : 22)).fontColor(this.ink())
-                  }.width('100%')
-                }, (item: UsageRow): string => JSON.stringify(item))
-                if (card.rows.length > 0 && usageStale(card.rows[0].item)) {
-                  Text('旧采样 · 非实时').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
-                }
-              }.width(this.cardWidth()).padding(this.isShortWide() ? 12 : 18).backgroundColor(this.card()).borderRadius(this.radius()).border({ width: 1, color: this.line() }).alignItems(HorizontalAlign.Start)
-            }, (card: UsageCard): string => JSON.stringify(card))
+        if (this.cards().length > 0) {
+          Text('订阅窗口').fontSize(this.fs(18)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
+        }
+        ForEach(this.rows(), (row: CardPack, packIndex: number) => {
+          Row({ space: 14 }) {
+            ForEach(row.cards, (card: UsageCard, cardIndex: number) => {
+              Column() {
+                Row({ space: 10 }) {
+                  this.AgentMarkView(card.id, card.name, this.fs(22))
+                  Text(card.account.length > 0 ? `${card.name} · ${card.account}` : card.name)
+                    .fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink())
+                    .layoutWeight(1).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+                }.width('100%').alignItems(VerticalAlign.Center)
+                Column({ space: 12 }) {
+                  if (card.rows.length > 0) {
+                    this.UsageWindowSlot(card.rows[0], packIndex === 0 && cardIndex === 0)
+                  }
+                  if (card.rows.length > 1) {
+                    Row().width('100%').height(1).backgroundColor(this.line()).opacity(0.6)
+                    this.UsageWindowSlot(card.rows[1], false)
+                  }
+                }.width('100%').margin({ top: 14 }).alignItems(HorizontalAlign.Start)
+                Blank()
+              }
+                .layoutWeight(1)
+                .height(this.fs(214))
+                .padding(18)
+                .backgroundColor(this.card())
+                .borderRadius(this.radius())
+                .border({ width: 1, color: this.line() })
+                .alignItems(HorizontalAlign.Start)
+            }, (card: UsageCard): string => card.id)
+            ForEach(this.rowSpacers(row.cards.length), (_slot: number) => {
+              Column().layoutWeight(1).height(1)
+            }, (slot: number): string => `${row.id}-spacer-${slot}`)
           }.width('100%').alignItems(VerticalAlign.Top)
-        }, (row: CardPack): string => JSON.stringify(row))
+        }, (row: CardPack): string => row.id)
         Text('账号与窗口分别显示。锁屏只展示 7 天窗口。').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
       }.padding({
-        left: this.isShortWide() ? 16 : 24,
-        right: this.isShortWide() ? 16 : 24,
-        top: this.isShortWide() ? 8 : 24,
-        bottom: this.isShortWide() ? 20 : 24
-      }).width('100%').constraintSize({ maxWidth: this.isShortWide() ? 1280 : 980 }).alignItems(HorizontalAlign.Start)
+        left: this.isShortWide() ? 20 : 24,
+        right: this.isShortWide() ? 20 : 24,
+        top: this.isShortWide() ? 12 : 20,
+        bottom: 24
+      }).width('100%').constraintSize({ maxWidth: 1280 }).alignItems(HorizontalAlign.Start)
     }.align(Alignment.TopStart).layoutWeight(1).width('100%')
+      .onDidScroll((): void => { this.updateScrollCollapse(PAGE_USAGE, this.usageScroller); })
   }
   @Builder ActivityList() {
-    Scroll() {
+    Scroll(this.inboxScroller) {
       Column({ space: 14 }) {
-        Text('事项').fontSize(this.fs(28)).fontColor(this.ink()).width('100%')
+        Text('事项').fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
         Text(`${this.activities().length} 项授权事项`).fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
         if (this.activities().length === 0) { this.StateCard('暂时没有待查看事项', '有新事项时会显示在这里。查看与标记已读不会执行来源任务。') }
         ForEach(this.showHistory ? this.activities() : this.unread().concat(this.activities().filter((item: SyncItem): boolean => activityClosed(item)).slice(0, 8)), (item: SyncItem) => {
@@ -905,6 +1073,7 @@ struct Index {
         }, (item: SyncItem): string => `source-${item.id}`)
       }.padding(24).width('100%')
     }.align(Alignment.TopStart).width('100%').height('100%')
+      .onDidScroll((): void => { this.updateScrollCollapse(PAGE_INBOX, this.inboxScroller); })
   }
   @Builder Detail() {
     Scroll() {
@@ -932,9 +1101,9 @@ struct Index {
     } else { Column() { this.ActivityList() }.layoutWeight(1).width('100%') }
   }
   @Builder SettingsPage() {
-    Scroll() {
+    Scroll(this.settingsScroller) {
       Column({ space: 16 }) {
-        Text('设备配对').fontSize(this.fs(28)).fontColor(this.ink())
+        Text('设备配对').fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink())
         Text('在主人端核对配对码并批准来源和用量范围。').fontSize(this.fs(14)).fontColor(this.meta())
         TextInput({ placeholder: '局域网 HTTP 或 HTTPS 网关根地址', text: this.address }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.address = value; }).id('endpoint')
         Button('请求配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.connect(this.address); }).id('pair')
@@ -1017,6 +1186,7 @@ struct Index {
         Button('未知用量').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('unknown')).id('mock-unknown')
       }.width('100%').padding(24)
     }.align(Alignment.TopStart).layoutWeight(1).width('100%')
+      .onDidScroll((): void => { this.updateScrollCollapse(PAGE_SETTINGS, this.settingsScroller); })
   }
   private onSpeechMessage(message: SpeechSocketMessage): void {
     if (message.type !== 'presentation.speech' || this.client === null || this.speechQueue.length >= 64) return;
@@ -1346,25 +1516,10 @@ struct Index {
     return `未完成 · ${reason}`;
   }
 
-  @Builder Chrome() {
-    Column() {
-      if (this.page !== PAGE_LOCK) {
-        Row() {
-          Text('ANYVIA').fontSize(this.fs(14)).fontColor(this.accent()).letterSpacing(3)
-          Text(headerStatus(this.state.connected, this.state.lastSync)).fontSize(this.fs(13)).fontColor(this.meta()).margin({ left: 12 })
-          if (this.avatarFile.length > 0) {
-            Image(this.avatarFile).width(48).height(48).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).margin({ left: 8 })
-          }
-          Blank()
-          Button(this.page === PAGE_SETTINGS ? '完成' : '连接设置').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick(() => {
-            this.page = this.page === PAGE_SETTINGS ? this.coercePage(PAGE_USAGE) : PAGE_SETTINGS;
-            this.touch();
-          }).id('settings')
-        }.width('100%').padding({ left: this.isShortWide() ? 20 : 24, right: 12, top: this.isShortWide() ? 8 : 12, bottom: 6 })
-      }
-      Swiper() {
-        ForEach(this.visiblePageDefs(), (def: PageDef) => {
-          Column() {
+  @Builder PageSwiper() {
+    Swiper() {
+      ForEach(this.visiblePageDefs(), (def: PageDef) => {
+        Column() {
           if (def.page === PAGE_LOCK) { this.LockPage() }
           else if (def.page === PAGE_USAGE && (!this.presentationReady() || !this.state.scopes.includes('quota:view'))) { this.GatedPage('用量', 'quota:view') }
           else if (def.page === PAGE_USAGE) { this.UsagePage() }
@@ -1374,28 +1529,121 @@ struct Index {
           else if (def.page === PAGE_CONSUMPTION) { this.ConsumptionPage() }
           else if (def.page === PAGE_VOICE) { this.VoicePage() }
           else { this.SettingsPage() }
-          }.width('100%').height('100%')
-        }, (def: PageDef): string => def.id)
-      }
-        .index(Math.max(this.pageIndexOf(this.page), 0))
-        .autoPlay(false)
-        .indicator(false)
-        .loop(false)
-        .duration(280)
-        .disableSwipe(false)
-        .layoutWeight(1)
-        .onChange((index: number): void => {
-          const defs = this.visiblePageDefs();
-          if (index >= 0 && index < defs.length) { this.page = defs[index].page; this.touch(); }
-        })
-      if (this.state.error !== '') { Text(this.state.error).fontColor('#D9A441').fontSize(this.fs(13)).padding(12) }
-      if (this.page !== PAGE_VOICE) {
-        Button('问 Anyvia').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).height(52).width('90%').backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction).fontSize(this.fs(18))
-          .margin({ top: 8, bottom: 8 }).onClick((): void => { this.page = this.coercePage(PAGE_VOICE); this.touch(); }).id('voice-fab')
-      }
+        }.width('100%').height('100%')
+      }, (def: PageDef): string => def.id)
+    }
+      .index(Math.max(this.pageIndexOf(this.page), 0))
+      .autoPlay(false)
+      .indicator(false)
+      .loop(false)
+      .duration(280)
+      .disableSwipe(false)
+      .layoutWeight(1)
+      .onChange((index: number): void => {
+        const defs = this.visiblePageDefs();
+        if (index >= 0 && index < defs.length) { this.page = defs[index].page; this.touch(); }
+      })
+  }
+
+  @Builder Chrome() {
+    if (this.wideShell() && this.page !== PAGE_LOCK) {
       Row() {
+        Column({ space: 6 }) {
+          Row({ space: 8 }) {
+            this.AnyviaMarkView(24)
+            Text('Anyvia').fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink())
+          }.width('100%').padding({ left: 10, right: 8, top: 14, bottom: 14 }).alignItems(VerticalAlign.Center)
           ForEach(this.navPageDefs(), (def: PageDef) => {
-            Button(def.title).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).type(ButtonType.Normal).borderRadius(12)
+            Button(def.title).type(ButtonType.Normal).borderRadius(12)
+              .width('100%').height(44).fontSize(this.fs(14))
+              .backgroundColor(this.page === def.page ? this.buttonFill() : Color.Transparent)
+              .fontColor(this.page === def.page ? this.accent() : this.secondary())
+              .onClick(() => { this.page = this.coercePage(def.page); this.touch(); })
+              .id(`tab-${def.id}`)
+          }, (def: PageDef): string => def.id)
+          Blank()
+          if (this.page !== PAGE_VOICE) {
+            Button('问 Anyvia').type(ButtonType.Normal).borderRadius(999).height(44).width('100%')
+              .backgroundColor(this.accent())
+              .fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction)
+              .fontSize(this.fs(14))
+              .margin({ top: 8, bottom: 8 })
+              .onClick((): void => { this.page = this.coercePage(PAGE_VOICE); this.touch(); }).id('voice-fab')
+          }
+        }
+          .width(136)
+          .height('100%')
+          .padding({ left: 10, right: 10, bottom: 10 })
+          .backgroundColor(this.card())
+          .border({ width: { right: 1 }, color: this.line() })
+          .alignItems(HorizontalAlign.Start)
+        Column() {
+          Column() {
+            Row() {
+              if (this.isHeaderCollapsed() && this.currentPageTitle().length > 0) {
+                Text(this.currentPageTitle()).fontSize(this.fs(17)).fontWeight(FontWeight.Medium).fontColor(this.ink())
+              } else if (!this.state.connected) {
+                Text(headerStatus(this.state.connected, this.state.lastSync)).fontSize(this.fs(13)).fontColor(this.meta())
+              }
+              if (this.avatarFile.length > 0) {
+                Image(this.avatarFile).width(36).height(36).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).margin({ left: 8 })
+              }
+              Blank()
+              Button(this.page === PAGE_SETTINGS ? '完成' : '连接设置').type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick(() => {
+                this.page = this.page === PAGE_SETTINGS ? this.coercePage(PAGE_USAGE) : PAGE_SETTINGS;
+                this.touch();
+              }).id('settings')
+            }.width('100%').height(48).padding({ left: this.isShortWide() ? 20 : 24, right: 12 }).alignItems(VerticalAlign.Center)
+            if (this.isHeaderCollapsed()) {
+              Row().width('100%').height(1).backgroundColor(this.line())
+            }
+          }.width('100%')
+          this.PageSwiper()
+          if (this.state.error !== '') { Text(this.state.error).fontColor('#D9A441').fontSize(this.fs(13)).padding(12) }
+        }.layoutWeight(1).height('100%').alignItems(HorizontalAlign.Start)
+      }
+        .width('100%')
+        .height('100%')
+        .backgroundColor(this.canvas())
+        .padding({ top: this.avoidTop, bottom: this.avoidBottom, left: this.avoidLeft, right: this.avoidRight })
+        .onAreaChange((_: Area, area: Area): void => { this.viewportWidth = Number(area.width); this.viewportHeight = Number(area.height); })
+        .onClick((): void => { this.touch(); })
+    } else {
+      Column() {
+        if (this.page !== PAGE_LOCK) {
+          Column() {
+            Row() {
+              this.AnyviaMarkView(22)
+              Text('Anyvia').fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink()).margin({ left: 8 })
+              if (this.isHeaderCollapsed() && this.currentPageTitle().length > 0) {
+                Text('·').fontSize(this.fs(15)).fontColor(this.meta()).margin({ left: 6, right: 6 })
+                Text(this.currentPageTitle()).fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink())
+              } else if (!this.state.connected) {
+                Text(headerStatus(this.state.connected, this.state.lastSync)).fontSize(this.fs(13)).fontColor(this.meta()).margin({ left: 10 })
+              }
+              if (this.avatarFile.length > 0) {
+                Image(this.avatarFile).width(36).height(36).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).margin({ left: 8 })
+              }
+              Blank()
+              Button(this.page === PAGE_SETTINGS ? '完成' : '连接设置').type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick(() => {
+                this.page = this.page === PAGE_SETTINGS ? this.coercePage(PAGE_USAGE) : PAGE_SETTINGS;
+                this.touch();
+              }).id('settings')
+            }.width('100%').height(48).padding({ left: 20, right: 12 }).alignItems(VerticalAlign.Center)
+            if (this.isHeaderCollapsed()) {
+              Row().width('100%').height(1).backgroundColor(this.line())
+            }
+          }.width('100%')
+        }
+        this.PageSwiper()
+        if (this.state.error !== '') { Text(this.state.error).fontColor('#D9A441').fontSize(this.fs(13)).padding(12) }
+        if (this.page !== PAGE_VOICE && this.page !== PAGE_LOCK) {
+          Button('问 Anyvia').height(50).width('90%').backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction).fontSize(this.fs(17))
+            .margin({ top: 6, bottom: 6 }).onClick((): void => { this.page = this.coercePage(PAGE_VOICE); this.touch(); }).id('voice-fab')
+        }
+        Row() {
+          ForEach(this.navPageDefs(), (def: PageDef) => {
+            Button(def.title).type(ButtonType.Normal).borderRadius(12)
               .width(`${100 / Math.max(this.navPageDefs().length, 1)}%`).height(48).fontSize(this.fs(14))
               .backgroundColor(this.page === def.page ? (this.page === PAGE_LOCK ? '#4B382E' : this.buttonFill()) : Color.Transparent)
               .fontColor(this.page === PAGE_LOCK ? '#FFFFFF' : (this.page === def.page ? this.accent() : this.secondary()))
@@ -1403,13 +1651,14 @@ struct Index {
               .id(`tab-${def.id}`)
           }, (def: PageDef): string => def.id)
         }.width('100%').padding({ top: 6, bottom: 10 }).backgroundColor(this.page === PAGE_LOCK ? '#DD171C18' : this.card())
-    }.align(Alignment.TopStart).width('100%').height('100%').backgroundColor(this.page === PAGE_LOCK ? Color.Transparent : this.canvas()).padding({ top: this.avoidTop, bottom: this.avoidBottom, left: this.avoidLeft, right: this.avoidRight }).onAreaChange((_: Area, area: Area): void => { this.viewportWidth = Number(area.width); this.viewportHeight = Number(area.height); }).onClick((): void => { this.touch(); })
+      }.align(Alignment.TopStart).width('100%').height('100%').backgroundColor(this.page === PAGE_LOCK ? Color.Transparent : this.canvas()).padding({ top: this.avoidTop, bottom: this.avoidBottom, left: this.avoidLeft, right: this.avoidRight }).onAreaChange((_: Area, area: Area): void => { this.viewportWidth = Number(area.width); this.viewportHeight = Number(area.height); }).onClick((): void => { this.touch(); })
+    }
   }
   @Builder
   VoicePage() {
-    Scroll() {
+    Scroll(this.voiceScroller) {
       Column({ space: 14 }) {
-        Text('问 Anyvia').fontSize(this.fs(28)).fontColor(this.ink()).width('100%')
+        Text('问 Anyvia').fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
         Button(`${this.voiceTargetLabel} ▾`).backgroundColor(this.buttonFill()).fontColor(this.buttonText())
           .enabled(this.voicePhase === 'ready' || this.voicePhase === 'failed')
           .onClick((): void => { this.voicePicker = !this.voicePicker; this.touch(); }).id('voice-target')
@@ -1489,6 +1738,7 @@ struct Index {
         }
       }.padding(24).width('100%').alignItems(HorizontalAlign.Start)
     }.align(Alignment.TopStart).layoutWeight(1).width('100%')
+      .onDidScroll((): void => { this.updateScrollCollapse(PAGE_VOICE, this.voiceScroller); })
     if (this.voicePhase === 'recording' || this.voicePhase === 'recognizing') {
       Row({ space: 10 }) {
         Circle({ width: 10, height: 10 }).fill(this.voicePhase === 'recording' ? '#D0533C' : this.accent())
@@ -1530,9 +1780,9 @@ struct Index {
 
   @Builder
   ConsumptionPage() {
-    Scroll() {
+    Scroll(this.consumptionScroller) {
       Column({ space: 16 }) {
-        Text('消耗').fontSize(this.fs(28)).fontColor(this.ink()).width('100%')
+        Text('消耗').fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
         Row({ space: 8 }) {
           ForEach([7, 30, 90], (days: number) => {
             Button(`${days} 日`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).backgroundColor(this.consumptionDays === days ? this.buttonFill() : this.card()).fontColor(this.accent()).onClick(() => { this.consumptionDays = days; this.client?.refreshConsumption(days); }).id(`consumption-${days}`)
@@ -1563,6 +1813,7 @@ struct Index {
         Button('刷新消耗').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.refreshConsumption(this.consumptionDays); })
       }.padding(24).width('100%').alignItems(HorizontalAlign.Start)
     }.width('100%').height('100%').id('consumption-page')
+      .onDidScroll((): void => { this.updateScrollCollapse(PAGE_CONSUMPTION, this.consumptionScroller); })
   }
 
   build() {

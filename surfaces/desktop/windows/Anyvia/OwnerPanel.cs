@@ -29,6 +29,7 @@ public sealed class OwnerPanel : Form
     private readonly TaskCompletionSource navigationReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public bool IsClosingPanel => closingPreferences;
     internal string HeaderConnectionStatus { get; private set; } = "";
+    internal string HeaderPageTitle { get; private set; } = "";
     internal string? HeaderSearchKind { get; private set; }
     public event Action? HeaderChanged;
     public event Action<bool>? HeaderSearchClosed;
@@ -257,18 +258,22 @@ public sealed class OwnerPanel : Form
                 if (focused && !closingPreferences && message.EnumerateObject().Count() == 1 && message.TryGetProperty("kind", out var fullKind) && fullKind.GetString() == "fullPanel") { Close(); openFullPanel?.Invoke(); return; }
                 if (!focused && !closingPreferences && message.TryGetProperty("kind", out var headerKind)) {
                     if (headerKind.GetString() == "header") {
-                        if (message.EnumerateObject().Count() < 2 || message.EnumerateObject().Any(field => field.Name is not ("kind" or "status" or "search"))) return;
-                        string nextStatus = HeaderConnectionStatus; string? nextSearch = HeaderSearchKind;
+                        if (message.EnumerateObject().Count() < 2 || message.EnumerateObject().Any(field => field.Name is not ("kind" or "status" or "search" or "title"))) return;
+                        string nextStatus = HeaderConnectionStatus; string nextTitle = HeaderPageTitle; string? nextSearch = HeaderSearchKind;
                         if (message.TryGetProperty("status", out var headerStatus)) {
                             if (headerStatus.ValueKind != JsonValueKind.String || System.Text.Encoding.UTF8.GetByteCount(headerStatus.GetString()!) > 128 || headerStatus.GetString()!.Any(char.IsControl)) return;
                             nextStatus = headerStatus.GetString()!;
+                        }
+                        if (message.TryGetProperty("title", out var headerTitle)) {
+                            if (headerTitle.ValueKind != JsonValueKind.String || System.Text.Encoding.UTF8.GetByteCount(headerTitle.GetString()!) > 128 || headerTitle.GetString()!.Any(char.IsControl)) return;
+                            nextTitle = headerTitle.GetString()!;
                         }
                         if (message.TryGetProperty("search", out var search)) {
                             if (search.ValueKind == JsonValueKind.False) nextSearch = null;
                             else if (search.ValueKind == JsonValueKind.String && search.GetString() is "pages" or "device") nextSearch = search.GetString();
                             else return;
                         }
-                        HeaderConnectionStatus = nextStatus; HeaderSearchKind = nextSearch; HeaderChanged?.Invoke(); return;
+                        HeaderConnectionStatus = nextStatus; HeaderPageTitle = nextTitle; HeaderSearchKind = nextSearch; HeaderChanged?.Invoke(); return;
                     }
                     if (headerKind.GetString() == "searchClosed") {
                         if (message.EnumerateObject().Count() == 2 && message.TryGetProperty("returnFocus", out var focusReturn) && focusReturn.ValueKind is JsonValueKind.True or JsonValueKind.False) HeaderSearchClosed?.Invoke(focusReturn.GetBoolean());

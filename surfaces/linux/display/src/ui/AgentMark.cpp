@@ -12,6 +12,7 @@ QString marks_root() { return QStringLiteral("/var/lib/anyvia-display/marks"); }
 
 QString brand_key(const QString& id) {
     const auto hay = id.toLower();
+    if (hay.contains(QLatin1String("antigravity")) || hay.contains(QLatin1String("agy"))) return QStringLiteral("antigravity");
     if (hay.contains(QLatin1String("claude")) || hay.contains(QLatin1String("anthropic"))) return QStringLiteral("claude");
     if (hay.contains(QLatin1String("chatgpt")) || hay.contains(QLatin1String("openai")) || hay.contains(QLatin1String("codex"))) {
         return QStringLiteral("codex");
@@ -21,7 +22,8 @@ QString brand_key(const QString& id) {
         return QStringLiteral("grok_bot");
     }
     if (hay.contains(QLatin1String("grok")) || hay.contains(QLatin1String("xai"))) return QStringLiteral("grok");
-    if (hay.contains(QLatin1String("glm")) || hay.contains(QLatin1String("zai")) || hay.contains(QLatin1String("zhipu"))) {
+    if (hay.contains(QLatin1String("glm")) || hay.contains(QLatin1String("zai")) || hay.contains(QLatin1String("zhipu")) ||
+        hay.contains(QLatin1String("zcode"))) {
         return QStringLiteral("glm");
     }
     if (hay.contains(QLatin1String("devin")) || hay.contains(QLatin1String("cognition"))) return QStringLiteral("devin");
@@ -31,6 +33,7 @@ QString brand_key(const QString& id) {
     if (hay.contains(QLatin1String("deepseek")) || hay.contains(QLatin1String("dsh")) || hay.contains(QLatin1String("harness"))) {
         return QStringLiteral("deepseek");
     }
+    if (hay.contains(QLatin1String("opencode"))) return QStringLiteral("opencode");
     if (hay.contains(QLatin1String("cursor"))) return QStringLiteral("cursor");
     return {};
 }
@@ -39,11 +42,10 @@ QColor brand_tint(const QString& key, bool light) {
     if (key == QLatin1String("claude")) return QColor(0xd9, 0x77, 0x57);
     if (key == QLatin1String("codex")) return QColor(0x10, 0xa3, 0x7f);
     if (key == QLatin1String("cursor") || key == QLatin1String("grok") || key == QLatin1String("grok_bot") ||
-        key == QLatin1String("devin")) {
+        key == QLatin1String("devin") || key == QLatin1String("glm") || key == QLatin1String("opencode")) {
         return light ? QColor(0x11, 0x11, 0x11) : QColor(0xf4, 0xf4, 0xf4);
     }
-    if (key == QLatin1String("glm")) return QColor(0x38, 0x59, 0xff);
-    if (key == QLatin1String("gemini")) return QColor(0x6c, 0x8c, 0xff);
+    if (key == QLatin1String("gemini")) return QColor(0x31, 0x86, 0xff);
     if (key == QLatin1String("perplexity")) return QColor(0x20, 0x80, 0x8d);
     if (key == QLatin1String("qwen")) return QColor(0x61, 0x5c, 0xed);
     if (key == QLatin1String("deepseek")) return QColor(0x4d, 0x6b, 0xfe);
@@ -76,7 +78,8 @@ bool paint_agent_mark(QPainter* painter, const QRect& box, const QString& id, co
                          (key == QLatin1String("kimi") && !light ? QStringLiteral("kimi_on_dark") : key) +
                          QStringLiteral(".svg");
     if (!QFile::exists(file)) return false;
-    paint_svg(painter, box, file, brand_tint(key, light), key == QLatin1String("kimi"));
+    paint_svg(painter, box, file, brand_tint(key, light),
+              key == QLatin1String("kimi") || key == QLatin1String("antigravity") || key == QLatin1String("gemini"));
     return true;
 }
 

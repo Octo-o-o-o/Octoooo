@@ -42,6 +42,7 @@ html[data-product="owner"] :is(.owner-primary-pages,.owner-other-pages) button[a
 html[data-product="owner"] :is(.owner-primary-pages,.owner-other-pages) button:focus-visible{outline-offset:-3px}
 .settings-page>.settings-hub{grid-column:1/-1}
 .product-shell .settings-hub ul{list-style:none;padding:0;margin-block:var(--space-5);display:grid;gap:var(--space-2)}
+@media(min-width:720px){.product-shell .settings-hub ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}}
 .product-shell .settings-hub li{margin:0}
 .product-shell .settings-hub li>button{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:var(--space-1);width:100%;padding:var(--space-3) var(--space-4)}
 .product-shell .settings-hub li>button:hover{background:var(--panel-2);border-color:var(--muted)}
@@ -70,7 +71,7 @@ html[data-product="owner"] .product-nav .nav-tools{display:grid;gap:var(--space-
 @media(prefers-reduced-motion:reduce){.owner-other-pages .disclosure-chevron{transition:none}}
 @media(max-width:959px){
  html[data-product="owner"] .product-header{min-height:64px;padding-block: var(--space-3);gap: var(--space-2)}
- html[data-product="owner"] .product-header>span{display:none}
+ html[data-product="owner"] .product-header>span:not(.header-page-title){display:none}
  html[data-product="owner"] .product-header p{flex-basis:auto;order:0;margin: 0}
  html[data-product="owner"] .owner-product-nav{gap: var(--space-2)}
  html[data-product="owner"] .owner-product-brand{font-size:var(--font-caption)}

@@ -9,8 +9,12 @@ struct InboxPane<Accessories: View>: View {
     var onVoice: () -> Void
     @ViewBuilder var accessories: () -> Accessories
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded: Set<String> = []
     @State private var conversations: [JSONValue] = []
+    @State private var listCollapsed = false
+    @State private var detailCollapsed = false
+    @State private var detailTitle = "详情"
 
     private var unread: [SyncItem] { store.activities.filter { !activityClosed($0) } }
     private var groups: [DisplayAmbient.SourceTaskGroup] { DisplayAmbient.sourceTaskGroups(store.sources) }
@@ -24,6 +28,11 @@ struct InboxPane<Accessories: View>: View {
     private var visibleActivities: [SyncItem] { mode == .history ? store.activities : unread }
 
     var body: some View {
+        let collapsedBinding = Binding<Bool>(
+            get: { !selectedActivity.isEmpty && detailCollapsed ? true : listCollapsed },
+            set: { listCollapsed = $0 }
+        )
+        let activeHeaderTitle = !selectedActivity.isEmpty && detailCollapsed ? detailTitle : "事项"
         GeometryReader { geometry in
             if geometry.size.width >= 700 && !typeSize.isAccessibilitySize && store.presentationReady && mode != .tasks && mode != .running && mode != .attention {
                 HStack(spacing: 0) {
@@ -32,22 +41,28 @@ struct InboxPane<Accessories: View>: View {
                     if selectedActivity.isEmpty {
                         EmptyHint(title: "选择一个事项", detail: "列表与详情共享当前授权范围").frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        ActivityDetailView(store: store, id: selectedActivity).frame(maxWidth: .infinity, maxHeight: .infinity)
+                        ActivityDetailView(store: store, id: selectedActivity, collapsed: $detailCollapsed, currentTitle: $detailTitle).frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }.accessibilityIdentifier("activity-split")
             } else if selectedActivity.isEmpty {
                 list
+                    .frame(maxWidth: geometry.size.width >= 760 ? 960 : .infinity)
+                    .frame(maxWidth: .infinity)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     Button { selectedActivity = "" } label: { Label("返回事项", systemImage: "chevron.left") }
                         .padding()
                         .accessibilityIdentifier("activity-back")
-                    ActivityDetailView(store: store, id: selectedActivity)
+                    ActivityDetailView(store: store, id: selectedActivity, collapsed: $detailCollapsed, currentTitle: $detailTitle)
                 }
             }
         }
         .background(AnyviaTheme.canvas)
-        .navigationTitle("事项")
+        .onChange(of: selectedActivity) { _, next in
+            detailCollapsed = false
+            if next.isEmpty { detailTitle = "详情" }
+        }
+        .anyviaCollapsingNavigation(title: activeHeaderTitle, collapsed: collapsedBinding)
         .task(id: store.connected) {
             guard store.connected else { conversations = []; return }
             while !Task.isCancelled {
@@ -63,6 +78,11 @@ struct InboxPane<Accessories: View>: View {
 
     private var list: some View {
         List {
+            Section {
+                AnyviaLargeTitle(title: "事项", collapsed: $listCollapsed)
+            }
+            .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+            .listRowBackground(Color.clear)
             if !store.presentationReady {
                 Section {
                     SurfaceConnectionPanel(store: store)
@@ -126,6 +146,8 @@ struct InboxPane<Accessories: View>: View {
             accessories()
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .anyviaScrollTracking(collapsed: $listCollapsed, reduceMotion: reduceMotion)
         .refreshable { await store.refresh() }
     }
 
@@ -206,11 +228,17 @@ struct InboxPane<Accessories: View>: View {
 struct ActivityDetailView: View {
     @ObservedObject var store: SurfaceStore
     let id: String
+    @Binding var collapsed: Bool
+    @Binding var currentTitle: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
+        let item = store.activities.first(where: { $0.id == id })
+        let heading = item?.value.text("title", default: "有事项待查看") ?? "详情"
         ScrollView {
-            if let item = store.activities.first(where: { $0.id == id }) {
+            if let item {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text(item.value.text("title", default: "有事项待查看")).font(.largeTitle.weight(.semibold))
+                    AnyviaLargeTitle(title: heading, collapsed: $collapsed)
                     Text(item.value.text("body", default: "请在受信设备查看")).font(.body)
                     Text("查看页面不会自动标为已读，也不会执行来源任务。").font(.footnote).foregroundStyle(AnyviaTheme.muted)
                     if !store.readonly && store.scopes.contains("activity:read") {
@@ -227,7 +255,10 @@ struct ActivityDetailView: View {
             } else {
                 VStack(spacing: 12) { Text("内容已移除").font(.headline); Text("当前授权范围内不可见").font(.footnote).foregroundStyle(AnyviaTheme.muted) }.padding(24)
             }
-        }.navigationTitle("详情")
+        }
+        .anyviaScrollTracking(collapsed: $collapsed, reduceMotion: reduceMotion)
+        .onAppear { currentTitle = heading }
+        .onChange(of: heading) { _, next in currentTitle = next }
     }
 }
 

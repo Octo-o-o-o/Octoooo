@@ -132,6 +132,111 @@ extension View {
     func navigationBarHiddenCompat() -> some View {
         self.toolbar(.hidden, for: .navigationBar)
     }
+
+    @ViewBuilder
+    func anyviaScrollTracking(collapsed: Binding<Bool>, reduceMotion: Bool) -> some View {
+        if #available(iOS 18.0, *) {
+            self.onScrollGeometryChange(for: Bool.self) { geo in
+                geo.contentOffset.y + geo.contentInsets.top > 38
+            } action: { _, next in
+                guard collapsed.wrappedValue != next else { return }
+                if reduceMotion {
+                    collapsed.wrappedValue = next
+                } else {
+                    withAnimation(.easeInOut(duration: 0.18)) { collapsed.wrappedValue = next }
+                }
+            }
+        } else {
+            self.coordinateSpace(name: "anyviaScroll")
+        }
+    }
+
+    func anyviaCollapsingNavigation(title: String, collapsed: Binding<Bool>, isRoot: Bool = true) -> some View {
+        modifier(AnyviaCollapsingNavigationModifier(title: title, collapsed: collapsed, isRoot: isRoot))
+    }
+}
+
+struct AnyviaLargeTitle: View {
+    let title: String
+    @Binding var collapsed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var active = false
+
+    var body: some View {
+        Text(title)
+            .font(.largeTitle.weight(.bold))
+            .foregroundStyle(AnyviaTheme.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                if #unavailable(iOS 18.0) {
+                    GeometryReader { proxy in
+                        Color.clear
+                            .onAppear {
+                                active = true
+                                setCollapsed(proxy.frame(in: .named("anyviaScroll")).maxY < 12)
+                            }
+                            .onDisappear {
+                                if active { setCollapsed(true) }
+                            }
+                            .onChange(of: proxy.frame(in: .named("anyviaScroll")).maxY) { _, maxY in
+                                setCollapsed(maxY < 12)
+                            }
+                    }
+                }
+            }
+    }
+
+    private func setCollapsed(_ next: Bool) {
+        guard collapsed != next else { return }
+        if reduceMotion {
+            collapsed = next
+        } else {
+            withAnimation(.easeInOut(duration: 0.18)) { collapsed = next }
+        }
+    }
+}
+
+private struct AnyviaCollapsingNavigationModifier: ViewModifier {
+    let title: String
+    @Binding var collapsed: Bool
+    let isRoot: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(collapsed ? .visible : .hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: isRoot ? .topBarLeading : .principal) {
+                    HStack(spacing: 8) {
+                        if isRoot {
+                            Image("AnyviaMarkMicro")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 20, height: 16)
+                                .accessibilityHidden(true)
+                        }
+                        Text("Anyvia")
+                            .font((isRoot ? Font.headline : Font.subheadline).weight(.semibold))
+                            .foregroundStyle(isRoot ? AnyviaTheme.ink : AnyviaTheme.muted)
+                            .accessibilityHidden(!isRoot)
+                        if collapsed && !title.isEmpty {
+                            Text("·")
+                                .font(.subheadline)
+                                .foregroundStyle(AnyviaTheme.muted)
+                                .accessibilityHidden(true)
+                            Text(title)
+                                .font(.headline.weight(.medium))
+                                .foregroundStyle(AnyviaTheme.ink)
+                                .lineLimit(1)
+                                .accessibilityHidden(true)
+                                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+                        }
+                    }
+                }
+            }
+    }
 }
 
 struct ConnectionStatus: View {
@@ -151,25 +256,42 @@ struct ProviderMark: View {
     let id: String
     let name: String
     var size: CGFloat = 28
-    var body: some View {
-        Text(String(name.prefix(1)).uppercased())
-            .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(tone, in: Circle())
+
+    private var spec: (asset: String?, keepColors: Bool, tint: Color) {
+        let hay = "\(id) \(name)".lowercased()
+        if hay.contains("antigravity") || hay.contains("agy") { return ("AgentAntigravity", true, Color(red: 0.19, green: 0.53, blue: 1.0)) }
+        if hay.contains("claude") || hay.contains("anthropic") { return ("AgentClaude", false, Color(red: 0.85, green: 0.47, blue: 0.34)) }
+        if hay.contains("chatgpt") || hay.contains("openai") || hay.contains("codex") { return ("AgentCodex", false, Color(red: 0.06, green: 0.64, blue: 0.50)) }
+        if hay.contains("kimi") || hay.contains("moonshot") { return ("AgentKimi", true, Color(red: 0.09, green: 0.51, blue: 1.0)) }
+        if hay.contains("grok") || hay.contains("xai") { return ("AgentGrok", false, AnyviaTheme.ink) }
+        if hay.contains("glm") || hay.contains("zai") || hay.contains("zhipu") || hay.contains("zcode") { return ("AgentGlm", false, AnyviaTheme.ink) }
+        if hay.contains("devin") || hay.contains("cognition") { return ("AgentDevin", false, AnyviaTheme.ink) }
+        if hay.contains("gemini") { return ("AgentGemini", true, Color(red: 0.19, green: 0.53, blue: 1.0)) }
+        if hay.contains("perplexity") { return ("AgentPerplexity", false, Color(red: 0.13, green: 0.50, blue: 0.55)) }
+        if hay.contains("qwen") || hay.contains("tongyi") { return ("AgentQwen", false, Color(red: 0.38, green: 0.36, blue: 0.93)) }
+        if hay.contains("deepseek") || hay.contains("dsh") || hay.contains("harness") { return ("AgentDeepseek", false, Color(red: 0.30, green: 0.42, blue: 1.0)) }
+        if hay.contains("opencode") { return ("AgentOpencode", false, AnyviaTheme.ink) }
+        if hay.contains("cursor") { return ("AgentCursor", false, AnyviaTheme.ink) }
+        return (nil, false, Color.accentColor)
     }
-    private var tone: Color {
-        switch (id.lowercased().split(separator: ":").first.map(String.init) ?? id.lowercased()) {
-        case "antigravity": return Color(red: 0.26, green: 0.52, blue: 0.96)
-        case "claude": return Color(red: 0.85, green: 0.45, blue: 0.28)
-        case "codex": return Color(red: 0.20, green: 0.62, blue: 0.45)
-        case "cursor": return Color(red: 0.18, green: 0.20, blue: 0.24)
-        case "grok": return Color(red: 0.55, green: 0.38, blue: 0.85)
-        case "kimi": return Color(red: 0.25, green: 0.48, blue: 0.90)
-        case "zai", "glm": return Color(red: 0.18, green: 0.62, blue: 0.68)
-        case "devin": return Color(red: 0.35, green: 0.32, blue: 0.78)
-        case "grok-bot": return Color(red: 0.72, green: 0.32, blue: 0.55)
-        default: return Color.accentColor
+
+    var body: some View {
+        let resolved = spec
+        if let asset = resolved.asset {
+            Image(asset)
+                .renderingMode(resolved.keepColors ? .original : .template)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(resolved.tint)
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else {
+            Text(String(name.prefix(1)).uppercased())
+                .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: size, height: size)
+                .background(resolved.tint, in: RoundedRectangle(cornerRadius: size * 0.25, style: .continuous))
+                .accessibilityHidden(true)
         }
     }
 }

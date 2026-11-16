@@ -30,6 +30,7 @@ struct SurfaceView: View {
     @State private var idleTick = 0
     @State private var voiceKeyboard = false
     @State private var pageMenuShown = false
+    @State private var focusCollapsed = false
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var colorContrast
@@ -218,7 +219,7 @@ struct SurfaceView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 Text("现在").font(.subheadline).foregroundStyle(.secondary)
-                Text("接着，说。").font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                AnyviaLargeTitle(title: "接着，说。", collapsed: $focusCollapsed)
                 Text("录下想法，核对目标，再把这一句交给 Agent。")
                     .foregroundStyle(.secondary)
                 if !store.connected { SurfaceConnectionPanel(store: store) }
@@ -238,6 +239,8 @@ struct SurfaceView: View {
             }.padding(24).frame(maxWidth: 840, alignment: .leading).frame(maxWidth: .infinity)
         }
         .background(AnyviaTheme.canvas)
+        .anyviaScrollTracking(collapsed: $focusCollapsed, reduceMotion: reduceMotion)
+        .anyviaCollapsingNavigation(title: "接着，说。", collapsed: $focusCollapsed)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("其他功能") {
@@ -412,14 +415,8 @@ struct SurfaceView: View {
             .foregroundStyle(.primary).contentShape(Rectangle())
     }
 
-    private func detailPage<Content: View>(_ title: String, requiresConnection: Bool = false, @ViewBuilder content: () -> Content) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if requiresConnection && !store.presentationReady { SurfaceConnectionPanel(store: store) }
-                else { content().frame(maxWidth: .infinity, alignment: .leading).padding(20)
-                    .background(AnyviaTheme.card, in: RoundedRectangle(cornerRadius: 22)) }
-            }.padding(20).frame(maxWidth: 800).frame(maxWidth: .infinity)
-        }.background(AnyviaTheme.canvas).navigationTitle(title)
+    private func detailPage<Content: View>(_ title: String, requiresConnection: Bool = false, @ViewBuilder content: @escaping () -> Content) -> some View {
+        AnyviaDetailContainer(store: store, title: title, requiresConnection: requiresConnection, content: content)
     }
 
     private func openPersonalEntry(){
@@ -755,10 +752,44 @@ private struct ConsumptionPlot: View {
     }
 }
 
+private struct AnyviaDetailContainer<Content: View>: View {
+    @ObservedObject var store: SurfaceStore
+    let title: String
+    let requiresConnection: Bool
+    @ViewBuilder var content: () -> Content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var collapsed = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                AnyviaLargeTitle(title: title, collapsed: $collapsed)
+                if requiresConnection && !store.presentationReady {
+                    SurfaceConnectionPanel(store: store)
+                } else {
+                    content()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(20)
+                        .background(AnyviaTheme.card, in: RoundedRectangle(cornerRadius: 22))
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: 880, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .background(AnyviaTheme.canvas)
+        .anyviaScrollTracking(collapsed: $collapsed, reduceMotion: reduceMotion)
+        .anyviaCollapsingNavigation(title: title, collapsed: $collapsed, isRoot: false)
+    }
+}
+
 private struct ConsumptionPane: View {
     @ObservedObject var store: SurfaceStore
     let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var source = "all"
+    @State private var titleCollapsed = false
     private func count(_ value: Double?) -> String {
         guard let value, value.isFinite else { return "—" }
         return value.formatted(.number.precision(.fractionLength(0)))
@@ -821,6 +852,7 @@ private struct ConsumptionPane: View {
         let today = series.last ?? ConsumptionDay(day: "", tokens: nil, micro: nil)
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                AnyviaLargeTitle(title: "消耗", collapsed: $titleCollapsed)
                 if !store.presentationReady {
                     SurfaceConnectionPanel(store: store)
                 } else if !store.scopes.contains("consumption:view") {
@@ -835,16 +867,17 @@ private struct ConsumptionPane: View {
                             ForEach(tools, id: \.self) { tool in sourceChip(name(tool), tool, selected) }
                         }
                     }
-                    HStack(alignment: .top, spacing: 28) {
-                        figure("今日 Token", count(today.tokens), "consumption-today-token")
-                        figure("今日参考金额", money(today.micro), "consumption-today-money")
+                    HStack(alignment: .top, spacing: 16) {
+                        figure("今日 Token", count(today.tokens), "consumption-today-token", carded: horizontalSizeClass == .regular)
+                        figure("今日参考金额", money(today.micro), "consumption-today-money", carded: horizontalSizeClass == .regular)
                     }
                     ConsumptionPlot(series: series)
                 }
-            }.padding(24).frame(maxWidth: 980, alignment: .leading).frame(maxWidth: .infinity)
+            }.padding(24).frame(maxWidth: 1080, alignment: .leading).frame(maxWidth: .infinity)
         }
         .background(AnyviaTheme.canvas)
-        .navigationTitle("消耗")
+        .anyviaScrollTracking(collapsed: $titleCollapsed, reduceMotion: reduceMotion)
+        .anyviaCollapsingNavigation(title: "消耗", collapsed: $titleCollapsed)
         .accessibilityIdentifier("consumption-page")
         .task(id: "\(active):\(store.connected)") {
             guard active else { store.clearConsumption(); return }
@@ -863,11 +896,18 @@ private struct ConsumptionPane: View {
             .foregroundStyle(selected == id ? AnyviaTheme.onAccent : AnyviaTheme.ink)
             .accessibilityIdentifier("consumption-source-\(id)")
     }
-    private func figure(_ label: String, _ value: String, _ identifier: String) -> some View {
+    private func figure(_ label: String, _ value: String, _ identifier: String, carded: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(.subheadline).foregroundStyle(.secondary)
             Text(value).font(.system(size: 40, weight: .medium, design: .rounded)).monospacedDigit().accessibilityIdentifier(identifier)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(carded ? 18 : 0)
+        .background {
+            if carded {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(AnyviaTheme.card)
+            }
+        }
     }
 }
 #endif

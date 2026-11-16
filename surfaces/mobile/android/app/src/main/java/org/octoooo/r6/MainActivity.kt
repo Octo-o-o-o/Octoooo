@@ -36,15 +36,32 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
@@ -235,71 +252,173 @@ class MainActivity:ComponentActivity(){
     }
     SideEffect { generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window?.let{window->WindowCompat.getInsetsController(window,window.decorView).apply{isAppearanceLightStatusBars=eink||isLight;isAppearanceLightNavigationBars=eink||isLight}} }
     LaunchedEffect(eink){client.setManualRefresh(eink)}
+    CompositionLocalProvider(LocalDisplayPalette provides p) {
     MaterialTheme(colorScheme=colors){
-        Scaffold(bottomBar={if(!focusExperience && !pairing)Column {
-            if(tab != 5) Button(onClick={tab=5;settings=false;selected=null}, modifier=Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=8.dp).heightIn(min=52.dp).testTag("voice-fab")) {
-                Icon(Icons.Outlined.Mic, null);Spacer(Modifier.width(8.dp));Text("问 Anyvia",style=MaterialTheme.typography.titleMedium)
-            }
-            NavigationBar { pages.visible().filter { it != SurfacePage.Voice && it != SurfacePage.Sources }.forEach { page ->
-                NavigationBarItem(selected=if(page==SurfacePage.Settings)settings else tab==page.tabIndex&&!settings,
-                    onClick={if(page==SurfacePage.Settings)settings=true else{tab=page.tabIndex;settings=false};selected=null},
-                    icon={Icon(when(page){SurfacePage.Usage->Icons.Outlined.BarChart;SurfacePage.Inbox->Icons.Outlined.Checklist;SurfacePage.Consumption->Icons.Outlined.Insights;SurfacePage.Personal->Icons.Outlined.Folder;else->Icons.Outlined.Settings},null)},
-                    label={Text(page.title,maxLines=1)},modifier=Modifier.testTag("tab-${page.tabIndex}"))
-            }}
-        }}){padding->
-            if (pairing) when {
-                state.pairingCompleted -> PairingSuccessPage(onDone={finishPairing()},modifier=Modifier.padding(padding))
-                state.pairingInProgress -> PairingWaitingPage(state,onCancel={client.cancelPairing()},onClose={closePairing()},modifier=Modifier.padding(padding))
-                else -> PairingPage(state, endpoint, { endpoint=it }, onBack={closePairing()}, onConnect={client.connect(endpoint)},
-                    onScan=scanPairing, onRestore={client.restore()}, onClearPairing=onClearPairing, modifier=Modifier.padding(padding))
-            }
-            else Column(Modifier.padding(padding).fillMaxSize().background(colors.background)){
-                Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("Anyvia",style=MaterialTheme.typography.titleMedium,color=colors.onSurface);TextButton(onClick={settings=true},modifier=Modifier.testTag("settings")){Text("连接设置")}}
-                if(focusExperience) Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.SpaceBetween){
-                    TextButton(onClick={tab=-1;selected=null}){Text("现在")}
-                    Box {
-                        TextButton(onClick={focusMenu=true}){Text("其他功能")}
-                        DropdownMenu(expanded=focusMenu,onDismissRequest={focusMenu=false}){
-                            pages.visible().filter{it!=SurfacePage.Settings}.forEach{page->DropdownMenuItem(text={Text(page.title)},onClick={tab=page.tabIndex;selected=null;focusMenu=false})}
-                            DropdownMenuItem(text={Text("返回原首页")},onClick={focusExperience=false;tab=0;focusMenu=false})
+        var collapsedTitle by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(tab, selected, pairing, focusExperience) { collapsedTitle = null }
+        val navPages = pages.visible().filter { it != SurfacePage.Voice && it != SurfacePage.Sources }
+        fun navIcon(page: SurfacePage) = when (page) {
+            SurfacePage.Usage -> Icons.Outlined.BarChart
+            SurfacePage.Inbox -> Icons.Outlined.Checklist
+            SurfacePage.Consumption -> Icons.Outlined.Insights
+            SurfacePage.Personal -> Icons.Outlined.Folder
+            else -> Icons.Outlined.Settings
+        }
+        BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
+            val wideShell = maxWidth >= 600.dp
+            val darkChrome = !eink && !isLight
+            Scaffold(
+                containerColor = colors.background,
+                floatingActionButton = {
+                    if (wideShell && !focusExperience && !pairing && tab != 5) {
+                        ExtendedFloatingActionButton(
+                            onClick = { tab = 5; settings = false; selected = null },
+                            icon = { Icon(Icons.Outlined.Mic, null) },
+                            text = { Text("问 Anyvia", style = MaterialTheme.typography.titleMedium) },
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary,
+                            modifier = Modifier.heightIn(min = 52.dp).testTag("voice-fab"),
+                        )
+                    }
+                },
+                bottomBar = {
+                    if (!wideShell && !focusExperience && !pairing) Column {
+                        if (tab != 5) Button(
+                            onClick = { tab = 5; settings = false; selected = null },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 52.dp).testTag("voice-fab"),
+                        ) {
+                            Icon(Icons.Outlined.Mic, null); Spacer(Modifier.width(8.dp)); Text("问 Anyvia", style = MaterialTheme.typography.titleMedium)
+                        }
+                        NavigationBar {
+                            navPages.forEach { page ->
+                                NavigationBarItem(
+                                    selected = if (page == SurfacePage.Settings) settings else tab == page.tabIndex && !settings,
+                                    onClick = { if (page == SurfacePage.Settings) settings = true else { tab = page.tabIndex; settings = false }; selected = null },
+                                    icon = { Icon(navIcon(page), null) },
+                                    label = { Text(page.title, maxLines = 1) },
+                                    modifier = Modifier.testTag("tab-${page.tabIndex}"),
+                                )
+                            }
                         }
                     }
+                },
+            ) { padding ->
+                if (pairing) when {
+                    state.pairingCompleted -> PairingSuccessPage(eink = eink, onDark = darkChrome, onDone = { finishPairing() }, modifier = Modifier.padding(padding))
+                    state.pairingInProgress -> PairingWaitingPage(state, eink = eink, onDark = darkChrome, onCancel = { client.cancelPairing() }, onClose = { closePairing() }, modifier = Modifier.padding(padding))
+                    else -> PairingPage(state, endpoint, { endpoint = it }, eink = eink, onDark = darkChrome, onBack = { closePairing() }, onConnect = { client.connect(endpoint) },
+                        onScan = scanPairing, onRestore = { client.restore() }, onClearPairing = onClearPairing, modifier = Modifier.padding(padding))
                 }
-                avatar?.let { Image(it.asImageBitmap(), "当前形象", Modifier.padding(start=20.dp).size(64.dp)) }
-                val requiredScope=when(tab){0->"quota:view";1,2->"activity:view";3->"consumption:view";else->null}
-                if(requiredScope != null && (!state.presentationReady || requiredScope !in state.scopes)) {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
-                        Text(SurfacePage.byTab(tab)?.title.orEmpty(),style=MaterialTheme.typography.headlineLarge)
-                        if(!state.presentationReady) SurfaceConnectionCard(state){openPairing(false)}
-                        else SurfaceStateCard("尚未授权查看${SurfacePage.byTab(tab)?.title.orEmpty()}","设备已连接。请在网关管理页授予相应范围，授权后再刷新。",Icons.Outlined.Lock,actionTitle="查看连接设置",action={settings=true})
+                else Row(Modifier.padding(padding).fillMaxSize().background(colors.background)) {
+                    if (wideShell && !focusExperience) {
+                        NavigationRail(
+                            containerColor = colors.surface.copy(alpha = 0.55f),
+                            header = {
+                                Column(
+                                    modifier = Modifier.padding(top = 10.dp, bottom = 6.dp).testTag("rail-brand"),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    AnyviaMark(size = 26.dp, onDark = darkChrome)
+                                    Text(
+                                        "Anyvia",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.onSurface,
+                                        maxLines = 1,
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
+                        ) {
+                            Spacer(Modifier.height(6.dp))
+                            navPages.forEach { page ->
+                                NavigationRailItem(
+                                    selected = if (page == SurfacePage.Settings) settings else tab == page.tabIndex && !settings,
+                                    onClick = { if (page == SurfacePage.Settings) settings = true else { tab = page.tabIndex; settings = false }; selected = null },
+                                    icon = { Icon(navIcon(page), null) },
+                                    label = { Text(page.title, maxLines = 1) },
+                                    modifier = Modifier.testTag("tab-${page.tabIndex}"),
+                                )
+                            }
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        VerticalDivider(color = colors.outlineVariant.copy(alpha = 0.55f))
                     }
-                } else when(tab){
-                    -1->PersonalSummaryScreen(client,state,draftEntry,focused=true){openPairing(false)}
-                    6->PersonalSummaryScreen(client,state,draftEntry){openPairing(false)}
-                    3->ConsumptionPane(client,state,!settings,display=false)
-                    5->CompanionVoicePane(client,onRequestMic)
-                    0->UsageScreen(state,eink){tab=if(!pages.isHidden(SurfacePage.Inbox))SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull{it!=SurfacePage.Settings}?:SurfacePage.Usage).tabIndex}
-                    1->Column {
-                      if(!pages.isHidden(SurfacePage.Sources)) TextButton(onClick={tab=2},modifier=Modifier.padding(horizontal=16.dp).testTag("tab-2")){Icon(Icons.Outlined.AccountTree,null);Spacer(Modifier.width(8.dp));Text("查看来源任务")}
-                      BoxWithConstraints(Modifier.fillMaxSize()){
-                        val activities=state.items.filter{it.kind=="activity"}
-                        if(maxWidth>=700.dp){Row{
-                            ActivityList(activities,{selected=it},Modifier.weight(0.45f))
-                            DetailScreen(state,selected,client,Modifier.weight(0.55f))
-                        }}else if(selected!=null){Column{TextButton(onClick={selected=null}){Text("返回事项")};DetailScreen(state,selected,client,Modifier.weight(1f))}}
-                        else ActivityList(activities,{selected=it},Modifier.fillMaxSize())
-                      }
-                    }
-                    2->LazyColumn(contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)){
-                        item{TextButton(onClick={tab=1}){Text("返回事项")};Text("来源",style=MaterialTheme.typography.headlineLarge);Text("读态不改变来源任务状态",color=colors.onSurfaceVariant)}
-                        val sources=state.items.filter{it.kind=="source"}.sortedWith(compareBy<SyncItem>{sourceOrder(it)}.thenByDescending{it.value.optString("source_observed_at")})
-                        if(sources.isEmpty())item{SurfaceStateCard("暂无已授权来源","已连接的来源任务会显示在这里。",Icons.Outlined.AccountTree)}
-                        items(sources,key={it.key}){item->Card{Column(Modifier.padding(20.dp)){Text(item.value.optString("title","受限来源"));Text(sourceLabel(item.value.optString("status")));Text(availabilityLabel(item.value.optString("availability","合成观测")),style=MaterialTheme.typography.labelSmall)}}}
+                    Column(Modifier.weight(1f).fillMaxHeight().background(colors.background)) {
+                        SurfaceTopBar(
+                            collapsedTitle = collapsedTitle,
+                            eink = eink,
+                            showBrand = !wideShell || focusExperience,
+                            onDark = darkChrome,
+                            showSettings = true,
+                            onSettings = { settings = true },
+                        )
+                        if (focusExperience) Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            TextButton(onClick = { tab = -1; selected = null }) { Text("现在") }
+                            Box {
+                                TextButton(onClick = { focusMenu = true }) { Text("其他功能") }
+                                DropdownMenu(expanded = focusMenu, onDismissRequest = { focusMenu = false }) {
+                                    pages.visible().filter { it != SurfacePage.Settings }.forEach { page -> DropdownMenuItem(text = { Text(page.title) }, onClick = { tab = page.tabIndex; selected = null; focusMenu = false }) }
+                                    DropdownMenuItem(text = { Text("返回原首页") }, onClick = { focusExperience = false; tab = 0; focusMenu = false })
+                                }
+                            }
+                        }
+                        avatar?.let { Image(it.asImageBitmap(), "当前形象", Modifier.padding(start = 20.dp).size(64.dp)) }
+                        val requiredScope = when (tab) { 0 -> "quota:view"; 1, 2 -> "activity:view"; 3 -> "consumption:view"; else -> null }
+                        if (requiredScope != null && (!state.presentationReady || requiredScope !in state.scopes)) {
+                            val gateTitle = SurfacePage.byTab(tab)?.title.orEmpty()
+                            val gateScroll = rememberScrollState()
+                            val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
+                            val gateCollapsed by remember(gateScroll, thresholdPx) { derivedStateOf { gateScroll.value > thresholdPx } }
+                            LaunchedEffect(gateCollapsed, gateTitle) { collapsedTitle = if (gateCollapsed && gateTitle.isNotEmpty()) gateTitle else null }
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                Column(Modifier.widthIn(max = 720.dp).fillMaxSize().verticalScroll(gateScroll).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                                    Text(gateTitle, style = MaterialTheme.typography.headlineLarge)
+                                    if (!state.presentationReady) SurfaceConnectionCard(state) { openPairing(false) }
+                                    else SurfaceStateCard("尚未授权查看$gateTitle", "设备已连接。请在网关管理页授予相应范围，授权后再刷新。", Icons.Outlined.Lock, actionTitle = "查看连接设置", action = { settings = true })
+                                }
+                            }
+                        } else when (tab) {
+                            -1 -> PersonalSummaryScreen(client, state, draftEntry, focused = true, onTitleCollapsed = { collapsedTitle = it }) { openPairing(false) }
+                            6 -> PersonalSummaryScreen(client, state, draftEntry, onTitleCollapsed = { collapsedTitle = it }) { openPairing(false) }
+                            3 -> ConsumptionPane(client, state, !settings, display = false, onTitleCollapsed = { collapsedTitle = it })
+                            5 -> CompanionVoicePane(client, onRequestMic, onTitleCollapsed = { collapsedTitle = it })
+                            0 -> UsageScreen(state, eink, onTitleCollapsed = { collapsedTitle = it }) {
+                                tab = if (!pages.isHidden(SurfacePage.Inbox)) SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull { it != SurfacePage.Settings } ?: SurfacePage.Usage).tabIndex
+                            }
+                            1 -> Column(Modifier.fillMaxSize()) {
+                                if (!pages.isHidden(SurfacePage.Sources)) TextButton(onClick = { tab = 2 }, modifier = Modifier.padding(horizontal = 16.dp).testTag("tab-2")) { Icon(Icons.Outlined.AccountTree, null); Spacer(Modifier.width(8.dp)); Text("查看来源任务") }
+                                BoxWithConstraints(Modifier.fillMaxSize()) {
+                                    val activities = state.items.filter { it.kind == "activity" }
+                                    if (maxWidth >= 600.dp) {
+                                        var listCollapsed by remember { mutableStateOf(false) }
+                                        var detailCollapsedTitle by remember { mutableStateOf<String?>(null) }
+                                        LaunchedEffect(listCollapsed, detailCollapsedTitle) {
+                                            collapsedTitle = detailCollapsedTitle ?: if (listCollapsed) "事项" else null
+                                        }
+                                        Row(Modifier.fillMaxSize()) {
+                                            ActivityList(activities, { selected = it }, Modifier.weight(0.42f).fillMaxHeight(), onTitleCollapsed = { listCollapsed = it != null })
+                                            VerticalDivider(color = colors.outlineVariant.copy(alpha = 0.55f))
+                                            DetailScreen(state, selected, client, Modifier.weight(0.58f).fillMaxHeight(), onTitleCollapsed = { detailCollapsedTitle = it })
+                                        }
+                                    } else if (selected != null) {
+                                        Column(Modifier.fillMaxSize()) {
+                                            TextButton(onClick = { selected = null }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("返回事项") }
+                                            DetailScreen(state, selected, client, Modifier.weight(1f).fillMaxWidth(), onTitleCollapsed = { collapsedTitle = it })
+                                        }
+                                    } else {
+                                        ActivityList(activities, { selected = it }, Modifier.fillMaxSize(), onTitleCollapsed = { collapsedTitle = it })
+                                    }
+                                }
+                            }
+                            2 -> SourcesScreen(state, colors, onBack = { tab = 1 }, onTitleCollapsed = { collapsedTitle = it })
+                        }
                     }
                 }
             }
         }
-        if(settings){ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={settings=false}){Column(Modifier.fillMaxWidth().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        if(settings){ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),sheetMaxWidth=640.dp,onDismissRequest={settings=false}){Column(Modifier.fillMaxWidth().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
             Button(onClick={focusExperience=true;tab=-1;settings=false;selected=null},modifier=Modifier.testTag("enable-focus-home")){Text("体验当前意图首页")}
             Text("外观",style=MaterialTheme.typography.headlineSmall)
             Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -344,105 +463,360 @@ class MainActivity:ComponentActivity(){
             confirmButton={TextButton(onClick={client.clearAttentionNotice()}){Text("知道了")}})
         state.error?.let{message->AlertDialog(onDismissRequest={client.clearError()},title={Text("请求未完成")},text={Text(message)},confirmButton={TextButton(onClick={client.clearError()}){Text("知道了")}})}
     }
-}
-@Composable private fun PairingPage(state:SurfaceState,endpoint:String,onEndpoint:(String)->Unit,onBack:()->Unit,onConnect:()->Unit,onScan:()->Unit,onRestore:()->Unit,onClearPairing:()->Unit,modifier:Modifier=Modifier){
-    val focus=LocalFocusManager.current
-    val keyboard=LocalSoftwareKeyboardController.current
-    var confirmClear by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(24.dp).testTag("pairing-page"),verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        TextButton(onClick=onBack,modifier=Modifier.testTag("pairing-back")){Text("返回")}
-        Text("连接我的网关",style=MaterialTheme.typography.headlineLarge)
-        Text("扫描电脑上显示的二维码，或输入网关地址。然后在电脑上核对配对码并同意。",color=MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick=onScan,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("scan-pairing")){Icon(Icons.Outlined.QrCodeScanner,null);Spacer(Modifier.width(8.dp));Text("扫描二维码")}
-        OutlinedTextField(value=endpoint,onValueChange=onEndpoint,label={Text("HTTPS 网关地址")},singleLine=true,
-            keyboardOptions=KeyboardOptions(imeAction=ImeAction.Done),keyboardActions=KeyboardActions(onDone={focus.clearFocus();keyboard?.hide()}),
-            modifier=Modifier.fillMaxWidth().testTag("endpoint"))
-        OutlinedButton(onClick=onConnect,enabled=endpoint.isNotBlank(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("pair")){Text("请求配对")}
-        state.pairingCode?.let { Text(it,fontSize=32.sp,modifier=Modifier.testTag("pairing-code"));Text("请在电脑上核对相同的配对码并同意。") }
-        Text(state.status,modifier=Modifier.testTag("connection-status"),color=MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick=onRestore){Text("恢复配对")};TextButton(onClick={confirmClear=true}){Text("清除配对")}}
-    }
-    if(confirmClear)AlertDialog(onDismissRequest={confirmClear=false},title={Text("清除这台设备的配对？")},text={Text("本机保存的网关凭据将被清除；再次连接需要重新获得网关批准。")},confirmButton={TextButton(onClick={confirmClear=false;onClearPairing()}){Text("清除配对")}},dismissButton={TextButton(onClick={confirmClear=false}){Text("取消")}})
-}
-@Composable private fun PairingWaitingPage(state:SurfaceState,onCancel:()->Unit,onClose:()->Unit,modifier:Modifier=Modifier){
-    val code=state.pairingCode
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(24.dp).testTag("pairing-waiting"),verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        TextButton(onClick=onClose,modifier=Modifier.testTag("pairing-close")){Text("关闭")}
-        Text(if(code==null) "正在连接网关" else "等待网关同意",style=MaterialTheme.typography.headlineLarge)
-        if(code==null) CircularProgressIndicator(modifier=Modifier.size(32.dp))
-        else {
-            Text("请在电脑上核对相同的配对码，然后同意这台设备。",color=MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(code,fontSize=36.sp,modifier=Modifier.testTag("pairing-code"))
-        }
-        Text(state.status,modifier=Modifier.testTag("connection-status"),color=MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton(onClick=onCancel,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("pairing-cancel")){Text("取消配对")}
     }
 }
-@Composable private fun PairingSuccessPage(onDone:()->Unit,modifier:Modifier=Modifier){
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(24.dp).testTag("pairing-success"),verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        Icon(Icons.Outlined.CheckCircle,null,modifier=Modifier.size(48.dp),tint=MaterialTheme.colorScheme.primary)
-        Text("配对成功",style=MaterialTheme.typography.headlineLarge)
-        Text("这台设备已连接到你的网关。你可以在网关中管理设备的访问范围。",color=MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick=onDone,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("pairing-done")){Text("完成")}
-    }
-}
-@Composable private fun UsageScreen(state:SurfaceState,eink:Boolean,attention:()->Unit){
-    var clock by remember{mutableStateOf(LocalTime.now())}
-    LaunchedEffect(eink){while(!eink){clock=LocalTime.now();delay(60000)}}
-    val tickNow=remember(clock){java.time.Instant.now()}
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)){
-        Text("用量",style=MaterialTheme.typography.headlineLarge)
-        Text(if(eink)"页面时间 · 手动刷新"else state.status,style=MaterialTheme.typography.bodySmall)
-        if(state.items.any{it.kind=="activity" && it.value.isNull("read_at")})OutlinedButton(onClick=attention,modifier=Modifier.fillMaxWidth().testTag("attention-banner")){Text("有事项待查看")}
-        val running=state.items.count{it.kind=="source" && it.value.optString("status")=="running"}
-        if(running>0)Text("$running 个来源任务运行中")
-        Text("订阅窗口",style=MaterialTheme.typography.titleLarge)
-        val usage=state.items.filter{it.kind=="usage"}
-        val cards=UsageBoard.cards(usage)
-        if(cards.isEmpty())SurfaceStateCard("还没有用量采样","当前查看权限已就绪。来源产生有效采样后会显示在这里。",Icons.Outlined.BarChart,modifier=Modifier.testTag("empty-usage"))
-        cards.forEach{card->Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
-            Column(Modifier.padding(horizontal=20.dp,vertical=18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                    AgentMark(card.id,card.name,24.dp)
-                    Text(card.name,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
-                    if(card.account.isNotEmpty())Text(card.account,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
+@Composable private fun SurfaceTopBar(
+    collapsedTitle: String?,
+    eink: Boolean,
+    showBrand: Boolean = true,
+    onDark: Boolean = false,
+    showSettings: Boolean,
+    onSettings: () -> Unit = {},
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().background(colors.background)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = if (showBrand) 20.dp else 24.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                Modifier.weight(1f).padding(end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (showBrand) {
+                    AnyviaMark(size = 22.dp, onDark = onDark)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Anyvia", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                 }
-                card.rows.forEachIndexed{index,(rowLabel,item)->
-                    if(index>0)HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.45f))
-                    val stale=UsageText.stale(item,tickNow)
-                    val countdown=if(eink)"" else UsageText.resetCountdown(item,tickNow)
-                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
-                            Column(Modifier.weight(1f).padding(end=12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)){
-                                Text(rowLabel,style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.Medium)
-                                if(countdown.isNotEmpty())Text(countdown,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                if (eink) {
+                    if (!collapsedTitle.isNullOrBlank()) {
+                        Text(
+                            if (showBrand) " · $collapsedTitle" else collapsedTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = if (showBrand) FontWeight.Medium else FontWeight.SemiBold,
+                            color = colors.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag("header-page-title"),
+                        )
+                    }
+                } else {
+                    AnimatedVisibility(
+                        visible = !collapsedTitle.isNullOrBlank(),
+                        enter = fadeIn() + slideInVertically { it / 3 },
+                        exit = fadeOut() + slideOutVertically { it / 3 },
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (showBrand) {
+                                Text(" · ", style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
                             }
-                            Text(UsageText.label(item),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,modifier=Modifier.testTag("usage-value"))
+                            Text(
+                                collapsedTitle.orEmpty(),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = if (showBrand) FontWeight.Medium else FontWeight.SemiBold,
+                                color = colors.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.testTag("header-page-title"),
+                            )
                         }
-                        val value=item.value.optDouble("value",Double.NaN)
-                        if(item.value.optString("metric","used_percent")=="used_percent" && value.isFinite() && value>=0){
-                            LinearProgressIndicator(progress={value.coerceIn(0.0,100.0).toFloat()/100f},modifier=Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)))
-                        }
-                        if(stale)Text("旧采样 · 非实时",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.error)
                     }
                 }
             }
-        }}
-        Text("账号与窗口分别显示。重置后等待新采样，不自动归零。",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if (showSettings) {
+                TextButton(onClick = onSettings, modifier = Modifier.testTag("settings")) { Text("连接设置") }
+            }
+        }
+        if (!collapsedTitle.isNullOrBlank()) {
+            HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
+        }
     }
 }
-@Composable private fun ActivityList(items:List<SyncItem>,select:(String)->Unit,modifier:Modifier){
-    LazyColumn(modifier,contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-        item{Text("事项",style=MaterialTheme.typography.headlineLarge);Text("${items.size} 项授权事项")}
-        if(items.isEmpty())item{SurfaceStateCard("暂时没有待查看事项","有新事项时会显示在这里。查看与标记已读不会执行来源任务。",Icons.Outlined.Inbox)}
+
+@Composable private fun SourcesScreen(state: SurfaceState, colors: ColorScheme, onBack: () -> Unit, onTitleCollapsed: (String?) -> Unit) {
+    val gridState = rememberLazyStaggeredGridState()
+    val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
+    val collapsed by remember(gridState, thresholdPx) {
+        derivedStateOf { gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset > thresholdPx }
+    }
+    LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "来源" else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    val sources = state.items.filter { it.kind == "source" }.sortedWith(compareBy<SyncItem> { sourceOrder(it) }.thenByDescending { it.value.optString("source_observed_at") })
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val columns = when {
+            maxWidth >= 960.dp -> 3
+            maxWidth >= 560.dp -> 2
+            else -> 1
+        }
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Fixed(columns),
+            state = gridState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 24.dp, top = 12.dp, end = 24.dp, bottom = if (columns >= 2) 88.dp else 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalItemSpacing = 16.dp,
+        ) {
+            item(key = "header", span = StaggeredGridItemSpan.FullLine) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(onClick = onBack) { Text("返回事项") }
+                    Text("来源", style = MaterialTheme.typography.headlineLarge)
+                    Text("读态不改变来源任务状态", color = colors.onSurfaceVariant)
+                }
+            }
+            if (sources.isEmpty()) {
+                item(key = "empty", span = StaggeredGridItemSpan.FullLine) {
+                    SurfaceStateCard("暂无已授权来源", "已连接的来源任务会显示在这里。", Icons.Outlined.AccountTree)
+                }
+            }
+            items(sources, key = { it.key }) { item ->
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(item.value.optString("title", "受限来源"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(sourceLabel(item.value.optString("status")), color = colors.onSurfaceVariant)
+                        Text(availabilityLabel(item.value.optString("availability", "合成观测")), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun PairingPage(state:SurfaceState,endpoint:String,onEndpoint:(String)->Unit,eink:Boolean=false,onDark:Boolean=false,onBack:()->Unit,onConnect:()->Unit,onScan:()->Unit,onRestore:()->Unit,onClearPairing:()->Unit,modifier:Modifier=Modifier){
+    val focus=LocalFocusManager.current
+    val keyboard=LocalSoftwareKeyboardController.current
+    var confirmClear by remember { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    val thresholdPx = with(LocalDensity.current) { 52.dp.roundToPx() }
+    val collapsed by remember(scroll, thresholdPx) { derivedStateOf { scroll.value > thresholdPx } }
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("pairing-page")) {
+        SurfaceTopBar(collapsedTitle = if (collapsed) "连接我的网关" else null, eink = eink, onDark = onDark, showSettings = false)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                TextButton(onClick=onBack,modifier=Modifier.testTag("pairing-back")){Text("返回")}
+                Text("连接我的网关",style=MaterialTheme.typography.headlineLarge)
+                Text("扫描电脑上显示的二维码，或输入网关地址。然后在电脑上核对配对码并同意。",color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick=onScan,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("scan-pairing")){Icon(Icons.Outlined.QrCodeScanner,null);Spacer(Modifier.width(8.dp));Text("扫描二维码")}
+                OutlinedTextField(value=endpoint,onValueChange=onEndpoint,label={Text("HTTPS 网关地址")},singleLine=true,
+                    keyboardOptions=KeyboardOptions(imeAction=ImeAction.Done),keyboardActions=KeyboardActions(onDone={focus.clearFocus();keyboard?.hide()}),
+                    modifier=Modifier.fillMaxWidth().testTag("endpoint"))
+                OutlinedButton(onClick=onConnect,enabled=endpoint.isNotBlank(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("pair")){Text("请求配对")}
+                state.pairingCode?.let { Text(it,fontSize=32.sp,modifier=Modifier.testTag("pairing-code"));Text("请在电脑上核对相同的配对码并同意。") }
+                Text(state.status,modifier=Modifier.testTag("connection-status"),color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick=onRestore){Text("恢复配对")};TextButton(onClick={confirmClear=true}){Text("清除配对")}}
+            }
+        }
+    }
+    if(confirmClear)AlertDialog(onDismissRequest={confirmClear=false},title={Text("清除这台设备的配对？")},text={Text("本机保存的网关凭据将被清除；再次连接需要重新获得网关批准。")},confirmButton={TextButton(onClick={confirmClear=false;onClearPairing()}){Text("清除配对")}},dismissButton={TextButton(onClick={confirmClear=false}){Text("取消")}})
+}
+@Composable private fun PairingWaitingPage(state:SurfaceState,eink:Boolean=false,onDark:Boolean=false,onCancel:()->Unit,onClose:()->Unit,modifier:Modifier=Modifier){
+    val code=state.pairingCode
+    val heading = if(code==null) "正在连接网关" else "等待网关同意"
+    val scroll = rememberScrollState()
+    val thresholdPx = with(LocalDensity.current) { 52.dp.roundToPx() }
+    val collapsed by remember(scroll, thresholdPx) { derivedStateOf { scroll.value > thresholdPx } }
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("pairing-waiting")) {
+        SurfaceTopBar(collapsedTitle = if (collapsed) heading else null, eink = eink, onDark = onDark, showSettings = false)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                TextButton(onClick=onClose,modifier=Modifier.testTag("pairing-close")){Text("关闭")}
+                Text(heading,style=MaterialTheme.typography.headlineLarge)
+                if(code==null) CircularProgressIndicator(modifier=Modifier.size(32.dp))
+                else {
+                    Text("请在电脑上核对相同的配对码，然后同意这台设备。",color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(code,fontSize=36.sp,modifier=Modifier.testTag("pairing-code"))
+                }
+                Text(state.status,modifier=Modifier.testTag("connection-status"),color=MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick=onCancel,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("pairing-cancel")){Text("取消配对")}
+            }
+        }
+    }
+}
+@Composable private fun PairingSuccessPage(eink:Boolean=false,onDark:Boolean=false,onDone:()->Unit,modifier:Modifier=Modifier){
+    val scroll = rememberScrollState()
+    val thresholdPx = with(LocalDensity.current) { 52.dp.roundToPx() }
+    val collapsed by remember(scroll, thresholdPx) { derivedStateOf { scroll.value > thresholdPx } }
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("pairing-success")) {
+        SurfaceTopBar(collapsedTitle = if (collapsed) "配对成功" else null, eink = eink, onDark = onDark, showSettings = false)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(scroll).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Icon(Icons.Outlined.CheckCircle,null,modifier=Modifier.size(48.dp),tint=MaterialTheme.colorScheme.primary)
+                Text("配对成功",style=MaterialTheme.typography.headlineLarge)
+                Text("这台设备已连接到你的网关。你可以在网关中管理设备的访问范围。",color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick=onDone,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("pairing-done")){Text("完成")}
+            }
+        }
+    }
+}
+@Composable private fun UsageScreen(state:SurfaceState,eink:Boolean,onTitleCollapsed:(String?)->Unit={},attention:()->Unit){
+    var clock by remember{mutableStateOf(LocalTime.now())}
+    LaunchedEffect(eink){while(!eink){clock=LocalTime.now();delay(60000)}}
+    val tickNow=remember(clock){java.time.Instant.now()}
+    val gridState = rememberLazyGridState()
+    val density = LocalDensity.current
+    val thresholdPx = with(density) { 36.dp.roundToPx() }
+    val fontScale = density.fontScale.coerceIn(0.9f, 1.45f)
+    val cardHeight = (212f * fontScale).dp
+    val collapsed by remember(gridState, thresholdPx) {
+        derivedStateOf { gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset > thresholdPx }
+    }
+    LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "用量" else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    val usage=state.items.filter{it.kind=="usage"}
+    val cards=UsageBoard.cards(usage)
+    val running=state.items.count{it.kind=="source" && it.value.optString("status")=="running"}
+    val hasUnread=state.items.any{it.kind=="activity" && it.value.isNull("read_at")}
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val columns = when {
+            maxWidth >= 960.dp -> 3
+            maxWidth >= 560.dp -> 2
+            else -> 1
+        }
+        val fullLine: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            state = gridState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = if (columns >= 2) 88.dp else 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item(key = "usage-heading", span = fullLine) {
+                Text("用量", style = MaterialTheme.typography.headlineLarge)
+            }
+            item(key = "usage-meta", span = fullLine) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (columns >= 2 && running > 0) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (eink) "页面时间 · 手动刷新" else state.status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("$running 个来源任务运行中", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    } else {
+                        Text(if (eink) "页面时间 · 手动刷新" else state.status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (running > 0) Text("$running 个来源任务运行中")
+                    }
+                    if (hasUnread) {
+                        OutlinedButton(onClick = attention, modifier = Modifier.fillMaxWidth().testTag("attention-banner")) { Text("有事项待查看") }
+                    }
+                    Text("订阅窗口", style = MaterialTheme.typography.titleLarge)
+                }
+            }
+            if (cards.isEmpty()) {
+                item(key = "usage-empty", span = fullLine) {
+                    SurfaceStateCard("还没有用量采样", "当前查看权限已就绪。来源产生有效采样后会显示在这里。", Icons.Outlined.BarChart, modifier = Modifier.testTag("empty-usage"))
+                }
+            } else {
+                items(cards, key = { "${it.id}:${it.account}:${it.name}" }) { card ->
+                    Card(Modifier.fillMaxWidth().height(cardHeight), shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 18.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                AgentMark(card.id, card.name, 24.dp)
+                                Text(card.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                if (card.account.isNotEmpty()) Text(card.account, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            Spacer(Modifier.height(14.dp))
+                            Column(
+                                Modifier.weight(1f).fillMaxWidth(),
+                                verticalArrangement = if (card.rows.size >= 2) Arrangement.SpaceBetween else Arrangement.Top,
+                            ) {
+                                card.rows.forEachIndexed { index, (rowLabel, item) ->
+                                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                                    UsageWindowSlot(rowLabel = rowLabel, item = item, eink = eink, tickNow = tickNow)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item(key = "usage-footer", span = fullLine) {
+                Text("账号与窗口分别显示。重置后等待新采样，不自动归零。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+@Composable private fun UsageWindowSlot(rowLabel: String, item: SyncItem, eink: Boolean, tickNow: java.time.Instant) {
+    val stale = UsageText.stale(item, tickNow)
+    val countdown = if (eink) "" else UsageText.resetCountdown(item, tickNow)
+    val value = item.value.optDouble("value", Double.NaN)
+    val hasPercent = item.value.optString("metric", "used_percent") == "used_percent" && value.isFinite() && value >= 0
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                rowLabel,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+            )
+            Text(
+                UsageText.label(item),
+                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.testTag("usage-value"),
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                countdown.ifEmpty { " " },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            if (stale) {
+                Text(
+                    "旧采样 · 非实时",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 1,
+                )
+            }
+        }
+        if (hasPercent) {
+            LinearProgressIndicator(
+                progress = { value.coerceIn(0.0, 100.0).toFloat() / 100f },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
+            )
+        } else {
+            Box(
+                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
+            )
+        }
+    }
+}
+@Composable private fun ActivityList(items:List<SyncItem>,select:(String)->Unit,modifier:Modifier,onTitleCollapsed:(String?)->Unit={}){
+    val listState = rememberLazyListState()
+    val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
+    val collapsed by remember(listState, thresholdPx) {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > thresholdPx }
+    }
+    LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "事项" else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    LazyColumn(modifier = modifier, state = listState, contentPadding = PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(12.dp)){
+        item(key = "inbox-heading"){Text("事项",style=MaterialTheme.typography.headlineLarge);Text("${items.size} 项授权事项",color=MaterialTheme.colorScheme.onSurfaceVariant)}
+        if(items.isEmpty())item(key = "inbox-empty"){SurfaceStateCard("暂时没有待查看事项","有新事项时会显示在这里。查看与标记已读不会执行来源任务。",Icons.Outlined.Inbox)}
         items(items,key={it.key}){item->OutlinedCard(onClick={select(item.id)},modifier=Modifier.fillMaxWidth().testTag("activity-${item.id}")){
             Column(Modifier.padding(20.dp)){Text(item.value.optString("title","有事项待查看"));Text(if(item.value.isNull("read_at"))"待查看"else "已读",style=MaterialTheme.typography.labelSmall)}
         }}
     }
 }
-@Composable private fun DetailScreen(state:SurfaceState,id:String?,client:SurfaceClient,modifier:Modifier){
+@Composable private fun DetailScreen(state:SurfaceState,id:String?,client:SurfaceClient,modifier:Modifier,onTitleCollapsed:(String?)->Unit={}){
     val item=state.items.firstOrNull{it.kind=="activity" && it.id==id}
-    Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(24.dp)){
+    val scroll = rememberScrollState()
+    val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
+    val heading = item?.value?.optString("title", "有事项待查看")
+    val collapsed by remember(scroll, thresholdPx) { derivedStateOf { scroll.value > thresholdPx } }
+    LaunchedEffect(collapsed, heading) { onTitleCollapsed(if (collapsed && !heading.isNullOrBlank()) heading else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    Column(modifier.verticalScroll(scroll).padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 88.dp),verticalArrangement=Arrangement.spacedBy(24.dp)){
         if(item==null){Text(if(id==null)"选择一个事项"else "内容已移除",style=MaterialTheme.typography.headlineSmall)}else{
             Text(item.value.optString("title","有事项待查看"),style=MaterialTheme.typography.headlineLarge)
             Text(item.value.optString("body","请在受信设备查看"))
@@ -467,25 +841,65 @@ internal fun sourceOrder(item:SyncItem)=when{
 internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"
 internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stale" to "观测已过期","unreachable" to "来源不可达","authentication_failed" to "认证失败","unconfigured" to "尚未配置","partial_failure" to "部分异常")[s]?:s
 
-@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null,focused:Boolean=false,settings:()->Unit){
+@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null,focused:Boolean=false,onTitleCollapsed:(String?)->Unit={},settings:()->Unit){
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(client,state.connected,state.mock,draftEntry){
         if(state.connected&&!state.mock)while(true){client.refreshPersonalSummaries();delay(8000)}
     }
     LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();delay(500)}}
     DisposableEffect(client){onDispose{client.clearPersonalSummaries()}}
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(20.dp)){
-        item { Text(if(focused)"接着，说。" else "我的空间",style=MaterialTheme.typography.headlineLarge) }
-        if(focused)item{Text("先留下原话，再核对原目标与费用。这一页不会自动朗读或派发。",style=MaterialTheme.typography.bodyLarge)}
-        if(!state.presentationReady) item { SurfaceConnectionCard(state,settings) }
-        if(!client.readonly&&!state.mock)item{Card(Modifier.fillMaxWidth()){Column(Modifier.padding(20.dp)){PersonalInputPane(client,draftEntry,initiallyExpanded=focused)}}}
-        if(!client.readonly&&!state.mock)item{Card(Modifier.fillMaxWidth()){Column(Modifier.padding(20.dp)){PersonalArtifactsPane(client)}}}
-        if(state.presentationReady && state.personalSummaries.isEmpty()) item { SurfaceStateCard("还没有共享事项","你明确共享给此设备的事项摘要会显示在这里。",Icons.Outlined.FolderShared) }
-        else if(state.presentationReady) item{Text("本人共享给此设备的摘要",style=MaterialTheme.typography.titleLarge);Text(state.personalSummaryStatus)}
-        state.personalSummaries.filter{it.expiresAt>now}.forEach{summary->
-            items(summary.cases,key={summary.grantId+it.caseId}){entry->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){Text(entry.label,style=MaterialTheme.typography.titleMedium);Text("${entry.state} · 版本 ${entry.revision}");Text("只读；请在可信手机或电脑中打开 Anyvia 处理")}}}
+    val heading = if (focused) "接着，说。" else "我的空间"
+    val listState = rememberLazyListState()
+    val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
+    val collapsed by remember(listState, thresholdPx) {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > thresholdPx }
+    }
+    LaunchedEffect(collapsed, heading) { onTitleCollapsed(if (collapsed) heading else null) }
+    DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
+    val activeSummaries = state.personalSummaries.filter { it.expiresAt > now }
+    val casePairs = activeSummaries.flatMap { summary -> summary.cases.map { summary.grantId to it } }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val wide = maxWidth >= 680.dp
+        LazyColumn(
+            Modifier.widthIn(max = 1160.dp).fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = if (wide) 88.dp else 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            item(key = "personal-heading") { Text(heading, style = MaterialTheme.typography.headlineLarge) }
+            if (focused) item(key = "personal-focus-sub") { Text("先留下原话，再核对原目标与费用。这一页不会自动朗读或派发。", style = MaterialTheme.typography.bodyLarge) }
+            if (!state.presentationReady) item(key = "personal-conn") { SurfaceConnectionCard(state, settings) }
+            if (!client.readonly && !state.mock) {
+                if (wide && !focused) {
+                    item(key = "personal-panes-row") {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+                            Card(Modifier.weight(1f)) { Column(Modifier.padding(20.dp)) { PersonalInputPane(client, draftEntry, initiallyExpanded = false) } }
+                            Card(Modifier.weight(1f)) { Column(Modifier.padding(20.dp)) { PersonalArtifactsPane(client) } }
+                        }
+                    }
+                } else {
+                    item(key = "personal-input") { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp)) { PersonalInputPane(client, draftEntry, initiallyExpanded = focused) } } }
+                    item(key = "personal-artifacts") { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp)) { PersonalArtifactsPane(client) } } }
+                }
+            }
+            if (state.presentationReady && state.personalSummaries.isEmpty()) item(key = "personal-empty") { SurfaceStateCard("还没有共享事项", "你明确共享给此设备的事项摘要会显示在这里。", Icons.Outlined.FolderShared) }
+            else if (state.presentationReady) item(key = "personal-summary-head") { Text("本人共享给此设备的摘要", style = MaterialTheme.typography.titleLarge); Text(state.personalSummaryStatus) }
+            if (wide && casePairs.size >= 2) {
+                items(casePairs.chunked(2), key = { chunk -> chunk.joinToString("|") { it.first + it.second.caseId } }) { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        row.forEach { (_, entry) ->
+                            Card(Modifier.weight(1f)) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(entry.label, style = MaterialTheme.typography.titleMedium); Text("${entry.state} · 版本 ${entry.revision}"); Text("只读；请在可信手机或电脑中打开 Anyvia 处理", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            } else {
+                items(casePairs, key = { it.first + it.second.caseId }) { (_, entry) ->
+                    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(entry.label, style = MaterialTheme.typography.titleMedium); Text("${entry.state} · 版本 ${entry.revision}"); Text("只读；请在可信手机或电脑中打开 Anyvia 处理", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                }
+            }
+            item(key = "personal-footer") { Text("配对不代表资料授权。此页面不包含原始正文、规则或批准按钮。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        item{Text("配对不代表资料授权。此页面不包含原始正文、规则或批准按钮。")}
     }
 }
 

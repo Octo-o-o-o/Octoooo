@@ -272,6 +272,14 @@ it("native header removes the extra web row and delegates search across Owner an
  await expect.poll(()=>page.evaluate(()=>(window as unknown as {nativeHeaders:Array<{search?:string}>}).nativeHeaders.filter(value=>value.search!==undefined).at(-1)?.search)).toBe("device");
  await page.evaluate(()=>window.dispatchEvent(new Event("anyvia:open-search")));await page.getByRole("dialog").waitFor();
  expect(await page.getByRole("dialog").count()).toBe(1);await page.keyboard.press("Escape");
+ await page.evaluate(()=>{location.hash="#o-settings";});await selected(page,"settings");
+ const headingText=(await page.locator("main h1").first().textContent())?.trim()??"";
+ expect(headingText.length).toBeGreaterThan(0);
+ await page.setViewportSize({width:800,height:220});
+ await page.evaluate(()=>{document.body.style.minHeight="1200px";window.scrollTo(0,260);});
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {nativeHeaders:Array<{title?:string}>}).nativeHeaders.filter(value=>value.title!==undefined).at(-1)?.title)).toBe(headingText);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {nativeHeaders:Array<{title?:string}>}).nativeHeaders.filter(value=>value.title!==undefined).at(-1)?.title)).toBe("");
  expect(await page.locator(".product-header").count()).toBe(0);
 });
 
@@ -448,3 +456,23 @@ it("Hidden product rails preserve page, sidebar, dialog and editor scrolling wit
  await page.screenshot({path:resolve(evidenceRoot,"hidden-scrollbars.png")});
 });
 
+it("Header reveals collapsed page title after Anyvia when primary heading scrolls out of view",async()=>{
+ const {page}=await fixture("#o-settings");
+ const headingText=(await page.locator("main h1").first().textContent())?.trim()??"";
+ expect(headingText.length).toBeGreaterThan(0);
+ for(const [width,height] of [[1200,360],[390,420]] as const){
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>{document.body.style.minHeight="2400px";window.scrollTo(0,0);});
+  await expect.poll(()=>page.locator(".product-header > .header-page-title").count()).toBe(0);
+  await page.evaluate(()=>{const h1=document.querySelector("main h1")!;window.scrollTo(0,h1.getBoundingClientRect().bottom+window.scrollY+40);});
+  await expect.poll(()=>page.locator(".product-header > .header-page-title").textContent()).toBe(headingText);
+  expect(await page.evaluate(wide=>{
+   const wordmark=document.querySelector(".product-header .wordmark")!.getBoundingClientRect();
+   const title=document.querySelector(".product-header > .header-page-title")!.getBoundingClientRect();
+   const main=document.querySelector("main")!.getBoundingClientRect();
+   return title.left>=wordmark.right-2&&(!wide||Math.abs(title.left-main.left)<=2)&&document.documentElement.scrollWidth<=innerWidth;
+  },width>=960)).toBe(true);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await expect.poll(()=>page.locator(".product-header > .header-page-title").count()).toBe(0);
+ }
+});

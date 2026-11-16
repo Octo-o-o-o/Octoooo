@@ -36,7 +36,8 @@ export class SourceTaskGroup {
 
 const THIRD_PARTY = ['grok', 'claude', 'gemini', 'gpt', 'openai', 'sonnet', 'haiku', 'opus', 'kimi', 'qwen',
   'deepseek', 'llama', 'mistral', 'fable', 'devin'];
-const PRIORITY = ['claude', 'codex', 'antigravity', 'cursor', 'grok', 'kimi', 'glm', 'zai', 'devin', 'grok-bot'];
+const PRIORITY = ['claude', 'codex', 'antigravity', 'cursor', 'grok', 'kimi', 'glm', 'zai', 'devin', 'grok-bot',
+  'dsh', 'deepseek', 'opencode', 'codebuddy', 'qwen', 'qoder', 'workbuddy'];
 const SUBSCRIPTION = ['antigravity', 'kimi', 'glm', 'zai', 'claude', 'codex', 'cursor', 'grok', 'devin'];
 
 function text(item: SyncItem, key: string): string {
@@ -47,6 +48,7 @@ function text(item: SyncItem, key: string): string {
   if (key === 'account') return value.account ?? '';
   if (key === 'account_label') return value.account_label ?? '';
   if (key === 'window') return value.window ?? '';
+  if (key === 'resets_at') return value.resets_at ?? '';
   if (key === 'metric') return value.metric ?? '';
   if (key === 'observed_at') return value.observed_at ?? '';
   if (key === 'source_observed_at') return value.source_observed_at ?? '';
@@ -73,7 +75,13 @@ export function displayName(provider: string): string {
   const id = lower(provider);
   if (id === 'antigravity') return 'Antigravity';
   if (id === 'grok') return 'Grok Build';
-  if (id === 'glm' || id === 'zai') return 'GLM';
+  if (id === 'glm' || id === 'zai' || id === 'zcode') return 'GLM';
+  if (id === 'dsh' || id === 'deepseek') return 'DeepSeek';
+  if (id === 'opencode') return 'OpenCode';
+  if (id === 'codebuddy') return 'CodeBuddy';
+  if (id === 'workbuddy') return 'WorkBuddy';
+  if (id === 'qwen') return 'Qwen';
+  if (id === 'qoder') return 'Qoder';
   return provider.length === 0 ? '订阅' : provider[0].toUpperCase() + provider.slice(1);
 }
 
@@ -111,6 +119,29 @@ export function minutesLabel(item: SyncItem): string {
   return `${minutes} 分钟`;
 }
 
+function humanizeExtra(window: string): string {
+  const id = window.startsWith('extra:') ? window.substring(6) : window;
+  if (lower(id) === 'mcp') return 'MCP';
+  if (id === 'antigravity-3p-5h') return 'Claude/GPT · 5 小时';
+  if (id === 'antigravity-3p-weekly') return 'Claude/GPT · 7 天';
+  const trimmed = id.replace(/^(antigravity|cursor|codex|claude|kimi|devin|grok)-/, '');
+  const words = trimmed.split('-').filter((part: string): boolean => part.length > 0);
+  if (words.length === 0) return id.length === 0 ? '窗口未知' : id;
+  return words.map((part: string): string => part[0].toUpperCase() + part.substring(1)).join(' ');
+}
+
+function isScopedExtra(item: SyncItem): boolean {
+  const window = text(item, 'window');
+  if (!window.startsWith('extra:')) return false;
+  const hay = `${window} ${text(item, 'title')}`.toLowerCase();
+  return ['fable', 'scoped', 'spark', 'reserve', 'bot'].some((mark: string): boolean => hay.includes(mark));
+}
+
+export function durationLabel(item: SyncItem): string {
+  const duration = minutesLabel(item);
+  return duration === '窗口未知' ? '额度' : duration;
+}
+
 export function windowName(item: SyncItem): string {
   const window = text(item, 'window');
   if (window.startsWith('money:balance:')) return '余额';
@@ -120,10 +151,35 @@ export function windowName(item: SyncItem): string {
   const title = text(item, 'title').trim();
   if (title.length > 0) return title;
   const duration = minutesLabel(item);
-  if (lower(text(item, 'provider')) === 'antigravity' && window.startsWith('extra:')) {
-    return duration === '窗口未知' ? 'Claude/GPT' : `Claude/GPT · ${duration}`;
+  const provider = lower(text(item, 'provider'));
+  if (provider === 'antigravity') {
+    if (window.startsWith('extra:')) {
+      return duration === '窗口未知' ? humanizeExtra(window) : `Claude/GPT · ${duration}`;
+    }
+    if (window === 'primary' || window === 'secondary') {
+      return duration === '窗口未知' ? 'Gemini' : `Gemini · ${duration}`;
+    }
   }
+  if (window.startsWith('extra:')) return humanizeExtra(window);
   return duration === '窗口未知' ? '额度' : duration;
+}
+
+export function resetCountdown(item: SyncItem, now: number = Date.now()): string {
+  const stamp = text(item, 'resets_at').trim();
+  if (stamp.length === 0) return '';
+  const target = Date.parse(stamp);
+  if (!Number.isFinite(target)) return '';
+  const diffSec = Math.floor((target - now) / 1000);
+  if (diffSec <= 0) return '已到期，等待重置';
+  const totalHours = Math.floor(diffSec / 3600);
+  const minutes = Math.floor((diffSec % 3600) / 60);
+  if (totalHours >= 24) {
+    const days = Math.floor(totalHours / 24);
+    const hours = totalHours % 24;
+    return hours > 0 ? `${days} 天 ${hours} 时后重置` : `${days} 天后重置`;
+  }
+  if (totalHours > 0) return `${totalHours} 时 ${minutes} 分后重置`;
+  return `${Math.max(minutes, 1)} 分后重置`;
 }
 
 export function isSevenDayWindow(item: SyncItem): boolean {
@@ -157,6 +213,17 @@ export function usageValueText(item: SyncItem): string {
   return Number.isFinite(value) ? `${Math.round(value)}%` : '—';
 }
 
+export function usageCardValueText(item: SyncItem): string {
+  if (text(item, 'window').startsWith('money:') || text(item, 'metric') === 'token_count') {
+    return usageValueText(item);
+  }
+  const value = usagePercent(item);
+  if (!Number.isFinite(value) || value < 0) return '未知';
+  const rounded = Math.round(value * 10) / 10;
+  const formatted = Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(1);
+  return `已用 ${formatted}%`;
+}
+
 function cursorThirdParty(item: SyncItem): boolean {
   if (lower(text(item, 'provider')) !== 'cursor') return false;
   const hay = `${text(item, 'window')} ${text(item, 'title')}`.toLowerCase();
@@ -176,8 +243,14 @@ function featured(provider: string, windows: SyncItem[]): UsageRow[] {
     return [row];
   }
   return windows
-    .filter((item: SyncItem): boolean => !text(item, 'window').startsWith('extra:'))
-    .sort((a: SyncItem, b: SyncItem): number => windowRank(a) - windowRank(b))
+    .filter((item: SyncItem): boolean => !isScopedExtra(item))
+    .sort((a: SyncItem, b: SyncItem): number => {
+      const rank = windowRank(a) - windowRank(b);
+      if (rank !== 0) return rank;
+      const av = Number.isFinite(num(a, 'value')) ? num(a, 'value') : -1;
+      const bv = Number.isFinite(num(b, 'value')) ? num(b, 'value') : -1;
+      return bv - av;
+    })
     .slice(0, 2)
     .sort((a: SyncItem, b: SyncItem): number => {
       const left = windowMinutes(a) < 0 ? 1e9 : windowMinutes(a);
@@ -194,11 +267,14 @@ function featured(provider: string, windows: SyncItem[]): UsageRow[] {
 
 function boardId(provider: string): string {
   const id = lower(provider);
-  return id === 'glm' || id === 'zai' ? 'zai' : id;
+  if (id === 'glm' || id === 'zai' || id === 'zcode') return 'zai';
+  if (id === 'dsh' || id === 'deepseek') return 'deepseek';
+  return id;
 }
 
 function cardRank(id: string): number {
-  const index = PRIORITY.indexOf(lower(id.split(':tokens')[0]));
+  const base = lower(id.split(':')[0]);
+  const index = PRIORITY.indexOf(base);
   return index >= 0 ? index : 100;
 }
 
@@ -217,7 +293,50 @@ export function usageCards(items: SyncItem[]): UsageCard[] {
     const tokens = windows.filter((item: SyncItem): boolean =>
       text(item, 'metric') === 'token_count' && !text(item, 'window').startsWith('money:') && SUBSCRIPTION.indexOf(provider) < 0);
     const account = accountLabel(windows[0]);
-    if (provider === 'cursor') {
+    if (provider === 'antigravity') {
+      const gemini = percents
+        .filter((item: SyncItem): boolean => !text(item, 'window').startsWith('extra:'))
+        .sort((a: SyncItem, b: SyncItem): number => {
+          const left = windowMinutes(a) < 0 ? 1e9 : windowMinutes(a);
+          const right = windowMinutes(b) < 0 ? 1e9 : windowMinutes(b);
+          return left - right;
+        })
+        .slice(0, 2);
+      const thirdParty = percents
+        .filter((item: SyncItem): boolean => text(item, 'window').startsWith('extra:'))
+        .sort((a: SyncItem, b: SyncItem): number => {
+          const left = windowMinutes(a) < 0 ? 1e9 : windowMinutes(a);
+          const right = windowMinutes(b) < 0 ? 1e9 : windowMinutes(b);
+          return left - right;
+        })
+        .slice(0, 2);
+      if (gemini.length > 0) {
+        const card = new UsageCard();
+        card.id = 'antigravity';
+        card.name = thirdParty.length === 0 ? displayName('antigravity') : 'Antigravity · Gemini';
+        card.account = account;
+        card.rows = gemini.map((item: SyncItem): UsageRow => {
+          const row = new UsageRow();
+          row.label = durationLabel(item);
+          row.item = item;
+          return row;
+        });
+        out.push(card);
+      }
+      if (thirdParty.length > 0) {
+        const card = new UsageCard();
+        card.id = 'antigravity:3p';
+        card.name = 'Antigravity · Claude/GPT';
+        card.account = account;
+        card.rows = thirdParty.map((item: SyncItem): UsageRow => {
+          const row = new UsageRow();
+          row.label = durationLabel(item);
+          row.item = item;
+          return row;
+        });
+        out.push(card);
+      }
+    } else if (provider === 'cursor') {
       const rows = featured(provider, percents);
       if (rows.length > 0) {
         const card = new UsageCard();
@@ -235,7 +354,7 @@ export function usageCards(items: SyncItem[]): UsageCard[] {
         card.name = name;
         card.account = account;
         const row = new UsageRow();
-        row.label = minutesLabel(item) === '窗口未知' ? '额度' : minutesLabel(item);
+        row.label = durationLabel(item);
         row.item = item;
         card.rows = [row];
         out.push(card);
@@ -265,7 +384,7 @@ export function usageCards(items: SyncItem[]): UsageCard[] {
       card.id = `${provider}:tokens`;
       card.name = displayName(provider);
       card.account = percents.length > 0 ? '本机 token' : account;
-      card.rows = tokens.sort((a: SyncItem, b: SyncItem): number => windowRank(a) - windowRank(b)).map((item: SyncItem): UsageRow => {
+      card.rows = tokens.sort((a: SyncItem, b: SyncItem): number => windowRank(a) - windowRank(b)).slice(0, 2).map((item: SyncItem): UsageRow => {
         const row = new UsageRow();
         row.label = windowName(item);
         row.item = item;
@@ -286,7 +405,7 @@ export class CardPack {
 }
 
 export function packCards(cards: UsageCard[], columns: number = 2): CardPack[] {
-  const step = columns >= 3 ? 3 : 2;
+  const step = columns <= 1 ? 1 : (columns >= 3 ? 3 : 2);
   const rows: CardPack[] = [];
   for (let index = 0; index < cards.length; index += step) {
     const pack = new CardPack();

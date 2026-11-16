@@ -36,6 +36,7 @@ private fun brandKey(id: String, name: String = ""): String {
         "qwen" in hay || "tongyi" in hay -> "qwen"
         "dsh" in hay || "harness" in hay || "deepseek" in hay -> "deepseek"
         "opencode" in hay -> "opencode"
+        "windsurf" in hay || "codeium" in hay -> "windsurf"
         "codebuddy" in hay || "workbuddy" in hay -> "codebuddy"
         "qoder" in hay -> "qoder"
         "zcode" in hay -> "glm"
@@ -53,15 +54,28 @@ private fun brandColor(id: String, name: String, bg: Color): Color {
         "kimi" -> Color(0xFF1783FF)
         "grok" -> if (light) Color(0xFF111111) else Color(0xFFF4F4F4)
         "grok-bot" -> if (light) Color(0xFF111111) else Color(0xFFF4F4F4)
-        "glm" -> Color(0xFF3859FF)
+        "glm" -> if (light) Color(0xFF171717) else Color(0xFFF4F4F4)
         "devin" -> if (light) Color(0xFF111111) else Color(0xFFF4F4F4)
-        "antigravity" -> Color(0xFF4285F4)
-        "gemini" -> Color(0xFF6C8CFF)
+        "opencode" -> if (light) Color(0xFF171717) else Color(0xFFF4F4F4)
+        "windsurf" -> Color(0xFF00A88F)
+        "antigravity" -> Color(0xFF3186FF)
+        "gemini" -> Color(0xFF3186FF)
         "perplexity" -> Color(0xFF20808D)
         "qwen" -> Color(0xFF615CED)
         "deepseek" -> Color(0xFF4D6BFE)
         else -> if (light) Color(0xFF1B1E24) else Color(0xFFEAF7FF)
     }
+}
+
+@Composable
+fun AnyviaMark(size: Dp = 24.dp, onDark: Boolean? = null, modifier: Modifier = Modifier) {
+    val bg = LocalDisplayPalette.current.bg
+    val light = if (onDark != null) !onDark else bg.luminance() > 0.5f
+    Image(
+        painter = painterResource(if (light) R.drawable.ic_anyvia else R.drawable.ic_anyvia_dark),
+        contentDescription = null,
+        modifier = modifier.size(size),
+    )
 }
 
 @Composable
@@ -71,8 +85,9 @@ fun AgentMark(id: String, name: String, size: Dp = 28.dp, onDark: Boolean? = nul
     val light = if (onDark != null) !onDark else bg.luminance() > 0.5f
     val key = brandKey(id, name)
     val color = brandColor(id, name, surface)
-    val officialColor = key == "kimi"
+    val officialColor = key == "kimi" || key == "antigravity" || key == "gemini"
     val res = when (key) {
+        "antigravity" -> R.drawable.ic_agent_antigravity
         "claude" -> R.drawable.ic_agent_claude
         "codex" -> R.drawable.ic_agent_codex
         "cursor" -> R.drawable.ic_agent_cursor
@@ -85,6 +100,8 @@ fun AgentMark(id: String, name: String, size: Dp = 28.dp, onDark: Boolean? = nul
         "perplexity" -> R.drawable.ic_agent_perplexity
         "qwen" -> R.drawable.ic_agent_qwen
         "deepseek" -> R.drawable.ic_agent_deepseek
+        "opencode" -> R.drawable.ic_agent_opencode
+        "windsurf" -> R.drawable.ic_agent_windsurf
         else -> null
     }
     if (res != null) {

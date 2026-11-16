@@ -8,6 +8,7 @@ internal sealed class GatewaySetupForm : Form
     public Button AddDevice { get; } = new BrandButton("添加设备…");
     public PanelModeSwitch ModeSwitch { get; } = new();
     internal BrandButton HeaderSearch { get; } = new("搜索页面") { Name = "HeaderSearch", Margin = Padding.Empty, Enabled = false, AccessibleDescription = "搜索当前可用页面（Ctrl+K）" };
+    private readonly Label headerPageTitle = DesktopStyle.Label("", DesktopStyle.BodySize, true);
     private readonly Label headerConnection = DesktopStyle.Label("", DesktopStyle.CaptionSize, muted: true);
     private readonly FlowLayoutPanel headerTools;
     private readonly ToolTip headerTip = new();
@@ -76,12 +77,15 @@ internal sealed class GatewaySetupForm : Form
         var toolbar = new TableLayoutPanel { Name = "AppToolbar", Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 3, RowCount = 1, Padding = new(24, 16, 24, 8), Margin = Padding.Empty, BackColor = DesktopStyle.Paper };
         toolbar.ColumnStyles.Add(new(SizeType.Percent, 100)); toolbar.ColumnStyles.Add(new(SizeType.AutoSize)); toolbar.ColumnStyles.Add(new(SizeType.AutoSize));
         toolbar.RowStyles.Add(new(SizeType.AutoSize));
-        var identity = new TableLayoutPanel { Name = "AppBrand", Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new(0, 0, 16, 0), BackColor = DesktopStyle.Paper };
-        identity.ColumnStyles.Add(new(SizeType.Absolute, 56)); identity.ColumnStyles.Add(new(SizeType.Percent, 100));
+        var identity = new TableLayoutPanel { Name = "AppBrand", Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Margin = new(0, 0, 16, 0), BackColor = DesktopStyle.Paper };
+        identity.ColumnStyles.Add(new(SizeType.Absolute, 56)); identity.ColumnStyles.Add(new(SizeType.AutoSize)); identity.ColumnStyles.Add(new(SizeType.Percent, 100));
         identity.RowStyles.Add(new(SizeType.Percent, 100));
         brand = new PictureBox { Name = "AppBrandMark", Image = DesktopStyle.CreateBrandImage(), Size = new(44, 44), SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.Left, Margin = Padding.Empty, TabStop = false };
         var name = DesktopStyle.Label("Anyvia", DesktopStyle.TitleSize, true); name.Name = "AppBrandName"; name.Anchor = AnchorStyles.Left; name.Margin = Padding.Empty;
-        identity.Controls.Add(brand, 0, 0); identity.Controls.Add(name, 1, 0);
+        headerPageTitle.Name = "HeaderPageTitle"; headerPageTitle.AutoSize = false; headerPageTitle.Dock = DockStyle.Fill;
+        headerPageTitle.TextAlign = ContentAlignment.MiddleLeft; headerPageTitle.AutoEllipsis = true;
+        headerPageTitle.ForeColor = DesktopStyle.Muted; headerPageTitle.Margin = new(12, 0, 0, 0); headerPageTitle.Visible = false;
+        identity.Controls.Add(brand, 0, 0); identity.Controls.Add(name, 1, 0); identity.Controls.Add(headerPageTitle, 2, 0);
         headerConnection.Name = "HeaderConnectionStatus"; headerConnection.AutoSize = false; headerConnection.Size = new(160, 44); headerConnection.Visible = false;
         headerConnection.ForeColor = DesktopStyle.Accent;
         headerConnection.TextAlign = ContentAlignment.MiddleRight; headerConnection.AutoEllipsis = true; headerConnection.Margin = new(0, 0, 12, 0);
@@ -180,6 +184,8 @@ internal sealed class GatewaySetupForm : Form
                 SuspendLayout();
                 scroll.Visible = false; expanded.Dock = DockStyle.Fill; expanded.Visible = true; expanded.BringToFront();
                 headerTools.Visible = true;
+                var activePanel = panelContainer.Controls.OfType<OwnerPanel>().FirstOrDefault();
+                if (activePanel is not null) UpdateHeader(activePanel);
                 MinimumSize = ScaledSize(760, 560);
                 if (fullMaximized) WindowState = FormWindowState.Maximized;
                 ResumeLayout(true); ViewChanged?.Invoke();
@@ -200,7 +206,7 @@ internal sealed class GatewaySetupForm : Form
             PinViewports();
             WindowState = FormWindowState.Normal; MinimumSize = ScaledSize(560, 520);
             PanelExpanded = false; ModeSwitch.SetExpanded(false); Text = "Anyvia · 简洁面板"; ViewChanged?.Invoke();
-            headerTools.Visible = false;
+            headerTools.Visible = false; headerPageTitle.Visible = false;
             MoveToView(FitToScreen(compactBounds), animate, false, () => {
                 SuspendLayout();
                 expanded.Visible = false; expanded.Dock = DockStyle.None;
@@ -218,6 +224,9 @@ internal sealed class GatewaySetupForm : Form
     private void UpdateHeader(OwnerPanel panel)
     {
         if (IsDisposed) return;
+        headerPageTitle.Text = string.IsNullOrWhiteSpace(panel.HeaderPageTitle) ? "" : "·  " + panel.HeaderPageTitle;
+        headerPageTitle.Visible = PanelExpanded && !string.IsNullOrWhiteSpace(panel.HeaderPageTitle);
+        headerTip.SetToolTip(headerPageTitle, panel.HeaderPageTitle);
         headerConnection.Text = panel.HeaderConnectionStatus;
         headerConnection.Visible = !string.IsNullOrWhiteSpace(panel.HeaderConnectionStatus) && panel.HeaderConnectionStatus != "已连接";
         headerTip.SetToolTip(headerConnection, panel.HeaderConnectionStatus);
