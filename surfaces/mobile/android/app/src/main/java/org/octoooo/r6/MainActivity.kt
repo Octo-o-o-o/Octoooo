@@ -30,6 +30,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -66,6 +67,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,27 +111,34 @@ class MainActivity:ComponentActivity(){
     override fun onNewIntent(intent:Intent){super.onNewIntent(intent);captureSharedText(intent)}
     private var pushIntent=0
     private var permissionIntent=-1
+    private var pushEnabledState by mutableStateOf(false)
     private var micCallback:((Boolean)->Unit)?=null
-    private val notificationPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){allowed->if(permissionIntent==pushIntent){if(allowed)enableFirebase(pushIntent)else client.pushStatus("系统通知权限未允许")}}
+    private val notificationPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){allowed->if(permissionIntent==pushIntent){if(allowed)activatePush(pushIntent)else client.pushStatus("系统通知权限未允许")}}
     private val micPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){allowed->micCallback?.invoke(allowed);micCallback=null}
     private val storagePermission=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){}
     private fun requestDisplayStorage(){
         if(Build.VERSION.SDK_INT>=33)storagePermission.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES,Manifest.permission.READ_MEDIA_AUDIO))
         else storagePermission.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE))
     }
-    private fun enableFirebase(expected:Int=pushIntent){
+    private fun activatePush(expected:Int=pushIntent){
         if(expected!=pushIntent)return
-        PushPlatform.enable(this,client){expected==pushIntent}
+        pushEnabledState=true
+        lifecycleScope.launch{
+            val fcmAvailable=PushPlatform.configured && client.pushAvailable("fcm")
+            if(expected==pushIntent)PushPlatform.enable(this@MainActivity,client,fcmAvailable){expected==pushIntent}
+        }
     }
     private fun enablePush(){
         pushIntent++;val expected=pushIntent
-        if(!PushPlatform.configured){client.pushStatus("此制品尚未配置 FCM 项目");return}
-        lifecycleScope.launch{if(client.pushAvailable("fcm") && expected==pushIntent){
-            if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){permissionIntent=expected;notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)}else enableFirebase(expected)
-        }}
+        if(!client.state.value.connected || client.state.value.mock){client.pushStatus("请先连接网关");return}
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+            permissionIntent=expected
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }else activatePush(expected)
     }
     private fun disablePush(clearPairing:Boolean=false){
         pushIntent++
+        pushEnabledState=false
         getSharedPreferences("octoooo-push",MODE_PRIVATE).edit().putBoolean("enabled",false).apply()
         PushPlatform.disable(this)
         getSystemService(NotificationManager::class.java).cancelAll()
@@ -142,8 +151,23 @@ class MainActivity:ComponentActivity(){
         }
         return super.onKeyDown(keyCode,event)
     }
-    override fun onStart(){super.onStart();if(::client.isInitialized && !client.state.value.mock && !client.state.value.connected)client.restoreIfPaired()}
-    override fun onStop(){sharedInput=null;if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY)client.stop();super.onStop()}
+    override fun onStart(){
+        super.onStart()
+        if(!BuildConfig.SMART_DISPLAY){
+            pushEnabledState=getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false)
+            PushPlatform.onAppForegrounded(this)
+        }
+        if(::client.isInitialized && !client.state.value.mock && !client.state.value.connected)client.restoreIfPaired()
+    }
+    override fun onStop(){
+        sharedInput=null
+        if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY){
+            val unreadIds=client.state.value.items.filter{it.kind=="activity" && it.value.isNull("read_at")}.map{it.id}
+            client.stop()
+            PushPlatform.onAppBackgrounded(this,unreadIds)
+        }
+        super.onStop()
+    }
 
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);enableEdgeToEdge()
         val display=BuildConfig.SMART_DISPLAY
@@ -157,15 +181,16 @@ class MainActivity:ComponentActivity(){
         client=model.client
         captureSharedText(intent)
         if(savedInstanceState==null)client.restoreIfPaired()
-        if(!display && getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false) && PushPlatform.configured)enableFirebase()
+        pushEnabledState=!display && getSharedPreferences("octoooo-push",MODE_PRIVATE).getBoolean("enabled",false)
+        if(pushEnabledState)activatePush()
         if(display)requestDisplayStorage()
         setContent{
-            sharedInput?.let{text->AlertDialog(onDismissRequest={sharedInput=null},title={Text("保存外部共享文字为本机草稿")},text={Text("仅保存到本机加密草稿，不会发送、创建事项或授予资料权限。解锁本机后可在共享摘要页核对。\n"+text.take(500))},confirmButton={TextButton(onClick={client.personalInput.importSharedText(text);sharedInput=null}){Text("仅保存草稿")}},dismissButton={TextButton(onClick={sharedInput=null}){Text("取消")}})}
+            sharedInput?.let{text->AlertDialog(onDismissRequest={sharedInput=null},title={Text("保存为本机草稿")},text={Text(text.take(500))},confirmButton={TextButton(onClick={client.personalInput.importSharedText(text);sharedInput=null}){Text("保存草稿")}},dismissButton={TextButton(onClick={sharedInput=null}){Text("取消")}})}
             if(display) DisplayApp(model.client,onClearPairing={disablePush(true)},onRequestMic={callback->
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
                 else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
             })
-            else SurfaceApp(model.client,draftEntry=personalEntry,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)},onRequestMic={callback->
+            else SurfaceApp(model.client,draftEntry=personalEntry,pushEnabled=pushEnabledState,onEnablePush={enablePush()},onDisablePush={disablePush()},onClearPairing={disablePush(true)},onRequestMic={callback->
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)callback(true)
                 else{micCallback=callback;micPermission.launch(Manifest.permission.RECORD_AUDIO)}
             })
@@ -177,7 +202,7 @@ class MainActivity:ComponentActivity(){
     }
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun SurfaceApp(client:SurfaceClient,draftEntry:String?=null,onEnablePush:()->Unit={},onDisablePush:()->Unit={},onClearPairing:()->Unit={},onRequestMic:(((Boolean)->Unit)->Unit)={}){
+@Composable fun SurfaceApp(client:SurfaceClient,draftEntry:String?=null,pushEnabled:Boolean=false,onEnablePush:()->Unit={},onDisablePush:()->Unit={},onClearPairing:()->Unit={},onRequestMic:(((Boolean)->Unit)->Unit)={}){
     val state by client.state.collectAsStateWithLifecycle()
     var focusExperience by rememberSaveable { mutableStateOf(false) }
     val focusSilent by rememberUpdatedState(focusExperience)
@@ -242,7 +267,12 @@ class MainActivity:ComponentActivity(){
         tab = candidate.tabIndex
         selected = null
     }
-    fun openPairing(fromSettings: Boolean) { pairingFromSettings = fromSettings; pairing = true }
+    var endpoint by rememberSaveable{mutableStateOf("")}
+    fun openPairing(fromSettings: Boolean) {
+        if (endpoint.isBlank()) endpoint = client.rememberedEndpoint()
+        pairingFromSettings = fromSettings
+        pairing = true
+    }
     fun closePairing() {
         if(state.pairingInProgress)client.cancelPairing()
         pairing = false
@@ -253,7 +283,6 @@ class MainActivity:ComponentActivity(){
     BackHandler(enabled=pairing) { if(state.pairingCompleted)finishPairing() else closePairing() }
     BackHandler(enabled=!pairing && tab == 4 && previousTab != 4) { exitSettingsToContent() }
     LaunchedEffect(draftEntry){if(draftEntry!=null){tab=6;previousTab=6;selected=null}}
-    var endpoint by rememberSaveable{mutableStateOf("")}
     var eink by rememberSaveable{mutableStateOf(false)}
     var skin by remember{mutableStateOf(DisplaySkinStore.load(appContext))}
     val p=displayPalette(skin)
@@ -312,7 +341,7 @@ class MainActivity:ComponentActivity(){
                                     onClick = { selectTab(page.tabIndex) },
                                     icon = { Icon(navIcon(page), null) },
                                     label = { Text(page.title, maxLines = 1) },
-                                    modifier = Modifier.testTag("tab-${page.tabIndex}"),
+                                    modifier = Modifier.testTag(if (page == SurfacePage.Settings) "settings" else "tab-${page.tabIndex}"),
                                 )
                             }
                         }
@@ -323,7 +352,7 @@ class MainActivity:ComponentActivity(){
                     state.pairingCompleted -> PairingSuccessPage(eink = eink, onDark = darkChrome, onDone = { finishPairing() }, modifier = Modifier.padding(padding))
                     state.pairingInProgress -> PairingWaitingPage(state, eink = eink, onDark = darkChrome, onCancel = { client.cancelPairing() }, onClose = { closePairing() }, modifier = Modifier.padding(padding))
                     else -> PairingPage(state, endpoint, { endpoint = it }, eink = eink, onDark = darkChrome, onBack = { closePairing() }, onConnect = { client.connect(endpoint) },
-                        onScan = scanPairing, onRestore = { client.restore() }, onClearPairing = onClearPairing, modifier = Modifier.padding(padding))
+                        onScan = scanPairing, onRestore = { client.restore() }, onClearPairing = { endpoint = ""; onClearPairing() }, modifier = Modifier.padding(padding))
                 }
                 else Row(Modifier.padding(padding).fillMaxSize().background(colors.background)) {
                     if (wideShell && !focusExperience) {
@@ -354,7 +383,7 @@ class MainActivity:ComponentActivity(){
                                     onClick = { selectTab(page.tabIndex) },
                                     icon = { Icon(navIcon(page), null) },
                                     label = { Text(page.title, maxLines = 1) },
-                                    modifier = Modifier.testTag("tab-${page.tabIndex}"),
+                                    modifier = Modifier.testTag(if (page == SurfacePage.Settings) "settings" else "tab-${page.tabIndex}"),
                                 )
                             }
                             Spacer(Modifier.height(12.dp))
@@ -367,7 +396,7 @@ class MainActivity:ComponentActivity(){
                             eink = eink,
                             showBrand = !wideShell || focusExperience,
                             onDark = darkChrome,
-                            showSettings = tab != 4,
+                            showSettings = focusExperience && tab != 4,
                             onSettings = { selectTab(4) },
                         )
                         if (focusExperience) Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -392,7 +421,7 @@ class MainActivity:ComponentActivity(){
                                 Column(Modifier.widthIn(max = 720.dp).fillMaxSize().verticalScroll(gateScroll).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                                     Text(gateTitle, style = MaterialTheme.typography.headlineLarge)
                                     if (!state.presentationReady) SurfaceConnectionCard(state) { openPairing(false) }
-                                    else SurfaceStateCard("尚未授权查看$gateTitle", "设备已连接。请在网关管理页授予相应范围，授权后再刷新。", Icons.Outlined.Lock, actionTitle = "查看连接设置", action = { selectTab(4) })
+                                    else SurfaceStateCard("尚未授权查看$gateTitle", "请在电脑端网关管理页授予相应范围。", Icons.Outlined.Lock, actionTitle = "前往设置", action = { selectTab(4) })
                                 }
                             }
                         } else when (tab) {
@@ -404,12 +433,14 @@ class MainActivity:ComponentActivity(){
                                 state = state,
                                 skin = skin,
                                 eink = eink,
+                                pushEnabled = pushEnabled,
                                 pages = pages,
                                 avatarConfigurable = avatarConfigurable,
                                 avatarDesired = avatarDesired,
                                 onSkin = { nextSkin -> skin = nextSkin; DisplaySkinStore.save(appContext, nextSkin) },
                                 onEink = { eink = it },
                                 onOpenPairing = { openPairing(true) },
+                                onDisconnectGateway = { endpoint = ""; onClearPairing() },
                                 onEnablePush = onEnablePush,
                                 onDisablePush = onDisablePush,
                                 onToggleAvatar = {
@@ -427,8 +458,8 @@ class MainActivity:ComponentActivity(){
                             0 -> UsageScreen(state, eink, onTitleCollapsed = { collapsedTitle = it }) {
                                 selectTab(if (!pages.isHidden(SurfacePage.Inbox)) SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull { it != SurfacePage.Settings } ?: SurfacePage.Usage).tabIndex)
                             }
-                            1 -> Column(Modifier.fillMaxSize()) {
-                                if (!pages.isHidden(SurfacePage.Sources)) TextButton(onClick = { selectTab(2) }, modifier = Modifier.padding(horizontal = 16.dp).testTag("tab-2")) { Icon(Icons.Outlined.AccountTree, null); Spacer(Modifier.width(8.dp)); Text("查看来源任务") }
+                            1 -> {
+                                val sourcesAction: (() -> Unit)? = if (!pages.isHidden(SurfacePage.Sources)) ({ selectTab(2) }) else null
                                 BoxWithConstraints(Modifier.fillMaxSize()) {
                                     val activities = state.items.filter { it.kind == "activity" }
                                     if (maxWidth >= 600.dp) {
@@ -438,7 +469,7 @@ class MainActivity:ComponentActivity(){
                                             collapsedTitle = detailCollapsedTitle ?: if (listCollapsed) "事项" else null
                                         }
                                         Row(Modifier.fillMaxSize()) {
-                                            ActivityList(activities, { selected = it }, Modifier.weight(0.42f).fillMaxHeight(), onTitleCollapsed = { listCollapsed = it != null })
+                                            ActivityList(activities, { selected = it }, Modifier.weight(0.42f).fillMaxHeight(), onOpenSources = sourcesAction, onTitleCollapsed = { listCollapsed = it != null })
                                             VerticalDivider(color = colors.outlineVariant.copy(alpha = 0.55f))
                                             DetailScreen(state, selected, client, Modifier.weight(0.58f).fillMaxHeight(), onTitleCollapsed = { detailCollapsedTitle = it })
                                         }
@@ -448,7 +479,7 @@ class MainActivity:ComponentActivity(){
                                             DetailScreen(state, selected, client, Modifier.weight(1f).fillMaxWidth(), onTitleCollapsed = { collapsedTitle = it })
                                         }
                                     } else {
-                                        ActivityList(activities, { selected = it }, Modifier.fillMaxSize(), onTitleCollapsed = { collapsedTitle = it })
+                                        ActivityList(activities, { selected = it }, Modifier.fillMaxSize(), onOpenSources = sourcesAction, onTitleCollapsed = { collapsedTitle = it })
                                     }
                                 }
                             }
@@ -530,7 +561,9 @@ class MainActivity:ComponentActivity(){
                 }
             }
             if (showSettings) {
-                TextButton(onClick = onSettings, modifier = Modifier.testTag("settings")) { Text("连接设置") }
+                IconButton(onClick = onSettings, modifier = Modifier.testTag("settings")) {
+                    Icon(Icons.Outlined.Settings, contentDescription = "设置", tint = colors.onSurfaceVariant)
+                }
             }
         }
         if (!collapsedTitle.isNullOrBlank()) {
@@ -543,12 +576,14 @@ class MainActivity:ComponentActivity(){
     state: SurfaceState,
     skin: DisplaySkin,
     eink: Boolean,
+    pushEnabled: Boolean,
     pages: PageOrderConfig<SurfacePage>,
     avatarConfigurable: Boolean,
     avatarDesired: Boolean,
     onSkin: (DisplaySkin) -> Unit,
     onEink: (Boolean) -> Unit,
     onOpenPairing: () -> Unit,
+    onDisconnectGateway: () -> Unit,
     onEnablePush: () -> Unit,
     onDisablePush: () -> Unit,
     onToggleAvatar: () -> Unit,
@@ -561,12 +596,14 @@ class MainActivity:ComponentActivity(){
 ) {
     val colors = MaterialTheme.colorScheme
     val scroll = rememberScrollState()
+    var confirmDisconnect by remember { mutableStateOf(false) }
     val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
     val collapsed by remember(scroll, thresholdPx) { derivedStateOf { scroll.value > thresholdPx } }
     LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "设置" else null) }
     DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
     val cardShape = RoundedCornerShape(20.dp)
     val dividerColor = colors.outlineVariant.copy(alpha = 0.45f)
+    val hasBoundGateway = !state.mock && (state.connected || state.gatewayEndpoint.isNotEmpty())
     val mockItems = remember {
         listOf(
             "calm" to "平静用量",
@@ -586,43 +623,119 @@ class MainActivity:ComponentActivity(){
     }
 
     @Composable
-    fun PairingAndPushSection(modifier: Modifier = Modifier) {
-        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("设备配对", style = MaterialTheme.typography.titleLarge)
-            Card(Modifier.fillMaxWidth(), shape = cardShape) {
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FilledTonalButton(
-                        onClick = onOpenPairing,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp).testTag("settings-pairing"),
-                    ) {
-                        Text("连接或管理网关配对", maxLines = 1, overflow = TextOverflow.Ellipsis)
+    fun PairingAndPushCard(modifier: Modifier = Modifier) {
+        Card(modifier.fillMaxWidth(), shape = cardShape) {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (hasBoundGateway) {
+                        val endpointLabel = state.gatewayEndpoint.ifEmpty { "当前网关" }
+                        val gatewayText = when {
+                            state.connected -> "已连接至 $endpointLabel"
+                            state.linkPhase == SurfaceLinkPhase.RECONNECTING -> "正在重连 $endpointLabel"
+                            state.linkPhase == SurfaceLinkPhase.VERIFYING -> "正在核对 $endpointLabel"
+                            else -> "已保存 $endpointLabel"
+                        }
+                        Row(
+                            Modifier.weight(1f).padding(end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(if (state.connected) Color(0xFF2E9B68) else colors.primary),
+                            )
+                            Text(
+                                gatewayText,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.testTag("gateway-connected-label"),
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            TextButton(
+                                onClick = onOpenPairing,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                modifier = Modifier.testTag("settings-pairing"),
+                            ) {
+                                Text("切换", maxLines = 1)
+                            }
+                            TextButton(
+                                onClick = { confirmDisconnect = true },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                modifier = Modifier.testTag("settings-disconnect"),
+                            ) {
+                                Text("断开", color = colors.error, maxLines = 1)
+                            }
+                        }
+                    } else {
+                        Text(
+                            if (state.mock) "演示模式" else "未连接网关",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f).padding(end = 12.dp),
+                        )
+                        FilledTonalButton(
+                            onClick = onOpenPairing,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                            modifier = Modifier.heightIn(min = 40.dp).testTag("settings-pairing"),
+                        ) {
+                            Text("连接网关", maxLines = 1)
+                        }
                     }
-                    HorizontalDivider(color = dividerColor)
-                    Text("系统提醒", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text(state.pushStatus, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("push-status"))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = onEnablePush, enabled = !state.mock && state.connected) { Text("启用系统提醒", maxLines = 1) }
-                        TextButton(onClick = onDisablePush) { Text("停用系统提醒", maxLines = 1) }
+                }
+                HorizontalDivider(color = dividerColor)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("系统提醒", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            state.pushStatus,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag("push-status"),
+                        )
                     }
-                    Text("提醒仅显示有更新；打开后重新取数，不自动已读。手表使用手机通知镜像。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Switch(
+                        checked = pushEnabled,
+                        onCheckedChange = { wantEnable -> if (wantEnable) onEnablePush() else onDisablePush() },
+                        enabled = !state.mock && (state.connected || pushEnabled),
+                        modifier = Modifier.testTag("push-switch"),
+                    )
                 }
             }
         }
     }
 
     @Composable
-    fun AppearanceAndVoiceSection(modifier: Modifier = Modifier) {
-        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("外观与语音", style = MaterialTheme.typography.titleLarge)
-            Card(Modifier.fillMaxWidth(), shape = cardShape) {
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("外观", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        listOf(DisplaySkin.Light, DisplaySkin.Dark).forEach { option ->
+    fun AppearanceCard(modifier: Modifier = Modifier) {
+        Card(modifier.fillMaxWidth(), shape = cardShape) {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("外观", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(DisplaySkin.Light to "浅色", DisplaySkin.Dark to "深色").forEach { (option, shortTitle) ->
                             FilterChip(
                                 selected = skin == option,
                                 onClick = { onSkin(option) },
-                                label = { Text(option.title, maxLines = 1) },
+                                label = { Text(shortTitle, maxLines = 1) },
                                 border = FilterChipDefaults.filterChipBorder(
                                     enabled = true,
                                     selected = skin == option,
@@ -632,29 +745,41 @@ class MainActivity:ComponentActivity(){
                             )
                         }
                     }
+                }
+                HorizontalDivider(color = dividerColor)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("墨水屏手动刷新", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                    Switch(checked = eink, onCheckedChange = onEink, modifier = Modifier.testTag("eink"))
+                }
+                if (avatarConfigurable && state.connected && !state.mock) {
+                    HorizontalDivider(color = dividerColor)
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("BOOX 黑白 / 手动刷新", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(end = 12.dp))
-                        Switch(checked = eink, onCheckedChange = onEink, modifier = Modifier.testTag("eink"))
+                        Text("播报形象", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        TextButton(onClick = onStopSpeech, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) { Text("停止朗读", maxLines = 1) }
+                        Switch(checked = avatarDesired, onCheckedChange = { onToggleAvatar() })
                     }
-                    HorizontalDivider(color = dividerColor)
-                    Text("语音与形象", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("两项独立、默认关闭。朗读服务与外发预算请在主人端配置。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(
-                            onClick = onToggleAvatar,
-                            enabled = state.connected && !state.mock && avatarConfigurable,
-                        ) {
-                            Text(if (!avatarConfigurable) "形象由主人端设置" else if (avatarDesired) "形象开" else "形象关", maxLines = 1)
-                        }
-                        TextButton(onClick = onStopSpeech) { Text("停止朗读", maxLines = 1) }
-                    }
-                    HorizontalDivider(color = dividerColor)
-                    TextButton(onClick = onEnableFocusHome, modifier = Modifier.testTag("enable-focus-home")) {
-                        Text("体验当前意图首页", maxLines = 1)
+                }
+                HorizontalDivider(color = dividerColor)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("专注首页", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = onEnableFocusHome,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.testTag("enable-focus-home"),
+                    ) {
+                        Text("打开", maxLines = 1)
                     }
                 }
             }
@@ -672,78 +797,77 @@ class MainActivity:ComponentActivity(){
                     .fillMaxSize()
                     .verticalScroll(scroll)
                     .padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = if (wideShell) 96.dp else 24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text("设置", style = MaterialTheme.typography.headlineLarge)
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            state.status,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f).padding(end = 12.dp),
-                        )
-                        TextButton(onClick = onRefreshAndReturn, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
-                            Text("刷新并返回", maxLines = 1)
-                        }
+                    TextButton(onClick = onRefreshAndReturn, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+                        Text("刷新并返回", maxLines = 1)
                     }
                 }
                 if (twoColumns) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-                        PairingAndPushSection(Modifier.weight(1f))
-                        AppearanceAndVoiceSection(Modifier.weight(1f))
+                        PairingAndPushCard(Modifier.weight(1f))
+                        AppearanceCard(Modifier.weight(1f))
                     }
                 } else {
-                    PairingAndPushSection(Modifier.fillMaxWidth())
-                    AppearanceAndVoiceSection(Modifier.fillMaxWidth())
+                    PairingAndPushCard(Modifier.fillMaxWidth())
+                    AppearanceCard(Modifier.fillMaxWidth())
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("页面", style = MaterialTheme.typography.titleLarge)
-                    Card(Modifier.fillMaxWidth(), shape = cardShape) {
-                        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("调整页面顺序与展示。来源任务从事项进入，语音固定在底部。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                            Spacer(Modifier.height(4.dp))
-                            orderedPages.forEachIndexed { index, page ->
-                                if (index > 0) {
-                                    HorizontalDivider(color = dividerColor)
-                                }
-                                Row(
-                                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                Card(Modifier.fillMaxWidth(), shape = cardShape) {
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("导航栏", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+                        orderedPages.forEachIndexed { index, page ->
+                            if (index > 0) {
+                                HorizontalDivider(color = dividerColor)
+                            }
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(page.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                                IconButton(
+                                    onClick = { onUpdatePages { it.move(page, -1) } },
+                                    enabled = index > 0,
+                                    modifier = Modifier.size(36.dp).testTag("page-up-${page.id}"),
                                 ) {
-                                    Text("${index + 1}", modifier = Modifier.width(28.dp), color = colors.onSurfaceVariant)
-                                    Text(page.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-                                    TextButton(onClick = { onUpdatePages { it.move(page, -1) } }, enabled = index > 0, modifier = Modifier.testTag("page-up-${page.id}")) { Text("上移", maxLines = 1) }
-                                    TextButton(onClick = { onUpdatePages { it.move(page, 1) } }, enabled = index < orderedPages.size - 1, modifier = Modifier.testTag("page-down-${page.id}")) { Text("下移", maxLines = 1) }
-                                    if (page.canHide) {
-                                        Switch(checked = !pages.isHidden(page), onCheckedChange = { show -> onUpdatePages { it.setHidden(page, !show) } }, modifier = Modifier.testTag("page-toggle-${page.id}"))
-                                    } else {
-                                        Text("常驻", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
-                                    }
+                                    Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = "上移")
+                                }
+                                IconButton(
+                                    onClick = { onUpdatePages { it.move(page, 1) } },
+                                    enabled = index < orderedPages.size - 1,
+                                    modifier = Modifier.size(36.dp).testTag("page-down-${page.id}"),
+                                ) {
+                                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "下移")
+                                }
+                                Spacer(Modifier.width(4.dp))
+                                if (page.canHide) {
+                                    Switch(checked = !pages.isHidden(page), onCheckedChange = { show -> onUpdatePages { it.setHidden(page, !show) } }, modifier = Modifier.testTag("page-toggle-${page.id}"))
+                                } else {
+                                    Text("常驻", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
                                 }
                             }
                         }
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("合成演示 · 无真实来源", style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
+                if (BuildConfig.DEBUG || state.mock) {
                     Card(Modifier.fillMaxWidth(), shape = cardShape) {
-                        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            val mockCols = if (twoColumns) 4 else 2
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("调试场景", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
+                            val mockCols = if (twoColumns) 5 else 3
                             mockItems.chunked(mockCols).forEach { rowItems ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     rowItems.forEach { (id, label) ->
                                         TextButton(
                                             onClick = { onSelectMock(id) },
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                                             modifier = Modifier.weight(1f).testTag("mock-$id"),
                                         ) {
-                                            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                     repeat(mockCols - rowItems.size) {
@@ -756,6 +880,21 @@ class MainActivity:ComponentActivity(){
                 }
             }
         }
+    }
+    if (confirmDisconnect) {
+        AlertDialog(
+            onDismissRequest = { confirmDisconnect = false },
+            title = { Text("断开当前网关？") },
+            text = { Text("断开后将清除本机配对凭据，再次连接需在网关重新批准。") },
+            confirmButton = {
+                TextButton(onClick = { confirmDisconnect = false; onDisconnectGateway() }) {
+                    Text("断开", color = colors.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDisconnect = false }) { Text("取消") }
+            },
+        )
     }
 }
 
@@ -783,10 +922,9 @@ class MainActivity:ComponentActivity(){
             verticalItemSpacing = 16.dp,
         ) {
             item(key = "header", span = StaggeredGridItemSpan.FullLine) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TextButton(onClick = onBack) { Text("返回事项") }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("来源", style = MaterialTheme.typography.headlineLarge)
-                    Text("读态不改变来源任务状态", color = colors.onSurfaceVariant)
+                    TextButton(onClick = onBack) { Text("返回事项") }
                 }
             }
             if (sources.isEmpty()) {
@@ -907,28 +1045,32 @@ class MainActivity:ComponentActivity(){
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "usage-heading", span = fullLine) {
-                Text("用量", style = MaterialTheme.typography.headlineLarge)
-            }
-            item(key = "usage-meta", span = fullLine) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (columns >= 2 && running > 0) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (eink) "页面时间 · 手动刷新" else state.status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("$running 个来源任务运行中", style = MaterialTheme.typography.bodyMedium)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("用量", style = MaterialTheme.typography.headlineLarge)
+                        if (running > 0) {
+                            Text(
+                                "$running 个任务运行中",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                    } else {
-                        Text(if (eink) "页面时间 · 手动刷新" else state.status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (running > 0) Text("$running 个来源任务运行中")
+                    }
+                    if (eink) {
+                        Text("页面时间 · 手动刷新", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (hasUnread) {
                         OutlinedButton(onClick = attention, modifier = Modifier.fillMaxWidth().testTag("attention-banner")) { Text("有事项待查看") }
                     }
-                    Text("订阅窗口", style = MaterialTheme.typography.titleLarge)
                 }
             }
             if (cards.isEmpty()) {
                 item(key = "usage-empty", span = fullLine) {
-                    SurfaceStateCard("还没有用量采样", "当前查看权限已就绪。来源产生有效采样后会显示在这里。", Icons.Outlined.BarChart, modifier = Modifier.testTag("empty-usage"))
+                    SurfaceStateCard("还没有用量采样", "产生有效采样后会自动显示在这里。", Icons.Outlined.BarChart, modifier = Modifier.testTag("empty-usage"))
                 }
             } else {
                 items(cards, key = { "${it.id}:${it.account}:${it.name}" }) { card ->
@@ -952,9 +1094,6 @@ class MainActivity:ComponentActivity(){
                         }
                     }
                 }
-            }
-            item(key = "usage-footer", span = fullLine) {
-                Text("账号与窗口分别显示。重置后等待新采样，不自动归零。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -1017,7 +1156,7 @@ class MainActivity:ComponentActivity(){
         }
     }
 }
-@Composable private fun ActivityList(items:List<SyncItem>,select:(String)->Unit,modifier:Modifier,onTitleCollapsed:(String?)->Unit={}){
+@Composable private fun ActivityList(items:List<SyncItem>,select:(String)->Unit,modifier:Modifier,onOpenSources:(()->Unit)?=null,onTitleCollapsed:(String?)->Unit={}){
     val listState = rememberLazyListState()
     val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
     val collapsed by remember(listState, thresholdPx) {
@@ -1026,11 +1165,32 @@ class MainActivity:ComponentActivity(){
     LaunchedEffect(collapsed) { onTitleCollapsed(if (collapsed) "事项" else null) }
     DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
     LazyColumn(modifier = modifier, state = listState, contentPadding = PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(12.dp)){
-        item(key = "inbox-heading"){Text("事项",style=MaterialTheme.typography.headlineLarge);Text("${items.size} 项授权事项",color=MaterialTheme.colorScheme.onSurfaceVariant)}
-        if(items.isEmpty())item(key = "inbox-empty"){SurfaceStateCard("暂时没有待查看事项","有新事项时会显示在这里。查看与标记已读不会执行来源任务。",Icons.Outlined.Inbox)}
-        items(items,key={it.key}){item->OutlinedCard(onClick={select(item.id)},modifier=Modifier.fillMaxWidth().testTag("activity-${item.id}")){
-            Column(Modifier.padding(20.dp)){Text(item.value.optString("title","有事项待查看"));Text(if(item.value.isNull("read_at"))"待查看"else "已读",style=MaterialTheme.typography.labelSmall)}
-        }}
+        item(key = "inbox-heading"){
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("事项",style=MaterialTheme.typography.headlineLarge)
+                    if (onOpenSources != null) {
+                        TextButton(onClick = onOpenSources, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), modifier = Modifier.testTag("tab-2")) {
+                            Icon(Icons.Outlined.AccountTree, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("来源任务", maxLines = 1)
+                        }
+                    }
+                }
+                if (items.isNotEmpty()) {
+                    Text("${items.size} 项授权事项", style = MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if(items.isEmpty())item(key = "inbox-empty"){SurfaceStateCard("暂时没有待查看事项","有新事项时会同步到这里。",Icons.Outlined.Inbox)}
+        items(items,key={it.key}){item->
+            Card(onClick={select(item.id)},shape = RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth().testTag("activity-${item.id}")){
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
+                    Text(item.value.optString("title","有事项待查看"), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                    Text(if(item.value.isNull("read_at"))"待查看"else "已读",style=MaterialTheme.typography.labelSmall, color = if(item.value.isNull("read_at")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
     }
 }
 @Composable private fun DetailScreen(state:SurfaceState,id:String?,client:SurfaceClient,modifier:Modifier,onTitleCollapsed:(String?)->Unit={}){
@@ -1041,13 +1201,16 @@ class MainActivity:ComponentActivity(){
     val collapsed by remember(scroll, thresholdPx) { derivedStateOf { scroll.value > thresholdPx } }
     LaunchedEffect(collapsed, heading) { onTitleCollapsed(if (collapsed && !heading.isNullOrBlank()) heading else null) }
     DisposableEffect(Unit) { onDispose { onTitleCollapsed(null) } }
-    Column(modifier.verticalScroll(scroll).padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 88.dp),verticalArrangement=Arrangement.spacedBy(24.dp)){
-        if(item==null){Text(if(id==null)"选择一个事项"else "内容已移除",style=MaterialTheme.typography.headlineSmall)}else{
+    Column(modifier.verticalScroll(scroll).padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 88.dp),verticalArrangement=Arrangement.spacedBy(20.dp)){
+        if(item==null){Text(if(id==null)"选择一个事项"else "内容已移除",style=MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)}else{
             Text(item.value.optString("title","有事项待查看"),style=MaterialTheme.typography.headlineLarge)
-            Text(item.value.optString("body","请在受信设备查看"))
-            Text("打开页面不会自动已读，也不会执行来源任务。",style=MaterialTheme.typography.bodySmall)
-            if(!client.readonly && "activity:read" in state.scopes)Button(onClick={client.markRead(item.id)},enabled=item.value.isNull("read_at"),modifier=Modifier.testTag("mark-read")){Text(if(item.value.isNull("read_at"))"标为已读"else "已读")}
-            if(!client.readonly && "activity:read" in state.scopes)TextButton(onClick={client.dismiss(item.id)},enabled=item.value.optString("status")!="dismissed",modifier=Modifier.testTag("dismiss")){Text(if(item.value.optString("status")=="dismissed")"已忽略"else "忽略此提醒")}
+            Text(item.value.optString("body","请在受信设备查看"), style = MaterialTheme.typography.bodyLarge)
+            if(!client.readonly && "activity:read" in state.scopes) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Button(onClick={client.markRead(item.id)},enabled=item.value.isNull("read_at"),modifier=Modifier.testTag("mark-read")){Text(if(item.value.isNull("read_at"))"标为已读"else "已读")}
+                    TextButton(onClick={client.dismiss(item.id)},enabled=item.value.optString("status")!="dismissed",modifier=Modifier.testTag("dismiss")){Text(if(item.value.optString("status")=="dismissed")"已忽略"else "忽略")}
+                }
+            }
         }
     }
 }
@@ -1073,7 +1236,7 @@ internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stal
     }
     LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();delay(500)}}
     DisposableEffect(client){onDispose{client.clearPersonalSummaries()}}
-    val heading = if (focused) "接着，说。" else "我的空间"
+    val heading = if (focused) "接着，说。" else "我的"
     val listState = rememberLazyListState()
     val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
     val collapsed by remember(listState, thresholdPx) {
@@ -1089,41 +1252,39 @@ internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stal
             Modifier.widthIn(max = 1160.dp).fillMaxSize(),
             state = listState,
             contentPadding = PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = if (wide) 88.dp else 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "personal-heading") { Text(heading, style = MaterialTheme.typography.headlineLarge) }
-            if (focused) item(key = "personal-focus-sub") { Text("先留下原话，再核对原目标与费用。这一页不会自动朗读或派发。", style = MaterialTheme.typography.bodyLarge) }
             if (!state.presentationReady) item(key = "personal-conn") { SurfaceConnectionCard(state, settings) }
             if (!client.readonly && !state.mock) {
                 if (wide && !focused) {
                     item(key = "personal-panes-row") {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-                            Card(Modifier.weight(1f)) { Column(Modifier.padding(20.dp)) { PersonalInputPane(client, draftEntry, initiallyExpanded = false) } }
-                            Card(Modifier.weight(1f)) { Column(Modifier.padding(20.dp)) { PersonalArtifactsPane(client) } }
+                            Box(Modifier.weight(1f)) { PersonalInputPane(client, draftEntry, initiallyExpanded = false) }
+                            Box(Modifier.weight(1f)) { PersonalArtifactsPane(client) }
                         }
                     }
                 } else {
-                    item(key = "personal-input") { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp)) { PersonalInputPane(client, draftEntry, initiallyExpanded = focused) } } }
-                    item(key = "personal-artifacts") { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp)) { PersonalArtifactsPane(client) } } }
+                    item(key = "personal-input") { PersonalInputPane(client, draftEntry, initiallyExpanded = focused) }
+                    item(key = "personal-artifacts") { PersonalArtifactsPane(client) }
                 }
             }
-            if (state.presentationReady && state.personalSummaries.isEmpty()) item(key = "personal-empty") { SurfaceStateCard("还没有共享事项", "你明确共享给此设备的事项摘要会显示在这里。", Icons.Outlined.FolderShared) }
-            else if (state.presentationReady) item(key = "personal-summary-head") { Text("本人共享给此设备的摘要", style = MaterialTheme.typography.titleLarge); Text(state.personalSummaryStatus) }
+            if (state.presentationReady && casePairs.isEmpty()) item(key = "personal-empty") { SurfaceStateCard("还没有共享事项", "共享给此设备的事项会显示在这里。", Icons.Outlined.FolderShared) }
+            else if (state.presentationReady) item(key = "personal-summary-head") { Text("共享事项", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
             if (wide && casePairs.size >= 2) {
                 items(casePairs.chunked(2), key = { chunk -> chunk.joinToString("|") { it.first + it.second.caseId } }) { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         row.forEach { (_, entry) ->
-                            Card(Modifier.weight(1f)) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(entry.label, style = MaterialTheme.typography.titleMedium); Text("${entry.state} · 版本 ${entry.revision}"); Text("只读；请在可信手机或电脑中打开 Anyvia 处理", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                            Card(Modifier.weight(1f), shape = RoundedCornerShape(18.dp)) { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(entry.label, style = MaterialTheme.typography.titleMedium); Text("${entry.state} · 版本 ${entry.revision}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
                         }
                         if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             } else {
                 items(casePairs, key = { it.first + it.second.caseId }) { (_, entry) ->
-                    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(entry.label, style = MaterialTheme.typography.titleMedium); Text("${entry.state} · 版本 ${entry.revision}"); Text("只读；请在可信手机或电脑中打开 Anyvia 处理", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(entry.label, style = MaterialTheme.typography.titleMedium); Text("${entry.state} · 版本 ${entry.revision}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
                 }
             }
-            item(key = "personal-footer") { Text("配对不代表资料授权。此页面不包含原始正文、规则或批准按钮。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
@@ -1170,38 +1331,50 @@ internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stal
         lifecycle.addObserver(observer)
         onDispose{lifecycle.removeObserver(observer);controller.clear()}
     }
-    Card(Modifier.fillMaxWidth().testTag("personal-device-input")){
-        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            TextButton(onClick={expanded=!expanded;if(expanded)controller.open() else {speech.cancel();controller.clear()};consent=false;selected=""}){Text("本机草稿与明确授权的任务输入")}
+    Card(Modifier.fillMaxWidth().testTag("personal-device-input"), shape = RoundedCornerShape(20.dp)){
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+            Row(
+                Modifier.fillMaxWidth().clickable {
+                    expanded=!expanded
+                    if(expanded)controller.open() else {speech.cancel();controller.clear()}
+                    consent=false;selected=""
+                },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("本机草稿", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Icon(if(expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if(expanded){
-                if(draftEntry?.startsWith("voice:")==true)Text("语音入口：在前台点击开始录音，最终文字先核对。")
-                if(draftEntry?.startsWith("camera:")==true)Text("相机入口：拍摄并核对图片，再补充文字或语音意图。")
-                Text(input.status,style=MaterialTheme.typography.bodySmall)
-                Button(onClick={val guard=context.getSystemService(KeyguardManager::class.java);guard.createConfirmDeviceCredentialIntent("解锁本机草稿","只解锁本机加密材料，不授权发送任务")?.let{unlock.launch(it)}}){Text("验证本机解锁以访问草稿")}
-                OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("本机加密文字草稿")},enabled=!input.busy&&!input.hasRequest&&input.media==null&&!speechRunning,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
-                Text("语音只用系统本机识别，最终文字先留在这里核对；不上传录音、不自动发送。",style=MaterialTheme.typography.bodySmall)
-                Button(modifier=Modifier.fillMaxWidth().heightIn(min=if(initiallyExpanded)64.dp else 48.dp).testTag("personal-voice-start"),enabled=!input.busy&&!input.hasRequest&&!speechRunning,onClick={
-                    speechDraft=input.id;speechOriginal=input.text;consent=false;speechText=""
-                    if(!speech.available())speechStatus="此系统没有本机识别能力，未切换到远端"
-                    else if(context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)speech.start()
-                    else microphone.launch(android.Manifest.permission.RECORD_AUDIO)
-                }){Text("开始本机语音草稿")}
-                if(speechRunning)Row{TextButton(onClick={speech.finish()}){Text("结束并等待最终转写")};TextButton(onClick={speech.cancel()}){Text("取消本次语音")}}
-                if(speechStatus.isNotEmpty())Text(speechStatus,style=MaterialTheme.typography.bodySmall)
+                if(input.status.isNotEmpty()) Text(input.status,style=MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick={val guard=context.getSystemService(KeyguardManager::class.java);guard.createConfirmDeviceCredentialIntent("解锁本机草稿","解锁以读取本机加密草稿")?.let{unlock.launch(it)}}){Text("解锁草稿")}
+                OutlinedTextField(value=input.text,onValueChange={controller.edit(it);consent=false},label={Text("草稿内容")},enabled=!input.busy&&!input.hasRequest&&input.media==null&&!speechRunning,modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=6)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalButton(modifier=Modifier.heightIn(min=if(initiallyExpanded)52.dp else 40.dp).testTag("personal-voice-start"),enabled=!input.busy&&!input.hasRequest&&!speechRunning,onClick={
+                        speechDraft=input.id;speechOriginal=input.text;consent=false;speechText=""
+                        if(!speech.available())speechStatus="此系统没有本机识别能力"
+                        else if(context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)speech.start()
+                        else microphone.launch(android.Manifest.permission.RECORD_AUDIO)
+                    }){Text("语音输入")}
+                    TextButton(enabled=!input.busy&&!input.hasRequest&&input.media==null,onClick={cameraDraft=input.id;consent=false;if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)cameraOpen=true else cameraPermission.launch(android.Manifest.permission.CAMERA)}){Text("拍照")}
+                    TextButton(enabled=!input.busy&&!input.hasRequest&&input.media==null,onClick={imagePicker.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))}){Text("选图")}
+                }
+                if(speechRunning)Row{TextButton(onClick={speech.finish()}){Text("完成录音")};TextButton(onClick={speech.cancel()}){Text("取消")}}
+                if(speechStatus.isNotEmpty())Text(speechStatus,style=MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if(speechText.isNotEmpty()){
                     Text(speechText)
-                    TextButton(enabled=!speechRunning&&!input.busy&&!input.hasRequest,onClick={
-                        val merged=if(speechOriginal.isBlank())speechText else speechOriginal+"\n"+speechText
-                        if(input.id!=speechDraft||input.text!=speechOriginal)speechStatus="原草稿已变化；保留转写供核对，不覆盖"
-                        else if(merged.toByteArray(Charsets.UTF_8).size>16384)speechStatus="合并文字超过16KiB；未覆盖草稿"
-                        else {if(input.media!=null)controller.continueImageDraft(merged) else controller.edit(merged);consent=false;speechText="";speechStatus="已交给本机加密保存；请检查保存状态，再另行选择目标发送"}
-                    }){Text(if(input.media==null)"将最终转写插入原草稿" else "用本图与转写另存新草稿")}
-                    TextButton(onClick={speech.cancel()}){Text("丢弃本次转写")}
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(enabled=!speechRunning&&!input.busy&&!input.hasRequest,onClick={
+                            val merged=if(speechOriginal.isBlank())speechText else speechOriginal+"\n"+speechText
+                            if(input.id!=speechDraft||input.text!=speechOriginal)speechStatus="原草稿已变化；保留转写供核对，不覆盖"
+                            else if(merged.toByteArray(Charsets.UTF_8).size>16384)speechStatus="合并文字超过16KiB；未覆盖草稿"
+                            else {if(input.media!=null)controller.continueImageDraft(merged) else controller.edit(merged);consent=false;speechText="";speechStatus="已保存到本机草稿"}
+                        }){Text(if(input.media==null)"插入草稿" else "另存新草稿")}
+                        TextButton(onClick={speech.cancel()}){Text("丢弃")}
+                    }
                 }
-                TextButton(enabled=!input.busy&&!input.hasRequest&&input.media==null,onClick={cameraDraft=input.id;consent=false;if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)cameraOpen=true else cameraPermission.launch(android.Manifest.permission.CAMERA)}){Text("拍一张并在本机核对")}
-                if(cameraStatus.isNotEmpty())Text(cameraStatus)
-                TextButton(enabled=!input.busy&&!input.hasRequest&&input.media==null,onClick={imagePicker.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))}){Text("选择一张图片并在本机准备")}
-                if(input.mediaStatus.isNotEmpty())Text(input.mediaStatus,style=MaterialTheme.typography.bodySmall)
+                if(cameraStatus.isNotEmpty())Text(cameraStatus, style=MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if(input.mediaStatus.isNotEmpty())Text(input.mediaStatus,style=MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 input.mediaPreview?.let{bytes->
                     var preview by remember(bytes){mutableStateOf<Bitmap?>(null)}
                     LaunchedEffect(bytes){preview=withContext(Dispatchers.Default){android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size,android.graphics.BitmapFactory.Options().apply{inSampleSize=4})}}
@@ -1209,38 +1382,39 @@ internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stal
                     preview?.let{Image(it.asImageBitmap(),contentDescription="去除原EXIF后的实际上传图片预览",modifier=Modifier.fillMaxWidth().heightIn(max=240.dp))}
                 }
                 input.media?.let{media->
-                    OutlinedTextField(value=revisedImageText,onValueChange={if(it.toByteArray().size<=16384)revisedImageText=it},label={Text("补充或修改这张图的意图")},modifier=Modifier.fillMaxWidth())
-                    TextButton(enabled=!input.busy&&!input.hasRequest&&revisedImageText.isNotBlank(),onClick={controller.continueImageDraft(revisedImageText);revisedImageText="";consent=false;selected=""}){Text("用本图与补充文字另存新草稿")}
-                    Text("原稿保留；新图文稿重新核对目标与授权，不继承原上传或外发许可。")
-
-                    Text("${media.mimeType} · ${media.byteLength} 字节 · SHA256 ${media.sha256.take(12)}；图片与原文字版本绑定。")
-                    TextButton(enabled=!input.busy&&selected.isNotEmpty()&&!input.mediaHasOperation,onClick={controller.loadMediaPolicies(selected);consent=false;mediaPolicy=""}){Text("读取本人授予的图片上传范围")}
-                    input.mediaPolicies.forEach{policy->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=mediaPolicy==policy.id,onClick={mediaPolicy=policy.id;consent=false});Text("上传范围 ${policy.id.take(8)}；仅上传节点，不授予Agent读取")}}
-                    Button(enabled=!input.busy&&!input.mediaHasOperation&&mediaPolicy.isNotEmpty(),onClick={controller.uploadMedia(selected,mediaPolicy);consent=false}){Text("明确上传本图一次")}
-                    if(input.mediaHasOperation)TextButton(enabled=!input.busy,onClick={controller.reconcileMedia();consent=false;mediaContext=""}){Text("只读核对原图片上传")}
+                    OutlinedTextField(value=revisedImageText,onValueChange={if(it.toByteArray().size<=16384)revisedImageText=it},label={Text("图片补充说明")},modifier=Modifier.fillMaxWidth())
+                    TextButton(enabled=!input.busy&&!input.hasRequest&&revisedImageText.isNotBlank(),onClick={controller.continueImageDraft(revisedImageText);revisedImageText="";consent=false;selected=""}){Text("另存新图文稿")}
+                    Text("${media.mimeType} · ${media.byteLength} 字节 · SHA256 ${media.sha256.take(12)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(enabled=!input.busy&&selected.isNotEmpty()&&!input.mediaHasOperation,onClick={controller.loadMediaPolicies(selected);consent=false;mediaPolicy=""}){Text("读取图片上传范围")}
+                    input.mediaPolicies.forEach{policy->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=mediaPolicy==policy.id,onClick={mediaPolicy=policy.id;consent=false});Text("上传范围 ${policy.id.take(8)}")}}
+                    Button(enabled=!input.busy&&!input.mediaHasOperation&&mediaPolicy.isNotEmpty(),onClick={controller.uploadMedia(selected,mediaPolicy);consent=false}){Text("上传本图")}
+                    if(input.mediaHasOperation)TextButton(enabled=!input.busy,onClick={controller.reconcileMedia();consent=false;mediaContext=""}){Text("核对图片上传")}
                     if(input.mediaSession?.state=="ready"){
-                        TextButton(enabled=!input.busy&&selected.isNotEmpty(),onClick={controller.loadMediaContexts(selected);consent=false;mediaContext=""}){Text("读取已授权给原目标的精确图片上下文")}
-                        input.mediaContexts.forEach{id->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=mediaContext==id,onClick={mediaContext=id;consent=false});Text("精确图片上下文 ${id.take(12)}")}}
+                        TextButton(enabled=!input.busy&&selected.isNotEmpty(),onClick={controller.loadMediaContexts(selected);consent=false;mediaContext=""}){Text("读取图片上下文")}
+                        input.mediaContexts.forEach{id->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=mediaContext==id,onClick={mediaContext=id;consent=false});Text("图片上下文 ${id.take(12)}")}}
                     }
                 }
-                TextButton(onClick={controller.newDraft();consent=false;selected=""},enabled=!input.busy){Text("新建本机草稿")}
                 var historyOpen by remember{mutableStateOf(false)}
-                Box{TextButton(onClick={historyOpen=true},enabled=!input.busy){Text("恢复旧稿")};DropdownMenu(expanded=historyOpen,onDismissRequest={historyOpen=false}){input.history.forEach{id->DropdownMenuItem(text={Text(id.toString().take(8))},onClick={controller.select(id);historyOpen=false;consent=false;selected=""})}}}
-                TextButton(onClick={controller.refreshPermissions();consent=false;selected=""},enabled=!input.busy){Text("读取本人授予此设备的输入范围")}
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick={controller.newDraft();consent=false;selected=""},enabled=!input.busy){Text("新建草稿")}
+                    Box{TextButton(onClick={historyOpen=true},enabled=!input.busy){Text("恢复旧稿")};DropdownMenu(expanded=historyOpen,onDismissRequest={historyOpen=false}){input.history.forEach{id->DropdownMenuItem(text={Text(id.toString().take(8))},onClick={controller.select(id);historyOpen=false;consent=false;selected=""})}}}
+                    TextButton(onClick={controller.refreshPermissions();consent=false;selected=""},enabled=!input.busy){Text("选择发送目标")}
+                }
                 input.permissions.forEach{permission->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=selected==permission.id,onClick={selected=permission.id;consent=false});Text(permission.label)}}
                 input.permissions.firstOrNull{it.id==selected}?.let{permission->
                     val body=permission.fields();val target=body.getJSONObject("target")
-                    Text("${target.getString("provider")} · 事项 ${body.getJSONObject("caseScope").getString("caseId")} · 连接 ${target.getString("connectionId")}",style=MaterialTheme.typography.bodySmall)
+                    Text("${target.getString("provider")} · 事项 ${body.getJSONObject("caseScope").getString("caseId")}",style=MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val model=body.getJSONObject("target").optJSONObject("modelTarget")
-                    if(model!=null)Text("模型${model.getString("modelId")}；接收方${model.getString("recipientId")}；每次税前USD ${body.getJSONObject("perSubmission").getLong("maxCostMicros")/1000000.0}上限，最多${body.getInt("maxSubmissions")}次；不保证整个账户账单。",style=MaterialTheme.typography.bodySmall)
-                    else {
-                        Text("每次1个请求，最多${body.getInt("maxSubmissions")}次。金额未知；次数不是货币上限。仅文字，不含资料读取、批准或媒体权限。",style=MaterialTheme.typography.bodySmall)
-                    }
-                    Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=consent,onCheckedChange={consent=it});Text("已核对本次原目标与费用范围")}
+                    if(model!=null)Text("${model.getString("modelId")} · 单次上限 $${body.getJSONObject("perSubmission").getLong("maxCostMicros")/1000000.0} · 最多 ${body.getInt("maxSubmissions")} 次",style=MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else Text("最多 ${body.getInt("maxSubmissions")} 次请求",style=MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=consent,onCheckedChange={consent=it});Text("确认目标与费用范围")}
                 }
-                Button(onClick={controller.send(selected,mediaContext.takeIf{it.isNotEmpty()});consent=false},enabled=consent&&selected.isNotEmpty()&&input.text.isNotBlank()&&!input.busy&&!input.hasRequest&&(input.media==null||(mediaContext in input.mediaContexts&&input.mediaPermissionId==selected&&input.mediaSession?.state=="ready"))){Text("保存并发送一次原请求")}
-                if(input.hasRequest)TextButton(onClick={controller.reconcile()},enabled=!input.busy){Text("只读核对原请求")}
-                Text("离线只保留草稿，不会自动发送。图片须独立上传与精确外发授权；远端转写与新建事项不在此入口，手表不提供任务派发。",style=MaterialTheme.typography.bodySmall)
+                if (selected.isNotEmpty() || input.hasRequest) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Button(onClick={controller.send(selected,mediaContext.takeIf{it.isNotEmpty()});consent=false},enabled=consent&&selected.isNotEmpty()&&input.text.isNotBlank()&&!input.busy&&!input.hasRequest&&(input.media==null||(mediaContext in input.mediaContexts&&input.mediaPermissionId==selected&&input.mediaSession?.state=="ready"))){Text("发送请求")}
+                        if(input.hasRequest)TextButton(onClick={controller.reconcile()},enabled=!input.busy){Text("核对请求状态")}
+                    }
+                }
             }
         }
     }

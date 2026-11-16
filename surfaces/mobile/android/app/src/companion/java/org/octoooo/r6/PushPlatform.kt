@@ -1,29 +1,83 @@
 package org.octoooo.r6
+
 import android.content.Context
-import android.app.NotificationChannel
-import android.app.NotificationManager
+import android.content.Intent
+import android.os.Build
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailabilityLight
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.messaging.FirebaseMessaging
-import com.google.android.gms.common.GoogleApiAvailabilityLight
-import com.google.android.gms.common.ConnectionResult
 import org.octoooo.r6.app.BuildConfig
 
 object PushPlatform {
-    val configured get() = listOf(BuildConfig.FIREBASE_APP_ID,BuildConfig.FIREBASE_PROJECT_ID,BuildConfig.FIREBASE_API_KEY,BuildConfig.FIREBASE_SENDER_ID).all{it.isNotEmpty()}
-    fun enable(context:Context,client:SurfaceClient,current:()->Boolean){
-        if(!current())return
-        if(GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(context)!=ConnectionResult.SUCCESS){client.pushStatus("没有可用 Google Play 服务 · 后台提醒未支持");return}
-        try{
-            val options=FirebaseOptions.Builder().setApplicationId(BuildConfig.FIREBASE_APP_ID).setProjectId(BuildConfig.FIREBASE_PROJECT_ID).setApiKey(BuildConfig.FIREBASE_API_KEY).setGcmSenderId(BuildConfig.FIREBASE_SENDER_ID).build()
-            if(FirebaseApp.getApps(context).isEmpty())FirebaseApp.initializeApp(context,options)
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("octoooo_updates","Anyvia 更新",NotificationManager.IMPORTANCE_DEFAULT))
-            context.getSharedPreferences("octoooo-push",Context.MODE_PRIVATE).edit().putBoolean("enabled",true).apply()
-            FirebaseMessaging.getInstance().isAutoInitEnabled=true
-            FirebaseMessaging.getInstance().token.addOnSuccessListener{token->if(current())client.registerPushToken("fcm",token)}.addOnFailureListener{if(current())client.pushStatus("FCM 不可用，请核对应用配置和网络")}
-        }catch(_:Exception){client.pushStatus("FCM 应用配置不可用")}
+    val configured
+        get() = listOf(
+            BuildConfig.FIREBASE_APP_ID,
+            BuildConfig.FIREBASE_PROJECT_ID,
+            BuildConfig.FIREBASE_API_KEY,
+            BuildConfig.FIREBASE_SENDER_ID,
+        ).all { it.isNotEmpty() }
+
+    fun enable(context: Context, client: SurfaceClient, fcmAvailableOnGateway: Boolean, current: () -> Boolean) {
+        if (!current()) return
+        val appCtx = context.applicationContext
+        PushNotifier.ensureChannels(appCtx)
+        appCtx.getSharedPreferences("octoooo-push", Context.MODE_PRIVATE).edit().putBoolean("enabled", true).apply()
+        client.pushStatus("已开启 · 网关直连推送")
+        if (!PushNotifier.foregroundActive.get()) {
+            startDirectService(appCtx)
+        }
+        if (!configured || !fcmAvailableOnGateway) return
+        if (GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(appCtx) != ConnectionResult.SUCCESS) return
+        runCatching {
+            val options = FirebaseOptions.Builder()
+                .setApplicationId(BuildConfig.FIREBASE_APP_ID)
+                .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
+                .setApiKey(BuildConfig.FIREBASE_API_KEY)
+                .setGcmSenderId(BuildConfig.FIREBASE_SENDER_ID)
+                .build()
+            if (FirebaseApp.getApps(appCtx).isEmpty()) FirebaseApp.initializeApp(appCtx, options)
+            FirebaseMessaging.getInstance().isAutoInitEnabled = true
+            FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+                if (current()) client.registerPushToken("fcm", token)
+            }
+        }
     }
-    fun disable(context:Context){
-        if(FirebaseApp.getApps(context).isNotEmpty()){FirebaseMessaging.getInstance().isAutoInitEnabled=false;FirebaseMessaging.getInstance().deleteToken()}
+
+    fun onAppForegrounded(context: Context) {
+        val appCtx = context.applicationContext
+        PushNotifier.foregroundActive.set(true)
+        PushNotifier.clearUpdateNotifications(appCtx)
+        runCatching { appCtx.stopService(Intent(appCtx, DirectPushService::class.java)) }
+    }
+
+    fun onAppBackgrounded(context: Context, knownUnreadIds: Collection<String>) {
+        val appCtx = context.applicationContext
+        PushNotifier.seedSeen(knownUnreadIds.map { "activity:$it" })
+        PushNotifier.foregroundActive.set(false)
+        val enabled = appCtx.getSharedPreferences("octoooo-push", Context.MODE_PRIVATE).getBoolean("enabled", false)
+        if (enabled && CredentialVault(appCtx).load() != null) {
+            startDirectService(appCtx)
+        }
+    }
+
+    private fun startDirectService(appCtx: Context) {
+        val intent = Intent(appCtx, DirectPushService::class.java)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) appCtx.startForegroundService(intent)
+            else appCtx.startService(intent)
+        }
+    }
+
+    fun disable(context: Context) {
+        val appCtx = context.applicationContext
+        runCatching { appCtx.stopService(Intent(appCtx, DirectPushService::class.java)) }
+        if (FirebaseApp.getApps(appCtx).isNotEmpty()) {
+            runCatching {
+                FirebaseMessaging.getInstance().isAutoInitEnabled = false
+                FirebaseMessaging.getInstance().deleteToken()
+            }
+        }
     }
 }

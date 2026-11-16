@@ -5,9 +5,13 @@ import android.content.Context
 object PushPlatform {
     val configured = false
     @Suppress("UNUSED_PARAMETER")
-    fun enable(context:Context,client:SurfaceClient,current:()->Boolean){
-        if(current())client.pushStatus("智慧屏使用前台连接，不支持 FCM")
+    fun enable(context: Context, client: SurfaceClient, fcmAvailableOnGateway: Boolean, current: () -> Boolean) {
+        if (current()) client.pushStatus("智慧屏使用前台连接")
     }
     @Suppress("UNUSED_PARAMETER")
-    fun disable(context:Context){}
+    fun onAppForegrounded(context: Context) {}
+    @Suppress("UNUSED_PARAMETER")
+    fun onAppBackgrounded(context: Context, knownUnreadIds: Collection<String>) {}
+    @Suppress("UNUSED_PARAMETER")
+    fun disable(context: Context) {}
 }

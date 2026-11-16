@@ -13,7 +13,18 @@ import java.util.concurrent.TimeUnit
 
 enum class SurfaceLinkPhase { UNPAIRED, VERIFYING, PAIRING, RECONNECTING, READY, FAILED, REVOKED }
 
-data class SurfaceState(val linkPhase: SurfaceLinkPhase = SurfaceLinkPhase.UNPAIRED, val personalSummaries:List<PersonalDeviceSummary> = emptyList(), val personalSummaryStatus:String = "仅显示本人明确共享的摘要",val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val pairingInProgress: Boolean = false, val pairingCompleted: Boolean = false, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "后台提醒尚未启用")
+data class SurfaceState(val linkPhase: SurfaceLinkPhase = SurfaceLinkPhase.UNPAIRED, val gatewayEndpoint: String = "", val personalSummaries:List<PersonalDeviceSummary> = emptyList(), val personalSummaryStatus:String = "仅显示本人明确共享的摘要",val attentionNotice: Boolean = false, val consumption: List<JSONObject> = emptyList(), val consumptionStatus: String = "连接后可查看 AI 消耗", val items: List<SyncItem> = emptyList(), val status: String = "尚未配对", val pairingCode: String? = null, val pairingInProgress: Boolean = false, val pairingCompleted: Boolean = false, val scopes: Set<String> = emptySet(), val connected: Boolean = false, val mock: Boolean = true, val lastSync: Instant? = null, val error: String? = null, val pushStatus: String = "未开启")
+
+fun formatGatewayEndpoint(raw: String): String {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return ""
+    return runCatching {
+        val uri = java.net.URI(trimmed)
+        val host = uri.host ?: return@runCatching trimmed.removePrefix("https://").removePrefix("http://").trimEnd('/')
+        val defaultPort = (uri.scheme == "https" && uri.port == 443) || (uri.scheme == "http" && uri.port == 80) || uri.port == -1
+        if (defaultPort) host else "$host:${uri.port}"
+    }.getOrElse { trimmed.removePrefix("https://").removePrefix("http://").trimEnd('/') }
+}
 class SurfaceClient(context: Context, val readonly: Boolean = false, private val formFactor: String = "mobile", private val allowEmulator: Boolean = false, identity: SurfaceIdentity? = null) {
     private val identity = identity ?: if (readonly) SurfaceIdentity.wear() else SurfaceIdentity.companion(formFactor)
     private val appContext = context.applicationContext
@@ -102,18 +113,18 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         generation++; poller?.cancel(); poller=null; websocket?.cancel(); websocket=null
         http.dispatcher.cancelAll(); cache.invalidate(); refreshing=false
         pairingReceiptAwaitingAuth=false
-        mutable.value=SurfaceState(status="连接已停止",mock=mutable.value.mock)
+        mutable.value=SurfaceState(status="连接已停止",mock=mutable.value.mock,gatewayEndpoint=if(mutable.value.mock)""else mutable.value.gatewayEndpoint,pushStatus=mutable.value.pushStatus)
     }
     fun cancelPairing() {
         if (!mutable.value.pairingInProgress) return
         val savedApproval=pairingReceiptAwaitingAuth
         reconnectJob?.cancel();reconnectAttempt=0;stop();credentials=null;endpoint=null
-        mutable.value=SurfaceState(status=if(savedApproval) "配对已保存，可稍后恢复连接" else "已取消配对",mock=false)
+        mutable.value=SurfaceState(status=if(savedApproval) "配对已保存，可稍后恢复连接" else "已取消配对",mock=false,gatewayEndpoint=formatGatewayEndpoint(vault.load()?.endpoint.orEmpty()))
     }
     fun acknowledgePairing() { mutable.value=mutable.value.copy(pairingCompleted=false) }
     fun disconnect() {
         reconnectJob?.cancel(); reconnectAttempt = 0; pushToken=null; stop(); credentials=null; endpoint=null;vault.clear()
-        mutable.value=SurfaceState(status="已清除本机配对",mock=false)
+        mutable.value=SurfaceState(status="已清除本机配对",mock=false,gatewayEndpoint="")
     }
     fun restoreIfPaired() { if(vault.load()!=null)restore() }
     fun restore() { val saved=vault.load();if(saved==null){mutable.value=SurfaceState(status="尚未配对",mock=false)}else connect(saved.endpoint,saved) }
@@ -136,9 +147,11 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     }
     fun connect(text: String, existing: DeviceCredentials? = null) {
         val resumingApprovedPairing=existing!=null && pairingReceiptAwaitingAuth && credentials?.deviceId==existing.deviceId
+        val pushEnabled=appContext.getSharedPreferences("octoooo-push",Context.MODE_PRIVATE).getBoolean("enabled",false)
+        val retainedPush=if(pushEnabled && mutable.value.pushStatus != "未开启") mutable.value.pushStatus else if(pushEnabled) "已开启 · 网关直连推送" else "未开启"
         reconnectJob?.cancel()
         stop();credentials=null;pairingReceiptAwaitingAuth=resumingApprovedPairing
-        mutable.value=SurfaceState(status=if(existing==null) "正在连接" else "正在验证设备授权",mock=false,linkPhase=SurfaceLinkPhase.VERIFYING,pairingInProgress=existing==null||resumingApprovedPairing)
+        mutable.value=SurfaceState(status=if(existing==null) "正在连接" else "正在验证设备授权",mock=false,gatewayEndpoint=if(existing!=null)formatGatewayEndpoint(existing.endpoint) else "",linkPhase=SurfaceLinkPhase.VERIFYING,pairingInProgress=existing==null||resumingApprovedPairing,pushStatus=retainedPush)
         val remote=try{DeviceEndpoint(text,allowEmulator,identity.allowLanHttp)}catch(_:Exception){mutable.value=SurfaceState(status=if(identity.allowLanHttp)"地址无效，请输入网关根地址"else"地址无效，请输入 HTTPS 根地址",mock=false);return}
         endpoint=remote;credentials=existing;pendingId=existing?.deviceId?:"${identity.devicePrefix}-${UUID.randomUUID()}"
         val g=generation
@@ -163,7 +176,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         cache.invalidate();poller?.cancel()
         // A previous saved binding must not silently replace a new pairing attempt.
         val bound = credentials != null && vault.load() != null
-        mutable.value=mutable.value.copy(items=emptyList(),scopes=emptySet(),connected=false,linkPhase=if(bound)SurfaceLinkPhase.RECONNECTING else SurfaceLinkPhase.FAILED,pairingCode=null,pairingInProgress=bound&&pairingReceiptAwaitingAuth,status=if(bound&&pairingReceiptAwaitingAuth)"配对已保存，正在重新验证连接" else if(bound)"连接中断 · 正在重连" else "连接中断 · 请重新配对",lastSync=null)
+        mutable.value=mutable.value.copy(items=emptyList(),scopes=emptySet(),connected=false,gatewayEndpoint=if(bound)formatGatewayEndpoint(credentials?.endpoint.orEmpty())else "",linkPhase=if(bound)SurfaceLinkPhase.RECONNECTING else SurfaceLinkPhase.FAILED,pairingCode=null,pairingInProgress=bound&&pairingReceiptAwaitingAuth,status=if(bound&&pairingReceiptAwaitingAuth)"配对已保存，正在重新验证连接" else if(bound)"连接中断 · 正在重连" else "连接中断 · 请重新配对",lastSync=null)
         if(bound) scheduleRestore()
     }
     private fun scheduleRestore() {
@@ -195,14 +208,14 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
                 val binding=DeviceCredentials(endpointText,pendingId,v.getString("token"))
                 try{vault.save(binding)}catch(_:Exception){stop();mutable.value=SurfaceState(status="无法安全保存设备凭据",mock=false);return}
                 credentials=binding;pairingReceiptAwaitingAuth=true
-                mutable.value=mutable.value.copy(pairingCode=null,linkPhase=SurfaceLinkPhase.VERIFYING,status="网关已同意，正在验证授权");auth(ws,binding)
+                mutable.value=mutable.value.copy(pairingCode=null,gatewayEndpoint=formatGatewayEndpoint(endpointText),linkPhase=SurfaceLinkPhase.VERIFYING,status="网关已同意，正在验证授权");auth(ws,binding)
             }
             "auth.ok"->{
                 reconnectAttempt=0;reconnectJob?.cancel()
                 val values=v.getJSONObject("device").getJSONArray("scopes");val scopes=(0 until values.length()).map{values.getString(it)}.toSet()
                 val completedPairing=pairingReceiptAwaitingAuth
                 pairingReceiptAwaitingAuth=false
-                mutable.value=mutable.value.copy(scopes=scopes,connected=true,linkPhase=SurfaceLinkPhase.READY,pairingInProgress=false,pairingCompleted=completedPairing,status="已连接 · 设备授权范围")
+                mutable.value=mutable.value.copy(scopes=scopes,connected=true,gatewayEndpoint=formatGatewayEndpoint(endpointText),linkPhase=SurfaceLinkPhase.READY,pairingInProgress=false,pairingCompleted=completedPairing,status="已连接 · 设备授权范围")
                 if(identity.enablePush){
                     if(!readonly && !appContext.getSharedPreferences("octoooo-push",Context.MODE_PRIVATE).getBoolean("enabled",false))scope.launch{disablePush()}
                     else pushToken?.let { registerPushToken("fcm",it) }
@@ -213,7 +226,7 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
                 assistant.offer(v)
                 when(v.optString("code")){
                     "authorization_changed"->{val saved=credentials;stop();if(saved!=null)connect(saved.endpoint,saved)}
-                    "auth_failed","device_revoked"->{stop();credentials=null;vault.clear();mutable.value=SurfaceState(status="授权失效，请重新配对",mock=false,linkPhase=SurfaceLinkPhase.REVOKED)}
+                    "auth_failed","device_revoked"->{stop();credentials=null;vault.clear();mutable.value=SurfaceState(status="授权失效，请重新配对",mock=false,gatewayEndpoint="",linkPhase=SurfaceLinkPhase.REVOKED)}
                     else->mutable.value=mutable.value.copy(error="请求未完成，请检查设备授权")
                 }
             }
@@ -236,17 +249,15 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
     fun pushStatus(text:String) { mutable.value=mutable.value.copy(pushStatus=text) }
     suspend fun pushAvailable(provider:String):Boolean {
         if(!identity.enablePush){pushStatus("智慧屏不使用系统推送");return false}
-        if(readonly || mutable.value.mock || !mutable.value.connected){pushStatus("请先连接已配对的手机或平板");return false}
+        if(readonly || mutable.value.mock || !mutable.value.connected){pushStatus("请先连接网关");return false}
         val binding=credentials?:return false;val g=generation
         return try {
-            val result=withContext(Dispatchers.IO){PushRegistration.update(binding,"GET")}
+            val result=withContext(Dispatchers.IO){PushRegistration.update(binding,"GET",allowEmulator=allowEmulator)}
             if(g!=generation)false else {
                 val values=result.optJSONArray("configured")?:JSONArray()
-                val available=(0 until values.length()).any{values.optString(it)==provider}
-                if(!available)pushStatus("核心尚未配置该后台提醒服务")
-                available
+                (0 until values.length()).any{values.optString(it)==provider}
             }
-        }catch(_:Exception){if(g==generation)pushStatus("无法核对后台提醒配置");false}
+        }catch(_:Exception){false}
     }
     fun registerPushToken(provider:String,token:String) {
         if(!identity.enablePush)return
@@ -255,8 +266,8 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         if(readonly || mutable.value.mock || !mutable.value.connected)return
         val binding=credentials?:return;val g=generation
         scope.launch {
-            try { withContext(Dispatchers.IO){PushRegistration.registerIfEnabled(appContext,binding,provider,token)};if(g==generation)pushStatus("已注册 FCM · 实际到达待验证") }
-            catch(_:Exception){if(g==generation)pushStatus("FCM 注册未完成，请重试")}
+            try { withContext(Dispatchers.IO){PushRegistration.registerIfEnabled(appContext,binding,provider,token,allowEmulator=allowEmulator)};if(g==generation)pushStatus("已开启 · 直连与 FCM 双通道") }
+            catch(_:Exception){if(g==generation)pushStatus("已开启 · 网关直连推送")}
         }
     }
     suspend fun disablePush(clearPairing:Boolean=false) {
@@ -264,9 +275,9 @@ class SurfaceClient(context: Context, val readonly: Boolean = false, private val
         pushToken=null
         val binding=credentials;val g=generation
         if(clearPairing)disconnect()
-        if(binding==null)return
-        try { withContext(Dispatchers.IO){PushRegistration.update(binding,"DELETE")};if(g==generation)pushStatus("后台提醒已取消注册") }
-        catch(_:Exception){if(g==generation)pushStatus("本机提醒已关闭；核心取消注册未完成")}
+        if(binding==null){if(g==generation)pushStatus("未开启");return}
+        try { withContext(Dispatchers.IO){PushRegistration.update(binding,"DELETE",allowEmulator=allowEmulator)};if(g==generation)pushStatus("未开启") }
+        catch(_:Exception){if(g==generation)pushStatus("未开启")}
     }
     fun refresh(){scope.launch{refreshNow()}}
     private suspend fun request(path:String,method:String="GET",body:JSONObject?=null):String {

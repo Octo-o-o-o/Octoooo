@@ -322,12 +322,13 @@ fun CompanionVoicePane(
             TextButton(onClick = { picker = true }, enabled = !permissionPending && !recording && !busy, modifier = Modifier.testTag("voice-target")) {
                 Text("${targetLabel()} ▾")
             }
-            Text(
-                if (session != null) "绑定原会话" else if (target is VoiceTarget.Project) "项目 · 新会话" else "仅查询已授权信息",
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
-            )
+            if (session != null) {
+                Text("继续会话", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { lines = emptyList(); session = null; queue = emptyList(); confirm = null; pending = null; status = "" }, enabled = !permissionPending && !recording && !busy) { Text("新会话") }
+            if (lines.isNotEmpty() || session != null) {
+                TextButton(onClick = { lines = emptyList(); session = null; queue = emptyList(); confirm = null; pending = null; status = "" }, enabled = !permissionPending && !recording && !busy) { Text("新会话") }
+            }
         }
         if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall, color = if (phase == CompanionPhase.Failed) colors.error else colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -376,8 +377,8 @@ fun CompanionVoicePane(
             }
             if (lines.isEmpty() && queue.isEmpty()) item {
                 Text(
-                    if (!live) "尚未连接真实来源，语音与提问不可用；请先在「连接设置」完成配对。"
-                    else if (catalogNote.isNotEmpty()) catalogNote else "按住下方按钮说话，识别后自动提交；也可以直接输入文字。",
+                    if (!live) "请先在设置中连接网关。"
+                    else if (catalogNote.isNotEmpty() && target != VoiceTarget.Anyvia) catalogNote else "按住说话，或直接输入问题。",
                     style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
                 )
             }
@@ -465,11 +466,13 @@ fun CompanionVoicePane(
                     }
                 }
             }
-            Text(
-                if (confirm != null) "请先处理上方动作" else "按住说话 · 松开发送 · 上滑取消 · 也可输入文字",
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-            )
+            if (confirm != null) {
+                Text(
+                    "请先确认上方操作",
+                    style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                )
+            }
         }
     }
     }
@@ -477,13 +480,13 @@ fun CompanionVoicePane(
     if (picker) {
         AlertDialog(
             onDismissRequest = { picker = false },
-            title = { Text("问谁，在哪里继续？") },
+            title = { Text("选择对话目标") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    TextButton(onClick = { target = VoiceTarget.Anyvia; session = null; queue = emptyList(); picker = false }, modifier = Modifier.testTag("target-anyvia")) { Text("通用助手 · 仅查询已授权信息") }
+                    TextButton(onClick = { target = VoiceTarget.Anyvia; session = null; queue = emptyList(); picker = false }, modifier = Modifier.testTag("target-anyvia")) { Text("通用助手") }
                     projects.forEach { p ->
                         TextButton(onClick = { target = VoiceTarget.Project(p); session = null; queue = emptyList(); picker = false }, modifier = Modifier.testTag("target-project")) {
-                            Text("${p.optString("name")} · ${p.optString("provider")} · 新会话")
+                            Text("${p.optString("name")} · ${p.optString("provider")}")
                         }
                     }
                     sessions.take(20).forEach { s ->
@@ -491,8 +494,7 @@ fun CompanionVoicePane(
                             Text("继续：${s.optString("title")}")
                         }
                     }
-                    if (projects.isEmpty() && sessions.isEmpty()) Text("尚无项目提问授权，请在主人端登记项目和控制实例。", color = colors.onSurfaceVariant)
-                    Text("此处只展示已授权目标，不在此添加项目授权。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    if (projects.isEmpty() && sessions.isEmpty()) Text("暂无已授权项目，可在电脑端添加。", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
             },
             confirmButton = { TextButton(onClick = { picker = false }) { Text("完成") } },

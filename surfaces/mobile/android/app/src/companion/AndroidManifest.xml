@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 <uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 <uses-feature android:name="android.hardware.camera" android:required="false" />
 <application>
   <activity android:name="org.octoooo.r6.MainActivity"><meta-data android:name="android.app.shortcuts" android:resource="@xml/personal_shortcuts" /></activity>
@@ -7,5 +10,8 @@
   <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
   <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="octoooo_updates" />
   <service android:name="org.octoooo.r6.FirebasePushService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>
+  <service android:name="org.octoooo.r6.DirectPushService" android:exported="false" android:foregroundServiceType="specialUse">
+    <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="persistent_gateway_push_channel_for_self_hosted_owner_without_gms" />
+  </service>
 <service android:name="org.octoooo.r6.PersonalVoiceTileService" android:label="语音草稿" android:icon="@mipmap/ic_launcher" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter></service>
 </application></manifest>

@@ -8,13 +8,13 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 object PushRegistration {
-    @Synchronized fun registerIfEnabled(context:Context,binding:DeviceCredentials,provider:String,token:String):JSONObject {
+    @Synchronized fun registerIfEnabled(context:Context,binding:DeviceCredentials,provider:String,token:String,allowEmulator:Boolean=false):JSONObject {
         if(!context.getSharedPreferences("octoooo-push",Context.MODE_PRIVATE).getBoolean("enabled",false))return JSONObject()
         if(CredentialVault(context).load()!=binding)return JSONObject()
-        return update(binding,"POST",provider,token)
+        return update(binding,"POST",provider,token,allowEmulator)
     }
-    @Synchronized fun update(binding: DeviceCredentials, method: String, provider: String? = null, token: String? = null): JSONObject {
-        val endpoint = DeviceEndpoint(binding.endpoint)
+    @Synchronized fun update(binding: DeviceCredentials, method: String, provider: String? = null, token: String? = null, allowEmulator: Boolean = false): JSONObject {
+        val endpoint = DeviceEndpoint(binding.endpoint, allowEmulator = allowEmulator)
         val http = OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
         try {
             val builder = Request.Builder().url(endpoint.url("/v2/device/push")).header("Authorization", "Bearer ${binding.token}").header("x-octo-device-id", binding.deviceId)

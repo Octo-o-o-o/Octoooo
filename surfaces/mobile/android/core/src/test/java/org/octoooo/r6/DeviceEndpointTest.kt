@@ -62,6 +62,15 @@ class DeviceEndpointTest {
         assertNotEquals(display.devicePrefix, phone.devicePrefix)
     }
 
+    @Test fun formatGatewayEndpointDisplaysCompactHostAndNonDefaultPort() {
+        assertEquals("127.0.0.1:18788", formatGatewayEndpoint("http://127.0.0.1:18788/"))
+        assertEquals("127.0.0.1:18788", formatGatewayEndpoint("http://127.0.0.1:18788"))
+        assertEquals("example.invalid", formatGatewayEndpoint("https://example.invalid/"))
+        assertEquals("example.invalid", formatGatewayEndpoint("https://example.invalid:443"))
+        assertEquals("192.168.31.132:9443", formatGatewayEndpoint("https://192.168.31.132:9443/"))
+        assertEquals("", formatGatewayEndpoint(""))
+    }
+
     private fun assertFails(text: String, allowEmulator: Boolean = false, allowLanHttp: Boolean = false) {
         try {
             DeviceEndpoint(text, allowEmulator, allowLanHttp)
