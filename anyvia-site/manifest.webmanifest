@@ -1,0 +1,29 @@
+{
+  "name": "Anyvia 手边 — 个人 AI 分身",
+  "short_name": "Anyvia",
+  "description": "驻留自有设备的个人 AI 分身：连接已有 Agent，携记忆与授权随处接续，个人数据留在本地。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#F7F5F0",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

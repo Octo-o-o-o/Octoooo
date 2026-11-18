@@ -1,12 +1,12 @@
 /* Approved Brand01 roles; illustration paper and external brand assets retain their materials. */
 html[data-theme] .button-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
-html[data-theme] .button-primary:hover{background:var(--action-hover);border-color:var(--action-hover)}
+@media(hover:hover){html[data-theme] .button-primary:hover{background:var(--action-hover);border-color:var(--action-hover)}}
 html[data-theme] .button-primary:active{background:var(--action-pressed);border-color:var(--action-pressed)}
-html[data-theme] :is(a,button,summary,input,select,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+html[data-theme] :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 html[data-theme] ::selection{background:var(--selection);color:var(--on-selection)}
 html[data-theme] :is(input,select,textarea){border-color:var(--border-strong);background:var(--panel);color:var(--text)}
 html[data-theme] :is(.agents-region,.reach-region){background:var(--panel)}
 html[data-theme] .privacy-region{background:var(--panel);border-color:var(--border)}
-html[data-theme] .privacy-local-banner{background:var(--bg);border-color:var(--border)}
+html[data-theme] .privacy-local-banner{background:var(--panel-2);border-color:transparent}
 html[data-theme] .explain-art{background:var(--panel-2)}
-html[data-theme] .event[aria-pressed=true]{background:var(--selection);color:var(--on-selection)}
+html[data-theme] .story-region .event[aria-pressed=true]{background:rgba(217,154,124,.14);color:#F7F5F0}
