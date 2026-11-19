@@ -70,9 +70,9 @@ jobs:
       - run: python3 scripts/prepare-openclaw-tests.py
       - run: python3 scripts/r6-isolated.py pnpm check:ui-palette
       - run: pnpm build
+      - run: pnpm exec playwright install chromium
       - run: python3 scripts/r6-isolated.py pnpm test
       - run: python3 scripts/r6-isolated.py pnpm test:smoke
       - run: python3 scripts/r6-isolated.py pnpm test:tooling
       - run: python3 scripts/r6-isolated.py pnpm test:native
-      - run: pnpm exec playwright install chromium
       - run: python3 scripts/r6-isolated.py pnpm test:browser
