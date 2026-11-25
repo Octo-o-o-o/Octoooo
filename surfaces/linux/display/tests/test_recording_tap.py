@@ -81,10 +81,12 @@ struct Log{template<class T>Log&operator<<(const T&){return *this;}};
 Log qInfo(){return {};}
 struct Capture{int cancelled=0;void cancel(){++cancelled;}};
 struct Music{void set_recording(bool){}};
-struct Session{int cancelled=0,append_cancelled=0;bool appending=false;void cancel_voice(){++cancelled;}bool voice_append_pending()const{return appending;}void cancel_voice_append(){++append_cancelled;appending=false;}};
+struct Session{int cancelled=0,append_cancelled=0,pair_requested=0,pair_cancelled=0;bool appending=false,pairing=false,is_paired=true;void cancel_voice(){++cancelled;}bool voice_append_pending()const{return appending;}void cancel_voice_append(){++append_cancelled;appending=false;}bool pairing_in_progress()const{return pairing;}bool paired()const{return is_paired;}void request_pair(){++pair_requested;pairing=true;}void cancel_pairing(){++pair_cancelled;pairing=false;}};
+enum class Page{Home,Settings};
 struct Screen{
  bool recording_=true,focus_experience_=true;
- QRect focus_talk_btn_{446,684,388,72},talk_btn_{976,684,240,72},focus_cancel_btn_{1064,684,168,72},cancel_btn_{268,684,180,72};
+ QRect focus_talk_btn_{446,684,388,72},talk_btn_{976,684,240,72},focus_cancel_btn_{1064,684,168,72},cancel_btn_{268,684,180,72},pair_btn_{446,684,388,72},settings_link_{10,10,20,20};
+ Page page_=Page::Home;
  Capture capture_;Music music_;Session session;Session*session_=&session;
  int finished=0,page_dispatch=0;
  void finish_talk(){++finished;recording_=false;}
@@ -101,6 +103,12 @@ int main(){
  s.recording_=false;s.tap({640,720});assert(s.page_dispatch==1);
  s.recording_=true;s.focus_experience_=false;s.tap({1090,720});assert(s.finished==2&&s.page_dispatch==1);
  s.recording_=true;s.focus_experience_=true;s.session.appending=true;s.tap({1100,720});assert(s.session.append_cancelled==1&&s.session.cancelled==1&&s.page_dispatch==1);
+ s.session.is_paired=false;s.recording_=true;s.tap({640,720});assert(s.finished==3&&s.session.pair_requested==0&&s.page_dispatch==1);
+ s.tap({640,720});assert(s.session.pair_requested==1&&s.session.pairing&&s.page_dispatch==1);
+ s.recording_=true;s.tap({640,720});assert(s.finished==4&&s.session.pairing&&s.session.pair_cancelled==0);
+ s.tap({640,720});assert(!s.session.pairing&&s.session.pair_cancelled==1&&s.page_dispatch==1);
+ s.tap({15,15});assert(s.page_==Page::Settings&&s.session.pair_cancelled==2&&s.page_dispatch==1);
+ s.tap({640,720});assert(s.page_dispatch==2);
 }
 '''
         with tempfile.TemporaryDirectory() as tmp:
