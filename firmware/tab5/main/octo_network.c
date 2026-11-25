@@ -761,6 +761,7 @@ static void clear_projection_locked(bool disconnected)
     octo_ui_show_list(NULL, 0);
     /* 快照过期/重认证只清事项页，不把已到的用量投影打成空卡。 */
     if (disconnected) {
+        octo_ui_set_authenticated(false, s_device_token[0] != '\0');
         octo_audio_cancel();
         static const octo_quota_snapshot_t empty_quota;
         octo_ui_quota_update(&empty_quota);
@@ -998,7 +999,9 @@ static void fetch_snapshot_page(bool next)
                  parsed.complete ? " · 已到末页" : " · 可继续下一页");
         octo_ui_set_status(label, true);
     } else {
-        clear_projection_locked(status == 401 || status == 403);
+        const bool revoked = (status == 401 || status == 403);
+        clear_projection_locked(revoked);
+        if (revoked) octo_ui_set_authenticated(false, false);
         octo_ui_set_status("快照失效或读取失败，内容已清除；请刷新第一页", false);
     }
     xSemaphoreGive(s_projection_mutex);
@@ -1012,6 +1015,7 @@ static void handle_server_error(const cJSON *message)
     if (code && (strcmp(code, "authorization_changed") == 0 || strcmp(code, "auth_failed") == 0 || strcmp(code, "device_revoked") == 0)) {
         invalidate_projection(true);
         if (strcmp(code, "authorization_changed") == 0) send_authentication();
+        else octo_ui_set_authenticated(false, false);
     }
     const char *error = json_string(message, "error");
     if (error == NULL) {
@@ -1036,6 +1040,7 @@ static void handle_server_error(const cJSON *message)
     }
     if (strcmp(error, "设备认证失败") == 0) {
         invalidate_projection(true);
+        octo_ui_set_authenticated(false, false);
         octo_ui_set_status("设备认证未通过，请在电脑端检查授权", false);
         ESP_LOGE(TAG, "Stored device credential was rejected; review device authorization");
         return;
@@ -1092,6 +1097,7 @@ static void handle_message(const char *payload)
         octo_glance_bind(CONFIG_OCTO_GATEWAY_WS_URL, CONFIG_OCTO_DEVICE_ID, s_device_token);
         presentation_avatar_bind(s_device_token, octo_ui_presentation_poster);
         xSemaphoreGive(s_projection_mutex);
+        octo_ui_set_authenticated(true, true);
         octo_ui_set_status("已安全连接 · 正在读取分页快照", true);
         if (octo_pairing_authenticated(&s_pairing)) octo_ui_pairing_success();
         octo_network_submit_action(OCTO_UI_ACTION_PAGE_FIRST, NULL, NULL);

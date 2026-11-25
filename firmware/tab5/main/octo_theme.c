@@ -96,7 +96,7 @@ static uint8_t s_page_order[OCTO_PAGE_COUNT];
 static uint8_t s_page_hidden;
 
 static const char *const s_page_titles[OCTO_PAGE_COUNT] = {
-    "待机", "用量", "提醒", "消耗", "设置", "语音", "个人摘要",
+    "待机", "用量", "事项", "消耗", "设置", "语音", "个人摘要",
 };
 
 static bool page_registered(uint8_t id)
@@ -214,10 +214,10 @@ void octo_theme_start(void)
     s_wake_chime = true;
     s_photos = true;
     s_font_step = 0;
-    static const uint8_t default_order[] = { OCTO_PAGE_VOICE, OCTO_PAGE_INBOX,
-        OCTO_PAGE_PERSONAL, OCTO_PAGE_USAGE, OCTO_PAGE_CONSUMPTION, OCTO_PAGE_SETTINGS, OCTO_PAGE_SAVER };
+    static const uint8_t default_order[] = { OCTO_PAGE_USAGE, OCTO_PAGE_INBOX,
+        OCTO_PAGE_SETTINGS, OCTO_PAGE_CONSUMPTION, OCTO_PAGE_PERSONAL, OCTO_PAGE_VOICE, OCTO_PAGE_SAVER };
     memcpy(s_page_order, default_order, sizeof(s_page_order));
-    s_page_hidden = 0;
+    s_page_hidden = (uint8_t)((1u << OCTO_PAGE_CONSUMPTION) | (1u << OCTO_PAGE_PERSONAL));
 #ifdef ESP_PLATFORM
     load_prefs();
 #endif

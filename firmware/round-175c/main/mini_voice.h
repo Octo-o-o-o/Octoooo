@@ -11,5 +11,6 @@ bool mini_voice_press(void);
 void mini_voice_release(void);
 int mini_voice_level(void);
 bool mini_voice_recording(void);
+static inline bool mini_voice_active(void) { return mini_voice_recording(); }
 bool mini_voice_send(void);
 bool mini_voice_navigate(bool next);

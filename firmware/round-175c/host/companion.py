@@ -16,11 +16,58 @@ from urllib.request import Request, HTTPRedirectHandler, HTTPSHandler, build_ope
 import uuid
 import zlib
 
-from PIL import Image, ImageDraw, ImageFont
+from datetime import datetime
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 SIZE = 466
-INK, PAPER, COPPER = "#202320", "#F7F5F0", "#D99576"
+CENTER = SIZE // 2
+INK, PAPER, COPPER = "#202320", "#FAF9F6", "#A65336"
+MUTED, FAINT, INSET = "#5E625D", "#686C66", "#F4F2ED"
+TONAL_BG, TONAL_INK, AMBER = "#F4E8E1", "#92482F", "#8F5E14"
+ON_ACTION = "#FFFFFF"
+OCTODESK_THEMES = {
+    "light": {
+        "canvas": "#FAF9F6",
+        "surface": "#FFFFFF",
+        "inset": "#F4F2ED",
+        "ink": "#202320",
+        "muted": "#5E625D",
+        "faint": "#686C66",
+        "action": "#A65336",
+        "on_action": "#FFFFFF",
+        "selection": "#F4E8E1",
+        "on_selection": "#92482F",
+        "amber": "#8F5E14",
+        "stale_ring": "#7F837C",
+        "dot_inactive": "#D3D2CA",
+    },
+    "dark": {
+        "canvas": "#262321",
+        "surface": "#2F2C2A",
+        "inset": "#373330",
+        "ink": "#F0EDE8",
+        "muted": "#ADA7A0",
+        "faint": "#88817B",
+        "action": "#D99A7C",
+        "on_action": "#202320",
+        "selection": "#3A2C26",
+        "on_selection": "#E5AD91",
+        "amber": "#F4B96B",
+        "stale_ring": "#88817B",
+        "dot_inactive": "#5E5854",
+    },
+}
 STATES = {"open": "待处理", "active": "进行中", "waiting": "等待回应", "paused": "已暂停", "closed": "已关闭", "abandoned": "已放弃"}
+
+
+def resolve_theme(theme: str = "light", now_dt: datetime | None = None) -> dict:
+    if theme == "dark":
+        return OCTODESK_THEMES["dark"]
+    if theme == "auto":
+        dt = now_dt or datetime.now()
+        is_night = dt.hour >= 19 or dt.hour < 7
+        return OCTODESK_THEMES["dark" if is_night else "light"]
+    return OCTODESK_THEMES["light"]
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -83,7 +130,7 @@ class Gateway:
         return result
 
 
-def wrapped(text, font, width=294):
+def wrapped(text, font, width=340):
     lines, current = [], ""
     for char in text:
         if char == "\n" or (current and font.getlength(current + char) > width):
@@ -95,32 +142,157 @@ def wrapped(text, font, width=294):
     return lines or [""]
 
 
+def _rgba(color, alpha=255):
+    rgb = color if isinstance(color, tuple) else ImageColor.getrgb(color)
+    return (rgb[0], rgb[1], rgb[2], alpha)
+
+
+def load_bold_font(font_path, size):
+    p = Path(font_path)
+    for candidate in (
+        p.with_name("msyhbd.ttc") if p.name.lower() == "msyh.ttc" else None,
+        p.with_name(p.stem + "bd" + p.suffix),
+        p.with_name(p.stem + "-Bold" + p.suffix),
+    ):
+        if candidate is not None and candidate.exists():
+            return ImageFont.truetype(str(candidate), size), True
+    return ImageFont.truetype(str(p), size), False
+
+
+def truncate_line(text, font, max_width):
+    clean = " ".join(str(text or "").split())
+    if not clean or font.getlength(clean) <= max_width:
+        return clean
+    ellipsis = "…"
+    while clean and font.getlength(clean + ellipsis) > max_width:
+        clean = clean[:-1].rstrip()
+    return (clean + ellipsis) if clean else ellipsis
+
+
+def wrap_clamped(text, font, width=340, max_lines=3):
+    lines = wrapped(text, font, width)
+    if len(lines) <= max_lines:
+        return lines
+    head = lines[:max_lines - 1]
+    tail = truncate_line("".join(lines[max_lines - 1:]), font, width)
+    return head + [tail]
+
+
+def draw_polar_dots(image, active=0, count=3, active_color=COPPER, inactive_color="#D3D2CA"):
+    if count <= 0:
+        return
+    dots = min(count, 5)
+    slot = round((active % count) * (dots - 1) / max(1, count - 1)) if count > 1 else 0
+    step = 16.0 if dots <= 3 else 12.0
+    scale = 4
+    layer = Image.new("RGBA", (96 * scale, 220 * scale), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ox, oy = 396, 123
+    for i in range(dots):
+        deg = (i - (dots - 1) / 2.0) * step
+        rad = math.radians(deg)
+        cx = (CENTER + 210.0 * math.cos(rad) - ox) * scale
+        cy = (CENTER + 210.0 * math.sin(rad) - oy) * scale
+        r = (5.0 if i == slot else 3.5) * scale
+        color = _rgba(active_color if i == slot else inactive_color)
+        ld.ellipse((cx - r, cy - r, cx + r, cy + r), fill=color)
+    patch = layer.resize((96, 220), Image.Resampling.LANCZOS)
+    image.paste(patch, (ox, oy), patch)
+
+
+def draw_pill(image, box, fill, label="", font=None, text_color="#FFFFFF", bold=False):
+    x1, y1, x2, y2 = box
+    pw, ph = x2 - x1, y2 - y1
+    if pw <= 0 or ph <= 0:
+        return
+    scale = 4
+    layer = Image.new("RGBA", (pw * scale, ph * scale), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ld.rounded_rectangle((0, 0, pw * scale - 1, ph * scale - 1), radius=(min(pw, ph) * scale) // 2, fill=_rgba(fill))
+    patch = layer.resize((pw, ph), Image.Resampling.LANCZOS)
+    image.paste(patch, (x1, y1), patch)
+    if label and font is not None:
+        ImageDraw.Draw(image).text(((x1 + x2) / 2, (y1 + y2) / 2), label, font=font, fill=text_color, anchor="mm", stroke_width=1 if bold else 0)
+
+
+def draw_mic_icon(image, cx, cy, color="#FFFFFF", scale_factor=1.0):
+    pad = round(22 * scale_factor)
+    pw = ph = pad * 2
+    s = 4
+    layer = Image.new("RGBA", (pw * s, ph * s), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    mc = pad * s
+    u = scale_factor * s
+    fg = _rgba(color)
+    ld.rounded_rectangle((mc - 5 * u, mc - 14 * u, mc + 5 * u, mc + 2 * u), radius=round(5 * u), fill=fg)
+    stroke = max(2, round(2.6 * u))
+    ld.arc((mc - 10.5 * u, mc - 13.5 * u, mc + 10.5 * u, mc + 7.5 * u), start=0, end=180, fill=fg, width=stroke)
+    ld.line((mc, mc + 7.5 * u, mc, mc + 13.5 * u), fill=fg, width=stroke)
+    ld.line((mc - 6 * u, mc + 13.5 * u, mc + 6 * u, mc + 13.5 * u), fill=fg, width=stroke)
+    patch = layer.resize((pw, ph), Image.Resampling.LANCZOS)
+    image.paste(patch, (cx - pad, cy - pad), patch)
+
+
+def draw_ring_gauge(image, cx, cy, r=46, width=9, percent=None, track_color=INSET, fill_color=COPPER):
+    pad = r + 2
+    pw = ph = pad * 2
+    s = 4
+    layer = Image.new("RGBA", (pw * s, ph * s), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    lc = pad * s
+    ld.ellipse((lc - r * s, lc - r * s, lc + r * s, lc + r * s), fill=_rgba(track_color))
+    inner = (r - width) * s
+    ld.ellipse((lc - inner, lc - inner, lc + inner, lc + inner), fill=(0, 0, 0, 0))
+    if isinstance(percent, (int, float)) and not isinstance(percent, bool) and percent > 0:
+        pct = max(0.0, min(100.0, float(percent)))
+        fg = _rgba(fill_color)
+        if pct >= 99.9:
+            ld.ellipse((lc - r * s, lc - r * s, lc + r * s, lc + r * s), fill=fg)
+            ld.ellipse((lc - inner, lc - inner, lc + inner, lc + inner), fill=(0, 0, 0, 0))
+        else:
+            sweep = pct * 3.6
+            ld.arc((lc - r * s, lc - r * s, lc + r * s, lc + r * s), start=-90, end=-90 + sweep, fill=fg, width=width * s)
+            r_mid = (r - width / 2.0) * s
+            cap_r = (width / 2.0) * s
+            for deg in (-90.0, -90.0 + sweep):
+                ex = lc + r_mid * math.cos(math.radians(deg))
+                ey = lc + r_mid * math.sin(math.radians(deg))
+                ld.ellipse((ex - cap_r, ey - cap_r, ex + cap_r, ey + cap_r), fill=fg)
+    patch = layer.resize((pw, ph), Image.Resampling.LANCZOS)
+    image.paste(patch, (cx - pad, cy - pad), patch)
+
+
 def pages_for(items, font):
     pages = []
     for item in items:
-        lines = wrapped(item["label"], font)
-        total = math.ceil(len(lines) / 4)
-        for offset in range(0, len(lines), 4):
-            pages.append({**item, "lines": lines[offset:offset + 4], "part": offset // 4 + 1, "parts": total})
+        lines = wrapped(item["label"], font, 340)
+        total = math.ceil(len(lines) / 3)
+        for offset in range(0, len(lines), 3):
+            pages.append({**item, "lines": lines[offset:offset + 3], "part": offset // 3 + 1, "parts": total})
     return pages
 
 
-def render(font_path, page=None, position=0, count=0, status="等待授权", detail="请在本人端共享事项摘要"):
-    image = Image.new("RGB", (SIZE, SIZE), INK); draw = ImageDraw.Draw(image)
-    small = ImageFont.truetype(str(font_path), 20); large = ImageFont.truetype(str(font_path), 34)
-    draw.text((205, 66), "ANYVIA / 现在", font=small, fill=COPPER, anchor="mm")
+def render(font_path, page=None, position=0, count=0, status="等待授权", detail="请在本人端共享事项摘要", theme="light"):
+    pal = resolve_theme(theme)
+    image = Image.new("RGB", (SIZE, SIZE), pal["canvas"]); draw = ImageDraw.Draw(image)
+    eyebrow = ImageFont.truetype(str(font_path), 22)
+    large, has_bold = load_bold_font(font_path, 34)
+    sw = 0 if has_bold else 1
     if page:
-        lines = page["lines"]
-        draw.text((233, 112), STATES[page["state"]], font=small, fill=COPPER, anchor="mm")
+        lines = page["lines"][:3]
+        head = f'{STATES[page["state"]]} · v{page["revision"]}'
+        draw.text((CENTER, 80), truncate_line(head, eyebrow, 224), font=eyebrow, fill=pal["muted"], anchor="mm")
+        base_y = 196 - (len(lines) - 1) * 22
         for i, line in enumerate(lines):
-            draw.text((233, 165 + i * 43), line, font=large, fill=PAPER, anchor="mm")
-        caption = f'{position + 1}/{count} · 原版本 {page["revision"]} · {page["part"]}/{page["parts"]}'
-        draw.text((233, 355), caption, font=small, fill=PAPER, anchor="mm")
-        draw.text((233, 392), "轻点翻页 · 长按隐藏", font=small, fill=COPPER, anchor="mm")
+            draw.text((CENTER, base_y + i * 44), line, font=large, fill=pal["ink"], anchor="mm", stroke_width=sw)
+        if count > 1:
+            draw.text((CENTER, 306), f"{position + 1} / {count}", font=eyebrow, fill=pal["faint"], anchor="mm")
+        draw_polar_dots(image, position, max(1, count), active_color=pal["action"], inactive_color=pal["dot_inactive"])
     else:
-        draw.text((233, 195), status, font=large, fill=PAPER, anchor="mm")
-        for i, line in enumerate(wrapped(detail, small, 290)[:3]):
-            draw.text((233, 250 + i * 28), line, font=small, fill=PAPER, anchor="mm")
+        draw.text((CENTER, 80), "Anyvia", font=eyebrow, fill=pal["muted"], anchor="mm")
+        draw.text((CENTER, 198), truncate_line(status, large, 340), font=large, fill=pal["ink"], anchor="mm", stroke_width=sw)
+        for i, line in enumerate(wrap_clamped(detail, eyebrow, 300, 2)):
+            draw.text((CENTER, 254 + i * 32), line, font=eyebrow, fill=pal["muted"], anchor="mm")
     return image
 
 
@@ -139,6 +311,7 @@ def main():
     parser.add_argument("--port", required=True)
     parser.add_argument("--font", type=Path, required=True)
     parser.add_argument("--ca")
+    parser.add_argument("--theme", choices=("light", "dark", "auto"), default="light")
     args = parser.parse_args()
     import serial
     # Identity is read once per process; changing it requires a new process and a cleared screen.
@@ -199,7 +372,8 @@ def main():
             if pages and pages[index]["expiresAt"] <= time.time() * 1000:
                 pages = []; dirty = True; status, detail = "读取许可已到期", "请回可信设备继续"
             if dirty or time.monotonic() - last_frame > 5:
-                image = render(args.font, pages[index] if pages else None, index, len(pages), status, detail)
+                extra = {"theme": args.theme} if getattr(args, "theme", "light") != "light" else {}
+                image = render(args.font, pages[index] if pages else None, index, len(pages), status, detail, **extra)
                 sequence = (sequence + 1) & 0xffffffff
                 # Deadline is based on a device timestamp issued BEFORE this host check.
                 # Transport/render delay therefore consumes authorization, never extends it.

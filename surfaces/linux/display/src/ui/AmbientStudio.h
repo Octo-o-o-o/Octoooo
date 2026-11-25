@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/ConsolePanel.h"
+#include "ui/DisplayFont.h"
 #include "ui/AgentMark.h"
 #include <QDateTime>
 #include <QElapsedTimer>
@@ -35,8 +36,8 @@ public:
         saved_ = defaults(); load(); draft_ = saved_; activity_.start();
     }
     static Layout defaults() {
-        return {{{QStringLiteral("clock"),QRectF(.12,.25,.76,.31)},
-                 {QStringLiteral("weather"),QRectF(.34,.68,.32,.15)}},false,25};
+        return {{{QStringLiteral("clock"),QRectF(.12,.225,.76,.31)},
+                 {QStringLiteral("weather"),QRectF(.34,.555,.32,.105)}},false,25};
     }
     void setConsole(bool enabled,DisplaySkin skin=DisplaySkin::Night){
         skin_=skin;if(console_==enabled)return;
@@ -44,8 +45,8 @@ public:
         saved_=enabled?consoleDefaults():defaults();load();draft_=saved_;cache_minute_=-1;
     }
     static Layout consoleDefaults(){
-        return {{{"clock",QRectF(.04,.18,.59,.65)},{"date",QRectF(.65,.18,.31,.245)},
-                 {"weather",QRectF(.65,.455,.31,.245)},{"connection",QRectF(.65,.73,.31,.10)}},false,25};
+        return {{{"clock",QRectF(.055,.20,.54,.56)},{"date",QRectF(.64,.20,.30,.20)},
+                 {"weather",QRectF(.64,.43,.30,.20)},{"connection",QRectF(.64,.66,.30,.12)}},false,25};
     }
     static QStringList types() { return {"clock","weather","focus","date","connection"}; }
     static QString title(const QString& type) {
@@ -91,7 +92,7 @@ public:
         return out;
     }
     static void scene(QPainter& p,int w,int h,double minute,bool /*legacy_celestial*/,const QVector<Component>& /*components*/) {
-        const Tone c=tone(minute);p.save();p.setRenderHint(QPainter::Antialiasing);p.fillRect(0,0,w,h,c.sky);
+        const Tone c=tone(minute);p.save();enable_crisp_render(p);p.fillRect(0,0,w,h,c.sky);
         // Clear sky: time changes the base colour, without a translucent fog wash.
         // Opaque foreground horizon occludes the lower portion at rising/setting.
         QPainterPath earth;earth.moveTo(0,h*.92);earth.quadTo(w*.5,h*.60,w,h*.92);earth.lineTo(w,h);earth.lineTo(0,h);earth.closeSubpath();
@@ -134,6 +135,7 @@ public:
         else {if(focus_remaining_<=0)focus_remaining_=saved_.focus_minutes*60000;focus_clock_.restart();focus_running_=true;}
     }
     void draw(QPainter& p,int w,int h,const QDateTime& now,const QString& weather,bool online) {
+        enable_crisp_render(p);
         w_=w;h_=h;controls_.clear();const double real_minute=now.time().hour()*60+now.time().minute()+now.time().second()/60.;
         const double minute=editing_&&preview_>=0?preview_:real_minute;const auto colors=tone(minute);
         if(editing_){
@@ -150,11 +152,12 @@ public:
             // Slow ambient changes need one gradient render per minute, not 30 fps.
             if(cache_minute_!=int(minute)||background_.size()!=QSize(w,h)){
                 background_=QImage(w,h,QImage::Format_RGB32);QPainter bg(&background_);
+                enable_crisp_render(bg);
                 scene(bg,w,h,int(minute),saved_.celestial,saved_.components);cache_minute_=int(minute);
             }
             p.drawImage(0,0,background_);
         }
-        p.setRenderHint(QPainter::TextAntialiasing,true);
+        enable_crisp_render(p);
         for(int i=0;i<layout().components.size();++i){const auto& c=layout().components[i];QRectF r(c.rect.x()*w,c.rect.y()*h,c.rect.width()*w,c.rect.height()*h);if(console_)drawConsoleComponent(p,c.type,r,now,weather,online);else drawComponent(p,c.type,r,now,minute,weather,online,colors.ink);if(editing_){QColor stroke=colors.ink;stroke.setAlpha(i==selected_?180:60);p.setBrush(Qt::NoBrush);p.setPen(QPen(stroke,i==selected_?2:1));p.drawRoundedRect(r,10,10);if(i==selected_){p.setBrush(colors.ink);p.setPen(Qt::NoPen);p.drawEllipse(r.bottomRight(),9,9);}}}
         p.restore();
         if(editing_)drawEditor(p,w,h);
@@ -228,53 +231,77 @@ private:
     }
     void drawConsoleComponent(QPainter& p,const QString& type,const QRectF& r,const QDateTime& now,const QString& weather,bool online){
         const auto t=display_palette(skin_,true);const QColor ink=console_color(t.ink);
-        p.save();p.fillRect(r,console_color(t.card));
         const QColor quiet=console_color(t.meta);
-        const QRectF body=r.adjusted(32,32,-32,-32);
-        if(type=="clock")console_digits(p,body,now.toString("HH:mm"),ink);
+        const bool synced=now.isValid()&&now.date().year()>=2025;
+        const QString clean_weather=weather.trimmed();
+        p.save();
+        if(type=="clock"){
+            const int px=qBound(48,int(qMin(r.width()*.28,r.height()*.42)),168);
+            const QString clock_str=(editing_&&preview_>=0)?QTime(preview_/60,preview_%60).toString("HH:mm"):(synced?now.toString("HH:mm"):QStringLiteral("--:--"));
+            p.setFont(font(px,true));p.setPen(ink);
+            p.drawText(r.adjusted(8,0,-8,0),Qt::AlignLeft|Qt::AlignVCenter,clock_str);
+        }
         else if(type=="date"){
-            console_text(p,QRectF(r.x()+24,r.y()+14,r.width()-48,40),now.toString("yyyy / MM"),25,quiet);
-            console_text(p,QRectF(r.x()+24,r.y()+56,112,r.height()-70),now.toString("dd"),64,ink);
-            const QString weekday=QStringLiteral("周")+QStringLiteral("一二三四五六日").mid(now.date().dayOfWeek()-1,1);
-            console_text(p,QRectF(r.x()+144,r.y()+60,r.width()-168,r.height()-74),weekday,32,ink);
+            if(!synced){
+                console_text(p,r.adjusted(8,0,-8,0),QStringLiteral("等待校时"),36,quiet,Qt::AlignLeft|Qt::AlignVCenter);
+            }else{
+                console_text(p,QRectF(r.x()+8,r.y()+8,r.width()-16,36),now.toString("yyyy / MM"),24,quiet);
+                const QString weekday=QStringLiteral("周")+QStringLiteral("一二三四五六日").mid(now.date().dayOfWeek()-1,1);
+                const QString date_line=now.toString(QStringLiteral("M月d日 "))+weekday;
+                console_text(p,QRectF(r.x()+8,r.y()+46,r.width()-16,qMax(44.,r.height()-54)),date_line,36,ink,Qt::AlignLeft|Qt::AlignVCenter);
+            }
         }
         else if(type=="weather"){
-            console_text(p,QRectF(r.x()+24,r.y()+14,r.width()-48,40),QStringLiteral("天气"),25,quiet);
-            static const QRegularExpression number(QStringLiteral("-?\\d+"));const auto match=number.match(weather);
-            if(match.hasMatch()){
-                const QString condition=weather.left(match.capturedStart()).trimmed();
-                console_text(p,QRectF(r.x()+24,r.y()+60,120,r.height()-74),condition,32,ink);
-                const QString temperature=match.captured();
-                console_text(p,QRectF(r.x()+160,r.y()+54,r.width()-184,r.height()-70),temperature,56,ink);
-                QFont digits(QStringLiteral("Noto Sans CJK SC"));digits.setPixelSize(56);
-                console_text(p,QRectF(r.x()+168+QFontMetrics(digits).horizontalAdvance(temperature),r.y()+82,48,64),QStringLiteral("度"),25,quiet);
-            }else console_text(p,QRectF(r.x()+24,r.y()+58,r.width()-48,r.height()-72),weather.isEmpty()?QStringLiteral("暂无数据"):weather,36,ink);
+            if(!clean_weather.isEmpty()){
+                console_text(p,QRectF(r.x()+8,r.y()+8,r.width()-16,34),QStringLiteral("天气"),24,quiet);
+                console_text(p,QRectF(r.x()+8,r.y()+44,r.width()-16,qMax(44.,r.height()-52)),clean_weather,36,ink,Qt::AlignLeft|Qt::AlignVCenter);
+            }else if(editing_){
+                console_text(p,r.adjusted(8,0,-8,0),QStringLiteral("天气 · 未配置"),28,quiet,Qt::AlignLeft|Qt::AlignVCenter);
+            }
         }
         else if(type=="connection"){
             const QColor status=console_color(online?t.accent:t.meta);
-            p.fillRect(QRectF(r.x()+24,r.center().y()-4,8,8),status);
-            console_text(p,r.adjusted(52,0,-24,0),online?QStringLiteral("已连接"):QStringLiteral("等待连接"),25,status);
+            p.fillRect(QRectF(r.x()+8,r.center().y()-4,8,8),status);
+            console_text(p,r.adjusted(28,0,-8,0),online?QStringLiteral("Anyvia · 已连接"):QStringLiteral("Anyvia · 离线"),26,status);
         }
-        else {const qint64 sec=(remainingMs()+999)/1000;console_text(p,body,QString("%1:%2").arg(sec/60,2,10,QChar('0')).arg(sec%60,2,10,QChar('0')),48,ink,Qt::AlignCenter);}
+        else {
+            const QRectF body=r.adjusted(16,16,-16,-16);
+            const qint64 sec=(remainingMs()+999)/1000;
+            console_text(p,body,QString("%1:%2").arg(sec/60,2,10,QChar('0')).arg(sec%60,2,10,QChar('0')),48,ink,Qt::AlignCenter);
+        }
         p.restore();
     }
-    static QFont font(int px,bool clock=false) { QFont f(clock?QStringLiteral("Noto Sans"):QStringLiteral("Noto Sans CJK SC"));f.setPixelSize(qMax(12,px));f.setWeight(clock?QFont::Light:QFont::Normal);return f; }
+    static QFont font(int px,bool clock=false) {
+        QFont f=ui_font(qMax(12,px),clock?QFont::Light:QFont::Normal,clock);
+        if(clock)f.setLetterSpacing(QFont::PercentageSpacing,98.0);
+        return f;
+    }
     static void text(QPainter& p,const QRectF& r,const QString& s,int px,const QColor& ink,bool clock=false) {
         p.setFont(font(px,clock));p.setPen(ink);p.drawText(r,Qt::AlignCenter,QFontMetrics(p.font()).elidedText(s,Qt::ElideRight,qMax(1,int(r.width()-8))));
     }
     void drawComponent(QPainter& p,const QString& type,const QRectF& r,const QDateTime& now,double minute,const QString& weather,bool online,const QColor& ink) {
         QColor quiet=ink;quiet.setAlpha(205);const int small=qMax(18,qMin(28,int(r.height()*.23)));
+        const bool synced=now.isValid()&&now.date().year()>=2025;
+        const QString clean_weather=weather.trimmed();
         if(type=="clock"){
-            const int size=int(qMin(r.width()*.235,r.height()*.70));text(p,QRectF(r.x(),r.y(),r.width(),r.height()*.76),QTime(int(minute)/60,int(minute)%60).toString("HH:mm"),size,ink,true);
-            const QString weekday=QStringLiteral("一二三四五六日").mid(now.date().dayOfWeek()-1,1);text(p,QRectF(r.x(),r.y()+r.height()*.76,r.width(),r.height()*.24),now.toString(QStringLiteral("M月d日"))+QStringLiteral(" · 周")+weekday,qMax(28,qMin(36,int(r.height()*.16))),quiet);
+            const int size=qBound(36,int(qMin(r.width()*.22,r.height()*.63)),164);
+            const QString clock_str=(editing_&&preview_>=0)?QTime(int(minute)/60,int(minute)%60).toString("HH:mm"):(synced?QTime(int(minute)/60,int(minute)%60).toString("HH:mm"):QStringLiteral("--:--"));
+            text(p,QRectF(r.x(),r.y(),r.width(),r.height()*.76),clock_str,size,ink,true);
+            if(!synced){
+                text(p,QRectF(r.x(),r.y()+r.height()*.76,r.width(),r.height()*.24),QStringLiteral("等待校时"),qMax(28,qMin(34,int(r.height()*.15))),quiet);
+            }else{
+                const QString weekday=QStringLiteral("一二三四五六日").mid(now.date().dayOfWeek()-1,1);
+                text(p,QRectF(r.x(),r.y()+r.height()*.76,r.width(),r.height()*.24),now.toString(QStringLiteral("M月d日 周"))+weekday,qMax(28,qMin(34,int(r.height()*.15))),quiet);
+            }
         } else if(type=="weather"){
-            if(!weather.isEmpty()||editing_)text(p,r,weather.isEmpty()?QStringLiteral("天气 · 暂无数据"):weather,qMax(28,qMin(36,int(r.height()*.34))),quiet);
+            if(!clean_weather.isEmpty())text(p,r,clean_weather,qMax(28,qMin(34,int(r.height()*.36))),quiet);
+            else if(editing_)text(p,r,QStringLiteral("天气 · 未配置"),qMax(24,qMin(30,int(r.height()*.34))),quiet);
         } else if(type=="focus"){
             const qint64 ms=remainingMs();const qint64 sec=ms>0?(ms+999)/1000:(!focus_running_?saved_.focus_minutes*60:0);
             text(p,QRectF(r.x(),r.y(),r.width(),r.height()*.32),focus_running_?(ms>0?QStringLiteral("专注中"):QStringLiteral("专注完成")):QStringLiteral("专注 · 在设置中控制"),small,quiet);
             text(p,QRectF(r.x(),r.y()+r.height()*.32,r.width(),r.height()*.68),QStringLiteral("%1:%2").arg(sec/60,2,10,QChar('0')).arg(sec%60,2,10,QChar('0')),int(qMin(r.width()*.2,r.height()*.48)),ink,true);
         } else if(type=="date"){
-            text(p,r,now.toString(QStringLiteral("yyyy年 M月 d日")),qMax(28,qMin(36,int(r.height()*.32))),quiet);
+            text(p,r,synced?now.toString(QStringLiteral("M月d日")):QStringLiteral("等待校时"),qMax(28,qMin(36,int(r.height()*.32))),quiet);
         } else text(p,r,online?QStringLiteral("Anyvia · 已连接"):QStringLiteral("Anyvia · 离线"),qMax(20,qMin(30,int(r.height()*.30))),quiet);
     }
     void button(QPainter& p,const QRectF& r,const QString& label,const QColor& ink,bool filled,bool register_hit,const QString& command={}) {

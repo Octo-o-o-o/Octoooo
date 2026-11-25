@@ -1,10 +1,14 @@
 package org.octoooo.r6
 
+import org.json.JSONObject
 import kotlin.math.roundToInt
 
 object DisplayAmbient {
     val idleOptions = intArrayOf(30, 60, 90, 0)
     const val idleDefault = 60
+    const val minSyncedYear = 2025
+    const val darkRoomLuxThreshold = 3.0f
+    const val quotaWarnPercent = 90.0
     const val photoIntervalMs = 20_000L
     const val photoMax = 50
     const val volumeDefault = 36
@@ -16,6 +20,11 @@ object DisplayAmbient {
     const val weatherLat = "31.23"
     const val weatherLon = "121.47"
 
+    private val rawUuidRegex = Regex("""\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b""")
+    private val rawHexIdRegex = Regex("""\b[0-9a-fA-F]{24,64}\b""")
+    private val multiSpaceRegex = Regex("""\s+""")
+    private val strayDotRegex = Regex("""(?:\s*·\s*){2,}""")
+
     fun idleLabel(sec: Int): String = when (sec) {
         30 -> "30秒"
         90 -> "90秒"
@@ -26,6 +35,199 @@ object DisplayAmbient {
     fun cycleIdle(sec: Int): Int {
         val index = idleOptions.indexOfFirst { it == sec }.takeIf { it >= 0 } ?: 1
         return idleOptions[(index + 1) % idleOptions.size]
+    }
+
+    fun isClockSynced(year: Int, clock: String): Boolean {
+        val trimmed = clock.trim()
+        return year >= minSyncedYear && trimmed.isNotEmpty() && trimmed.contains(":")
+    }
+
+    fun standbyClockText(year: Int, clock: String): String =
+        if (isClockSynced(year, clock)) clock.trim() else "--:--"
+
+    fun standbySubline(
+        year: Int,
+        clock: String,
+        date: String,
+        weekday: String,
+        weather: String,
+        offline: Boolean = false,
+    ): String {
+        val linkNote = if (offline) "等待重连" else ""
+        return if (!isClockSynced(year, clock)) {
+            joinMeta("等待校时", linkNote)
+        } else {
+            joinMeta(date, weekday, weather, linkNote)
+        }
+    }
+
+    fun isNightHours(hour: Int, minute: Int): Boolean {
+        val total = hour.coerceIn(0, 23) * 60 + minute.coerceIn(0, 59)
+        return total >= 22 * 60 + 30 || total < 6 * 60 + 30
+    }
+
+    fun shouldUseNightAmber(
+        withPhoto: Boolean,
+        nightAmberEnabled: Boolean,
+        ambientLux: Float?,
+        isNightWindow: Boolean,
+    ): Boolean {
+        if (withPhoto) return false
+        if (nightAmberEnabled) return true
+        return if (ambientLux != null && ambientLux.isFinite() && ambientLux >= 0f) {
+            ambientLux < darkRoomLuxThreshold
+        } else {
+            isNightWindow
+        }
+    }
+
+    fun isWaitingStatus(status: String, intent: String = "", requiresAction: Boolean = false): Boolean {
+        val s = status.trim().lowercase()
+        val i = intent.trim().lowercase()
+        return s in setOf("waiting", "waiting_user", "needs_confirmation", "needs_attention", "pending_confirmation", "hitl") ||
+            i in setOf("hitl", "needs_confirmation", "confirmation") ||
+            requiresAction
+    }
+
+    fun isActivityUnread(item: SyncItem): Boolean {
+        if (item.kind != "activity") return false
+        val status = item.value.optString("status").trim().lowercase()
+        if (status in setOf("read", "dismissed", "completed", "done", "cancelled")) return false
+        return item.value.isNull("read_at") || item.value.optString("read_at").isBlank()
+    }
+
+    fun isWaitingActivity(item: SyncItem): Boolean {
+        if (!isActivityUnread(item)) return false
+        val v = item.value
+        return isWaitingStatus(
+            status = v.optString("status"),
+            intent = v.optString("intent").ifEmpty { v.optString("category") },
+            requiresAction = v.optBoolean("requires_confirmation", false) || v.optBoolean("action_required", false),
+        )
+    }
+
+    fun waitingActivityCount(items: List<SyncItem>): Int = items.count { isWaitingActivity(it) }
+
+    private fun isEmojiCodePoint(cp: Int): Boolean =
+        cp in 0x1F000..0x1FAFF ||
+            cp in 0x2600..0x27BF ||
+            cp in 0xFE00..0xFE0F ||
+            cp == 0x200D ||
+            cp == 0x20E3
+
+    fun cleanWatchText(raw: String, fallback: String = ""): String {
+        if (raw.isBlank()) return fallback
+        val sb = StringBuilder(raw.length)
+        var offset = 0
+        while (offset < raw.length) {
+            val cp = raw.codePointAt(offset)
+            offset += Character.charCount(cp)
+            if (!isEmojiCodePoint(cp) && Character.getType(cp) != Character.SURROGATE.toInt()) {
+                sb.appendCodePoint(cp)
+            }
+        }
+        val stripped = sb.toString()
+            .replace(rawUuidRegex, "")
+            .replace(rawHexIdRegex, "")
+            .replace(multiSpaceRegex, " ")
+            .replace(strayDotRegex, " · ")
+            .trim()
+            .trim('·', '-', ':', '—', ' ')
+            .trim()
+        return stripped.ifEmpty { fallback }
+    }
+
+    fun watchSourceLabel(rawSource: String, fallback: String = "网关"): String {
+        val cleaned = cleanWatchText(rawSource)
+        if (cleaned.isEmpty()) return fallback
+        return if (cleaned.all { it.isLetterOrDigit() || it == '-' || it == '_' }) {
+            UsageBoard.displayName(cleaned)
+        } else {
+            cleaned
+        }
+    }
+
+    data class WatchMirrorNotification(
+        val activityId: String,
+        val status: String,
+        val revision: String,
+        val waiting: Boolean,
+        val sourceLabel: String,
+        val itemTitle: String,
+        val notificationTitle: String,
+        val notificationBody: String,
+        val publicTitle: String = "Anyvia",
+        val publicBody: String = "有新的待查看事项",
+    ) {
+        val dedupeKey: String
+            get() = "activity:${activityId.trim()}:${status.trim().lowercase().ifEmpty { "unread" }}:${revision.trim()}"
+
+        val notificationTag: String
+            get() = "activity:${activityId.trim()}".take(64)
+    }
+
+    fun formatWatchNotification(
+        activityId: String,
+        status: String = "unread",
+        revision: String = "",
+        sourceLabel: String = "",
+        title: String = "",
+        intent: String = "",
+        requiresAction: Boolean = false,
+    ): WatchMirrorNotification {
+        val waiting = isWaitingStatus(status, intent, requiresAction)
+        val cleanSource = watchSourceLabel(sourceLabel, fallback = "网关")
+        val defaultTitle = if (waiting) "有一项操作等待你确认" else "有新的待查看事项"
+        val cleanTitle = cleanWatchText(title, fallback = defaultTitle)
+        return WatchMirrorNotification(
+            activityId = activityId.trim(),
+            status = status.trim().ifEmpty { "unread" },
+            revision = revision.trim(),
+            waiting = waiting,
+            sourceLabel = cleanSource,
+            itemTitle = cleanTitle,
+            notificationTitle = if (waiting) "Anyvia · 等待你确认" else "Anyvia",
+            notificationBody = "来自 $cleanSource · $cleanTitle",
+        )
+    }
+
+    fun watchMirrorFromActivityJson(activity: JSONObject, fallbackId: String = ""): WatchMirrorNotification? {
+        val id = activity.optString("id").trim().ifEmpty { fallbackId.trim() }
+        if (id.isEmpty()) return null
+        if (!activity.isNull("read_at") && activity.optString("read_at").isNotBlank()) return null
+        val status = activity.optString("status").trim().ifEmpty { "unread" }
+        if (status.lowercase() in setOf("read", "dismissed", "completed", "done", "cancelled")) return null
+        val revision = activity.opt("revision")
+            ?.takeIf { it != JSONObject.NULL }
+            ?.toString()
+            ?.trim()
+            .orEmpty()
+            .ifEmpty { activity.optString("updated_at").trim() }
+        val sourceObj = activity.optJSONObject("source")
+        val rawSource = listOf(
+            activity.optString("source_label"),
+            sourceObj?.optString("label").orEmpty(),
+            sourceObj?.optString("title").orEmpty(),
+            sourceObj?.optString("name").orEmpty(),
+            sourceObj?.optString("provider").orEmpty(),
+            sourceObj?.optString("id").orEmpty(),
+            activity.optString("provider"),
+            activity.optString("source_id"),
+            if (sourceObj == null) activity.optString("source") else "",
+        ).firstOrNull { it.isNotBlank() }.orEmpty()
+        val rawTitle = activity.optString("title").ifEmpty { activity.optString("summary") }
+        val intent = activity.optString("intent").ifEmpty { activity.optString("category") }
+        val requiresAction = activity.optBoolean("requires_confirmation", false) ||
+            activity.optBoolean("action_required", false)
+        return formatWatchNotification(
+            activityId = id,
+            status = status,
+            revision = revision,
+            sourceLabel = rawSource,
+            title = rawTitle,
+            intent = intent,
+            requiresAction = requiresAction,
+        )
     }
 
     fun clampVolume(value: Int): Int = value.coerceIn(0, volumeMax)
@@ -143,7 +345,7 @@ object DisplayAmbient {
         val statusLabel: String
             get() = when (status) {
                 "completed" -> "已完成"
-                "needs_attention" -> "待确认"
+                "needs_attention", "waiting", "waiting_user", "needs_confirmation" -> "待确认"
                 else -> "进行中"
             }
     }
@@ -155,7 +357,7 @@ object DisplayAmbient {
     }
 
     fun lockTaskRank(status: String): Int = when (status) {
-        "needs_attention" -> 0
+        "needs_attention", "waiting", "waiting_user", "needs_confirmation" -> 0
         "running" -> 1
         "completed" -> 2
         else -> 3
@@ -200,7 +402,7 @@ object DisplayAmbient {
     }
 
     fun lockTasks(items: List<SyncItem>, limit: Int = 8): List<LockTask> {
-        val wanted = setOf("running", "needs_attention", "completed")
+        val wanted = setOf("running", "needs_attention", "waiting", "waiting_user", "needs_confirmation", "completed")
         return sourceTaskGroups(items).mapNotNull { group ->
             val family = listOf(group.parent) + group.children
             if (family.none { it.value.optString("status") in wanted }) return@mapNotNull null

@@ -1,9 +1,39 @@
-<div class="screen">
-  <list class="safe-list">
+<div class="{{screenClass}}">
+  <div class="aod-wrap" if="{{isAod}}" onclick="tapScreen" style="padding-left:{{orbitPadLeft}}px;padding-top:{{orbitPadTop}}px">
+    <div class="aod-beacon" if="{{aodBeacon}}"></div>
+    <div class="aod-beacon-off" if="{{!aodBeacon}}"></div>
+    <text class="dial-aod-clock" style="font-size:{{clockFont}}px">{{clockText}}</text>
+  </div>
+
+  <div class="dial-wrap" if="{{isStandbyGlance}}">
+    <div class="dial-north" onclick="tapQuota">
+      <div class="{{dotClass}}"></div>
+      <text class="{{quotaClass}}" if="{{quotaLine}}" style="font-size:{{fonts.meta}}px">{{quotaLine}}</text>
+    </div>
+
+    <div class="dial-center" onclick="tapScreen">
+      <text class="dial-clock" style="font-size:{{clockFont}}px">{{clockText}}</text>
+      <text class="dial-date" style="font-size:{{fonts.title}}px">{{dateLine}}</text>
+    </div>
+
+    <div class="dial-south">
+      <text class="{{presenceClass}}" if="{{presenceText}}" onclick="tapPresence" style="font-size:{{fonts.meta}}px">{{presenceText}}</text>
+      <div class="dial-mode-bar">
+        <text class="dial-mode-link" onclick="enterOverview">概览</text>
+        <text class="dial-mode-link" onclick="enterAod">常亮</text>
+      </div>
+    </div>
+  </div>
+
+  <list class="safe-list" if="{{isOverview}}">
     <list-item>
       <div class="safe-col">
+        <div class="overview-top">
+          <text class="overview-link" onclick="enterStandby">表盘</text>
+          <text class="overview-link" onclick="goSettings">设置</text>
+        </div>
         <text class="kicker" onclick="goSettings" style="font-size:{{fonts.kicker}}px;height:{{dims.kicker}}px">待处理</text>
-        <text class="count" style="font-size:{{fonts.count}}px;height:{{dims.count}}px">{{pendingCount}}</text>
+        <text class="count" onclick="openInboxDirect" style="font-size:{{fonts.count}}px;height:{{dims.count}}px">{{pendingCount}}</text>
         <text class="title" style="font-size:{{fonts.title}}px">{{headline}}</text>
         <text class="meta" style="font-size:{{fonts.meta}}px">{{project}}</text>
         <text class="{{freshClass}}" style="font-size:{{fonts.meta}}px">{{freshLine}}</text>

@@ -32,20 +32,44 @@ struct PersonalWatchInboxPane:View {
  @ObservedObject var store:SurfaceStore
  @ObservedObject private var relay=PersonalWatchHandoff.shared
  @State private var busy=false
- var body:some View {VStack(alignment:.leading,spacing:16){
-  if relay.records.filter({$0.phase != "opened"}).isEmpty { SurfaceStateCard(symbol:"applewatch",title:"还没有手表草稿",detail:"在配对手表上保存并接续的草稿会来到这里。你核对后，可以另存为手机草稿。") }
+ var body:some View {
+  let pending = relay.records.filter { $0.phase != "opened" }
   VStack(alignment:.leading,spacing:12){
-   Text(relay.status).font(.caption)
-   Button("读取本机接续记录"){relay.reload()}.disabled(relay.busy||busy)
-   ForEach(relay.records.filter{$0.phase != "opened"}){record in VStack(alignment:.leading){
-    Text(record.draft.text).textSelection(.enabled)
-    Text("来自配对手表；未绑定空间、事项或工作方。不会合并现有草稿。").font(.caption)
-    Button("本人核对并另存为新草稿"){
-     busy=true
-     Task{@MainActor in defer{busy=false};if await store.importWatchDraft(record.draft){await relay.markOpened(record);PersonalDraftEntry.shared.request()}}
-    }.disabled(busy||store.personalInputBusy)
-   }}
+   HStack {
+    Label("手表接续草稿", systemImage: "applewatch")
+     .font(.headline)
+     .foregroundStyle(AnyviaTheme.ink)
+    Spacer(minLength: 8)
+    Button("刷新"){relay.reload()}
+     .font(.subheadline)
+     .buttonStyle(.borderless)
+     .disabled(relay.busy||busy)
+   }
+   if pending.isEmpty {
+    Text("配对手表保存并接续的草稿会显示在这里。")
+     .font(.subheadline)
+     .foregroundStyle(AnyviaTheme.muted)
+   } else {
+    ForEach(pending){record in
+     VStack(alignment:.leading,spacing:8){
+      Text(record.draft.text).font(.subheadline).textSelection(.enabled)
+      Button("另存为手机草稿"){
+       busy=true
+       Task{@MainActor in defer{busy=false};if await store.importWatchDraft(record.draft){await relay.markOpened(record);PersonalDraftEntry.shared.request()}}
+      }
+      .buttonStyle(.bordered)
+      .disabled(busy||store.personalInputBusy)
+     }
+     .padding(12)
+     .frame(maxWidth:.infinity,alignment:.leading)
+     .background(AnyviaTheme.inset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+   }
   }
- }}
+  .padding(20)
+  .frame(maxWidth: .infinity, alignment: .leading)
+  .background(AnyviaTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+  .accessibilityIdentifier("personal-watch-handoff")
+ }
 }
 #endif

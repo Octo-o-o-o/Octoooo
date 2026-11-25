@@ -1,6 +1,6 @@
 # 产品排版与布局规范
 
-适用：Windows 宿主、完整面板、Owner / Device / Execution Web 及其共用组件；背景角色同时约束 macOS、iOS、Android、手表和电子墨水表面。按元素用途统一尺度，不要求所有文字使用同一字号。原生平台及固件仍需在各自目标环境单独验收。
+适用：Windows 宿主、完整面板、Owner / Device / Execution Web 及其共用组件；背景角色同时约束 macOS、iOS、Android、手表和电子墨水表面。按元素用途统一尺度，不要求所有文字使用同一字号。多设备物理视距标定（`u`）、主动语音 `Anyvia` 主按钮（去「问」字、窄宽自动纯图标）、无外框圆形屏组件库及新硬件六维接入规则见 [多设备自适应与圆形屏组件设计规范](multi-device-spec.md)。原生平台及固件仍需在各自目标环境单独验收。
 
 基准由 `apps/web/src/shared/design-tokens.css` 与 Windows `DesktopStyle.cs` 提供。正文默认 16px；用户调整文字大小后，文字及关联间距一起按根字号缩放。Windows 的 1pt = 4/3 个逻辑 CSS 像素，由 PerMonitorV2 处理设备缩放。
 

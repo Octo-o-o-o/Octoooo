@@ -69,7 +69,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: 'UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
         INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
         INFOPLIST_KEY_UIRequiresFullScreen: NO
-        INFOPLIST_KEY_UIStatusBarHidden: YES
+        INFOPLIST_KEY_UIStatusBarHidden: NO
         INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance: YES
         INFOPLIST_KEY_UIFileSharingEnabled: YES
         INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES

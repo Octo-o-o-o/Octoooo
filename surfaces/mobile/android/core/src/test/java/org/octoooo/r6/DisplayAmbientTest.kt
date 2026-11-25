@@ -129,4 +129,56 @@ class DisplayAmbientTest {
         assertFalse(DisplayAmbient.LockBattery.absent.visible)
         assertEquals("normal", DisplayAmbient.LockBattery(present = true, percent = 64, charging = false).tone)
     }
+
+    @Test
+    fun standbyClockGuardAndNightAmber() {
+        assertEquals("--:--", DisplayAmbient.standbyClockText(1970, "08:00"))
+        assertEquals("--:--", DisplayAmbient.standbyClockText(2026, "   "))
+        assertEquals("21:45", DisplayAmbient.standbyClockText(2026, "21:45"))
+        assertEquals("等待校时", DisplayAmbient.standbySubline(1970, "00:00", "1月1日", "周四", "晴 19度", offline = false))
+        assertEquals("等待校时 · 等待重连", DisplayAmbient.standbySubline(1970, "", "1月1日", "周四", "", offline = true))
+        assertEquals("11 月 16 日 · 周一", DisplayAmbient.standbySubline(2026, "21:45", "11 月 16 日", "周一", "", offline = false))
+        assertEquals("11 月 16 日 · 周一 · 等待重连", DisplayAmbient.standbySubline(2026, "21:45", "11 月 16 日", "周一", "", offline = true))
+
+        assertTrue(DisplayAmbient.isNightHours(22, 30))
+        assertTrue(DisplayAmbient.isNightHours(2, 15))
+        assertFalse(DisplayAmbient.isNightHours(6, 30))
+        assertFalse(DisplayAmbient.isNightHours(14, 0))
+        assertTrue(DisplayAmbient.shouldUseNightAmber(withPhoto = false, nightAmberEnabled = false, ambientLux = 1.8f, isNightWindow = false))
+        assertFalse(DisplayAmbient.shouldUseNightAmber(withPhoto = false, nightAmberEnabled = false, ambientLux = 12f, isNightWindow = true))
+        assertTrue(DisplayAmbient.shouldUseNightAmber(withPhoto = false, nightAmberEnabled = true, ambientLux = 80f, isNightWindow = false))
+        assertFalse(DisplayAmbient.shouldUseNightAmber(withPhoto = true, nightAmberEnabled = true, ambientLux = 0.5f, isNightWindow = true))
+    }
+
+    @Test
+    fun waitingCountAndWatchMirrorFormatting() {
+        val waitingItem = SyncItem("activity", "a1", JSONObject()
+            .put("status", "waiting")
+            .put("revision", 2)
+            .put("source_label", "codex")
+            .put("title", "🔥 部署确认 00000000-0000-4000-8000-000000000001"))
+        val unreadItem = SyncItem("activity", "a2", JSONObject()
+            .put("status", "unread")
+            .put("title", "代码审阅已完成"))
+        val readItem = SyncItem("activity", "a3", JSONObject()
+            .put("status", "waiting")
+            .put("read_at", "2026-11-16T12:00:00Z"))
+        assertEquals(1, DisplayAmbient.waitingActivityCount(listOf(waitingItem, unreadItem, readItem)))
+
+        val mirrorWaiting = DisplayAmbient.watchMirrorFromActivityJson(waitingItem.value, fallbackId = "a1")!!
+        assertTrue(mirrorWaiting.waiting)
+        assertEquals("Anyvia · 等待你确认", mirrorWaiting.notificationTitle)
+        assertEquals("来自 Codex · 部署确认", mirrorWaiting.notificationBody)
+        assertEquals("activity:a1:waiting:2", mirrorWaiting.dedupeKey)
+        assertEquals("Anyvia", mirrorWaiting.publicTitle)
+        assertEquals("有新的待查看事项", mirrorWaiting.publicBody)
+
+        val mirrorNormal = DisplayAmbient.watchMirrorFromActivityJson(unreadItem.value, fallbackId = "a2")!!
+        assertFalse(mirrorNormal.waiting)
+        assertEquals("Anyvia", mirrorNormal.notificationTitle)
+        assertEquals("来自 网关 · 代码审阅已完成", mirrorNormal.notificationBody)
+        assertEquals("activity:a2:unread:", mirrorNormal.dedupeKey)
+
+        assertEquals(null, DisplayAmbient.watchMirrorFromActivityJson(readItem.value, fallbackId = "a3"))
+    }
 }

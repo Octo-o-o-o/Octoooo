@@ -107,6 +107,7 @@ public:
         music_->stop_speech();
     }
     bool listening() const { return !manual_result_id_.isEmpty() && (reply_ || !active_job_.isEmpty()); }
+    bool speaking() const { return music_->speech_position_ms() >= 0 || reply_ != nullptr || !active_job_.isEmpty(); }
     QString listen_notice() const { return listen_notice_; }
     void listen_to_result() {
         cancel();

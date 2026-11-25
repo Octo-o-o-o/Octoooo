@@ -3,7 +3,7 @@
 <html data-lang="zh" data-theme="light" lang="zh-CN">
 <head>
 <link rel="canonical" href="https://anyvia.octoooo.com/guide">
-<!-- Anyvia 官网 · 源码 anyvia-site/index.html · 由设计稿 2 整合 · 2026-09-16 --><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#F7F5F0" name="theme-color"/><meta content="light dark" name="color-scheme"/><meta content="了解 Anyvia 的设备接入方式、自托管安装步骤与运行手册，让自己的设备连接已有的 AI Agent。" name="description"/><title>Anyvia — 接入指南 / Connection guide</title><link href="assets/favicon.svg?v=c94476159974" rel="icon" type="image/svg+xml"/><link rel="icon" sizes="32x32" href="assets/favicon-32.png?v=57f56f42fb20" media="(prefers-color-scheme: light)">
+<!-- Anyvia 官网 · 源码 anyvia-site/index.html · 由设计稿 2 整合 · 2026-09-16 --><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#FAF9F6" name="theme-color"/><meta content="light dark" name="color-scheme"/><meta content="了解 Anyvia 的设备接入方式、自托管安装步骤与运行手册，让自己的设备连接已有的 AI Agent。" name="description"/><title>Anyvia — 接入指南 / Connection guide</title><link href="assets/favicon.svg?v=c94476159974" rel="icon" type="image/svg+xml"/><link rel="icon" sizes="32x32" href="assets/favicon-32.png?v=57f56f42fb20" media="(prefers-color-scheme: light)">
 <link rel="icon" sizes="32x32" href="assets/favicon-32-dark.png?v=f42e13aeae97" media="(prefers-color-scheme: dark)"><link href="assets/apple-touch-icon.png?v=3b92d1416fce" rel="apple-touch-icon"/><meta content="Anyvia 接入指南 — 设备连接与自托管安装" property="og:title"/><meta content="任何设备，触达你已有的 Agent。Reach your agents. Any device." property="og:description"/><meta content="https://anyvia.octoooo.com/assets/og.png?v=7db2123175e2" property="og:image"/><meta content="website" property="og:type"/><meta content="https://anyvia.octoooo.com/guide" property="og:url"/><meta content="summary_large_image" name="twitter:card"/>
 <script id="appearance-boot">/* Set appearance before first paint; file:// and blocked storage are supported. */
 (()=>{let theme='system',lang='zh';try{const t=localStorage.getItem('anyvia-theme');if(['light','dark','system'].includes(t))theme=t;const l=localStorage.getItem('anyvia-lang');if(['zh','en'].includes(l))lang=l;}catch{}const root=document.documentElement;root.dataset.themePreference=theme;root.dataset.theme=theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;root.dataset.lang=lang;root.lang=lang==='zh'?'zh-CN':'en';})();</script><style id="anyvia-styles">
@@ -22,18 +22,18 @@
 
 /* v2 — theme-aware surfaces, intrinsic layouts and full-size touch controls. */
 :root {
- --paper:#F7F5F0; --ink:#202320; --copper:#B76546; --warm:#ECE9E1;
- --muted:#666D61; --line:rgba(32,35,32,.17); --white:#FFFEF9;
- --header-bg:rgba(247,245,240,.94); --header-h:84px;
- --gutter:clamp(24px,4.5vw,80px); --surface:#F0EDE5;
- --focus:#9E4F33; --shadow:rgba(14,19,13,.12);
+ --paper:#FAF9F6; --ink:#202320; --copper:#B76546; --warm:#F4F2ED;
+ --muted:#5E625D; --line:rgba(32,35,32,.17); --white:#FFFFFF;
+ --header-bg:rgba(250,249,246,.94); --header-h:84px;
+ --gutter:clamp(24px,4.5vw,80px); --surface:#F4F2ED;
+ --focus:#92482F; --shadow:rgba(20,22,40,.08);
  color-scheme:light;
 }
 :root[data-theme="dark"] {
- --paper:#171C18; --ink:#EDEEE6; --copper:#D99270; --warm:#252D26;
- --muted:#A5AFA1; --line:rgba(232,239,224,.18); --white:#202821;
- --header-bg:rgba(23,28,24,.95); --surface:#252E27;
- --focus:#EAA686; --shadow:rgba(0,0,0,.3);
+ --paper:#262321; --ink:#F0EDE8; --copper:#D99A7C; --warm:#373330;
+ --muted:#ADA7A0; --line:rgba(240,237,232,.18); --white:#2F2C2A;
+ --header-bg:rgba(38,35,33,.95); --surface:#373330;
+ --focus:#E5AD91; --shadow:rgba(0,0,0,.3);
  color-scheme:dark;
 }
 html {scroll-padding-top:calc(var(--header-h) + 24px); scrollbar-gutter:stable;}
@@ -693,9 +693,9 @@ pnpm exec tsx src/cli.ts pair approve &lt;pairing-code&gt; \
   const root=document.documentElement;root.dataset.theme=resolved;root.dataset.themePreference=themePreference;
   root.style.colorScheme=resolved;
   if(persist)savePreference('anyvia-theme',themePreference);
-  $('meta[name="theme-color"]').content=resolved==='dark'?'#171C18':'#F7F5F0';
+  $('meta[name="theme-color"]').content=resolved==='dark'?'#262321':'#FAF9F6';
   packetInk=getComputedStyle(root).getPropertyValue('--copper').trim();
-  packetLight='#F7F5F0';syncThemeUI();
+  packetLight='#FAF9F6';syncThemeUI();
  }
  $('#theme-toggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
  $('#theme-system').addEventListener('click',()=>applyTheme('system'));

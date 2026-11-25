@@ -7,11 +7,11 @@ import { VoicePendingStore, PendingVoiceRequest, VoiceRequest } from '../model/V
 import { copyItem, SyncItem, usageStale } from '../model/SyncCache';
 import {
   CardPack, LockTask, SaverRow, UsageCard, UsageRow,
-  activityClosed, cycleIdle, formatPairingCode, headerStatus, idleLabel,
+  activityClosed, clockSynced, cycleIdle, folioArtGap, folioTaskWidth, folioUsageWidth, formatPairingCode, headerStatus, idleLabel,
   familyObservedAt, familyStatus, joinMeta, LockBattery, lockBatteryText, lockBatteryTone, lockBatteryVisible, lockMetrics, LockMetrics, lockTasks,
   sourceTaskGroups, SourceTaskGroup,
   nowClock, nowDate, nowLockDate, nowWeekday, packCards, relativeTime, resetCountdown,
-  portraitUsageWidth, saverRows, saverTitle, stacksPortraitUsage, taskStatusLabel, usageCards, usageCardValueText, usagePercent, usageValueText, weatherText
+  portraitUsageWidth, saverRows, saverTitle, stacksPortraitUsage, taskStatusLabel, usageCards, usageCardValueText, usagePercent, usageValueText, waitingActivityCount, weatherText
 } from '../model/DisplayBoard';
 import { GT3Bridge } from '../model/GT3Bridge';
 import { DisplayLibrary } from '../model/DisplayLibrary';
@@ -72,7 +72,7 @@ interface ActionBody {
 @Component
 struct Index {
   @State state: SurfaceState = new SurfaceState();
-  @State @Watch('consumptionPageChanged') page: number = PAGE_LOCK;
+  @State @Watch('consumptionPageChanged') page: number = PAGE_USAGE;
   @State consumptionDays: number = 30;
   @State consumptionExpanded: string = '';
   private consumptionPageChanged(): void {
@@ -94,7 +94,7 @@ struct Index {
   @State viewportWidth: number = 400;
   @State viewportHeight: number = 0;
   @State skin: string = 'light';
-  @State idleSec: number = 60;
+  @State idleSec: number = 0;
   @State clock: string = nowClock();
   @State dateLine: string = nowDate();
   @State ambientEdit: boolean = false;
@@ -102,6 +102,10 @@ struct Index {
   @State weekday: string = nowWeekday();
   @State weather: string = '';
   @State lockMinimal: boolean = false;
+  @State photosOn: boolean = true;
+  @State coverLuma: number = 0.28;
+  @State switchingGateway: boolean = false;
+  @State confirmDisconnect: boolean = false;
   @State showHistory: boolean = false;
   @State cover: string = '';
   @State musicTrack: string = '';
@@ -210,25 +214,37 @@ struct Index {
     } catch (_) {}
     this.photoTimer = setInterval((): void => { this.library.nextPhoto(); }, 20000);
     this.pullWeather();
+    const bootNow = new Date();
+    let lastMinuteKey = bootNow.getFullYear() * 1000000 + bootNow.getHours() * 60 + bootNow.getMinutes();
     this.clockTimer = setInterval((): void => {
-      const visible = this.page === PAGE_CONSUMPTION;
       const now = new Date();
-      if (visible && now.getSeconds() === 0) this.client?.refreshConsumption(this.consumptionDays);
-      this.clock = nowClock(now);
-      this.dateLine = nowDate(now);
-      this.lockDate = nowLockDate(now);
-      this.weekday = nowWeekday(now);
-      this.refreshBattery();
-      if (this.state.connected && now.getSeconds() % 10 === 0) this.reloadAvatar();
-    }, 1000);
+      const minuteKey = now.getFullYear() * 1000000 + now.getHours() * 60 + now.getMinutes();
+      if (minuteKey !== lastMinuteKey) {
+        lastMinuteKey = minuteKey;
+        this.clock = nowClock(now);
+        this.dateLine = nowDate(now);
+        this.lockDate = nowLockDate(now);
+        this.weekday = nowWeekday(now);
+        this.refreshBattery();
+        if (this.page === PAGE_CONSUMPTION) this.client?.refreshConsumption(this.consumptionDays);
+      }
+      if (this.state.connected && this.page !== PAGE_LOCK) this.reloadAvatar();
+    }, 10000);
     this.idleTimer = setInterval((): void => {
-      if (this.page === PAGE_LOCK || this.page === PAGE_VOICE || this.state.mock || this.idleSec <= 0 || this.state.pairingCode.length > 0) {
+      if (this.idleSec <= 0 || this.state.mock || this.activeWorkHold()) {
         this.idleTick = 0;
         return;
       }
       this.idleTick += 1;
       if (this.idleTick >= this.idleSec && this.pageIndexOf(PAGE_LOCK) >= 0) this.page = PAGE_LOCK;
     }, 1000);
+  }
+  private activeWorkHold(): boolean {
+    if (this.page === PAGE_LOCK || this.page === PAGE_VOICE || this.ambientEdit) return true;
+    if (this.voicePhase !== 'ready' && this.voicePhase !== 'failed') return true;
+    if (this.voiceText.trim().length > 0 || this.voiceConfirmId.length > 0 || this.voicePendingLabel.length > 0) return true;
+    if (this.state.pairingCode.length > 0 || this.state.linkPhase === 'pairing' || this.state.linkPhase === 'verifying') return true;
+    return false;
   }
   aboutToDisappear(): void {
     this.foreground = false; this.invalidateVoice();
@@ -362,12 +378,13 @@ struct Index {
     return out;
   }
   private isDarkSkin(): boolean { return this.skin === 'dark' || this.skin === 'night' || this.skin === 'matrix'; }
+  private onAccent(): string { return this.isDarkSkin() ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction; }
   private currentPageTitle(): string {
     if (this.page === PAGE_USAGE) return '用量';
     if (this.page === PAGE_INBOX) return '事项';
     if (this.page === PAGE_CONSUMPTION) return '消耗';
-    if (this.page === PAGE_SETTINGS) return '设备配对';
-    if (this.page === PAGE_VOICE) return '问 Anyvia';
+    if (this.page === PAGE_SETTINGS) return '设置';
+    if (this.page === PAGE_VOICE) return '语音';
     return '';
   }
   private isHeaderCollapsed(): boolean { return this.collapsedPages.includes(this.page); }
@@ -404,8 +421,8 @@ struct Index {
   private lockDockHit(): number { return this.fs(this.isLandscape() ? 44 : 36); }
   private lockBatteryColor(): string {
     const tone = lockBatteryTone(this.battery);
-    if (tone === 'charging') return '#3AA99F';
-    if (tone === 'low') return '#E6A45A';
+    if (tone === 'charging') return '#74CBA0';
+    if (tone === 'low') return '#F4B96B';
     return this.lockMeta();
   }
   private attachPrefs(ctx: common.UIAbilityContext): void {
@@ -416,6 +433,12 @@ struct Index {
         if (['light', 'dark', 'mist', 'night', 'matrix'].includes(savedSkin)) this.skin = savedSkin;
       } catch (_) {}
       try { this.hideBattery = store.getSync('hideBattery', false) as boolean; } catch (_) {}
+      try { this.lockMinimal = store.getSync('lockMinimal', false) as boolean; } catch (_) {}
+      try { this.photosOn = store.getSync('photosOn', true) as boolean; } catch (_) {}
+      try {
+        const savedIdle = store.getSync('idleSec', 0) as number;
+        if ([0, 30, 60, 90].includes(savedIdle)) this.idleSec = savedIdle;
+      } catch (_) {}
       try {
         const stored = store.getSync('fontStep', 0) as number;
         this.fontStep = stored >= -1 && stored <= 3 ? stored : 0;
@@ -430,6 +453,29 @@ struct Index {
         }
       } catch (_) {}
     }).catch((): void => {});
+  }
+  private toggleLockMinimal(): void {
+    this.lockMinimal = !this.lockMinimal;
+    try {
+      this.prefStore?.putSync('lockMinimal', this.lockMinimal);
+      this.prefStore?.flush();
+    } catch (_) {}
+  }
+  private togglePhotosOn(): void {
+    if (this.library.photos.length === 0) return;
+    this.photosOn = !this.photosOn;
+    try {
+      this.prefStore?.putSync('photosOn', this.photosOn);
+      this.prefStore?.flush();
+    } catch (_) {}
+  }
+  private cycleIdlePref(): void {
+    this.idleSec = cycleIdle(this.idleSec);
+    this.idleTick = 0;
+    try {
+      this.prefStore?.putSync('idleSec', this.idleSec);
+      this.prefStore?.flush();
+    } catch (_) {}
   }
 
   // 生效顺序 = 已存顺序中的合法项在前 + 注册表新增页按声明序补尾。
@@ -528,9 +574,9 @@ struct Index {
   }
   private taskPanelWidth(): number { return Math.round(this.lockCanvas().taskWidth); }
   private lockTaskTone(status: string): string {
-    if (status === 'needs_attention') return '#E6A45A';
+    if (status === 'needs_attention') return '#F4B96B';
     if (status === 'completed') return this.lockMeta();
-    return '#3AA99F';
+    return '#74CBA0';
   }
   private lockTaskLine(task: LockTask): string {
     return joinMeta(task.detail, relativeTime(task.observedAt));
@@ -599,23 +645,57 @@ struct Index {
     if (px <= 0) return 0;
     try { return this.getUIContext().px2vp(px); } catch (_) { return px / 3.2; }
   }
-  private photographic(): boolean { return this.cover.length > 0; }
-  private lockInk(): string { return '#FFFFFF'; }
-  private lockMeta(): string { return this.photographic() ? '#D0D0D0' : '#9A9A9A'; }
+  private photographic(): boolean { return this.photosOn && this.cover.length > 0; }
+  private lockInk(): string { return this.photographic() ? '#FFFFFF' : '#F0EDE8'; }
+  private lockMeta(): string { return this.photographic() ? '#D0D0D0' : '#ADA7A0'; }
+  private blackAlphaHex(alpha: number): string {
+    const clamped = Math.min(1, Math.max(0, alpha));
+    const byte = Math.round(clamped * 255).toString(16).toUpperCase().padStart(2, '0');
+    return `#${byte}000000`;
+  }
+  private coverVeilTop(): string {
+    return this.blackAlphaHex(Math.min(0.62, Math.max(0.24, 0.20 + this.coverLuma * 0.56)));
+  }
+  private coverVeilMid(): string {
+    return this.blackAlphaHex(Math.min(0.56, Math.max(0.16, 0.12 + this.coverLuma * 0.52)));
+  }
+  private coverVeilBottom(): string {
+    return this.blackAlphaHex(Math.min(0.70, Math.max(0.48, 0.44 + this.coverLuma * 0.32)));
+  }
   private syncLibrary(): void {
     this.cover = this.library.cover;
+    this.coverLuma = this.library.coverLuma;
     this.musicTrack = this.library.track;
     this.musicFolder = this.library.folder;
     this.musicStatus = this.library.status;
     this.musicPlaying = this.library.playing;
     this.musicAvailable = this.library.available;
   }
-  private lockUsage(): SaverRow[] { return saverRows(this.cards(), this.rowLimit(this.lockCanvas().usageLimit)); }
-  private lockTaskList(): LockTask[] { return lockTasks(this.sources(), this.rowLimit(this.lockCanvas().taskLimit)); }
+  private lockUsage(): SaverRow[] {
+    if (!this.presentationReady()) return [];
+    return saverRows(this.cards(), Math.min(2, this.rowLimit(2)));
+  }
+  private lockTaskList(): LockTask[] {
+    if (!this.presentationReady()) return [];
+    return lockTasks(this.sources(), Math.min(2, this.rowLimit(2)));
+  }
+  private waitingCount(): number {
+    if (!this.presentationReady()) return 0;
+    return waitingActivityCount(this.activities(), this.sources());
+  }
+  private standbyOffline(): boolean {
+    return !this.presentationReady() && (this.state.linkPhase === 'reconnecting' || this.state.linkPhase === 'failed');
+  }
   private lockBar(row: SaverRow): number {
     const value = usagePercent(row.item);
     if (!Number.isFinite(value) || value <= 0) return 0;
     return Math.min(100, Math.max(2, Math.round(value)));
+  }
+  private lockBarTone(row: SaverRow): string {
+    if (usageStale(row.item)) return '#66FFFFFF';
+    const value = usagePercent(row.item);
+    if (Number.isFinite(value) && value >= 90) return '#F4B96B';
+    return '#E5AD91';
   }
   private rankedSources(): SyncItem[] {
     return sourceTaskGroups(this.sources()).map((group: SourceTaskGroup): SyncItem => {
@@ -626,6 +706,7 @@ struct Index {
     });
   }
   private leaveLock(): void { this.page = this.coercePage(PAGE_USAGE); this.touch(); }
+  private openStandbyInbox(): void { this.selected = ''; this.page = this.coercePage(PAGE_INBOX); this.touch(); }
   private setSkin(value: string): void {
     this.skin = value;
     try { this.prefStore?.putSync('uiSkin', value); this.prefStore?.flush(); } catch (_) {}
@@ -694,84 +775,209 @@ struct Index {
     }.align(Alignment.TopStart).width('100%').height('100%')
       .onDidScroll((): void => { this.updateScrollCollapse(this.page, this.gatedScroller); })
   }
+  private lockSubline(): string {
+    const synced = clockSynced();
+    const base = synced ? joinMeta(this.lockDate, this.weekday, this.weather) : '等待校时';
+    if (this.standbyOffline()) {
+      return base.length > 0 ? `${base} · 等待重连` : '等待重连';
+    }
+    return base;
+  }
+  @Builder LockPresencePill() {
+    if (this.presentationReady() && this.waitingCount() > 0) {
+      Text(`● 等待你确认 · ${this.waitingCount()}`)
+        .fontSize(this.fs(14))
+        .fontWeight(FontWeight.Medium)
+        .fontFeature('"tnum" 1')
+        .fontColor('#FFFFFF')
+        .maxLines(1)
+        .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+        .backgroundColor('#A65336')
+        .borderRadius(999)
+        .margin({ top: 6 })
+        .onClick((): void => { this.openStandbyInbox(); })
+        .id('standby-waiting-pill')
+    } else if (this.presentationReady() && this.unread().length > 0) {
+      Text(`⟋ ${this.unread().length} 项待查看`)
+        .fontSize(this.fs(13))
+        .fontWeight(FontWeight.Medium)
+        .fontFeature('"tnum" 1')
+        .fontColor('#F0EDE8')
+        .maxLines(1)
+        .padding({ left: 14, right: 14, top: 7, bottom: 7 })
+        .backgroundColor('#33E5AD91')
+        .borderRadius(999)
+        .margin({ top: 6 })
+        .onClick((): void => { this.openStandbyInbox(); })
+        .id('standby-unread-pill')
+    }
+  }
   @Builder LockPage() {
-    AmbientStandby({ editOnOpen: this.ambientEdit, clock: this.clock, date: joinMeta(this.lockDate, this.weekday), weather: this.weather,
-      onExit: (): void => { if (this.ambientEdit) { this.ambientEdit = false; this.page = PAGE_SETTINGS; } else this.leaveLock(); } })
+    if (this.lockMinimal || this.ambientEdit) {
+      AmbientStandby({
+        editOnOpen: this.ambientEdit,
+        clock: this.clock,
+        date: joinMeta(this.lockDate, this.weekday),
+        weather: this.weather,
+        unreadCount: this.presentationReady() ? this.unread().length : 0,
+        waitingCount: this.waitingCount(),
+        authorized: this.presentationReady(),
+        offline: this.standbyOffline(),
+        onOpenInbox: (): void => { this.openStandbyInbox(); },
+        onToggleCompanion: (): void => { this.toggleLockMinimal(); },
+        onExit: (): void => {
+          if (this.ambientEdit) {
+            this.ambientEdit = false;
+            this.page = PAGE_SETTINGS;
+          } else {
+            this.leaveLock();
+          }
+        }
+      })
+    } else {
+      Stack({ alignContent: Alignment.TopEnd }) {
+        if (this.isLandscape()) {
+          this.LockLandscape()
+        } else {
+          this.LockPortrait()
+        }
+        Row() {
+          Text('极简')
+            .fontSize(this.fs(13))
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.lockMeta())
+            .opacity(0.68)
+            .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+            .onClick((): void => { this.toggleLockMinimal(); })
+            .id('standby-minimal-toggle')
+        }.padding({ top: this.lockPadTop(), right: this.lockPadEnd() })
+      }.width('100%').height('100%')
+    }
   }
   @Builder LockTime() {
     Column({ space: 6 }) {
       Row() {
-        Text(joinMeta(this.lockDate, this.weekday)).fontSize(this.fs(this.isPortrait() ? 14 : 16)).fontColor(this.lockMeta()).letterSpacing(1.4)
-        if (lockBatteryVisible(this.battery, this.hideBattery)) {
-          Text('  ·  ').fontSize(this.fs(this.isPortrait() ? 14 : 16)).fontColor(this.lockMeta())
-          Text(lockBatteryText(this.battery)).fontSize(this.fs(this.isPortrait() ? 14 : 16)).fontColor(this.lockBatteryColor()).letterSpacing(1.2)
-        }
-      }
+        Text(this.clock.split(':')[0] ?? '--')
+          .fontSize(this.lockClock())
+          .fontWeight(FontWeight.Lighter)
+          .fontFeature('"tnum" 1')
+          .fontColor(this.lockInk())
+        Text(':')
+          .fontSize(Math.round(this.lockClock() * 0.78))
+          .fontWeight(FontWeight.Lighter)
+          .fontColor(this.lockMeta())
+          .margin({ left: 2, right: 2, bottom: Math.round(this.lockClock() * 0.06) })
+        Text(this.clock.split(':')[1] ?? '--')
+          .fontSize(this.lockClock())
+          .fontWeight(FontWeight.Lighter)
+          .fontFeature('"tnum" 1')
+          .fontColor(this.lockInk())
+      }.alignItems(VerticalAlign.Bottom).onClick((): void => { this.leaveLock(); })
       Row() {
-        Text(this.clock.split(':')[0] ?? '--').fontSize(this.lockClock()).fontWeight(FontWeight.Lighter).fontColor(this.lockInk())
-        Text(':').fontSize(Math.round(this.lockClock() * 0.78)).fontWeight(FontWeight.Lighter).fontColor(this.lockMeta())
-          .margin({ left: 1, right: 1, bottom: 4 })
-        Text(this.clock.split(':')[1] ?? '--').fontSize(this.lockClock()).fontWeight(FontWeight.Lighter).fontColor(this.lockInk())
-      }.alignItems(VerticalAlign.Bottom)
-      if (this.weather.length > 0) { Text(this.weather).fontSize(this.fs(this.isPortrait() ? 16 : 18)).fontColor(this.lockMeta()).letterSpacing(1.2) }
+        Text(this.lockSubline())
+          .fontSize(this.fs(this.isPortrait() ? 14 : 16))
+          .fontColor(this.lockMeta())
+          .letterSpacing(0.8)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (lockBatteryVisible(this.battery, this.hideBattery)) {
+          Text(' · ').fontSize(this.fs(this.isPortrait() ? 14 : 16)).fontColor(this.lockMeta())
+          Text(lockBatteryText(this.battery))
+            .fontSize(this.fs(this.isPortrait() ? 14 : 16))
+            .fontFeature('"tnum" 1')
+            .fontColor(this.lockBatteryColor())
+        }
+      }.alignItems(VerticalAlign.Center).onClick((): void => { this.leaveLock(); })
+      this.LockPresencePill()
     }.alignItems(HorizontalAlign.Start)
   }
   @Builder LockUsageBlock() {
-    Column({ space: this.isPortrait() ? 7 : 9 }) {
-      Text('用量 · 7 天').fontSize(this.fs(12)).fontColor(this.lockMeta()).letterSpacing(1.6).width('100%')
-      if (this.lockUsage().length === 0) { Text(this.state.connected ? '暂无已授权用量' : this.state.status).fontSize(this.fs(14)).fontColor(this.lockMeta()).width('100%') }
+    Column({ space: this.isPortrait() ? 8 : 10 }) {
       ForEach(this.lockUsage(), (row: SaverRow) => {
         Column({ space: 5 }) {
           Row() {
-            Text(saverTitle(row, this.isPortrait() && !this.lockUsageBelow())).fontSize(this.fs(this.lockUsageBelow() ? 14 : (this.isPortrait() ? 13 : 15))).fontColor(this.lockInk()).layoutWeight(1).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-            Text(usageValueText(row.item)).fontSize(this.fs(this.isPortrait() ? 15 : 16)).fontColor(this.lockInk()).margin({ left: 8 })
-          }.width('100%')
-          if (Number.isFinite(usagePercent(row.item))) {
+            Text(saverTitle(row, true))
+              .fontSize(this.fs(14))
+              .fontColor(usageStale(row.item) ? this.lockMeta() : this.lockInk())
+              .layoutWeight(1)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+            if (usageStale(row.item)) {
+              Text('旧').fontSize(this.fs(11)).fontColor('#E8BD70').margin({ left: 6 })
+            }
+            Text(usageValueText(row.item))
+              .fontSize(this.fs(15))
+              .fontFeature('"tnum" 1')
+              .fontColor(usageStale(row.item) ? this.lockMeta() : this.lockInk())
+              .margin({ left: 8 })
+          }.width('100%').alignItems(VerticalAlign.Center)
+          if (!row.item.value.window?.startsWith('money:') && row.item.value.metric !== 'token_count') {
             Stack({ alignContent: Alignment.Start }) {
-              Row().width('100%').height(2).backgroundColor('#33FFFFFF').borderRadius(99)
-              Row().width(`${this.lockBar(row)}%`).height(2).backgroundColor('#3AA99F').borderRadius(99)
+              Row().width('100%').height(2).backgroundColor('#29FFFFFF').borderRadius(99)
+              if (Number.isFinite(usagePercent(row.item)) && usagePercent(row.item) > 0) {
+                Row().width(`${this.lockBar(row)}%`).height(2).backgroundColor(this.lockBarTone(row)).borderRadius(99)
+              }
             }.width('100%').height(2)
           }
         }.width('100%')
       }, (row: SaverRow): string => row.id)
-    }.width(this.lockUsageWidth()).flexGrow(0).flexShrink(0).alignItems(HorizontalAlign.Start)
+    }
+    .width(folioUsageWidth(this.lockCanvas()))
+    .flexGrow(0)
+    .flexShrink(0)
+    .alignItems(HorizontalAlign.Start)
+    .onClick((): void => { this.leaveLock(); })
+    .id('lock-usage')
   }
   @Builder LockTaskRows() {
-    Text('任务').fontSize(this.fs(12)).fontColor(this.lockMeta()).letterSpacing(1.8).width('100%').margin({ bottom: 10 })
-    if (this.lockTaskList().length === 0) { Text('暂无进行中事项').fontSize(this.fs(14)).fontColor(this.lockMeta()).width('100%') }
     ForEach(this.lockTaskList(), (task: LockTask, index: number) => {
       Column() {
         if (index > 0) {
-          Row().width('100%').height(1).backgroundColor('#1FFFFFFF').margin({ top: 2, bottom: 2 })
+          Row().width('100%').height(1).backgroundColor('#1AFFFFFF').margin({ top: 2, bottom: 2 })
         }
         Row({ space: 10 }) {
-          Text(this.lockMark(task.source)).fontSize(this.fs(10)).fontColor('#FFFFFF').width(this.fs(20)).height(this.fs(20))
-            .textAlign(TextAlign.Center).borderRadius(this.fs(10)).backgroundColor('#40FFFFFF')
+          Text(this.lockMark(task.source))
+            .fontSize(this.fs(10))
+            .fontColor('#FFFFFF')
+            .width(this.fs(20))
+            .height(this.fs(20))
+            .textAlign(TextAlign.Center)
+            .borderRadius(this.fs(10))
+            .backgroundColor('#33FFFFFF')
           Column({ space: 2 }) {
-            Text(task.name).fontSize(this.fs(this.isPortrait() ? 14 : 15)).fontColor(task.status === 'completed' ? this.lockMeta() : this.lockInk())
-              .width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+            Text(task.name)
+              .fontSize(this.fs(14))
+              .fontColor(task.status === 'completed' ? this.lockMeta() : this.lockInk())
+              .width('100%')
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
             if (this.lockTaskLine(task).length > 0) {
-              Text(this.lockTaskLine(task)).fontSize(this.fs(11)).fontColor(this.lockMeta()).width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+              Text(this.lockTaskLine(task))
+                .fontSize(this.fs(11))
+                .fontColor(this.lockMeta())
+                .width('100%')
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
           }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-          Text(taskStatusLabel(task.status)).fontSize(this.fs(12)).fontColor(this.lockTaskTone(task.status))
-        }.width('100%').padding({ top: 7, bottom: 7 }).alignItems(VerticalAlign.Center)
+          Text(taskStatusLabel(task.status))
+            .fontSize(this.fs(12))
+            .fontColor(task.status === 'needs_attention' ? '#F4B96B' : this.lockMeta())
+        }.width('100%').padding({ top: 6, bottom: 6 }).alignItems(VerticalAlign.Center)
       }.width('100%')
     }, (task: LockTask): string => task.id)
   }
   @Builder LockTaskBlock() {
-    if (this.isPortrait()) {
-      Column() {
-        this.LockTaskRows()
-      }.width('100%').padding(16)
-        .backgroundColor('#73000000').borderRadius(20).border({ width: 1, color: '#1AFFFFFF' }).alignItems(HorizontalAlign.Start)
-    } else {
-      Column() {
-        this.LockTaskRows()
-        Blank()
-      }.width(this.taskPanelWidth()).height('100%').padding(18)
-        .backgroundColor('#73000000').borderRadius(20).border({ width: 1, color: '#1AFFFFFF' }).alignItems(HorizontalAlign.Start)
+    Column() {
+      this.LockTaskRows()
     }
+    .width(this.isLandscape() ? folioTaskWidth(this.lockCanvas()) : '100%')
+    .padding(16)
+    .backgroundColor('#47000000')
+    .borderRadius(20)
+    .alignItems(HorizontalAlign.Start)
+    .onClick((): void => { this.openStandbyInbox(); })
+    .id('lock-tasks')
   }
   @Builder LockPlayMark() {
     if (this.musicPlaying) {
@@ -797,88 +1003,73 @@ struct Index {
   }
   @Builder LockDock() {
     Column() {
-      Row().width('100%').height(1).backgroundColor('#2EFFFFFF')
       Row({ space: this.isPortrait() ? 10 : 16 }) {
-        Column({ space: 3 }) {
-          Text(this.musicAvailable ? this.library.title() : this.musicStatus).fontSize(this.fs(this.isPortrait() ? 16 : 18)).fontColor(this.lockInk()).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(this.musicAvailable ? joinMeta(this.musicFolder, this.musicStatus) : '等待导入').fontSize(this.fs(this.isPortrait() ? 12 : 13)).fontColor(this.lockMeta()).letterSpacing(1.2).maxLines(1)
+        Column({ space: 2 }) {
+          Text(this.musicAvailable ? this.library.title() : this.musicStatus)
+            .fontSize(this.fs(15))
+            .fontColor(this.lockInk())
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text(this.musicAvailable ? joinMeta(this.musicFolder, this.musicStatus) : '等待导入')
+            .fontSize(this.fs(12))
+            .fontColor(this.lockMeta())
+            .maxLines(1)
         }.layoutWeight(1).alignItems(HorizontalAlign.Start).onClick((): void => { if (this.musicAvailable) this.library.toggle(); })
-        if (this.unread().length > 0) {
-          Row({ space: 8 }) {
-            Column().width(6).height(6).borderRadius(3).backgroundColor('#3AA99F')
-            Text(`未读 ${this.unread().length}`).fontSize(this.fs(this.isPortrait() ? 13 : 15)).fontColor(this.lockInk())
-          }.padding({ left: this.isPortrait() ? 12 : 16, right: this.isPortrait() ? 12 : 16, top: 6, bottom: 6 }).backgroundColor('#24FFFFFF').borderRadius(999)
-            .border({ width: 1, color: '#29FFFFFF' })
-            .onClick((): void => { this.page = this.coercePage(PAGE_INBOX); this.touch(); })
-        }
         if (this.musicAvailable) {
           this.LockDockButton(true)
           this.LockDockButton(false)
         }
-      }.width('100%').height(this.lockDockHeight()).padding({
+      }.width('100%').height(52).padding({
         left: this.lockPad(),
         right: this.lockPadEnd()
       }).alignItems(VerticalAlign.Center)
-      Row().width('100%').height(this.lockDockBottom())
-    }.width('100%').backgroundColor('#99000000')
+    }.width('100%').backgroundColor('#59000000')
   }
   @Builder LockLandscape() {
     Column() {
       Row() {
         Column() {
           this.LockTime()
-          if (!this.lockMinimal) {
-            Column() { this.LockUsageBlock() }.margin({ top: 14 })
-          }
           this.LockAvatar()
           Blank()
-        }.width(this.lockUsageWidth()).height('100%').alignItems(HorizontalAlign.Start)
-        Blank().layoutWeight(1)
-        if (!this.lockMinimal) {
-          this.LockTaskBlock()
+          if (this.lockUsage().length > 0) {
+            this.LockUsageBlock()
+          }
+        }.width(folioUsageWidth(this.lockCanvas())).height('100%').alignItems(HorizontalAlign.Start)
+        Blank().layoutWeight(1).constraintSize({ minWidth: folioArtGap(this.lockCanvas()) })
+        if (this.lockTaskList().length > 0) {
+          Column() {
+            Blank()
+            this.LockTaskBlock()
+          }.width(folioTaskWidth(this.lockCanvas())).height('100%').alignItems(HorizontalAlign.End)
         }
       }.width('100%').layoutWeight(1).alignItems(VerticalAlign.Top).padding({
         left: this.lockPad(),
         right: this.lockPadEnd(),
         top: this.lockPadTop(),
-        bottom: 12
+        bottom: 44
       }).onClick((): void => { this.leaveLock(); })
       if (this.musicPlaying) { this.LockDock() }
     }.width('100%').height('100%').alignItems(HorizontalAlign.Start)
   }
   @Builder LockPortrait() {
     Column() {
-      Column() {
-        if (this.lockUsageBelow() && !this.lockMinimal) {
-          Column({ space: 20 }) {
-            this.LockTime()
-            this.LockUsageBlock()
-          }.alignItems(HorizontalAlign.Start)
-        } else {
-          Row({ space: 28 }) {
-            Column() {
-              this.LockTime()
-            }.alignItems(HorizontalAlign.Start)
-            if (!this.lockMinimal) {
-              this.LockUsageBlock()
-            }
-            Blank().layoutWeight(1)
-          }.width('100%').alignItems(VerticalAlign.Top)
-        }
+      Column({ space: 20 }) {
+        this.LockTime()
         this.LockAvatar()
-        if (!this.lockMinimal) {
-          Blank().layoutWeight(1)
-          Column() {
-            this.LockTaskBlock()
-          }.width('100%').margin({ top: 16, bottom: 12 }).alignItems(HorizontalAlign.Start)
-        } else {
-          Blank().layoutWeight(1)
+        if (this.lockUsage().length > 0) {
+          this.LockUsageBlock()
+        }
+        Blank().layoutWeight(1)
+        if (this.lockTaskList().length > 0) {
+          this.LockTaskBlock()
         }
       }.width('100%').layoutWeight(1).padding({
         left: this.lockPad(),
         right: this.lockPadEnd(),
-        top: this.lockPadTop()
-      }).onClick((): void => { this.leaveLock(); })
+        top: this.lockPadTop(),
+        bottom: 44
+      }).alignItems(HorizontalAlign.Start).onClick((): void => { this.leaveLock(); })
       if (this.musicPlaying) { this.LockDock() }
     }.width('100%').height('100%').alignItems(HorizontalAlign.Start)
   }
@@ -1100,91 +1291,300 @@ struct Index {
       Column() { this.Detail() }.layoutWeight(1).width('100%')
     } else { Column() { this.ActivityList() }.layoutWeight(1).width('100%') }
   }
+  private boundEndpointLabel(): string {
+    const saved = (this.client?.rememberedEndpoint() ?? '').trim();
+    if (saved.length > 0) return saved;
+    const typed = this.address.trim();
+    return typed.length > 0 ? typed : '当前网关';
+  }
+  private hasBoundGateway(): boolean {
+    if (this.state.mock) return false;
+    return this.state.connected || (this.client?.hasBinding() ?? false);
+  }
+  private gatewayHeading(): string {
+    const target = this.boundEndpointLabel();
+    if (this.state.connected) return `已连接至 ${target}`;
+    if (this.state.linkPhase === 'reconnecting') return `正在重连 ${target}`;
+    if (this.state.linkPhase === 'verifying') return `正在验证 ${target}`;
+    return `已绑定 ${target}`;
+  }
+  private settingsTwoColumns(): boolean {
+    return this.contentPaneWidth() >= 680 && this.fontStep <= 1;
+  }
+  @Builder SettingsGatewayCard() {
+    Column({ space: 12 }) {
+      Text('网关与提醒').fontSize(this.fs(14)).fontWeight(FontWeight.Medium).fontColor(this.meta()).width('100%')
+      if (this.hasBoundGateway() && !this.switchingGateway) {
+        Row({ space: 10 }) {
+          Circle({ width: 8, height: 8 }).fill(this.state.connected ? (this.isDarkSkin() ? AnyviaUiColors.darkSuccess : AnyviaUiColors.lightSuccess) : this.accent())
+          Text(this.gatewayHeading())
+            .fontSize(this.fs(16))
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.ink())
+            .layoutWeight(1)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .id('gateway-connected-label')
+          Button('切换')
+            .backgroundColor(this.buttonFill())
+            .fontColor(this.buttonText())
+            .fontSize(this.fs(13))
+            .height(36)
+            .onClick((): void => {
+              if (this.address.trim().length === 0) this.address = this.boundEndpointLabel();
+              this.confirmDisconnect = false;
+              this.switchingGateway = true;
+            })
+            .id('settings-switch-gateway')
+          Button('断开')
+            .backgroundColor(Color.Transparent)
+            .fontColor('#D0533C')
+            .fontSize(this.fs(13))
+            .height(36)
+            .onClick((): void => { this.confirmDisconnect = true; })
+            .id('settings-disconnect')
+        }.width('100%').alignItems(VerticalAlign.Center)
+        if (this.confirmDisconnect) {
+          Column({ space: 8 }) {
+            Text('断开后将清除本机配对凭据，再次连接需在主人端重新批准。').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+            Row({ space: 10 }) {
+              Button('确认断开')
+                .backgroundColor('#D0533C')
+                .fontColor('#FFFFFF')
+                .fontSize(this.fs(13))
+                .height(36)
+                .onClick((): void => {
+                  this.confirmDisconnect = false;
+                  this.switchingGateway = false;
+                  this.address = '';
+                  this.disablePush(true);
+                })
+                .id('settings-confirm-disconnect')
+              Button('取消')
+                .backgroundColor(this.buttonFill())
+                .fontColor(this.ink())
+                .fontSize(this.fs(13))
+                .height(36)
+                .onClick((): void => { this.confirmDisconnect = false; })
+            }
+          }.width('100%').padding(12).backgroundColor(this.canvas()).borderRadius(12).alignItems(HorizontalAlign.Start)
+        }
+        Text(this.state.status).fontSize(this.fs(13)).fontColor(this.meta()).width('100%')
+      } else {
+        Row() {
+          Text(this.state.mock ? '演示模式 · 输入网关地址以连接真实服务' : (this.switchingGateway ? '切换网关' : '在主人端核对配对码并批准授权范围'))
+            .fontSize(this.fs(13))
+            .fontColor(this.meta())
+            .layoutWeight(1)
+          if (this.switchingGateway && this.hasBoundGateway()) {
+            Button('收起')
+              .backgroundColor(Color.Transparent)
+              .fontColor(this.accent())
+              .fontSize(this.fs(13))
+              .height(32)
+              .onClick((): void => { this.switchingGateway = false; })
+          }
+        }.width('100%').alignItems(VerticalAlign.Center)
+        Row({ space: 10 }) {
+          TextInput({ placeholder: '局域网 HTTP 或 HTTPS 网关根地址', text: this.address })
+            .fontColor(this.ink())
+            .placeholderColor(this.meta())
+            .backgroundColor(this.canvas())
+            .layoutWeight(1)
+            .onChange((value: string): void => { this.address = value; })
+            .id('endpoint')
+          Button('请求配对')
+            .backgroundColor(this.accent())
+            .fontColor(this.onAccent())
+            .onClick((): void => {
+              this.switchingGateway = false;
+              this.confirmDisconnect = false;
+              this.client?.connect(this.address);
+            })
+            .id('pair')
+        }.width('100%').alignItems(VerticalAlign.Center)
+        if (this.state.pairingCode !== '') {
+          Text(formatPairingCode(this.state.pairingCode)).fontSize(this.fs(32)).fontWeight(FontWeight.Medium).fontFeature('"tnum" 1').fontColor(this.ink()).id('pairing-code')
+        }
+        Row({ space: 10 }) {
+          Text(this.state.status).fontSize(this.fs(13)).fontColor(this.meta()).layoutWeight(1)
+          Button('恢复本机配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).height(36).onClick((): void => { this.client?.restore(); })
+        }.width('100%').alignItems(VerticalAlign.Center)
+      }
+      Row().width('100%').height(1).backgroundColor(this.line()).opacity(0.6)
+      Text(this.state.pushStatus).fontColor(this.meta()).fontSize(this.fs(12)).width('100%')
+      Row({ space: 10 }) {
+        Button('启用后台提醒').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).height(38).onClick((): void => { this.enablePush(); }).id('enable-push')
+        Button('关闭后台提醒').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).height(38).onClick((): void => { this.disablePush(); }).id('disable-push')
+        Blank()
+        Button('刷新同步').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).height(38).onClick((): void => { this.client?.refresh(); this.touch(); })
+      }.width('100%').alignItems(VerticalAlign.Center)
+      Text('锁屏与手表镜像仅提示有更新；打开后验证授权，不自动标为已读。').fontColor(this.meta()).fontSize(this.fs(12)).width('100%')
+    }.width('100%').padding(20).backgroundColor(this.card()).borderRadius(this.radius()).border({ width: 1, color: this.line() }).alignItems(HorizontalAlign.Start)
+  }
+  @Builder SettingsAppearanceAndStandbyCard() {
+    Column({ space: 12 }) {
+      Text('外观与待机').fontSize(this.fs(14)).fontWeight(FontWeight.Medium).fontColor(this.meta()).width('100%')
+      Row({ space: 10 }) {
+        Button('Light · 浅色')
+          .layoutWeight(1)
+          .backgroundColor(this.skin === 'light' ? this.accent() : this.buttonFill())
+          .fontColor(this.skin === 'light' ? AnyviaUiColors.lightOnAction : this.ink())
+          .onClick((): void => { this.setSkin('light'); })
+          .id('skin-light')
+        Button('Dark · 深色')
+          .layoutWeight(1)
+          .backgroundColor(this.skin === 'dark' ? this.accent() : this.buttonFill())
+          .fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : this.ink())
+          .onClick((): void => { this.setSkin('dark'); })
+          .id('skin-dark')
+      }.width('100%')
+      Row({ space: 10 }) {
+        Button(`字体大小  ${this.fontStepLabel()}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).layoutWeight(1).onClick((): void => { this.cycleFontStep(); }).id('font-step')
+        Button(`闲置回待机  ${idleLabel(this.idleSec)}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).layoutWeight(1).onClick((): void => { this.cycleIdlePref(); })
+      }.width('100%')
+      Text('平板与手机默认常亮不自动跳待机；录音或核对草稿期间自动挂起闲置计时。').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+      Row().width('100%').height(1).backgroundColor(this.line()).opacity(0.6)
+      Row({ space: 10 }) {
+        Button(`待机风格 · ${this.lockMinimal ? '天光极简' : '画廊伴侣'}`)
+          .backgroundColor(this.buttonFill())
+          .fontColor(this.buttonText())
+          .layoutWeight(1)
+          .onClick((): void => { this.toggleLockMinimal(); })
+        Button('进入待机')
+          .backgroundColor(this.buttonFill())
+          .fontColor(this.buttonText())
+          .onClick((): void => { this.ambientEdit = false; this.page = PAGE_LOCK; this.touch(); })
+          .id('settings-enter-standby')
+        Button('待机布局')
+          .backgroundColor(this.buttonFill())
+          .fontColor(this.buttonText())
+          .onClick((): void => { this.ambientEdit = true; this.page = PAGE_LOCK; })
+      }.width('100%')
+      Row({ space: 10 }) {
+        Button(`待机照片  ${this.photographic() ? '开' : '关'}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).layoutWeight(1).enabled(this.library.photos.length > 0).onClick((): void => { this.togglePhotosOn(); })
+        Button(`隐藏电量  ${this.hideBattery ? '开' : '关'}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).layoutWeight(1).onClick((): void => { this.toggleHideBattery(); })
+      }.width('100%')
+      Row({ space: 10 }) {
+        Column({ space: 2 }) {
+          Text(this.cover.length > 0 ? `待机照片 ${this.library.photos.length} 张` : '还没有待机照片').fontSize(this.fs(12)).fontColor(this.meta())
+          Text(this.musicAvailable ? `音乐 ${this.library.tracks.length} 首 · ${this.musicStatus}` : this.musicStatus).fontSize(this.fs(12)).fontColor(this.meta())
+        }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+        Button('扫描媒体').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).height(36).onClick((): void => { this.library.scan(); })
+      }.width('100%').alignItems(VerticalAlign.Center)
+    }.width('100%').padding(20).backgroundColor(this.card()).borderRadius(this.radius()).border({ width: 1, color: this.line() }).alignItems(HorizontalAlign.Start)
+  }
+  @Builder SettingsNavigationCard() {
+    Column({ space: 10 }) {
+      Text('导航栏页面').fontSize(this.fs(14)).fontWeight(FontWeight.Medium).fontColor(this.meta()).width('100%')
+      Text('勾选展示；上移/下移调整顺序，滑动与导航栏按此顺序切换。').fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+      ForEach(this.effectivePageDefs(), (def: PageDef, index: number) => {
+        Row({ space: 10 }) {
+          Text(`${index + 1}`).fontSize(this.fs(13)).fontColor(this.meta()).width(22)
+          Text(def.title).fontSize(this.fs(15)).fontColor(this.pageHidden.includes(def.id) ? this.meta() : this.ink()).layoutWeight(1)
+          Button('上移').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(34).enabled(index > 0).onClick((): void => { this.movePage(def.id, -1); }).id(`page-up-${def.id}`)
+          Button('下移').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(34).enabled(index < this.effectivePageDefs().length - 1).onClick((): void => { this.movePage(def.id, 1); }).id(`page-down-${def.id}`)
+          if (def.canHide) {
+            Toggle({ type: ToggleType.Switch, isOn: !this.pageHidden.includes(def.id) }).selectedColor(this.accent())
+              .onChange((on: boolean): void => { this.setPageHidden(def.id, !on); })
+              .id(`page-toggle-${def.id}`)
+          } else {
+            Text('常驻').fontSize(this.fs(12)).fontColor(this.meta()).width(44).textAlign(TextAlign.End)
+          }
+        }.width('100%').alignItems(VerticalAlign.Center)
+      }, (def: PageDef): string => def.id)
+    }.width('100%').padding(20).backgroundColor(this.card()).borderRadius(this.radius()).border({ width: 1, color: this.line() }).alignItems(HorizontalAlign.Start)
+  }
+  @Builder SettingsAvatarAndGT3Card() {
+    Column({ space: 12 }) {
+      Text('语音形象与 GT3 桥接').fontSize(this.fs(14)).fontWeight(FontWeight.Medium).fontColor(this.meta()).width('100%')
+      if (this.avatarFile.length > 0) {
+        Image(this.avatarFile).width(80).height(80).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).id('harmony-avatar')
+      }
+      Row({ space: 10 }) {
+        Button(this.avatarCanConfigure ? (this.avatarOn ? '形象开' : '形象关') : '形象由主人端设置')
+          .backgroundColor(this.buttonFill())
+          .fontColor(this.buttonText())
+          .fontSize(this.fs(13))
+          .enabled(this.avatarCanConfigure)
+          .onClick((): void => { this.toggleAvatar(); })
+          .id('harmony-avatar-toggle')
+        Button('语音触发说明')
+          .backgroundColor(this.buttonFill())
+          .fontColor(this.buttonText())
+          .fontSize(this.fs(13))
+          .onClick((): void => { this.speechStatus = '不会从历史作业里补播'; })
+      }.width('100%')
+      Text(`${this.avatarNote} · ${this.speechStatus}`).fontSize(this.fs(12)).fontColor(this.meta()).width('100%')
+      Row().width('100%').height(1).backgroundColor(this.line()).opacity(0.6)
+      Text('GT3 只读桥接（独立受限身份 · 手表无本机 TTS）').fontSize(this.fs(13)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
+      Text(this.gt3Status).fontColor(this.meta()).fontSize(this.fs(12)).width('100%')
+      Row({ space: 8 }) {
+        Button('发现 GT3').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(36).onClick((): void => {
+          this.gt3Bridge().discover(this.getUIContext().getHostContext() as common.UIAbilityContext);
+        }).id('gt3-discover')
+        Button('推送当前页').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(36).onClick((): void => {
+          this.gt3Bridge().pushDisplay(this.getUIContext().getHostContext() as common.UIAbilityContext);
+        }).id('gt3-push')
+        Button('独立配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(36).onClick((): void => { this.gt3Bridge().pair(this.address); })
+        Button('恢复').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(36).onClick((): void => { this.gt3Bridge().restore(); })
+      }.width('100%')
+      TextInput({ placeholder: '准确 Wear Engine randomId', text: this.gt3Peer }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.canvas()).onChange((value: string): void => { this.gt3Peer = value; })
+      TextInput({ placeholder: 'GT3 应用包名', text: this.gt3Bundle }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.canvas()).onChange((value: string): void => { this.gt3Bundle = value; })
+      TextInput({ placeholder: 'GT3 签名 SHA-256', text: this.gt3Fingerprint }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.canvas()).onChange((value: string): void => { this.gt3Fingerprint = value; })
+      Row({ space: 8 }) {
+        Button('启用 Wear Engine').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(36).onClick((): void => {
+          this.gt3Bridge().start(this.getUIContext().getHostContext() as common.UIAbilityContext, this.gt3Peer, this.gt3Bundle, this.gt3Fingerprint).catch((): void => { this.gt3Status = 'Wear Engine 不可用；请检查设备、服务开通和签名，不代表 GT3 已连接'; });
+        })
+        Button('清除桥接').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(36).onClick((): void => { this.gt3?.clear(); })
+      }.width('100%')
+    }.width('100%').padding(20).backgroundColor(this.card()).borderRadius(this.radius()).border({ width: 1, color: this.line() }).alignItems(HorizontalAlign.Start)
+  }
+  @Builder SettingsMockCard() {
+    Column({ space: 10 }) {
+      Text('合成演示 · 无真实来源').fontSize(this.fs(14)).fontWeight(FontWeight.Medium).fontColor(this.meta()).width('100%')
+      Flex({ wrap: FlexWrap.Wrap }) {
+        ForEach(['unpaired', 'verifying', 'pairing', 'offline', 'revoked', 'empty', 'no-permission', 'long-content'], (name: string) => {
+          Button(`状态 · ${name === 'unpaired' ? '未连接' : name === 'verifying' ? '验证中' : name === 'pairing' ? '配对中' : name === 'offline' ? '重连中' : name === 'revoked' ? '授权失效' : name === 'empty' ? '空内容' : name === 'no-permission' ? '未授权' : '长内容'}`)
+            .backgroundColor(this.buttonFill())
+            .fontColor(this.buttonText())
+            .fontSize(this.fs(12))
+            .height(34)
+            .margin({ right: 8, bottom: 8 })
+            .onClick((): void => { this.scenario(name); })
+            .id(`mock-${name}`)
+        }, (name: string): string => name)
+        Button('平静用量').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(34).margin({ right: 8, bottom: 8 }).onClick((): void => { this.scenario('calm'); }).id('mock-calm')
+        Button('任务运行').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(34).margin({ right: 8, bottom: 8 }).onClick((): void => { this.scenario('running'); }).id('mock-running')
+        Button('需要查看').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(34).margin({ right: 8, bottom: 8 }).onClick((): void => { this.scenario('attention'); }).id('mock-attention')
+        Button('过期采样').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(34).margin({ right: 8, bottom: 8 }).onClick((): void => { this.scenario('stale'); }).id('mock-stale')
+        Button('未知用量').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(12)).height(34).margin({ right: 8, bottom: 8 }).onClick((): void => { this.scenario('unknown'); }).id('mock-unknown')
+      }.width('100%')
+    }.width('100%').padding(20).backgroundColor(this.card()).borderRadius(this.radius()).border({ width: 1, color: this.line() }).alignItems(HorizontalAlign.Start)
+  }
   @Builder SettingsPage() {
     Scroll(this.settingsScroller) {
       Column({ space: 16 }) {
-        Text('设备配对').fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink())
-        Text('在主人端核对配对码并批准来源和用量范围。').fontSize(this.fs(14)).fontColor(this.meta())
-        TextInput({ placeholder: '局域网 HTTP 或 HTTPS 网关根地址', text: this.address }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.address = value; }).id('endpoint')
-        Button('请求配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.connect(this.address); }).id('pair')
-        if (this.state.pairingCode !== '') { Text(formatPairingCode(this.state.pairingCode)).fontSize(this.fs(36)).fontColor(this.ink()).id('pairing-code') }
-        Text(this.state.status).fontSize(this.fs(14)).fontColor(this.meta())
-        Button('恢复本机配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.restore(); })
-        Button('清除本机配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.disablePush(true); })
-        Text(this.state.pushStatus).fontColor(this.meta()).fontSize(this.fs(13))
-        Button('启用后台提醒').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.enablePush(); }).id('enable-push')
-        Button('关闭后台提醒').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.disablePush(); }).id('disable-push')
-        Text('锁屏与手表镜像仅提示有更新；打开后验证授权，不自动标为已读。').fontColor(this.meta()).fontSize(this.fs(12))
-        Button('刷新并返回').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.client?.refresh(); this.page = this.coercePage(PAGE_USAGE); this.touch(); })
-        Button('待机布局').onClick((): void => { this.ambientEdit = true; this.page = PAGE_LOCK; })
-        Text('外观与待机').fontSize(this.fs(18)).fontColor(this.ink())
-        Row({ space: 12 }) {
-          Button('Light · 浅色').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).backgroundColor(this.skin === 'light' ? this.accent() : this.buttonFill()).fontColor(this.skin === 'light' ? AnyviaUiColors.lightOnAction : this.ink()).onClick(() => { this.setSkin('light'); }).id('skin-light')
-          Button('Dark · 深色').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).backgroundColor(this.skin === 'dark' ? this.accent() : this.buttonFill()).fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : this.ink()).onClick(() => { this.setSkin('dark'); }).id('skin-dark')
+        Text('设置').fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
+        if (this.settingsTwoColumns()) {
+          Row({ space: 16 }) {
+            Column({ space: 16 }) {
+              this.SettingsGatewayCard()
+              this.SettingsNavigationCard()
+            }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+            Column({ space: 16 }) {
+              this.SettingsAppearanceAndStandbyCard()
+              this.SettingsAvatarAndGT3Card()
+            }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+          }.width('100%').alignItems(VerticalAlign.Top)
+        } else {
+          this.SettingsGatewayCard()
+          this.SettingsAppearanceAndStandbyCard()
+          this.SettingsNavigationCard()
+          this.SettingsAvatarAndGT3Card()
         }
-        Button(`闲置回待机  ${idleLabel(this.idleSec)}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.idleSec = cycleIdle(this.idleSec); this.idleTick = 0; })
-        Button(`隐藏电量显示  ${this.hideBattery ? '开' : '关'}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.toggleHideBattery(); })
-        Button(`字体大小  ${this.fontStepLabel()}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.cycleFontStep(); }).id('font-step')
-        Text('0 为默认；-1 更紧凑能看到更多内容，+1~+3 逐级放大适合远距离观看。').fontSize(this.fs(12)).fontColor(this.meta())
-        Text('页面').fontSize(this.fs(18)).fontColor(this.ink())
-        Text('勾选展示；上移/下移调整顺序，滑动与底栏按此顺序切换。新页面自动列入。').fontSize(this.fs(12)).fontColor(this.meta())
-        ForEach(this.effectivePageDefs(), (def: PageDef, index: number) => {
-          Row({ space: 10 }) {
-            Text(`${index + 1}`).fontSize(this.fs(13)).fontColor(this.meta()).width(26)
-            Text(def.title).fontSize(this.fs(16)).fontColor(this.pageHidden.includes(def.id) ? this.meta() : this.ink()).layoutWeight(1)
-            Button('上移').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).enabled(index > 0).onClick((): void => { this.movePage(def.id, -1); }).id(`page-up-${def.id}`)
-            Button('下移').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).fontSize(this.fs(13)).enabled(index < this.effectivePageDefs().length - 1).onClick((): void => { this.movePage(def.id, 1); }).id(`page-down-${def.id}`)
-            if (def.canHide) {
-              Toggle({ type: ToggleType.Switch, isOn: !this.pageHidden.includes(def.id) }).selectedColor(this.accent())
-                .onChange((on: boolean): void => { this.setPageHidden(def.id, !on); })
-                .id(`page-toggle-${def.id}`)
-            } else {
-              Text('常驻').fontSize(this.fs(13)).fontColor(this.meta())
-            }
-          }.width('100%')
-        }, (def: PageDef): string => def.id)
-        Text(this.cover.length > 0 ? `待机照片 ${this.library.photos.length} 张` : '还没有待机照片').fontSize(this.fs(13)).fontColor(this.meta())
-        Text(this.musicAvailable ? `音乐 ${this.library.tracks.length} 首 · ${this.musicStatus}` : this.musicStatus).fontSize(this.fs(13)).fontColor(this.meta())
-        Button('重新扫描照片和音乐').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.library.scan(); })
-        Text('把 jpg/png 放到应用文件 octoooo/photos，把专辑文件夹放到 octoooo/music。').fontSize(this.fs(12)).fontColor(this.meta())
-        Text('语音与形象').fontSize(this.fs(18)).fontColor(this.ink())
-        Text('默认关闭。播放走系统 AVPlayer；没有嘴图时只显示静态，不是 Live2D。').fontSize(this.fs(13)).fontColor(this.meta())
-        if (this.avatarFile.length > 0) {
-          Image(this.avatarFile).width(96).height(96).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).id('harmony-avatar')
-        }
-        Button(this.avatarCanConfigure ? (this.avatarOn ? '形象开' : '形象关') : '形象由主人端设置').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).enabled(this.avatarCanConfigure).onClick((): void => { this.toggleAvatar(); }).id('harmony-avatar-toggle')
-        Text(this.avatarNote).fontSize(this.fs(13)).fontColor(this.meta())
-        Button('本轮语音由回复和 HITL 事件触发').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.speechStatus = '不会从历史作业里补播'; })
-        Text(this.speechStatus).fontSize(this.fs(13)).fontColor(this.meta())
-        Text('GT3 只读桥接').fontSize(this.fs(18)).fontColor(this.ink())
-        Text('手表本机没有音频证据，TTS 不支持。手机出声不算 GT3 发声。').fontSize(this.fs(13)).fontColor(this.meta())
-        Text('独立受限身份；主人端批准时须绑定本手机或平板。').fontSize(this.fs(13)).fontColor(this.meta())
-        Text(this.gt3Status).fontColor(this.meta()).fontSize(this.fs(13))
-        Button('发现已连接 GT3').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => {
-          this.gt3Bridge().discover(this.getUIContext().getHostContext() as common.UIAbilityContext);
-        }).id('gt3-discover')
-        Button('推送当前页到 GT3').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => {
-          this.gt3Bridge().pushDisplay(this.getUIContext().getHostContext() as common.UIAbilityContext);
-        }).id('gt3-push')
-        Button('请求 GT3 独立配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.gt3Bridge().pair(this.address); })
-        Button('恢复 GT3 配对').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.gt3Bridge().restore(); })
-        TextInput({ placeholder: '准确 Wear Engine randomId', text: this.gt3Peer }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Peer = value; })
-        TextInput({ placeholder: 'GT3 应用包名', text: this.gt3Bundle }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Bundle = value; })
-        TextInput({ placeholder: 'GT3 签名 SHA-256', text: this.gt3Fingerprint }).fontColor(this.ink()).placeholderColor(this.meta()).backgroundColor(this.card()).onChange((value: string): void => { this.gt3Fingerprint = value; })
-        Button('启用已配置的 Wear Engine').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => {
-          this.gt3Bridge().start(this.getUIContext().getHostContext() as common.UIAbilityContext, this.gt3Peer, this.gt3Bundle, this.gt3Fingerprint).catch(() => { this.gt3Status = 'Wear Engine 不可用；请检查设备、服务开通和签名，不代表 GT3 已连接'; });
-        })
-        Button('清除 GT3 配对与桥接').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => { this.gt3?.clear(); })
-        Text('合成演示 · 无真实来源').fontSize(this.fs(18)).fontColor(this.ink())
-        ForEach(['unpaired', 'verifying', 'pairing', 'offline', 'revoked', 'empty', 'no-permission', 'long-content'], (name: string) => {
-          Button(`界面状态 · ${name === 'unpaired' ? '未连接' : name === 'verifying' ? '验证中' : name === 'pairing' ? '配对中' : name === 'offline' ? '重连中' : name === 'revoked' ? '授权失效' : name === 'empty' ? '空内容' : name === 'no-permission' ? '未授权' : '长内容'}`).backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick((): void => { this.scenario(name); }).id(`mock-${name}`)
-        })
-        Button('平静用量').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('calm')).id('mock-calm')
-        Button('任务运行').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('running')).id('mock-running')
-        Button('需要查看').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('attention')).id('mock-attention')
-        Button('过期采样').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('stale')).id('mock-stale')
-        Button('未知用量').backgroundColor(this.buttonFill()).fontColor(this.buttonText()).onClick(() => this.scenario('unknown')).id('mock-unknown')
-      }.width('100%').padding(24)
+        this.SettingsMockCard()
+      }.width('100%').constraintSize({ maxWidth: 1160 }).padding(24).alignItems(HorizontalAlign.Start)
     }.align(Alignment.TopStart).layoutWeight(1).width('100%')
       .onDidScroll((): void => { this.updateScrollCollapse(PAGE_SETTINGS, this.settingsScroller); })
   }
@@ -1545,30 +1945,87 @@ struct Index {
       })
   }
 
+  @Builder VoiceMicGlyph(color: string) {
+    Column() {
+      Column().width(7).height(11).borderRadius(4).backgroundColor(color)
+      Column().width(13).height(7)
+        .border({ width: { left: 1.8, right: 1.8, bottom: 1.8 }, color: color, radius: { bottomLeft: 7, bottomRight: 7 } })
+        .margin({ top: -4 })
+      Column().width(1.8).height(3).backgroundColor(color)
+    }.width(18).height(18).justifyContent(FlexAlign.Center).alignItems(HorizontalAlign.Center)
+  }
+  private isIconOnlyVoice(availableWidth: number): boolean {
+    return availableWidth < Math.round(132 * this.fontScale());
+  }
+  @Builder AnyviaVoiceButton(availableWidth: number, barWidth: string, barHeight: number, fontBase: number, marginV: number) {
+    Button({ type: ButtonType.Normal }) {
+      if (this.isIconOnlyVoice(availableWidth)) {
+        Row() {
+          this.VoiceMicGlyph(this.onAccent())
+        }.justifyContent(FlexAlign.Center).alignItems(VerticalAlign.Center)
+      } else {
+        Row({ space: 8 }) {
+          this.VoiceMicGlyph(this.onAccent())
+          Text('Anyvia')
+            .fontSize(this.fs(fontBase))
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.onAccent())
+            .maxLines(1)
+        }.justifyContent(FlexAlign.Center).alignItems(VerticalAlign.Center)
+      }
+    }
+      .borderRadius(999)
+      .height(barHeight)
+      .width(this.isIconOnlyVoice(availableWidth) ? barHeight : barWidth)
+      .backgroundColor(this.accent())
+      .margin({ top: marginV, bottom: marginV })
+      .accessibilityText('Anyvia')
+      .onClick((): void => { this.page = this.coercePage(PAGE_VOICE); this.touch(); })
+      .id('voice-fab')
+  }
+
   @Builder Chrome() {
-    if (this.wideShell() && this.page !== PAGE_LOCK) {
+    if (this.page === PAGE_LOCK) {
+      Stack({ alignContent: Alignment.Bottom }) {
+        this.PageSwiper()
+        Row() {
+          ForEach(this.navPageDefs(), (def: PageDef) => {
+            Button(def.title)
+              .type(ButtonType.Normal)
+              .width(`${100 / Math.max(this.navPageDefs().length, 1)}%`)
+              .height(36)
+              .fontSize(12)
+              .backgroundColor(Color.Transparent)
+              .fontColor(this.page === def.page ? '#ADFFFFFF' : '#59FFFFFF')
+              .onClick((): void => { this.page = this.coercePage(def.page); this.touch(); })
+              .id(`tab-${def.id}`)
+          }, (def: PageDef): string => def.id)
+        }.width('100%').padding({ bottom: Math.max(4, this.avoidBottom) }).backgroundColor(Color.Transparent)
+      }
+        .width('100%')
+        .height('100%')
+        .backgroundColor(Color.Transparent)
+        .onAreaChange((_: Area, area: Area): void => { this.viewportWidth = Number(area.width); this.viewportHeight = Number(area.height); })
+    } else if (this.wideShell()) {
       Row() {
         Column({ space: 6 }) {
           Row({ space: 8 }) {
             this.AnyviaMarkView(24)
-            Text('Anyvia').fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink())
-          }.width('100%').padding({ left: 10, right: 8, top: 14, bottom: 14 }).alignItems(VerticalAlign.Center)
+            Text('Anyvia').fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink()).maxLines(1)
+          }.width('100%').padding({ left: 8, right: 8, top: 14, bottom: 14 }).alignItems(VerticalAlign.Center)
           ForEach(this.navPageDefs(), (def: PageDef) => {
             Button(def.title).type(ButtonType.Normal).borderRadius(12)
               .width('100%').height(44).fontSize(this.fs(14))
               .backgroundColor(this.page === def.page ? this.buttonFill() : Color.Transparent)
               .fontColor(this.page === def.page ? this.accent() : this.secondary())
-              .onClick(() => { this.page = this.coercePage(def.page); this.touch(); })
+              .onClick((): void => { this.page = this.coercePage(def.page); this.touch(); })
               .id(`tab-${def.id}`)
           }, (def: PageDef): string => def.id)
           Blank()
           if (this.page !== PAGE_VOICE) {
-            Button('问 Anyvia').type(ButtonType.Normal).borderRadius(999).height(44).width('100%')
-              .backgroundColor(this.accent())
-              .fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction)
-              .fontSize(this.fs(14))
-              .margin({ top: 8, bottom: 8 })
-              .onClick((): void => { this.page = this.coercePage(PAGE_VOICE); this.touch(); }).id('voice-fab')
+            Row() {
+              this.AnyviaVoiceButton(116, '100%', 48, 14, 8)
+            }.width('100%').justifyContent(FlexAlign.Center)
           }
         }
           .width(136)
@@ -1589,7 +2046,7 @@ struct Index {
                 Image(this.avatarFile).width(36).height(36).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).margin({ left: 8 })
               }
               Blank()
-              Button(this.page === PAGE_SETTINGS ? '完成' : '连接设置').type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick(() => {
+              Button(this.page === PAGE_SETTINGS ? '完成' : '设置').type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick((): void => {
                 this.page = this.page === PAGE_SETTINGS ? this.coercePage(PAGE_USAGE) : PAGE_SETTINGS;
                 this.touch();
               }).id('settings')
@@ -1607,58 +2064,58 @@ struct Index {
         .backgroundColor(this.canvas())
         .padding({ top: this.avoidTop, bottom: this.avoidBottom, left: this.avoidLeft, right: this.avoidRight })
         .onAreaChange((_: Area, area: Area): void => { this.viewportWidth = Number(area.width); this.viewportHeight = Number(area.height); })
+        .onTouch((): void => { this.touch(); })
         .onClick((): void => { this.touch(); })
     } else {
       Column() {
-        if (this.page !== PAGE_LOCK) {
-          Column() {
-            Row() {
-              this.AnyviaMarkView(22)
-              Text('Anyvia').fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink()).margin({ left: 8 })
-              if (this.isHeaderCollapsed() && this.currentPageTitle().length > 0) {
-                Text('·').fontSize(this.fs(15)).fontColor(this.meta()).margin({ left: 6, right: 6 })
-                Text(this.currentPageTitle()).fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink())
-              } else if (!this.state.connected) {
-                Text(headerStatus(this.state.connected, this.state.lastSync)).fontSize(this.fs(13)).fontColor(this.meta()).margin({ left: 10 })
-              }
-              if (this.avatarFile.length > 0) {
-                Image(this.avatarFile).width(36).height(36).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).margin({ left: 8 })
-              }
-              Blank()
-              Button(this.page === PAGE_SETTINGS ? '完成' : '连接设置').type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick(() => {
-                this.page = this.page === PAGE_SETTINGS ? this.coercePage(PAGE_USAGE) : PAGE_SETTINGS;
-                this.touch();
-              }).id('settings')
-            }.width('100%').height(48).padding({ left: 20, right: 12 }).alignItems(VerticalAlign.Center)
-            if (this.isHeaderCollapsed()) {
-              Row().width('100%').height(1).backgroundColor(this.line())
+        Column() {
+          Row() {
+            this.AnyviaMarkView(22)
+            Text('Anyvia').fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink()).maxLines(1).margin({ left: 8 })
+            if (this.isHeaderCollapsed() && this.currentPageTitle().length > 0) {
+              Text('·').fontSize(this.fs(15)).fontColor(this.meta()).margin({ left: 6, right: 6 })
+              Text(this.currentPageTitle()).fontSize(this.fs(16)).fontWeight(FontWeight.Medium).fontColor(this.ink())
+            } else if (!this.state.connected) {
+              Text(headerStatus(this.state.connected, this.state.lastSync)).fontSize(this.fs(13)).fontColor(this.meta()).margin({ left: 10 })
             }
-          }.width('100%')
-        }
+            if (this.avatarFile.length > 0) {
+              Image(this.avatarFile).width(36).height(36).objectFit(ImageFit.Contain).hitTestBehavior(HitTestMode.None).margin({ left: 8 })
+            }
+            Blank()
+            Button(this.page === PAGE_SETTINGS ? '完成' : '设置').type(ButtonType.Normal).backgroundColor(Color.Transparent).fontColor(this.accent()).onClick((): void => {
+              this.page = this.page === PAGE_SETTINGS ? this.coercePage(PAGE_USAGE) : PAGE_SETTINGS;
+              this.touch();
+            }).id('settings')
+          }.width('100%').height(48).padding({ left: 20, right: 12 }).alignItems(VerticalAlign.Center)
+          if (this.isHeaderCollapsed()) {
+            Row().width('100%').height(1).backgroundColor(this.line())
+          }
+        }.width('100%')
         this.PageSwiper()
         if (this.state.error !== '') { Text(this.state.error).fontColor('#D9A441').fontSize(this.fs(13)).padding(12) }
-        if (this.page !== PAGE_VOICE && this.page !== PAGE_LOCK) {
-          Button('问 Anyvia').height(50).width('90%').backgroundColor(this.accent()).fontColor(this.skin === 'dark' ? AnyviaUiColors.darkOnAction : AnyviaUiColors.lightOnAction).fontSize(this.fs(17))
-            .margin({ top: 6, bottom: 6 }).onClick((): void => { this.page = this.coercePage(PAGE_VOICE); this.touch(); }).id('voice-fab')
+        if (this.page !== PAGE_VOICE) {
+          Row() {
+            this.AnyviaVoiceButton(Math.round(this.viewportWidth * 0.9), '90%', 50, 17, 6)
+          }.width('100%').justifyContent(FlexAlign.Center)
         }
         Row() {
           ForEach(this.navPageDefs(), (def: PageDef) => {
             Button(def.title).type(ButtonType.Normal).borderRadius(12)
               .width(`${100 / Math.max(this.navPageDefs().length, 1)}%`).height(48).fontSize(this.fs(14))
-              .backgroundColor(this.page === def.page ? (this.page === PAGE_LOCK ? '#4B382E' : this.buttonFill()) : Color.Transparent)
-              .fontColor(this.page === PAGE_LOCK ? '#FFFFFF' : (this.page === def.page ? this.accent() : this.secondary()))
-              .onClick(() => { this.page = this.coercePage(def.page); this.touch(); })
+              .backgroundColor(this.page === def.page ? this.buttonFill() : Color.Transparent)
+              .fontColor(this.page === def.page ? this.accent() : this.secondary())
+              .onClick((): void => { this.page = this.coercePage(def.page); this.touch(); })
               .id(`tab-${def.id}`)
           }, (def: PageDef): string => def.id)
-        }.width('100%').padding({ top: 6, bottom: 10 }).backgroundColor(this.page === PAGE_LOCK ? '#DD171C18' : this.card())
-      }.align(Alignment.TopStart).width('100%').height('100%').backgroundColor(this.page === PAGE_LOCK ? Color.Transparent : this.canvas()).padding({ top: this.avoidTop, bottom: this.avoidBottom, left: this.avoidLeft, right: this.avoidRight }).onAreaChange((_: Area, area: Area): void => { this.viewportWidth = Number(area.width); this.viewportHeight = Number(area.height); }).onClick((): void => { this.touch(); })
+        }.width('100%').padding({ top: 6, bottom: 10 }).backgroundColor(this.card()).border({ width: { top: 1 }, color: this.line() })
+      }.align(Alignment.TopStart).width('100%').height('100%').backgroundColor(this.canvas()).padding({ top: this.avoidTop, bottom: this.avoidBottom, left: this.avoidLeft, right: this.avoidRight }).onAreaChange((_: Area, area: Area): void => { this.viewportWidth = Number(area.width); this.viewportHeight = Number(area.height); }).onTouch((): void => { this.touch(); }).onClick((): void => { this.touch(); })
     }
   }
   @Builder
   VoicePage() {
     Scroll(this.voiceScroller) {
       Column({ space: 14 }) {
-        Text('问 Anyvia').fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
+        Text('语音').fontSize(this.fs(28)).fontWeight(FontWeight.Medium).fontColor(this.ink()).width('100%')
         Button(`${this.voiceTargetLabel} ▾`).backgroundColor(this.buttonFill()).fontColor(this.buttonText())
           .enabled(this.voicePhase === 'ready' || this.voicePhase === 'failed')
           .onClick((): void => { this.voicePicker = !this.voicePicker; this.touch(); }).id('voice-target')
@@ -1818,9 +2275,16 @@ struct Index {
 
   build() {
     Stack() {
-      if (this.page === PAGE_LOCK && this.photographic()) {
-        Image(this.cover).objectFit(ImageFit.Cover).width('100%').height('100%')
-        Column().width('100%').height('100%').linearGradient({ angle: 180, colors: [['#4D000000', 0.0], ['#99000000', 1.0]] })
+      if (this.page === PAGE_LOCK && !this.lockMinimal && !this.ambientEdit) {
+        if (this.photographic()) {
+          Image(this.cover).objectFit(ImageFit.Cover).width('100%').height('100%')
+          Column().width('100%').height('100%').linearGradient({
+            angle: 180,
+            colors: [[this.coverVeilTop(), 0.0], [this.coverVeilMid(), 0.45], [this.coverVeilBottom(), 1.0]]
+          })
+        } else {
+          Column().width('100%').height('100%').backgroundColor(AnyviaUiColors.darkCanvas)
+        }
       }
       this.Chrome()
     }.width('100%').height('100%').expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM, SafeAreaEdge.START, SafeAreaEdge.END])

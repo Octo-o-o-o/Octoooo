@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anyvia 多设备物理视距重设计 · 圆屏组件库 · 接入标准规范</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #F3F1EC;
+      --card: #FFFDFA;
+      --border: #DCDED5;
+      --foreground: #202320;
+      --muted-foreground: #5E625D;
+      --primary: #A65336;
+      --primary-foreground: #FFFFFF;
+      --secondary: #F4E8E1;
+      --secondary-foreground: #92482F;
+      --success: #2B6B47;
+      --error: #B13F42;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      transform-origin: center;
+      animation: wavePulse 0.82s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-5 select-none">
+  <div class="max-w-[1460px] mx-auto space-y-4">
+
+    <!-- Top Mode & Device Switcher -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5" id="device-tabs"></div>
+      <div class="flex flex-wrap items-center gap-2" id="theme-controls">
+        <span class="text-xs text-[var(--muted-foreground)]">屏幕主题</span>
+        <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-xl p-1" id="skin-tabs"></div>
+      </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div id="main-workspace"></div>
+
+  </div>
+
+  <script>
+    const PALETTES = {
+      light: {
+        id: 'light', label: '浅色 · Mist',
+        canvas: '#F7F5F0', surface: '#FFFDFA', inset: '#F0EDE5',
+        text: '#202320', muted: '#5E625D', faint: '#686C66',
+        border: '#DCDED5', controlBorder: '#82897F',
+        action: '#A65336', onAction: '#FFFFFF',
+        selection: '#F4E8E1', onSelection: '#92482F',
+        success: '#2B6B47', successSoft: '#EAF3EC',
+        warning: '#885915', warningSoft: '#FAF0DD',
+        error: '#B13F42', errorSoft: '#F9EBEB',
+        railBg: 'rgba(255, 253, 250, 0.72)',
+        isLight: true, isConsole: false, cardRadius: '18px', pillRadius: '999px'
+      },
+      dark: {
+        id: 'dark', label: '深色 · Night',
+        canvas: '#171C18', surface: '#232723', inset: '#2B302B',
+        text: '#EDEEE6', muted: '#ADB5A9', faint: '#8B9388',
+        border: '#41483F', controlBorder: '#778370',
+        action: '#D99A7C', onAction: '#202320',
+        selection: '#3B2B25', onSelection: '#D99A7C',
+        success: '#77C99B', successSoft: '#20392B',
+        warning: '#E8BD70', warningSoft: '#382F1E',
+        error: '#F09C9C', errorSoft: '#3D2526',
+        railBg: 'rgba(35, 39, 35, 0.78)',
+        isLight: false, isConsole: false, cardRadius: '18px', pillRadius: '999px'
+      },
+      console: {
+        id: 'console', label: '控制台 · Console',
+        canvas: '#101B20', surface: '#17262C', inset: '#21343B',
+        text: '#E9F0DB', muted: '#B4C5BB', faint: '#8FA398',
+        border: '#34494D', controlBorder: '#537075',
+        action: '#D5E5BF', onAction: '#14241D',
+        selection: '#2D4439', onSelection: '#D5E5BF',
+        success: '#77C99B', successSoft: '#1B3529',
+        warning: '#E8BD70', warningSoft: '#352E1C',
+        error: '#F09C9C', errorSoft: '#3B2325',
+        railBg: '#132026',
+        isLight: false, isConsole: true, cardRadius: '0px', pillRadius: '0px'
+      }
+    };
+
+    function anyviaMarkSvg(size, isLight) {
+      const ink = isLight ? '#202320' : '#F7F5F0';
+      return `<svg width="${size}" height="${size}" viewBox="-10 -26 162 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill="${ink}" d="M3.27 94.71 A3.46 3.46 0 0 0 6.22 100.00 L40.27 100.00 A5.41 5.41 0 0 0 44.88 97.43 L88.15 27.15 A3.03 3.03 0 0 0 88.21 24.07 L77.55 5.16 A10.82 10.82 0 0 0 58.92 4.79 Z"/>
+        <path fill="#B76546" d="M77.18 52.75 A3 3 0 0 1 79.72 48.16 L108.02 48.16 A3 3 0 0 1 110.57 49.57 L139.21 95.41 A3 3 0 0 1 136.67 100 L108.37 100 A3 3 0 0 1 105.82 98.59 Z"/>
+      </svg>`;
+    }
+
+    function agentMarkSvg(key, size, isLight) {
+      const mono = isLight ? '#171717' : '#F4F4F4';
+      const uid = key + '_' + Math.random().toString(36).slice(2, 7);
+      if (key === 'antigravity') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><defs>
+          <radialGradient id="g_${uid}" cx="3.5" cy="13.5" r="13.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00B95C"/><stop offset="1" stop-color="#00B95C" stop-opacity="0"/></radialGradient>
+          <radialGradient id="r_${uid}" cx="18.5" cy="6.5" r="12" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FC413D"/><stop offset="1" stop-color="#FC413D" stop-opacity="0"/></radialGradient>
+          <radialGradient id="y_${uid}" cx="9.5" cy="2.5" r="10.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FBBC04"/><stop offset="1" stop-color="#FBBC04" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path fill="#3186FF" fill-rule="evenodd" d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/>
+        <path fill="url(#g_${uid})" fill-rule="evenodd" d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/>
+        <path fill="url(#r_${uid})" fill-rule="evenodd" d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/>
+        <path fill="url(#y_${uid})" fill-rule="evenodd" d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/></svg>`;
+      }
+      if (key === 'codex') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="#10A37F" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>`;
+      }
+      if (key === 'claude') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>`;
+      }
+      if (key === 'cursor') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="${mono}" d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>`;
+      }
+      if (key === 'kimi') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 25"><path fill="#1783FF" d="M21.7202 0.939941C22.9502 0.939941 23.9502 1.93994 23.9502 3.16994C23.9502 4.39994 22.9502 5.39994 21.7202 5.39994H19.7502C19.6002 5.39994 19.4902 5.27994 19.4902 5.13994V3.16994C19.4902 1.93994 20.4902 0.939941 21.7202 0.939941Z"/><path fill="${mono}" d="M9.39 13.9501L17.82 5.59012C17.98 5.43012 17.89 5.12012 17.68 5.12012H13.14C13.14 5.12012 13.04 5.14012 13 5.18012L3.92 14.1901C3.78 14.3301 3.57 14.2101 3.57 13.9801V5.39012C3.57 5.24012 3.47 5.12012 3.35 5.12012H0.219999C0.0999993 5.12012 0 5.24012 0 5.39012V23.9201C0 24.0701 0.0999993 24.1901 0.219999 24.1901H3.35C3.47 24.1901 3.57 24.0701 3.57 23.9201V20.1401C3.57 20.0601 3.6 19.9801 3.65 19.9301L6.47 17.1401C6.54 17.0701 6.63 17.0601 6.71 17.1101L14.24 22.6501C15.47 23.4801 16.85 23.9901 18.25 24.1401C18.37 24.1501 18.48 24.0301 18.48 23.8701V20.3101C18.48 20.1701 18.4 20.0601 18.29 20.0501C17.47 19.9201 16.66 19.6001 15.94 19.1101L9.42 14.3901C9.28 14.3001 9.27 14.0701 9.39 13.9501Z"/></svg>`;
+      }
+      if (key === 'glm') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="${mono}" fill-rule="evenodd" d="M12.105 2L9.927 4.953H.653L2.83 2h9.276zM23.254 19.048L21.078 22h-9.242l2.174-2.952h9.244zM24 2L9.264 22H0L14.736 2H24z"/></svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${mono}"/></svg>`;
+    }
+
+    function navIcon(id, color, size = 18) {
+      const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"`;
+      if (id === 'usage') return `<svg ${s}><path d="M5 20v-6"/><path d="M12 20V6"/><path d="M19 20v-9"/></svg>`;
+      if (id === 'inbox') return `<svg ${s}><path d="m4 8 2.5 2.5L11 6"/><path d="M14 9h6"/><path d="m4 16 2.5 2.5L11 14"/><path d="M14 17h6"/></svg>`;
+      if (id === 'personal') return `<svg ${s}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+      if (id === 'consumption') return `<svg ${s}><path d="m3 16 5-5 4 4 8-8"/><path d="M15 7h5v5"/></svg>`;
+      if (id === 'settings') return `<svg ${s}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+      if (id === 'standby') return `<svg ${s}><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>`;
+      if (id === 'mic') return `<svg ${s}><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>`;
+      return '';
+    }
+
+    const USAGE_CARDS = [
+      { key: 'codex', name: 'Codex', short: 'Codex', rows: [
+        { label: '5 小时', pct: 12, reset: '4 时 12 分重置' },
+        { label: '7 天', pct: 4.2, reset: '5 天 11 时重置' }
+      ]},
+      { key: 'antigravity', name: 'Antigravity · Gemini', short: 'Gemini', rows: [
+        { label: '5 小时', pct: 9.9, reset: '3 时 18 分重置' },
+        { label: '7 天', pct: 40.6, reset: '4 天 19 时重置' }
+      ]},
+      { key: 'claude', name: 'Claude Code', short: 'Claude', rows: [
+        { label: '5 小时', pct: 34, reset: '2 时 05 分重置' },
+        { label: '7 天', pct: 61.5, reset: '3 天 14 时重置' }
+      ]},
+      { key: 'glm', name: 'GLM', short: 'GLM', rows: [
+        { label: '5 小时', pct: 1, reset: '1 时 37 分重置' },
+        { label: 'MCP', pct: 92, reset: '11 天 10 时重置' }
+      ]},
+      { key: 'cursor', name: 'Cursor', short: 'Cursor', rows: [
+        { label: '自有额度', pct: 27.5, reset: '22 时 0 分重置' }
+      ]},
+      { key: 'kimi', name: 'Kimi', short: 'Kimi', rows: [
+        { label: '5 小时', pct: 0, reset: '2 时 48 分重置' },
+        { label: '7 天', pct: 25, reset: '4 天 21 时重置' }
+      ]}
+    ];
+
+    const INBOX_ITEMS = [
+      { id: '1', sourceKey: 'codex', source: 'Codex · Octoooo', title: '多端推送策略等待你确认', fullTitle: 'Android 与多端配对验收完成，等待确认默认闲置回待机时长', time: '16:42', kind: 'attention', unread: true,
+        body: '已完成双通道推送接入，请确认桌面弱认证屏默认闲置超时是否统一固定为 60 秒自动回公共待机。' },
+      { id: '2', sourceKey: 'antigravity', source: 'Antigravity · Gemini', title: 'GM800 智慧屏已完成在线认证', fullTitle: 'GM800 智慧屏 Qt 二进制已更新并完成在线认证', time: '16:48', kind: 'unread', unread: true,
+        body: '设备已通过 weak-display 预设完成授权，22 项来源与用量投影实时同步正常。' },
+      { id: '3', sourceKey: 'claude', source: 'Claude Code', title: '正在执行跨端调色板一致性检查', fullTitle: '正在执行跨平台 UI 调色板 SHA-256 一致性回归', time: '运行中', kind: 'running', unread: false,
+        body: '核对 CSS、Swift、Kotlin、C/C++ 生成常量与 ui-palette.json 完全一致。' }
+    ];
+
+    const TOP_MODES = [
+      { id: 'gm800', label: '① GM800 智慧屏（8" · 70cm 远视距大字版）' },
+      { id: 'round', label: '② 圆屏 & 智能手表（独立圆形组件库）' },
+      { id: 'tab5', label: '③ M5Stack Tab5（5" 信用卡画幅脉冲版）' },
+      { id: 'ipad', label: '④ iPad Pro 11"/13"（近距全功能工作台）' },
+      { id: 'spec', label: '📐 六维设备接入标准规范 & 标定器' }
+    ];
+
+    const state = {
+      mode: 'gm800',
+      skin: 'light',
+      tab: 'usage',
+      standby: false,
+      voiceOpen: false,
+      recording: false,
+      selectedInbox: '1',
+      readIds: {},
+      scrolled: false,
+      gm800CompareOld: false, // Toggle old tiny text vs new 70cm distance-calibrated large text!
+      tab5Page: 0,
+      // Round UI Kit independent states
+      roundForm: 'puck175', // 'puck175' (44.5mm 50cm USB) | 'watch143' (36mm 30cm Wrist + Crown + AOD)
+      roundComp: 'triad', // 'dial' | 'triad' | 'barrel' | 'voice' | 'aod'
+      roundSelectedAgent: null,
+      barrelIndex: 0,
+      // Spec Calculator state
+      calcPreset: 'gm800',
+      calcW: 1280,
+      calcH: 800,
+      calcDiag: 8.0,
+      calcDist: 70,
+      calcShape: 'rect',
+      calcInput: 'touch_arm',
+      calcPerf: 'p2',
+      calcTrust: 'shared'
+    };
+
+    const CALC_PRESETS = {
+      gm800:    { name: 'GM800 智慧屏', w: 1280, h: 800, diag: 8.0, dist: 70, shape: 'rect', input: 'touch_arm', perf: 'p2', trust: 'shared' },
+      tab5:     { name: 'M5Stack Tab5', w: 1280, h: 720, diag: 5.0, dist: 48, shape: 'rect', input: 'touch_arm', perf: 'p1', trust: 'shared' },
+      round175: { name: '微雪 1.75C 圆屏', w: 466, h: 466, diag: 1.75, dist: 50, shape: 'round', input: 'touch_arm', perf: 'p1', trust: 'shared' },
+      watchgt3: { name: '智能手表 1.43"', w: 466, h: 466, diag: 1.43, dist: 30, shape: 'round', input: 'crown', perf: 'p1', trust: 'personal' },
+      passport: { name: 'AI Passport 2.4"', w: 240, h: 320, diag: 2.4, dist: 35, shape: 'rect', input: 'keys', perf: 'p1', trust: 'shared' },
+      eink42:   { name: '电子墨水桌牌 4.2"', w: 400, h: 300, diag: 4.2, dist: 55, shape: 'rect', input: 'keys', perf: 'p0', trust: 'shared' },
+      fold6:    { name: '折叠屏内屏 8.0"', w: 2200, h: 2480, diag: 8.03, dist: 36, shape: 'rect', input: 'touch_near', perf: 'p3', trust: 'personal' },
+      ipad11:   { name: 'iPad Pro 11"', w: 2388, h: 1668, diag: 11.0, dist: 45, shape: 'rect', input: 'touch_near', perf: 'p3', trust: 'personal' }
+    };
+
+    function applyCalcPreset(key) {
+      const pr = CALC_PRESETS[key];
+      state.calcPreset = key;
+      state.calcW = pr.w; state.calcH = pr.h; state.calcDiag = pr.diag; state.calcDist = pr.dist;
+      state.calcShape = pr.shape; state.calcInput = pr.input; state.calcPerf = pr.perf; state.calcTrust = pr.trust;
+      renderAll();
+    }
+
+    function currentPalette() {
+      if (state.skin === 'console' && (state.mode === 'ipad' || state.mode === 'round')) {
+        return PALETTES.dark;
+      }
+      return PALETTES[state.skin] || PALETTES.light;
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      state.standby = false;
+      state.voiceOpen = false;
+      state.recording = false;
+      state.scrolled = false;
+      if (m === 'gm800' && state.tab === 'personal') state.tab = 'usage';
+      if (m === 'tab5' && (state.tab === 'personal' || state.tab === 'consumption')) state.tab = 'usage';
+      renderAll();
+    }
+
+    function renderHeaderControls() {
+      document.getElementById('device-tabs').innerHTML = TOP_MODES.map(m => {
+        const on = state.mode === m.id;
+        return `<button onclick="setMode('${m.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+          on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm'
+             : 'bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] hover:opacity-85'
+        }">${m.label}</button>`;
+      }).join('');
+
+      const themeWrap = document.getElementById('theme-controls');
+      if (state.mode === 'spec') {
+        themeWrap.style.display = 'none';
+        return;
+      }
+      themeWrap.style.display = 'flex';
+      const allowConsole = (state.mode === 'gm800' || state.mode === 'tab5');
+      const skins = allowConsole ? ['light', 'dark', 'console'] : ['light', 'dark'];
+      if (!allowConsole && state.skin === 'console') state.skin = 'dark';
+
+      document.getElementById('skin-tabs').innerHTML = skins.map(s => {
+        const p = PALETTES[s];
+        const on = state.skin === s;
+        return `<button onclick="state.skin='${s}';renderAll()" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+          on ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]'
+             : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }">${p.label}</button>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 1. GM800 (8.0" 1280×800 @ 70cm -> Optical Canvas 512u × 320u!)
+    // =========================================================================
+    function renderGM800View(p) {
+      const old = state.gm800CompareOld;
+      const tabs = [
+        { id: 'usage', title: '用量' },
+        { id: 'inbox', title: '事项' },
+        { id: 'consumption', title: '消耗' },
+        { id: 'settings', title: '设置' }
+      ];
+
+      let contentHtml = '';
+      if (old) {
+        // Show how tiny 3-col + 104px top bar + 96px bottom bar looked at 70cm!
+        contentHtml = `
+          <div class="w-full h-full flex flex-col justify-between" style="background:${p.canvas};color:${p.text};">
+            <div class="h-14 px-5 flex items-center justify-between" style="border-bottom:1px solid ${p.border};">
+              <div class="flex items-center gap-2">${anyviaMarkSvg(18, p.isLight)}<span class="text-sm font-bold">Anyvia</span></div>
+              <span class="text-[10px]" style="color:${p.muted};">已连接</span>
+              <div class="flex items-center gap-2"><span class="text-xs tnum">17:08</span><span class="px-2 py-1 text-[10px] rounded" style="background:${p.surface};border:1px solid ${p.border};">待机</span></div>
+            </div>
+            <div class="px-5 py-2 flex items-center justify-between">
+              <span class="text-base font-bold">用量</span>
+              <span class="px-2 py-0.5 text-[10px] rounded" style="background:${p.surface};border:1px solid ${p.border};">语音（重复入口）</span>
+            </div>
+            <div class="flex-1 px-5 pb-2 grid grid-cols-3 gap-2.5">
+              ${USAGE_CARDS.map(c => `
+                <div class="p-2.5 flex flex-col justify-between" style="background:${p.surface};border:1px solid ${p.border};border-radius:10px;">
+                  <div class="flex items-center gap-1.5">${agentMarkSvg(c.key, 13, p.isLight)}<span style="font-size:10.5px;font-weight:600;">${c.name}</span></div>
+                  <div class="space-y-1.5">
+                    ${c.rows.map(r => `
+                      <div>
+                        <div class="flex justify-between" style="font-size:9.5px;"><span>${r.label}</span><span class="tnum">${r.pct}%</span></div>
+                        <div class="h-1 rounded-full mt-0.5" style="background:${p.inset};"><div style="width:${Math.max(5, r.pct)}%;height:100%;background:${p.action};"></div></div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="h-12 px-5 grid grid-cols-6 gap-2 items-center" style="border-top:1px solid ${p.border};">
+              ${['语音', '用量', '提醒', '消耗', '设置', '个人摘要'].map((n, i) => `
+                <div class="py-1.5 text-center text-[10.5px] rounded" style="background:${i === 1 ? p.selection : 'transparent'};color:${i === 1 ? p.onSelection : p.muted};">${n}</div>
+              `).join('')}
+            </div>
+          </div>`;
+      } else if (state.standby) {
+        const sky = p.isConsole
+          ? 'linear-gradient(180deg, #0D171C 0%, #13232A 100%)'
+          : p.isLight
+            ? 'linear-gradient(180deg, #D8E6EE 0%, #EFE8DC 66%, #CBBBA7 66.3%, #BAA892 100%)'
+            : 'linear-gradient(180deg, #13202C 0%, #1F2E3B 66%, #141918 66.3%, #0E1211 100%)';
+        const fg = p.isLight && !p.isConsole ? '#1E2422' : '#F2F4EF';
+        contentHtml = `
+          <div onclick="state.standby=false;renderAll()" class="w-full h-full p-8 flex flex-col justify-between cursor-pointer" style="background:${sky};color:${fg};">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">${anyviaMarkSvg(28, p.isLight && !p.isConsole)}<span class="text-xl font-bold">Anyvia</span></div>
+              <span class="text-base font-semibold opacity-80">11月16日 周一 · 21°C 晴</span>
+            </div>
+            <div class="flex items-end justify-between gap-6 my-auto">
+              <div class="tnum font-bold leading-none tracking-tight" style="font-size:112px;">17:08</div>
+              <div class="p-5 min-w-[270px]" style="background:${p.isLight && !p.isConsole ? 'rgba(255,253,250,0.82)' : 'rgba(23,28,24,0.82)'};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                <div class="text-sm font-bold mb-1" style="color:${p.onSelection};">● 1 项等待确认</div>
+                <div class="text-lg font-bold leading-snug" style="color:${p.text};">Codex · 推送策略确认</div>
+                <div class="text-sm mt-1" style="color:${p.muted};">轻点屏幕进入处理</div>
+              </div>
+            </div>
+            <div class="text-sm opacity-75">桌边公共待机（70cm 远距大字标定 · 轻点任意处展开左侧导轨）</div>
+          </div>`;
+      } else {
+        let rightPane = '';
+        if (state.voiceOpen) {
+          const bars = [35, 65, 95, 75, 100, 60, 85, 50, 78, 42];
+          rightPane = `
+            <div class="flex-1 p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-2xl font-bold" style="color:${p.text};">远场语音提问</div>
+                  <div class="text-sm font-medium mt-0.5" style="color:${p.muted};">接收方：Codex · Octoooo（已锁定会话版本）</div>
+                </div>
+                <button onclick="state.voiceOpen=false;renderAll()" class="px-5 py-2.5 text-base font-bold" style="background:${p.inset};color:${p.text};border-radius:${p.pillRadius};">返回</button>
+              </div>
+              <div class="p-5 my-3" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                <div class="text-xl font-bold leading-relaxed" style="color:${p.text};">
+                  “帮我检查一下四台设备的实时额度同步是否全部正常。”
+                </div>
+                <div class="flex items-center gap-2 h-10 mt-4">
+                  ${bars.map((h, i) => `<div class="wave-bar flex-1 rounded-full" style="height:${Math.round(h * 0.36)}px;background:${p.action};animation-delay:${(i * 0.07).toFixed(2)}s;"></div>`).join('')}
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <button onclick="state.recording=!state.recording;renderAll()" class="py-4 text-base font-bold" style="background:${p.selection};color:${p.onSelection};border-radius:${p.cardRadius};">继续口述补充</button>
+                <button onclick="state.voiceOpen=false;renderAll()" class="col-span-2 py-4 text-lg font-bold" style="background:${p.action};color:${p.onAction};border-radius:${p.cardRadius};">确认发送给 Codex</button>
+              </div>
+            </div>`;
+        } else if (state.tab === 'usage') {
+          // 2x2 LARGE-TYPE Desk Deck for 8" @ 70cm!
+          rightPane = `
+            <div class="flex-1 overflow-y-auto no-scrollbar p-5 space-y-3.5">
+              <div class="flex items-baseline justify-between">
+                <div class="flex items-center gap-2.5">
+                  ${p.isConsole ? `<span class="w-1.5 h-7 inline-block" style="background:${p.action};"></span>` : ''}
+                  <h2 class="text-2xl font-bold" style="color:${p.text};">订阅用量</h2>
+                </div>
+                <span class="text-sm font-semibold" style="color:${p.muted};">1 个任务运行中 · 上下滑动看全部 6 项</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3.5">
+                ${USAGE_CARDS.map(c => `
+                  <div class="p-4 flex flex-col justify-between" style="height:178px;background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                    <div class="flex items-center gap-2.5">
+                      ${agentMarkSvg(c.key, 26, p.isLight)}
+                      <span class="text-lg font-bold truncate" style="color:${p.text};">${c.name}</span>
+                    </div>
+                    <div class="space-y-2.5">
+                      ${c.rows.map((r, idx) => `
+                        ${idx > 0 ? `<div style="height:1px;background:${p.border};opacity:0.55;"></div>` : ''}
+                        <div>
+                          <div class="flex items-baseline justify-between">
+                            <span class="text-sm font-semibold" style="color:${p.muted};">${r.label} · ${r.reset}</span>
+                            <span class="tnum text-xl font-bold" style="color:${r.pct >= 90 ? p.warning : p.text};">${r.pct}%</span>
+                          </div>
+                          <div class="w-full h-2.5 mt-1 overflow-hidden" style="background:${p.inset};border-radius:${p.pillRadius};">
+                            ${r.pct > 0 ? `<div style="width:${Math.max(5, r.pct)}%;height:100%;background:${r.pct >= 90 ? p.warning : p.action};border-radius:${p.pillRadius};"></div>` : ''}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>`;
+        } else if (state.tab === 'inbox') {
+          const sel = INBOX_ITEMS.find(i => i.id === state.selectedInbox) || INBOX_ITEMS[0];
+          const isRead = !!state.readIds[sel.id] || !sel.unread;
+          rightPane = `
+            <div class="flex-1 p-5 flex flex-col gap-3.5 min-h-0">
+              <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-bold" style="color:${p.text};">事项提醒</h2>
+                <span class="px-3 py-1 text-sm font-bold" style="background:${p.selection};color:${p.onSelection};border-radius:${p.pillRadius};">1 项待你确认</span>
+              </div>
+              <div class="flex-1 grid grid-cols-12 gap-3.5 min-h-0">
+                <div class="col-span-5 space-y-2.5 overflow-y-auto no-scrollbar">
+                  ${INBOX_ITEMS.map(item => {
+                    const active = item.id === sel.id;
+                    return `<div onclick="state.selectedInbox='${item.id}';renderAll()" class="p-3.5 cursor-pointer" style="background:${active ? p.selection : p.surface};border:1.5px solid ${active ? p.action : p.border};border-radius:${p.cardRadius};">
+                      <div class="flex items-center justify-between text-xs font-semibold mb-1" style="color:${p.muted};">
+                        <span class="flex items-center gap-1.5">${agentMarkSvg(item.sourceKey, 16, p.isLight)}${item.source.split(' · ')[0]}</span>
+                        <span class="tnum">${item.time}</span>
+                      </div>
+                      <div class="text-base font-bold leading-snug" style="color:${p.text};">${item.title}</div>
+                    </div>`;
+                  }).join('')}
+                </div>
+                <div class="col-span-7 p-5 flex flex-col justify-between" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                  <div>
+                    <div class="text-sm font-semibold mb-2" style="color:${p.muted};">${sel.source}</div>
+                    <div class="text-xl font-bold leading-snug mb-3" style="color:${p.text};">${sel.fullTitle}</div>
+                    <div class="text-base leading-relaxed" style="color:${p.muted};">${sel.body}</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3 pt-3" style="border-top:1px solid ${p.border};">
+                    <button onclick="state.readIds['${sel.id}']=true;renderAll()" class="py-3.5 text-base font-bold" style="background:${isRead ? p.inset : p.action};color:${isRead ? p.muted : p.onAction};border-radius:${p.pillRadius};">${isRead ? '✓ 已标为已读' : '标为已读'}</button>
+                    <button onclick="state.voiceOpen=true;renderAll()" class="py-3.5 text-base font-bold" style="background:${p.selection};color:${p.onSelection};border-radius:${p.pillRadius};">语音口述跟进</button>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        } else if (state.tab === 'consumption') {
+          const hs = [32, 45, 38, 60, 74, 52, 68, 84, 79, 92, 66, 100];
+          rightPane = `
+            <div class="flex-1 p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-bold" style="color:${p.text};">消耗概览</h2>
+                <span class="text-sm font-semibold" style="color:${p.muted};">最近 12 天主力合计</span>
+              </div>
+              <div class="grid grid-cols-2 gap-4 my-2">
+                <div class="p-4" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                  <div class="text-sm font-semibold" style="color:${p.muted};">今日 Token</div>
+                  <div class="tnum text-3xl font-bold mt-1" style="color:${p.text};">1,482 万</div>
+                </div>
+                <div class="p-4" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                  <div class="text-sm font-semibold" style="color:${p.muted};">今日参考金额</div>
+                  <div class="tnum text-3xl font-bold mt-1" style="color:${p.text};">$18.40</div>
+                </div>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-end" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                <div class="h-32 flex items-end gap-2.5">
+                  ${hs.map((h, i) => `<div class="flex-1 rounded-t" style="height:${h}%;background:${i === hs.length - 1 ? p.action : p.inset};border-top:3px solid ${p.action};"></div>`).join('')}
+                </div>
+              </div>
+            </div>`;
+        } else {
+          rightPane = `
+            <div class="flex-1 p-5 flex flex-col gap-4">
+              <h2 class="text-2xl font-bold" style="color:${p.text};">本机设置</h2>
+              <div class="grid grid-cols-2 gap-4 flex-1">
+                <div class="p-5 flex flex-col justify-between" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                  <div>
+                    <div class="text-base font-bold mb-3" style="color:${p.text};">网关连接</div>
+                    <div class="p-3.5 flex items-center gap-2.5" style="background:${p.inset};border-radius:14px;">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background:${p.success};"></span>
+                      <div class="text-base font-bold truncate" style="color:${p.text};">已连接至 192.0.2.10:8787</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button class="py-3 text-sm font-bold" style="background:${p.inset};color:${p.text};border-radius:${p.pillRadius};">切换网关</button>
+                    <button class="py-3 text-sm font-bold" style="background:${p.errorSoft};color:${p.error};border-radius:${p.pillRadius};">断开配对</button>
+                  </div>
+                </div>
+                <div class="p-5 flex flex-col justify-between" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                  <div class="text-base font-bold" style="color:${p.text};">外观与闲置保护</div>
+                  <div class="grid grid-cols-3 gap-2">
+                    ${['浅色', '深色', '控制台'].map((n, i) => {
+                      const on = (i === 0 && state.skin === 'light') || (i === 1 && state.skin === 'dark') || (i === 2 && state.skin === 'console');
+                      return `<button onclick="state.skin='${i === 0 ? 'light' : i === 1 ? 'dark' : 'console'}';renderAll()" class="py-3 text-sm font-bold" style="background:${on ? p.selection : p.inset};color:${on ? p.onSelection : p.text};border-radius:${p.pillRadius};">${n}</button>`;
+                    }).join('')}
+                  </div>
+                  <div class="flex items-center justify-between text-base font-semibold pt-2" style="border-top:1px solid ${p.border};">
+                    <span style="color:${p.muted};">自动回公共待机</span>
+                    <span style="color:${p.action};">60 秒</span>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        // Notice: NO separate top header bar eating vertical space! Clock + Standby + Voice all live cleanly in the wide-touch Left Rail!
+        contentHtml = `
+          <div class="w-full h-full flex" style="background:${p.canvas};color:${p.text};">
+            <div class="w-[116px] h-full p-3 flex flex-col justify-between shrink-0" style="background:${p.railBg};border-right:1px solid ${p.border};">
+              <div class="flex items-center gap-2 px-1 pt-1">
+                ${anyviaMarkSvg(24, p.isLight)}
+                <span class="font-bold text-base">Anyvia</span>
+              </div>
+
+              <div class="space-y-1.5 my-auto">
+                ${tabs.map(t => {
+                  const on = !state.voiceOpen && state.tab === t.id;
+                  const c = on ? p.onSelection : p.muted;
+                  return `<button onclick="state.voiceOpen=false;state.tab='${t.id}';renderAll()" class="w-full py-3 px-2.5 flex items-center gap-2.5 transition" style="background:${on ? p.selection : 'transparent'};color:${c};border-radius:${p.isConsole ? '0px' : '14px'};">
+                    ${navIcon(t.id, c, 20)}
+                    <span class="text-base font-bold">${t.title}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+
+              <div class="space-y-2">
+                <button onclick="state.voiceOpen=true;renderAll()" title="Anyvia（窄导轨自动纯图标，不折行）" class="w-full py-3 px-2 flex items-center justify-center font-bold text-sm shadow-sm" style="background:${p.action};color:${p.onAction};border-radius:${p.pillRadius};">
+                  ${navIcon('mic', p.onAction, 20)}
+                </button>
+                <button onclick="state.standby=true;renderAll()" class="w-full py-1.5 flex items-center justify-between px-2 text-xs font-semibold" style="color:${p.muted};">
+                  <span class="tnum text-sm font-bold" style="color:${p.text};">17:08</span>
+                  <span>待机 ›</span>
+                </button>
+              </div>
+            </div>
+            ${rightPane}
+          </div>`;
+      }
+
+      return `<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="text-xs">
+              <span class="font-bold text-[var(--foreground)]">GM800 光学视角标定：</span>
+              <span class="text-[var(--muted-foreground)]">8.0 寸 (189 PPI) 摆在 70cm 桌边时，人眼等效画布仅 <strong class="text-[var(--foreground)]">512u × 320u</strong>（正文字号须放大至 36–42px、大数字 52px、严禁排 3 栏！）</span>
+            </div>
+            <button onclick="state.gm800CompareOld=!state.gm800CompareOld;renderAll()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              old ? 'bg-[var(--error)] text-white border-transparent' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)] border-[var(--primary)]'
+            }">
+              ${old ? '当前显示：旧版过小字号（点此切回新版大字）' : '👁 点此对比：旧版小字 vs 70cm 视距补偿大字'}
+            </button>
+          </div>
+
+          <div class="shadow-xl overflow-hidden" style="width:768px;height:480px;background:#121413;padding:14px;border-radius:22px;border:2px solid #2E3330;">
+            <div class="w-full h-full overflow-hidden rounded-xl">${contentHtml}</div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 text-xs leading-relaxed">
+          <div class="text-sm font-bold text-[var(--foreground)]">为什么 GM800 之前显得字太小？</div>
+          <p class="text-[var(--muted-foreground)]">
+            手机拿在 <strong>33cm</strong> 处，16pt 文字张角为 <strong>26.4 角分</strong>；而 GM800 虽然有 1280×800 像素，但物理仅 <strong>8 寸（高 10.8cm）</strong>、且放在 <strong>65–80cm</strong> 桌面上——同样 18px 的字在人眼视网膜上缩小了 <strong>2.4 倍</strong>！
+          </p>
+          <div class="border-t border-[var(--border)] pt-2.5 space-y-2">
+            <div class="font-bold text-[var(--success)]">新版物理视距重设计要点：</div>
+            <ul class="space-y-1.5 list-disc pl-4 text-[var(--foreground)]">
+              <li><strong>取消独立顶栏 + 底栏</strong>：时间、「待机」和「问 Anyvia」全部收入左侧 116px 宽触控导轨，把全部纵向高度留给大卡片。</li>
+              <li><strong>3 列改 2×2 大字甲板</strong>：单屏只放 4 张大卡，标题放大到原生 34px、百分比放大到 44–52px、进度条加粗至 10px，靠在椅背上隔 80cm 一眼看清。</li>
+              <li><strong>开启 Qt 灰度字体抗锯齿</strong>：移除原代码中关闭抗锯齿导致的笔画发虚毛刺，砍掉残缺软键盘与双栏 SHA256 文件审查器。</li>
+            </ul>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 2. INDEPENDENT CIRCULAR UI COMPONENT SYSTEM (Round 1.75C + Smart Watch)
+    // =========================================================================
+    function renderRoundSystemView(p) {
+      const isWatch = state.roundForm === 'watch143';
+      const comp = state.roundComp;
+
+      // Rim Battery + Link Arc SVG (Polar Zone A: 0.90R..0.97R — zero screen intrusion!)
+      const rimArcSvg = (pct, isAod = false) => {
+        const strokeBg = isAod ? '#262A28' : (p.isLight ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.12)');
+        const strokeFg = isAod ? '#6E7571' : (pct <= 20 ? p.warning : p.success);
+        // Top 60-degree arc centered at 12 o'clock (from -120deg to -60deg)
+        return `<svg class="absolute inset-0 pointer-events-none" width="368" height="368" viewBox="0 0 368 368">
+          <!-- Subtle full-circle safe guide ring -->
+          <circle cx="184" cy="184" r="175" fill="none" stroke="${strokeBg}" stroke-width="4" stroke-dasharray="92 999" stroke-dashoffset="-138" transform="rotate(-118 184 184)" stroke-linecap="round"/>
+          <circle cx="184" cy="184" r="175" fill="none" stroke="${strokeFg}" stroke-width="4" stroke-dasharray="${Math.round(92 * pct / 100)} 999" stroke-dashoffset="-138" transform="rotate(-118 184 184)" stroke-linecap="round"/>
+        </svg>`;
+      };
+
+      // Polar Page Dots along right bezel (2 o'clock to 4 o'clock, matching crown rotation!)
+      const compOrder = ['dial', 'triad', 'barrel', 'voice'];
+      const polarDots = compOrder.map((cId, idx) => {
+        const deg = -24 + idx * 16; // degrees around right rim
+        const rad = deg * Math.PI / 180;
+        const r = 166;
+        const cx = 184 + r * Math.cos(rad);
+        const cy = 184 + r * Math.sin(rad);
+        const active = comp === cId;
+        return `<circle onclick="state.roundComp='${cId}';state.roundSelectedAgent=null;renderAll()" class="cursor-pointer" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${active ? 4.8 : 3}" fill="${active ? p.action : p.controlBorder}" opacity="${active ? 1 : 0.45}"/>`;
+      }).join('');
+
+      let screenBg = p.canvas;
+      let innerHtml = '';
+
+      if (comp === 'aod') {
+        screenBg = '#050606';
+        innerHtml = `
+          ${rimArcSvg(78, true)}
+          <div class="w-full h-full flex flex-col items-center justify-center text-center px-10">
+            <div class="text-xs font-medium tracking-widest text-[#6D7570] mb-1">11.16 周一</div>
+            <div class="tnum font-light tracking-tight leading-none text-[#C8CEC9]" style="font-size:74px;">17:08</div>
+            <div class="mt-5 text-xs text-[#8F9892] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#B76546]"></span>
+              <span>1 待确认</span>
+            </div>
+          </div>`;
+      } else if (comp === 'dial') {
+        screenBg = p.isLight
+          ? 'linear-gradient(180deg, #CFE2EC 0%, #EDE5D8 67%, #C7B8A5 67.3%, #B5A490 100%)'
+          : 'linear-gradient(180deg, #12212F 0%, #1F303E 67%, #141918 67.3%, #0C100F 100%)';
+        const fg = p.isLight ? '#1E2422' : '#F2F4EF';
+        const sub = p.isLight ? '#4A5450' : '#B5C0BA';
+        innerHtml = `
+          ${rimArcSvg(isWatch ? 78 : 21)}
+          <svg class="absolute inset-0 pointer-events-none" width="368" height="368">${polarDots}</svg>
+          <div class="w-full h-full flex flex-col items-center justify-between py-7 px-10 text-center z-10">
+            <!-- Frameless North Status Eyebrow -->
+            <div class="text-xs font-bold tracking-wide" style="color:${sub};">
+              ${isWatch ? '78% · 蓝牙已同步' : '21%⚡ · USB 在线'}
+            </div>
+
+            <!-- Equatorial Hero -->
+            <div>
+              <div class="text-sm font-semibold mb-0.5" style="color:${sub};">11月16日 周一 · 21°</div>
+              <div class="tnum font-bold leading-none tracking-tight" style="font-size:76px;color:${fg};">17:08</div>
+            </div>
+
+            <!-- Frameless Soft Tonal Chin Pill (no hard border!) -->
+            <button onclick="state.roundComp='barrel';renderAll()" class="px-4 py-2 text-xs font-bold flex items-center gap-1.5 transition hover:opacity-90" style="background:${p.selection};color:${p.onSelection};border-radius:999px;">
+              <span class="w-2 h-2 rounded-full" style="background:${p.action};"></span>
+              <span>1 待确认</span>
+            </button>
+          </div>`;
+      } else if (comp === 'triad') {
+        // Component 2: RadialTriad (Frameless Watch Complication Rings)
+        const triadCards = [USAGE_CARDS[0], USAGE_CARDS[1], USAGE_CARDS[3]];
+        const picked = state.roundSelectedAgent !== null ? triadCards[state.roundSelectedAgent] : null;
+
+        if (picked) {
+          innerHtml = `
+            ${rimArcSvg(isWatch ? 78 : 21)}
+            <div class="w-full h-full flex flex-col items-center justify-between py-8 px-14 text-center z-10">
+              <div class="flex items-center gap-2">
+                ${agentMarkSvg(picked.key, 22, p.isLight)}
+                <span class="text-base font-bold" style="color:${p.text};">${picked.short}</span>
+              </div>
+              <!-- Frameless Open Metric Rows -->
+              <div class="w-full space-y-4 my-auto">
+                ${picked.rows.map(r => `
+                  <div>
+                    <div class="flex items-baseline justify-between">
+                      <span class="text-xs font-semibold" style="color:${p.muted};">${r.label}</span>
+                      <span class="tnum text-xl font-bold" style="color:${r.pct >= 90 ? p.warning : p.text};">${r.pct}%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full mt-1.5 overflow-hidden" style="background:${p.inset};">
+                      <div style="width:${Math.max(6, r.pct)}%;height:100%;background:${r.pct >= 90 ? p.warning : p.action};border-radius:999px;"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <button onclick="state.roundSelectedAgent=null;renderAll()" class="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold" style="background:${p.inset};color:${p.text};">‹</button>
+            </div>`;
+        } else {
+          const ringWidget = (card, idx, size = 92) => {
+            const mainRow = card.rows[card.rows.length - 1];
+            const pct = mainRow.pct;
+            const r = 36;
+            const circ = 2 * Math.PI * r;
+            const strokeColor = pct >= 90 ? p.warning : p.action;
+            return `<button onclick="state.roundSelectedAgent=${idx};renderAll()" class="flex flex-col items-center group transition transform hover:scale-105" style="width:${size}px;">
+              <div class="relative flex items-center justify-center" style="width:82px;height:82px;">
+                <svg width="82" height="82" viewBox="0 0 82 82">
+                  <circle cx="41" cy="41" r="${r}" fill="none" stroke="${p.inset}" stroke-width="7"/>
+                  <circle cx="41" cy="41" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="7" stroke-dasharray="${(circ * Math.max(0.04, pct / 100)).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 41 41)" stroke-linecap="round"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  ${agentMarkSvg(card.key, 20, p.isLight)}
+                  <span class="tnum text-xs font-bold mt-0.5" style="color:${pct >= 90 ? p.warning : p.text};">${pct}%</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold mt-1" style="color:${p.text};">${card.short}</span>
+            </button>`;
+          };
+
+          innerHtml = `
+            ${rimArcSvg(isWatch ? 78 : 21)}
+            <svg class="absolute inset-0 pointer-events-none" width="368" height="368">${polarDots}</svg>
+            <div class="w-full h-full flex flex-col items-center justify-between py-7 px-6 z-10">
+              <div class="text-xs font-bold tracking-wide" style="color:${p.muted};">主力额度</div>
+              <div class="flex flex-col items-center gap-1 my-auto">
+                <div>${ringWidget(triadCards[0], 0)}</div>
+                <div class="flex items-center gap-5 -mt-2">
+                  ${ringWidget(triadCards[1], 1)}
+                  ${ringWidget(triadCards[2], 2)}
+                </div>
+              </div>
+              <div class="text-[11px] font-semibold" style="color:${p.muted};">1 个任务运行中</div>
+            </div>`;
+        }
+      } else if (comp === 'barrel') {
+        // Component 3: Frameless BarrelList + Watch-Native Circular/Curved Action Orbs!
+        const idx = state.barrelIndex;
+        const prev = INBOX_ITEMS[(idx + INBOX_ITEMS.length - 1) % INBOX_ITEMS.length];
+        const curr = INBOX_ITEMS[idx];
+        const next = INBOX_ITEMS[(idx + 1) % INBOX_ITEMS.length];
+        const isRead = !!state.readIds[curr.id] || !curr.unread;
+
+        innerHtml = `
+          ${rimArcSvg(isWatch ? 78 : 21)}
+          <svg class="absolute inset-0 pointer-events-none" width="368" height="368">${polarDots}</svg>
+          <div class="w-full h-full flex flex-col items-center justify-between py-7 px-10 text-center z-10">
+            <!-- Frameless Top Faded Preview (No bubble box!) -->
+            <button onclick="state.barrelIndex=(state.barrelIndex+${INBOX_ITEMS.length - 1})%${INBOX_ITEMS.length};renderAll()" class="max-w-[196px] flex items-center justify-center gap-1.5 opacity-40 hover:opacity-75 transition">
+              ${agentMarkSvg(prev.sourceKey, 13, p.isLight)}
+              <span class="text-xs truncate font-medium" style="color:${p.muted};">${prev.title}</span>
+            </button>
+
+            <!-- Frameless Open Equatorial Focus Typography (Zero box border — the watch bezel IS the frame!) -->
+            <div class="w-full px-2 my-auto flex flex-col items-center">
+              <div class="flex items-center justify-center gap-2 text-xs mb-2">
+                ${agentMarkSvg(curr.sourceKey, 18, p.isLight)}
+                <span class="font-bold" style="color:${p.muted};">${curr.source.split(' · ')[0]}</span>
+                <span style="color:${p.border};">·</span>
+                <span class="font-bold" style="color:${isRead ? p.muted : p.warning};">${isRead ? '已读' : curr.time}</span>
+              </div>
+              <div class="text-lg font-bold leading-snug max-w-[276px]" style="color:${p.text};">${curr.title}</div>
+
+              <!-- Watch-Native Symmetric Tactile Orbs (No cramped box buttons!) -->
+              <div class="flex items-center justify-center gap-4 mt-5">
+                <button onclick="state.readIds['${curr.id}']=true;renderAll()" class="h-12 px-5 rounded-full flex items-center justify-center gap-1.5 text-xs font-bold transition active:scale-95" style="background:${isRead ? p.inset : p.selection};color:${isRead ? p.muted : p.onSelection};">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>${isRead ? '已读' : '标已读'}</span>
+                </button>
+                <button onclick="state.roundComp='voice';renderAll()" title="Anyvia 语音回应（圆屏纯图标圆钮）" class="w-12 h-12 rounded-full flex items-center justify-center shadow-sm transition active:scale-95" style="background:${p.action};color:${p.onAction};">
+                  ${navIcon('mic', p.onAction, 20)}
+                </button>
+              </div>
+            </div>
+
+            <!-- Frameless Bottom Faded Preview (No bubble box!) -->
+            <button onclick="state.barrelIndex=(state.barrelIndex+1)%${INBOX_ITEMS.length};renderAll()" class="max-w-[196px] flex items-center justify-center gap-1.5 opacity-40 hover:opacity-75 transition">
+              ${agentMarkSvg(next.sourceKey, 13, p.isLight)}
+              <span class="text-xs truncate font-medium" style="color:${p.muted};">${next.title}</span>
+            </button>
+          </div>`;
+      } else {
+        // Component 4: Frameless ArcVoiceStage + Watch-Native Circular Orb Buttons!
+        const bars = [40, 75, 100, 65, 92, 55, 85, 45, 70];
+        innerHtml = `
+          <svg class="absolute inset-0 pointer-events-none" width="368" height="368" viewBox="0 0 368 368">
+            <circle cx="184" cy="184" r="175" fill="none" stroke="${p.inset}" stroke-width="5"/>
+            ${state.recording ? `<circle cx="184" cy="184" r="175" fill="none" stroke="${p.action}" stroke-width="5" stroke-dasharray="280 999" transform="rotate(-90 184 184)" stroke-linecap="round"/>` : polarDots}
+          </svg>
+          <div class="w-full h-full flex flex-col items-center justify-between py-8 px-11 text-center z-10">
+            <div class="text-xs font-bold" style="color:${state.recording ? p.action : p.muted};">
+              ${state.recording ? '● 12s / 180s' : 'Codex · Octoooo'}
+            </div>
+
+            <div class="my-auto w-full flex flex-col items-center">
+              ${state.recording ? `
+                <div class="flex items-center justify-center gap-1.5 h-16 mb-2">
+                  ${bars.map((h, i) => `<div class="wave-bar w-2 rounded-full" style="height:${Math.round(h * 0.56)}px;background:${p.action};animation-delay:${(i * 0.08).toFixed(2)}s;"></div>`).join('')}
+                </div>
+                <div class="text-sm font-bold" style="color:${p.text};">正在聆听…</div>
+              ` : `
+                <div class="text-lg font-bold leading-snug px-2" style="color:${p.text};">
+                  “确认采用 60 秒无操作自动回公共待机。”
+                </div>
+              `}
+            </div>
+
+            <!-- Watch-Native Round Orb Controls -->
+            <div class="flex items-center justify-center gap-4">
+              <button onclick="state.recording=!state.recording;renderAll()" class="w-14 h-14 rounded-full flex items-center justify-center shadow-md transition active:scale-95" style="background:${state.recording ? p.error : (state.recording ? p.action : p.inset)};color:${state.recording ? '#fff' : p.text};">
+                ${navIcon('mic', state.recording ? '#fff' : p.text, 22)}
+              </button>
+              ${!state.recording ? `
+                <button onclick="state.roundComp='dial';renderAll()" class="h-14 px-6 rounded-full text-sm font-bold flex items-center gap-1.5 shadow-md transition active:scale-95" style="background:${p.action};color:${p.onAction};">
+                  <span>发送</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>`;
+      }
+
+      const compTabs = [
+        { id: 'dial', name: '组件 A · 极轴表盘 + 贴边电量弧' },
+        { id: 'triad', name: '组件 B · 三圆环额度 (RadialTriad)' },
+        { id: 'barrel', name: '组件 C · 圆弦收腰滚轮栈 (BarrelList)' },
+        { id: 'voice', name: '组件 D · 360° 进度环声波对讲' },
+        ...(isWatch ? [{ id: 'aod', name: '组件 E · 手表垂腕常亮态 (AOD)' }] : [])
+      ];
+
+      return `<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col items-center">
+          <!-- Hardware Form Factor Switcher: Desk 1.75C vs Wrist Watch 1.43" -->
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-1.5">
+              <button onclick="state.roundForm='puck175';if(state.roundComp==='aod')state.roundComp='dial';renderAll()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                !isWatch ? 'bg-[var(--secondary)] text-[var(--secondary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
+              }">桌面圆屏 · 微雪 1.75C (44.5mm · USB)</button>
+              <button onclick="state.roundForm='watch143';renderAll()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                isWatch ? 'bg-[var(--secondary)] text-[var(--secondary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
+              }">智能手表 · Watch GT3 / Wear (1.43" · 表冠+侧键)</button>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)]">点击下方 5 套「圆屏原生组件」逐一体验</span>
+          </div>
+
+          <!-- Round Bezel Simulator (with Watch Crown & Side Button when in Watch mode!) -->
+          <div class="my-3 relative flex items-center justify-center">
+            ${isWatch ? `
+              <!-- Watch Straps -->
+              <div class="absolute -top-7 w-36 h-10 rounded-t-2xl" style="background:#262927;"></div>
+              <div class="absolute -bottom-7 w-36 h-10 rounded-b-2xl" style="background:#262927;"></div>
+              <!-- Rotating Digital Crown (clickable to cycle BarrelList / screens!) -->
+              <button onclick="if(state.roundComp==='barrel'){state.barrelIndex=(state.barrelIndex+1)%3;}else{const o=['dial','triad','barrel','voice'];state.roundComp=o[(o.indexOf(state.roundComp)+1)%o.length];}renderAll()" title="旋转表冠切换条目/组件" class="absolute -right-4 top-24 w-4 h-12 rounded-r-md shadow cursor-pointer flex items-center justify-center text-[9px] text-white" style="background:#454B48;border:1px solid #5E6662;">⟳</button>
+              <!-- Side Voice Key -->
+              <button onclick="state.roundComp='voice';state.recording=!state.recording;renderAll()" title="实体侧键直达对讲" class="absolute -right-3 bottom-24 w-3 h-9 rounded-r-md shadow cursor-pointer" style="background:#A65336;"></button>
+            ` : ''}
+
+            <div class="rounded-full shadow-2xl flex items-center justify-center relative" style="width:${isWatch ? '386px' : '404px'};height:${isWatch ? '386px' : '404px'};background:radial-gradient(circle at 30% 25%, #323735, #111312 76%);border:3px solid #3D4340;">
+              <div class="rounded-full overflow-hidden relative" style="width:368px;height:368px;background:${screenBg};color:${p.text};">
+                ${innerHtml}
+              </div>
+            </div>
+          </div>
+
+          <!-- Component Picker Pills -->
+          <div class="w-full pt-4 mt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-center gap-1.5">
+            ${compTabs.map(c => `
+              <button onclick="state.roundComp='${c.id}';state.roundSelectedAgent=null;renderAll()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                comp === c.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:opacity-85'
+              }">${c.name}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 text-xs leading-relaxed">
+          <div class="text-sm font-bold text-[var(--foreground)]">Anyvia 圆屏独立组件规范（Round UI Kit）</div>
+          <p class="text-[var(--muted-foreground)]">
+            圆屏绝不能把矩形卡片硬塞进去。按圆弦公式 $W(y)=2\\sqrt{R^2-(y-R)^2}$，距离上下边缘 10% 处可用宽度骤降至 60%，因此我们建立<strong>「极轴三环」</strong>独立组件体系，通用于微雪 1.75C、华为 GT3、Apple/Wear 手表与旋钮屏：
+          </p>
+          <ul class="space-y-2 text-[var(--foreground)]">
+            <li><strong>1. 外缘贴边弧（RimArcGauge，0.92R–0.98R）</strong>：电量、连接状态与 180 秒录音倒计时全部贴着圆表圈绘制细圆弧，<strong>彻底淘汰在右上角戳黑圆饼遮挡画面的旧做法</strong>。</li>
+            <li><strong>2. 三圆环额度组件（RadialTriad）</strong>：用表盘复杂功能（Complication）品字形三圆环代替矩形进度条卡，环心放官方彩色 Agent 图标，点击单环展开详情。</li>
+            <li><strong>3. 圆弦收腰滚轮列表（BarrelList）</strong>：专为表冠旋转与上下轻扫设计——正中赤道焦点卡占 86%D 满宽大字，上下预览胶囊自动收窄至 58%D 贴合圆弧，物理级零裁切。</li>
+            <li><strong>4. 北极短眉 + 南极拇指胶囊（Polar Caps）</strong>：上下极区只允许居中放置 ≤52%D 宽度的单颗胶囊，彻底消灭两行教学小字溢出圆框的问题。</li>
+          </ul>
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 3. M5Stack Tab5 (5.0" Credit-Card Height 110×62mm @ 48cm -> 1×2 Giant Pulse Deck!)
+    // =========================================================================
+    function renderTab5View(p) {
+      const pairIdx = state.tab5Page % 3;
+      const pair = USAGE_CARDS.slice(pairIdx * 2, pairIdx * 2 + 2);
+      const sel = INBOX_ITEMS[0];
+      const isRead = !!state.readIds[sel.id];
+
+      let body = '';
+      if (state.voiceOpen) {
+        body = `
+          <div class="flex-1 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xl font-bold" style="color:${p.text};">口述发给 Codex · Octoooo</span>
+              <button onclick="state.voiceOpen=false;renderAll()" class="px-4 py-2 text-sm font-bold" style="background:${p.inset};color:${p.text};border-radius:${p.pillRadius};">返回</button>
+            </div>
+            <div class="p-5 text-xl font-bold leading-relaxed" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};color:${p.text};">
+              “帮我把今天未处理的提醒汇总成三点。”
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <button class="py-4 text-base font-bold" style="background:${p.selection};color:${p.onSelection};border-radius:${p.cardRadius};">继续补录</button>
+              <button onclick="state.voiceOpen=false;renderAll()" class="py-4 text-base font-bold" style="background:${p.action};color:${p.onAction};border-radius:${p.cardRadius};">确认发送</button>
+            </div>
+          </div>`;
+      } else if (state.tab === 'usage') {
+        body = `
+          <div class="flex-1 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h2 class="text-2xl font-bold" style="color:${p.text};">主力用量</h2>
+                <span class="text-xs px-2.5 py-1 font-bold" style="background:${p.inset};color:${p.muted};border-radius:${p.pillRadius};">第 ${pairIdx + 1}/3 组</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="state.tab5Page=(state.tab5Page+2)%3;renderAll()" class="px-3.5 py-1.5 text-sm font-bold" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.pillRadius};">‹ 上一组</button>
+                <button onclick="state.tab5Page=(state.tab5Page+1)%3;renderAll()" class="px-3.5 py-1.5 text-sm font-bold" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.pillRadius};">下一组 ›</button>
+              </div>
+            </div>
+
+            <!-- 1 Row × 2 GIANT Cards filling the 62mm physical height! -->
+            <div class="grid grid-cols-2 gap-4 flex-1 my-3">
+              ${pair.map(c => `
+                <div class="p-5 flex flex-col justify-between" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+                  <div class="flex items-center gap-3">
+                    ${agentMarkSvg(c.key, 30, p.isLight)}
+                    <span class="text-xl font-bold truncate" style="color:${p.text};">${c.short}</span>
+                  </div>
+                  <div class="space-y-4">
+                    ${c.rows.map(r => `
+                      <div>
+                        <div class="flex items-baseline justify-between">
+                          <span class="text-base font-semibold" style="color:${p.muted};">${r.label}</span>
+                          <span class="tnum text-3xl font-bold" style="color:${r.pct >= 90 ? p.warning : p.text};">${r.pct}%</span>
+                        </div>
+                        <div class="w-full h-3 mt-1.5 overflow-hidden" style="background:${p.inset};border-radius:${p.pillRadius};">
+                          ${r.pct > 0 ? `<div style="width:${Math.max(6, r.pct)}%;height:100%;background:${r.pct >= 90 ? p.warning : p.action};"></div>` : ''}
+                        </div>
+                        <div class="text-xs font-medium mt-1" style="color:${p.muted};">${r.reset}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="text-xs flex items-center justify-between" style="color:${p.muted};">
+              <span>5.0 寸（高仅 6.2cm）专为单排双巨卡标定，字号放大至 36–48px</span>
+              <span class="font-semibold" style="color:${p.success};">● 64%⚡ · Wi-Fi 满格</span>
+            </div>
+          </div>`;
+      } else if (state.tab === 'inbox') {
+        // Strictly following docs/brand/design-translation.md L31: "大字号当前事项，来源一行，两个按钮"
+        body = `
+          <div class="flex-1 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                ${agentMarkSvg(sel.sourceKey, 22, p.isLight)}
+                <span class="text-base font-bold" style="color:${p.muted};">来自 ${sel.source} · 1/2</span>
+              </div>
+              <span class="px-3 py-1 text-xs font-bold" style="background:${p.warningSoft};color:${p.warning};border-radius:${p.pillRadius};">等待你确认</span>
+            </div>
+
+            <div class="p-5 my-2 flex-1 flex flex-col justify-center" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+              <div class="text-2xl font-bold leading-snug mb-2.5" style="color:${p.text};">${sel.fullTitle}</div>
+              <div class="text-base leading-relaxed" style="color:${p.muted};">${sel.body}</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5">
+              <button onclick="state.readIds['${sel.id}']=true;renderAll()" class="py-4 text-lg font-bold" style="background:${isRead ? p.inset : p.action};color:${isRead ? p.muted : p.onAction};border-radius:${p.cardRadius};">${isRead ? '✓ 已标为已读' : '标为已读'}</button>
+              <button onclick="state.voiceOpen=true;renderAll()" class="py-4 text-lg font-bold" style="background:${p.selection};color:${p.onSelection};border-radius:${p.cardRadius};">口述回应</button>
+            </div>
+          </div>`;
+      } else {
+        body = `
+          <div class="flex-1 p-5 flex flex-col justify-between gap-3">
+            <h2 class="text-2xl font-bold" style="color:${p.text};">设置（大触控行）</h2>
+            <div class="p-4 flex items-center justify-between" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full" style="background:${p.success};"></span>
+                <span class="text-base font-bold">已连接至 192.0.2.10:8787</span>
+              </div>
+              <button class="px-4 py-2 text-sm font-bold" style="background:${p.errorSoft};color:${p.error};border-radius:${p.pillRadius};">重配对</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              ${['浅色', '深色', '控制台'].map((n, i) => {
+                const on = (i === 0 && state.skin === 'light') || (i === 1 && state.skin === 'dark') || (i === 2 && state.skin === 'console');
+                return `<button onclick="state.skin='${i === 0 ? 'light' : i === 1 ? 'dark' : 'console'}';renderAll()" class="py-4 text-base font-bold" style="background:${on ? p.selection : p.surface};color:${on ? p.onSelection : p.text};border:1px solid ${p.border};border-radius:${p.cardRadius};">${n}</button>`;
+              }).join('')}
+            </div>
+            <div class="p-4 flex items-center justify-between text-base font-bold" style="background:${p.surface};border:1px solid ${p.border};border-radius:${p.cardRadius};">
+              <span>闲置回待机：60 秒</span>
+              <span style="color:${p.muted};">电量 64%⚡ · Wi-Fi -44dBm</span>
+            </div>
+          </div>`;
+      }
+
+      return `<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col items-center">
+          <div class="w-full text-xs mb-3 text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">M5Stack Tab5 物理尺寸标定：</strong>虽然分辨率高达 1280×720（294 PPI），但 5.0 寸屏<strong>物理高度仅 6.2cm（与银行卡几乎同高！）</strong>。改为<strong>「单排双巨卡 + 单卡大字事项 + ≥9mm 大触控键」</strong>。
+          </div>
+          <div class="shadow-xl overflow-hidden" style="width:740px;height:426px;background:#151816;padding:14px;border-radius:20px;border:2px solid #323734;">
+            <div class="w-full h-full flex overflow-hidden rounded-xl" style="background:${p.canvas};color:${p.text};">
+              <div class="w-[112px] h-full p-3 flex flex-col justify-between shrink-0" style="background:${p.railBg};border-right:1px solid ${p.border};">
+                <div class="flex items-center gap-1.5 px-1">${anyviaMarkSvg(22, p.isLight)}<span class="font-bold text-sm">Anyvia</span></div>
+                <div class="space-y-2 my-auto">
+                  ${[{ id: 'usage', title: '用量' }, { id: 'inbox', title: '事项' }, { id: 'settings', title: '设置' }].map(t => {
+                    const on = !state.voiceOpen && state.tab === t.id;
+                    const c = on ? p.onSelection : p.muted;
+                    return `<button onclick="state.voiceOpen=false;state.tab='${t.id}';renderAll()" class="w-full py-3.5 px-2 flex items-center gap-2 font-bold text-base" style="background:${on ? p.selection : 'transparent'};color:${c};border-radius:${p.isConsole ? '0px' : '14px'};">
+                      ${navIcon(t.id, c, 20)}<span>${t.title}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+                <button onclick="state.voiceOpen=true;renderAll()" title="Anyvia（窄导轨纯图标不折行）" class="w-full py-3.5 text-sm font-bold flex items-center justify-center" style="background:${p.action};color:${p.onAction};border-radius:${p.pillRadius};">
+                  ${navIcon('mic', p.onAction, 20)}
+                </button>
+              </div>
+              ${body}
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 text-xs leading-relaxed">
+          <div class="text-sm font-bold text-[var(--foreground)]">Tab5 为什么必须和 8–11 寸屏彻底拉开密度？</div>
+          <p class="text-[var(--muted-foreground)]">
+            5 寸 294 PPI 下，原本 48px 的按钮实际只有 <strong>3.9 毫米高</strong>（远小于成人指腹 8–9mm 安全热区），塞 6 个页签 + 上下双栏会把可用高度压到不到 3.5 厘米。
+          </p>
+          <ul class="space-y-1.5 list-disc pl-4 text-[var(--foreground)]">
+            <li><strong>单排双巨卡（1×2 Deck）</strong>：用量不再上下叠两排小字，每屏并排展示 2 个主力 Agent 超大数字（原生 44–56px），翻组键一步看其余账号。</li>
+            <li><strong>事项页回归「单卡两按钮」</strong>：严格对齐品牌翻译表对 Tab5 的定义——大字号当前事项、来源一行、底部仅留「标为已读」与「口述回应」两颗大按钮。</li>
+            <li><strong>精简为 3 根页</strong>：砍掉 30 天消耗柱状图、微型软键盘与 8 按钮布局拖拽器。</li>
+          </ul>
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 4. iPad Pro 11"/13" (Near-Distance 45cm Personal Flagship -> 1060u × 740u)
+    // =========================================================================
+    function renderIPadView(p) {
+      const tabs = [
+        { id: 'usage', title: '用量' },
+        { id: 'inbox', title: '事项' },
+        { id: 'personal', title: '我的' },
+        { id: 'consumption', title: '消耗' },
+        { id: 'settings', title: '设置' }
+      ];
+      const activeObj = tabs.find(t => t.id === state.tab) || tabs[0];
+
+      let inner = '';
+      if (state.tab === 'usage') {
+        inner = `<div class="grid grid-cols-3 gap-3">
+          ${USAGE_CARDS.map(c => `
+            <div class="p-3.5 flex flex-col justify-between" style="height:144px;background:${p.surface};border:1px solid ${p.border};border-radius:18px;">
+              <div class="flex items-center gap-2">${agentMarkSvg(c.key, 19, p.isLight)}<span class="text-sm font-bold truncate">${c.name}</span></div>
+              <div class="space-y-1.5">
+                ${c.rows.map((r, idx) => `
+                  ${idx > 0 ? `<div style="height:1px;background:${p.border};opacity:0.5;"></div>` : ''}
+                  <div>
+                    <div class="flex justify-between text-xs"><span class="font-semibold">${r.label}</span><span class="tnum font-bold">${r.pct}%</span></div>
+                    <div class="h-1.5 rounded-full mt-1 overflow-hidden" style="background:${p.inset};"><div style="width:${Math.max(4, r.pct)}%;height:100%;background:${r.pct >= 90 ? p.warning : p.action};"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+      } else {
+        inner = `<div class="p-4 text-xs leading-relaxed" style="background:${p.surface};border:1px solid ${p.border};border-radius:18px;">
+          当前切至 <strong>${activeObj.title}</strong> 页：iPad Pro 在 45cm 近距手持/支架距离下拥有 <strong>1060u × 740u</strong> 充裕光学空间，因此完整保留 5 大模块、3 栏定高用量、左列右详常驻分栏、相机图片草稿与扫码配对，并取消 60 秒自动跳回待机与隐藏系统状态栏的旧限制。
+        </div>`;
+      }
+
+      return `<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col items-center">
+          <div class="w-full text-xs mb-3 text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">iPad Pro 11"/13" 光学标定：</strong>45cm 近距阅读下拥有 <strong>1060u × 740u</strong> 宽裕画布，完整对齐折叠屏展开态的高密度分栏工作流。
+          </div>
+          <div class="shadow-xl overflow-hidden" style="width:780px;height:490px;background:#121413;padding:12px;border-radius:28px;border:2px solid #2E3330;">
+            <div class="w-full h-full flex flex-col overflow-hidden rounded-2xl" style="background:${p.canvas};color:${p.text};">
+              <div class="h-6 px-4 flex items-center justify-between text-[11px] font-semibold" style="color:${p.muted};">
+                <span class="tnum">17:08 · 11月16日 周一</span>
+                <span class="tnum">Wi-Fi · 94% 🔋</span>
+              </div>
+              <div class="flex-1 flex min-h-0">
+                <div class="w-[96px] p-2.5 flex flex-col justify-between" style="background:${p.railBg};border-right:1px solid ${p.border};">
+                  <div class="flex flex-col items-center gap-1 pt-1">${anyviaMarkSvg(22, p.isLight)}<span class="text-xs font-bold">Anyvia</span></div>
+                  <div class="space-y-1 my-auto">
+                    ${tabs.map(t => {
+                      const on = state.tab === t.id;
+                      const c = on ? p.onSelection : p.muted;
+                      return `<button onclick="state.tab='${t.id}';renderAll()" class="w-full py-2 flex flex-col items-center gap-1 rounded-xl" style="background:${on ? p.selection : 'transparent'};color:${c};">
+                        ${navIcon(t.id, c, 18)}<span class="text-[11.5px] font-bold">${t.title}</span>
+                      </button>`;
+                    }).join('')}
+                  </div>
+                  <span class="text-[11px] text-center opacity-70" style="color:${p.muted};">待机</span>
+                </div>
+                <div class="flex-1 p-5 overflow-y-auto no-scrollbar relative">
+                  <div class="flex items-baseline justify-between mb-3.5">
+                    <h2 class="text-2xl font-bold">${activeObj.title}</h2>
+                    <span class="text-xs" style="color:${p.muted};">1 个来源任务运行中</span>
+                  </div>
+                  ${inner}
+                  <button class="absolute bottom-4 right-5 px-4 py-2.5 text-xs font-bold shadow-md flex items-center gap-1.5 rounded-full whitespace-nowrap" style="background:${p.action};color:${p.onAction};">
+                    ${navIcon('mic', p.onAction, 15)}<span>Anyvia</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 text-xs leading-relaxed">
+          <div class="text-sm font-bold text-[var(--foreground)]">iPad Pro 与桌面弱屏的关键差异</div>
+          <ul class="space-y-2 list-disc pl-4 text-[var(--foreground)]">
+            <li><strong>强认证个人终端（T-Personal）</strong>：不设 60 秒隐私清屏踢回待机，始终保留 iPadOS 状态栏。</li>
+            <li><strong>近距高密画布（1060u 宽）</strong>：唯一适合排 <strong>3 列定高用量卡片</strong>、全模式左列右详分栏与双栏「我的（草稿+成果）」的移动端形态。</li>
+            <li><strong>完整多模态输入</strong>：同时具备触控、妙控键盘、语音与摄像头（扫码配对 + 拍白板存草稿）。</li>
+          </ul>
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 5. STANDARD 6-AXIS MULTI-DEVICE DESIGN SPEC & INTERACTIVE CALCULATOR
+    // =========================================================================
+    function renderSpecCalculator() {
+      const diagMm = state.calcDiag * 25.4;
+      const diagPx = Math.hypot(state.calcW, state.calcH);
+      const ppi = diagPx / state.calcDiag;
+      const pitchMm = diagMm / diagPx;
+      const widthMm = state.calcW * pitchMm;
+      const heightMm = state.calcH * pitchMm;
+      const distMm = state.calcDist * 10;
+
+      // Fundamental Optical Unit Formula: 1u = 1.65 arcmin (0.00048 rad, equal to 1pt at 330mm)
+      const pxPerU = (distMm * 0.00048) / pitchMm;
+      const optW = Math.round(state.calcW / pxPerU);
+      const optH = Math.round(state.calcH / pxPerU);
+
+      // Recommended pixel metrics
+      const bodyPx = Math.round(16 * pxPerU);
+      const subPx = Math.round(13.5 * pxPerU);
+      const heroNumPx = Math.round(24 * pxPerU);
+      const titlePx = Math.round(24 * pxPerU);
+      const touchU = state.calcInput === 'touch_arm' ? 52 : state.calcInput === 'touch_near' ? 44 : 36;
+      const touchPx = Math.round(touchU * pxPerU);
+      const touchMm = (touchPx * pitchMm).toFixed(1);
+
+      // Deterministic Shell Archetype Selection
+      let archetype = '';
+      let columns = '';
+      let navPattern = '';
+      if (state.calcShape === 'round') {
+        archetype = 'G-Round · 极轴三环圆屏架构';
+        columns = '单焦点卡 / RadialTriad 三圆环 / BarrelList 收腰滚轮';
+        navPattern = '外缘贴边状态弧 + 极坐标圆点（表冠/左右轻扫切屏，严禁放横栏）';
+      } else if (Math.min(optW, optH) < 235) {
+        archetype = 'G-MicroRect · 微型单卡分页栈';
+        columns = '1 列单卡（全屏大字，每次只看 1 件事）';
+        navPattern = '无常驻导航栏；实体上下键或全屏左右滑切页';
+      } else if (optW >= optH && optH < 380) {
+        archetype = 'G-CompactDesk · 远距/小幅大字桌面甲板';
+        columns = optH < 290 ? '单排 1×2 巨卡（如 Tab5）' : '2×2 大字定高卡（如 GM800，严禁排 3 列！）';
+        navPattern = '左侧宽触控导轨（3–4 项核心页 + 语音键），取消独立顶栏/底栏释放纵向空间';
+      } else if (optW < 600) {
+        archetype = 'G-Phone · 手持竖向单列流';
+        columns = '1 列定高卡';
+        navPattern = '底部导航栏 + 底部常驻「问 Anyvia」+ 上滑标题内联吸附';
+      } else {
+        archetype = 'G-Wide · 宽幅多栏工作台';
+        columns = optW >= 900 ? '3 列定高用量 + 事项常驻左右分栏' : '2 列定高用量 + 事项常驻左右分栏';
+        navPattern = '左侧常驻导轨（顶部锚定 Anyvia 标志）+ 顶栏上滑标题吸附';
+      }
+
+      const perfRules = {
+        p0: 'P0 反射墨水屏：纯黑白 Token、0 阴影/渐变、禁用连续动画、录音电平 ≤2Hz 步进刷新',
+        p1: 'P1 MCU / 串口帧缓冲：固定离散字号档位、0 高斯模糊、整屏无动画秒切防掉帧',
+        p2: 'P2 LinuxFB 软件光栅：开启灰度字体抗锯齿、待机背景按分钟缓存、禁用重型 Shader',
+        p3: 'P3 原生 GPU 合成：完整平滑内联标题过渡、弹性列表、双轴交互图表与实时相机'
+      }[state.calcPerf];
+
+      const trustRules = state.calcTrust === 'personal'
+        ? 'T-Personal 本人锁屏强认证：开放完整 5 模块（含「我的」私密草稿/成果/扫码配对），不自动清屏踢回待机'
+        : 'T-SharedAmbient 桌面/公区弱认证：砍掉私密草稿与源码审查；默认停公共待机，进入业务页后 60 秒无操作自动退回公共层并清零内存缓存';
+
+      return `<div class="space-y-4">
+        <!-- Interactive Calibrator Card -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <div class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">新设备硬件参数输入（点预设或拖滑块）</span>
+              <span class="text-xs text-[var(--muted-foreground)]">自动推导 UI 规格</span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${Object.entries(CALC_PRESETS).map(([k, v]) => `
+                <button onclick="applyCalcPreset('${k}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                  state.calcPreset === k ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]'
+                }">${v.name}</button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+              <label class="space-y-1">
+                <div class="flex justify-between text-[var(--muted-foreground)]"><span>横向像素 W</span><span class="tnum font-bold text-[var(--foreground)]">${state.calcW} px</span></div>
+                <input type="range" min="200" max="2800" step="10" value="${state.calcW}" oninput="state.calcPreset='custom';state.calcW=+this.value;renderSpecCalculatorDom()" class="w-full accent-[var(--primary)]"/>
+              </label>
+              <label class="space-y-1">
+                <div class="flex justify-between text-[var(--muted-foreground)]"><span>纵向像素 H</span><span class="tnum font-bold text-[var(--foreground)]">${state.calcH} px</span></div>
+                <input type="range" min="200" max="2800" step="10" value="${state.calcH}" oninput="state.calcPreset='custom';state.calcH=+this.value;renderSpecCalculatorDom()" class="w-full accent-[var(--primary)]"/>
+              </label>
+              <label class="space-y-1">
+                <div class="flex justify-between text-[var(--muted-foreground)]"><span>屏幕物理尺寸</span><span class="tnum font-bold text-[var(--foreground)]">${state.calcDiag.toFixed(2)} 寸</span></div>
+                <input type="range" min="1.2" max="15.0" step="0.05" value="${state.calcDiag}" oninput="state.calcPreset='custom';state.calcDiag=+this.value;renderSpecCalculatorDom()" class="w-full accent-[var(--primary)]"/>
+              </label>
+              <label class="space-y-1">
+                <div class="flex justify-between text-[var(--muted-foreground)]"><span>典型人眼视距</span><span class="tnum font-bold text-[var(--foreground)]">${state.calcDist} cm</span></div>
+                <input type="range" min="25" max="120" step="1" value="${state.calcDist}" oninput="state.calcPreset='custom';state.calcDist=+this.value;renderSpecCalculatorDom()" class="w-full accent-[var(--primary)]"/>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs pt-1">
+              <div>
+                <div class="text-[var(--muted-foreground)] mb-1">屏幕几何形状</div>
+                <select onchange="state.calcShape=this.value;renderSpecCalculatorDom()" class="w-full p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="rect" ${state.calcShape === 'rect' ? 'selected' : ''}>矩形 / 圆角矩形</option>
+                  <option value="round" ${state.calcShape === 'round' ? 'selected' : ''}>正圆形（手表 / 旋钮圆屏）</option>
+                </select>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)] mb-1">主导操作方式</div>
+                <select onchange="state.calcInput=this.value;renderSpecCalculatorDom()" class="w-full p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="touch_near" ${state.calcInput === 'touch_near' ? 'selected' : ''}>手持近距精准触控</option>
+                  <option value="touch_arm" ${state.calcInput === 'touch_arm' ? 'selected' : ''}>桌面一臂盲点触控 + 语音</option>
+                  <option value="crown" ${state.calcInput === 'crown' ? 'selected' : ''}>表冠旋钮 + 轻扫</option>
+                  <option value="keys" ${state.calcInput === 'keys' ? 'selected' : ''}>纯物理按键（无触控）</option>
+                </select>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)] mb-1">渲染算力档位</div>
+                <select onchange="state.calcPerf=this.value;renderSpecCalculatorDom()" class="w-full p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="p0" ${state.calcPerf === 'p0' ? 'selected' : ''}>P0 电子墨水屏</option>
+                  <option value="p1" ${state.calcPerf === 'p1' ? 'selected' : ''}>P1 MCU LVGL / 串口传帧</option>
+                  <option value="p2" ${state.calcPerf === 'p2' ? 'selected' : ''}>P2 LinuxFB 软件光栅</option>
+                  <option value="p3" ${state.calcPerf === 'p3' ? 'selected' : ''}>P3 原生 GPU 高刷</option>
+                </select>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)] mb-1">摆放隐私属性</div>
+                <select onchange="state.calcTrust=this.value;renderSpecCalculatorDom()" class="w-full p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="shared" ${state.calcTrust === 'shared' ? 'selected' : ''}>T-Shared 桌面/公区弱认证</option>
+                  <option value="personal" ${state.calcTrust === 'personal' ? 'selected' : ''}>T-Personal 本人贴身锁屏</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Computed Output Blueprint -->
+          <div class="xl:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+              <div>
+                <div class="text-xs text-[var(--muted-foreground)]">标准规范自动输出蓝图</div>
+                <div class="text-base font-bold text-[var(--foreground)]">${archetype}</div>
+              </div>
+              <div class="text-right text-xs tnum">
+                <div class="font-bold">物理尺寸 ${(widthMm / 10).toFixed(1)} × ${(heightMm / 10).toFixed(1)} cm · ${Math.round(ppi)} PPI</div>
+                <div class="text-[var(--muted-foreground)]">1 视角单位 (1u) = <strong>${pxPerU.toFixed(2)} px</strong></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-center">
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[11px] text-[var(--muted-foreground)]">人眼等效光学画布</div>
+                <div class="tnum text-lg font-bold mt-0.5">${optW}u × ${optH}u</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[11px] text-[var(--muted-foreground)]">标准正文 / 辅助字号</div>
+                <div class="tnum text-lg font-bold mt-0.5">${bodyPx}px / ${subPx}px</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[11px] text-[var(--muted-foreground)]">卡片核心大数字 / 标题</div>
+                <div class="tnum text-lg font-bold mt-0.5">${heroNumPx}px+</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[11px] text-[var(--muted-foreground)]">最小安全触控热区</div>
+                <div class="tnum text-lg font-bold mt-0.5">${touchPx}px (${touchMm}mm)</div>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs leading-relaxed pt-1">
+              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]"><strong>栅格与卡片密度：</strong>${columns}</div>
+              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]"><strong>导航与框架骨架：</strong>${navPattern}</div>
+              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]"><strong>渲染与动效预算：</strong>${perfRules}</div>
+              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]"><strong>功能裁剪与安全边界：</strong>${trustRules}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference Fleet Table -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 overflow-x-auto">
+          <div class="text-sm font-bold mb-3">Anyvia 全谱系设备接入速查总表（同一套公式驱动）</div>
+          <table class="w-full text-xs text-left border-collapse tnum">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">设备类型</th>
+                <th class="py-2 px-3">物理参数</th>
+                <th class="py-2 px-3">典型视距</th>
+                <th class="py-2 px-3">等效光学画布 (u)</th>
+                <th class="py-2 px-3">推荐正文字号</th>
+                <th class="py-2 px-3">架构档位</th>
+                <th class="py-2 pl-3">核心功能配置</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr><td class="py-2.5 pr-3 font-bold">智能手表 (GT3 / Watch)</td><td class="px-3">1.43" 圆 · 466² (326 PPI)</td><td class="px-3">30 cm</td><td class="px-3">252u 圆</td><td class="px-3 font-bold">28–32 px</td><td class="px-3">G-Round</td><td class="pl-3">AOD 表盘 · 三圆环额度 · 收腰单条事项 · 抬腕对讲</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold">微雪 1.75C 桌面圆屏</td><td class="px-3">1.75" 圆 · 466² (266 PPI)</td><td class="px-3">50 cm</td><td class="px-3">185u 圆</td><td class="px-3 font-bold">34–40 px</td><td class="px-3">G-Round</td><td class="pl-3">光屿圆表盘 · 三圆环额度 · 单卡待确认 + 按住说话</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold">AI Passport 按键掌机</td><td class="px-3">2.4" 矩 · 240×320 (167 PPI)</td><td class="px-3">35 cm</td><td class="px-3">218u × 290u</td><td class="px-3 font-bold">18–20 px</td><td class="px-3">G-MicroRect</td><td class="pl-3">三键步进单卡栈 · 额度 / 单条事项已读（无软键盘）</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold">M5Stack Tab5 电池屏</td><td class="px-3">5.0" 矩 · 1280×720 (294 PPI)</td><td class="px-3">48 cm</td><td class="px-3">480u × 270u</td><td class="px-3 font-bold">36–42 px</td><td class="px-3">G-CompactDesk</td><td class="pl-3">左导轨 3 页 · 1×2 巨卡额度 · 单卡大字事项 · 语音</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold">GM800 桌面智慧屏</td><td class="px-3">8.0" 矩 · 1280×800 (189 PPI)</td><td class="px-3">70 cm</td><td class="px-3">512u × 320u</td><td class="px-3 font-bold">36–40 px</td><td class="px-3">G-CompactDesk</td><td class="pl-3">左导轨 4 页 · 2×2 大字额度 · 分栏事项 · 远场语音</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold">手机 / 折叠外屏</td><td class="px-3">6.3–6.5" · ~412dp 宽</td><td class="px-3">33 cm</td><td class="px-3">412u × 890u</td><td class="px-3 font-bold">16 sp/pt</td><td class="px-3">G-Phone</td><td class="pl-3">底栏 5 模块 + 底部常驻问 Anyvia + 推送与扫码</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold">折叠内屏 / iPad Pro</td><td class="px-3">8.0–13" · 700–1194pt 宽</td><td class="px-3">38–45 cm</td><td class="px-3">700–1060u 宽</td><td class="px-3 font-bold">16–18 sp/pt</td><td class="px-3">G-Wide</td><td class="pl-3">左品牌导轨 + 2/3 列等高卡 + 常驻分栏 + 双栏设置</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+
+    function renderSpecCalculatorDom() {
+      if (state.mode === 'spec') {
+        document.getElementById('main-workspace').innerHTML = renderSpecCalculator();
+      }
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      const p = currentPalette();
+      const ws = document.getElementById('main-workspace');
+      if (state.mode === 'gm800') ws.innerHTML = renderGM800View(p);
+      else if (state.mode === 'round') ws.innerHTML = renderRoundSystemView(p);
+      else if (state.mode === 'tab5') ws.innerHTML = renderTab5View(p);
+      else if (state.mode === 'ipad') ws.innerHTML = renderIPadView(p);
+      else ws.innerHTML = renderSpecCalculator();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

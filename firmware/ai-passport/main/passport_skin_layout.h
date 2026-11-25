@@ -103,12 +103,12 @@ static void skin_voice_layout(void)
 {
     bool b=cfg.skin==1,c=cfg.skin==2;
     bool choosing=voice_phase==V_CHOICE, active=voice_phase==V_LISTEN||voice_waiting();
-    lv_obj_set_style_bg_color(voice_root, lv_color_hex(0x202320), 0);
+    lv_obj_set_style_bg_color(voice_root, lv_color_hex(theme->voice_bg), 0);
     lv_obj_set_style_bg_opa(voice_root, LV_OPA_COVER, 0);
-    lv_obj_set_style_text_color(voice_title, lv_color_hex(0xF7F5F0), 0);
-    lv_obj_set_style_text_color(voice_note, lv_color_hex(0xD99576), 0);
-    lv_obj_set_style_text_color(voice_body, lv_color_hex(0xF7F5F0), 0);
-    lv_obj_set_style_text_color(voice_footer, lv_color_hex(0xD99576), 0);
+    lv_obj_set_style_text_color(voice_title, lv_color_hex(theme->voice_text), 0);
+    lv_obj_set_style_text_color(voice_note, lv_color_hex(theme->accent), 0);
+    lv_obj_set_style_text_color(voice_body, lv_color_hex(theme->voice_text), 0);
+    lv_obj_set_style_text_color(voice_footer, lv_color_hex(theme->accent), 0);
     lv_obj_set_style_text_align(voice_title,LV_TEXT_ALIGN_LEFT,0);
     lv_obj_set_style_text_align(voice_note,LV_TEXT_ALIGN_LEFT,0);
     skin_box(voice_wave,24,active?92:73,192,active?76:30);

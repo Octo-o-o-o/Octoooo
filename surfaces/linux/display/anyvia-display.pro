@@ -9,6 +9,7 @@ HEADERS += \
     src/media/WeatherClient.h \
     src/platform/KeyPad.h \
     src/session/GatewaySession.h \
+    src/ui/DisplayFont.h \
     src/ui/StandbyMotion.h \
     src/ui/AmbientStudio.h
 SOURCES += \

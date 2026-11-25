@@ -86,6 +86,7 @@ typedef void (*octo_ui_action_handler_t)(octo_ui_action_t action, const char *ac
 
 esp_err_t octo_ui_start(octo_ui_action_handler_t action_handler);
 void octo_ui_set_status(const char *status, bool online);
+void octo_ui_set_authenticated(bool authenticated, bool paired);
 void octo_ui_show_pairing(const char *code, const char *expires_at);
 void octo_ui_pairing_cancelled(bool approval_saved);
 void octo_ui_pairing_cancel_failed(void);

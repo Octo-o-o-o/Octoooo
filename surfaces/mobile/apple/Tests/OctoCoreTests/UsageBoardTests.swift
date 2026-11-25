@@ -86,6 +86,14 @@ final class UsageBoardTests: XCTestCase {
             "工作"
         )
         XCTAssertEqual(UsageBoard.accountLabel(usage("h", ["provider": .string("claude"), "account": .string("claude")])), "")
+        XCTAssertEqual(UsageBoard.accountLabel(usage("pr", ["provider": .string("cursor"), "account": .string("9k3m2p@privaterelay.appleid.com")])), "")
+        XCTAssertEqual(UsageBoard.accountLabel(usage("pr2", ["provider": .string("cursor"), "account_label": .string("abc@privaterelay.appleid.com"), "account": .string("abc@privaterelay.appleid.com")])), "")
+        XCTAssertEqual(UsageBoard.accountLabel(usage("usr", ["provider": .string("codex"), "account": .string("user_2aBcDeFgHiJkLmN")])), "")
+        XCTAssertEqual(UsageBoard.accountLabel(usage("hex32", ["provider": .string("claude"), "account": .string("0123456789abcdef0123456789abcdef")])), "")
+        XCTAssertEqual(try? PairingQr.endpoint("https://gateway.example.test:8443/"), "https://gateway.example.test:8443/")
+        for invalid in ["http://gateway.example.test", "https://localhost:8787", "https://127.0.0.1:8787", "https://user:secret@gateway.example.test", "https://gateway.example.test/path", "https://gateway.example.test/?token=secret", " https://gateway.example.test"] {
+            XCTAssertNil(try? PairingQr.endpoint(invalid), invalid)
+        }
         let kimiMix = [
             usage("kp", ["provider": .string("kimi"), "account": .string("kimi"), "window": .string("primary"), "window_minutes": .number(300), "value": .number(6), "metric": .string("used_percent")]),
             usage("ks", ["provider": .string("kimi"), "account": .string("kimi"), "window": .string("secondary"), "window_minutes": .number(10080), "value": .number(15), "metric": .string("used_percent")]),

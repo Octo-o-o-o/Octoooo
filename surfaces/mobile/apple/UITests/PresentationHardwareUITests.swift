@@ -100,7 +100,8 @@ final class PresentationHardwareUITests: XCTestCase {
         first.name = "paired-normal-app"; first.lifetime = .keepAlways; add(first)
         FileHandle.standardOutput.write(Data(("PRESENTATION_NORMAL_UI\n" + app.debugDescription + "\n").utf8))
         XCTAssertTrue(visible, "Normal paired app exposes voice entry")
-        let status = app.staticTexts["connection-status"].firstMatch
+        app.buttons["tab-settings"].firstMatch.tap()
+        let status = app.staticTexts["gateway-connected-label"].firstMatch
         let connected = NSPredicate(format: "label BEGINSWITH %@", "已连接")
         let connection = XCTNSPredicateExpectation(predicate: connected, object: status)
         XCTAssertEqual(XCTWaiter.wait(for: [connection], timeout: 45), .completed,

@@ -19,8 +19,12 @@ int main(void)
     octo_pages_order(pages,7);unsigned seen=0;
     for(unsigned i=0;i<7;i++){assert((unsigned)pages[i]<7);assert(!(seen&(1u<<pages[i])));seen|=1u<<pages[i];}
     assert(seen==127&&pages[0]==OCTO_PAGE_USAGE);
-    fixture_size=0;s_started=false;octo_theme_start();octo_pages_order(pages,7);
-    assert(pages[0]==OCTO_PAGE_VOICE&&pages[1]==OCTO_PAGE_INBOX&&pages[2]==OCTO_PAGE_PERSONAL);
+    fixture_size=0;fixture_hidden=-1;s_started=false;octo_theme_start();octo_pages_order(pages,7);
+    assert(pages[0]==OCTO_PAGE_USAGE&&pages[1]==OCTO_PAGE_INBOX&&pages[2]==OCTO_PAGE_SETTINGS);
+    assert(octo_page_hidden(OCTO_PAGE_CONSUMPTION)&&octo_page_hidden(OCTO_PAGE_PERSONAL));
+    assert(!octo_page_hidden(OCTO_PAGE_USAGE)&&!octo_page_hidden(OCTO_PAGE_INBOX)&&!octo_page_hidden(OCTO_PAGE_SETTINGS));
+    assert(!octo_page_hidden(OCTO_PAGE_VOICE)&&!octo_page_hidden(OCTO_PAGE_SAVER));
+    assert(!strcmp(octo_page_title(OCTO_PAGE_INBOX),"事项"));
     assert(!octo_page_can_hide(OCTO_PAGE_SETTINGS));
     assert(!octo_theme_console());octo_theme_toggle_console();assert(octo_theme_console()&&fixture_style==1);
     const octo_skin_t original_skin=octo_theme_skin();s_started=false;octo_theme_start();assert(octo_theme_console()&&octo_theme_skin()==original_skin);

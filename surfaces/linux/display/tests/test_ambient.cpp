@@ -47,6 +47,13 @@ int main(int argc,char** argv){
         recovered.press(handle);recovered.move(handle+QPointF(-20,-10));recovered.release(handle+QPointF(-20,-10));check(recovered.layout().components[0].rect.width()<cr.width(),"touch resize");
         recovered.draw(p,1280,800,QDateTime::currentDateTime(),{},false);p.end();check(img.save(out+"/ambient-editor.png"),"editor image");
         AmbientStudio styled(temp.path()+"/style-layout.json");styled.setConsole(true);check(styled.layout().components.size()==4,"console default grid");
+        {
+            QImage unsynced(1280,800,QImage::Format_RGB32),synced_console(1280,800,QImage::Format_RGB32);
+            {QPainter p(&unsynced);recovered.cancelEditing();recovered.draw(p,1280,800,QDateTime(QDate(1970,1,1),QTime(8,0)),QString(),false);}
+            {QPainter p(&synced_console);styled.draw(p,1280,800,QDateTime(QDate(2026,11,16),QTime(9,42)),QString(),true);}
+            check(unsynced.save(out+"/ambient-unsynced.png"),"unsynced guard render");
+            check(synced_console.save(out+"/ambient-console.png"),"console editorial render");
+        }
         styled.beginEditing();styled.select(3);styled.removeSelected();check(styled.apply(),"console layout saves");
         styled.setConsole(false);check(styled.layout().components.size()==2,"original layout restored");styled.setConsole(true);check(styled.layout().components.size()==3,"console layout reloads separately");
         std::cout<<"PASS ambient: separate console layout save/reload, legacy layout restoration; persistence/cancel/invalid-state/save-failure, geometry, touch resize, timer, 1440 contrast samples, no celestial rendering, hidden navigation, seven renders\n";

@@ -4,14 +4,40 @@ import Network
 private final class SilentConnections: @unchecked Sendable { var values=[NWConnection]() }
 final class MobileLayoutUITests: XCTestCase {
  @MainActor private func navigate(_ title: String, in app: XCUIApplication) {
-  let trigger=app.buttons["page-menu"]
-  XCTAssertTrue(trigger.isHittable);trigger.tap()
-  let item=app.sheets["切换页面"].buttons.matching(NSPredicate(format:"label == %@",title)).firstMatch
-  XCTAssertTrue(item.waitForExistence(timeout:5));XCTAssertTrue(item.isHittable)
-  item.tap()
-  let selected=NSPredicate(format:"label == %@", "切换页面，当前" + title)
-  expectation(for:selected,evaluatedWith:trigger);waitForExpectations(timeout:5)
-
+  let tabID: String = switch title {
+  case "用量": "tab-usage"
+  case "事项": "tab-inbox"
+  case "我的": "tab-personal"
+  case "消耗": "tab-consumption"
+  case "设置": "tab-settings"
+  case "待机", "首页": "tab-standby"
+  default: "tab-usage"
+  }
+  if app.buttons["standby-exit"].exists && tabID != "tab-standby" {
+   app.buttons["standby-exit"].tap()
+  }
+  if tabID == "tab-standby" {
+   if app.otherElements["lock-screen"].exists { return }
+   let railStandby = app.buttons["tab-standby"]
+   if railStandby.waitForExistence(timeout: 2), railStandby.isHittable {
+    railStandby.tap()
+   } else {
+    let settings = app.buttons["tab-settings"].firstMatch
+    XCTAssertTrue(settings.waitForExistence(timeout: 10))
+    settings.tap()
+    let enterStandby = app.buttons["settings-enter-standby"]
+    for _ in 0..<6 where !enterStandby.isHittable { app.swipeUp() }
+    XCTAssertTrue(enterStandby.waitForExistence(timeout: 5))
+    enterStandby.tap()
+   }
+   XCTAssertTrue(app.otherElements["lock-screen"].waitForExistence(timeout: 5))
+   return
+  }
+  let target = app.buttons[tabID].firstMatch
+  XCTAssertTrue(target.waitForExistence(timeout: 10))
+  target.tap()
+  expectation(for: NSPredicate(format: "selected == true"), evaluatedWith: target)
+  waitForExpectations(timeout: 5)
  }
  override func setUp() { continueAfterFailure = false }
  @MainActor func testPhysicalLiveGatewaySyncAndReadSurvivesRelaunch() throws {
@@ -53,7 +79,7 @@ final class MobileLayoutUITests: XCTestCase {
   let app=XCUIApplication();app.launchArguments=[];app.launch();navigate("设置",in:app)
   let status=app.descendants(matching:.any).matching(identifier:"connection-status").firstMatch
   XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"label CONTAINS %@","已同步"),object:status)],timeout:45),.completed)
-  app.buttons["voice-fab"].firstMatch.tap();app.buttons["voice-expand"].tap();app.buttons["voice-target"].tap()
+  app.buttons["voice-fab"].firstMatch.tap();if app.buttons["voice-expand"].waitForExistence(timeout:2) {app.buttons["voice-expand"].tap()};app.buttons["voice-target"].tap()
   let project=app.buttons.matching(identifier:"project-choice").matching(NSPredicate(format:"label CONTAINS %@",projectName)).firstMatch
   XCTAssertTrue(project.waitForExistence(timeout:30));project.tap()
   XCTAssertFalse(app.staticTexts["project-pending-retained"].exists,"Keep any pre-existing unresolved request; do not overwrite or resend it")
@@ -86,16 +112,17 @@ final class MobileLayoutUITests: XCTestCase {
  }
  @MainActor func testFocusHomeKeepsVoiceExplicitAndOldPagesReachable() {
   let app=XCUIApplication()
-  app.launchArguments=["--scenario","empty","--tab","standby"]
+  app.launchArguments=["--scenario","empty","--tab","settings"]
   app.launch()
-  if app.buttons["其他功能"].exists && !app.buttons["page-menu"].exists {
+  if app.buttons["其他功能"].exists && !app.buttons["tab-settings"].exists {
    app.buttons["其他功能"].tap();app.buttons["返回原首页"].tap()
   }
-  XCTAssertTrue(app.buttons["page-menu"].waitForExistence(timeout:10))
-  app.buttons["page-menu"].tap()
-  app.sheets["切换页面"].buttons["体验当前意图首页"].firstMatch.tap()
+  navigate("设置", in: app)
+  let enableFocus=app.buttons["enable-focus-home"]
+  for _ in 0..<4 where !enableFocus.isHittable { app.swipeUp() }
+  XCTAssertTrue(enableFocus.waitForExistence(timeout:5))
+  enableFocus.tap()
   XCTAssertTrue(app.descendants(matching:.any)["focus-home"].waitForExistence(timeout:10))
-  XCTAssertFalse(app.buttons["page-menu"].exists)
   let microphone=app.buttons.matching(NSPredicate(format:"label == %@","开始本机语音草稿")).firstMatch
   XCTAssertTrue(microphone.waitForExistence(timeout:5))
   XCTAssertTrue(microphone.isHittable)
@@ -104,14 +131,14 @@ final class MobileLayoutUITests: XCTestCase {
   let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="focus-home-explicit-voice";shot.lifetime = .keepAlways;add(shot)
   app.buttons["其他功能"].tap()
   app.buttons["返回原首页"].tap()
-  XCTAssertTrue(app.buttons["page-menu"].waitForExistence(timeout:5))
+  XCTAssertTrue(app.buttons["tab-usage"].waitForExistence(timeout:5))
   app.terminate()
  }
  @MainActor func testAllPagesAndConnectionStates() {
   let app=XCUIApplication()
   for state in ["unpaired","verifying","pairing","offline","revoked","empty","no-permission","attention","long-content"] {
-   app.launchArguments=["--scenario",state,"--tab","standby"];app.launch()
-   for title in ["首页","用量","事项","消耗","设置"] {
+   app.launchArguments=["--scenario",state,"--tab","usage"];app.launch()
+   for title in ["用量","事项","我的","消耗","设置","待机"] {
     navigate(title, in: app)
     let voice=app.buttons["voice-fab"].firstMatch
     XCTAssertTrue(voice.waitForExistence(timeout:5));XCTAssertTrue(voice.isHittable)
@@ -128,16 +155,12 @@ final class MobileLayoutUITests: XCTestCase {
   app.buttons["voice-fab"].tap();XCTAssertTrue(app.buttons["voice-cancel"].waitForExistence(timeout:5));let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="dark-large-voice";shot.lifetime = .keepAlways;add(shot);app.buttons["voice-cancel"].tap()
  }
  @MainActor func testSubpagesAndLandscape() {
-  let app=XCUIApplication();app.launchArguments=["--scenario","unpaired","--tab","inbox"];app.launch()
-  for title in ["本人共享的事项","成果版本","手表草稿接续","本机草稿与任务输入"] {
-   let row=app.buttons[title].firstMatch
-   for _ in 0..<4 {if row.isHittable {break};app.swipeUp()}
-   XCTAssertTrue(row.exists);row.tap()
-   let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="detail-\(title)";shot.lifetime = .keepAlways;add(shot)
-   app.navigationBars.buttons.firstMatch.tap()
-  }
+  let app=XCUIApplication();app.launchArguments=["--scenario","unpaired","--tab","personal"];app.launch()
+  XCTAssertTrue(app.descendants(matching:.any)["personal-device-input"].waitForExistence(timeout:5))
+  XCTAssertTrue(app.descendants(matching:.any)["personal-device-artifacts"].exists || app.descendants(matching:.any)["personal-device-summary"].exists)
+  let personalShot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());personalShot.name="personal-tab";personalShot.lifetime = .keepAlways;add(personalShot)
   XCUIDevice.shared.orientation = .landscapeLeft
-  for title in ["首页","用量","事项","消耗","设置"] {
+  for title in ["用量","事项","我的","消耗","设置"] {
    navigate(title, in: app);XCTAssertTrue(app.buttons["voice-fab"].firstMatch.isHittable)
    let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="landscape-\(title)";shot.lifetime = .keepAlways;add(shot)
   }
@@ -151,7 +174,7 @@ final class MobileLayoutUITests: XCTestCase {
    let picker=app.segmentedControls["theme-picker"]
    XCTAssertTrue(picker.waitForExistence(timeout:5));picker.buttons[theme].tap()
    XCTAssertTrue(picker.buttons[theme].isSelected)
-   for title in ["设置","用量","事项","消耗","首页"] {
+   for title in ["设置","用量","事项","我的","消耗","待机"] {
     navigate(title, in: app)
     let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="theme-\(theme)-\(title)";shot.lifetime = .keepAlways;add(shot)
    }
@@ -167,26 +190,32 @@ final class MobileLayoutUITests: XCTestCase {
   let voice=app.buttons["voice-fab"].firstMatch
   XCTAssertTrue(voice.waitForExistence(timeout:10))
   XCTAssertGreaterThanOrEqual(voice.frame.height,44)
-  XCTAssertEqual(voice.frame.midX,app.frame.midX,accuracy:4)
-  app.buttons["page-menu"].tap()
-  XCTAssertTrue(app.sheets["切换页面"].buttons["设置"].firstMatch.waitForExistence(timeout:5))
-  let menu=XCTAttachment(screenshot:XCUIScreen.main.screenshot());menu.name="bottom-page-menu";menu.lifetime = .keepAlways;add(menu)
-  app.sheets["切换页面"].buttons["首页"].firstMatch.tap()
-  XCTAssertTrue(voice.isHittable)
-  let standby=XCTAttachment(screenshot:XCUIScreen.main.screenshot());standby.name="bottom-standby";standby.lifetime = .keepAlways;add(standby)
-  voice.tap();XCTAssertTrue(app.buttons["voice-cancel"].waitForExistence(timeout:5))
-  XCTAssertTrue(app.buttons["voice-capture-toggle"].exists)
-  XCTAssertFalse(app.staticTexts["正在聆听"].exists)
-  let card=XCTAttachment(screenshot:XCUIScreen.main.screenshot());card.name="compact-voice";card.lifetime = .keepAlways;add(card)
-  app.buttons["voice-keyboard"].tap()
-  XCTAssertTrue(app.textFields["voice-text"].waitForExistence(timeout:5) || app.textViews["voice-text"].exists)
-  app.buttons["voice-cancel"].tap()
+  for tabID in ["tab-usage","tab-inbox","tab-personal","tab-consumption","tab-settings"] {
+   XCTAssertTrue(app.buttons[tabID].firstMatch.exists)
+  }
+  if app.frame.width >= 680 {
+   XCTAssertTrue(app.descendants(matching:.any)["rail-brand"].exists)
+   XCTAssertGreaterThan(voice.frame.midX,app.frame.midX)
+   voice.tap()
+   XCTAssertTrue(app.buttons["voice-cancel"].waitForExistence(timeout:5))
+   XCTAssertTrue(app.textFields["voice-text"].waitForExistence(timeout:5) || app.textViews["voice-text"].exists)
+   let inlineShot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());inlineShot.name="wide-inline-voice";inlineShot.lifetime = .keepAlways;add(inlineShot)
+   app.buttons["voice-cancel"].tap()
+  } else {
+   XCTAssertEqual(voice.frame.midX,app.frame.midX,accuracy:4)
+   navigate("待机", in: app)
+   XCTAssertTrue(voice.isHittable)
+   let standby=XCTAttachment(screenshot:XCUIScreen.main.screenshot());standby.name="bottom-standby";standby.lifetime = .keepAlways;add(standby)
+   navigate("事项", in: app)
+   voice.tap();XCTAssertTrue(app.buttons["voice-cancel"].waitForExistence(timeout:5))
+   XCTAssertTrue(app.buttons["voice-capture-toggle"].exists)
+   XCTAssertFalse(app.staticTexts["正在聆听"].exists)
+   let card=XCTAttachment(screenshot:XCUIScreen.main.screenshot());card.name="compact-voice";card.lifetime = .keepAlways;add(card)
+   app.buttons["voice-keyboard"].tap()
+   XCTAssertTrue(app.textFields["voice-text"].waitForExistence(timeout:5) || app.textViews["voice-text"].exists)
+   app.buttons["voice-cancel"].tap()
+  }
   XCTAssertTrue(voice.waitForExistence(timeout:5))
-  navigate("事项",in:app)
-  // Rotation coverage lives in testSubpagesAndLandscape, independently of keyboard dismissal.
-  app.buttons["page-menu"].tap();app.sheets["切换页面"].buttons["文字输入"].firstMatch.tap()
-  XCTAssertTrue(app.textFields["voice-text"].waitForExistence(timeout:5) || app.textViews["voice-text"].exists)
-  app.buttons["voice-cancel"].tap()
  }
  @MainActor func testRecordingControlsRemainVisible() {
   let app=XCUIApplication()
@@ -260,7 +289,7 @@ final class MobileLayoutUITests: XCTestCase {
   XCTAssertTrue(app.staticTexts["正在连接网关"].firstMatch.waitForExistence(timeout:5))
   XCTAssertTrue(app.otherElements["connection-panel-failed"].waitForExistence(timeout:15))
   XCTAssertTrue(app.buttons["state-primary-action"].isHittable)
-  XCTAssertEqual(app.buttons["page-menu"].label,"切换页面，当前首页")
+  XCTAssertTrue(app.otherElements["lock-screen"].exists)
   XCTAssertFalse(app.staticTexts["正在验证设备授权"].exists)
   let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="home-connection-timeout";shot.lifetime = .keepAlways;add(shot)
  }

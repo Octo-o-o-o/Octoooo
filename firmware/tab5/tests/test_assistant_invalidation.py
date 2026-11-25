@@ -39,7 +39,7 @@ static void set_phase(int phase, const char *message) { s_phase_id = phase; deta
 '''
         cases = r'''
 static void run_case(bool open, int phase, bool has_pending, int expected) {
-    s_open = open; s_phase_id = phase; pending = has_pending;
+    s_open = open; s_phase_id = phase; pending = has_pending; s_appending = true;
     s_target = 3; s_target_chosen = s_catalog_loaded = true;
     s_status.received=true;
     s_project_count = s_session_count = 2;
@@ -48,7 +48,7 @@ static void run_case(bool open, int phase, bool has_pending, int expected) {
     strcpy(s_record_session, "private"); strcpy(s_project_session, "private");
     int before = stopped;
     octo_assistant_ui_invalidate();
-    assert(stopped == before + 1);
+    assert(stopped == before + 1 && !s_appending);
     assert(s_phase_id == expected);
     assert(s_pending_live == has_pending && pending == has_pending);
     assert(s_round_cancelled == (open && phase != A_READY));

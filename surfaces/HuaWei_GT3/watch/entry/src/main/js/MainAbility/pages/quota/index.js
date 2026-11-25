@@ -9,6 +9,7 @@ export default {
     fonts: fontMap(0),
     dims: dimMap(0),
     pct: "—",
+    pctClass: "pct-muted",
     label: "没有选中窗口",
     hint: "不同来源不相加",
     items: [],
@@ -31,11 +32,14 @@ export default {
       var payload = env.payload || {};
       var sel = payload.selected;
       if (sel) {
-        page.pct = sel.used_pct === null || sel.used_pct === undefined ? "—" : sel.used_pct + "%";
+        var hasPct = sel.used_pct !== null && sel.used_pct !== undefined && sel.status !== "unknown" && sel.status !== "unavailable" && sel.status !== "empty";
+        page.pct = hasPct ? sel.used_pct + "%" : "—";
+        page.pctClass = !hasPct || sel.status === "stale" ? "pct-muted" : (sel.used_pct >= 90 ? "pct-warn" : "pct");
         page.label = sel.account_label || "";
         page.hint = (sel.window_id || "") + " · " + (sel.status_label || "") + " · 重置 " + (sel.reset_label || "—");
       } else {
         page.pct = "—";
+        page.pctClass = "pct-muted";
         page.label = "没有可画的额度";
       }
       var rows = payload.items || [];

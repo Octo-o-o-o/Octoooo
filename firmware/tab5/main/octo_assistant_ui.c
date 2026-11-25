@@ -392,9 +392,18 @@ static void apply_layout(void)
     hidden(s_page_heading,s_picker_open);
     const char *heading=ready?"语音":recording?"正在听":draft?"核对后发送":reply?"回复":confirm?"确认修改":failed?"本次没有完成":done?"请求状态":"正在处理";
     lv_label_set_text(s_page_heading,heading);
-    hidden(s_back,ready||s_picker_open);
+    hidden(s_brand_mark,ready||s_picker_open);
+    hidden(s_title,ready||s_picker_open);
+    hidden(s_back,s_picker_open);
     lv_obj_set_x(s_title,100);
     lv_obj_set_x(s_brand_mark,40);
+    if(ready){
+        lv_obj_set_pos(s_page_heading,168,36);
+        place_button(s_back,288,24,120,64);
+    }else{
+        lv_obj_set_pos(s_page_heading,40,120);
+        place_button(s_back,248,24,120,64);
+    }
     hidden(s_draft,!draft);hidden(s_draft_keyboard,!draft||!s_keyboard_visible);
     hidden(s_draft_keys,!draft);hidden(s_draft_again,!draft);hidden(s_draft_continue,!draft);hidden(s_draft_note,!draft||s_keyboard_visible);
     button_text(s_draft_keys,s_keyboard_visible?"收起键盘":"显示键盘");
@@ -410,15 +419,25 @@ static void apply_layout(void)
     hidden(s_withdraw,!done||s_result_completed);
     hidden(s_listen,!done||!s_result_completed);hidden(s_stop_listen,!done||!s_result_completed);
     hidden(s_target_btn,s_picker_open);
-    if(ready){place_button(s_target_btn,72,232,1136,128);place_button(s_mic,864,424,344,72);lv_obj_set_pos(s_focus,72,408);lv_obj_set_size(s_focus,752,144);
+    if(ready){
+        lv_obj_set_pos(s_task_surface,168,116);lv_obj_set_size(s_task_surface,1080,564);
+        place_button(s_target_btn,200,148,1016,136);
+        place_button(s_mic,872,340,344,80);
+        lv_obj_set_pos(s_focus,200,320);lv_obj_set_size(s_focus,648,220);
+        lv_obj_set_width(s_headline,624);lv_obj_set_width(s_support,624);lv_obj_set_width(s_note,624);
         if(octo_theme_console()&&s_target_chosen&&refusal()==NULL){
-            place_button(s_target_btn,72,248,736,304);place_button(s_mic,864,360,344,72);hidden(s_focus,true);hidden(s_note,true);
+            place_button(s_target_btn,200,164,640,320);place_button(s_mic,872,284,344,80);hidden(s_focus,true);hidden(s_note,true);
         }
     }
-    else{place_button(s_target_btn,40,184,1200,64);place_button(s_mic,896,616,344,72);lv_obj_set_pos(s_focus,72,310);lv_obj_set_size(s_focus,1136,248);}
+    else{
+        lv_obj_set_pos(s_task_surface,40,216);lv_obj_set_size(s_task_surface,1200,368);
+        place_button(s_target_btn,40,184,1200,64);place_button(s_mic,896,616,344,72);
+        lv_obj_set_pos(s_focus,72,310);lv_obj_set_size(s_focus,1136,248);
+        lv_obj_set_width(s_headline,720);lv_obj_set_width(s_support,720);lv_obj_set_width(s_note,720);
+    }
     lv_obj_t *target_label_obj=lv_obj_get_child(s_target_btn,0);
     lv_obj_set_style_text_align(target_label_obj,LV_TEXT_ALIGN_LEFT,0);
-    lv_obj_set_width(target_label_obj,ready&&octo_theme_console()&&s_target_chosen&&refusal()==NULL?688:1080);lv_obj_align(target_label_obj,LV_ALIGN_TOP_LEFT,24,ready&&octo_theme_console()&&s_target_chosen&&refusal()==NULL?64:ready?12:10);
+    lv_obj_set_width(target_label_obj,ready&&octo_theme_console()&&s_target_chosen&&refusal()==NULL?592:(ready?968:1144));lv_obj_align(target_label_obj,LV_ALIGN_TOP_LEFT,24,ready&&octo_theme_console()&&s_target_chosen&&refusal()==NULL?64:ready?16:10);
     lv_obj_set_style_text_font(target_label_obj,octo_design_font(1),0);
     char meta[128];
     if(!s_target_chosen)snprintf(meta,sizeof(meta),"通用助手、授权项目或已绑定会话");
@@ -515,7 +534,7 @@ static void restyle(void)
     lv_obj_set_style_text_color(s_elapsed, lv_color_hex(theme->text), LV_PART_MAIN);
     lv_obj_set_style_text_color(s_record_cap, lv_color_hex(theme->muted), LV_PART_MAIN);
     for (unsigned i=0; i<13; ++i) lv_obj_set_style_bg_color(s_meter[i], lv_color_hex(theme->accent), LV_PART_MAIN);
-    style_ghost(s_back);
+    style_secondary(s_back);
     style_primary(s_entry, theme->accent, theme->on_accent);
     style_primary(s_mic, s_phase_id == A_RECORDING ? theme->red : theme->accent, theme->on_accent);
     style_secondary(s_cancel);
@@ -1199,8 +1218,8 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     s_panel=box(screen,0,0,1280,720);octo_console_attach(s_panel);lv_obj_set_style_bg_opa(s_panel,LV_OPA_COVER,0);
     s_brand_mark=octo_brand_create(s_panel);lv_obj_set_pos(s_brand_mark,40,34);
     s_title=text(s_panel,"Anyvia");lv_obj_set_pos(s_title,100,36);lv_obj_set_style_text_font(s_title,&lv_font_octo_ui_32,0);
-    s_back=button(s_panel,"返回",416,28,112,64,back_event,NULL);
-    s_phase=box(s_panel,760,32,400,56);lv_obj_set_flex_flow(s_phase,LV_FLEX_FLOW_ROW);
+    s_back=button(s_panel,"返回",248,24,120,64,back_event,NULL);
+    s_phase=box(s_panel,756,28,400,56);lv_obj_set_flex_flow(s_phase,LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(s_phase,LV_FLEX_ALIGN_END,LV_FLEX_ALIGN_CENTER,LV_FLEX_ALIGN_CENTER);lv_obj_set_style_pad_column(s_phase,12,0);
     s_phase_dot=box(s_phase,0,0,8,8);s_phase_label=text(s_phase,"待命");
     lv_obj_set_style_max_width(s_phase_label,380,0);lv_label_set_long_mode(s_phase_label,LV_LABEL_LONG_DOT);
@@ -1249,7 +1268,7 @@ void octo_assistant_ui_create(lv_obj_t *screen)
     s_picker=box(s_panel,0,0,1280,720);lv_obj_set_style_bg_opa(s_picker,LV_OPA_COVER,0);
     s_picker_brand=octo_brand_create(s_picker);lv_obj_set_pos(s_picker_brand,40,34);
     s_picker_brand_title=text(s_picker,"Anyvia");lv_obj_set_pos(s_picker_brand_title,100,38);lv_obj_set_style_text_font(s_picker_brand_title,&lv_font_octo_ui_32,0);
-    button(s_picker,"返回",416,28,112,64,target_event,NULL);
+    button(s_picker,"返回",248,24,120,64,target_event,NULL);
     lv_obj_t *title=text(s_picker,"选择接收方");lv_obj_set_pos(title,40,124);lv_obj_set_style_text_font(title,&lv_font_octo_ui_32,0);
     button(s_picker,"通用助手",40,184,360,64,picker_group_event,(void*)0);
     button(s_picker,"授权项目",420,184,360,64,picker_group_event,(void*)1);

@@ -24,6 +24,7 @@
 #include "octo_chime.h"
 #include "octo_photos.h"
 #include "octo_theme.h"
+#include "ui_palette.generated.h"
 #include "octo_design.h"
 #include "octo_status_indicator.h"
 #include "octo_brand.h"
@@ -89,11 +90,18 @@ static void draw_device_status(lv_event_t *event)
 {
     octo_status_indicator_draw(event, &s_device_status);
 }
+static lv_obj_t *s_header;
+static lv_obj_t *s_header_line;
 static lv_obj_t *s_brand_box;
 static lv_obj_t *s_header_meta;
 static lv_obj_t *s_brand_mark;
 static lv_obj_t *s_brand_label;
 static lv_obj_t *s_brand_ring;
+static lv_obj_t *s_rail_brand;
+static lv_obj_t *s_nav_divider;
+static lv_obj_t *s_nav_tabs;
+static lv_obj_t *s_nav_bars[OCTO_PAGE_COUNT];
+static lv_obj_t *s_rail_voice_button;
 static lv_obj_t *s_empty_ring;
 static lv_obj_t *s_empty_title;
 static lv_obj_t *s_empty_hint;
@@ -131,6 +139,10 @@ static octo_ui_observation_t s_observations[16];
 static size_t s_observation_count;
 static lv_obj_t *s_empty;
 static lv_obj_t *s_page_usage;
+static lv_obj_t *s_quota_pager;
+static lv_obj_t *s_quota_prev_btn;
+static lv_obj_t *s_quota_next_btn;
+static size_t s_quota_page;
 static lv_obj_t *s_page_consumption;
 static octo_glance_t s_consumption;
 static octo_glance_widget_t s_consumption_widgets[2];
@@ -149,6 +161,8 @@ static lv_obj_t *s_set_idle_val;
 static lv_obj_t *s_set_wake_val;
 static lv_obj_t *s_set_photo_val;
 static lv_obj_t *s_set_font_val;
+static lv_obj_t *s_set_gateway_val;
+static lv_obj_t *s_set_pages_val;
 static lv_obj_t *s_about_gateway;
 static lv_obj_t *s_header_time;
 static lv_obj_t *s_header_date;
@@ -165,6 +179,7 @@ static lv_obj_t *s_title;
 static lv_obj_t *s_body;
 static lv_obj_t *s_meta_time;
 static lv_obj_t *s_meta_id;
+static lv_obj_t *s_meta_id_row;
 static lv_obj_t *s_page_input;
 static lv_obj_t *s_textarea;
 static lv_obj_t *s_mic_button;
@@ -188,6 +203,7 @@ static bool s_pair_has_code, s_pair_approval_saved, s_pair_cancel_error, s_pair_
 static lv_obj_t *s_digit_labels[6];
 static lv_obj_t *s_footer;
 static lv_obj_t *s_read_button;
+static lv_obj_t *s_voice_reply_button;
 static lv_obj_t *s_dismiss_button;
 static lv_obj_t *s_reply_button;
 static lv_obj_t *s_reply2_button;
@@ -259,6 +275,7 @@ typedef enum {
     SET_ROW_PHOTOS,
     SET_ROW_FONT,
     SET_ROW_AMBIENT,
+    SET_ROW_GATEWAY,
     SET_ROW_PAGES,
     SET_ROW_ABOUT,
 } set_row_t;
@@ -273,6 +290,7 @@ static int s_list_focus;
 static int s_settings_focus;
 
 static octo_view_t s_view = OCTO_VIEW_USAGE;
+static octo_view_t s_last_root_view = OCTO_VIEW_USAGE;
 static bool s_clock_waiting;
 static lv_obj_t *s_saver;
 static lv_obj_t *s_saver_image;
@@ -291,18 +309,23 @@ static lv_obj_t *s_date_month_unit;
 static lv_obj_t *s_date_day[2];
 static lv_obj_t *s_date_day_unit;
 static lv_obj_t *s_ambient_digits[4];
+static lv_obj_t *s_ambient_dashes[4];
+static lv_obj_t *s_saver_divider;
+static lv_obj_t *s_saver_right;
 static lv_obj_t *s_ambient_date;
 static lv_obj_t *s_ambient_waiting;
 static lv_obj_t *s_ambient_meta;
 static char s_saver_weekday[8];
+static char s_saver_clock_str[8] = "--:--";
 #define OCTO_SAVER_USAGE_ROWS 4
 #define OCTO_SAVER_STAGE_W 1104
 #define OCTO_SAVER_USAGE_W 560
 #define OCTO_SAVER_NOWPLAYING_W 720
-#define OCTO_SAVER_SEP_W 52
+#define OCTO_SAVER_SEP_W 48
 #define OCTO_SAVER_UNIT_W 44
-#define OCTO_SAVER_DIGIT_W 78
-#define OCTO_SAVER_DIGIT_H 108
+#define OCTO_SAVER_DIGIT_W 108
+#define OCTO_SAVER_DIGIT_H 148
+#define OCTO_SAVER_DARK_CHARCOAL OCTO_UI_DARK_CANVAS
 static lv_obj_t *s_saver_usage;
 static lv_obj_t *s_saver_usage_row[OCTO_SAVER_USAGE_ROWS];
 static lv_obj_t *s_saver_usage_name[OCTO_SAVER_USAGE_ROWS];
@@ -313,14 +336,15 @@ static lv_obj_t *s_saver_nowplaying_title;
 static lv_obj_t *s_saver_nowplaying_meta;
 static lv_obj_t *s_saver_nowplaying_eq[3];
 static uint8_t s_saver_nowplaying_phase;
-static lv_image_dsc_t s_saver_dsc;
-static uint32_t s_saver_gen;
 static uint32_t s_idle_seconds;
 static lv_obj_t *s_input_volume_bars[13];
 static int s_input_volume_level;
 static bool s_saver_shown;
 static bool s_wake_chime_pending;
 static bool s_online;
+static bool s_authenticated;
+static bool s_paired;
+static time_t s_test_time_override;
 
 static void octo_ui_set_view(octo_view_t view);
 static void refresh_bgm_card(void);
@@ -348,6 +372,8 @@ static void voice_retry_event(lv_event_t *event);
 static void voice_panel_back_event(lv_event_t *event);
 static void voice_progress_timer(lv_timer_t *timer);
 static void apply_font_step_live(void);
+static void render_pair_view(void);
+static bool input_busy(void);
 
 /* 字体大小档位：-1/0/+1/+2/+3 对应 19/22/25/29/32 px CJK 字库；行高等文本度量同比例缩放。 */
 static const lv_font_t *const s_ui_fonts[] = {
@@ -524,11 +550,6 @@ static void make_chevron(lv_obj_t *parent, bool points_right, lv_color_t color)
     lv_obj_clear_flag(line, LV_OBJ_FLAG_CLICKABLE);
 }
 
-static bool reply2_configured(void)
-{
-    return strlen(CONFIG_OCTO_REPLY_TEXT_2) > 0;
-}
-
 static void submit(octo_ui_action_t action, const char *activity_id, const char *text)
 {
     if (s_action_handler != NULL) {
@@ -689,6 +710,19 @@ static void set_status_locked(const char *status, bool online)
 {
     static char latest[256];
     s_online = online;
+    if (online) {
+        s_authenticated = true;
+        s_paired = true;
+    } else {
+        s_authenticated = false;
+        if (status != NULL && (strstr(status, "认证未通过") != NULL ||
+                               strstr(status, "撤权") != NULL ||
+                               strstr(status, "未配对") != NULL)) {
+            s_paired = false;
+            s_cache_count = 0;
+            s_known_count = 0;
+        }
+    }
     const lv_color_t state_color = online ? COLOR_GREEN : COLOR_RED;
     if (s_status != NULL && (status != NULL || latest[0])) {
         if(status&&status!=latest)snprintf(latest,sizeof(latest),"%s",status);
@@ -703,6 +737,12 @@ static void set_status_locked(const char *status, bool online)
         lv_label_set_text(s_about_gateway, online ? "已连接" : "未连接");
         lv_obj_set_style_text_color(s_about_gateway, state_color, LV_PART_MAIN);
     }
+    if (s_set_gateway_val != NULL) {
+        lv_label_set_text(s_set_gateway_val, online ? "已连接" : "等待重连");
+        lv_obj_set_style_text_color(s_set_gateway_val, online ? COLOR_GREEN : COLOR_MUTED,
+                                    LV_PART_MAIN);
+    }
+    refresh_saver_badge();
 }
 
 static void go_back(void)
@@ -836,13 +876,16 @@ static void nav_event(lv_event_t *event)
 
 static void cycle_root(int dir)
 {
-    /* 可见页按用户顺序循环；待机页不进循环，隐藏页跳过。 */
+    /* 可见业务根页按用户顺序循环；待机与独立语音入口不进左右横滑循环，隐藏页跳过。 */
     octo_page_t pages[OCTO_PAGE_COUNT];
     octo_view_t views[OCTO_PAGE_COUNT];
     const size_t n = octo_pages_visible(pages, OCTO_PAGE_COUNT);
     size_t count = 0;
     int index = -1;
     for (size_t i = 0; i < n; ++i) {
+        if (pages[i] == OCTO_PAGE_SAVER || pages[i] == OCTO_PAGE_VOICE) {
+            continue;
+        }
         octo_view_t v;
         if (!page_view(pages[i], &v)) {
             continue;
@@ -910,17 +953,6 @@ static void enter_input_view(void)
     }
 }
 
-static void view_entry_event(lv_event_t *event)
-{
-    const octo_view_t target = (octo_view_t)(uintptr_t)lv_event_get_user_data(event);
-    if (target == OCTO_VIEW_INPUT) {
-        enter_input_view();
-        return;
-    }
-    hide_banner();
-    octo_ui_set_view(target);
-}
-
 static void textarea_focus_event(lv_event_t *event)
 {
     (void)event;
@@ -984,49 +1016,77 @@ static void style_nav_shell(lv_obj_t *nav)
     if (nav == NULL) {
         return;
     }
-    lv_obj_set_style_bg_opa(nav, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(nav, COLOR_CARD, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(nav, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_radius(nav, 0, LV_PART_MAIN);
     lv_obj_set_style_border_width(nav, 0, LV_PART_MAIN);
-    lv_obj_set_style_border_opa(nav, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_outline_width(nav, 0, LV_PART_MAIN);
-    lv_obj_set_style_outline_opa(nav, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(nav, 0, LV_PART_MAIN);
     lv_obj_set_style_pad_all(nav, 0, LV_PART_MAIN);
+    if (s_nav_divider != NULL) {
+        lv_obj_set_style_bg_color(s_nav_divider, COLOR_LINE, LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(s_nav_divider, LV_OPA_COVER, LV_PART_MAIN);
+    }
 }
 static void style_nav_hit(lv_obj_t *button)
 {
     if(!button)return;
     octo_design_button(button,false);
     lv_obj_set_style_bg_opa(button,LV_OPA_TRANSP,0);
+    lv_obj_set_style_bg_color(button,COLOR_CARD_2,LV_STATE_PRESSED);
+    lv_obj_set_style_bg_opa(button,LV_OPA_COVER,LV_STATE_PRESSED);
     lv_obj_set_style_border_width(button,0,0);
 }
 
-
-static void style_nav_tab(lv_obj_t *dot, bool active)
-{
-    if (dot == NULL) {
-        return;
-    }
-    lv_obj_set_size(dot, active ? 10 : 8, active ? 10 : 8);
-    lv_obj_set_style_bg_color(dot, active ? COLOR_ACCENT : COLOR_FAINT, LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(dot, active ? LV_OPA_COVER : LV_OPA_70, LV_PART_MAIN);
-    lv_obj_set_style_border_width(dot, 0, LV_PART_MAIN);
-    lv_obj_set_style_border_opa(dot, LV_OPA_TRANSP, LV_PART_MAIN);
-    lv_obj_set_style_outline_width(dot, 0, LV_PART_MAIN);
-    lv_obj_set_style_shadow_width(dot, 0, LV_PART_MAIN);
-    lv_obj_center(dot);
-}
 static void update_nav(void)
 {
-    const octo_page_t active=page_of_view(s_view);
-    for(int i=0;i<OCTO_PAGE_COUNT;i++)if(s_nav_buttons[i]){
-        style_nav_hit(s_nav_buttons[i]);
-        lv_obj_set_style_bg_color(s_nav_buttons[i],COLOR_ACCENT_SOFT,0);
-        lv_obj_set_style_bg_opa(s_nav_buttons[i],i==(int)active?LV_OPA_COVER:LV_OPA_TRANSP,0);
-        lv_obj_set_style_text_color(s_nav_labels[i],i==(int)active?COLOR_ACCENT:COLOR_TEXT,0);
-        lv_obj_set_style_text_font(s_nav_labels[i],octo_design_font(0),0);
+    style_nav_shell(s_nav);
+    octo_brand_restyle(s_rail_brand);
+    const octo_page_t active = page_of_view(s_view);
+    const bool on_voice = (s_view == OCTO_VIEW_VOICE);
+    for (int i = 0; i < OCTO_PAGE_COUNT; i++) {
+        if (s_nav_buttons[i]) {
+            const bool selected = !on_voice && (i == (int)active);
+            const char *title = octo_page_title((octo_page_t)i);
+            style_nav_hit(s_nav_buttons[i]);
+            lv_obj_set_style_bg_color(s_nav_buttons[i], COLOR_ACCENT_SOFT, 0);
+            lv_obj_set_style_bg_opa(s_nav_buttons[i], selected ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+            lv_obj_set_style_text_color(s_nav_labels[i], selected ? COLOR_ACCENT : COLOR_TEXT, 0);
+            lv_obj_set_style_text_font(s_nav_labels[i],
+                                       strlen(title) > 9 ? &lv_font_octo_ui_25 : &lv_font_octo_ui_29, 0);
+            if (s_nav_bars[i] != NULL) {
+                lv_obj_set_style_bg_color(s_nav_bars[i], COLOR_ACCENT, 0);
+                set_hidden(s_nav_bars[i], !selected);
+            }
+        }
+    }
+    if (s_nav_inbox_dot != NULL) {
+        lv_obj_set_style_bg_color(s_nav_inbox_dot, COLOR_ACCENT, 0);
+        set_hidden(s_nav_inbox_dot, s_cache_count == 0);
+    }
+    if (s_rail_voice_button != NULL) {
+        set_hidden(s_rail_voice_button, octo_page_hidden(OCTO_PAGE_VOICE));
+        lv_obj_set_style_radius(s_rail_voice_button, octo_theme_console() ? 0 : THEME_RADIUS_PILL, 0);
+        lv_obj_set_style_bg_color(s_rail_voice_button, COLOR_ACCENT, 0);
+        lv_obj_set_style_bg_opa(s_rail_voice_button, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(s_rail_voice_button,
+                                  lv_color_mix(COLOR_INK, COLOR_ACCENT, 32), LV_STATE_PRESSED);
+        lv_obj_set_style_border_width(s_rail_voice_button, on_voice ? 2 : 0, 0);
+        lv_obj_set_style_border_color(s_rail_voice_button, COLOR_INK, 0);
+        lv_obj_invalidate(s_rail_voice_button);
+    }
+    if (s_header_ambient != NULL) {
+        set_hidden(s_header_ambient, octo_page_hidden(OCTO_PAGE_SAVER));
+        octo_design_button(s_header_ambient, false);
+        lv_obj_set_style_radius(s_header_ambient, octo_theme_console() ? 0 : THEME_RADIUS_NAV, 0);
+        lv_obj_set_style_bg_color(s_header_ambient, COLOR_CARD_2, 0);
+        lv_obj_t *lbl = lv_obj_get_child(s_header_ambient, 0);
+        if (lbl != NULL) {
+            lv_obj_set_style_text_font(lbl, &lv_font_octo_ui_22, 0);
+            lv_obj_set_style_text_color(lbl, COLOR_MUTED, 0);
+        }
     }
 }
-
 
 /* 视图切换只负责显隐；数据填充仍在各 show_* 入口内完成。 */
 static void octo_ui_set_view(octo_view_t view)
@@ -1036,15 +1096,17 @@ static void octo_ui_set_view(octo_view_t view)
         octo_audio_cancel();
     }
     s_view = view;
-    set_hidden(s_personal_panel, view != OCTO_VIEW_PERSONAL);
     const bool is_root = is_root_view(view);
+    if (is_root && view != OCTO_VIEW_VOICE) {
+        s_last_root_view = view;
+    }
+    set_hidden(s_personal_panel, view != OCTO_VIEW_PERSONAL);
     const bool is_overlay =
         view == OCTO_VIEW_DETAIL || view == OCTO_VIEW_INPUT || view == OCTO_VIEW_ABOUT;
 
-    set_hidden(s_brand_box, false);
-    lv_obj_set_pos(s_header_meta,is_overlay?704:360,0);
-    lv_obj_set_size(s_header_meta,is_overlay?416:608,64);
-    lv_obj_set_width(s_status,is_overlay?200:370);
+    set_hidden(s_header, !is_overlay);
+    set_hidden(s_header_line, !is_overlay);
+    set_hidden(s_brand_box, !is_overlay);
     set_hidden(s_back_button, !is_overlay);
     set_hidden(s_view_title, !is_overlay);
     if (is_overlay) {
@@ -1081,13 +1143,15 @@ static void octo_ui_set_view(octo_view_t view)
     } else {
         s_idle_seconds = 0;
     }
-    set_hidden(s_header_ambient, !is_root);
     octo_assistant_ui_set_root(view == OCTO_VIEW_VOICE);
 }
 
 static void update_badges(void)
 {
     refresh_saver_badge();
+    if (s_nav_inbox_dot != NULL) {
+        set_hidden(s_nav_inbox_dot, s_cache_count == 0);
+    }
 }
 
 /* 网络层每次下发列表都先落入 UI 缓存，保证 tab 切换可以从本地拷贝重绘。 */
@@ -1134,9 +1198,8 @@ static void ingest_list(const octo_ui_activity_summary_t *items, size_t count)
 static void render_inbox(void)
 {
     const size_t count = s_cache_count;
-    lv_label_set_text_fmt(s_hero_count, "本页 %d 条", (int)count);
-
     if (count > 0) {
+        lv_label_set_text_fmt(s_hero_count, "待处理 %d 条", (int)count);
         char local_time[6];
         if (octo_local_hhmm(s_cache[0].created_at, CONFIG_OCTO_TZ_OFFSET_MINUTES, local_time,
                             sizeof(local_time))) {
@@ -1144,15 +1207,18 @@ static void render_inbox(void)
         } else {
             lv_label_set_text(s_hero_recent, s_cache[0].created_at);
         }
+    } else {
+        lv_label_set_text(s_hero_count, "");
+        lv_label_set_text(s_hero_recent, "");
     }
 
     const bool empty = count == 0 && s_observation_count == 0;
-    set_hidden(s_hero, false);
+    set_hidden(s_hero, count == 0);
     set_hidden(s_list, empty);
     set_hidden(s_empty, !empty);
     if (empty) {
-        lv_label_set_text(s_empty_title,s_online?"本页没有提醒":"连接中断，等待同步");
-        lv_label_set_text(s_empty_hint,s_online?"可以刷新第一页，或继续查看下一页。":"连接恢复后，再刷新查看已授权的提醒。");
+        lv_label_set_text(s_empty_title, s_online ? "当前没有待办事项" : "连接中断，等待同步");
+        lv_label_set_text(s_empty_hint, s_online ? "可以刷新第一页，或切换查看历史记录。" : "连接恢复后，再刷新查看已授权的事项。");
         return;
     }
 
@@ -1163,7 +1229,7 @@ static void render_inbox(void)
         strlcpy(s_row_ids[index], s_cache_view[index].id, sizeof(s_row_ids[index]));
 
         lv_obj_t *row = lv_obj_create(s_list);
-        lv_obj_set_size(row, lv_pct(100), ui_dim(88));
+        lv_obj_set_size(row, lv_pct(100), ui_dim(92));
         make_flex_row(row, 16);
         lv_obj_set_style_pad_all(row, 20, LV_PART_MAIN);
         style_card(row);
@@ -1174,6 +1240,7 @@ static void render_inbox(void)
         make_icon_chip(row, s_cache_view[index].id, s_cache_view[index].title, 52, NULL);
 
         lv_obj_t *title = make_label(row, s_cache_view[index].title, COLOR_INK);
+        lv_obj_set_style_text_font(title, &lv_font_octo_ui_29, LV_PART_MAIN);
         lv_obj_set_flex_grow(title, 1);
         lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
 
@@ -1222,12 +1289,20 @@ static void show_list_locked(const octo_ui_activity_summary_t *items, size_t cou
     octo_ui_set_view(coerce_view(OCTO_VIEW_LIST));
 }
 
-/* 顶栏时钟：仅在 SNTP 校时成功后显示真实时间（time() 早于 2026 年视为未校时），
- * 未校时显示 "--:--" 与空日期；校时失败只影响时钟本身，其余功能不受影响。 */
+/* 顶栏与待机时钟：仅在 RTC/SNTP 校时成功后显示真实时间（本地年份早于 2025 年视为未校时），
+ * 未校时显示 "--:--" 与 "等待校时"；校时失败只影响时钟本身，其余功能不受影响。 */
+static time_t current_rtc_time(void)
+{
+    return s_test_time_override != 0 ? s_test_time_override : time(NULL);
+}
+
 static bool clock_synced(time_t *now_out)
 {
-    const time_t now = time(NULL);
-    if (now < 1767225600) { /* 2026-01-01T00:00:00Z */
+    const time_t now = current_rtc_time();
+    const time_t local = now + (time_t)CONFIG_OCTO_TZ_OFFSET_MINUTES * 60;
+    struct tm broken_down;
+    gmtime_r(&local, &broken_down);
+    if (broken_down.tm_year + 1900 < 2025) {
         return false;
     }
     *now_out = now;
@@ -1309,44 +1384,12 @@ static void refresh_quota_countdowns(void)
     }
 }
 
-/* 单窗口视图：名称 + 原始百分比一行，用量条一行，重置倒计时 + 采样时刻一行。
+/* 单窗口视图：名称 + 巨型百分比一行，14px 圆角用量条一行，重置倒计时 + 采样状态一行。
  * stale 行整体降饱和、采样行追加「已过期」；used_percent 为 null 时只显示「—」，不画 0%。 */
-static void quota_window_view(lv_obj_t *parent, const octo_quota_window_t *window)
+static void quota_window_view(lv_obj_t *parent, const octo_quota_window_t *window, bool compact)
 {
     const lv_color_t ink = window->stale ? COLOR_FAINT : COLOR_TEXT;
     const lv_color_t meta = window->stale ? COLOR_FAINT : COLOR_MUTED;
-
-    lv_obj_t *block = make_container(parent, lv_pct(100), LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(block, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(block, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_row(block, 8, LV_PART_MAIN);
-
-    lv_obj_t *head = make_container(block, lv_pct(100), LV_SIZE_CONTENT);
-    make_flex_row(head, 16);
-    char name[40];
-    quota_window_name(window, name, sizeof(name));
-    lv_obj_t *name_label = make_label(head, name, ink);
-    lv_obj_set_flex_grow(name_label, 1);
-    lv_label_set_long_mode(name_label, LV_LABEL_LONG_DOT);
-
-    lv_obj_t *percent = lv_label_create(head);
-    apply_cjk_font(percent);
-    lv_obj_set_style_text_color(percent, ink, LV_PART_MAIN);
-    lv_obj_set_style_text_font(percent,&lv_font_octo_ui_32,0);
-    lv_obj_set_style_text_align(percent, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
-    if (window->has_value) {
-        lv_label_set_text_fmt(percent, "%.0f%%", (double)window->used_percent);
-    } else {
-        lv_label_set_text(percent, "—");
-    }
-
-    lv_obj_t *bar = lv_bar_create(block);
-    lv_obj_set_width(bar, lv_pct(100));
-    lv_obj_set_height(bar, 10);
-    lv_bar_set_range(bar, 0, 100);
-    lv_obj_set_style_radius(bar, 5, LV_PART_MAIN);
-    lv_obj_set_style_radius(bar, 5, LV_PART_INDICATOR);
-    lv_obj_set_style_bg_color(bar, COLOR_CARD_2, LV_PART_MAIN);
     lv_color_t indicator = COLOR_ACCENT;
     if (window->stale) {
         indicator = COLOR_MUTED;
@@ -1355,6 +1398,68 @@ static void quota_window_view(lv_obj_t *parent, const octo_quota_window_t *windo
     } else if (window->has_value && window->used_percent > 90.0f) {
         indicator = COLOR_AMBER;
     }
+    const lv_color_t pct_color = window->stale ? COLOR_FAINT
+                                 : (window->has_value && window->used_percent > 90.0f) ? indicator
+                                                                                       : COLOR_INK;
+
+    lv_obj_t *block = make_container(parent, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(block, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(block, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_row(block, compact ? 10 : 14, LV_PART_MAIN);
+
+    lv_obj_t *head = make_container(block, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(head, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(head, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_END,
+                          LV_FLEX_ALIGN_END);
+    lv_obj_set_style_pad_column(head, 12, LV_PART_MAIN);
+    char name[40];
+    quota_window_name(window, name, sizeof(name));
+    lv_obj_t *name_label = make_label(head, name, ink);
+    lv_obj_set_style_text_font(name_label, compact ? &lv_font_octo_ui_25 : &lv_font_octo_ui_29,
+                               LV_PART_MAIN);
+    lv_obj_set_flex_grow(name_label, 1);
+    lv_label_set_long_mode(name_label, LV_LABEL_LONG_DOT);
+
+    const int rounded_pct = window->has_value
+                            ? (int)(window->used_percent >= 0.0f ? window->used_percent + 0.5f
+                                                                 : window->used_percent - 0.5f)
+                            : -1;
+    if (!compact && window->has_value && rounded_pct >= 0 && rounded_pct <= 9999) {
+        /* lv_font_octo_pair_56 contains digits 0..9; pair it cleanly with '%' in ui_32. */
+        lv_obj_t *pct_row = make_container(head, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(pct_row, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(pct_row, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_END);
+        lv_obj_set_style_pad_column(pct_row, 4, LV_PART_MAIN);
+
+        lv_obj_t *digits = lv_label_create(pct_row);
+        lv_obj_set_style_text_font(digits, &lv_font_octo_pair_56, LV_PART_MAIN);
+        lv_obj_set_style_text_color(digits, pct_color, LV_PART_MAIN);
+        lv_label_set_text_fmt(digits, "%d", rounded_pct);
+
+        lv_obj_t *unit = lv_label_create(pct_row);
+        lv_obj_set_style_text_font(unit, &lv_font_octo_ui_32, LV_PART_MAIN);
+        lv_obj_set_style_text_color(unit, pct_color, LV_PART_MAIN);
+        lv_obj_set_style_pad_bottom(unit, 6, LV_PART_MAIN);
+        lv_label_set_text(unit, "%");
+    } else {
+        lv_obj_t *percent = lv_label_create(head);
+        lv_obj_set_style_text_color(percent, pct_color, LV_PART_MAIN);
+        lv_obj_set_style_text_font(percent, &lv_font_octo_ui_32, LV_PART_MAIN);
+        lv_obj_set_style_text_align(percent, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
+        if (window->has_value) {
+            lv_label_set_text_fmt(percent, "%.0f%%", (double)window->used_percent);
+        } else {
+            lv_label_set_text(percent, "—");
+        }
+    }
+
+    lv_obj_t *bar = lv_bar_create(block);
+    lv_obj_set_width(bar, lv_pct(100));
+    lv_obj_set_height(bar, 14);
+    lv_bar_set_range(bar, 0, 100);
+    lv_obj_set_style_radius(bar, 7, LV_PART_MAIN);
+    lv_obj_set_style_radius(bar, 7, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(bar, COLOR_CARD_2, LV_PART_MAIN);
     lv_obj_set_style_bg_color(bar, indicator, LV_PART_INDICATOR);
     int fill = 0;
     if (window->has_value) {
@@ -1365,9 +1470,10 @@ static void quota_window_view(lv_obj_t *parent, const octo_quota_window_t *windo
     lv_bar_set_value(bar, fill, LV_ANIM_OFF);
 
     lv_obj_t *meta_row = make_container(block, lv_pct(100), LV_SIZE_CONTENT);
-    make_flex_row(meta_row, 16);
+    make_flex_row(meta_row, 12);
 
     lv_obj_t *countdown = make_label(meta_row, "", meta);
+    lv_obj_set_style_text_font(countdown, &lv_font_octo_ui_25, LV_PART_MAIN);
     lv_obj_set_flex_grow(countdown, 1);
     lv_label_set_long_mode(countdown, LV_LABEL_LONG_DOT);
     time_t resets_at;
@@ -1386,52 +1492,91 @@ static void quota_window_view(lv_obj_t *parent, const octo_quota_window_t *windo
         } else {
             lv_label_set_text(countdown, window->reset_description);
         }
-    } else {
+    } else if (window->reset_description[0] != '\0') {
         lv_label_set_text(countdown, window->reset_description);
+    } else if (window->stale) {
+        lv_label_set_text(countdown, "数据已过期");
     }
 
     lv_obj_t *sampled = lv_label_create(meta_row);
-    apply_cjk_font(sampled);
+    lv_obj_set_style_text_font(sampled, &lv_font_octo_ui_22, LV_PART_MAIN);
     lv_obj_set_style_text_color(sampled, COLOR_FAINT, LV_PART_MAIN);
     lv_obj_set_style_text_align(sampled, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
     char local_time[6];
     if (octo_local_hhmm(window->sampled_at, CONFIG_OCTO_TZ_OFFSET_MINUTES, local_time,
                         sizeof(local_time))) {
-        lv_label_set_text_fmt(sampled, "采样 %s%s", local_time,
+        lv_label_set_text_fmt(sampled, "%s%s", local_time,
+                              window->stale ? " · 已过期" : "");
+    } else if (window->sampled_at[0] != '\0') {
+        lv_label_set_text_fmt(sampled, "%s%s", window->sampled_at,
                               window->stale ? " · 已过期" : "");
     } else {
-        lv_label_set_text_fmt(sampled, "采样 %s%s", window->sampled_at,
-                              window->stale ? " · 已过期" : "");
+        lv_label_set_text(sampled, window->stale ? "已过期" : "");
     }
 }
 
 static void quota_account_card(const octo_quota_account_t *account)
 {
     lv_obj_t *card = lv_obj_create(s_quota_list);
-    lv_obj_set_size(card, 584, LV_SIZE_CONTENT);
+    lv_obj_set_size(card, 528, 540);
     lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(card, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_all(card, 24, LV_PART_MAIN);
-    lv_obj_set_style_pad_row(card, 12, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(card, 28, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(card, 20, LV_PART_MAIN);
     style_card(card);
     lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
 
-    char eyebrow[96];
-    bool opaque_id=strlen(account->account)>=24;
-    for(const char *c=account->account;*c&&opaque_id;c++)if(!isxdigit((unsigned char)*c)&&*c!='-')opaque_id=false;
-    const char *name=account->label[0] ? account->label : octo_theme_console()&&opaque_id?"":account->account;
-    if(name[0])snprintf(eyebrow,sizeof(eyebrow),"%s · %s",account->provider,name);
-    else snprintf(eyebrow,sizeof(eyebrow),"%s",account->provider);
-    lv_obj_t *heading=make_eyebrow(card,eyebrow,COLOR_INK);
-    lv_obj_set_style_text_font(heading,octo_design_font(1),0);
-    lv_obj_set_width(heading,536);lv_label_set_long_mode(heading,LV_LABEL_LONG_WRAP);
-    if(!octo_theme_console()||!opaque_id){
-        lv_obj_t *id = make_label(card, account->account, COLOR_MUTED);
-        lv_obj_set_width(id,536);lv_label_set_long_mode(id, LV_LABEL_LONG_DOT);
+    bool opaque_id = strlen(account->account) >= 24;
+    for (const char *c = account->account; *c && opaque_id; c++) {
+        if (!isxdigit((unsigned char)*c) && *c != '-') {
+            opaque_id = false;
+        }
+    }
+    const char *provider_text = account->provider[0] ? account->provider : "用量";
+    const char *sub_text = account->label[0] ? account->label : (!opaque_id ? account->account : "");
+    if (sub_text[0] && strcmp(sub_text, provider_text) == 0) {
+        sub_text = (!opaque_id && strcmp(account->account, provider_text) != 0) ? account->account : "";
+    }
+
+    lv_obj_t *card_head = make_container(card, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(card_head, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(card_head, 6, LV_PART_MAIN);
+
+    lv_obj_t *heading = make_label(card_head, provider_text, COLOR_INK);
+    lv_obj_set_style_text_font(heading, &lv_font_octo_ui_32, LV_PART_MAIN);
+    lv_obj_set_width(heading, 472);
+    lv_label_set_long_mode(heading, LV_LABEL_LONG_DOT);
+
+    if (sub_text[0]) {
+        lv_obj_t *sub = make_label(card_head, sub_text, COLOR_MUTED);
+        lv_obj_set_style_text_font(sub, &lv_font_octo_ui_25, LV_PART_MAIN);
+        lv_obj_set_width(sub, 472);
+        lv_label_set_long_mode(sub, LV_LABEL_LONG_DOT);
+    }
+
+    lv_obj_t *divider = lv_obj_create(card);
+    lv_obj_set_size(divider, lv_pct(100), 1);
+    lv_obj_set_style_bg_color(divider, COLOR_LINE, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(divider, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_width(divider, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(divider, 0, LV_PART_MAIN);
+    lv_obj_clear_flag(divider, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
+    lv_obj_t *windows_box = make_container(card, lv_pct(100), 0);
+    lv_obj_set_flex_grow(windows_box, 1);
+    lv_obj_set_flex_flow(windows_box, LV_FLEX_FLOW_COLUMN);
+    const bool compact = account->window_count > 2;
+    lv_obj_set_flex_align(windows_box,
+                          compact ? LV_FLEX_ALIGN_START : LV_FLEX_ALIGN_SPACE_AROUND,
+                          LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_row(windows_box, compact ? 16 : 24, LV_PART_MAIN);
+    if (compact) {
+        lv_obj_add_flag(windows_box, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_set_scroll_dir(windows_box, LV_DIR_VER);
     }
 
     for (size_t index = 0; index < account->window_count; ++index) {
-        quota_window_view(card, &account->windows[index]);
+        quota_window_view(windows_box, &account->windows[index], compact);
     }
 }
 
@@ -1439,55 +1584,65 @@ static void quota_account_card(const octo_quota_account_t *account)
 static void quota_state_card(const char *title, const char *detail, const char *hint)
 {
     lv_obj_t *card = lv_obj_create(s_quota_list);
-    lv_obj_set_size(card, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_size(card, 1080, 540);
     lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(card, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_all(card, 24, LV_PART_MAIN);
-    lv_obj_set_style_pad_hor(card, 28, LV_PART_MAIN);
-    lv_obj_set_style_pad_row(card, 10, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(card, 36, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(card, 16, LV_PART_MAIN);
     style_card(card);
     lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
 
-    make_eyebrow(card, "用量", COLOR_FAINT);
-    make_label(card, title, COLOR_TEXT);
+    lv_obj_t *title_lbl = make_label(card, title, COLOR_INK);
+    lv_obj_set_style_text_font(title_lbl, &lv_font_octo_ui_32, LV_PART_MAIN);
     if (detail != NULL && detail[0] != '\0') {
-        lv_obj_t *detail_label = make_label(card, detail, COLOR_FAINT);
-        lv_obj_set_width(detail_label, lv_pct(100));
+        lv_obj_t *detail_label = make_label(card, detail, COLOR_MUTED);
+        lv_obj_set_style_text_font(detail_label, &lv_font_octo_ui_25, LV_PART_MAIN);
+        lv_obj_set_width(detail_label, 980);
         lv_label_set_long_mode(detail_label, LV_LABEL_LONG_WRAP);
     }
     if (hint != NULL && hint[0] != '\0') {
-        make_label(card, hint, COLOR_FAINT);
+        lv_obj_t *hint_lbl = make_label(card, hint, COLOR_FAINT);
+        lv_obj_set_style_text_font(hint_lbl, &lv_font_octo_ui_22, LV_PART_MAIN);
     }
 }
 
-/* 用量页眉行右侧：采样节奏 + 最近投影时刻，来自 sampler.interval_ms 与 generated_at。 */
+/* 用量页眉行辅助信息：多于 2 个账号时标出组页码，并附投影时刻。 */
 static void update_quota_meta(void)
 {
     if (s_quota_meta == NULL) {
         return;
     }
-    if (!s_quota_received || octo_theme_console()) {
+    if (!s_quota_received) {
         lv_label_set_text(s_quota_meta, "");
         return;
     }
-    char cadence[40];
-    cadence[0] = '\0';
-    const uint32_t interval = s_quota.sampler_interval_ms;
-    if (interval > 0 && interval % 60000 == 0) {
-        snprintf(cadence, sizeof(cadence), "每 %lu 分钟采样", (unsigned long)(interval / 60000));
-    } else if (interval >= 1000) {
-        snprintf(cadence, sizeof(cadence), "每 %lu 秒采样", (unsigned long)(interval / 1000));
+    const size_t total = s_quota.account_count;
+    const size_t pages = (total + 1) / 2;
+    if (pages > 0 && s_quota_page >= pages) {
+        s_quota_page = 0;
+    }
+    char page_info[32];
+    page_info[0] = '\0';
+    if (total > 2) {
+        snprintf(page_info, sizeof(page_info), "第 %u / %u 组",
+                 (unsigned)(s_quota_page + 1), (unsigned)pages);
+    }
+    if (octo_theme_console()) {
+        lv_label_set_text(s_quota_meta, page_info);
+        return;
     }
     char local_time[6];
     const bool has_generated =
         octo_local_hhmm(s_quota.generated_at, CONFIG_OCTO_TZ_OFFSET_MINUTES, local_time,
                         sizeof(local_time));
-    if (cadence[0] != '\0' && has_generated) {
-        lv_label_set_text_fmt(s_quota_meta, "%s · 投影 %s", cadence, local_time);
+    if (page_info[0] != '\0' && has_generated) {
+        lv_label_set_text_fmt(s_quota_meta, "%s · 投影 %s", page_info, local_time);
+    } else if (page_info[0] != '\0') {
+        lv_label_set_text(s_quota_meta, page_info);
     } else if (has_generated) {
         lv_label_set_text_fmt(s_quota_meta, "投影 %s", local_time);
     } else {
-        lv_label_set_text(s_quota_meta, cadence);
+        lv_label_set_text(s_quota_meta, "");
     }
 }
 
@@ -1496,6 +1651,17 @@ static void render_quota(void)
     if (s_quota_list == NULL) {
         return;
     }
+    const bool has_pager =
+        !s_quota_forbidden && s_quota_received && s_quota.account_count > 2;
+    if (!has_pager) {
+        s_quota_page = 0;
+    } else {
+        const size_t pages = (s_quota.account_count + 1) / 2;
+        if (s_quota_page >= pages) {
+            s_quota_page = 0;
+        }
+    }
+    set_hidden(s_quota_pager, !has_pager);
     update_quota_meta();
     lv_obj_clean(s_quota_list);
     s_quota_countdown_count = 0;
@@ -1529,45 +1695,70 @@ static void render_quota(void)
         }
         return;
     }
-    for (size_t index = 0; index < s_quota.account_count; ++index) {
+    const size_t start = s_quota_page * 2;
+    const size_t end = start + 2 < s_quota.account_count ? start + 2 : s_quota.account_count;
+    for (size_t index = start; index < end; ++index) {
         quota_account_card(&s_quota.accounts[index]);
     }
 }
 
-static void refresh_saver_frame(void)
+static bool saver_item_waiting(const char *title)
 {
-    if (s_saver_image == NULL || !octo_photos_available()) {
-        return;
+    if (title == NULL || title[0] == '\0') {
+        return false;
     }
-    const uint8_t *pixels = NULL;
-    uint32_t generation = 0;
-    if (!octo_photos_take_frame(&pixels, &generation) || pixels == NULL ||
-        generation == s_saver_gen) {
-        return;
+    return strstr(title, "等待你确认") != NULL ||
+           strstr(title, "等待你处理") != NULL ||
+           strstr(title, "需要你确认") != NULL ||
+           strstr(title, "待你确认") != NULL ||
+           strstr(title, "待确认") != NULL ||
+           strstr(title, "请确认") != NULL;
+}
+
+static size_t saver_waiting_count(void)
+{
+    if (!s_authenticated) {
+        return 0;
     }
-    s_saver_gen = generation;
-    memset(&s_saver_dsc, 0, sizeof(s_saver_dsc));
-    s_saver_dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
-    s_saver_dsc.header.cf = LV_COLOR_FORMAT_RGB565;
-    s_saver_dsc.header.w = OCTO_PHOTOS_WIDTH;
-    s_saver_dsc.header.h = OCTO_PHOTOS_HEIGHT;
-    s_saver_dsc.header.stride = OCTO_PHOTOS_WIDTH * 2;
-    s_saver_dsc.data_size = OCTO_PHOTOS_WIDTH * OCTO_PHOTOS_HEIGHT * 2;
-    s_saver_dsc.data = pixels;
-    lv_image_set_src(s_saver_image, &s_saver_dsc);
+    size_t waiting = 0;
+    for (size_t index = 0; index < s_cache_count; ++index) {
+        if (saver_item_waiting(s_cache[index].title)) {
+            ++waiting;
+        }
+    }
+    return waiting;
 }
 
 static void refresh_saver_badge(void)
 {
-    if (s_saver_badge == NULL || s_saver_badge_label == NULL) {
+    if (s_saver_badge == NULL || s_saver_badge_label == NULL || s_saver_badge_dot == NULL) {
         return;
     }
-    if (s_cache_count == 0) {
-        set_hidden(s_saver_badge, true);
-        return;
-    }
-    lv_label_set_text_fmt(s_saver_badge_label, "未读 %d", (int)s_cache_count);
     set_hidden(s_saver_badge, false);
+    if (!s_authenticated) {
+        set_hidden(s_saver_badge_dot, true);
+        lv_obj_set_style_text_color(s_saver_badge_label, COLOR_MUTED, LV_PART_MAIN);
+        lv_label_set_text(s_saver_badge_label, s_paired ? "等待重连" : "Anyvia");
+        return;
+    }
+    const size_t waiting = saver_waiting_count();
+    if (waiting > 0) {
+        set_hidden(s_saver_badge_dot, false);
+        lv_obj_set_style_bg_color(s_saver_badge_dot, COLOR_ACCENT, LV_PART_MAIN);
+        lv_obj_set_style_text_color(s_saver_badge_label, COLOR_ACCENT, LV_PART_MAIN);
+        lv_label_set_text_fmt(s_saver_badge_label, "等待你确认 · %u", (unsigned)waiting);
+        return;
+    }
+    if (s_cache_count > 0) {
+        set_hidden(s_saver_badge_dot, false);
+        lv_obj_set_style_bg_color(s_saver_badge_dot, COLOR_ACCENT, LV_PART_MAIN);
+        lv_obj_set_style_text_color(s_saver_badge_label, COLOR_ACCENT, LV_PART_MAIN);
+        lv_label_set_text_fmt(s_saver_badge_label, "%u 项待查看", (unsigned)s_cache_count);
+        return;
+    }
+    set_hidden(s_saver_badge_dot, true);
+    lv_obj_set_style_text_color(s_saver_badge_label, COLOR_FAINT, LV_PART_MAIN);
+    lv_label_set_text(s_saver_badge_label, "Anyvia · 安静");
 }
 
 static const octo_quota_window_t *pick_saver_window(const octo_quota_account_t *account)
@@ -1858,97 +2049,121 @@ static void refresh_saver_nowplaying(void)
     set_hidden(s_saver_nowplaying, false);
 }
 
+static lv_color_t saver_canvas_color(void)
+{
+    return octo_theme_skin() == OCTO_SKIN_NIGHT ? lv_color_hex(OCTO_SAVER_DARK_CHARCOAL)
+                                                : COLOR_BG;
+}
+
 static void refresh_timepiece(bool force)
 {
-    if (s_time_row == NULL || s_date_row == NULL) {
+    (void)force;
+    if (s_time_row == NULL || s_ambient_date == NULL) {
         return;
     }
+    set_hidden(s_date_row, true);
+    set_hidden(s_ambient_waiting, true);
+    set_hidden(s_ambient_meta, true);
+    set_hidden(s_saver_usage, true);
+    set_hidden(s_saver_nowplaying, true);
+    set_hidden(s_time_row, false);
+    set_hidden(s_ambient_date, false);
+
     time_t now;
     if (!clock_synced(&now)) {
         s_saver_weekday[0] = '\0';
-        set_hidden(s_date_row, true);
-        set_hidden(s_time_row, true);
-        set_hidden(s_ambient_waiting, false);
-        refresh_saver_usage();
-        refresh_saver_meta();
-        refresh_saver_nowplaying();
+        strlcpy(s_saver_clock_str, "--:--", sizeof(s_saver_clock_str));
+        for (int index = 0; index < 4; ++index) {
+            set_hidden(s_ambient_digits[index], true);
+            set_hidden(s_ambient_dashes[index], false);
+        }
+        lv_obj_set_style_text_color(s_ambient_date, COLOR_MUTED, LV_PART_MAIN);
+        lv_label_set_text(s_ambient_date, "等待校时");
         return;
     }
 
     const time_t local = now + (time_t)CONFIG_OCTO_TZ_OFFSET_MINUTES * 60;
     struct tm broken_down;
     gmtime_r(&local, &broken_down);
-    char hhmm[6];
-    snprintf(hhmm, sizeof(hhmm), "%02d:%02d", broken_down.tm_hour, broken_down.tm_min);
+    snprintf(s_saver_clock_str, sizeof(s_saver_clock_str), "%02d:%02d",
+             broken_down.tm_hour, broken_down.tm_min);
     const char *weekday = s_weekday_names[broken_down.tm_wday % 7];
-
-    set_hidden(s_date_row, false);
-    set_hidden(s_time_row, false);
-    set_hidden(s_ambient_waiting, true);
+    strlcpy(s_saver_weekday, weekday, sizeof(s_saver_weekday));
     set_pair_value(s_date_month[0], s_date_month[1], broken_down.tm_mon + 1);
     set_pair_value(s_date_day[0], s_date_day[1], broken_down.tm_mday);
-    char glyph[2] = { hhmm[0], '\0' };
-    lv_label_set_text(s_ambient_digits[0], glyph);
-    glyph[0] = hhmm[1];
-    lv_label_set_text(s_ambient_digits[1], glyph);
-    glyph[0] = hhmm[3];
-    lv_label_set_text(s_ambient_digits[2], glyph);
-    glyph[0] = hhmm[4];
-    lv_label_set_text(s_ambient_digits[3], glyph);
-    (void)force;
-    strlcpy(s_saver_weekday, weekday, sizeof(s_saver_weekday));
-    refresh_saver_usage();
-    refresh_saver_meta();
-    refresh_saver_nowplaying();
+
+    const int digit_offsets[4] = { 0, 1, 3, 4 };
+    for (int index = 0; index < 4; ++index) {
+        char glyph[2] = { s_saver_clock_str[digit_offsets[index]], '\0' };
+        lv_label_set_text(s_ambient_digits[index], glyph);
+        set_hidden(s_ambient_digits[index], false);
+        set_hidden(s_ambient_dashes[index], true);
+    }
+
+    char weather[OCTO_WEATHER_TEXT_MAX];
+    weather[0] = '\0';
+    const bool have_weather = octo_weather_copy(weather, sizeof(weather)) && weather[0] != '\0';
+    lv_obj_set_style_text_color(s_ambient_date, COLOR_TEXT, LV_PART_MAIN);
+    if (have_weather) {
+        lv_label_set_text_fmt(s_ambient_date, "%d月%d日 %s · %s",
+                              broken_down.tm_mon + 1, broken_down.tm_mday, weekday, weather);
+    } else {
+        lv_label_set_text_fmt(s_ambient_date, "%d月%d日 %s",
+                              broken_down.tm_mon + 1, broken_down.tm_mday, weekday);
+    }
+    (void)saver_has_usage;
+    (void)refresh_saver_usage;
+    (void)refresh_saver_meta;
+    (void)refresh_saver_nowplaying;
 }
 
 static void layout_timepiece(bool with_photo)
 {
-    if (s_timepiece == NULL || s_saver_stage == NULL) {
+    (void)with_photo;
+    if (s_saver == NULL || s_timepiece == NULL || s_saver_stage == NULL) {
         return;
     }
-    const bool with_usage = saver_has_usage();
-    set_hidden(s_saver_image, !with_photo);
-    set_hidden(s_saver_veil, !with_photo);
+    lv_obj_set_style_bg_color(s_saver, saver_canvas_color(), LV_PART_MAIN);
+    set_hidden(s_saver_image, true);
+    set_hidden(s_saver_veil, true);
     set_hidden(s_timepiece_ring, true);
-    set_hidden(s_saver_usage, !with_usage);
-    if (s_saver_veil != NULL) {
-        lv_obj_set_style_bg_opa(s_saver_veil, LV_OPA_40, LV_PART_MAIN);
-    }
+    set_hidden(s_date_row, true);
+    set_hidden(s_ambient_waiting, true);
+    set_hidden(s_ambient_meta, true);
+    set_hidden(s_saver_usage, true);
+    set_hidden(s_saver_nowplaying, true);
 
-    lv_obj_set_flex_align(s_timepiece, LV_FLEX_ALIGN_START,
-                          with_usage ? LV_FLEX_ALIGN_START : LV_FLEX_ALIGN_CENTER,
-                          with_usage ? LV_FLEX_ALIGN_START : LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(s_timepiece, 28, LV_PART_MAIN);
-    if (s_clock_stack != NULL) {
-        lv_obj_set_flex_align(s_clock_stack, LV_FLEX_ALIGN_START,
-                              with_usage ? LV_FLEX_ALIGN_START : LV_FLEX_ALIGN_CENTER,
-                              with_usage ? LV_FLEX_ALIGN_START : LV_FLEX_ALIGN_CENTER);
-    }
-    style_saver_panel(s_timepiece, with_photo, with_usage ? 28 : 40);
+    /* 62 : 38 Horizontal Braun Desk Chronometer (1280x720, top-right (1209,56) unobstructed):
+     * Left Zone:  x = 76..760  (w = 684), y = 286..434 (h = 148, vertically centered)
+     * Divider:    x = 780..782 (w = 2),   y = 296..424 (h = 128)
+     * Right Zone: x = 804..1176 (w = 372), y = 292..428 (h = 136) */
+    lv_obj_set_pos(s_saver_stage, 76, 286);
+    lv_obj_set_size(s_saver_stage, 684, OCTO_SAVER_DIGIT_H);
+    lv_obj_set_pos(s_timepiece, 0, 0);
+    lv_obj_set_size(s_timepiece, 684, OCTO_SAVER_DIGIT_H);
+    style_saver_panel(s_timepiece, false, 0);
     style_saver_panel(s_saver_usage, false, 0);
-    style_saver_usage_cards(with_photo);
-    style_saver_nowplaying(with_photo);
-    set_hidden(s_saver_nowplaying, !saver_has_now_playing(NULL));
-
-    if (with_usage) {
-        lv_obj_set_size(s_saver_stage, OCTO_SAVER_STAGE_W, LV_SIZE_CONTENT);
-        lv_obj_set_flex_align(s_saver_stage, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
-                              LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_width(s_saver_usage, OCTO_SAVER_USAGE_W);
-    } else {
-        lv_obj_set_size(s_saver_stage, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-        lv_obj_set_flex_align(s_saver_stage, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
-                              LV_FLEX_ALIGN_CENTER);
+    style_saver_usage_cards(false);
+    style_saver_nowplaying(false);
+    if (s_saver_divider != NULL) {
+        lv_obj_set_pos(s_saver_divider, 780, 296);
+        lv_obj_set_size(s_saver_divider, 2, 128);
+        lv_obj_set_style_bg_color(s_saver_divider, COLOR_LINE, LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(s_saver_divider, LV_OPA_70, LV_PART_MAIN);
+        set_hidden(s_saver_divider, false);
     }
-    lv_obj_set_size(s_timepiece, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-    lv_obj_align(s_saver_stage, LV_ALIGN_CENTER, 0, 0);
+    if (s_saver_right != NULL) {
+        lv_obj_set_pos(s_saver_right, 804, 292);
+        lv_obj_set_size(s_saver_right, 372, 136);
+        set_hidden(s_saver_right, false);
+    }
 }
 
 static void hide_screensaver(void)
 {
     s_idle_seconds=0;
     lv_display_trigger_activity(NULL);
+    octo_ambient_hide();
     if (!s_saver_shown) {
         octo_photos_set_active(false);
         s_wake_chime_pending = false;
@@ -1973,25 +2188,55 @@ static void show_screensaver(void)
     if (s_saver == NULL || octo_page_hidden(OCTO_PAGE_SAVER)) {
         return;
     }
-    const bool with_photo = octo_photos_available() && octo_theme_photos();
     s_saver_shown = true;
-    layout_timepiece(with_photo);
+    octo_photos_set_active(false);
+    octo_ambient_hide();
+    layout_timepiece(false);
     set_hidden(s_saver, false);
     lv_obj_move_foreground(s_saver);
-    octo_photos_set_active(with_photo);
-    refresh_saver_frame();
     refresh_timepiece(true);
     refresh_saver_badge();
-    octo_ambient_set_navigation(ambient_navigate);
-    octo_ambient_show(s_saver, ambient_leave);
 }
 
 static void saver_click_event(lv_event_t *event)
 {
     (void)event;
+    if (octo_ambient_is_editing()) {
+        return;
+    }
     s_idle_seconds = 0;
     s_wake_chime_pending = true;
     hide_screensaver();
+    if ((!s_paired && !s_authenticated && s_pair_has_code) || s_view == OCTO_VIEW_PAIRING) {
+        octo_ui_set_view(OCTO_VIEW_PAIRING);
+        render_pair_view();
+        return;
+    }
+    go_root(s_last_root_view);
+}
+
+static void saver_badge_click_event(lv_event_t *event)
+{
+    lv_event_stop_bubbling(event);
+    if (octo_ambient_is_editing()) {
+        return;
+    }
+    s_idle_seconds = 0;
+    s_wake_chime_pending = true;
+    if (s_authenticated && s_cache_count > 0) {
+        hide_screensaver();
+        s_detail_id[0] = '\0';
+        hide_banner();
+        memset(&s_personal, 0, sizeof(s_personal));
+        if (s_list_history) {
+            s_list_history = false;
+            submit(OCTO_UI_ACTION_PAGE_FIRST, NULL, NULL);
+        }
+        render_inbox();
+        octo_ui_set_view(OCTO_VIEW_LIST);
+        return;
+    }
+    saver_click_event(NULL);
 }
 
 static void saver_nowplaying_click(lv_event_t *event)
@@ -2034,15 +2279,14 @@ static void clock_timer(lv_timer_t *timer)
         refresh_bgm_card();
     }
     if (s_saver_shown) {
-        refresh_saver_frame();
         refresh_timepiece(false);
         refresh_saver_badge();
         octo_ambient_tick();
-    } else if (octo_assistant_ui_is_open()) {
-        /* Only an untouched ready voice page may sleep; never cover drafts or replies. */
+    } else if (s_view == OCTO_VIEW_VOICE || octo_assistant_ui_is_open() ||
+               s_view == OCTO_VIEW_PAIRING || input_busy()) {
+        /* Active-Work Hold (§4.3): never auto-enter standby while Voice assistant
+         * is open/recording/transcribing/drafting or while pairing is in progress. */
         s_idle_seconds = 0;
-        uint32_t idle = octo_theme_idle_sec();
-        if (idle && octo_assistant_ui_can_idle() && lv_display_get_inactive_time(NULL) >= idle*1000) show_screensaver();
     } else if (is_root_view(s_view)) {
         s_idle_seconds += 1;
         const uint32_t idle_sec = octo_theme_idle_sec();
@@ -2054,63 +2298,70 @@ static void clock_timer(lv_timer_t *timer)
 static void header_ambient_event(lv_event_t *event){(void)event;octo_ui_open_ambient();}
 static void create_header(lv_obj_t *screen)
 {
-    lv_obj_t *header=make_container(screen,1200,64);
-    lv_obj_set_pos(header,40,24);
-    s_brand_box=make_container(header,224,64);
-    s_brand_mark=octo_brand_create(s_brand_box);lv_obj_align(s_brand_mark,LV_ALIGN_LEFT_MID,0,0);
-    s_brand_label=make_label(s_brand_box,"Anyvia",COLOR_INK);
-    lv_obj_set_style_text_font(s_brand_label,&lv_font_octo_ui_32,0);
-    lv_obj_align(s_brand_label,LV_ALIGN_LEFT_MID,60,0);
-    s_back_button=make_button(header,"返回",false,112,button_event,(void*)(uintptr_t)OCTO_UI_ACTION_BACK);
-    lv_obj_set_pos(s_back_button,376,0);
-    lv_obj_set_height(s_back_button,64);
-    s_view_title=make_label(header,"详情",COLOR_INK);
-    lv_obj_set_style_text_font(s_view_title,&lv_font_octo_ui_32,0);
-    lv_obj_set_pos(s_view_title,512,12);lv_obj_set_width(s_view_title,176);
-    lv_obj_t *meta=s_header_meta=make_container(header,608,64);
-    lv_obj_set_pos(meta,360,0);make_flex_row(meta,12);
-    lv_obj_set_flex_align(meta,LV_FLEX_ALIGN_END,LV_FLEX_ALIGN_CENTER,LV_FLEX_ALIGN_CENTER);
-    s_status_dot=lv_obj_create(meta);lv_obj_remove_style_all(s_status_dot);
-    lv_obj_set_size(s_status_dot,8,8);lv_obj_set_style_radius(s_status_dot,LV_RADIUS_CIRCLE,0);
-    lv_obj_set_style_bg_opa(s_status_dot,LV_OPA_COVER,0);
-    s_status=make_label(meta,"正在连接",COLOR_MUTED);lv_obj_set_size(s_status,370,48);
-    lv_label_set_long_mode(s_status,LV_LABEL_LONG_DOT);
-    lv_obj_set_style_text_align(s_status,LV_TEXT_ALIGN_RIGHT,0);
-    lv_obj_t *clock=make_container(meta,184,64);
-    s_header_time=make_label(clock,"--:--",COLOR_INK);lv_obj_align(s_header_time,LV_ALIGN_TOP_RIGHT,0,0);
-    s_header_date=make_label(clock,"",COLOR_MUTED);lv_obj_set_style_text_font(s_header_date,&lv_font_octo_ui_22,0);
-    lv_obj_set_size(s_header_date,184,26);lv_label_set_long_mode(s_header_date,LV_LABEL_LONG_DOT);
-    lv_obj_align(s_header_date,LV_ALIGN_BOTTOM_RIGHT,0,0);
-    s_header_ambient=make_button(header,"待机",false,96,header_ambient_event,NULL);
-    lv_obj_align(s_header_ambient,LV_ALIGN_RIGHT_MID,-80,0);
-    lv_obj_t *line=make_container(screen,1200,1);lv_obj_set_pos(line,40,104);
-    lv_obj_set_style_bg_opa(line,LV_OPA_COVER,0);lv_obj_set_style_bg_color(line,COLOR_LINE,0);
+    lv_obj_t *header = s_header = make_container(screen, 1112, 64);
+    lv_obj_set_pos(header, 40, 24);
+    s_brand_box = make_container(header, 212, 64);
+    s_brand_mark = octo_brand_create(s_brand_box);
+    lv_obj_align(s_brand_mark, LV_ALIGN_LEFT_MID, 0, 0);
+    s_brand_label = make_label(s_brand_box, "Anyvia", COLOR_INK);
+    lv_obj_set_style_text_font(s_brand_label, &lv_font_octo_ui_32, 0);
+    lv_obj_align(s_brand_label, LV_ALIGN_LEFT_MID, 60, 0);
+    s_back_button = make_button(header, "返回", false, 120, button_event,
+                                (void *)(uintptr_t)OCTO_UI_ACTION_BACK);
+    lv_obj_set_pos(s_back_button, 232, 0);
+    lv_obj_set_height(s_back_button, 64);
+    s_view_title = make_label(header, "详情", COLOR_INK);
+    lv_obj_set_style_text_font(s_view_title, &lv_font_octo_ui_32, 0);
+    lv_obj_set_pos(s_view_title, 372, 12);
+    lv_obj_set_width(s_view_title, 160);
+    lv_obj_t *meta = s_header_meta = make_container(header, 560, 64);
+    lv_obj_set_pos(meta, 552, 0);
+    make_flex_row(meta, 12);
+    lv_obj_set_flex_align(meta, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    s_status_dot = lv_obj_create(meta);
+    lv_obj_remove_style_all(s_status_dot);
+    lv_obj_set_size(s_status_dot, 8, 8);
+    lv_obj_set_style_radius(s_status_dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(s_status_dot, LV_OPA_COVER, 0);
+    s_status = make_label(meta, "正在连接", COLOR_MUTED);
+    lv_obj_set_size(s_status, 340, 48);
+    lv_label_set_long_mode(s_status, LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_align(s_status, LV_TEXT_ALIGN_RIGHT, 0);
+    lv_obj_t *clock = make_container(meta, 184, 64);
+    s_header_time = make_label(clock, "--:--", COLOR_INK);
+    lv_obj_align(s_header_time, LV_ALIGN_TOP_RIGHT, 0, 0);
+    s_header_date = make_label(clock, "", COLOR_MUTED);
+    lv_obj_set_style_text_font(s_header_date, &lv_font_octo_ui_22, 0);
+    lv_obj_set_size(s_header_date, 184, 26);
+    lv_label_set_long_mode(s_header_date, LV_LABEL_LONG_DOT);
+    lv_obj_align(s_header_date, LV_ALIGN_BOTTOM_RIGHT, 0, 0);
+    s_header_line = make_container(screen, 1200, 1);
+    lv_obj_set_pos(s_header_line, 40, 96);
+    lv_obj_set_style_bg_opa(s_header_line, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(s_header_line, COLOR_LINE, 0);
+    set_hidden(s_header, true);
+    set_hidden(s_header_line, true);
 }
-
-
-/* 事项页顶部 hero：有未读才出现的 accent 填充大卡（深字浅底），左为大号未读数，
- * 右为最近一条时刻；没有未读时让位给平静的环形空态。 */
-static void personal_close(lv_event_t *event){(void)event;octo_ui_open_voice();}
 
 static void render_personal(void)
 {
     if(!s_personal_text)return;
     lv_obj_clean(s_personal_text);
     if(!s_personal.count){
-        lv_obj_t *card=lv_obj_create(s_personal_text);lv_obj_set_size(card,1200,240);style_card(card);
+        lv_obj_t *card=lv_obj_create(s_personal_text);lv_obj_set_size(card,1080,240);style_card(card);
         lv_obj_set_style_pad_all(card,32,0);lv_obj_set_flex_flow(card,LV_FLEX_FLOW_COLUMN);lv_obj_set_style_pad_row(card,24,0);
         lv_obj_t *title=make_label(card,!s_online?"连接中断，摘要已清空":s_personal.authorized?"暂时没有共享摘要":"等待共享许可",COLOR_INK);
         lv_obj_set_style_text_font(title,octo_design_font(2),0);
         lv_obj_t *note=make_label(card,s_personal.authorized?"在本人设备共享后，这里会显示标签与状态。":"只显示你明确共享到这台设备的内容。",COLOR_MUTED);
-        lv_obj_set_width(note,1100);lv_label_set_long_mode(note,LV_LABEL_LONG_WRAP);
+        lv_obj_set_width(note,980);lv_label_set_long_mode(note,LV_LABEL_LONG_WRAP);
         return;
     }
     for(unsigned i=0;i<s_personal.count;i++){
         const octo_summary_case_t *item=&s_personal.cases[i];
-        lv_obj_t *row=lv_obj_create(s_personal_text);lv_obj_set_size(row,1200,LV_SIZE_CONTENT);
+        lv_obj_t *row=lv_obj_create(s_personal_text);lv_obj_set_size(row,1080,LV_SIZE_CONTENT);
         lv_obj_set_style_min_height(row,88,0);style_card(row);lv_obj_set_style_pad_all(row,24,0);
         make_flex_row(row,24);lv_obj_clear_flag(row,LV_OBJ_FLAG_SCROLLABLE|LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_t *label=make_label(row,item->label,COLOR_INK);lv_obj_set_width(label,850);
+        lv_obj_t *label=make_label(row,item->label,COLOR_INK);lv_obj_set_width(label,740);
         lv_obj_set_style_text_font(label,octo_design_font(1),0);lv_label_set_long_mode(label,LV_LABEL_LONG_WRAP);
         const char *state=octo_summary_state(item->state);
         label=make_label(row,state?state:"状态未知",COLOR_MUTED);lv_obj_set_flex_grow(label,1);
@@ -2122,10 +2373,11 @@ void octo_ui_open_personal(void)
 {
     hide_screensaver();
     if(!s_personal_panel){
-        s_personal_panel=make_container(lv_screen_active(),1200,464);lv_obj_set_pos(s_personal_panel,40,124);
-        lv_obj_t *title=make_label(s_personal_panel,"个人摘要",COLOR_INK);lv_obj_set_style_text_font(title,&lv_font_octo_ui_32,0);
-        lv_obj_t *scope=make_label(s_personal_panel,"只读共享 · 标签与状态",COLOR_MUTED);lv_obj_align(scope,LV_ALIGN_TOP_RIGHT,0,8);
-        s_personal_text=make_container(s_personal_panel,1200,400);lv_obj_set_pos(s_personal_text,0,64);
+        s_personal_panel=make_container(lv_screen_active(),1080,672);lv_obj_set_pos(s_personal_panel,168,24);
+        lv_obj_t *title=make_label(s_personal_panel,"个人摘要",COLOR_INK);lv_obj_set_pos(title,0,8);lv_obj_set_style_text_font(title,&lv_font_octo_ui_32,0);
+        lv_obj_add_flag(title,LV_OBJ_FLAG_USER_4);
+        lv_obj_t *scope=make_label(s_personal_panel,"只读共享 · 标签与状态",COLOR_MUTED);lv_obj_set_pos(scope,200,14);
+        s_personal_text=make_container(s_personal_panel,1080,596);lv_obj_set_pos(s_personal_text,0,76);
         lv_obj_set_flex_flow(s_personal_text,LV_FLEX_FLOW_COLUMN);lv_obj_set_style_pad_row(s_personal_text,12,0);
         lv_obj_add_flag(s_personal_text,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(s_personal_text,LV_DIR_VER);
     }
@@ -2133,11 +2385,10 @@ void octo_ui_open_personal(void)
     s_personal_poll=lv_tick_get();submit(OCTO_UI_ACTION_PERSONAL_REFRESH,NULL,NULL);
 }
 
-static void personal_open(lv_event_t *event){(void)event;octo_ui_open_personal();}
 void octo_ui_open_attention(void){hide_screensaver();memset(&s_personal,0,sizeof(s_personal));octo_ui_set_view(OCTO_VIEW_LIST);render_inbox();submit(OCTO_UI_ACTION_PAGE_FIRST,NULL,NULL);}
 void octo_ui_open_usage(void){hide_screensaver();octo_ui_set_view(OCTO_VIEW_USAGE);}
 
-void octo_ui_open_ambient(void){if(!octo_audio_is_recording()&&(!octo_assistant_ui_is_open()||octo_assistant_ui_can_idle()))show_screensaver();}
+void octo_ui_open_ambient(void){if(!input_busy()&&s_view!=OCTO_VIEW_PAIRING&&(!octo_assistant_ui_is_open()||octo_assistant_ui_can_idle()))show_screensaver();}
 void octo_ui_open_voice(void){hide_screensaver();octo_ui_set_view(OCTO_VIEW_VOICE);octo_assistant_ui_open();}
 void octo_ui_open_consumption(void){hide_screensaver();octo_ui_set_view(OCTO_VIEW_CONSUMPTION);}
 void octo_ui_open_settings(void){hide_screensaver();octo_ui_set_view(OCTO_VIEW_SETTINGS);}
@@ -2152,26 +2403,70 @@ void octo_ui_focus_navigation(bool visible){
         if(!s_saver_shown)lv_obj_move_foreground(s_nav);
     }
 }
-void octo_ui_open_ambient_editor(void){if(!octo_audio_is_recording()){show_screensaver();octo_ambient_edit();}}
+void octo_ui_open_ambient_editor(void){if(!octo_audio_is_recording()){show_screensaver();octo_ambient_set_navigation(ambient_navigate);octo_ambient_show(s_saver,ambient_leave);octo_ambient_edit();}}
 static void create_inbox_page(lv_obj_t *screen)
 {
-    s_page_inbox=make_container(screen,1200,464);lv_obj_set_pos(s_page_inbox,40,124);
-    s_hero=make_container(s_page_inbox,1200,64);
-    lv_obj_t *title=make_label(s_hero,"提醒",COLOR_INK);lv_obj_set_style_text_font(title,&lv_font_octo_ui_32,0);
-    s_hero_count=make_label(s_hero,"",COLOR_MUTED);lv_obj_set_pos(s_hero_count,112,5);
-    s_hero_recent=make_label(s_hero,"",COLOR_MUTED);lv_obj_align(s_hero_recent,LV_ALIGN_TOP_RIGHT,0,5);
-    s_list=make_container(s_page_inbox,1200,306);lv_obj_set_pos(s_list,0,72);
-    lv_obj_set_flex_flow(s_list,LV_FLEX_FLOW_COLUMN);lv_obj_set_style_pad_row(s_list,8,0);
-    lv_obj_add_flag(s_list,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(s_list,LV_DIR_VER);
-    lv_obj_t *pager=make_container(s_page_inbox,1200,64);lv_obj_set_pos(pager,0,394);make_flex_row(pager,16);
-    make_button(pager,"刷新第一页",false,240,button_event,(void*)OCTO_UI_ACTION_PAGE_FIRST);
-    make_button(pager,"下一页",false,180,button_event,(void*)OCTO_UI_ACTION_PAGE_NEXT);
-    make_button(pager,"未读 / 含历史",false,280,button_event,(void*)OCTO_UI_ACTION_HISTORY);
-    s_empty=make_container(s_page_inbox,1200,306);lv_obj_set_pos(s_empty,0,72);
-    lv_obj_set_flex_flow(s_empty,LV_FLEX_FLOW_COLUMN);lv_obj_set_flex_align(s_empty,LV_FLEX_ALIGN_CENTER,LV_FLEX_ALIGN_START,LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_all(s_empty,32,0);lv_obj_set_style_pad_row(s_empty,24,0);style_card(s_empty);
-    s_empty_title=make_label(s_empty,"本页没有提醒",COLOR_INK);lv_obj_set_style_text_font(s_empty_title,&lv_font_octo_ui_32,0);
-    s_empty_hint=make_label(s_empty,"可以刷新第一页，或继续查看下一页。",COLOR_MUTED);
+    s_page_inbox = make_container(screen, 1080, 672);
+    lv_obj_set_pos(s_page_inbox, 168, 24);
+    lv_obj_t *title = make_label(s_page_inbox, "事项", COLOR_INK);
+    lv_obj_set_pos(title, 0, 8);
+    lv_obj_set_style_text_font(title, &lv_font_octo_ui_32, 0);
+    lv_obj_add_flag(title, LV_OBJ_FLAG_USER_4);
+
+    lv_obj_t *body = make_container(s_page_inbox, 1080, 596);
+    lv_obj_set_pos(body, 0, 76);
+    lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(body, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_row(body, 14, 0);
+
+    s_hero = lv_obj_create(body);
+    lv_obj_set_size(s_hero, 1080, 60);
+    make_flex_row(s_hero, 16);
+    lv_obj_set_flex_align(s_hero, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_hor(s_hero, 24, 0);
+    lv_obj_set_style_radius(s_hero, THEME_RADIUS, 0);
+    lv_obj_set_style_bg_color(s_hero, COLOR_ACCENT_SOFT, 0);
+    lv_obj_set_style_bg_opa(s_hero, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(s_hero, 0, 0);
+    lv_obj_set_style_shadow_width(s_hero, 0, 0);
+    lv_obj_clear_flag(s_hero, LV_OBJ_FLAG_SCROLLABLE);
+    s_hero_count = make_label(s_hero, "", COLOR_ACCENT);
+    lv_obj_set_style_text_font(s_hero_count, &lv_font_octo_ui_29, 0);
+    s_hero_recent = make_label(s_hero, "", COLOR_MUTED);
+    lv_obj_set_style_text_font(s_hero_recent, &lv_font_octo_ui_25, 0);
+    set_hidden(s_hero, true);
+
+    s_list = make_container(body, 1080, 0);
+    lv_obj_set_flex_grow(s_list, 1);
+    lv_obj_set_flex_flow(s_list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(s_list, 10, 0);
+    lv_obj_add_flag(s_list, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scroll_dir(s_list, LV_DIR_VER);
+
+    s_empty = make_container(body, 1080, 0);
+    lv_obj_set_flex_grow(s_empty, 1);
+    lv_obj_set_flex_flow(s_empty, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(s_empty, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_all(s_empty, 36, 0);
+    lv_obj_set_style_pad_row(s_empty, 20, 0);
+    style_card(s_empty);
+    s_empty_title = make_label(s_empty, "当前没有待办事项", COLOR_INK);
+    lv_obj_set_style_text_font(s_empty_title, &lv_font_octo_ui_32, 0);
+    s_empty_hint = make_label(s_empty, "可以刷新第一页，或切换查看历史记录。", COLOR_MUTED);
+    lv_obj_set_style_text_font(s_empty_hint, &lv_font_octo_ui_25, 0);
+
+    lv_obj_t *pager = make_container(body, 1080, 68);
+    make_flex_row(pager, 16);
+    lv_obj_t *btn_first = make_button(pager, "刷新第一页", false, 240, button_event,
+                                      (void *)OCTO_UI_ACTION_PAGE_FIRST);
+    lv_obj_set_height(btn_first, 68);
+    lv_obj_t *btn_next = make_button(pager, "下一页", false, 180, button_event,
+                                     (void *)OCTO_UI_ACTION_PAGE_NEXT);
+    lv_obj_set_height(btn_next, 68);
+    lv_obj_t *btn_hist = make_button(pager, "未读 / 含历史", false, 280, button_event,
+                                     (void *)OCTO_UI_ACTION_HISTORY);
+    lv_obj_set_height(btn_hist, 68);
     bind_root_gestures(s_page_inbox);
 }
 
@@ -2261,7 +2556,7 @@ static void create_bgm_card(lv_obj_t *parent)
 {
     lv_obj_t *music = lv_obj_create(parent);
     s_bgm_card = music;
-    lv_obj_set_size(music, 1200, 80);
+    lv_obj_set_size(music, 1080, 80);
     make_flex_row(music, 12);
     lv_obj_set_flex_align(music, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_hor(music, 16, LV_PART_MAIN);
@@ -2332,18 +2627,18 @@ static void render_consumption(void)
     lv_obj_set_style_text_font(label,known?&lv_font_consumption_64:&lv_font_octo_ui_32,0);
     label=make_label(s_consumption_plot,s_consumption_money?"费用 / USD":"Token",COLOR_MUTED);lv_obj_set_pos(label,24,168);
     if(known)octo_glance_number(number,sizeof(number),maximum,s_consumption_money);else number[0]=0;
-    label=make_label(s_consumption_plot,number,COLOR_MUTED);lv_obj_set_pos(label,360,8);lv_obj_set_style_text_font(label,&lv_font_octo_ui_22,0);
-    lv_obj_t *line=make_container(s_consumption_plot,816,1);lv_obj_set_pos(line,360,232);lv_obj_set_style_bg_color(line,COLOR_LINE,0);lv_obj_set_style_bg_opa(line,LV_OPA_COVER,0);
+    label=make_label(s_consumption_plot,number,COLOR_MUTED);lv_obj_set_pos(label,340,8);lv_obj_set_style_text_font(label,&lv_font_octo_ui_22,0);
+    lv_obj_t *line=make_container(s_consumption_plot,716,1);lv_obj_set_pos(line,340,232);lv_obj_set_style_bg_color(line,COLOR_LINE,0);lv_obj_set_style_bg_opa(line,LV_OPA_COVER,0);
     if(available)for(int i=0;i<30;i++){
         const octo_glance_day_t *day=&view.days[i];bool has=s_consumption_money?day->cost_known:day->tokens_known;
         uint64_t value=s_consumption_money?day->usd_micro:day->tokens;
         if(!has||!value)continue;
         int height=(int)((double)value/(double)maximum*180);
-        lv_obj_t *bar=make_container(s_consumption_plot,18,LV_MAX(1,height));lv_obj_set_pos(bar,366+i*27,232-height);
+        lv_obj_t *bar=make_container(s_consumption_plot,16,LV_MAX(1,height));lv_obj_set_pos(bar,344+i*24,232-height);
         lv_obj_set_style_bg_color(bar,COLOR_ACCENT,0);lv_obj_set_style_bg_opa(bar,s_consumption_day<0||s_consumption_day==i?LV_OPA_COVER:LV_OPA_40,0);lv_obj_set_style_radius(bar,3,0);
     }
-    label=make_label(s_consumption_plot,view.days[0].date,COLOR_MUTED);lv_obj_set_pos(label,360,248);lv_obj_set_style_text_font(label,&lv_font_octo_ui_22,0);
-    label=make_label(s_consumption_plot,view.days[29].date,COLOR_MUTED);lv_obj_set_size(label,200,32);lv_obj_set_pos(label,976,248);lv_obj_set_style_text_font(label,&lv_font_octo_ui_22,0);lv_obj_set_style_text_align(label,LV_TEXT_ALIGN_RIGHT,0);
+    label=make_label(s_consumption_plot,view.days[0].date,COLOR_MUTED);lv_obj_set_pos(label,340,248);lv_obj_set_style_text_font(label,&lv_font_octo_ui_22,0);
+    label=make_label(s_consumption_plot,view.days[29].date,COLOR_MUTED);lv_obj_set_size(label,200,32);lv_obj_set_pos(label,856,248);lv_obj_set_style_text_font(label,&lv_font_octo_ui_22,0);lv_obj_set_style_text_align(label,LV_TEXT_ALIGN_RIGHT,0);
 }
 static void consumption_source_event(lv_event_t *event)
 {
@@ -2358,58 +2653,89 @@ static void consumption_plot_event(lv_event_t *event)
 {
     (void)event;lv_indev_t *input=lv_indev_active();if(!input)return;
     lv_point_t point;lv_indev_get_point(input,&point);lv_area_t area;lv_obj_get_coords(s_consumption_plot,&area);
-    int x=point.x-area.x1-360;if(x<0||x>=816)return;
-    int day=LV_CLAMP(0,x/27,29);s_consumption_day=s_consumption_day==day?-1:day;
+    int x=point.x-area.x1-340;if(x<0||x>=716)return;
+    int day=LV_CLAMP(0,x/24,29);s_consumption_day=s_consumption_day==day?-1:day;
     lv_async_call(consumption_redraw,NULL);
 }
 static void create_consumption_page(lv_obj_t *screen)
 {
-    s_page_consumption=make_container(screen,1200,464);lv_obj_set_pos(s_page_consumption,40,124);
-    lv_obj_t *title=make_label(s_page_consumption,"消耗",COLOR_INK);lv_obj_set_style_text_font(title,&lv_font_octo_ui_32,0);
-    s_consumption_source=make_button(s_page_consumption,"来源：合计",false,416,consumption_source_event,NULL);lv_obj_set_pos(s_consumption_source,0,52);
-    s_consumption_mode=make_button(s_page_consumption,"Token",false,208,consumption_mode_event,NULL);lv_obj_set_pos(s_consumption_mode,432,52);
-    s_consumption_date=make_button(s_page_consumption,"日期：最近 30 天",false,544,consumption_date_event,NULL);lv_obj_set_pos(s_consumption_date,656,52);
-    s_consumption_plot=make_container(s_page_consumption,1200,296);lv_obj_set_pos(s_consumption_plot,0,128);lv_obj_add_flag(s_consumption_plot,LV_OBJ_FLAG_CLICKABLE);
+    s_page_consumption=make_container(screen,1080,672);lv_obj_set_pos(s_page_consumption,168,24);
+    lv_obj_t *title=make_label(s_page_consumption,"消耗",COLOR_INK);lv_obj_set_pos(title,0,8);lv_obj_set_style_text_font(title,&lv_font_octo_ui_32,0);
+    lv_obj_add_flag(title,LV_OBJ_FLAG_USER_4);
+    s_consumption_source=make_button(s_page_consumption,"来源：合计",false,360,consumption_source_event,NULL);lv_obj_set_pos(s_consumption_source,0,76);
+    s_consumption_mode=make_button(s_page_consumption,"Token",false,200,consumption_mode_event,NULL);lv_obj_set_pos(s_consumption_mode,376,76);
+    s_consumption_date=make_button(s_page_consumption,"日期：最近 30 天",false,488,consumption_date_event,NULL);lv_obj_set_pos(s_consumption_date,592,76);
+    s_consumption_plot=make_container(s_page_consumption,1080,320);lv_obj_set_pos(s_consumption_plot,0,156);lv_obj_add_flag(s_consumption_plot,LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(s_consumption_plot,consumption_plot_event,LV_EVENT_CLICKED,NULL);
-    s_consumption_note=make_label(s_page_consumption,"",COLOR_MUTED);lv_obj_set_pos(s_consumption_note,0,432);lv_obj_set_width(s_consumption_note,1200);lv_label_set_long_mode(s_consumption_note,LV_LABEL_LONG_WRAP);
+    s_consumption_note=make_label(s_page_consumption,"",COLOR_MUTED);lv_obj_set_pos(s_consumption_note,0,492);lv_obj_set_width(s_consumption_note,1080);lv_label_set_long_mode(s_consumption_note,LV_LABEL_LONG_WRAP);
     bind_root_gestures(s_page_consumption);render_consumption();
 }
 
+static void quota_prev_event(lv_event_t *event)
+{
+    (void)event;
+    const size_t pages = (s_quota.account_count + 1) / 2;
+    if (pages <= 1) {
+        return;
+    }
+    s_quota_page = (s_quota_page + pages - 1) % pages;
+    render_quota();
+}
+
+static void quota_next_event(lv_event_t *event)
+{
+    (void)event;
+    const size_t pages = (s_quota.account_count + 1) / 2;
+    if (pages <= 1) {
+        return;
+    }
+    s_quota_page = (s_quota_page + 1) % pages;
+    render_quota();
+}
 
 static void create_usage_page(lv_obj_t *screen)
 {
-    s_page_usage = make_container(screen, 1200, 464);
-    lv_obj_set_pos(s_page_usage,40,124);
+    s_page_usage = make_container(screen, 1080, 672);
+    lv_obj_set_pos(s_page_usage, 168, 24);
     lv_obj_set_flex_flow(s_page_usage, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(s_page_usage, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
-                          LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(s_page_usage, 12, LV_PART_MAIN);
+    lv_obj_set_flex_align(s_page_usage, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START,
+                          LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_row(s_page_usage, 20, LV_PART_MAIN);
 
-    lv_obj_t *head_row = make_container(s_page_usage, lv_pct(100), LV_SIZE_CONTENT);
+    /* Top heading row stays within x = 168..1152 (width 984) so x = 1160..1248
+     * stays 100% clear for the persistent Battery+Wi-Fi badge at (1209, 56). */
+    lv_obj_t *head_row = make_container(s_page_usage, 984, 64);
     make_flex_row(head_row, 16);
     lv_obj_set_flex_align(head_row, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_t *eyebrow = make_eyebrow(head_row, "订阅用量", COLOR_INK);
-    lv_obj_set_style_text_font(eyebrow,&lv_font_octo_ui_32,0);
-    s_quota_meta = make_label(head_row, "", COLOR_FAINT);
-    lv_obj_set_style_pad_right(s_quota_meta, 4, LV_PART_MAIN);
+
+    lv_obj_t *title_box = make_container(head_row, LV_SIZE_CONTENT, 64);
+    make_flex_row(title_box, 16);
+    lv_obj_t *eyebrow = make_eyebrow(title_box, "用量", COLOR_INK);
+    lv_obj_set_style_text_font(eyebrow, &lv_font_octo_ui_32, 0);
+    lv_obj_add_flag(eyebrow, LV_OBJ_FLAG_USER_4);
+    s_quota_meta = make_label(title_box, "", COLOR_FAINT);
+    lv_obj_set_style_text_font(s_quota_meta, &lv_font_octo_ui_22, 0);
+
+    s_quota_pager = make_container(head_row, LV_SIZE_CONTENT, 64);
+    make_flex_row(s_quota_pager, 12);
+    s_quota_prev_btn = make_button(s_quota_pager, "← 上一组", false, 168, quota_prev_event, NULL);
+    lv_obj_set_height(s_quota_prev_btn, 64);
+    s_quota_next_btn = make_button(s_quota_pager, "下一组 →", false, 168, quota_next_event, NULL);
+    lv_obj_set_height(s_quota_next_btn, 64);
+    set_hidden(s_quota_pager, true);
 
     s_quota_list = lv_obj_create(s_page_usage);
-    lv_obj_set_width(s_quota_list, 1200);
-    lv_obj_set_flex_grow(s_quota_list, 1);
-    lv_obj_set_flex_flow(s_quota_list, LV_FLEX_FLOW_ROW_WRAP);
-    lv_obj_set_style_pad_column(s_quota_list,16,0);
+    lv_obj_set_size(s_quota_list, 1080, 564);
+    lv_obj_set_flex_flow(s_quota_list, LV_FLEX_FLOW_ROW);
+    lv_obj_set_style_pad_column(s_quota_list, 24, 0);
     lv_obj_set_flex_align(s_quota_list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START,
                           LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_all(s_quota_list, 2, LV_PART_MAIN);
-    lv_obj_set_style_pad_row(s_quota_list, 12, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_quota_list, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(s_quota_list, 0, LV_PART_MAIN);
     lv_obj_set_style_bg_opa(s_quota_list, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_border_width(s_quota_list, 0, LV_PART_MAIN);
-    lv_obj_set_scroll_dir(s_quota_list, LV_DIR_VER);
-    lv_obj_set_scrollbar_mode(s_quota_list, LV_SCROLLBAR_MODE_AUTO);
-    lv_obj_set_style_width(s_quota_list, 4, LV_PART_SCROLLBAR);
-    lv_obj_set_style_bg_color(s_quota_list, COLOR_LINE, LV_PART_SCROLLBAR);
+    lv_obj_clear_flag(s_quota_list, LV_OBJ_FLAG_SCROLLABLE);
     bind_root_gestures(s_page_usage);
     bind_root_gestures(s_quota_list);
     render_quota();
@@ -2427,7 +2753,7 @@ static lv_obj_t *make_divider(lv_obj_t *parent)
     return divider;
 }
 
-static void make_meta_row(lv_obj_t *parent, const char *name, lv_obj_t **value_out)
+static lv_obj_t *make_meta_row(lv_obj_t *parent, const char *name, lv_obj_t **value_out)
 {
     lv_obj_t *row = make_container(parent, lv_pct(100), LV_SIZE_CONTENT);
     make_flex_row(row, 24);
@@ -2439,14 +2765,21 @@ static void make_meta_row(lv_obj_t *parent, const char *name, lv_obj_t **value_o
     lv_obj_set_flex_grow(value, 1);
     lv_label_set_long_mode(value, LV_LABEL_LONG_WRAP);
     *value_out = value;
+    return row;
+}
+
+static void detail_voice_reply_event(lv_event_t *event)
+{
+    (void)event;
+    octo_ui_open_voice();
 }
 
 static void create_detail_view(lv_obj_t *screen)
 {
     s_card = lv_obj_create(screen);
     lv_obj_add_flag(s_card, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_set_size(s_card, 1200, 416);
-    lv_obj_set_pos(s_card,40,124);
+    lv_obj_set_size(s_card, 1200, 484);
+    lv_obj_set_pos(s_card, 40, 112);
     lv_obj_set_flex_flow(s_card, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(s_card, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_set_style_pad_all(s_card, 32, LV_PART_MAIN);
@@ -2459,15 +2792,16 @@ static void create_detail_view(lv_obj_t *screen)
     make_icon_chip(head, "", "", 56, &s_detail_icon_text);
 
     s_title = make_label(head, "", COLOR_INK);
-    lv_obj_set_style_text_font(s_title,octo_design_font(2),0);
+    lv_obj_set_style_text_font(s_title, &lv_font_octo_ui_32, 0);
     lv_obj_set_flex_grow(s_title, 1);
     lv_label_set_long_mode(s_title, LV_LABEL_LONG_WRAP);
 
     make_divider(s_card);
 
     s_body = make_label(s_card, "", COLOR_TEXT);
+    lv_obj_set_style_text_font(s_body, &lv_font_octo_ui_29, 0);
     lv_obj_set_width(s_body, lv_pct(100));
-    lv_obj_set_style_text_line_space(s_body, 10, LV_PART_MAIN);
+    lv_obj_set_style_text_line_space(s_body, 12, LV_PART_MAIN);
     lv_label_set_long_mode(s_body, LV_LABEL_LONG_WRAP);
 
     lv_obj_t *spacer = make_container(s_card, 8, 8);
@@ -2475,38 +2809,38 @@ static void create_detail_view(lv_obj_t *screen)
 
     make_divider(s_card);
     make_meta_row(s_card, "时间", &s_meta_time);
-    make_meta_row(s_card, "编号", &s_meta_id);
+    s_meta_id_row = make_meta_row(s_card, "编号", &s_meta_id);
+    set_hidden(s_meta_id_row, true);
 
-    /* 底部操作区分两行：上行是事项状态（已读/关闭），下行是回发通道
-     * （固定回发 ×N 保持一键直达 + 「回复 »」进文本/语音合一的回复页）。 */
-    s_footer = make_container(screen, 1200, 148);
+    /* 底部单行双大键（76px 高）：左「标为已读」，右「口述回应」直达语音助手。 */
+    s_footer = make_container(screen, 1200, 80);
     lv_obj_add_flag(s_footer, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_align(s_footer, LV_ALIGN_BOTTOM_MID, 0, -16);
-    lv_obj_set_flex_flow(s_footer, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_pos(s_footer, 40, 616);
+    make_flex_row(s_footer, 24);
     lv_obj_set_flex_align(s_footer, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(s_footer, 12, LV_PART_MAIN);
     lv_obj_move_foreground(s_footer);
 
-    lv_obj_t *state_row = make_container(s_footer, LV_SIZE_CONTENT, 60);
-    make_flex_row(state_row, 16);
-    s_read_button = make_button(state_row, "标为已读", true, 240, button_event,
+    s_read_button = make_button(s_footer, "标为已读", true, 360, button_event,
                                 (void *)(uintptr_t)OCTO_UI_ACTION_READ);
-    s_dismiss_button = make_button(state_row, "关闭", false, 180, button_event,
-                                   (void *)(uintptr_t)OCTO_UI_ACTION_DISMISS);
+    lv_obj_set_size(s_read_button, 360, 76);
+    lv_obj_set_style_text_font(lv_obj_get_child(s_read_button, 0), &lv_font_octo_ui_29, 0);
 
-    lv_obj_t *reply_row = make_container(s_footer, LV_SIZE_CONTENT, 60);
-    make_flex_row(reply_row, 16);
-    s_reply_button = make_button(reply_row, "回发", false, 168, button_event,
-                                 (void *)(uintptr_t)OCTO_UI_ACTION_REPLY);
-    if (reply2_configured()) {
-        s_reply2_button = make_button(reply_row, "回发 2", false, 168, button_event,
-                                      (void *)(uintptr_t)OCTO_UI_ACTION_REPLY_2);
-    } else {
-        s_reply2_button = NULL;
-    }
-    make_button(reply_row, "回复", false, 200, view_entry_event,
-                (void *)(uintptr_t)OCTO_VIEW_INPUT);
+    s_voice_reply_button = make_button(s_footer, "口述回应", false, 360,
+                                       detail_voice_reply_event, NULL);
+    lv_obj_set_size(s_voice_reply_button, 360, 76);
+    lv_obj_set_style_bg_color(s_voice_reply_button, COLOR_ACCENT, LV_PART_MAIN);
+    lv_obj_set_style_border_width(s_voice_reply_button, 0, LV_PART_MAIN);
+    lv_obj_set_style_text_font(lv_obj_get_child(s_voice_reply_button, 0), &lv_font_octo_ui_29, 0);
+    lv_obj_set_style_text_color(lv_obj_get_child(s_voice_reply_button, 0), COLOR_ON_ACCENT,
+                                LV_PART_MAIN);
+
+    /* Hidden compatibility button for external test harnesses referencing s_dismiss_button. */
+    s_dismiss_button = make_button(screen, "关闭", false, 160, button_event,
+                                   (void *)(uintptr_t)OCTO_UI_ACTION_DISMISS);
+    set_hidden(s_dismiss_button, true);
+    s_reply_button = NULL;
+    s_reply2_button = NULL;
 }
 
 /* 回复页：单行输入框 + 语音按钮 + 发送按钮 + 屏幕键盘，文本与语音共用一个出口。
@@ -2822,8 +3156,8 @@ static void pair_done_event(lv_event_t *event)
 
 static void create_pair_view(lv_obj_t *screen)
 {
-    s_pair = make_container(screen, 1200, 464);
-    lv_obj_set_pos(s_pair,40,124);
+    s_pair = make_container(screen, 1200, 560);
+    lv_obj_set_pos(s_pair, 40, 108);
     lv_obj_set_flex_flow(s_pair, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(s_pair, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
@@ -2871,23 +3205,37 @@ static void refresh_settings(void)
 {
     if (s_set_skin_val != NULL) {
         lv_label_set_text(s_set_skin_val, octo_theme_skin_name());
-        if(s_set_style_val)lv_label_set_text(s_set_style_val,octo_theme_style_name());
+        lv_obj_set_style_text_color(s_set_skin_val, COLOR_ACCENT, LV_PART_MAIN);
+    }
+    if (s_set_style_val != NULL) {
+        lv_label_set_text(s_set_style_val, octo_theme_style_name());
+        lv_obj_set_style_text_color(s_set_style_val, COLOR_ACCENT, LV_PART_MAIN);
     }
     if (s_set_idle_val != NULL) {
         lv_label_set_text(s_set_idle_val, octo_theme_idle_label());
+        lv_obj_set_style_text_color(s_set_idle_val, COLOR_ACCENT, LV_PART_MAIN);
     }
     if (s_set_wake_val != NULL) {
         lv_label_set_text(s_set_wake_val, octo_theme_wake_chime() ? "开" : "关");
+        lv_obj_set_style_text_color(s_set_wake_val, COLOR_ACCENT, LV_PART_MAIN);
     }
     if (s_set_photo_val != NULL) {
-        if (!octo_photos_available()) {
-            lv_label_set_text(s_set_photo_val, "无照片");
-        } else {
-            lv_label_set_text(s_set_photo_val, octo_theme_photos() ? "开" : "关");
-        }
+        lv_label_set_text(s_set_photo_val, "已停用");
+        lv_obj_set_style_text_color(s_set_photo_val, COLOR_MUTED, LV_PART_MAIN);
     }
     if (s_set_font_val != NULL) {
         lv_label_set_text(s_set_font_val, octo_theme_font_step_label());
+        lv_obj_set_style_text_color(s_set_font_val, COLOR_ACCENT, LV_PART_MAIN);
+    }
+    if (s_set_gateway_val != NULL) {
+        lv_label_set_text(s_set_gateway_val, s_online ? "已连接" : "等待重连");
+        lv_obj_set_style_text_color(s_set_gateway_val, s_online ? COLOR_GREEN : COLOR_MUTED,
+                                    LV_PART_MAIN);
+    }
+    if (s_set_pages_val != NULL && s_pages_box != NULL) {
+        lv_label_set_text(s_set_pages_val,
+                          lv_obj_has_flag(s_pages_box, LV_OBJ_FLAG_HIDDEN) ? "展开" : "收起");
+        lv_obj_set_style_text_color(s_set_pages_val, COLOR_ACCENT, LV_PART_MAIN);
     }
     if (s_about_gateway != NULL) {
         lv_label_set_text(s_about_gateway, s_online ? "已连接" : "未连接");
@@ -2903,9 +3251,13 @@ static void settings_activate(set_row_t row)
         octo_theme_cycle_skin();
         apply_theme();
     } else if (row == SET_ROW_STYLE) {
-        octo_theme_toggle_console();apply_theme();
+        octo_theme_toggle_console();
+        apply_theme();
     } else if (row == SET_ROW_AMBIENT) {
-        show_screensaver();octo_ambient_edit();
+        show_screensaver();
+        octo_ambient_set_navigation(ambient_navigate);
+        octo_ambient_show(s_saver, ambient_leave);
+        octo_ambient_edit();
     } else if (row == SET_ROW_IDLE) {
         octo_theme_cycle_idle();
         s_idle_seconds = 0;
@@ -2917,35 +3269,43 @@ static void settings_activate(set_row_t row)
             octo_chime_play();
         }
     } else if (row == SET_ROW_PHOTOS) {
-        if (octo_photos_available()) {
-            octo_theme_toggle_photos();
-            refresh_settings();
-        }
+        refresh_settings();
     } else if (row == SET_ROW_FONT) {
         octo_theme_cycle_font_step();
         apply_font_step_live();
     } else if (row == SET_ROW_PAGES) {
-        const bool hidden=lv_obj_has_flag(s_pages_box,LV_OBJ_FLAG_HIDDEN);
-        set_hidden(s_pages_box,!hidden);
-        if(hidden)lv_obj_scroll_to_view(s_pages_box,LV_ANIM_OFF);
-    } else if (row == SET_ROW_ABOUT) {
+        const bool hidden = lv_obj_has_flag(s_pages_box, LV_OBJ_FLAG_HIDDEN);
+        set_hidden(s_pages_box, !hidden);
+        refresh_settings();
+        if (hidden) {
+            lv_obj_scroll_to_view(s_pages_box, LV_ANIM_OFF);
+        }
+    } else if (row == SET_ROW_GATEWAY || row == SET_ROW_ABOUT) {
         hide_banner();
         octo_ui_set_view(OCTO_VIEW_ABOUT);
     }
 }
 
-/* 字体档位切换后立即生效：遍历对象树替换 UI 字库、重算设置行高并重建列表行。 */
+/* 字体档位切换后立即生效：遍历对象树替换 UI 字库、重算设置行高并重建列表行与定高卡。 */
 static void apply_font_step_live(void)
 {
     if (s_page_settings != NULL) {
         restyle_font_tree(lv_obj_get_screen(s_page_settings));
+    }
+    if (s_ambient_date != NULL) {
+        lv_obj_set_style_text_font(s_ambient_date, &lv_font_octo_ui_32, LV_PART_MAIN);
+    }
+    if (s_saver_badge_label != NULL) {
+        lv_obj_set_style_text_font(s_saver_badge_label, &lv_font_octo_ui_29, LV_PART_MAIN);
     }
     for (int i = 0; i <= SET_ROW_ABOUT; ++i) {
         if (s_set_item[i] != NULL) {
             lv_obj_set_height(s_set_item[i], ui_dim(72));
         }
     }
+    rebuild_nav();
     render_inbox();
+    render_quota();
     refresh_settings();
 }
 
@@ -2965,7 +3325,9 @@ static void settings_row_event(lv_event_t *event)
 }
 static lv_obj_t *make_settings_row(lv_obj_t *parent,const char *label,lv_obj_t **value_out,set_row_t row)
 {
-    lv_obj_t *item=make_container(parent,560,64);make_flex_row(item,16);
+    lv_obj_t *item=make_container(parent,496,64);make_flex_row(item,16);
+    lv_obj_set_style_pad_hor(item,16,0);
+    lv_obj_set_style_radius(item,THEME_RADIUS_NAV,0);
     lv_obj_add_flag(item,LV_OBJ_FLAG_USER_2);
     lv_obj_add_flag(item,LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(item,settings_row_event,LV_EVENT_CLICKED,(void*)(uintptr_t)row);
@@ -2992,38 +3354,59 @@ static void make_about_kv(lv_obj_t *parent, const char *key, const char *value, 
 }
 static lv_obj_t *settings_group(lv_obj_t *parent,const char *name)
 {
-    lv_obj_t *group=lv_obj_create(parent);lv_obj_set_size(group,584,LV_SIZE_CONTENT);style_card(group);
-    lv_obj_add_flag(group,LV_OBJ_FLAG_USER_3);lv_obj_set_style_pad_all(group,12,0);
-    lv_obj_set_flex_flow(group,LV_FLEX_FLOW_COLUMN);lv_obj_set_style_pad_row(group,0,0);
+    lv_obj_t *group=lv_obj_create(parent);lv_obj_set_size(group,528,LV_SIZE_CONTENT);style_card(group);
+    lv_obj_add_flag(group,LV_OBJ_FLAG_USER_3);lv_obj_set_style_pad_all(group,16,0);
+    lv_obj_set_flex_flow(group,LV_FLEX_FLOW_COLUMN);lv_obj_set_style_pad_row(group,6,0);
     lv_obj_clear_flag(group,LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_t *label=make_label(group,name,COLOR_ACCENT);lv_obj_set_style_text_font(label,octo_design_font(0),0);
     return group;
 }
 static void create_settings_page(lv_obj_t *screen)
 {
-    s_page_settings=make_container(screen,1200,464);lv_obj_set_pos(s_page_settings,40,124);
-    lv_obj_t *title=make_label(s_page_settings,"设置",COLOR_INK);lv_obj_set_style_text_font(title,&lv_font_octo_ui_32,0);
-    s_settings_list=make_container(s_page_settings,1200,412);lv_obj_set_pos(s_settings_list,0,52);
-    lv_obj_set_flex_flow(s_settings_list,LV_FLEX_FLOW_ROW_WRAP);lv_obj_set_style_pad_row(s_settings_list,16,0);lv_obj_set_style_pad_column(s_settings_list,16,0);
-    lv_obj_add_flag(s_settings_list,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scroll_dir(s_settings_list,LV_DIR_VER);
-    lv_obj_t *group=settings_group(s_settings_list,"显示与阅读");
-    make_settings_row(group,"界面风格",&s_set_style_val,SET_ROW_STYLE);
-    make_settings_row(group,"配色",&s_set_skin_val,SET_ROW_SKIN);
-    make_settings_row(group,"字号",&s_set_font_val,SET_ROW_FONT);
-    group=settings_group(s_settings_list,"待机与闲置");
-    make_settings_row(group,"闲置时间",&s_set_idle_val,SET_ROW_IDLE);
-    make_settings_row(group,"待机布局",NULL,SET_ROW_AMBIENT);
-    group=settings_group(s_settings_list,"声音与媒体");
-    make_settings_row(group,"唤醒提示音",&s_set_wake_val,SET_ROW_WAKE);
-    make_settings_row(group,"闲置照片",&s_set_photo_val,SET_ROW_PHOTOS);
-    group=settings_group(s_settings_list,"页面与设备");
-    make_settings_row(group,"页面显隐 / 排序",NULL,SET_ROW_PAGES);
-    make_settings_row(group,"关于",NULL,SET_ROW_ABOUT);
-    s_pages_box=make_container(s_settings_list,1200,LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(s_pages_box,LV_FLEX_FLOW_COLUMN);lv_obj_set_style_pad_row(s_pages_box,12,0);
-    rebuild_page_rows();set_hidden(s_pages_box,true);
+    s_page_settings = make_container(screen, 1080, 672);
+    lv_obj_set_pos(s_page_settings, 168, 24);
+    /* Keep child 0 as the direct heading label so console/theme assertions hold. */
+    lv_obj_t *title = make_label(s_page_settings, "设置", COLOR_INK);
+    lv_obj_set_pos(title, 0, 8);
+    lv_obj_set_style_text_font(title, &lv_font_octo_ui_32, 0);
+    lv_obj_add_flag(title, LV_OBJ_FLAG_USER_4);
+
+    s_settings_list = make_container(s_page_settings, 1080, 596);
+    lv_obj_set_pos(s_settings_list, 0, 76);
+    lv_obj_set_flex_flow(s_settings_list, LV_FLEX_FLOW_ROW_WRAP);
+    lv_obj_set_style_pad_row(s_settings_list, 20, 0);
+    lv_obj_set_style_pad_column(s_settings_list, 24, 0);
+    lv_obj_add_flag(s_settings_list, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scroll_dir(s_settings_list, LV_DIR_VER);
+
+    lv_obj_t *group = settings_group(s_settings_list, "显示与阅读");
+    make_settings_row(group, "界面风格", &s_set_style_val, SET_ROW_STYLE);
+    make_settings_row(group, "配色", &s_set_skin_val, SET_ROW_SKIN);
+    make_settings_row(group, "字号", &s_set_font_val, SET_ROW_FONT);
+
+    group = settings_group(s_settings_list, "待机与提醒");
+    make_settings_row(group, "闲置时间", &s_set_idle_val, SET_ROW_IDLE);
+    make_settings_row(group, "待机布局", NULL, SET_ROW_AMBIENT);
+    make_settings_row(group, "唤醒提示音", &s_set_wake_val, SET_ROW_WAKE);
+    /* Hide dead legacy photo screensaver row so SD JPEG decoder stays off. */
+    set_hidden(make_settings_row(group, "闲置照片", &s_set_photo_val, SET_ROW_PHOTOS), true);
+
+    group = settings_group(s_settings_list, "连接与设备");
+    make_settings_row(group, "网关连接", &s_set_gateway_val, SET_ROW_GATEWAY);
+    make_settings_row(group, "关于本机", NULL, SET_ROW_ABOUT);
+
+    group = settings_group(s_settings_list, "导航栏页面");
+    make_settings_row(group, "页面显隐 / 排序", &s_set_pages_val, SET_ROW_PAGES);
+
+    s_pages_box = make_container(s_settings_list, 1080, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(s_pages_box, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(s_pages_box, 12, 0);
+    rebuild_page_rows();
+    set_hidden(s_pages_box, true);
     create_bgm_card(s_settings_list);
-    bind_root_gestures(s_page_settings);refresh_settings();refresh_bgm_card();
+    bind_root_gestures(s_page_settings);
+    refresh_settings();
+    refresh_bgm_card();
 }
 
 
@@ -3032,7 +3415,7 @@ static void create_settings_page(lv_obj_t *screen)
 static lv_obj_t *make_page_row(lv_obj_t *parent, octo_page_t page, int index)
 {
     lv_obj_t *item = lv_obj_create(parent);
-    lv_obj_set_size(item, 1200, ui_dim(88));
+    lv_obj_set_size(item, 1080, ui_dim(88));
     make_flex_row(item, 12);
     lv_obj_set_style_pad_hor(item, 24, LV_PART_MAIN);
     style_card(item);
@@ -3135,13 +3518,13 @@ static void page_move_event(lv_event_t *event)
 static void create_about_page(lv_obj_t *screen)
 {
     s_page_about = lv_obj_create(screen);
-    lv_obj_set_size(s_page_about, 1200, 464);
-    lv_obj_set_pos(s_page_about,40,124);
+    lv_obj_set_size(s_page_about, 1200, 560);
+    lv_obj_set_pos(s_page_about, 40, 112);
     lv_obj_set_flex_flow(s_page_about, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(s_page_about, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START,
                           LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_all(s_page_about, 28, LV_PART_MAIN);
-    lv_obj_set_style_pad_row(s_page_about, 16, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_page_about, 32, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(s_page_about, 18, LV_PART_MAIN);
     style_card(s_page_about);
     lv_obj_set_scroll_dir(s_page_about, LV_DIR_VER);
     lv_obj_add_flag(s_page_about, LV_OBJ_FLAG_HIDDEN);
@@ -3152,34 +3535,154 @@ static void create_about_page(lv_obj_t *screen)
     make_about_kv(s_page_about, "芯片", "ESP32-P4", NULL);
     make_about_kv(s_page_about, "网关", "未连接", &s_about_gateway);
 }
-static lv_obj_t *make_nav_tab(lv_obj_t *parent, octo_view_t view)
+
+/* Vector microphone glyph in COLOR_ON_ACCENT for the narrow 144px rail's pure-icon
+ * Anyvia voice action button (no "问" word, no wrapped "Anyvia" text). */
+static void draw_rail_mic_icon(lv_event_t *event)
 {
-    const octo_page_t page=page_of_view(view);
-    lv_obj_t *button=lv_button_create(parent);lv_obj_remove_style_all(button);
-    lv_obj_add_flag(button,LV_OBJ_FLAG_CLICKABLE);lv_obj_set_size(button,192,64);
-    lv_obj_add_event_cb(button,nav_event,LV_EVENT_CLICKED,(void*)(uintptr_t)view);
-    lv_obj_t *label=make_label(button,octo_page_title(page),COLOR_TEXT);lv_obj_clear_flag(label,LV_OBJ_FLAG_CLICKABLE);lv_obj_center(label);
-    s_nav_buttons[page]=button;s_nav_labels[page]=label;
-    if(view==OCTO_VIEW_USAGE)s_nav_usage_button=button;
-    else if(view==OCTO_VIEW_LIST)s_nav_inbox_button=button;
-    else if(view==OCTO_VIEW_CONSUMPTION)s_nav_consumption_button=button;
-    else if(view==OCTO_VIEW_SETTINGS)s_nav_settings_button=button;
+    lv_layer_t *layer = lv_event_get_layer(event);
+    lv_area_t box;
+    lv_obj_get_coords(lv_event_get_target(event), &box);
+    const int cx = (box.x1 + box.x2) / 2;
+    const int cy = (box.y1 + box.y2) / 2;
+    const lv_color_t ink = COLOR_ON_ACCENT;
+
+    lv_draw_rect_dsc_t cap;
+    lv_draw_rect_dsc_init(&cap);
+    cap.bg_color = ink;
+    cap.bg_opa = LV_OPA_COVER;
+    cap.radius = LV_RADIUS_CIRCLE;
+    cap.border_width = 0;
+    lv_area_t head = { cx - 6, cy - 16, cx + 5, cy + 5 };
+    lv_draw_rect(layer, &cap, &head);
+
+    lv_draw_arc_dsc_t cup;
+    lv_draw_arc_dsc_init(&cup);
+    cup.center = (lv_point_t){ cx, cy - 2 };
+    cup.radius = 12;
+    cup.width = 3;
+    cup.rounded = true;
+    cup.start_angle = 0;
+    cup.end_angle = 180;
+    cup.color = ink;
+    cup.opa = LV_OPA_COVER;
+    lv_draw_arc(layer, &cup);
+
+    lv_draw_line_dsc_t stem;
+    lv_draw_line_dsc_init(&stem);
+    stem.color = ink;
+    stem.width = 3;
+    stem.round_start = stem.round_end = true;
+    stem.p1 = (lv_point_precise_t){ cx, cy + 10 };
+    stem.p2 = (lv_point_precise_t){ cx, cy + 16 };
+    lv_draw_line(layer, &stem);
+    stem.p1 = (lv_point_precise_t){ cx - 7, cy + 16 };
+    stem.p2 = (lv_point_precise_t){ cx + 7, cy + 16 };
+    lv_draw_line(layer, &stem);
+}
+
+static void rail_voice_event(lv_event_t *event)
+{
+    (void)event;
+    octo_ui_open_voice();
+}
+
+static lv_obj_t *make_nav_tab(lv_obj_t *parent, octo_view_t view, lv_coord_t height)
+{
+    const octo_page_t page = page_of_view(view);
+    const char *title = octo_page_title(page);
+    lv_obj_t *button = lv_button_create(parent);
+    lv_obj_remove_style_all(button);
+    lv_obj_add_flag(button, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_size(button, 120, height);
+    lv_obj_add_event_cb(button, nav_event, LV_EVENT_CLICKED, (void *)(uintptr_t)view);
+
+    lv_obj_t *bar = lv_obj_create(button);
+    lv_obj_remove_style_all(bar);
+    lv_obj_set_size(bar, 4, 32);
+    lv_obj_align(bar, LV_ALIGN_LEFT_MID, 0, 0);
+    lv_obj_set_style_radius(bar, 2, 0);
+    lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(bar, COLOR_ACCENT, 0);
+    lv_obj_clear_flag(bar, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+
+    lv_obj_t *label = make_label(button, title, COLOR_TEXT);
+    lv_obj_set_style_text_font(label,
+                               strlen(title) > 9 ? &lv_font_octo_ui_25 : &lv_font_octo_ui_29, 0);
+    lv_obj_clear_flag(label, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_center(label);
+
+    s_nav_buttons[page] = button;
+    s_nav_labels[page] = label;
+    s_nav_bars[page] = bar;
+    if (view == OCTO_VIEW_USAGE) {
+        s_nav_usage_button = button;
+    } else if (view == OCTO_VIEW_LIST) {
+        s_nav_inbox_button = button;
+        lv_obj_t *dot = lv_obj_create(button);
+        lv_obj_remove_style_all(dot);
+        lv_obj_set_size(dot, 8, 8);
+        lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(dot, COLOR_ACCENT, 0);
+        lv_obj_align(dot, LV_ALIGN_TOP_RIGHT, -10, 10);
+        lv_obj_clear_flag(dot, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+        set_hidden(dot, s_cache_count == 0);
+        s_nav_inbox_dot = dot;
+    } else if (view == OCTO_VIEW_CONSUMPTION) {
+        s_nav_consumption_button = button;
+    } else if (view == OCTO_VIEW_SETTINGS) {
+        s_nav_settings_button = button;
+    }
     return button;
 }
 
-
-/* 底部四点指示：当前页稍大、accent；其余淡点仍可点。详情与配对态隐藏。 */
+/* 左侧 144px 宽触控导轨（x=0..144, y=0..720）：顶部 Anyvia 徽标，中部大触控业务页，
+ * 底部纯图标铜色语音主按钮（72px 高）+ 紧凑待机键（52px 高）。 */
 static void create_nav(lv_obj_t *screen)
 {
-    s_nav=make_container(screen,1200,80);lv_obj_set_pos(s_nav,40,616);
-    make_flex_row(s_nav,8);rebuild_nav();
+    s_nav = make_container(screen, 144, 720);
+    lv_obj_set_pos(s_nav, 0, 0);
+    s_nav_divider = make_container(s_nav, 1, 720);
+    lv_obj_set_pos(s_nav_divider, 143, 0);
+    lv_obj_set_style_bg_opa(s_nav_divider, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(s_nav_divider, COLOR_LINE, 0);
+
+    s_rail_brand = octo_brand_create(s_nav);
+    lv_obj_set_pos(s_rail_brand, 48, 22);
+
+    s_nav_tabs = make_container(s_nav, 120, 468);
+    lv_obj_set_pos(s_nav_tabs, 12, 84);
+    lv_obj_set_flex_flow(s_nav_tabs, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(s_nav_tabs, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(s_nav_tabs, 12, 0);
+
+    s_rail_voice_button = lv_button_create(s_nav);
+    lv_obj_remove_style_all(s_rail_voice_button);
+    lv_obj_add_flag(s_rail_voice_button, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_pos(s_rail_voice_button, 12, 568);
+    lv_obj_set_size(s_rail_voice_button, 120, 72);
+    lv_obj_add_event_cb(s_rail_voice_button, rail_voice_event, LV_EVENT_CLICKED, NULL);
+    lv_obj_add_event_cb(s_rail_voice_button, draw_rail_mic_icon, LV_EVENT_DRAW_MAIN, NULL);
+
+    s_header_ambient = make_button(s_nav, "待机", false, 120, header_ambient_event, NULL);
+    lv_obj_set_pos(s_header_ambient, 12, 650);
+    lv_obj_set_size(s_header_ambient, 120, 52);
+    lv_obj_t *standby_lbl = lv_obj_get_child(s_header_ambient, 0);
+    if (standby_lbl != NULL) {
+        lv_obj_set_width(standby_lbl, 108);
+        lv_obj_set_style_text_font(standby_lbl, &lv_font_octo_ui_22, 0);
+        lv_obj_center(standby_lbl);
+    }
+
+    rebuild_nav();
 }
 
-
-/* 底部导航点按可见页顺序重建：隐藏页移除、顺序即用户顺序。 */
+/* 左侧导轨中部标签按可见业务页顺序重建：隐藏页移除、顺序即用户顺序。 */
 static void rebuild_nav(void)
 {
-    if (s_nav == NULL) {
+    if (s_nav == NULL || s_nav_tabs == NULL) {
         return;
     }
     s_nav_usage_button = NULL;
@@ -3190,19 +3693,27 @@ static void rebuild_nav(void)
     s_nav_consumption_dot = NULL;
     s_nav_settings_button = NULL;
     s_nav_settings_dot = NULL;
-    memset(s_nav_buttons,0,sizeof(s_nav_buttons));
-    memset(s_nav_labels,0,sizeof(s_nav_labels));
-    lv_obj_clean(s_nav);
+    memset(s_nav_buttons, 0, sizeof(s_nav_buttons));
+    memset(s_nav_labels, 0, sizeof(s_nav_labels));
+    memset(s_nav_bars, 0, sizeof(s_nav_bars));
+    lv_obj_clean(s_nav_tabs);
     octo_page_t pages[OCTO_PAGE_COUNT];
     const size_t n = octo_pages_visible(pages, OCTO_PAGE_COUNT);
+    size_t slots = 0;
     for (size_t i = 0; i < n; ++i) {
         octo_view_t v;
-        if (page_view(pages[i], &v)) {
-            make_nav_tab(s_nav, v);
+        if (pages[i] != OCTO_PAGE_SAVER && pages[i] != OCTO_PAGE_VOICE && page_view(pages[i], &v)) {
+            ++slots;
         }
     }
-    const uint32_t children=lv_obj_get_child_count(s_nav);
-    for(uint32_t i=0;i<children;i++)lv_obj_set_width(lv_obj_get_child(s_nav,i),children?(1200-(int)(children-1)*8)/(int)children:192);
+    const lv_coord_t tab_h = slots <= 3 ? 88 : 76;
+    lv_obj_set_style_pad_row(s_nav_tabs, slots <= 3 ? 14 : 10, 0);
+    for (size_t i = 0; i < n; ++i) {
+        octo_view_t v;
+        if (pages[i] != OCTO_PAGE_SAVER && pages[i] != OCTO_PAGE_VOICE && page_view(pages[i], &v)) {
+            make_nav_tab(s_nav_tabs, v, tab_h);
+        }
+    }
     update_nav();
 }
 
@@ -3231,19 +3742,20 @@ static lv_obj_t *make_colon(lv_obj_t *parent)
     lv_obj_clear_flag(colon, LV_OBJ_FLAG_CLICKABLE);
     for (int index = 0; index < 2; ++index) {
         lv_obj_t *dot = lv_obj_create(colon);
-        lv_obj_set_size(dot, 12, 12);
+        lv_obj_set_size(dot, 10, 10);
         lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, LV_PART_MAIN);
-        lv_obj_set_style_bg_color(dot, COLOR_ACCENT, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(dot, COLOR_INK, LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(dot, LV_OPA_70, LV_PART_MAIN);
         lv_obj_set_style_border_width(dot, 0, LV_PART_MAIN);
         lv_obj_set_style_shadow_width(dot, 0, LV_PART_MAIN);
         lv_obj_clear_flag(dot, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
         lv_obj_align(dot, index == 0 ? LV_ALIGN_TOP_MID : LV_ALIGN_BOTTOM_MID, 0,
-                     index == 0 ? 24 : -24);
+                     index == 0 ? 36 : -36);
     }
     return colon;
 }
 
-static lv_obj_t *make_pair_digit(lv_obj_t *parent)
+static lv_obj_t *make_pair_digit(lv_obj_t *parent, lv_obj_t **dash_out)
 {
     lv_obj_t *cell = make_container(parent, OCTO_SAVER_DIGIT_W, OCTO_SAVER_DIGIT_H);
     lv_obj_clear_flag(cell, LV_OBJ_FLAG_CLICKABLE);
@@ -3253,16 +3765,30 @@ static lv_obj_t *make_pair_digit(lv_obj_t *parent)
     lv_label_set_text(digit, "0");
     lv_obj_center(digit);
     lv_obj_clear_flag(digit, LV_OBJ_FLAG_CLICKABLE);
+
+    if (dash_out != NULL) {
+        lv_obj_t *dash = lv_obj_create(cell);
+        lv_obj_set_size(dash, 52, 8);
+        lv_obj_set_style_radius(dash, 4, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(dash, COLOR_INK, LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(dash, LV_OPA_80, LV_PART_MAIN);
+        lv_obj_set_style_border_width(dash, 0, LV_PART_MAIN);
+        lv_obj_set_style_shadow_width(dash, 0, LV_PART_MAIN);
+        lv_obj_clear_flag(dash, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_center(dash);
+        lv_obj_add_flag(dash, LV_OBJ_FLAG_HIDDEN);
+        *dash_out = dash;
+    }
     return digit;
 }
 
-static lv_obj_t *make_lock_pair(lv_obj_t *parent, lv_obj_t **digits)
+static lv_obj_t *make_lock_pair(lv_obj_t *parent, lv_obj_t **digits, lv_obj_t **dashes)
 {
     lv_obj_t *pair = make_container(parent, LV_SIZE_CONTENT, OCTO_SAVER_DIGIT_H);
     make_flex_row(pair, 0);
     lv_obj_clear_flag(pair, LV_OBJ_FLAG_CLICKABLE);
-    digits[0] = make_pair_digit(pair);
-    digits[1] = make_pair_digit(pair);
+    digits[0] = make_pair_digit(pair, dashes != NULL ? &dashes[0] : NULL);
+    digits[1] = make_pair_digit(pair, dashes != NULL ? &dashes[1] : NULL);
     return pair;
 }
 
@@ -3281,16 +3807,16 @@ static lv_obj_t *make_lock_unit(lv_obj_t *parent, const char *text, lv_obj_t **l
 static void create_timepiece(lv_obj_t *parent)
 {
     s_timepiece = lv_obj_create(parent);
-    lv_obj_set_size(s_timepiece, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_size(s_timepiece, 684, OCTO_SAVER_DIGIT_H);
     lv_obj_set_flex_flow(s_timepiece, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(s_timepiece, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+    lv_obj_set_flex_align(s_timepiece, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(s_timepiece, 28, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_timepiece, 0, LV_PART_MAIN);
     lv_obj_set_style_bg_color(s_timepiece, COLOR_BG, LV_PART_MAIN);
     lv_obj_set_style_bg_opa(s_timepiece, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_border_color(s_timepiece, COLOR_LINE, LV_PART_MAIN);
     lv_obj_set_style_border_width(s_timepiece, 0, LV_PART_MAIN);
-    lv_obj_set_style_radius(s_timepiece, THEME_RADIUS_NAV, LV_PART_MAIN);
+    lv_obj_set_style_radius(s_timepiece, 0, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(s_timepiece, 0, LV_PART_MAIN);
     lv_obj_clear_flag(s_timepiece, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
 
@@ -3300,31 +3826,28 @@ static void create_timepiece(lv_obj_t *parent)
     make_ring(ring_box, 40);
     lv_obj_add_flag(ring_box, LV_OBJ_FLAG_HIDDEN);
 
-    s_clock_stack = make_container(s_timepiece, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    s_clock_stack = make_container(s_timepiece, LV_SIZE_CONTENT, OCTO_SAVER_DIGIT_H);
     lv_obj_set_flex_flow(s_clock_stack, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(s_clock_stack, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START,
-                          LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_row(s_clock_stack, 18, LV_PART_MAIN);
+    lv_obj_set_flex_align(s_clock_stack, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
     lv_obj_clear_flag(s_clock_stack, LV_OBJ_FLAG_CLICKABLE);
 
     s_date_row = make_container(s_clock_stack, LV_SIZE_CONTENT, OCTO_SAVER_DIGIT_H);
     make_flex_row(s_date_row, 10);
     lv_obj_clear_flag(s_date_row, LV_OBJ_FLAG_CLICKABLE);
-    make_lock_pair(s_date_row, s_date_month);
+    make_lock_pair(s_date_row, s_date_month, NULL);
     make_lock_unit(s_date_row, "月", &s_date_month_unit);
-    make_lock_pair(s_date_row, s_date_day);
+    make_lock_pair(s_date_row, s_date_day, NULL);
+    lv_obj_add_flag(s_date_row, LV_OBJ_FLAG_HIDDEN);
 
     s_time_row = make_container(s_clock_stack, LV_SIZE_CONTENT, OCTO_SAVER_DIGIT_H);
-    make_flex_row(s_time_row, 6);
+    make_flex_row(s_time_row, 4);
     lv_obj_clear_flag(s_time_row, LV_OBJ_FLAG_CLICKABLE);
-    make_lock_pair(s_time_row, s_ambient_digits);
+    make_lock_pair(s_time_row, s_ambient_digits, s_ambient_dashes);
     make_colon(s_time_row);
-    make_lock_pair(s_time_row, s_ambient_digits + 2);
+    make_lock_pair(s_time_row, s_ambient_digits + 2, s_ambient_dashes + 2);
 
-    s_ambient_date = make_label(s_timepiece, "", COLOR_MUTED);
-    lv_obj_add_flag(s_ambient_date, LV_OBJ_FLAG_HIDDEN);
-
-    s_ambient_waiting = make_label(s_timepiece, "对时中", COLOR_FAINT);
+    s_ambient_waiting = make_label(s_timepiece, "等待校时", COLOR_FAINT);
     lv_obj_clear_flag(s_ambient_waiting, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(s_ambient_waiting, LV_OBJ_FLAG_HIDDEN);
 
@@ -3395,8 +3918,10 @@ static void create_saver_usage(lv_obj_t *parent)
 static void create_screensaver(lv_obj_t *screen)
 {
     s_saver = lv_obj_create(screen);
+    lv_obj_set_pos(s_saver, 0, 0);
     lv_obj_set_size(s_saver, 1280, 720);
-    lv_obj_set_style_bg_color(s_saver, COLOR_BG, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(s_saver, saver_canvas_color(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_saver, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_border_width(s_saver, 0, LV_PART_MAIN);
     lv_obj_set_style_pad_all(s_saver, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(s_saver, 0, LV_PART_MAIN);
@@ -3419,36 +3944,66 @@ static void create_screensaver(lv_obj_t *screen)
     lv_obj_clear_flag(s_saver_veil, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(s_saver_veil, LV_OBJ_FLAG_HIDDEN);
 
-    s_saver_stage = make_container(s_saver, OCTO_SAVER_STAGE_W, LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(s_saver_stage, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(s_saver_stage, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
-                          LV_FLEX_ALIGN_CENTER);
-    lv_obj_center(s_saver_stage);
+    /* Left Zone (x = 76..760, y = 286..434): giant tabular clock. */
+    s_saver_stage = make_container(s_saver, 684, OCTO_SAVER_DIGIT_H);
+    lv_obj_set_pos(s_saver_stage, 76, 286);
     lv_obj_clear_flag(s_saver_stage, LV_OBJ_FLAG_CLICKABLE);
 
     create_timepiece(s_saver_stage);
-    create_saver_usage(s_saver_stage);
+    create_saver_usage(s_saver);
 
-    s_saver_badge = make_container(s_saver, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-    make_flex_row(s_saver_badge, 8);
-    lv_obj_set_style_bg_color(s_saver_badge, COLOR_CARD, LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(s_saver_badge, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_radius(s_saver_badge, THEME_RADIUS_PILL, LV_PART_MAIN);
-    lv_obj_set_style_pad_hor(s_saver_badge, 14, LV_PART_MAIN);
-    lv_obj_set_style_pad_ver(s_saver_badge, 8, LV_PART_MAIN);
-    lv_obj_align(s_saver_badge, LV_ALIGN_TOP_RIGHT, -40, 28);
-    lv_obj_clear_flag(s_saver_badge, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_flag(s_saver_badge, LV_OBJ_FLAG_HIDDEN);
+    /* Subtle 2px vertical divider at x = 780. */
+    s_saver_divider = lv_obj_create(s_saver);
+    lv_obj_set_pos(s_saver_divider, 780, 296);
+    lv_obj_set_size(s_saver_divider, 2, 128);
+    lv_obj_set_style_bg_color(s_saver_divider, COLOR_LINE, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_saver_divider, LV_OPA_70, LV_PART_MAIN);
+    lv_obj_set_style_border_width(s_saver_divider, 0, LV_PART_MAIN);
+    lv_obj_set_style_radius(s_saver_divider, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_saver_divider, 0, LV_PART_MAIN);
+    lv_obj_clear_flag(s_saver_divider, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
+    /* Right Zone (x = 804..1176, y = 292..428): Line 1 date/weekday + Line 2 presence cue. */
+    s_saver_right = make_container(s_saver, 372, 136);
+    lv_obj_set_pos(s_saver_right, 804, 292);
+    lv_obj_add_flag(s_saver_right, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_EVENT_BUBBLE);
+
+    s_ambient_date = lv_label_create(s_saver_right);
+    lv_obj_set_pos(s_ambient_date, 0, 10);
+    lv_obj_set_width(s_ambient_date, 372);
+    lv_obj_set_style_text_font(s_ambient_date, &lv_font_octo_ui_32, LV_PART_MAIN);
+    lv_obj_set_style_text_color(s_ambient_date, COLOR_TEXT, LV_PART_MAIN);
+    lv_label_set_long_mode(s_ambient_date, LV_LABEL_LONG_DOT);
+    lv_label_set_text(s_ambient_date, "等待校时");
+    lv_obj_clear_flag(s_ambient_date, LV_OBJ_FLAG_CLICKABLE);
+
+    s_saver_badge = make_container(s_saver_right, 368, 68);
+    lv_obj_set_pos(s_saver_badge, 0, 64);
+    make_flex_row(s_saver_badge, 12);
+    lv_obj_set_style_bg_opa(s_saver_badge, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(s_saver_badge, 0, LV_PART_MAIN);
+    lv_obj_set_style_radius(s_saver_badge, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(s_saver_badge, 0, LV_PART_MAIN);
+    lv_obj_set_style_shadow_width(s_saver_badge, 0, LV_PART_MAIN);
+    lv_obj_add_flag(s_saver_badge, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(s_saver_badge, saver_badge_click_event, LV_EVENT_CLICKED, NULL);
 
     s_saver_badge_dot = lv_obj_create(s_saver_badge);
-    lv_obj_set_size(s_saver_badge_dot, 8, 8);
+    lv_obj_set_size(s_saver_badge_dot, 10, 10);
     lv_obj_set_style_radius(s_saver_badge_dot, LV_RADIUS_CIRCLE, LV_PART_MAIN);
     lv_obj_set_style_bg_color(s_saver_badge_dot, COLOR_ACCENT, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(s_saver_badge_dot, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_border_width(s_saver_badge_dot, 0, LV_PART_MAIN);
     lv_obj_set_style_shadow_width(s_saver_badge_dot, 0, LV_PART_MAIN);
     lv_obj_clear_flag(s_saver_badge_dot, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(s_saver_badge_dot, LV_OBJ_FLAG_HIDDEN);
 
-    s_saver_badge_label = make_label(s_saver_badge, "", COLOR_INK);
+    s_saver_badge_label = lv_label_create(s_saver_badge);
+    lv_obj_set_width(s_saver_badge_label, 340);
+    lv_obj_set_style_text_font(s_saver_badge_label, &lv_font_octo_ui_29, LV_PART_MAIN);
+    lv_obj_set_style_text_color(s_saver_badge_label, COLOR_MUTED, LV_PART_MAIN);
+    lv_label_set_long_mode(s_saver_badge_label, LV_LABEL_LONG_DOT);
+    lv_label_set_text(s_saver_badge_label, "Anyvia");
     lv_obj_clear_flag(s_saver_badge_label, LV_OBJ_FLAG_CLICKABLE);
 
     s_saver_nowplaying = make_container(s_saver, OCTO_SAVER_NOWPLAYING_W, LV_SIZE_CONTENT);
@@ -3482,10 +4037,28 @@ static void create_screensaver(lv_obj_t *screen)
     lv_obj_set_width(s_saver_nowplaying_meta, 160);
     lv_label_set_long_mode(s_saver_nowplaying_meta, LV_LABEL_LONG_DOT);
     lv_obj_clear_flag(s_saver_nowplaying_meta, LV_OBJ_FLAG_CLICKABLE);
+
+    /* Pre-create hidden ambient editor layer so octo_ambient_edit() works directly. */
+    octo_ambient_set_navigation(ambient_navigate);
+    octo_ambient_show(s_saver, ambient_leave);
+    octo_ambient_hide();
 }
 
 static void restyle_button(lv_obj_t *button)
 {
+    if (button == s_voice_reply_button) {
+        lv_obj_set_style_radius(button, THEME_RADIUS_PILL, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(button, COLOR_ACCENT, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(button, lv_color_mix(COLOR_INK, COLOR_ACCENT, 28),
+                                  LV_PART_MAIN | LV_STATE_PRESSED);
+        lv_obj_set_style_border_width(button, 0, LV_PART_MAIN);
+        lv_obj_t *caption = lv_obj_get_child(button, 0);
+        if (caption != NULL) {
+            lv_obj_set_style_text_font(caption, &lv_font_octo_ui_29, LV_PART_MAIN);
+            lv_obj_set_style_text_color(caption, COLOR_ON_ACCENT, LV_PART_MAIN);
+        }
+        return;
+    }
     const bool primary = lv_obj_has_flag(button, LV_OBJ_FLAG_USER_1);
     const bool danger = lv_obj_has_flag(button, LV_OBJ_FLAG_USER_2);
     lv_obj_set_style_radius(button, THEME_RADIUS_PILL, LV_PART_MAIN);
@@ -3504,6 +4077,9 @@ static void restyle_button(lv_obj_t *button)
     }
     lv_obj_t *text = lv_obj_get_child(button, 0);
     if (text != NULL) {
+        if (button == s_read_button) {
+            lv_obj_set_style_text_font(text, &lv_font_octo_ui_29, LV_PART_MAIN);
+        }
         lv_obj_set_style_text_color(text, danger ? COLOR_ON_ACCENT : (primary ? COLOR_ON_GREEN : COLOR_INK),
                                     LV_PART_MAIN);
         lv_obj_set_style_text_color(text, COLOR_FAINT, LV_PART_MAIN | LV_STATE_DISABLED);
@@ -3528,19 +4104,13 @@ static void restyle_buttons_under(lv_obj_t *root)
 
 static void tint_colon_row(lv_obj_t *row)
 {
-    if (row == NULL) {
+    if (row == NULL || lv_obj_get_child_cnt(row) < 2) {
         return;
     }
-    const uint32_t count = lv_obj_get_child_cnt(row);
-    for (uint32_t index = 0; index < count; ++index) {
-        lv_obj_t *child = lv_obj_get_child(row, index);
-        if (lv_obj_check_type(child, &lv_label_class)) {
-            continue;
-        }
-        const uint32_t dots = lv_obj_get_child_cnt(child);
-        for (uint32_t dot_i = 0; dot_i < dots; ++dot_i) {
-            lv_obj_set_style_bg_color(lv_obj_get_child(child, dot_i), COLOR_ACCENT, LV_PART_MAIN);
-        }
+    lv_obj_t *colon = lv_obj_get_child(row, 1);
+    const uint32_t dots = lv_obj_get_child_cnt(colon);
+    for (uint32_t dot_i = 0; dot_i < dots; ++dot_i) {
+        lv_obj_set_style_bg_color(lv_obj_get_child(colon, dot_i), COLOR_INK, LV_PART_MAIN);
     }
 }
 
@@ -3605,9 +4175,13 @@ static void apply_theme(void)
     if(s_applied_theme.ink)retheme_tree(s_screen,&s_applied_theme,octo_theme());
     s_applied_theme=*octo_theme();
     octo_brand_restyle(s_brand_mark);
+    octo_brand_restyle(s_rail_brand);
     lv_label_set_text(s_brand_label,"Anyvia");
-    lv_obj_set_width(s_brand_box,224);
+    lv_obj_set_width(s_brand_box,212);
     lv_obj_set_style_text_font(s_brand_label,&lv_font_octo_ui_32,0);
+    if (s_header_line != NULL) {
+        lv_obj_set_style_bg_color(s_header_line, COLOR_LINE, 0);
+    }
     render_consumption();
     if (s_screen != NULL) {
         lv_obj_set_style_bg_color(s_screen, COLOR_BG, LV_PART_MAIN);
@@ -3650,9 +4224,9 @@ static void apply_theme(void)
     }
     if (s_hero != NULL) {
         lv_obj_set_style_radius(s_hero, THEME_RADIUS, LV_PART_MAIN);
-        lv_obj_set_style_bg_color(s_hero, COLOR_ACCENT, LV_PART_MAIN);
-        lv_obj_set_style_text_color(s_hero_count, octo_theme_console()?COLOR_MUTED:COLOR_ON_ACCENT, LV_PART_MAIN);
-        lv_obj_set_style_text_color(s_hero_recent, octo_theme_console()?COLOR_MUTED:COLOR_ON_ACCENT, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(s_hero, COLOR_ACCENT_SOFT, LV_PART_MAIN);
+        lv_obj_set_style_text_color(s_hero_count, COLOR_ACCENT, LV_PART_MAIN);
+        lv_obj_set_style_text_color(s_hero_recent, COLOR_MUTED, LV_PART_MAIN);
         tint_hero_labels(s_hero);
     }
     if (s_list != NULL) {
@@ -3741,18 +4315,21 @@ static void apply_theme(void)
         lv_obj_set_style_radius(s_banner, THEME_RADIUS_NAV, LV_PART_MAIN);
     }
     if (s_saver != NULL) {
-        lv_obj_set_style_bg_color(s_saver, COLOR_BG, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(s_saver, saver_canvas_color(), LV_PART_MAIN);
         lv_obj_set_style_bg_color(s_saver_veil, COLOR_BG, LV_PART_MAIN);
         lv_obj_set_style_bg_color(s_timepiece, COLOR_BG, LV_PART_MAIN);
         lv_obj_set_style_border_color(s_timepiece, COLOR_LINE, LV_PART_MAIN);
-        lv_obj_set_style_radius(s_timepiece, THEME_RADIUS_NAV, LV_PART_MAIN);
+        lv_obj_set_style_radius(s_timepiece, 0, LV_PART_MAIN);
+        if (s_saver_divider != NULL) {
+            lv_obj_set_style_bg_color(s_saver_divider, COLOR_LINE, LV_PART_MAIN);
+        }
         if (s_saver_usage != NULL) {
             lv_obj_set_style_bg_color(s_saver_usage, COLOR_BG, LV_PART_MAIN);
             lv_obj_set_style_border_color(s_saver_usage, COLOR_LINE, LV_PART_MAIN);
             lv_obj_set_style_radius(s_saver_usage, THEME_RADIUS_NAV, LV_PART_MAIN);
         }
-        style_saver_usage_cards(octo_photos_available() && octo_theme_photos());
-        style_saver_nowplaying(octo_photos_available() && octo_theme_photos());
+        style_saver_usage_cards(false);
+        style_saver_nowplaying(false);
         if (s_date_month_unit != NULL) {
             lv_obj_set_style_text_color(s_date_month_unit, COLOR_MUTED, LV_PART_MAIN);
         }
@@ -3760,19 +4337,20 @@ static void apply_theme(void)
             lv_obj_set_style_text_color(s_date_day_unit, COLOR_MUTED, LV_PART_MAIN);
         }
         if (s_ambient_date != NULL) {
-            lv_obj_set_style_text_color(s_ambient_date, COLOR_MUTED, LV_PART_MAIN);
+            lv_obj_set_style_text_font(s_ambient_date, &lv_font_octo_ui_32, LV_PART_MAIN);
+            lv_obj_set_style_text_color(s_ambient_date, COLOR_TEXT, LV_PART_MAIN);
         }
         lv_obj_set_style_text_color(s_ambient_waiting, COLOR_FAINT, LV_PART_MAIN);
         lv_obj_set_style_text_color(s_ambient_meta, COLOR_FAINT, LV_PART_MAIN);
         if (s_saver_badge != NULL) {
-            lv_obj_set_style_bg_color(s_saver_badge, COLOR_CARD, LV_PART_MAIN);
-            lv_obj_set_style_radius(s_saver_badge, THEME_RADIUS_PILL, LV_PART_MAIN);
+            lv_obj_set_style_bg_opa(s_saver_badge, LV_OPA_TRANSP, LV_PART_MAIN);
+            lv_obj_set_style_radius(s_saver_badge, 0, LV_PART_MAIN);
         }
         if (s_saver_badge_dot != NULL) {
             lv_obj_set_style_bg_color(s_saver_badge_dot, COLOR_ACCENT, LV_PART_MAIN);
         }
         if (s_saver_badge_label != NULL) {
-            lv_obj_set_style_text_color(s_saver_badge_label, COLOR_INK, LV_PART_MAIN);
+            lv_obj_set_style_text_font(s_saver_badge_label, &lv_font_octo_ui_29, LV_PART_MAIN);
         }
         for (int index = 0; index < 2; ++index) {
             lv_obj_set_style_text_color(s_date_month[index], COLOR_INK, LV_PART_MAIN);
@@ -3780,13 +4358,18 @@ static void apply_theme(void)
         }
         for (int index = 0; index < 4; ++index) {
             lv_obj_set_style_text_color(s_ambient_digits[index], COLOR_INK, LV_PART_MAIN);
+            if (s_ambient_dashes[index] != NULL) {
+                lv_obj_set_style_bg_color(s_ambient_dashes[index], COLOR_INK, LV_PART_MAIN);
+            }
         }
         tint_colon_row(s_time_row);
+        refresh_timepiece(true);
+        refresh_saver_badge();
         if (s_saver_shown) {
-            layout_timepiece(octo_photos_available() && octo_theme_photos());
-            refresh_timepiece(true);
+            layout_timepiece(false);
         }
     }
+    restyle_buttons_under(s_page_usage);
     restyle_buttons_under(s_page_inbox);
     restyle_buttons_under(s_bgm_card);
     restyle_buttons_under(s_footer);
@@ -3819,21 +4402,22 @@ static void apply_theme(void)
 static int collect_settings_focus(lv_obj_t **out)
 {
     int n = 0;
-    static const set_row_t order[] = { SET_ROW_STYLE, SET_ROW_SKIN, SET_ROW_IDLE, SET_ROW_WAKE, SET_ROW_PHOTOS,
-                                       SET_ROW_FONT, SET_ROW_AMBIENT, SET_ROW_PAGES };
+    static const set_row_t order[] = {
+        SET_ROW_STYLE, SET_ROW_SKIN, SET_ROW_FONT,
+        SET_ROW_IDLE, SET_ROW_AMBIENT, SET_ROW_WAKE,
+        SET_ROW_GATEWAY, SET_ROW_ABOUT, SET_ROW_PAGES,
+    };
     for (size_t i = 0; i < sizeof(order) / sizeof(order[0]); ++i) {
-        if (s_set_item[order[i]] != NULL) {
-            out[n++] = s_set_item[order[i]];
+        lv_obj_t *item = s_set_item[order[i]];
+        if (item != NULL && !lv_obj_has_flag(item, LV_OBJ_FLAG_HIDDEN)) {
+            out[n++] = item;
         }
     }
-    for (int i = 0; i < s_page_row_count && !lv_obj_has_flag(s_pages_box,LV_OBJ_FLAG_HIDDEN); ++i) {
+    for (int i = 0; i < s_page_row_count && !lv_obj_has_flag(s_pages_box, LV_OBJ_FLAG_HIDDEN); ++i) {
         out[n++] = s_page_row[i];
     }
     if (s_bgm_card != NULL && !lv_obj_has_flag(s_bgm_card, LV_OBJ_FLAG_HIDDEN)) {
         out[n++] = s_bgm_card;
-    }
-    if (s_set_item[SET_ROW_ABOUT] != NULL) {
-        out[n++] = s_set_item[SET_ROW_ABOUT];
     }
     return n;
 }
@@ -4027,20 +4611,15 @@ static void handle_usage_key(const octo_key_event_t *event)
         return;
     }
     if (event->id == OCTO_KEY_UP || event->id == OCTO_KEY_PAGE_UP) {
-        if (s_quota_list != NULL) {
-            lv_obj_scroll_by(s_quota_list, 0, event->id == OCTO_KEY_PAGE_UP ? 240 : 120, LV_ANIM_ON);
-        }
+        quota_prev_event(NULL);
         return;
     }
     if (event->id == OCTO_KEY_DOWN || event->id == OCTO_KEY_PAGE_DOWN) {
-        if (s_quota_list != NULL) {
-            lv_obj_scroll_by(s_quota_list, 0, event->id == OCTO_KEY_PAGE_DOWN ? -240 : -120,
-                             LV_ANIM_ON);
-        }
+        quota_next_event(NULL);
         return;
     }
     if (event->id == OCTO_KEY_ENTER) {
-        octo_assistant_ui_open();
+        octo_ui_open_voice();
     }
 }
 
@@ -4283,10 +4862,6 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t action_handler)
 
 #if CONFIG_OCTO_UI_STAGE_FULL
     octo_ui_show_empty();
-    if (bsp_display_lock(1000)) {
-        octo_ui_open_voice();
-        bsp_display_unlock();
-    }
 #endif
 #if CONFIG_OCTO_UI_STAGE_MINIMAL
     ESP_LOGI(TAG, "Tab5 display ready (stage1-minimal)");
@@ -4316,6 +4891,37 @@ void octo_ui_set_status(const char *status, bool online)
 #endif
 }
 
+void octo_ui_set_authenticated(bool authenticated, bool paired)
+{
+#if CONFIG_OCTO_UI_STAGE_FULL
+    if (!s_ready || !bsp_display_lock(1000)) {
+        s_authenticated = authenticated;
+        s_paired = paired;
+        if (!authenticated && !paired) {
+            s_cache_count = 0;
+            s_known_count = 0;
+        }
+        return;
+    }
+    s_authenticated = authenticated;
+    s_paired = paired;
+    if (!authenticated) {
+        memset(&s_personal, 0, sizeof(s_personal));
+        render_personal();
+        if (!paired) {
+            s_cache_count = 0;
+            s_known_count = 0;
+            render_inbox();
+        }
+    }
+    update_badges();
+    bsp_display_unlock();
+#else
+    (void)authenticated;
+    (void)paired;
+#endif
+}
+
 void octo_ui_show_pairing(const char *code, const char *expires_at)
 {
 #if CONFIG_OCTO_UI_STAGE_FULL
@@ -4323,10 +4929,13 @@ void octo_ui_show_pairing(const char *code, const char *expires_at)
         return;
     }
     if (s_view==OCTO_VIEW_PAIRING && s_pair_state==PAIR_CANCELLING) { bsp_display_unlock(); return; }
+    s_authenticated = false;
+    s_paired = false;
     s_detail_id[0] = '\0';
     hide_banner();
     octo_ui_set_view(OCTO_VIEW_PAIRING);
     s_pair_state = PAIR_WAITING; s_pair_has_code = true; s_pair_cancel_error = false;
+    refresh_saver_badge();
 
     const bool six_digits = code != NULL && strlen(code) == 6;
     for (int index = 0; index < 6; ++index) {
@@ -4384,7 +4993,11 @@ void octo_ui_pairing_success(void)
 #if CONFIG_OCTO_UI_STAGE_FULL
     if (!s_ready || !bsp_display_lock(1000)) return;
     if (s_view==OCTO_VIEW_PAIRING && (s_pair_state==PAIR_CANCELLING || s_pair_state==PAIR_CANCELLED)) { bsp_display_unlock(); return; }
+    s_paired = true;
+    s_authenticated = true;
+    s_online = true;
     s_pair_state = PAIR_SUCCESS;
+    refresh_saver_badge();
     octo_ui_set_view(OCTO_VIEW_PAIRING); render_pair_view(); bsp_display_unlock();
 #endif
 }
@@ -4544,7 +5157,7 @@ void octo_ui_quota_update(const octo_quota_snapshot_t *snap)
     s_quota_forbidden = false;
     render_quota();
     if (s_saver_shown) {
-        layout_timepiece(octo_photos_available() && octo_theme_photos());
+        layout_timepiece(false);
         refresh_timepiece(true);
     }
     bsp_display_unlock();
@@ -4564,7 +5177,7 @@ void octo_ui_quota_forbidden(void)
     s_quota_forbidden = true;
     render_quota();
     if (s_saver_shown) {
-        layout_timepiece(octo_photos_available() && octo_theme_photos());
+        layout_timepiece(false);
         refresh_timepiece(true);
     }
     bsp_display_unlock();
@@ -4574,7 +5187,15 @@ void octo_ui_quota_forbidden(void)
 #if CONFIG_OCTO_UI_STAGE_FULL
 void octo_ui_assistant_closed(void)
 {
-    octo_ui_open_voice();
+    octo_view_t target = s_last_root_view;
+    if (target == OCTO_VIEW_VOICE || !is_root_view(target)) {
+        target = OCTO_VIEW_USAGE;
+    }
+    target = coerce_view(target);
+    if (target == OCTO_VIEW_VOICE) {
+        target = OCTO_VIEW_SETTINGS;
+    }
+    go_root(target);
 }
 #endif
 

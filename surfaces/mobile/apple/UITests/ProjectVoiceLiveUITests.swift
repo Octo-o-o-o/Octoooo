@@ -10,13 +10,20 @@ final class ProjectVoiceLiveUITests: XCTestCase {
         let app = XCUIApplication(bundleIdentifier: bundle)
         app.launchArguments = ["--endpoint", endpoint]
         app.launch()
-        app.buttons["page-menu"].tap()
-        app.sheets["切换页面"].buttons["设置"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["pairing-code"].waitForExistence(timeout: 30))
+        if !app.staticTexts["pairing-code"].waitForExistence(timeout: 30) {
+            app.buttons["tab-settings"].firstMatch.tap()
+            XCTAssertTrue(app.staticTexts["pairing-code"].waitForExistence(timeout: 15))
+        }
         FileHandle.standardOutput.write(Data("ANYVIA_PAIR_CODE=\(app.staticTexts["pairing-code"].label)\n".utf8))
+        if app.buttons["pairing-done"].waitForExistence(timeout: 120) {
+            app.buttons["pairing-done"].tap()
+        }
+        app.buttons["tab-settings"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["已同步 · 设备授权范围"].waitForExistence(timeout: 120))
         app.buttons["voice-fab"].firstMatch.tap()
-        app.buttons["voice-expand"].tap()
+        if app.buttons["voice-expand"].waitForExistence(timeout: 2) {
+            app.buttons["voice-expand"].tap()
+        }
         app.buttons["voice-target"].tap()
         XCTAssertTrue(app.buttons["project-choice"].firstMatch.waitForExistence(timeout: 30))
         app.buttons["project-choice"].firstMatch.tap()

@@ -48,6 +48,8 @@ struct VoiceSheet: View {
     @ObservedObject var stage: PresentationRuntime
     var origin = "原页面"
     var startsWithKeyboard = false
+    var inline = false
+    var onClose: (() -> Void)? = nil
     @AppStorage("anyvia.reply.autoSpeak") private var autoSpeakReplies = false
     @State private var volumeToastID: UUID?
     @State private var copiedTurnID: String?
@@ -165,7 +167,7 @@ struct VoiceSheet: View {
                 if expanded { composer } else { compactCaptureAction }
             }
             .background(AnyviaTheme.canvas)
-            .navigationTitle("问 Anyvia")
+            .navigationTitle(inline ? "语音" : "Anyvia")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { closeButton }
@@ -193,9 +195,7 @@ struct VoiceSheet: View {
             }
         }
         .tint(accent)
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(390), .large], selection: $sheetHeight)
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(28)
+        .modifier(VoicePresentationChromeModifier(inline: inline, typeSize: typeSize, sheetHeight: $sheetHeight))
         .overlay(alignment: .top) {
             if volumeToastID != nil {
                 Text("媒体音量为 0，请调大音量")
@@ -212,10 +212,9 @@ struct VoiceSheet: View {
             do { try await Task.sleep(for: .seconds(3)) } catch { return }
             volumeToastID = nil
         }
-        .interactiveDismissDisabled()
         .sheet(isPresented: $picking) { targetPicker }
         .alert("离开语音界面？", isPresented: $closing) {
-            Button("离开并丢弃未发送文字", role: .destructive) { dismiss() }
+            Button("离开并丢弃未发送文字", role: .destructive) { finishClose() }
             Button("继续编辑", role: .cancel) {}
         } message: { Text("已提交的任务会继续运行，离开不会撤回。") }
         .confirmationDialog("将这条问题补充到当前轮？", isPresented: Binding(get: { steer != nil }, set: { if !$0 { steer = nil } })) {
@@ -223,7 +222,10 @@ struct VoiceSheet: View {
         }
         .onAppear {
             boundKey = store.voiceTaskKey
-            if startsWithKeyboard || boundKey != nil || typeSize.isAccessibilitySize { expandVoice(keyboard: startsWithKeyboard) }
+            let previewRecordingOnly = ProcessInfo.processInfo.arguments.contains("--voice-preview-recording") && !ProcessInfo.processInfo.arguments.contains("--voice-preview-expanded")
+            if startsWithKeyboard || boundKey != nil || typeSize.isAccessibilitySize || (inline && !previewRecordingOnly) {
+                expandVoice(keyboard: startsWithKeyboard)
+            }
             #if DEBUG
             if store.isMock && ProcessInfo.processInfo.arguments.contains("--voice-preview-replies") {
                 let fixtures = [("reply-one", "第一条回复的复制验证。"), ("reply-two", "第二条回复用于验证播放目标。" )]
@@ -323,9 +325,13 @@ struct VoiceSheet: View {
     }
 
 
+    private func finishClose() {
+        if let onClose { onClose() } else { dismiss() }
+    }
+
     private var closeButton: some View {
         Button {
-            if !draft.isEmpty || listening { closing = true } else { dismiss() }
+            if !draft.isEmpty || listening { closing = true } else { finishClose() }
         } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
             .accessibilityLabel("返回" + origin).accessibilityIdentifier("voice-cancel")
     }
@@ -1196,6 +1202,24 @@ final class SpeechCapture: ObservableObject {
             }
         }
         return transcript
+    }
+}
+
+private struct VoicePresentationChromeModifier: ViewModifier {
+    let inline: Bool
+    let typeSize: DynamicTypeSize
+    @Binding var sheetHeight: PresentationDetent
+
+    func body(content: Content) -> some View {
+        if inline {
+            content
+        } else {
+            content
+                .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(390), .large], selection: $sheetHeight)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(28)
+                .interactiveDismissDisabled()
+        }
     }
 }
 

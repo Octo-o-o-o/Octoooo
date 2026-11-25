@@ -214,11 +214,15 @@ public enum UsageBoard {
         switch provider.lowercased() {
         case "antigravity": return "Antigravity"
         case "grok": return "Grok Build"
+        case "grok-bot": return "Grok Bot"
         case "glm", "zai": return "GLM"
         case "dsh": return "DeepSeek Harness"
+        case "deepseek": return "DeepSeek"
         case "codebuddy": return "CodeBuddy"
         case "workbuddy": return "WorkBuddy"
         case "opencode": return "OpenCode"
+        case "windsurf": return "Windsurf"
+        case "perplexity": return "Perplexity"
         case "qwen": return "Qwen"
         case "qoder": return "Qoder"
         default:
@@ -227,14 +231,26 @@ public enum UsageBoard {
         }
     }
 
+    private static func opaqueAccount(_ value: String) -> Bool {
+        let parts = value.split(separator: "@", maxSplits: 1, omittingEmptySubsequences: false)
+        let local = String(parts.first ?? "")
+        let domain = parts.count > 1 ? String(parts[1]).lowercased() : ""
+        if domain == "privaterelay.appleid.com" || domain.hasPrefix("privaterelay.appleid.com") || domain.hasSuffix(".privaterelay.appleid.com") {
+            return true
+        }
+        if local.range(of: "^[0-9a-fA-F]{32,}$", options: .regularExpression) != nil { return true }
+        if local.range(of: "^user_[0-9A-Za-z_-]{6,}$", options: [.regularExpression, .caseInsensitive]) != nil { return true }
+        return local.range(of: "^[0-9][a-zA-Z0-9]{7,}$", options: .regularExpression) != nil
+    }
+
     public static func accountLabel(_ item: SyncItem) -> String {
         let labeled = item.value.text("account_label").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !labeled.isEmpty { return labeled }
+        if !labeled.isEmpty && !opaqueAccount(labeled) { return labeled }
         let raw = item.value.text("account").trimmingCharacters(in: .whitespacesAndNewlines)
-        if raw.isEmpty || raw.lowercased() == "default" || raw.range(of: "^[0-9a-f]{64}$", options: .regularExpression) != nil { return "" }
+        if raw.isEmpty || raw.lowercased() == "default" || opaqueAccount(raw) { return "" }
         let cut = raw.split(separator: "@", maxSplits: 1).first.map(String.init) ?? raw
         let provider = item.value.text("provider")
-        if cut.lowercased() == provider.lowercased() || cut.lowercased() == displayName(provider).lowercased() { return "" }
+        if opaqueAccount(cut) || cut.lowercased() == provider.lowercased() || cut.lowercased() == displayName(provider).lowercased() { return "" }
         return cut
     }
 

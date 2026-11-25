@@ -216,44 +216,44 @@ typedef struct {
 } theme_t;
 
 static const theme_t themes[] = {
-    {   /* A 夜海星轨：与既有视觉逐色一致 */
-        .bg = 0x070B12, .ink = 0xE5EAF3, .faint = 0x7E91A7,
-        .sources = { 0x52E5EA, 0xB69AFF, 0xFFCB70, 0xFF84B5 }, .accent = 0x52E5EA,
-        .title = 0xCED8E3, .body = 0xDFE7EE, .caption = 0x8FA4B8, .status = 0xB8A387,
-        .hint = 0x7E91A7, .hero_pair = 0xC7EBEF,
-        .sel_name = 0xF0F1F4, .name = 0xAEB7C3, .value = 0xE6E9EE, .value_stale = 0x929BA7,
-        .window = 0x8E9BAA, .unknown = 0x68727F,
-        .arc_track = 0x172A39, .meter_track = 0x283447,
-        .tick_major = 0x547488, .tick_minor = 0x263B4B,
-        .row_sel_bg = 0x142735, .row_text = 0x9CABB9, .row_sel_text = 0xD8EEF0, .row_border = 0x80BAC7,
-        .online = 0x79D6C0, .offline = 0xE8BC78,
-        .note = 0x8793A2, .core_caption = 0x7A98AC, .confirm = 0xD0B18F,
-        .wait_bg = 0x070B12, .wait_text = 0xA6B9C9, .wait_arc = 0x80BAC7, .wait_warn = 0xC5A582,
-        .battery_low = 0xD0B18F, .battery_ok = 0xA4B2C5, .conn_on = 0x79AFA6, .conn_off = 0xD3A476,
-        .voice_bg = 0x070B12, .voice_text = 0xDDE7ED, .voice_note = 0x8397A5,
-        .wave_listen = 0xA4DBD4, .wave_idle = 0xB8B3D4,
-        .dev_name = 0xEAF7FF, .dev_sub = 0x52E5EA, .dev_intro = 0x99A8B8, .dev_links = 0x66788C,
-        .qr_label = 0x52E5EA, .qr_border = 0x39424F, .flow = 0xB8D8DC,
+    {   /* A 墨赭暖炭（暗色）：对齐 OctoDesk Soft Daylight Dark 暖石炭阶梯 */
+        .bg = 0x262321, .ink = 0xF0EDE8, .faint = 0xADA7A0,
+        .sources = { 0xD99A7C, 0xA9C4F4, 0xF4B96B, 0xEE9A99 }, .accent = 0xD99A7C,
+        .title = 0xF0EDE8, .body = 0xF0EDE8, .caption = 0xADA7A0, .status = 0xE5AD91,
+        .hint = 0xADA7A0, .hero_pair = 0xE5AD91,
+        .sel_name = 0xF0EDE8, .name = 0xADA7A0, .value = 0xF0EDE8, .value_stale = 0x88817B,
+        .window = 0xADA7A0, .unknown = 0x807973,
+        .arc_track = 0x373330, .meter_track = 0x373330,
+        .tick_major = 0x88817B, .tick_minor = 0x443F3C,
+        .row_sel_bg = 0x3A2C26, .row_text = 0xADA7A0, .row_sel_text = 0xE5AD91, .row_border = 0xE5AD91,
+        .online = 0x74CBA0, .offline = 0xF4B96B,
+        .note = 0xADA7A0, .core_caption = 0xADA7A0, .confirm = 0xF4B96B,
+        .wait_bg = 0x262321, .wait_text = 0xF0EDE8, .wait_arc = 0xD99A7C, .wait_warn = 0xF4B96B,
+        .battery_low = 0xF4B96B, .battery_ok = 0xADA7A0, .conn_on = 0x74CBA0, .conn_off = 0xF4B96B,
+        .voice_bg = 0x262321, .voice_text = 0xF0EDE8, .voice_note = 0xADA7A0,
+        .wave_listen = 0xE5AD91, .wave_idle = 0xADA7A0,
+        .dev_name = 0xF0EDE8, .dev_sub = 0xE5AD91, .dev_intro = 0xADA7A0, .dev_links = 0x88817B,
+        .qr_label = 0xE5AD91, .qr_border = 0x5E5854, .flow = 0xE5AD91,
         .card_radius = 8, .hard = false, .card_rows = false,
     },
-    {   /* B 晨雾纸感：暖纸白底、墨色字、平面排版、低饱和来源色 */
-        .bg = 0xF4F1EA, .ink = 0x1B1E24, .faint = 0x747369,
-        .sources = { 0x257C73, 0x7864AF, 0x976D21, 0xB45470 }, .accent = 0x257C73,
-        .title = 0x1B1E24, .body = 0x1B1E24, .caption = 0x6B6F78, .status = 0xB07A2E,
-        .hint = 0x747369, .hero_pair = 0x1B1E24,
-        .sel_name = 0x1B1E24, .name = 0x6B6F78, .value = 0x1B1E24, .value_stale = 0x747369,
-        .window = 0x6B6F78, .unknown = 0x858579,
-        .arc_track = 0xE8E4DB, .meter_track = 0xE8E4DB,
-        .tick_major = 0x858579, .tick_minor = 0xDDD7C8,
-        .row_sel_bg = 0xE5EBE5, .row_text = 0x1B1E24, .row_sel_text = 0x1B1E24, .row_border = 0x257C73,
-        .online = 0x257C73, .offline = 0x976D21,
-        .note = 0x747369, .core_caption = 0x6B6F78, .confirm = 0xB07A2E,
-        .wait_bg = 0xFFFFFF, .wait_text = 0x1B1E24, .wait_arc = 0x257C73, .wait_warn = 0x976D21,
-        .battery_low = 0x976D21, .battery_ok = 0x6B6F78, .conn_on = 0x257C73, .conn_off = 0x976D21,
-        .voice_bg = 0xF4F1EA, .voice_text = 0x1B1E24, .voice_note = 0x6B6F78,
-        .wave_listen = 0x257C73, .wave_idle = 0x7864AF,
-        .dev_name = 0x1B1E24, .dev_sub = 0x257C73, .dev_intro = 0x6B6F78, .dev_links = 0x6B6F78,
-        .qr_label = 0x257C73, .qr_border = 0xE5E0D5, .flow = 0x257C73,
+    {   /* B 暖昼墨赭（浅色）：对齐 OctoDesk Soft Daylight Light 暖纸阶梯 */
+        .bg = 0xFAF9F6, .ink = 0x202320, .faint = 0x686C66,
+        .sources = { 0xA65336, 0x2F5CB8, 0x8F5E14, 0xA93938 }, .accent = 0xA65336,
+        .title = 0x202320, .body = 0x202320, .caption = 0x5E625D, .status = 0x8F5E14,
+        .hint = 0x686C66, .hero_pair = 0x92482F,
+        .sel_name = 0x202320, .name = 0x5E625D, .value = 0x202320, .value_stale = 0x686C66,
+        .window = 0x5E625D, .unknown = 0x7F837C,
+        .arc_track = 0xF4F2ED, .meter_track = 0xF4F2ED,
+        .tick_major = 0x7F837C, .tick_minor = 0xD3D2CA,
+        .row_sel_bg = 0xF4E8E1, .row_text = 0x202320, .row_sel_text = 0x92482F, .row_border = 0x92482F,
+        .online = 0x27714C, .offline = 0x8F5E14,
+        .note = 0x686C66, .core_caption = 0x5E625D, .confirm = 0x8F5E14,
+        .wait_bg = 0xFFFFFF, .wait_text = 0x202320, .wait_arc = 0xA65336, .wait_warn = 0x8F5E14,
+        .battery_low = 0x8F5E14, .battery_ok = 0x5E625D, .conn_on = 0x27714C, .conn_off = 0x8F5E14,
+        .voice_bg = 0xFAF9F6, .voice_text = 0x202320, .voice_note = 0x5E625D,
+        .wave_listen = 0xA65336, .wave_idle = 0x92482F,
+        .dev_name = 0x202320, .dev_sub = 0x92482F, .dev_intro = 0x5E625D, .dev_links = 0x5E625D,
+        .qr_label = 0x92482F, .qr_border = 0xD3D2CA, .flow = 0xA65336,
         .card_radius = 12, .hard = false, .card_rows = false,
     },
     {   /* C 点阵独白：纯黑底、白字、单一红色强调、硬切 */
@@ -1828,11 +1828,11 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
     if (!bsp_lvgl_lock(-1)) return ESP_FAIL;
     lv_display_add_event_cb(lv_display_get_default(), refresh_ready, LV_EVENT_REFR_READY, NULL);
     lv_obj_t *screen = lv_screen_active();
-    lv_obj_set_style_bg_color(screen, lv_color_hex(0x070B12), 0);
-    lv_obj_set_style_text_color(screen, lv_color_hex(0xE5EAF3), 0);
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0x262321), 0);
+    lv_obj_set_style_text_color(screen, lv_color_hex(0xF0EDE8), 0);
     lv_obj_set_style_text_font(screen, &lv_font_passport_16, 0);
     title_label = label(screen, 18, 20, 204);
-    lv_obj_set_style_text_color(title_label, lv_color_hex(0xCED8E3), 0);
+    lv_obj_set_style_text_color(title_label, lv_color_hex(0xF0EDE8), 0);
     lv_obj_set_height(title_label, 24);
     lv_label_set_long_mode(title_label, LV_LABEL_LONG_DOT);
     status_label = label(screen, 18, 48, 204);
@@ -1991,7 +1991,7 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
     wait_panel = lv_obj_create(screen);
     lv_obj_remove_style_all(wait_panel);
     lv_obj_remove_flag(wait_panel, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_style_bg_color(wait_panel, lv_color_hex(0x070B12), 0);
+    lv_obj_set_style_bg_color(wait_panel, lv_color_hex(0x262321), 0);
     lv_obj_set_style_bg_opa(wait_panel, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(wait_panel, 8, 0);
     wait_arc = lv_arc_create(wait_panel);
@@ -2003,15 +2003,15 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
     lv_arc_set_angles(wait_arc, 0, 65);
     wait_text = label(wait_panel, 40, 7, 176);
     lv_obj_set_style_text_font(wait_text, &lv_font_passport_16, 0);
-    lv_obj_set_style_text_color(wait_text, lv_color_hex(0xA6B9C9), 0);
+    lv_obj_set_style_text_color(wait_text, lv_color_hex(0xF0EDE8), 0);
     lv_obj_add_flag(wait_panel, LV_OBJ_FLAG_HIDDEN);
     voice_root=lv_obj_create(screen);lv_obj_remove_style_all(voice_root);
-    lv_obj_set_size(voice_root,240,320);lv_obj_set_style_bg_color(voice_root,lv_color_hex(0x070B12),0);
+    lv_obj_set_size(voice_root,240,320);lv_obj_set_style_bg_color(voice_root,lv_color_hex(0x262321),0);
     lv_obj_set_style_bg_opa(voice_root,LV_OPA_COVER,0);lv_obj_remove_flag(voice_root,LV_OBJ_FLAG_SCROLLABLE);
     voice_title=label(voice_root,18,20,204);
     lv_obj_set_style_text_font(voice_title,&lv_font_passport_16,0);
     voice_note=label(voice_root,18,47,204);lv_obj_set_style_text_font(voice_note,&lv_font_passport_small,0);
-    lv_obj_set_style_text_color(voice_note,lv_color_hex(0x8397A5),0);
+    lv_obj_set_style_text_color(voice_note,lv_color_hex(0xADA7A0),0);
     voice_wave=lv_obj_create(voice_root);lv_obj_remove_style_all(voice_wave);
     lv_obj_set_pos(voice_wave,22,72);lv_obj_set_size(voice_wave,196,32);
     lv_obj_remove_flag(voice_wave,LV_OBJ_FLAG_SCROLLABLE);

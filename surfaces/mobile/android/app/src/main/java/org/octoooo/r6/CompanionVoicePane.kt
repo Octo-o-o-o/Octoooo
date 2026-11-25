@@ -42,6 +42,7 @@ fun CompanionVoicePane(
     onRequestMic: (((Boolean) -> Unit) -> Unit),
     modifier: Modifier = Modifier,
     onTitleCollapsed: (String?) -> Unit = {},
+    onActiveWorkChange: (Boolean) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -85,6 +86,8 @@ fun CompanionVoicePane(
     val targetReady = target !is VoiceTarget.Unavailable
     val surfaceState by client.state.collectAsStateWithLifecycle()
     val live = surfaceState.connected && !surfaceState.mock
+    val activeVoiceWork = recording || busy || permissionPending || confirm != null || steerConfirm != null || pending != null || text.isNotBlank()
+    LaunchedEffect(activeVoiceWork) { onActiveWorkChange(activeVoiceWork) }
 
     fun rows(value: JSONObject, key: String): List<JSONObject> =
         value.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
@@ -125,7 +128,7 @@ fun CompanionVoicePane(
         }
     }
 
-    DisposableEffect(Unit) { onDispose { active = false; held = false; permissionGeneration++; recorder.cancel(); client.cancelAssistant(conversation, turnId) } }
+    DisposableEffect(Unit) { onDispose { active = false; held = false; permissionGeneration++; onActiveWorkChange(false); recorder.cancel(); client.cancelAssistant(conversation, turnId) } }
 
     fun submitProject() {
         if (phase == CompanionPhase.Recognizing || phase == CompanionPhase.Sending || phase == CompanionPhase.Recording) return

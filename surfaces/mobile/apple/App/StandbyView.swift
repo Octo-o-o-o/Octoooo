@@ -9,10 +9,33 @@ struct StandbyView: View {
     var onOpenUsage: () -> Void
     var onOpenTasks: () -> Void
     var onOpenSettings: () -> Void = {}
+    @AppStorage("octoooo.standby.amber") private var standbyAmber = false
     @State private var photoIndex = 0
+    @State private var photoLuma: Double = 0.25
     @Environment(\.fontStep) private var fontStep
 
-    private var unread: Int { store.activities.filter { !activityClosed($0) }.count }
+    private static let obsidian = Color(red: 0x26 / 255.0, green: 0x23 / 255.0, blue: 0x21 / 255.0)
+    private static let nightstandCopper = Color(red: 0.784, green: 0.392, blue: 0.231)
+    private static let solidCopper = Color(red: 0xA6 / 255.0, green: 0x53 / 255.0, blue: 0x36 / 255.0)
+    private static let darkSkyCopper = Color(red: 0xE5 / 255.0, green: 0xAD / 255.0, blue: 0x91 / 255.0)
+    private static let criticalAmber = Color(red: 0xF4 / 255.0, green: 0xB9 / 255.0, blue: 0x6B / 255.0)
+
+    private var unread: Int {
+        guard store.presentationReady else { return 0 }
+        return store.activities.filter { !activityClosed($0) }.count
+    }
+
+    private var waitingCount: Int {
+        guard store.presentationReady else { return 0 }
+        let waitingActs = store.activities.filter {
+            !activityClosed($0) && ["waiting", "needs_attention", "action_required", "hitl"].contains($0.value.text("status"))
+        }.count
+        let waitingSrcs = DisplayAmbient.sourceTaskGroups(store.sources).filter {
+            $0.familyStatus == "needs_attention" || $0.familyStatus == "waiting"
+        }.count
+        return max(waitingActs, waitingSrcs)
+    }
+
     private var cutout: LockInsets {
         let inset = Self.windowSafeArea
         return LockInsets(leading: inset.left, trailing: inset.right, top: inset.top, bottom: inset.bottom)
@@ -22,54 +45,91 @@ struct StandbyView: View {
         return scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.first?.windows.first
     }
     private static var windowSafeArea: UIEdgeInsets { keyWindow?.safeAreaInsets ?? .zero }
-    private var photographic: Bool { media.photosOn && !media.photos.isEmpty }
-    private var minimalOn: Bool { media.lockMinimal && photographic }
+    private var photographic: Bool { !standbyAmber && media.photosOn && !media.photos.isEmpty }
+    private var minimalOn: Bool { media.lockMinimal }
     private var cover: URL? { photographic ? media.photos[safe: photoIndex % max(media.photos.count, 1)] : nil }
+    private var isPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
+    private var offlineReconnecting: Bool { !store.presentationReady && store.linkPhase == .reconnecting }
+    private var showsActiveConnectionCard: Bool {
+        !store.presentationReady && [.connecting, .verifying, .pairing, .failed].contains(store.linkPhase)
+    }
+
+    private func isNightWindow(_ now: Date) -> Bool {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = DisplayTime.zone
+        let comps = cal.dateComponents([.hour, .minute], from: now)
+        let mins = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
+        return mins >= (22 * 60 + 30) || mins < (6 * 60 + 30)
+    }
+
+    private func isAmberPhase(canvas: StandbyCanvas, now: Date) -> Bool {
+        if standbyAmber { return true }
+        guard isPhone, canvas.landscape, !photographic else { return false }
+        let lowAmbient = (Self.keyWindow?.windowScene?.screen.brightness ?? 0.5) < 0.14
+        return isNightWindow(now) || lowAmbient
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            let canvas = StandbyCanvas(size: geo.size, cutout: cutout)
-            let usage = DisplayAmbient.saverRows(UsageBoard.cards(store.usage), limit: fontStep.rowLimit(canvas.usageLimit))
-            let tasks = DisplayAmbient.lockTasks(store.sources, limit: fontStep.rowLimit(canvas.taskLimit))
-            Group {
-                if UIDevice.current.userInterfaceIdiom == .phone {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 24) {
-                            timepiece(canvas)
-                            if !store.presentationReady {
-                                SurfaceConnectionPanel(store: store).environment(\.colorScheme, .dark)
-                            } else if !minimalOn {
-                                usagePanel(canvas, usage: usage)
-                                taskPanel(tasks, compact: true, hug: true)
+        TimelineView(.everyMinute) { timeline in
+            GeometryReader { geo in
+                let canvas = StandbyCanvas(size: geo.size, cutout: cutout)
+                let amber = isAmberPhase(canvas: canvas, now: timeline.date)
+                let rowCap = min(2, fontStep.rowLimit(2))
+                let usage = store.presentationReady
+                    ? DisplayAmbient.saverRows(UsageBoard.cards(store.usage), limit: rowCap)
+                    : []
+                let tasks = store.presentationReady
+                    ? DisplayAmbient.lockTasks(store.sources, limit: rowCap)
+                    : []
+                ZStack(alignment: .topTrailing) {
+                    Group {
+                        if showsActiveConnectionCard {
+                            ScrollView {
+                                VStack(alignment: .leading, spacing: isPhone ? 24 : 28) {
+                                    timepiece(canvas, now: timeline.date, amber: amber)
+                                    SurfaceConnectionPanel(store: store)
+                                        .environment(\.colorScheme, .dark)
+                                        .frame(maxWidth: 560, alignment: .leading)
+                                }
+                                .padding(.leading, canvas.insetX)
+                                .padding(.trailing, canvas.insetEnd)
+                                .padding(.top, canvas.insetTop)
+                                .padding(.bottom, 84)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                             }
+                        } else if amber {
+                            amberBedsideBoard(canvas: canvas, now: timeline.date)
+                        } else {
+                            folioBoard(canvas: canvas, now: timeline.date, usage: usage, tasks: tasks)
                         }
-                        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                } else if !store.presentationReady {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 28) {
-                            timepiece(canvas)
-                            SurfaceConnectionPanel(store: store).environment(\.colorScheme, .dark)
-                                .frame(maxWidth: 560, alignment: .leading)
-                        }.padding(32).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                } else {
-                    lockBoard(canvas: canvas, usage: usage, tasks: tasks)
+                    .frame(width: geo.size.width, height: geo.size.height)
+
+                    cornerControls(canvas: canvas, amber: amber)
                 }
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
-            .background {
-                GeometryReader { backdrop in
-                    background.frame(width: backdrop.size.width, height: backdrop.size.height).clipped()
-                }.ignoresSafeArea()
+                .frame(width: geo.size.width, height: geo.size.height)
+                .background {
+                    GeometryReader { backdrop in
+                        background(amber: amber)
+                            .frame(width: backdrop.size.width, height: backdrop.size.height)
+                            .clipped()
+                    }.ignoresSafeArea()
+                }
             }
         }
         .navigationBarHiddenCompat()
-        .task(id: media.photos.count) {
+        .onChange(of: cover, initial: true) { _, nextURL in
+            if let nextURL, let image = UIImage(contentsOfFile: nextURL.path) {
+                photoLuma = Self.sampleLuminance(image)
+            } else {
+                photoLuma = 0.25
+            }
+        }
+        .task(id: "\(photographic):\(media.photos.count)") {
             guard photographic, media.photos.count > 1 else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(DisplayAmbient.photoInterval))
+                guard !Task.isCancelled, !media.photos.isEmpty else { return }
                 photoIndex = (photoIndex + 1) % media.photos.count
             }
         }
@@ -77,11 +137,50 @@ struct StandbyView: View {
         .onAppear { UIDevice.current.isBatteryMonitoringEnabled = true }
     }
 
-    private func batteryInk(_ value: LockBattery) -> Color {
+    private func cornerControls(canvas: StandbyCanvas, amber: Bool) -> some View {
+        HStack(spacing: 8) {
+            if isPhone && canvas.landscape || standbyAmber {
+                Button {
+                    standbyAmber.toggle()
+                } label: {
+                    Text(amber ? "微光" : "红珀")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(amber ? Self.nightstandCopper.opacity(0.76) : meta(amber: false))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(amber ? "切换至桌边微光相" : "切换至床头红珀护眼相")
+                .accessibilityIdentifier("standby-amber-toggle")
+            }
+
+            if !amber {
+                Button {
+                    media.toggleMinimal()
+                } label: {
+                    Text(media.lockMinimal ? "伴侣双栏" : "极简画框")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(meta(amber: false))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(media.lockMinimal ? "切换至伴侣双栏" : "切换至极简画框")
+                .accessibilityIdentifier("standby-minimal-toggle")
+            }
+        }
+        .padding(.top, max(8, canvas.insetTop - 6))
+        .padding(.trailing, canvas.insetEnd)
+    }
+
+    private func batteryInk(_ value: LockBattery, amber: Bool) -> Color {
+        if amber { return Self.nightstandCopper.opacity(0.76) }
         switch value.tone {
         case "charging": return Color(red: 0.23, green: 0.66, blue: 0.62)
-        case "low": return Color(red: 0.90, green: 0.64, blue: 0.35)
-        default: return meta
+        case "low": return Self.criticalAmber
+        default: return meta(amber: false)
         }
     }
 
@@ -96,85 +195,49 @@ struct StandbyView: View {
         return LockBattery(present: true, percent: Int((level * 100).rounded()), charging: charging)
     }
 
-    private var isiOS26Accessory: Bool {
-        if #available(iOS 26.0, *) { return true }
-        return false
-    }
-
     @ViewBuilder
-    private var background: some View {
-        if let cover, let image = UIImage(contentsOfFile: cover.path) {
+    private func background(amber: Bool) -> some View {
+        if amber {
+            Color.black.ignoresSafeArea()
+        } else if let cover, let image = UIImage(contentsOfFile: cover.path) {
+            let topVeil = min(0.62, max(0.24, 0.20 + photoLuma * 0.56))
+            let midVeil = min(0.56, max(0.16, 0.12 + photoLuma * 0.52))
+            let botVeil = min(0.70, max(0.48, 0.44 + photoLuma * 0.32))
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
             LinearGradient(
-                colors: [Color.black.opacity(0.28), Color.black.opacity(0.16), Color.black.opacity(0.62)],
+                colors: [Color.black.opacity(topVeil), Color.black.opacity(midVeil), Color.black.opacity(botVeil)],
                 startPoint: .top,
                 endPoint: .bottom
             ).ignoresSafeArea()
         } else {
-            Color(red: 0.055, green: 0.06, blue: 0.075).ignoresSafeArea()
+            Self.obsidian.ignoresSafeArea()
         }
     }
 
-    private var ink: Color { photographic ? .white : Color(red: 0.96, green: 0.95, blue: 0.92) }
-    private var meta: Color { photographic ? Color.white.opacity(0.68) : Color.white.opacity(0.52) }
+    private func ink(amber: Bool) -> Color {
+        if amber { return Self.nightstandCopper }
+        return photographic ? .white : Color(red: 0.96, green: 0.95, blue: 0.92)
+    }
 
-    @ViewBuilder
-    private func lockBoard(canvas: StandbyCanvas, usage: [DisplayAmbient.SaverRow], tasks: [DisplayAmbient.LockTask]) -> some View {
-        let showTasks = !minimalOn
-        Group {
-            if canvas.landscape {
-                HStack(alignment: .top, spacing: 0) {
-                    leftColumn(canvas, usage: usage)
-                        .frame(width: canvas.usageWidth, alignment: .topLeading)
-                        .frame(maxHeight: .infinity, alignment: .topLeading)
-                    Spacer(minLength: canvas.artGap)
-                    if showTasks {
-                        taskPanel(tasks, compact: canvas.wide, hug: true)
-                            .frame(width: canvas.taskWidth)
-                            .frame(maxHeight: .infinity, alignment: .topLeading)
-                    }
-                }
-            } else if canvas.portraitSplit {
-                let stacked = canvas.stacksPortraitUsage(taskCount: tasks.count, usageCount: usage.count)
-                VStack(alignment: .leading, spacing: 0) {
-                    if stacked && !minimalOn {
-                        VStack(alignment: .leading, spacing: 20) {
-                            timepiece(canvas)
-                            usagePanel(canvas, usage: usage, stacked: true)
-                        }
-                    } else {
-                        HStack(alignment: .top, spacing: canvas.gap) {
-                            timepiece(canvas)
-                                .frame(maxWidth: canvas.timeWidth, alignment: .topLeading)
-                            if !minimalOn {
-                                usagePanel(canvas, usage: usage, stacked: false)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    Spacer(minLength: 16)
-                    if showTasks {
-                        taskPanel(tasks, compact: true, hug: true)
-                            .padding(.bottom, 12)
-                    }
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 20) {
-                    timepiece(canvas)
-                    if !minimalOn { usagePanel(canvas, usage: usage) }
-                    if showTasks { taskPanel(tasks, compact: true, hug: true) }
-                    Spacer(minLength: 0)
-                }
-            }
+    private func meta(amber: Bool) -> Color {
+        if amber { return Self.nightstandCopper.opacity(0.68) }
+        return photographic ? Color.white.opacity(0.72) : Color.white.opacity(0.56)
+    }
+
+    private func amberBedsideBoard(canvas: StandbyCanvas, now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Spacer(minLength: 12)
+            timepiece(canvas, now: now, amber: true, clockOverride: isPhone && canvas.landscape ? min(92, canvas.height * 0.26) : nil)
+            Spacer(minLength: 48)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(.leading, canvas.insetX)
         .padding(.trailing, canvas.insetEnd)
         .padding(.top, canvas.insetTop)
-        .padding(.bottom, canvas.insetBottom)
+        .padding(.bottom, max(canvas.insetBottom, 72))
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpenUsage)
         .gesture(
@@ -185,256 +248,382 @@ struct StandbyView: View {
         )
     }
 
-    private func leftColumn(_ canvas: StandbyCanvas, usage: [DisplayAmbient.SaverRow]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            timepiece(canvas)
-            if !minimalOn {
-                usagePanel(canvas, usage: usage)
-                    .padding(.top, canvas.usageGap)
-            }
-            Spacer(minLength: 8)
-        }
-    }
+    @ViewBuilder
+    private func folioBoard(canvas: StandbyCanvas, now: Date, usage: [DisplayAmbient.SaverRow], tasks: [DisplayAmbient.LockTask]) -> some View {
+        let hasUsage = !minimalOn && !usage.isEmpty
+        let hasTasks = !minimalOn && !tasks.isEmpty
+        Group {
+            if isPhone && canvas.landscape {
+                HStack(alignment: .center, spacing: max(20, canvas.width * 0.06)) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        timepiece(canvas, now: now, amber: false, clockOverride: min(92, canvas.height * 0.24))
+                        unpairedHintIfNeeded
+                    }
+                    .frame(maxWidth: (hasUsage || hasTasks) ? canvas.width * 0.54 : .infinity, alignment: .leading)
 
-    private func timepiece(_ canvas: StandbyCanvas) -> some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let clock = DisplayTime.nowClock(context.date)
-            let parts = clock.split(separator: ":")
-            let shown = currentBattery()
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 0) {
-                    Text(DisplayAmbient.joinMeta(DisplayTime.airDate(DisplayTime.nowLockDate(context.date)), DisplayTime.nowWeekday(context.date)))
-                    if shown.visible && !media.hideBattery {
-                        Text("  ·  ")
-                        Text(shown.text)
-                            .foregroundStyle(batteryInk(shown))
-                            .accessibilityIdentifier("lock-battery")
+                    if hasUsage || hasTasks {
+                        VStack(alignment: .leading, spacing: 14) {
+                            if hasUsage {
+                                usagePanel(canvas, usage: usage, widthOverride: min(260, canvas.width * 0.36))
+                            }
+                            if hasTasks {
+                                taskPanel(Array(tasks.prefix(1)), compact: true, hug: true)
+                            }
+                        }
+                        .frame(maxWidth: min(300, canvas.width * 0.38), alignment: .leading)
                     }
                 }
-                .scaledFont(size: canvas.metaSize, weight: .medium)
-                .tracking(1.8)
-                .foregroundStyle(meta)
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text(parts.first.map(String.init) ?? "--")
-                        .font(.system(size: canvas.clock, weight: .ultraLight, design: .serif))
-                        .foregroundStyle(ink)
-                        .accessibilityIdentifier("lock-clock")
-                    Text(":")
-                        .font(.system(size: canvas.colon, weight: .ultraLight, design: .serif))
-                        .foregroundStyle(meta)
-                    Text(parts.dropFirst().first.map(String.init) ?? "--")
-                        .font(.system(size: canvas.clock, weight: .ultraLight, design: .serif))
-                        .foregroundStyle(ink)
-                }
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.72)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if !media.weather.isEmpty {
-                    Text(media.weather)
-                        .scaledFont(size: canvas.weatherSize, weight: .light)
-                        .tracking(1.4)
-                        .foregroundStyle(photographic ? Color.white.opacity(0.84) : Color.white.opacity(0.72))
-                        .accessibilityIdentifier("lock-meta")
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            } else if canvas.landscape {
+                let folioUsageW = min(canvas.usageWidth, 260)
+                let artCorridor = max(canvas.artGap, canvas.width * 0.28)
+                let folioTaskW = min(canvas.taskWidth, max(240, canvas.width - canvas.insetX - canvas.insetEnd - folioUsageW - artCorridor))
+                HStack(alignment: .top, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        timepiece(canvas, now: now, amber: false)
+                        unpairedHintIfNeeded
+                            .padding(.top, 10)
+                        Spacer(minLength: 16)
+                        if hasUsage {
+                            usagePanel(canvas, usage: usage, widthOverride: folioUsageW)
+                        }
+                    }
+                    .frame(width: hasUsage || hasTasks ? max(folioUsageW, 280) : nil, alignment: .topLeading)
+                    .frame(maxHeight: .infinity, alignment: .topLeading)
 
+                    Spacer(minLength: hasTasks ? artCorridor : 0)
+
+                    if hasTasks {
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Spacer(minLength: 16)
+                            taskPanel(tasks, compact: canvas.wide, hug: true)
+                                .frame(width: folioTaskW)
+                        }
+                        .frame(width: folioTaskW)
+                        .frame(maxHeight: .infinity, alignment: .bottomTrailing)
+                    }
+                }
+            } else if canvas.portraitSplit {
+                let stacked = canvas.stacksPortraitUsage(taskCount: tasks.count, usageCount: usage.count)
+                VStack(alignment: .leading, spacing: 0) {
+                    if stacked && hasUsage {
+                        VStack(alignment: .leading, spacing: 20) {
+                            timepiece(canvas, now: now, amber: false)
+                            unpairedHintIfNeeded
+                            usagePanel(canvas, usage: usage, stacked: true)
+                        }
+                    } else {
+                        HStack(alignment: .top, spacing: canvas.gap) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                timepiece(canvas, now: now, amber: false)
+                                unpairedHintIfNeeded
+                            }
+                            .frame(maxWidth: hasUsage ? canvas.timeWidth : .infinity, alignment: .topLeading)
+                            if hasUsage {
+                                usagePanel(canvas, usage: usage, stacked: false)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    Spacer(minLength: 16)
+                    if hasTasks {
+                        taskPanel(tasks, compact: true, hug: true)
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 20) {
+                    timepiece(canvas, now: now, amber: false)
+                    unpairedHintIfNeeded
+                    if hasUsage {
+                        usagePanel(canvas, usage: usage)
+                    }
+                    Spacer(minLength: 12)
+                    if hasTasks {
+                        taskPanel(tasks, compact: true, hug: true)
+                    }
+                }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(.leading, canvas.insetX)
+        .padding(.trailing, canvas.insetEnd)
+        .padding(.top, canvas.insetTop)
+        .padding(.bottom, max(canvas.insetBottom, 76))
+        .contentShape(Rectangle())
         .onTapGesture(perform: onOpenUsage)
+        .gesture(
+            DragGesture(minimumDistance: 36).onEnded { value in
+                if value.translation.width < -56 { onOpenUsage() }
+                else if value.translation.width > 56 { onOpenSettings() }
+            }
+        )
     }
 
-    private func usagePanel(_ canvas: StandbyCanvas, usage: [DisplayAmbient.SaverRow], stacked: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: canvas.portraitSplit ? 8 : 10) {
-            Text("用量 · 7 天")
-                .scaledFont(size: 12, weight: .semibold)
-                .tracking(1.6)
-                .foregroundStyle(meta)
-            if usage.isEmpty {
-                Text(store.lastSync == nil && store.connected ? store.status : (store.connected ? "暂无已授权用量" : store.status))
-                    .font(.subheadline)
-                    .foregroundStyle(meta)
-            } else {
-                ForEach(usage) { row in
-                    lockUsageRow(row, compact: canvas.portraitSplit && !stacked, hideAccount: canvas.portraitSplit && !stacked)
+    @ViewBuilder
+    private var unpairedHintIfNeeded: some View {
+        if !store.presentationReady && !offlineReconnecting && !showsActiveConnectionCard {
+            Button(action: onOpenSettings) {
+                Text(store.linkPhase == .revoked ? "设备授权已失效 · 重新配对" : "尚未连接网关 · 前往设置")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(meta(amber: false))
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("state-primary-action")
+        }
+    }
+
+    private func timepiece(_ canvas: StandbyCanvas, now: Date, amber: Bool, clockOverride: CGFloat? = nil) -> some View {
+        let synced = Calendar.current.component(.year, from: now) >= 2025
+        let clock = synced ? DisplayTime.nowClock(now) : "--:--"
+        let parts = clock.split(separator: ":")
+        let shown = currentBattery()
+        let clockPt = clockOverride ?? canvas.clock
+        let colonPt = clockPt * 0.80
+        let baseDate = synced
+            ? DisplayAmbient.joinMeta(DisplayTime.nowLockDate(now), DisplayTime.nowWeekday(now), media.weather)
+            : "等待校时"
+        let subline = offlineReconnecting ? DisplayAmbient.joinMeta(baseDate, "等待重连") : baseDate
+
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(parts.first.map(String.init) ?? "--")
+                    .font(.system(size: clockPt, weight: .light))
+                    .kerning(-clockPt * 0.02)
+                    .foregroundStyle(ink(amber: amber))
+                    .accessibilityIdentifier("lock-clock")
+                Text(":")
+                    .font(.system(size: colonPt, weight: .light))
+                    .foregroundStyle(meta(amber: amber))
+                    .baselineOffset(clockPt * 0.06)
+                Text(parts.dropFirst().first.map(String.init) ?? "--")
+                    .font(.system(size: clockPt, weight: .light))
+                    .kerning(-clockPt * 0.02)
+                    .foregroundStyle(ink(amber: amber))
+            }
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.70)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onOpenUsage)
+
+            HStack(spacing: 0) {
+                Text(subline)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("lock-meta")
+                if shown.visible && !media.hideBattery && (!amber || shown.charging) {
+                    Text(" · ")
+                    Text(shown.text)
+                        .monospacedDigit()
+                        .foregroundStyle(batteryInk(shown, amber: amber))
+                        .accessibilityIdentifier("lock-battery")
                 }
             }
+            .scaledFont(size: canvas.metaSize, weight: .regular)
+            .tracking(0.8)
+            .foregroundStyle(meta(amber: amber))
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onOpenUsage)
+
+            presenceCue(amber: amber)
         }
-        .frame(width: canvas.portraitSplit ? canvas.usageWidth(stacked: stacked) : canvas.usageWidth, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func presenceCue(amber: Bool) -> some View {
+        if store.presentationReady && waitingCount > 0 {
+            Button(action: onOpenTasks) {
+                Text("● 等待你确认 · \(waitingCount)")
+                    .scaledFont(size: 14, weight: .medium)
+                    .monospacedDigit()
+                    .foregroundStyle(amber ? Self.nightstandCopper : Color.white)
+                    .lineLimit(1)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .frame(minHeight: 40)
+                    .background(
+                        amber ? Self.nightstandCopper.opacity(0.16) : Self.solidCopper,
+                        in: Capsule()
+                    )
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
+            .accessibilityIdentifier("lock-waiting")
+        } else if store.presentationReady && unread > 0 {
+            Button(action: onOpenTasks) {
+                HStack(spacing: 6) {
+                    Text("⟋")
+                        .foregroundStyle(amber ? Self.nightstandCopper : Self.darkSkyCopper)
+                    Text("\(unread) 项待查看")
+                        .foregroundStyle(ink(amber: amber))
+                }
+                .scaledFont(size: 13.5, weight: .medium)
+                .monospacedDigit()
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .frame(minHeight: 38)
+                .background(
+                    amber ? Self.nightstandCopper.opacity(0.12) : Color.white.opacity(0.12),
+                    in: Capsule()
+                )
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
+            .accessibilityIdentifier("lock-unread")
+        }
+    }
+
+    private func usagePanel(_ canvas: StandbyCanvas, usage: [DisplayAmbient.SaverRow], stacked: Bool = false, widthOverride: CGFloat? = nil) -> some View {
+        let targetWidth = widthOverride ?? (canvas.portraitSplit ? canvas.usageWidth(stacked: stacked) : min(canvas.usageWidth, 260))
+        return VStack(alignment: .leading, spacing: canvas.portraitSplit ? 8 : 10) {
+            ForEach(usage) { row in
+                lockUsageRow(row, compact: canvas.portraitSplit && !stacked)
+            }
+        }
+        .frame(width: targetWidth, alignment: .leading)
+        .contentShape(Rectangle())
         .onTapGesture(perform: onOpenUsage)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lock-usage")
     }
 
-    private func lockUsageRow(_ row: DisplayAmbient.SaverRow, compact: Bool, hideAccount: Bool = false) -> some View {
-        let token = row.item.value.text("metric") == "token_count"
-        let percent = UsageText.percent(row.item)
+    private func standbyUsageTone(percent: Double?, stale: Bool) -> Color {
+        if stale { return meta(amber: false) }
+        if let percent, percent >= 90 { return Self.criticalAmber }
+        return Color.white.opacity(0.72)
+    }
+
+    private func lockUsageRow(_ row: DisplayAmbient.SaverRow, compact: Bool) -> some View {
+        let isMoney = row.item.value.text("window").hasPrefix("money:")
+        let token = row.item.value.text("metric") == "token_count" || isMoney
+        let percent = token ? nil : UsageText.percent(row.item)
         let stale = UsageText.stale(row.item)
-        let title = hideAccount ? row.name : [row.name, row.account].filter { !$0.isEmpty }.joined(separator: " · ")
-        return VStack(alignment: .leading, spacing: compact ? 5 : 7) {
+        let fg = ink(amber: false)
+        let mutedFg = meta(amber: false)
+        return VStack(alignment: .leading, spacing: compact ? 5 : 6) {
             HStack(spacing: 8) {
-                ProviderMark(id: row.id, name: row.name, size: compact ? 18 : 20)
-                Text(title)
+                ProviderMark(id: row.id, name: row.name, size: compact ? 16 : 18, onDark: true)
+                Text(row.name)
                     .font(compact ? .footnote : .subheadline)
-                    .foregroundStyle(stale ? meta : ink)
+                    .foregroundStyle(stale ? mutedFg : fg)
                     .lineLimit(1)
                 Spacer(minLength: 6)
+                if stale {
+                    Text("旧")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(Self.criticalAmber)
+                }
                 if token {
-                    Text(UsageFormatting.label(row.item)).font(.subheadline).foregroundStyle(ink)
+                    Text(UsageFormatting.label(row.item))
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(fg)
                 } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text(percent == nil ? "—" : "\(Int(percent!))")
-                            .scaledFont(size: compact ? 16 : 18, weight: .light)
-                            .foregroundStyle(stale ? meta : ink)
-                        if percent != nil {
-                            Text("%").font(.caption2).foregroundStyle(meta)
+                    HStack(alignment: .firstTextBaseline, spacing: 1) {
+                        if let pct = percent {
+                            Text("\(Int(pct.rounded()))")
+                                .scaledFont(size: compact ? 15 : 17, weight: .light)
+                                .monospacedDigit()
+                                .foregroundStyle(stale ? mutedFg : fg)
+                            Text("%").font(.caption2).foregroundStyle(mutedFg)
+                        } else {
+                            Text("—")
+                                .scaledFont(size: compact ? 15 : 17, weight: .light)
+                                .foregroundStyle(mutedFg)
                         }
                     }
                 }
             }
             if !token {
-                ProgressView(value: min(percent ?? 0, 100), total: 100)
-                    .tint(usageTone(percent: percent, stale: stale))
+                GeometryReader { barGeo in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.white.opacity(0.16))
+                            .frame(height: 2)
+                        if let percent, percent > 0 {
+                            Capsule()
+                                .fill(standbyUsageTone(percent: percent, stale: stale))
+                                .frame(width: barGeo.size.width * CGFloat(min(max(percent, 2), 100) / 100.0), height: 2)
+                        }
+                    }
+                }
+                .frame(height: 2)
             }
         }
     }
 
     private func taskPanel(_ tasks: [DisplayAmbient.LockTask], compact: Bool, hug: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("任务")
-                .scaledFont(size: 12, weight: .semibold)
-                .tracking(1.8)
-                .foregroundStyle(meta)
-                .padding(.bottom, 4)
-            if tasks.isEmpty {
-                Text(store.connected ? "暂无进行中事项" : "连接后显示已授权事项").font(.subheadline).foregroundStyle(meta)
-            } else {
-                ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
-                    if index > 0 { Divider().opacity(0.22) }
-                    lockTaskRow(task, compact: compact)
-                }
+            ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
+                if index > 0 { Divider().opacity(0.18) }
+                lockTaskRow(task, compact: compact)
             }
             if !hug { Spacer(minLength: 0) }
         }
-        .padding(compact ? 16 : 20)
+        .padding(compact ? 14 : 18)
         .frame(maxWidth: .infinity, maxHeight: hug ? nil : .infinity, alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: hug)
-        .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 22))
+        .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .onTapGesture(perform: onOpenTasks)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lock-tasks")
     }
 
     private func lockTaskRow(_ task: DisplayAmbient.LockTask, compact: Bool) -> some View {
-        let tone: Color = {
-            switch task.status {
-            case "needs_attention": return .orange
-            case "completed": return meta
-            default: return Color(red: 0.35, green: 0.78, blue: 0.72)
-            }
-        }()
+        let tone: Color = task.status == "needs_attention" ? Self.criticalAmber : meta(amber: false)
         return HStack(spacing: 10) {
-            ProviderMark(id: task.source, name: task.source, size: 20)
+            ProviderMark(id: task.source, name: task.source, size: 18, onDark: true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(task.name)
                     .font(compact ? .footnote : .subheadline)
-                    .foregroundStyle(task.status == "completed" ? meta : ink)
+                    .foregroundStyle(task.status == "completed" ? meta(amber: false) : ink(amber: false))
                     .lineLimit(1)
                 let sub = DisplayAmbient.joinMeta(task.detail, DisplayTime.relative(task.observedAt))
-                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(meta).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(.caption2).foregroundStyle(meta(amber: false)).lineLimit(1) }
             }
             .layoutPriority(0)
             Spacer(minLength: 8)
             Text(task.statusLabel)
-                .font(.caption.weight(.medium))
+                .font(.caption2.weight(.medium))
                 .foregroundStyle(tone)
                 .lineLimit(1)
                 .layoutPriority(1)
         }
-        .padding(.vertical, compact ? 5 : 6)
+        .padding(.vertical, compact ? 4 : 5)
     }
 
-    private func dock(_ canvas: StandbyCanvas) -> some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1)
-            HStack(spacing: 12) {
-                dockJump("用量", canvas: canvas, action: onOpenUsage)
-                dockJump("事项", canvas: canvas, action: onOpenTasks)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(DisplayAmbient.trackTitle(media.track).ifEmpty(media.status))
-                        .scaledFont(size: canvas.landscape ? 18 : 16, weight: .regular)
-                        .lineLimit(1)
-                    Text(DisplayAmbient.joinMeta(media.available ? (media.filterAll ? "全部" : media.folder) : "等待导入", media.available ? (media.playing ? "正在播放" : "已暂停") : media.status))
-                        .scaledFont(size: canvas.landscape ? 13 : 12)
-                        .tracking(1.2)
-                        .foregroundStyle(meta)
-                        .lineLimit(1)
-                }
-                .foregroundStyle(ink)
-                .onTapGesture { if media.available { media.toggle() } }
-                .accessibilityIdentifier("lock-nowplaying")
-                Spacer(minLength: 16)
-                if unread > 0 {
-                    HStack(spacing: 8) {
-                        Circle().fill(Color(red: 0.23, green: 0.66, blue: 0.62)).frame(width: 6, height: 6)
-                        Text("未读 \(unread)").scaledFont(size: 15, weight: .medium).foregroundStyle(ink)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(Color.white.opacity(0.14), in: Capsule())
-                    .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
-                    .onTapGesture(perform: onOpenTasks)
-                    .accessibilityIdentifier("lock-unread")
-                }
-                dockPlayMark
-                    .frame(width: canvas.landscape ? 44 : 36, height: canvas.landscape ? 44 : 36)
-                    .contentShape(Rectangle())
-                    .onTapGesture { media.toggle() }
-                    .accessibilityIdentifier("lock-play")
-                    .accessibilityAddTraits(.isButton)
-                dockNextMark
-                    .frame(width: canvas.landscape ? 44 : 36, height: canvas.landscape ? 44 : 36)
-                    .contentShape(Rectangle())
-                    .onTapGesture { media.nextTrack() }
-                    .accessibilityIdentifier("lock-next")
-                    .accessibilityAddTraits(.isButton)
-            }
-            .padding(.leading, canvas.dockPadX)
-            .padding(.trailing, canvas.dockPadEnd)
-            .frame(maxWidth: .infinity, minHeight: canvas.dockHeight, alignment: .center)
-            .padding(.bottom, canvas.dockBottom)
+    private static func sampleLuminance(_ image: UIImage) -> Double {
+        guard let cg = image.cgImage else { return 0.25 }
+        let side = 16
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        let space = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: &pixels,
+            width: side,
+            height: side,
+            bitsPerComponent: 8,
+            bytesPerRow: side * 4,
+            space: space,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return 0.25 }
+        ctx.interpolationQuality = .low
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
+        var sum = 0.0
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            let r = Double(pixels[i]) / 255.0
+            let g = Double(pixels[i + 1]) / 255.0
+            let b = Double(pixels[i + 2]) / 255.0
+            let rl = r <= 0.04045 ? r / 12.92 : pow((r + 0.055) / 1.055, 2.4)
+            let gl = g <= 0.04045 ? g / 12.92 : pow((g + 0.055) / 1.055, 2.4)
+            let bl = b <= 0.04045 ? b / 12.92 : pow((b + 0.055) / 1.055, 2.4)
+            sum += 0.2126 * rl + 0.7152 * gl + 0.0722 * bl
         }
-        .frame(maxWidth: .infinity)
-        .background(Color.black.opacity(photographic ? 0.42 : 0.56))
-    }
-
-    private func dockJump(_ title: String, canvas: StandbyCanvas, action: @escaping () -> Void) -> some View {
-        Text(title)
-            .scaledFont(size: canvas.landscape ? 15 : 13, weight: .medium)
-            .foregroundStyle(ink)
-            .padding(.horizontal, canvas.landscape ? 12 : 10)
-            .padding(.vertical, 7)
-            .background(Color.white.opacity(0.14), in: Capsule())
-            .contentShape(Capsule())
-            .onTapGesture(perform: action)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityIdentifier(title == "用量" ? "lock-open-usage" : "lock-open-tasks")
-    }
-
-    @ViewBuilder
-    private var dockPlayMark: some View {
-        if media.playing {
-            HStack(spacing: 4) {
-                Capsule().fill(Color.white).frame(width: 4, height: 18)
-                Capsule().fill(Color.white).frame(width: 4, height: 18)
-            }
-        } else {
-            Text("▶").scaledFont(size: 18, weight: .medium).foregroundStyle(Color.white)
-        }
-    }
-
-    private var dockNextMark: some View {
-        HStack(spacing: 1) {
-            Text("▶").scaledFont(size: 16, weight: .medium).foregroundStyle(Color.white)
-            Capsule().fill(Color.white).frame(width: 3, height: 16)
-        }
+        return sum / Double(side * side)
     }
 }
 
@@ -453,12 +642,9 @@ private struct StandbyCanvas {
     var insetTop: CGFloat { lock.insetTop }
     var insetBottom: CGFloat { lock.insetBottom }
     var gap: CGFloat { lock.gap }
-    var usageGap: CGFloat { lock.usageGap }
     var artGap: CGFloat { max(lock.artGap, lock.gap) }
     var clock: CGFloat { lock.clock }
-    var colon: CGFloat { lock.colon }
     var metaSize: CGFloat { lock.metaSize }
-    var weatherSize: CGFloat { lock.weatherSize }
     var taskWidth: CGFloat { lock.taskWidth }
     var usageWidth: CGFloat { lock.usageWidth }
     func usageWidth(stacked: Bool) -> CGFloat { lock.usageWidth(stacked: stacked) }
@@ -466,12 +652,6 @@ private struct StandbyCanvas {
         lock.stacksPortraitUsage(taskCount: taskCount, usageCount: usageCount)
     }
     var timeWidth: CGFloat { lock.timeWidth }
-    var usageLimit: Int { lock.usageLimit }
-    var taskLimit: Int { lock.taskLimit }
-    var dockPadX: CGFloat { lock.dockPadX }
-    var dockPadEnd: CGFloat { lock.dockPadEnd }
-    var dockBottom: CGFloat { lock.dockBottom }
-    var dockHeight: CGFloat { lock.dockHeight }
 }
 
 struct MusicAccessory: View {

@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import struct
+import tempfile
 import time
 import unittest
 import uuid
@@ -48,16 +49,17 @@ class CompanionTests(unittest.TestCase):
         pages = module.pages_for([{**self.summary["cases"][0], "label": label, "expiresAt": self.summary["expiresAt"]}], font)
         self.assertGreater(len(pages), 1)
         self.assertEqual("".join(line for page in pages for line in page["lines"]), label)
-        output = Path("test-results/ai-native-delivery/round-native-preview")
-        output.mkdir(parents=True, exist_ok=True)
-        for index, page in enumerate(pages):
-            image = module.render(font_path, page, index, len(pages))
-            image.save(output / f"page-{index + 1}.png")
-            pixels = image.load()
-            for y in range(466):
-                for x in range(466):
-                    if (x - 233) ** 2 + (y - 233) ** 2 > 230 ** 2:
-                        self.assertEqual(pixels[x, y], (32, 35, 32))
+        paper_rgb = module.ImageColor.getrgb(module.PAPER)
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            for index, page in enumerate(pages):
+                image = module.render(font_path, page, index, len(pages))
+                image.save(output / f"page-{index + 1}.png")
+                pixels = image.load()
+                for y in range(466):
+                    for x in range(466):
+                        if (x - 233) ** 2 + (y - 233) ** 2 > 230 ** 2 or y >= 400:
+                            self.assertEqual(pixels[x, y], paper_rgb)
 
 
 if __name__ == "__main__": unittest.main()

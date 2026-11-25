@@ -238,18 +238,20 @@ fun DisplayApp(
             date = DisplayTime.nowDate()
             lockDate = DisplayTime.nowLockDate()
             weekday = DisplayTime.nowWeekday()
-            delay(if (saverShown) 1_000 else 15_000)
+            val toNextMinute = (60_000L - (System.currentTimeMillis() % 60_000L)).coerceIn(1_000L, 60_000L)
+            delay(if (saverShown) toNextMinute else minOf(15_000L, toNextMinute))
         }
     }
-    LaunchedEffect(voiceOpen, pairingToSettings, ambient.idleSec, saverShown, state.connected, state.pairingCompleted) {
+    LaunchedEffect(voiceOpen, voiceRecording, confirmVoiceCancel, pairingToSettings, ambient.idleSec, saverShown, state.connected, state.pairingInProgress, state.pairingCompleted) {
         while (true) {
             delay(1_000)
             val firstPair = !state.connected && !client.hasBinding()
-            if (voiceOpen || firstPair || state.pairingCompleted || saverShown || ambient.idleSec <= 0) {
-                if (voiceOpen || firstPair) {
-                    idleSeconds = 0
+            val activeHold = voiceOpen || voiceRecording || confirmVoiceCancel || state.pairingInProgress || firstPair || state.pairingCompleted
+            if (activeHold || saverShown || ambient.idleSec <= 0) {
+                if (activeHold) idleSeconds = 0
+                if (voiceOpen || firstPair || state.pairingInProgress) {
                     if (saverIndex >= 0 && pagerState.currentPage == saverIndex) {
-                        val target = if (firstPair) DisplayPage.Settings
+                        val target = if (firstPair || state.pairingInProgress) DisplayPage.Settings
                             else visiblePages.firstOrNull { it != DisplayPage.Saver } ?: DisplayPage.Settings
                         pagerState.scrollToPage(pagerIndexOf(target).coerceAtLeast(0))
                     }
@@ -410,31 +412,45 @@ fun DisplayApp(
                             modifier = Modifier.fillMaxSize().testTag("display-pager"),
                         ) { pagerIndex ->
                             when (pageAtIndex(pagerIndex)) {
-                                DisplayPage.Saver -> DisplayLockScreen(
-                                    clock = clock,
-                                    date = lockDate,
-                                    weekday = weekday,
-                                    weather = weather,
-                                    photos = photos,
-                                    photosOn = ambient.photos,
-                                    skin = skin,
-                                    usage = DisplayAmbient.saverRows(UsageBoard.cards(usage)),
-                                    tasks = DisplayAmbient.lockTasks(sources),
-                                    unread = unread.size,
-                                    music = music,
-                                    onDismiss = { leaveLock() },
-                                    onToggleMusic = { DisplayHub.music.toggle() },
-                                    onNextTrack = { DisplayHub.music.nextTrack() },
-                                    onClock = { leaveLock() },
-                                    onOpenUsage = { leaveLock(TAB_USAGE) },
-                                    onOpenTasks = { leaveLock(TAB_INBOX) },
-                                    minimal = lockMinimal,
-                                    onToggleMinimal = {
-                                        lockMinimal = !lockMinimal
-                                        LockModeStore.save(context, lockMinimal)
-                                    },
-                                    hideBattery = ambient.hideBattery,
-                                )
+                                DisplayPage.Saver -> {
+                                    val lockAuthorized = state.linkPhase != SurfaceLinkPhase.REVOKED &&
+                                        state.linkPhase != SurfaceLinkPhase.UNPAIRED &&
+                                        state.linkPhase != SurfaceLinkPhase.FAILED &&
+                                        (state.connected || (client.hasBinding() && state.linkPhase == SurfaceLinkPhase.RECONNECTING))
+                                    DisplayLockScreen(
+                                        clock = clock,
+                                        date = lockDate,
+                                        weekday = weekday,
+                                        weather = weather,
+                                        photos = photos,
+                                        photosOn = ambient.photos,
+                                        skin = skin,
+                                        usage = DisplayAmbient.saverRows(UsageBoard.cards(usage)),
+                                        tasks = DisplayAmbient.lockTasks(sources),
+                                        unread = unread.size,
+                                        waitingCount = DisplayAmbient.waitingActivityCount(state.items),
+                                        authorized = lockAuthorized,
+                                        offline = lockAuthorized && !state.connected,
+                                        music = music,
+                                        onDismiss = { leaveLock() },
+                                        onToggleMusic = { DisplayHub.music.toggle() },
+                                        onNextTrack = { DisplayHub.music.nextTrack() },
+                                        onClock = { leaveLock() },
+                                        onOpenUsage = { leaveLock(TAB_USAGE) },
+                                        onOpenTasks = {
+                                            showTasks = false
+                                            history = false
+                                            page = 0
+                                            leaveLock(TAB_INBOX)
+                                        },
+                                        minimal = lockMinimal,
+                                        onToggleMinimal = {
+                                            lockMinimal = !lockMinimal
+                                            LockModeStore.save(context, lockMinimal)
+                                        },
+                                        hideBattery = ambient.hideBattery,
+                                    )
+                                }
                                 DisplayPage.Inbox -> InboxPane(
                                     unread = unread,
                                     slice = slice,
@@ -562,10 +578,10 @@ fun DisplayApp(
                 },
             )
         }
-        if (state.attentionNotice && state.error == null) AlertDialog(onDismissRequest={client.clearAttentionNotice()},
+        if (!onLockPage && !saverShown && state.attentionNotice && state.error == null) AlertDialog(onDismissRequest={client.clearAttentionNotice()},
             title={Text("有事项需要查看")}, text={Text("请打开未读事项查看详情。Agent 操作请回到原工具处理，关闭此提醒不会回答或批准。")},
             confirmButton={TextButton(onClick={client.clearAttentionNotice()}){Text("知道了")}})
-        state.error?.let { message ->
+        if (!onLockPage && !saverShown) state.error?.let { message ->
             AlertDialog(
                 onDismissRequest = { client.clearError() },
                 title = { Text("请求未完成") },

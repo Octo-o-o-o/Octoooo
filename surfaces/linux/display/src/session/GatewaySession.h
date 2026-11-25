@@ -107,6 +107,7 @@ public:
     int project_result_revision() const { return project_result_revision_; }
     QString active_project_session() const { return active_project_session_; }
     void cancel_voice();
+    void cancel_speech() { emit speech_cancelled(); }
     void set_voice_review_required(bool required) { voice_review_required_ = required; }
     void send_voice_draft();
     bool edit_voice_draft(const QString& text);

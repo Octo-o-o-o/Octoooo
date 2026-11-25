@@ -47,7 +47,7 @@ int main(void){
     octo_agent_project_t first[2]={ {.id="alpha",.name="Alpha",.revision="revision-A"},{.id="beta",.name="Beta",.revision="revision-B"} };
     octo_agent_session_t sessions[2]={ {.id="session-A",.title="Session A"},{.id="session-B",.title="Session B"} };
     octo_assistant_ui_catalog(first,2,sessions,2,NULL);
-    assert(!s_target_chosen && !strcmp(caption,"choose"));
+    assert(s_catalog_loaded && !s_target_chosen && !strcmp(caption,"choose"));
     s_target=0;s_target_chosen=true;
     octo_agent_project_t reordered[2]={first[1],first[0]};
     octo_assistant_ui_catalog(reordered,2,sessions,2,NULL);

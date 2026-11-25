@@ -1,8 +1,8 @@
 html[data-product="owner"]{--shell-width:104rem;--content-width:76rem}
 html[data-product="owner"][data-skin="paper"]:not([data-eink="true"]){
-  --bg:#F7F5F0;--bg-grad:none;--panel:#fffdfa;--panel-2:#f0ede5;--text:#202320;
-  --muted:#5e625d;--faint:#686c66;--border:#dcded5;--border-strong:#b8bcb3;
-  --accent:#9E4F33;--accent-contrast:#ffffff;--accent-soft:#B7654614;
+  --bg:#FAF9F6;--bg-grad:none;--panel:#FFFFFF;--panel-2:#F4F2ED;--text:#202320;
+  --muted:#5E625D;--faint:#686C66;--border:#D3D2CA;--border-strong:#7F837C;
+  --accent:#A65336;--accent-contrast:#FFFFFF;--accent-soft:#F4E8E1;
   --font-display:var(--font-ui);--radius-s:10px;--radius-m:14px;--radius-l:18px;
 }
 .owner-product-nav{display:grid;gap: var(--space-4);min-width:0;width:100%}

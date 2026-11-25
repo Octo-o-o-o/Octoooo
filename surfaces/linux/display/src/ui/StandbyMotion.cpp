@@ -587,13 +587,13 @@ void draw_standby_motion(QPainter* p, int w, int h, StandbyMotion motion, double
     if (motion == StandbyMotion::None || motion == StandbyMotion::Photos) return;
     const bool light = QColor::fromRgb(pal.bg).lightness() > 140;
     p->setRenderHint(QPainter::Antialiasing, true);
+    p->setRenderHint(QPainter::SmoothPixmapTransform, true);
     if (motion == StandbyMotion::Tide) draw_tide(p, w, h, t, pal, light);
     else if (motion == StandbyMotion::Drift) draw_drift(p, w, h, t, pal, light);
     else if (motion == StandbyMotion::Orbit) draw_orbit(p, w, h, t, pal, light);
     else if (motion == StandbyMotion::Chimes) draw_chimes(p, w, h, t);
     else if (motion == StandbyMotion::Lanterns) draw_lanterns(p, w, h, t);
     else if (motion == StandbyMotion::Loop) draw_loop(p, w, h, t, pal, light);
-    p->setRenderHint(QPainter::Antialiasing, false);
 }
 
 }  // namespace anyvia::display

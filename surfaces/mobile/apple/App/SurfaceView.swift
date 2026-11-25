@@ -13,36 +13,44 @@ struct SurfaceView: View {
     @StateObject private var media = DisplayMedia()
     @StateObject private var stage = PresentationRuntime()
     @AppStorage("anyvia.reply.autoSpeak") private var autoSpeakReplies = false
+    @AppStorage("octoooo.standby.amber") private var standbyAmber = false
     @AppStorage(AnyviaTheme.defaultsKey) private var appearance = "light"
     @State private var tab = SurfaceView.initialTab
+    @State private var showingFocusHome = SurfaceView.initialFocusHome
     @State private var pages = SurfacePageConfig.load()
     @State private var selectedActivity = ""
     @State private var address = ""
     @State private var inboxMode = InboxMode.tasks
     @State private var voice = false
-    @State private var inputExpanded = false
-    @State private var draftNavigation = false
-    @State private var personalPage = ""
+    @State private var voiceKeyboard = false
+    @State private var shellWidth: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 1024 : 390
     @State private var inputPermission = ""
     @State private var inputConsent = false
-    @ObservedObject private var personalEntry=PersonalDraftEntry.shared
-    @State private var entryInboxVisible=false
-    @State private var idleTick = 0
-    @State private var voiceKeyboard = false
-    @State private var pageMenuShown = false
+    @ObservedObject private var personalEntry = PersonalDraftEntry.shared
+    @ObservedObject private var watchRelay = PersonalWatchHandoff.shared
+    @State private var entryPersonalVisible = false
     @State private var focusCollapsed = false
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @State private var personalCollapsed = false
+    @State private var personalWidth: CGFloat = 0
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var colorContrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var systemTypeSize
     #else
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @State private var settings = false
     @AppStorage("presentation.watch.avatar") private var watchAvatarOn = false
     @State private var watchPoster: UIImage?
     #endif
     @AppStorage(FontStep.defaultsKey) private var fontStepRaw = 0
+    private var suppressTopNotice: Bool {
+        #if os(iOS)
+        return isAmbientStandby
+        #else
+        return isLuminanceReduced
+        #endif
+    }
     private var blue: Color {
         #if os(iOS)
         AnyviaTheme.accent
@@ -69,11 +77,11 @@ struct SurfaceView: View {
                     }
                 }
             #else
-            padContent
+            iosShell
             #endif
         }
         .safeAreaInset(edge: .top) {
-            if store.attentionNotice {
+            if store.attentionNotice && !suppressTopNotice {
                 HStack {
                     Text("有事项需要查看。Agent 操作请回到原工具处理。")
                     Button("知道了") { store.attentionNotice = false }
@@ -84,7 +92,11 @@ struct SurfaceView: View {
         .environment(\.fontStep, fontStep)
         #if os(iOS)
         .dynamicTypeSize(fontStepRaw == 0 || systemTypeSize.isAccessibilitySize ? systemTypeSize : fontStep.dynamicTypeSize)
-        .environment(\.openSurfaceSettings, { tab = .settings; idleTick = 0 })
+        .environment(\.openSurfaceSettings, {
+            showingFocusHome = false
+            voice = false
+            tab = .settings
+        })
         .preferredColorScheme(store.isMock && ProcessInfo.processInfo.arguments.contains("--ui-dark") ? .dark : (appearance == "dark" ? .dark : .light))
         .foregroundStyle(AnyviaTheme.ink)
         .background(AnyviaTheme.canvas)
@@ -92,31 +104,30 @@ struct SurfaceView: View {
         .dynamicTypeSize(fontStep.dynamicTypeSize)
         #endif
         #if os(iOS)
-        .sheet(isPresented: $voice) {
+        .sheet(isPresented: Binding(
+            get: { voice && !wideShell },
+            set: { shown in if !shown && !wideShell { voice = false } }
+        )) {
             VoiceSheet(store: store, media: media, stage: stage, origin: tab.title, startsWithKeyboard: voiceKeyboard)
         }
         .fullScreenCover(isPresented: Binding(get: { store.pairingInProgress || store.pairingCompleted }, set: { shown in
             if !shown && store.pairingInProgress { store.cancelPairing() }
         })) {
             PairingFeedbackView(store: store, onDone: {
-                store.acknowledgePairing(); tab = coerceTab(.usage); idleTick = 0
+                store.acknowledgePairing()
+                showingFocusHome = false
+                voice = false
+                tab = coerceTab(.usage)
             })
             .interactiveDismissDisabled()
         }
         .onChange(of: voice) { _, shown in if !shown { voiceKeyboard = false } }
-        .overlay(alignment: .topLeading) {
-            if let frame = stage.frame, !voice {
-                Image(uiImage: frame)
-                    .resizable()
-                    .frame(width: 72, height: 72)
-                    .padding(.top, 72)
-                    .padding(.leading, 16)
-                    .accessibilityLabel("当前形象")
-                    .allowsHitTesting(false)
-            }
-        }
         .onChange(of: store.agentConversationID) { _, id in
-            if id != nil { voice = false; tab = coerceTab(.inbox); idleTick = 0 }
+            if id != nil {
+                voice = false
+                showingFocusHome = false
+                tab = coerceTab(.inbox)
+            }
         }
         #else
         .sheet(isPresented: $settings) { settingsContent }
@@ -133,9 +144,11 @@ struct SurfaceView: View {
             }
             if store.connected { stage.armHitl(store); Task { await stage.reloadAvatar() } }
         }
-        .onChange(of:personalEntry.pending,initial:true){_,_ in openPersonalEntry()}
-        .onChange(of:scenePhase){_,phase in if phase == .active{openPersonalEntry()}}
-        .onChange(of:tab){_,value in if value != .inbox{entryInboxVisible=false}}
+        .onChange(of: personalEntry.pending, initial: true) { _, _ in openPersonalEntry() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { openPersonalEntry() } }
+        .onChange(of: tab) { _, value in
+            if value != .personal { entryPersonalVisible = false }
+        }
         .onChange(of: store.connected) { _, connected in
             if connected { stage.armHitl(store); Task { await stage.reloadAvatar() } }
             else { stage.resetLink() }
@@ -148,7 +161,7 @@ struct SurfaceView: View {
         }
         .onChange(of: store.speechSerial) { _, _ in
             let batch = store.drainSpeech()
-            if focusExperience && tab == .standby && !voice { stage.stop(); return }
+            if showingFocusHome && !voice { stage.stop(); return }
             let admitted = batch.filter { $0.admittedForDevice(autoReplies: autoSpeakReplies, localReplyPlayback: voice) }
             stage.enqueue(admitted, store: store)
         }
@@ -156,22 +169,13 @@ struct SurfaceView: View {
             stage.stop()
         }
         .onChange(of: store.pairingCode) { _, code in
-            if code != nil && !store.isMock { tab = .settings }
-        }
-        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
-            guard idleEnabled, media.idleSec > 0, tab != .standby, tab != .settings, !voice, !draftNavigation, personalPage.isEmpty, store.agentConversationID == nil else { return }
-            idleTick += 1
-            if idleTick >= media.idleSec {
-                if visibleTabs.contains(.standby) { tab = .standby }
-                idleTick = 0
+            if code != nil && !store.isMock {
+                showingFocusHome = false
+                tab = .settings
             }
         }
-        .onChange(of: tab) { _, _ in resetNavigationIdle() }
-        .onChange(of: focusExperience) { _, _ in stage.stop(); inputConsent = false; tab = .standby }
-        .background { SurfaceInteractionObserver { resetNavigationIdle() } }
-        .statusBarHidden(isPad)
-        .persistentSystemOverlays(isPad ? .hidden : .automatic)
-        .background { if isPad { ImmersiveChrome() } }
+        .statusBarHidden(isAmbientStandby)
+        .persistentSystemOverlays(isAmbientStandby ? .hidden : .automatic)
         #endif
     }
 
@@ -183,158 +187,36 @@ struct SurfaceView: View {
         if args.contains("--scenario") || args.contains("--mock-gateway") { return .usage }
         if args.contains("--endpoint") { return .settings }
         #endif
-        return .standby
+        return .usage
     }
 
-    private var idleEnabled: Bool {
+    private static var initialFocusHome: Bool {
         #if DEBUG
-        let args = ProcessInfo.processInfo.arguments
-        if args.contains("--scenario") || args.contains("--mock-gateway") { return false }
+        if ProcessInfo.processInfo.arguments.contains("--tab") { return false }
         #endif
-        return true
+        return UserDefaults.standard.bool(forKey: "anyvia.experience.focus")
     }
 
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    private var wideShell: Bool { shellWidth >= 680 }
+    private var isAmbientStandby: Bool { !showingFocusHome && tab == .standby }
 
-    private func resetNavigationIdle() { idleTick = 0 }
-
-    @ViewBuilder private var padContent: some View {
-        if focusExperience && tab == .standby {
-            NavigationStack { focusContent }
-        } else {
-        TabView(selection: $tab) {
-            ForEach(visibleTabs, id: \.self) { item in
-                NavigationStack { tabPage(item) }
-                    .tag(item)
-                    .toolbar(.hidden, for: .tabBar)
-            }
+    private var visibleTabs: [SurfaceTab] {
+        if entryPersonalVisible && !pages.visible.contains(.personal) {
+            return pages.visible + [.personal]
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            bottomNavigation
-        }
-        }
+        return pages.visible
     }
 
-    private var focusContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                Text("现在").font(.subheadline).foregroundStyle(.secondary)
-                AnyviaLargeTitle(title: "接着，说。", collapsed: $focusCollapsed)
-                Text("录下想法，核对目标，再把这一句交给 Agent。")
-                    .foregroundStyle(.secondary)
-                if !store.connected { SurfaceConnectionPanel(store: store) }
-                personalInputPane
-                Button { stage.stop(); voiceKeyboard = false; voice = true } label: {
-                    Label("向已授权会话说一句", systemImage: "mic.fill")
-                        .font(.title3).frame(maxWidth: .infinity, minHeight: 64)
-                }.buttonStyle(.borderedProminent).foregroundStyle(AnyviaTheme.onAccent).accessibilityIdentifier("focus-session-voice")
-                NavigationLink { detailPage("成果版本", requiresConnection: true) { PersonalArtifactsPane(store: store) } } label: {
-                    Label("展开当前成果", systemImage: "doc.richtext")
-                }
-                NavigationLink { detailPage("本人共享的事项", requiresConnection: true) { personalSummaryPane } } label: {
-                    Label("选择共享事项", systemImage: "text.bubble")
-                }
-                Text("个人任务与已有会话分别使用原授权。收听需要有效音频许可；这里不会自动朗读。")
-                    .font(.caption).foregroundStyle(.secondary)
-            }.padding(24).frame(maxWidth: 840, alignment: .leading).frame(maxWidth: .infinity)
-        }
-        .background(AnyviaTheme.canvas)
-        .anyviaScrollTracking(collapsed: $focusCollapsed, reduceMotion: reduceMotion)
-        .anyviaCollapsingNavigation(title: "接着，说。", collapsed: $focusCollapsed)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu("其他功能") {
-                    ForEach(visibleTabs.filter { $0 != .standby }, id: \.self) { item in
-                        Button(item.title) { tab = item }
-                    }
-                    Button("返回原首页") { focusExperience = false }
-                }
-            }
-        }
-        .onAppear { stage.stop(); inputExpanded = true; inputConsent = false }
-        .onDisappear { inputConsent = false; store.clearPersonalInput() }
-        .accessibilityIdentifier("focus-home")
+    private var navTabs: [SurfaceTab] {
+        let primary = visibleTabs.filter(\.isPrimaryNavigation)
+        return primary.isEmpty ? [.settings] : primary
     }
 
-    private var dockPhotographic: Bool { tab == .standby }
-    private var dockStrongContrast: Bool { reduceTransparency || colorContrast == .increased }
-    private var dockInk: Color { dockPhotographic ? .white : AnyviaTheme.ink }
-    private var dockFill: Color {
-        if dockStrongContrast { return dockPhotographic ? Color.black.opacity(0.8) : AnyviaTheme.card }
-        return dockPhotographic ? Color.black.opacity(0.12) : AnyviaTheme.accent.opacity(0.035)
-    }
-    private var dockStroke: Color {
-        dockPhotographic ? Color.white.opacity(dockStrongContrast ? 0.85 : 0.60) : AnyviaTheme.muted.opacity(dockStrongContrast ? 0.8 : 0.28)
-    }
-
-    private var bottomNavigation: some View {
-        HStack(spacing: 12) {
-            Button { pageMenuShown = true } label: {
-                HStack(spacing: 6) {
-                    Text(tab.title).lineLimit(1)
-                    Image(systemName: "chevron.up").font(.caption.weight(.semibold))
-                }
-                .font(.body.weight(.medium))
-                .padding(.horizontal, 12).frame(minWidth: 80, minHeight: 48)
-                .background(dockStrongContrast ? dockFill : .clear, in: Capsule())
-                .shadow(color: dockPhotographic ? .black.opacity(0.4) : .clear, radius: 4, y: 1)
-            }
-            .confirmationDialog("切换页面", isPresented: $pageMenuShown, titleVisibility: .visible) {
-                Button("体验当前意图首页") { focusExperience = true; tab = .standby }
-                ForEach(visibleTabs.filter { $0 != .settings }, id: \.self) { item in
-                    Button(item.title) { leaveStandby(item) }
-                        .accessibilityIdentifier("navigate-" + item.rawValue)
-                }
-                Button("设置") { leaveStandby(.settings) }
-                    .accessibilityIdentifier("navigate-settings")
-                Button("文字输入") { voiceKeyboard = true; voice = true }
-                    .accessibilityIdentifier("navigation-text-input")
-                Button("取消", role: .cancel) {}
-            } message: {
-                Text("当前页面：" + tab.title)
-            }
-            .accessibilityLabel("切换页面，当前" + tab.title)
-            .accessibilityHint("展开用量、事项、首页和设置等页面")
-            .accessibilityIdentifier("page-menu")
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Button { voiceKeyboard = false; voice = true } label: {
-                Image(systemName: "mic")
-                    .font(.system(size: 25, weight: .regular))
-                    .frame(width: 60, height: 60)
-                    .background(dockFill, in: Circle())
-                    .overlay(Circle().strokeBorder(dockStroke, lineWidth: 1))
-            }.accessibilityLabel("问 Anyvia").accessibilityIdentifier("voice-fab")
-
-            HStack {
-                Spacer(minLength: 0)
-                if media.playing {
-                    Button(action: media.toggle) {
-                        Image(systemName: "pause.fill").frame(width: 48, height: 48)
-                            .background(dockFill, in: Circle())
-                            .overlay(Circle().strokeBorder(dockStroke, lineWidth: 1))
-                    }.accessibilityLabel("暂停背景音乐").accessibilityIdentifier("dock-pause-music")
-                }
-            }.frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain).foregroundStyle(dockInk)
-        .frame(maxWidth: 640)
-        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
-        .frame(maxWidth: .infinity)
-        .background {
-            if dockPhotographic {
-                LinearGradient(colors: [.clear, .black.opacity(0.20), .black.opacity(0.38)], startPoint: .top, endPoint: .bottom)
-                    .ignoresSafeArea(edges: .bottom)
-                    .allowsHitTesting(false)
-            }
-        }
-    }
-
-    private var visibleTabs: [SurfaceTab] { entryInboxVisible && !pages.visible.contains(.inbox) ? pages.visible+[.inbox] : pages.visible }
-
-    // 目标页被反选时回落到第一个可见页；设置页恒可见兜底。
+    // 目标页被反选时回落到第一个可见主编排页；设置页恒可见兜底。
     private func coerceTab(_ wanted: SurfaceTab) -> SurfaceTab {
-        visibleTabs.contains(wanted) ? wanted : (visibleTabs.first ?? .settings)
+        if wanted == .standby && visibleTabs.contains(.standby) { return .standby }
+        if navTabs.contains(wanted) { return wanted }
+        return navTabs.first ?? .settings
     }
 
     private var pagesBinding: Binding<SurfacePageConfig> {
@@ -345,6 +227,365 @@ struct SurfaceView: View {
         })
     }
 
+    private func selectTab(_ next: SurfaceTab) {
+        showingFocusHome = false
+        voice = false
+        if tab == .standby && next != .standby {
+            media.playWakeIfNeeded()
+        }
+        tab = coerceTab(next)
+    }
+
+    // MARK: - Responsive Shell (Wide Sidebar Rail >= 680pt | Compact Bottom Bar < 680pt)
+
+    private var iosShell: some View {
+        GeometryReader { proxy in
+            let isWide = proxy.size.width >= 680
+            Group {
+                if showingFocusHome {
+                    NavigationStack { focusContent }
+                        .environment(\.anyviaShowBrand, true)
+                } else if tab == .standby {
+                    standbyShell
+                } else if isWide {
+                    wideNavigationShell
+                } else {
+                    compactNavigationShell
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .onAppear { shellWidth = proxy.size.width }
+            .onChange(of: proxy.size.width) { _, next in shellWidth = next }
+        }
+        .background(AnyviaTheme.canvas)
+    }
+
+    private var standbyShell: some View {
+        let amberTint = Color(red: 0.784, green: 0.392, blue: 0.231)
+        let fg: Color = standbyAmber ? amberTint.opacity(0.84) : Color.white.opacity(0.76)
+        let bg: Color = standbyAmber ? amberTint.opacity(0.12) : Color.white.opacity(0.10)
+        return ZStack(alignment: .bottom) {
+            StandbyView(
+                store: store,
+                media: media,
+                onOpenUsage: { leaveStandby(.usage) },
+                onOpenTasks: { leaveStandby(.inbox) },
+                onOpenSettings: { leaveStandby(.settings) }
+            )
+            HStack(spacing: 12) {
+                Button {
+                    leaveStandby(.usage)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.up")
+                            .font(.caption.weight(.semibold))
+                        Text("进入应用")
+                            .font(.subheadline.weight(.medium))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(fg)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 48)
+                    .background(bg, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("standby-exit")
+
+                Spacer(minLength: 8)
+
+                if media.playing {
+                    Button(action: media.toggle) {
+                        Image(systemName: "pause.fill")
+                            .foregroundStyle(fg)
+                            .frame(width: 48, height: 48)
+                            .background(bg, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("暂停背景音乐")
+                    .accessibilityIdentifier("dock-pause-music")
+                }
+
+                if !voice {
+                    AnyviaVoiceButton(floating: true, photographic: true, nightstandAmber: standbyAmber) {
+                        stage.stop()
+                        voiceKeyboard = false
+                        voice = true
+                    }
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
+        }
+        .overlay {
+            if voice && wideShell {
+                VoiceSheet(
+                    store: store,
+                    media: media,
+                    stage: stage,
+                    origin: SurfaceTab.standby.title,
+                    startsWithKeyboard: voiceKeyboard,
+                    inline: true,
+                    onClose: { voice = false }
+                )
+                .background(AnyviaTheme.canvas)
+            }
+        }
+    }
+
+    private var wideNavigationShell: some View {
+        HStack(spacing: 0) {
+            sidebarRail
+            Divider()
+            ZStack(alignment: .bottomTrailing) {
+                Group {
+                    if voice {
+                        VoiceSheet(
+                            store: store,
+                            media: media,
+                            stage: stage,
+                            origin: tab.title,
+                            startsWithKeyboard: voiceKeyboard,
+                            inline: true,
+                            onClose: { voice = false }
+                        )
+                    } else {
+                        NavigationStack { tabPage(tab) }
+                    }
+                }
+                .environment(\.anyviaShowBrand, false)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                if !voice {
+                    HStack(spacing: 10) {
+                        if media.playing {
+                            Button(action: media.toggle) {
+                                Image(systemName: "pause.fill")
+                                    .font(.headline)
+                                    .foregroundStyle(AnyviaTheme.ink)
+                                    .frame(width: 50, height: 50)
+                                    .background(AnyviaTheme.card, in: Circle())
+                                    .overlay(Circle().strokeBorder(AnyviaTheme.border, lineWidth: 1))
+                                    .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("暂停背景音乐")
+                            .accessibilityIdentifier("dock-pause-music")
+                        }
+                        AnyviaVoiceButton(floating: true) {
+                            stage.stop()
+                            voiceKeyboard = false
+                            voice = true
+                        }
+                    }
+                    .padding(.trailing, 24)
+                    .padding(.bottom, 24)
+                }
+            }
+        }
+    }
+
+    private var sidebarRail: some View {
+        VStack(spacing: 6) {
+            VStack(spacing: 4) {
+                AnyviaMark(size: 26)
+                Text("Anyvia")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AnyviaTheme.ink)
+                    .lineLimit(1)
+            }
+            .padding(.top, 14)
+            .padding(.bottom, 8)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("rail-brand")
+
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 6) {
+                    ForEach(navTabs, id: \.self) { item in
+                        railTabButton(item, selected: !voice && tab == item) {
+                            selectTab(item)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+
+            Spacer(minLength: 4)
+
+            if let frame = stage.frame, !voice {
+                Image(uiImage: frame)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityLabel("当前形象")
+                    .allowsHitTesting(false)
+            }
+
+            if !pages.isHidden(.standby) {
+                railTabButton(.standby, selected: false) {
+                    voice = false
+                    showingFocusHome = false
+                    tab = .standby
+                }
+                .padding(.bottom, 8)
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(width: 100)
+        .frame(maxHeight: .infinity)
+        .background(AnyviaTheme.card.opacity(0.65))
+    }
+
+    private func railTabButton(_ item: SurfaceTab, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: item.symbol)
+                    .font(.system(size: 18, weight: selected ? .semibold : .regular))
+                Text(item.title)
+                    .font(.caption.weight(selected ? .semibold : .medium))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(selected ? AnyviaTheme.onSelection : AnyviaTheme.muted)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .padding(.vertical, 4)
+            .background(
+                selected ? AnyviaTheme.selection : Color.clear,
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(item.title)
+        .accessibilityIdentifier("tab-\(item.rawValue)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var compactNavigationShell: some View {
+        NavigationStack { tabPage(tab) }
+            .environment(\.anyviaShowBrand, true)
+            .overlay(alignment: .topTrailing) {
+                if let frame = stage.frame, !voice {
+                    Image(uiImage: frame)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 36, height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .padding(.top, 8)
+                        .padding(.trailing, 16)
+                        .accessibilityLabel("当前形象")
+                        .allowsHitTesting(false)
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    if !voice {
+                        HStack(spacing: 10) {
+                            AnyviaVoiceButton(floating: false) {
+                                stage.stop()
+                                voiceKeyboard = false
+                                voice = true
+                            }
+                            if media.playing {
+                                Button(action: media.toggle) {
+                                    Image(systemName: "pause.fill")
+                                        .font(.headline)
+                                        .foregroundStyle(AnyviaTheme.ink)
+                                        .frame(width: 50, height: 50)
+                                        .background(AnyviaTheme.card, in: Circle())
+                                        .overlay(Circle().strokeBorder(AnyviaTheme.border, lineWidth: 1))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("暂停背景音乐")
+                                .accessibilityIdentifier("dock-pause-music")
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 8)
+                        .padding(.bottom, 8)
+                    }
+
+                    Divider()
+
+                    HStack(spacing: 0) {
+                        ForEach(navTabs, id: \.self) { item in
+                            let selected = !voice && tab == item
+                            Button {
+                                selectTab(item)
+                            } label: {
+                                VStack(spacing: 3) {
+                                    Image(systemName: item.symbol)
+                                        .font(.system(size: 18, weight: selected ? .semibold : .regular))
+                                    Text(item.title)
+                                        .font(.caption2.weight(selected ? .semibold : .medium))
+                                        .lineLimit(1)
+                                }
+                                .foregroundStyle(selected ? AnyviaTheme.accent : AnyviaTheme.muted)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(item.title)
+                            .accessibilityIdentifier("tab-\(item.rawValue)")
+                            .accessibilityAddTraits(selected ? .isSelected : [])
+                        }
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.top, 2)
+                }
+                .background(AnyviaTheme.card.opacity(0.95).ignoresSafeArea(edges: .bottom))
+            }
+    }
+
+    // MARK: - Focus Home
+
+    private var focusContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text("现在").font(.subheadline).foregroundStyle(AnyviaTheme.muted)
+                AnyviaLargeTitle(title: "接着，说。", collapsed: $focusCollapsed)
+                if !store.connected { SurfaceConnectionPanel(store: store) }
+                personalDraftCard(prominentVoice: true)
+                Button {
+                    stage.stop()
+                    voiceKeyboard = false
+                    voice = true
+                } label: {
+                    Label("向已授权会话说一句", systemImage: "mic.fill")
+                        .font(.title3)
+                        .frame(maxWidth: .infinity, minHeight: 60)
+                }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(AnyviaTheme.onAccent)
+                .accessibilityIdentifier("focus-session-voice")
+            }
+            .padding(24)
+            .frame(maxWidth: 840, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .background(AnyviaTheme.canvas)
+        .anyviaScrollTracking(collapsed: $focusCollapsed, reduceMotion: reduceMotion)
+        .anyviaCollapsingNavigation(title: "接着，说。", collapsed: $focusCollapsed)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu("其他功能") {
+                    ForEach(navTabs, id: \.self) { item in
+                        Button(item.title) { selectTab(item) }
+                    }
+                    Button("返回原首页") {
+                        focusExperience = false
+                        showingFocusHome = false
+                        tab = coerceTab(.usage)
+                    }
+                }
+            }
+        }
+        .onAppear { stage.stop(); inputConsent = false; store.openPersonalInput() }
+        .onDisappear { inputConsent = false; store.clearPersonalInput() }
+        .accessibilityIdentifier("focus-home")
+    }
+
+    // MARK: - Tab Pages
+
     @ViewBuilder
     private func tabPage(_ item: SurfaceTab) -> some View {
         switch item {
@@ -354,10 +595,28 @@ struct SurfaceView: View {
             usagePane
         case .inbox:
             inboxPane
+        case .personal:
+            personalTabPane
         case .consumption:
             consumptionPane
         case .settings:
-            SettingsPane(store: store, media: media, address: $address, pages: pagesBinding, onVoice: { voice = true })
+            SettingsPane(
+                store: store,
+                media: media,
+                address: $address,
+                pages: pagesBinding,
+                onVoice: { voice = true },
+                onEnterStandby: {
+                    voice = false
+                    showingFocusHome = false
+                    tab = .standby
+                },
+                onEnableFocusHome: {
+                    focusExperience = true
+                    showingFocusHome = true
+                    voice = false
+                }
+            )
         }
     }
 
@@ -368,7 +627,7 @@ struct SurfaceView: View {
     private var usagePane: some View {
         UsagePane(store: store, onOpenInbox: {
             inboxMode = .unread
-            tab = coerceTab(.inbox)
+            selectTab(.inbox)
         }, onVoice: { voice = true })
     }
 
@@ -386,123 +645,378 @@ struct SurfaceView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("conversation-detail")
             } else {
-                InboxPane(store: store, selectedActivity: $selectedActivity, mode: $inboxMode, onVoice: { voice = true }) {
-                    Section("我的空间") {
-                        Button { personalPage = "shared" } label: { personalRow("本人共享的事项", symbol: "square.stack.3d.up") }
-                        Button { personalPage = "artifacts" } label: { personalRow("成果版本", symbol: "doc.richtext") }
-                        Button { personalPage = "watch" } label: { personalRow("手表草稿接续", symbol: "applewatch") }
-                        Button { inputExpanded = true; draftNavigation = true } label: {
-                            Label("本机草稿与任务输入", systemImage: "square.and.pencil")
-                        }.accessibilityIdentifier("personal-draft-navigation")
-                    }
-                }
-                .navigationDestination(isPresented: Binding(get: { !personalPage.isEmpty }, set: { if !$0 { personalPage = "" } })) {
-                    switch personalPage {
-                    case "shared": detailPage("共享事项", requiresConnection: true) { personalSummaryPane }
-                    case "artifacts": detailPage("成果版本", requiresConnection: true) { PersonalArtifactsPane(store: store) }
-                    default: detailPage("手表接续") { PersonalWatchInboxPane(store: store) }
-                    }
-                }
-                .navigationDestination(isPresented: $draftNavigation) {
-                    detailPage("本机草稿") { personalInputPane }
-                }
+                InboxPane(store: store, selectedActivity: $selectedActivity, mode: $inboxMode, onVoice: { voice = true })
             }
         }
     }
 
-    private func personalRow(_ title: String, symbol: String) -> some View {
-        HStack { Label(title, systemImage: symbol); Spacer(); Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary) }
-            .foregroundStyle(.primary).contentShape(Rectangle())
+    // MARK: - First-Class "我的" (.personal) Tab
+
+    private var personalTabPane: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            let twoCol = (personalWidth > 0 ? personalWidth : shellWidth) >= 680 && !systemTypeSize.isAccessibilitySize
+            let activeSummaries = store.personalSummaries.filter { $0.expiresAt > timeline.date.timeIntervalSince1970 * 1000 }
+            let caseItems = activeSummaries.flatMap { summary in
+                summary.cases.map { PersonalCaseCardItem(id: "\(summary.grantId)::\($0.caseId)", entry: $0) }
+            }
+            let pendingWatch = watchRelay.records.filter { $0.phase != "opened" }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    AnyviaLargeTitle(title: "我的", collapsed: $personalCollapsed)
+
+                    if !store.presentationReady {
+                        SurfaceConnectionPanel(store: store)
+                    }
+
+                    if !store.readonly {
+                        if twoCol {
+                            HStack(alignment: .top, spacing: 16) {
+                                personalDraftCard(prominentVoice: false)
+                                PersonalArtifactsPane(store: store)
+                            }
+                        } else {
+                            personalDraftCard(prominentVoice: false)
+                            PersonalArtifactsPane(store: store)
+                        }
+
+                        if !pendingWatch.isEmpty {
+                            PersonalWatchInboxPane(store: store)
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(alignment: .center) {
+                            Text("共享事项")
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(AnyviaTheme.ink)
+                            Spacer(minLength: 8)
+                            Button("刷新") { store.refreshPersonalSummaries() }
+                                .font(.subheadline)
+                                .buttonStyle(.borderless)
+                                .disabled(!store.connected || store.isMock)
+                        }
+
+                        if caseItems.isEmpty {
+                            if store.presentationReady {
+                                SurfaceStateCard(
+                                    symbol: "folder.badge.person.crop",
+                                    title: "还没有共享事项",
+                                    detail: "共享给此设备的事项会显示在这里。"
+                                )
+                            } else {
+                                Text("连接网关后可查看已共享给此设备的事项。")
+                                    .font(.subheadline)
+                                    .foregroundStyle(AnyviaTheme.muted)
+                            }
+                        } else {
+                            let columns = Array(repeating: GridItem(.flexible(minimum: 0), spacing: 16, alignment: .top), count: twoCol ? 2 : 1)
+                            LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
+                                ForEach(caseItems) { item in
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text(item.entry.label)
+                                            .font(.headline)
+                                            .foregroundStyle(AnyviaTheme.ink)
+                                        Text("\(personalStateLabel(item.entry.state)) · 版本 \(item.entry.revision)")
+                                            .font(.subheadline)
+                                            .foregroundStyle(AnyviaTheme.muted)
+                                    }
+                                    .padding(18)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(AnyviaTheme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .accessibilityElement(children: .combine)
+                                }
+                            }
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("personal-device-summary")
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 16)
+                .padding(.bottom, twoCol ? 96 : 24)
+                .frame(maxWidth: 1160, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .background {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { personalWidth = proxy.size.width }
+                        .onChange(of: proxy.size.width) { _, next in personalWidth = next }
+                }
+            }
+            .background(AnyviaTheme.canvas)
+            .anyviaScrollTracking(collapsed: $personalCollapsed, reduceMotion: reduceMotion)
+            .anyviaCollapsingNavigation(title: "我的", collapsed: $personalCollapsed)
+            .task(id: "\(store.connectionEpoch):\(store.connected)") {
+                guard store.connected, !store.isMock else { store.clearPersonalSummaries(); return }
+                while !Task.isCancelled {
+                    store.refreshPersonalSummaries()
+                    do { try await Task.sleep(for: .seconds(8)) } catch { break }
+                }
+            }
+            .onDisappear { store.clearPersonalSummaries() }
+        }
     }
 
-    private func detailPage<Content: View>(_ title: String, requiresConnection: Bool = false, @ViewBuilder content: @escaping () -> Content) -> some View {
-        AnyviaDetailContainer(store: store, title: title, requiresConnection: requiresConnection, content: content)
+    private func personalDraftCard(prominentVoice: Bool) -> some View {
+        let mediaReady = store.personalMediaReference == nil || (
+            store.personalMediaUpload?.state == "ready" &&
+            store.personalMediaContexts.contains { $0.id == store.personalMediaContextID }
+        )
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center) {
+                Text("本机草稿")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(AnyviaTheme.ink)
+                Spacer(minLength: 8)
+                Button("新建") {
+                    store.newPersonalInputDraft()
+                    inputPermission = ""
+                    inputConsent = false
+                }
+                .font(.subheadline)
+                .buttonStyle(.borderless)
+                .disabled(store.personalInputBusy)
+
+                if !store.personalInputDraftIDs.isEmpty {
+                    Menu("旧稿") {
+                        ForEach(store.personalInputDraftIDs, id: \.self) { id in
+                            Button(String(id.uuidString.prefix(8))) {
+                                store.selectPersonalInputDraft(id)
+                                inputPermission = ""
+                                inputConsent = false
+                            }
+                        }
+                    }
+                    .font(.subheadline)
+                    .disabled(store.personalInputBusy)
+                }
+            }
+
+            TextEditor(text: Binding(
+                get: { store.personalInputText },
+                set: { store.editPersonalInput($0); inputConsent = false }
+            ))
+            .scrollContentBackground(.hidden)
+            .padding(10)
+            .frame(minHeight: 96, maxHeight: 150)
+            .background(AnyviaTheme.inset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityLabel("本机加密文字草稿")
+            .disabled(store.personalInputBusy || store.personalInputHasRequest || store.personalMediaReference != nil)
+
+            HStack(spacing: 10) {
+                PersonalVoiceDraftPane(store: store, onEdit: { inputConsent = false }, prominent: prominentVoice)
+            }
+
+            PersonalImageDraftPane(
+                store: store,
+                permissionID: inputPermission,
+                onEdit: { inputConsent = false }
+            )
+
+            Divider().opacity(0.55)
+
+            HStack(spacing: 10) {
+                Button("选择发送目标") {
+                    store.refreshPersonalInputPermissions()
+                    inputPermission = ""
+                    inputConsent = false
+                }
+                .font(.subheadline)
+                .buttonStyle(.bordered)
+                .disabled(!store.connected || store.personalInputBusy)
+
+                if !store.personalInputPermissions.isEmpty {
+                    Picker("发送目标", selection: $inputPermission) {
+                        Text("未选择").tag("")
+                        ForEach(store.personalInputPermissions, id: \.id) { permission in
+                            Text(permission.label).tag(permission.id)
+                        }
+                    }
+                    .onChange(of: inputPermission) { _, _ in inputConsent = false }
+                }
+                Spacer(minLength: 0)
+            }
+
+            if let permission = store.personalInputPermissions.first(where: { $0.id == inputPermission }) {
+                Text("\(permission.target.provider) · 事项 \(permission.caseScope.caseId)")
+                    .font(.caption)
+                    .foregroundStyle(AnyviaTheme.muted)
+                if let model = permission.target.modelTarget {
+                    Text("\(model.modelId) · 单次上限 $\(String(format: "%.4f", Double(permission.perSubmission.maxCostMicros) / 1_000_000)) · 最多 \(permission.maxSubmissions) 次")
+                        .font(.caption)
+                        .foregroundStyle(AnyviaTheme.muted)
+                } else {
+                    Text("最多 \(permission.maxSubmissions) 次请求")
+                        .font(.caption)
+                        .foregroundStyle(AnyviaTheme.muted)
+                }
+                Toggle("确认目标与费用范围", isOn: $inputConsent)
+                    .font(.subheadline)
+            }
+
+            if !inputPermission.isEmpty || store.personalInputHasRequest {
+                HStack(spacing: 12) {
+                    Button("发送请求") {
+                        store.submitPersonalInput(permissionID: inputPermission)
+                        inputConsent = false
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .foregroundStyle(AnyviaTheme.onAccent)
+                    .disabled(
+                        !store.connected ||
+                        !inputConsent ||
+                        inputPermission.isEmpty ||
+                        store.personalInputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                        store.personalInputBusy ||
+                        store.personalInputHasRequest ||
+                        !mediaReady
+                    )
+
+                    if store.personalInputHasRequest {
+                        Button("核对请求状态") { store.reconcilePersonalInput() }
+                            .buttonStyle(.bordered)
+                            .disabled(!store.connected || store.personalInputBusy)
+                    }
+                }
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(AnyviaTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("personal-device-input")
+        .task { store.openPersonalInput() }
+        .onChange(of: scenePhase) { _, phase in
+            inputConsent = false
+            if phase == .active {
+                store.openPersonalInput()
+            } else {
+                store.clearPersonalInput()
+                inputPermission = ""
+            }
+        }
     }
 
-    private func openPersonalEntry(){
-        guard scenePhase == .active,let request=personalEntry.pending else{return}
-        voice=false;store.agentConversationID=nil;entryInboxVisible=true;tab = .inbox
-        inputExpanded=personalEntry.opensDraft;draftNavigation=personalEntry.opensDraft;inputConsent=false;inputPermission="";idleTick=0
+    private func openPersonalEntry() {
+        guard scenePhase == .active, let request = personalEntry.pending else { return }
+        voice = false
+        showingFocusHome = false
+        store.agentConversationID = nil
+        entryPersonalVisible = true
+        tab = .personal
+        inputConsent = false
+        inputPermission = ""
+        store.openPersonalInput()
         store.refreshPersonalSummaries()
         personalEntry.consume(request)
     }
 
-    private var personalInputPane: some View {
-        DisclosureGroup("本机草稿与明确授权的任务输入",isExpanded:$inputExpanded) {
-            VStack(alignment:.leading,spacing:8) {
-                if personalEntry.kind=="voice"{Text("语音入口：点击下方“开始本机语音草稿”，录音在前台明确开始。").font(.caption)}
-                if personalEntry.kind=="camera"{Text("相机入口：点击“拍一张并核对”，拍完再补充文字或语音意图。").font(.caption)}
-                Text(store.personalInputStatus).font(.caption)
-                PersonalVoiceDraftPane(store:store,onEdit:{inputConsent=false},prominent:focusExperience)
-                TextEditor(text:Binding(get:{store.personalInputText},set:{store.editPersonalInput($0);inputConsent=false}))
-                    .frame(minHeight:90,maxHeight:140).accessibilityLabel("本机加密文字草稿")
-                    .disabled(store.personalInputBusy || store.personalInputHasRequest)
-                HStack {
-                    Button("新建本机草稿") {store.newPersonalInputDraft();inputPermission="";inputConsent=false}.disabled(store.personalInputBusy)
-                    Menu("恢复旧稿") {ForEach(store.personalInputDraftIDs,id:\.self){id in Button(String(id.uuidString.prefix(8))){store.selectPersonalInputDraft(id);inputPermission="";inputConsent=false}}}
-                }
-                Button("读取本人授予此设备的输入范围") {store.refreshPersonalInputPermissions();inputPermission="";inputConsent=false}.disabled(!store.connected || store.personalInputBusy)
-                Picker("原授权目标",selection:$inputPermission) {
-                    Text("请选择").tag("")
-                    ForEach(store.personalInputPermissions,id:\.id) {permission in Text(permission.label).tag(permission.id)}
-                }.onChange(of:inputPermission){_,_ in inputConsent=false}
-                if let permission=store.personalInputPermissions.first(where:{$0.id==inputPermission}) {
-                    Text("\(permission.target.provider) · 事项 \(permission.caseScope.caseId) · 连接 \(permission.target.connectionId)").font(.caption2)
-                    if let model=permission.target.modelTarget {Text("模型 \(model.modelId)；接收方 \(model.recipientId)；每次税前 USD \(String(format: "%.6f", Double(permission.perSubmission.maxCostMicros)/1_000_000)) 上限，最多 \(permission.maxSubmissions) 次；账户整体账单不在此保证内。").font(.caption)}
-                    else {
-                    Text("每次 1 个请求，最多 \(permission.maxSubmissions) 次。金额未知；请求次数不是货币上限。仅文字，不含资料读取、批准或媒体上传权限。").font(.caption)
-                    }
-                    Toggle("我已核对这次原目标与请求费用范围",isOn:$inputConsent)
-                }
-                Button("保存并发送一次原请求") {store.submitPersonalInput(permissionID:inputPermission);inputConsent=false}
-                    .disabled(!store.connected || !inputConsent || inputPermission.isEmpty || store.personalInputText.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || store.personalInputBusy || store.personalInputHasRequest)
-                if store.personalInputHasRequest {Button("只读核对原请求") {store.reconcilePersonalInput()}.disabled(!store.connected || store.personalInputBusy)}
-                Text("离线可保留草稿；不会自动发送。图片/音频附件、远端转写和新建事项尚未在此入口接通。手表不提供任务派发。").font(.caption2).foregroundStyle(.secondary)
-            }.task {store.openPersonalInput()}
-        }.padding(12).accessibilityIdentifier("personal-device-input")
-        .onChange(of:scenePhase) {_,phase in
-            inputConsent=false
-            if phase == .active {if inputExpanded {store.openPersonalInput()}}
-            else {store.clearPersonalInput();inputPermission=""}
-        }
-    }
-
     private func leaveStandby(_ next: SurfaceTab) {
         media.playWakeIfNeeded()
+        showingFocusHome = false
         tab = coerceTab(next)
-        idleTick = 0
-        if next == .inbox { inboxMode = .unread }
+        if next == .inbox {
+            let hasUnread = store.activities.contains { !activityClosed($0) }
+            let hasAttention = DisplayAmbient.sourceTaskGroups(store.sources).contains {
+                $0.familyStatus == "needs_attention" || $0.familyStatus == "waiting"
+            }
+            inboxMode = (!hasUnread && hasAttention) ? .attention : .unread
+        }
     }
     #endif
 
-    private var personalSummaryPane: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { timeline in
-        VStack(alignment: .leading, spacing: 8) {
-            Text("本人共享的事项").font(.headline)
-            Text(store.personalSummaryStatus).font(.caption).foregroundStyle(.secondary)
-            ForEach(store.personalSummaries.filter { $0.expiresAt > timeline.date.timeIntervalSince1970 * 1000 }, id: \.grantId) { summary in
-                ForEach(summary.cases, id: \.caseId) { item in
-                    VStack(alignment: .leading) {
-                        Text(item.label)
-                        Text("\(personalStateLabel(item.state)) · 版本 \(item.revision)").font(.caption)
-                        Text("摘要不代表远端已执行。完整内容与批准请在可信手机或电脑核对。").font(.caption2).foregroundStyle(.secondary)
-                    }.accessibilityElement(children: .combine)
-                }
-            }
-            Button("刷新共享事项") { store.refreshPersonalSummaries() }.disabled(!store.connected || store.isMock)
-        }.padding(12).accessibilityIdentifier("personal-device-summary")
-        .task(id: "\(store.connectionEpoch):\(store.connected)") {
-            guard store.connected, !store.isMock else { store.clearPersonalSummaries(); return }
-            while !Task.isCancelled { store.refreshPersonalSummaries(); do { try await Task.sleep(for: .seconds(8)) } catch { break } }
-        }
-        .onDisappear { store.clearPersonalSummaries() }
-        }
-    }
     private func personalStateLabel(_ state: String) -> String {
-        ["open":"待安排","active":"进行中","waiting":"等待","paused":"已暂停","closed":"已结项","abandoned":"已放弃"][state] ?? "未知状态"
+        ["open": "待安排", "active": "进行中", "waiting": "等待", "paused": "已暂停", "closed": "已结项", "abandoned": "已放弃"][state] ?? "未知状态"
     }
 
     #if os(watchOS)
+    private static let watchObsidian = Color(red: 0x26 / 255.0, green: 0x23 / 255.0, blue: 0x21 / 255.0)
+    private static let watchCopper = Color(red: 0xE5 / 255.0, green: 0xAD / 255.0, blue: 0x91 / 255.0)
+    private static let watchAmber = Color(red: 0xF4 / 255.0, green: 0xB9 / 255.0, blue: 0x6B / 255.0)
+
+    private var watchUnreadCount: Int {
+        guard store.presentationReady else { return 0 }
+        return store.activities.filter { !activityClosed($0) }.count
+    }
+
+    private var watchWaitingCount: Int {
+        guard store.presentationReady else { return 0 }
+        let waitingActs = store.activities.filter {
+            !activityClosed($0) && ["waiting", "needs_attention", "action_required", "hitl"].contains($0.value.text("status"))
+        }.count
+        let waitingSrcs = DisplayAmbient.sourceTaskGroups(store.sources).filter {
+            $0.familyStatus == "needs_attention" || $0.familyStatus == "waiting"
+        }.count
+        return max(waitingActs, waitingSrcs)
+    }
+
+    private var watchHorologyAOD: some View {
+        TimelineView(.everyMinute) { context in
+            let synced = Calendar.current.component(.year, from: context.date) >= 2025
+            let clock = synced ? DisplayTime.nowClock(context.date) : "--:--"
+            let subline = synced ? DisplayTime.nowWeekday(context.date) : "等待校时"
+            let minute = Calendar.current.component(.minute, from: context.date)
+            let angle = Double(minute % 12) * (.pi / 6.0)
+            let dx = CGFloat(cos(angle) * 2.0)
+            let dy = CGFloat(sin(angle) * 2.0)
+
+            ZStack {
+                Color.black.ignoresSafeArea()
+                VStack(spacing: 4) {
+                    if watchUnreadCount > 0 || watchWaitingCount > 0 {
+                        Circle()
+                            .fill(Self.watchCopper)
+                            .frame(width: 5, height: 5)
+                            .padding(.bottom, 2)
+                            .accessibilityIdentifier("watch-aod-beacon")
+                    }
+                    Text(clock)
+                        .font(.system(size: 46, weight: .thin))
+                        .monospacedDigit()
+                        .foregroundStyle(Color(red: 0xF0 / 255.0, green: 0xED / 255.0, blue: 0xE8 / 255.0))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.72)
+                        .accessibilityIdentifier("watch-aod-clock")
+                    Text(subline)
+                        .font(.system(size: 13, weight: .regular))
+                        .foregroundStyle(Color(red: 0xAD / 255.0, green: 0xA7 / 255.0, blue: 0xA0 / 255.0))
+                        .lineLimit(1)
+                }
+                .offset(x: dx, y: dy)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("watch-horology-aod")
+        }
+    }
+
+    private var personalSummaryPane: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            VStack(alignment: .leading, spacing: 8) {
+                Text("本人共享的事项").font(.headline)
+                Text(store.personalSummaryStatus).font(.caption).foregroundStyle(.secondary)
+                ForEach(store.personalSummaries.filter { $0.expiresAt > timeline.date.timeIntervalSince1970 * 1000 }, id: \.grantId) { summary in
+                    ForEach(summary.cases, id: \.caseId) { item in
+                        VStack(alignment: .leading) {
+                            Text(item.label)
+                            Text("\(personalStateLabel(item.state)) · 版本 \(item.revision)").font(.caption)
+                        }.accessibilityElement(children: .combine)
+                    }
+                }
+                Button("刷新共享事项") { store.refreshPersonalSummaries() }.disabled(!store.connected || store.isMock)
+            }.padding(12).accessibilityIdentifier("personal-device-summary")
+            .task(id: "\(store.connectionEpoch):\(store.connected)") {
+                guard store.connected, !store.isMock else { store.clearPersonalSummaries(); return }
+                while !Task.isCancelled { store.refreshPersonalSummaries(); do { try await Task.sleep(for: .seconds(8)) } catch { break } }
+            }
+            .onDisappear { store.clearPersonalSummaries() }
+        }
+    }
+
     @ViewBuilder private var watchContent: some View {
         if store.pairingCompleted {
             VStack(spacing: 10) {
@@ -520,6 +1034,8 @@ struct SurfaceView: View {
                     Button("关闭") { store.cancelPairing() }.accessibilityIdentifier("pairing-close")
                 }
             }.accessibilityIdentifier("pairing-waiting")
+        } else if isLuminanceReduced {
+            watchHorologyAOD
         } else if focusExperience {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
@@ -529,7 +1045,7 @@ struct SurfaceView: View {
                     Button("其他功能") { focusExperience = false }
                     Button("连接设置") { settings = true }
                 }.padding(.horizontal, 8)
-            }.background(Color(red: 0.125, green: 0.137, blue: 0.125))
+            }.background(Self.watchObsidian)
                 .accessibilityIdentifier("focus-watch-home")
         } else { legacyWatchContent }
     }
@@ -539,21 +1055,48 @@ struct SurfaceView: View {
             PersonalWatchDraftPane()
             ScrollView {
                 VStack(spacing: 8) {
-                    Text("OCTOOOO").font(.caption2).foregroundStyle(blue)
+                    HStack(spacing: 6) {
+                        Text("ANYVIA").font(.caption2.weight(.semibold)).foregroundStyle(Self.watchCopper)
+                        Spacer(minLength: 4)
+                        if watchWaitingCount > 0 {
+                            Text("● \(watchWaitingCount) 待确认")
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(Self.watchCopper)
+                        } else if watchUnreadCount > 0 {
+                            Circle()
+                                .fill(Self.watchCopper)
+                                .frame(width: 6, height: 6)
+                        }
+                    }
                     if watchAvatarOn, let watchPoster { Image(uiImage: watchPoster).resizable().scaledToFit().frame(width: 64, height: 64).accessibilityLabel("已授权形象") }
                     Toggle("形象", isOn: $watchAvatarOn).font(.caption)
-                    TimelineView(.periodic(from: .now, by: 60)) { context in
-                        Text(context.date, style: .time).scaledFont(size: 32, weight: .light, design: .rounded)
+                    TimelineView(.everyMinute) { context in
+                        let synced = Calendar.current.component(.year, from: context.date) >= 2025
+                        Text(synced ? DisplayTime.nowClock(context.date) : "--:--")
+                            .scaledFont(size: 38, weight: .light)
+                            .monospacedDigit()
+                            .lineLimit(1)
                     }
                     ForEach(store.usage.prefix(2)) { item in
-                        Text(item.value["provider"].string ?? "订阅").font(.caption)
-                        Text(UsageFormatting.label(item)).font(.title3).accessibilityIdentifier("watch-usage")
-                        if UsageFormatting.stale(item) { Text("旧采样").font(.caption2).foregroundStyle(.orange) }
+                        let isMoney = item.value.text("window").hasPrefix("money:")
+                        let pct = isMoney ? nil : UsageText.percent(item)
+                        let stale = UsageFormatting.stale(item)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(item.value["provider"].string ?? "订阅").font(.caption).foregroundStyle(.secondary)
+                            Text(UsageFormatting.label(item)).font(.title3.monospacedDigit()).accessibilityIdentifier("watch-usage")
+                            if let pct, pct > 0 {
+                                ProgressView(value: min(pct, 100), total: 100)
+                                    .tint(!stale && pct >= 90 ? Self.watchAmber : Self.watchCopper)
+                            }
+                            if stale { Text("旧采样").font(.caption2).foregroundStyle(Self.watchAmber) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    if store.usage.isEmpty { Text("暂无授权用量").font(.caption) }
+                    if store.usage.isEmpty { Text("暂无授权用量").font(.caption).foregroundStyle(.secondary) }
                     Button("连接设置") { settings = true }.font(.caption)
                 }.padding(.horizontal, 16)
             }
+            .background(Self.watchObsidian)
             ScrollView {
                 VStack(spacing: 12) {
                     Text("事项 · 只读").font(.headline)
@@ -565,11 +1108,13 @@ struct SurfaceView: View {
                     Text(store.status).font(.caption2).foregroundStyle(.secondary)
                 }.padding(16)
             }
+            .background(Self.watchObsidian)
             VStack(spacing: 12) {
                 Text("消耗").font(.headline)
                 Text("请在手机查看").font(.caption).multilineTextAlignment(.center)
                 Button("连接设置") { settings = true }.font(.caption)
             }.padding(16)
+            .background(Self.watchObsidian)
         }.tabViewStyle(.page)
     }
 
@@ -598,32 +1143,11 @@ struct SurfaceView: View {
 }
 
 #if os(iOS)
-private struct ImmersiveChrome: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController { ImmersiveController() }
-    func updateUIViewController(_: UIViewController, context: Context) {}
+private struct PersonalCaseCardItem: Identifiable {
+    let id: String
+    let entry: PersonalDeviceSummary.Entry
 }
 
-private final class ImmersiveController: UIViewController {
-    override var prefersStatusBarHidden: Bool { true }
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
-    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { [.bottom] }
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        view.isUserInteractionEnabled = false
-        view.backgroundColor = .clear
-    }
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        setNeedsStatusBarAppearanceUpdate()
-        setNeedsUpdateOfHomeIndicatorAutoHidden()
-        setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
-    }
-}
-
-
-#endif
-
-#if os(iOS)
 private struct ConsumptionDay: Equatable { var day: String; var tokens: Double?; var micro: String? }
 
 private struct ConsumptionPlot: View {
@@ -752,37 +1276,6 @@ private struct ConsumptionPlot: View {
     }
 }
 
-private struct AnyviaDetailContainer<Content: View>: View {
-    @ObservedObject var store: SurfaceStore
-    let title: String
-    let requiresConnection: Bool
-    @ViewBuilder var content: () -> Content
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var collapsed = false
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                AnyviaLargeTitle(title: title, collapsed: $collapsed)
-                if requiresConnection && !store.presentationReady {
-                    SurfaceConnectionPanel(store: store)
-                } else {
-                    content()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(20)
-                        .background(AnyviaTheme.card, in: RoundedRectangle(cornerRadius: 22))
-                }
-            }
-            .padding(20)
-            .frame(maxWidth: 880, alignment: .leading)
-            .frame(maxWidth: .infinity)
-        }
-        .background(AnyviaTheme.canvas)
-        .anyviaScrollTracking(collapsed: $collapsed, reduceMotion: reduceMotion)
-        .anyviaCollapsingNavigation(title: title, collapsed: $collapsed, isRoot: false)
-    }
-}
-
 private struct ConsumptionPane: View {
     @ObservedObject var store: SurfaceStore
     let active: Bool
@@ -802,18 +1295,8 @@ private struct ConsumptionPane: View {
         return "$" + padded.dropLast(6) + "." + fraction
     }
     private func name(_ tool: String) -> String {
-        switch tool {
-        case "codex": return "Codex"
-        case "claude": return "Claude"
-        case "cursor": return "Cursor"
-        case "antigravity": return "Antigravity"
-        case "grok": return "Grok"
-        case "zcode": return "Zcode"
-        case "kimi": return "Kimi"
-        case "devin": return "Devin"
-        case "opencode": return "OpenCode"
-        default: return tool.prefix(1).uppercased() + tool.dropFirst()
-        }
+        if tool.lowercased() == "zcode" { return "Zcode" }
+        return UsageBoard.displayName(tool)
     }
     private func shift(_ day: String, _ delta: Int) -> String? {
         let format = DateFormatter()
@@ -858,9 +1341,13 @@ private struct ConsumptionPane: View {
                 } else if !store.scopes.contains("consumption:view") {
                     SurfacePermissionPanel(subject: "消耗")
                 } else if store.consumption.isEmpty {
-                    SurfaceStateCard(symbol: "chart.xyaxis.line", title: store.consumptionStatus.contains("读取") ? "正在读取消耗" : (store.consumptionStatus.contains("不可用") ? "暂时无法读取消耗" : "还没有消耗记录"), detail: store.consumptionStatus, busy: store.consumptionStatus.contains("读取"))
+                    SurfaceStateCard(
+                        symbol: "chart.xyaxis.line",
+                        title: store.consumptionStatus.contains("读取") ? "正在读取消耗" : (store.consumptionStatus.contains("不可用") ? "暂时无法读取消耗" : "还没有消耗记录"),
+                        detail: store.consumptionStatus,
+                        busy: store.consumptionStatus.contains("读取")
+                    )
                 } else {
-                    ConnectionStatus(store: store)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             sourceChip("全部", "all", selected)
@@ -873,7 +1360,12 @@ private struct ConsumptionPane: View {
                     }
                     ConsumptionPlot(series: series)
                 }
-            }.padding(24).frame(maxWidth: 1080, alignment: .leading).frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+            .padding(.bottom, horizontalSizeClass == .regular ? 96 : 24)
+            .frame(maxWidth: 1080, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(AnyviaTheme.canvas)
         .anyviaScrollTracking(collapsed: $titleCollapsed, reduceMotion: reduceMotion)

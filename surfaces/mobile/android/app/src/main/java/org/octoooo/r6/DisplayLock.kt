@@ -5,17 +5,21 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.BatteryManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +35,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LayersClear
 import androidx.compose.material3.Icon
@@ -44,7 +50,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -54,77 +59,124 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
+import java.util.Calendar
 import kotlinx.coroutines.delay
 
 private val lockSans = FontFamily(Font(DeviceFontFamilyName("sans-serif")))
 private val lockLight = FontFamily(Font(DeviceFontFamilyName("sans-serif-light")))
-private val lockThin = FontFamily(Font(DeviceFontFamilyName("sans-serif-thin")))
+
+private val WarmObsidianBg = Color(0xFF262321)
+private val WarmIvoryInk = Color(0xFFF0EDE8)
+private val NightAmberInk = Color(0xFFC8643B)
+private val SolidCopperAction = Color(0xFFA65336)
+private val BrandCopperDark = Color(0xFFE5AD91)
+private val QuotaWarnAmber = Color(0xFFF4B96B)
+
 @Composable private fun palette() = LocalDisplayPalette.current
 
 private data class LockChrome(
+    val bg: Color,
     val ink: Color,
     val secondary: Color,
     val meta: Color,
     val panel: Color,
-    val stroke: Color,
     val track: Color,
     val accent: Color,
+    val warnAmber: Color,
     val veilTop: Color,
+    val veilMid: Color,
     val veilBottom: Color,
     val veilSide: Color,
     val radius: Dp,
     val photographic: Boolean,
+    val nightAmber: Boolean,
 )
 
-@Composable
-private fun lockChrome(skin: DisplaySkin, withPhoto: Boolean): LockChrome {
-    val p = palette()
-    if (withPhoto) {
+private fun lockChrome(
+    skin: DisplaySkin,
+    withPhoto: Boolean,
+    nightAmber: Boolean,
+    photoTone: Color?,
+): LockChrome {
+    val radius = if (skin == DisplaySkin.Matrix) 4.dp else 20.dp
+    if (nightAmber && !withPhoto) {
         return LockChrome(
+            bg = Color.Black,
+            ink = NightAmberInk,
+            secondary = NightAmberInk.copy(alpha = 0.84f),
+            meta = NightAmberInk.copy(alpha = 0.66f),
+            panel = NightAmberInk.copy(alpha = 0.12f),
+            track = NightAmberInk.copy(alpha = 0.18f),
+            accent = NightAmberInk,
+            warnAmber = NightAmberInk,
+            veilTop = Color.Transparent,
+            veilMid = Color.Transparent,
+            veilBottom = Color.Transparent,
+            veilSide = Color.Transparent,
+            radius = radius,
+            photographic = false,
+            nightAmber = true,
+        )
+    }
+    if (withPhoto) {
+        val luminance = photoTone?.let { 0.299f * it.red + 0.587f * it.green + 0.114f * it.blue } ?: 0.35f
+        val brightPhoto = luminance > 0.55f
+        val panelFill = if (photoTone != null) adaptivePanel(photoTone) else Color.Black.copy(alpha = 0.34f)
+        return LockChrome(
+            bg = WarmObsidianBg,
             ink = Color.White,
-            secondary = Color.White.copy(alpha = 0.84f),
-            meta = Color.White.copy(alpha = 0.62f),
-            panel = Color.Black.copy(alpha = 0.30f),
-            stroke = Color.White.copy(alpha = 0.20f),
+            secondary = Color.White.copy(alpha = 0.86f),
+            meta = Color.White.copy(alpha = 0.68f),
+            panel = panelFill,
             track = Color.White.copy(alpha = 0.22f),
-            accent = p.accent,
-            veilTop = Color.Black.copy(alpha = 0.32f),
-            veilBottom = Color.Black.copy(alpha = 0.70f),
-            veilSide = Color.Black.copy(alpha = 0.32f),
-            radius = if (skin == DisplaySkin.Matrix) 4.dp else 22.dp,
+            accent = BrandCopperDark,
+            warnAmber = QuotaWarnAmber,
+            veilTop = Color.Black.copy(alpha = if (brightPhoto) 0.50f else 0.32f),
+            veilMid = Color.Black.copy(alpha = if (brightPhoto) 0.42f else 0.20f),
+            veilBottom = Color.Black.copy(alpha = if (brightPhoto) 0.74f else 0.68f),
+            veilSide = Color.Black.copy(alpha = if (brightPhoto) 0.52f else 0.32f),
+            radius = radius,
             photographic = true,
+            nightAmber = false,
         )
     }
     return LockChrome(
-        ink = p.ink,
-        secondary = p.secondary,
-        meta = p.meta,
-        panel = p.card,
-        stroke = p.line,
-        track = p.line.copy(alpha = 0.7f),
-        accent = p.accent,
+        bg = WarmObsidianBg,
+        ink = WarmIvoryInk,
+        secondary = WarmIvoryInk.copy(alpha = 0.84f),
+        meta = WarmIvoryInk.copy(alpha = 0.60f),
+        panel = WarmIvoryInk.copy(alpha = 0.06f),
+        track = WarmIvoryInk.copy(alpha = 0.14f),
+        accent = BrandCopperDark,
+        warnAmber = QuotaWarnAmber,
         veilTop = Color.Transparent,
+        veilMid = Color.Transparent,
         veilBottom = Color.Transparent,
         veilSide = Color.Transparent,
-        radius = if (skin == DisplaySkin.Matrix) 4.dp else 22.dp,
+        radius = radius,
         photographic = false,
+        nightAmber = false,
     )
 }
 
 private fun airDate(date: String): String {
-    val match = Regex("""(\d+)月(\d+)日""").matchEntire(date) ?: return date
+    val match = Regex("""(\d+)月(\d+)日""").matchEntire(date.trim()) ?: return date.trim()
     return "${match.groupValues[1]} 月 ${match.groupValues[2]} 日"
 }
 
@@ -148,12 +200,13 @@ private fun photoTone(bitmap: Bitmap): Color {
 private fun adaptivePanel(tone: Color): Color {
     val luminance = 0.299f * tone.red + 0.587f * tone.green + 0.114f * tone.blue
     val darken = if (luminance > 0.55f) 0.62f else 0.45f
-    return lerp(tone, Color.Black, darken).copy(alpha = 0.46f)
+    return lerp(tone, Color.Black, darken).copy(alpha = if (luminance > 0.55f) 0.62f else 0.46f)
 }
 
 object LockModeStore {
     private const val PREFS = "octoooo-display"
     private const val KEY = "ui_lock_minimal"
+    private const val KEY_NIGHT_AMBER = "ui_lock_night_amber"
 
     fun load(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY, false)
@@ -161,6 +214,44 @@ object LockModeStore {
     fun save(context: Context, minimal: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, minimal).apply()
     }
+
+    fun loadNightAmber(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_NIGHT_AMBER, false)
+
+    fun saveNightAmber(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_NIGHT_AMBER, enabled).apply()
+    }
+}
+
+@Composable
+private fun rememberAmbientLux(): Float? {
+    val context = LocalContext.current
+    var lux by remember { mutableStateOf<Float?>(null) }
+    DisposableEffect(context) {
+        val sensorManager = context.getSystemService(SensorManager::class.java)
+        val lightSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_LIGHT)
+        if (sensorManager == null || lightSensor == null) {
+            onDispose { }
+        } else {
+            val listener = object : SensorEventListener {
+                override fun onSensorChanged(event: SensorEvent?) {
+                    val value = event?.values?.firstOrNull()
+                    if (value != null && value.isFinite() && value >= 0f) {
+                        lux = value
+                    }
+                }
+
+                override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+            }
+            runCatching {
+                sensorManager.registerListener(listener, lightSensor, SensorManager.SENSOR_DELAY_NORMAL)
+            }
+            onDispose {
+                runCatching { sensorManager.unregisterListener(listener) }
+            }
+        }
+    }
+    return lux
 }
 
 @Composable
@@ -175,19 +266,42 @@ fun DisplayLockScreen(
     usage: List<DisplayAmbient.SaverRow>,
     tasks: List<DisplayAmbient.LockTask> = emptyList(),
     unread: Int,
-    music: DisplayMusicStatus,
+    waitingCount: Int = 0,
+    authorized: Boolean = true,
+    offline: Boolean = false,
+    music: DisplayMusicStatus = DisplayMusicStatus(),
     onDismiss: () -> Unit,
-    onToggleMusic: () -> Unit,
-    onNextTrack: () -> Unit,
+    onToggleMusic: () -> Unit = {},
+    onNextTrack: () -> Unit = {},
     onClock: () -> Unit = onDismiss,
     onOpenUsage: () -> Unit = onDismiss,
     onOpenTasks: () -> Unit = onDismiss,
     minimal: Boolean = false,
     onToggleMinimal: () -> Unit = {},
+    nightAmber: Boolean? = null,
+    onToggleNightAmber: (() -> Unit)? = null,
     hideBattery: Boolean = false,
+    clockYear: Int = Calendar.getInstance().get(Calendar.YEAR),
 ) {
+    val context = LocalContext.current
     val withPhoto = photosOn && photos.isNotEmpty()
-    val baseChrome = lockChrome(skin, withPhoto)
+    val ambientLux = rememberAmbientLux()
+    var storedNightAmber by remember { mutableStateOf(LockModeStore.loadNightAmber(context)) }
+    var sessionNightOverride by remember { mutableStateOf<Boolean?>(null) }
+    val manualNightPref = nightAmber ?: storedNightAmber
+    val nowCal = remember(clock, date) { Calendar.getInstance() }
+    val isNightWindow = DisplayAmbient.isNightHours(
+        nowCal.get(Calendar.HOUR_OF_DAY),
+        nowCal.get(Calendar.MINUTE),
+    )
+    val autoNightAmber = DisplayAmbient.shouldUseNightAmber(
+        withPhoto = withPhoto,
+        nightAmberEnabled = manualNightPref,
+        ambientLux = ambientLux,
+        isNightWindow = isNightWindow,
+    )
+    val inNightAmber = !withPhoto && (sessionNightOverride ?: autoNightAmber)
+
     var photoIndex by remember { mutableIntStateOf(0) }
     var frame by remember { mutableIntStateOf(0) }
     var cover by remember { mutableStateOf<Bitmap?>(null) }
@@ -208,12 +322,39 @@ fun DisplayLockScreen(
         }
     }
     val tone = cover?.let { remember(it) { photoTone(it) } }
-    val chrome = if (tone != null) baseChrome.copy(panel = adaptivePanel(tone)) else baseChrome
-    val minimalOn = minimal && withPhoto
-    Box(
+    val chrome = lockChrome(skin = skin, withPhoto = withPhoto, nightAmber = inNightAmber, photoTone = tone)
+    val battery = rememberLockBattery()
+
+    val density = LocalDensity.current
+    val fontScale = density.fontScale.coerceAtLeast(0.85f)
+    val rowLimit = if (fontScale >= 1.30f) 1 else 2
+
+    // E5 Revocation / Unauthenticated: zero stale residue (0ms clear).
+    val effectiveUsage = if (authorized && !inNightAmber) usage.take(rowLimit) else emptyList()
+    val effectiveTasks = if (authorized && !inNightAmber) tasks.take(rowLimit) else emptyList()
+    val effectiveUnread = if (authorized) unread.coerceAtLeast(0) else 0
+    val effectiveWaiting = if (authorized) waitingCount.coerceAtLeast(0) else 0
+
+    // Companion mode gracefully falls back to clean Minimal Gallery when 0 authorized items exist or Nightstand Amber is active.
+    val hasCompanionItems = effectiveUsage.isNotEmpty() || effectiveTasks.isNotEmpty()
+    val showCompanion = !minimal && !inNightAmber && hasCompanionItems
+    val showMusicDock = !inNightAmber && music.available && music.track.isNotEmpty()
+
+    val toggleNightAction: () -> Unit = {
+        val next = !inNightAmber
+        sessionNightOverride = next
+        if (onToggleNightAmber != null) {
+            onToggleNightAmber()
+        } else {
+            storedNightAmber = next
+            LockModeStore.saveNightAmber(context, next)
+        }
+    }
+
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .background(palette().bg)
+            .background(chrome.bg)
             .pointerInput(onDismiss) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = true)
@@ -224,12 +365,38 @@ fun DisplayLockScreen(
                         if (event.changes.any { (it.position - origin).getDistance() > 28f }) dragged = true
                         if (event.changes.all { !it.pressed }) break
                     }
-                    if (!dragged && origin.y < size.height - 120.dp.toPx()) onDismiss()
+                    if (!dragged) onDismiss()
                 }
             }
             .testTag("lock-screen"),
     ) {
-        if (withPhoto) {
+        val wideLayout = maxWidth >= 600.dp
+        val galleryFolio = maxWidth >= 740.dp && maxHeight >= 520.dp
+        val rawClockSp = when {
+            galleryFolio -> 88f
+            wideLayout -> 92f
+            else -> 74f
+        }
+        val cappedClockScale = fontScale.coerceAtMost(1.12f)
+        val clockSize: TextUnit = (rawClockSp * (cappedClockScale / fontScale)).sp
+        val sublineSize: TextUnit = (if (galleryFolio) 17f else 15f).let { base ->
+            (base * (fontScale.coerceAtMost(1.20f) / fontScale)).sp
+        }
+        val cueSize: TextUnit = (13.5f * (fontScale.coerceAtMost(1.20f) / fontScale)).sp
+
+        val hPad = when {
+            galleryFolio -> 64.dp
+            wideLayout -> 44.dp
+            else -> 28.dp
+        }
+        val vPadTop = if (wideLayout) 44.dp else 64.dp
+        val vPadBottom = when {
+            showMusicDock -> 108.dp
+            wideLayout -> 44.dp
+            else -> 48.dp
+        }
+
+        if (withPhoto && !inNightAmber) {
             cover?.let {
                 Image(
                     bitmap = it.asImageBitmap(),
@@ -242,8 +409,8 @@ fun DisplayLockScreen(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
                         0f to chrome.veilTop,
-                        0.38f to Color.Black.copy(alpha = 0.20f),
-                        0.70f to Color.Black.copy(alpha = 0.48f),
+                        0.40f to chrome.veilMid,
+                        0.72f to chrome.veilBottom.copy(alpha = 0.56f),
                         1f to chrome.veilBottom,
                     ),
                 ),
@@ -252,55 +419,281 @@ fun DisplayLockScreen(
                 Modifier.fillMaxSize().background(
                     Brush.horizontalGradient(
                         0f to chrome.veilSide,
-                        0.42f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.26f),
+                        0.46f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.28f),
                     ),
                 ),
             )
         }
+
+        // Corner frameless controls: minimal gallery <-> companion toggle + Nightstand Amber toggle
         Row(
             Modifier
-                .fillMaxSize()
-                .padding(start = 72.dp, end = 72.dp, top = 48.dp, bottom = 120.dp),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(48.dp),
+                .align(Alignment.TopEnd)
+                .padding(top = if (wideLayout) 28.dp else 36.dp, end = hPad),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(
-                Modifier.weight(1f).fillMaxHeight(),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                LockTimepiece(
-                    clock = clock,
-                    date = date,
-                    weekday = weekday,
-                    weather = weather,
-                    battery = rememberLockBattery(),
-                    hideBattery = hideBattery,
-                    chrome = chrome,
-                    onClick = onClock,
-                )
-                if (usage.isNotEmpty() && !minimalOn) {
-                    LockUsagePanel(usage = usage, chrome = chrome, onDark = chrome.photographic, onClick = onOpenUsage)
+            if (!withPhoto) {
+                Row(
+                    Modifier
+                        .heightIn(min = 40.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (inNightAmber) NightAmberInk.copy(alpha = 0.16f) else Color.Transparent)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = toggleNightAction,
+                        )
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .testTag("lock-night-amber-toggle"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Bedtime,
+                        contentDescription = if (inNightAmber) "退出红珀护眼" else "红珀护眼",
+                        tint = chrome.meta,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        if (inNightAmber) "红珀" else "夜灯",
+                        color = chrome.meta,
+                        fontSize = cueSize,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = lockSans,
+                        maxLines = 1,
+                    )
                 }
             }
-            if (tasks.isNotEmpty() && !minimalOn) {
-                Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                    LockTaskPanel(tasks = tasks, chrome = chrome, onDark = chrome.photographic, onClick = onOpenTasks)
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onToggleMinimal,
+                    )
+                    .testTag("lock-minimal-toggle"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (minimal) Icons.Outlined.Layers else Icons.Outlined.LayersClear,
+                    contentDescription = if (minimal) "切换至桌边伴侣" else "切换至极简画框",
+                    tint = chrome.meta,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+
+        val clockText = DisplayAmbient.standbyClockText(clockYear, clock)
+        val sublineText = DisplayAmbient.standbySubline(
+            year = clockYear,
+            clock = clock,
+            date = airDate(date),
+            weekday = weekday,
+            weather = weather,
+            offline = authorized && offline,
+        )
+
+        if (!showCompanion) {
+            // Minimal Gallery / Nightstand Amber layout (>= 72% negative space)
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(start = hPad, end = hPad, top = vPadTop, bottom = vPadBottom),
+                contentAlignment = if (galleryFolio) Alignment.TopStart else Alignment.CenterStart,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    LockTimepiece(
+                        clockText = clockText,
+                        sublineText = sublineText,
+                        battery = battery,
+                        hideBattery = hideBattery || inNightAmber,
+                        clockSize = clockSize,
+                        sublineSize = sublineSize,
+                        chrome = chrome,
+                        onClick = onClock,
+                    )
+                    LockPresenceCue(
+                        waitingCount = effectiveWaiting,
+                        unreadCount = effectiveUnread,
+                        cueSize = cueSize,
+                        chrome = chrome,
+                        onClick = onOpenTasks,
+                    )
+                }
+            }
+        } else if (galleryFolio) {
+            // Gallery Folio (vivo X Fold 6 unfolded inner screen / tablet / smart display):
+            // Upper-left timepiece, bottom-left <=2 narrow quota bars, >=28% central Art Gap, bottom-right frameless pulse.
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .padding(start = hPad, end = hPad, top = vPadTop, bottom = vPadBottom),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(
+                    Modifier.weight(0.38f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        LockTimepiece(
+                            clockText = clockText,
+                            sublineText = sublineText,
+                            battery = battery,
+                            hideBattery = hideBattery,
+                            clockSize = clockSize,
+                            sublineSize = sublineSize,
+                            chrome = chrome,
+                            onClick = onClock,
+                        )
+                        LockPresenceCue(
+                            waitingCount = effectiveWaiting,
+                            unreadCount = effectiveUnread,
+                            cueSize = cueSize,
+                            chrome = chrome,
+                            onClick = onOpenTasks,
+                        )
+                    }
+                    if (effectiveUsage.isNotEmpty()) {
+                        LockUsagePanel(
+                            usage = effectiveUsage,
+                            chrome = chrome,
+                            cueSize = cueSize,
+                            maxWidth = 280.dp,
+                            onClick = onOpenUsage,
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(0.28f))
+                Column(
+                    Modifier.weight(0.34f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.Bottom,
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    if (effectiveTasks.isNotEmpty()) {
+                        LockTaskPanel(
+                            tasks = effectiveTasks,
+                            chrome = chrome,
+                            cueSize = cueSize,
+                            onClick = onOpenTasks,
+                        )
+                    }
+                }
+            }
+        } else if (wideLayout) {
+            // StandBy Dock / Half-Fold Tent Landscape (58% timepiece left, 42% companion right)
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .padding(start = hPad, end = hPad, top = vPadTop, bottom = vPadBottom),
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    Modifier.weight(0.58f),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    LockTimepiece(
+                        clockText = clockText,
+                        sublineText = sublineText,
+                        battery = battery,
+                        hideBattery = hideBattery,
+                        clockSize = clockSize,
+                        sublineSize = sublineSize,
+                        chrome = chrome,
+                        onClick = onClock,
+                    )
+                    LockPresenceCue(
+                        waitingCount = effectiveWaiting,
+                        unreadCount = effectiveUnread,
+                        cueSize = cueSize,
+                        chrome = chrome,
+                        onClick = onOpenTasks,
+                    )
+                }
+                Column(
+                    Modifier.weight(0.42f),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    if (effectiveUsage.isNotEmpty()) {
+                        LockUsagePanel(
+                            usage = effectiveUsage,
+                            chrome = chrome,
+                            cueSize = cueSize,
+                            maxWidth = 320.dp,
+                            onClick = onOpenUsage,
+                        )
+                    }
+                    if (effectiveTasks.isNotEmpty()) {
+                        LockTaskPanel(
+                            tasks = effectiveTasks,
+                            chrome = chrome,
+                            cueSize = cueSize,
+                            onClick = onOpenTasks,
+                        )
+                    }
+                }
+            }
+        } else {
+            // Narrow Portrait Companion (explicit standby entry on cover/phone screen)
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(start = hPad, end = hPad, top = vPadTop, bottom = vPadBottom),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    LockTimepiece(
+                        clockText = clockText,
+                        sublineText = sublineText,
+                        battery = battery,
+                        hideBattery = hideBattery,
+                        clockSize = clockSize,
+                        sublineSize = sublineSize,
+                        chrome = chrome,
+                        onClick = onClock,
+                    )
+                    LockPresenceCue(
+                        waitingCount = effectiveWaiting,
+                        unreadCount = effectiveUnread,
+                        cueSize = cueSize,
+                        chrome = chrome,
+                        onClick = onOpenTasks,
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (effectiveUsage.isNotEmpty()) {
+                        LockUsagePanel(
+                            usage = effectiveUsage,
+                            chrome = chrome,
+                            cueSize = cueSize,
+                            maxWidth = 360.dp,
+                            onClick = onOpenUsage,
+                        )
+                    }
+                    if (effectiveTasks.isNotEmpty()) {
+                        LockTaskPanel(
+                            tasks = effectiveTasks,
+                            chrome = chrome,
+                            cueSize = cueSize,
+                            onClick = onOpenTasks,
+                        )
+                    }
                 }
             }
         }
-        if ((music.available && music.track.isNotEmpty()) || unread > 0 || withPhoto) {
+
+        if (showMusicDock) {
             LockDock(
                 music = music,
-                unread = unread,
                 frame = frame,
                 chrome = chrome,
-                showMinimal = withPhoto,
-                minimalOn = minimalOn,
                 onToggleMusic = onToggleMusic,
                 onNextTrack = onNextTrack,
-                onOpenTasks = onOpenTasks,
-                onToggleMinimal = onToggleMinimal,
                 modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(),
             )
         }
@@ -308,7 +701,7 @@ fun DisplayLockScreen(
 }
 
 @Composable
-private fun rememberLockBattery(): DisplayAmbient.LockBattery {
+internal fun rememberLockBattery(): DisplayAmbient.LockBattery {
     val context = LocalContext.current
     var battery by remember { mutableStateOf(readLockBattery(context)) }
     DisposableEffect(context) {
@@ -327,7 +720,7 @@ private fun rememberLockBattery(): DisplayAmbient.LockBattery {
 private fun readLockBattery(context: Context): DisplayAmbient.LockBattery =
     parseLockBattery(context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
 
-private fun parseLockBattery(intent: Intent?): DisplayAmbient.LockBattery {
+internal fun parseLockBattery(intent: Intent?): DisplayAmbient.LockBattery {
     if (intent == null) return DisplayAmbient.LockBattery.absent.copy(present = true, known = false)
     val present = intent.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true)
     if (!present) return DisplayAmbient.LockBattery.absent
@@ -344,25 +737,22 @@ private fun parseLockBattery(intent: Intent?): DisplayAmbient.LockBattery {
 }
 
 private fun lockBatteryColor(battery: DisplayAmbient.LockBattery, chrome: LockChrome): Color = when (battery.tone) {
-    "charging" -> chrome.accent
-    "low" -> Color(0xFFE6A45A)
+    "charging" -> chrome.meta
+    "low" -> chrome.warnAmber
     else -> chrome.meta
 }
 
 @Composable
 private fun LockTimepiece(
-    clock: String,
-    date: String,
-    weekday: String,
-    weather: String,
+    clockText: String,
+    sublineText: String,
     battery: DisplayAmbient.LockBattery,
     hideBattery: Boolean,
+    clockSize: TextUnit,
+    sublineSize: TextUnit,
     chrome: LockChrome,
     onClick: () -> Unit,
 ) {
-    val parts = clock.split(":")
-    val hour = parts.getOrElse(0) { "--" }
-    val minute = parts.getOrElse(1) { "--" }
     Column(
         Modifier.clickable(
             interactionSource = remember { MutableInteractionSource() },
@@ -371,147 +761,212 @@ private fun LockTimepiece(
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        Text(
+            text = clockText,
+            color = chrome.ink,
+            fontSize = clockSize,
+            fontWeight = FontWeight.Light,
+            letterSpacing = (-1.8).sp,
+            fontFamily = lockLight,
+            maxLines = 1,
+            softWrap = false,
+            style = TextStyle(fontFeatureSettings = "tnum"),
+            modifier = Modifier.testTag("lock-clock"),
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                DisplayAmbient.joinMeta(airDate(date), weekday),
-                color = chrome.meta,
-                fontSize = 20.sp,
-                letterSpacing = 2.0.sp,
-                fontFamily = lockSans,
-            )
-            if (battery.visible && !hideBattery) {
-                Text("  ·  ", color = chrome.meta, fontSize = 20.sp, fontFamily = lockSans)
+            if (sublineText.isNotEmpty()) {
                 Text(
-                    battery.text,
-                    color = lockBatteryColor(battery, chrome),
-                    fontSize = 20.sp,
-                    letterSpacing = 1.2.sp,
+                    text = sublineText,
+                    color = chrome.meta,
+                    fontSize = sublineSize,
+                    fontWeight = FontWeight.Normal,
+                    letterSpacing = 0.6.sp,
                     fontFamily = lockSans,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false).testTag("lock-meta"),
+                )
+            }
+            if (battery.visible && !hideBattery) {
+                if (sublineText.isNotEmpty()) {
+                    Text(
+                        text = " · ",
+                        color = chrome.meta,
+                        fontSize = sublineSize,
+                        fontFamily = lockSans,
+                    )
+                }
+                Text(
+                    text = battery.text,
+                    color = lockBatteryColor(battery, chrome),
+                    fontSize = sublineSize,
+                    fontFamily = lockSans,
+                    maxLines = 1,
+                    style = TextStyle(fontFeatureSettings = "tnum"),
                     modifier = Modifier.testTag("lock-battery"),
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    }
+}
+
+@Composable
+private fun LockPresenceCue(
+    waitingCount: Int,
+    unreadCount: Int,
+    cueSize: TextUnit,
+    chrome: LockChrome,
+    onClick: () -> Unit,
+) {
+    if (waitingCount <= 0 && unreadCount <= 0) return
+    val isActionRequired = waitingCount > 0
+    val pillFill = when {
+        chrome.nightAmber && isActionRequired -> NightAmberInk.copy(alpha = 0.20f)
+        chrome.nightAmber -> NightAmberInk.copy(alpha = 0.12f)
+        isActionRequired -> SolidCopperAction
+        else -> chrome.panel
+    }
+    val pillText = when {
+        chrome.nightAmber -> NightAmberInk
+        isActionRequired -> Color.White
+        else -> chrome.ink
+    }
+    Row(
+        Modifier
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(pillFill)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = 18.dp, vertical = 10.dp)
+            .testTag("lock-unread"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (isActionRequired) {
             Text(
-                hour,
-                color = chrome.ink,
-                fontSize = 136.sp,
-                fontWeight = FontWeight.Thin,
-                letterSpacing = (-5).sp,
-                fontFamily = lockThin,
-                modifier = Modifier.testTag("lock-clock"),
+                text = "● 等待你确认 · $waitingCount",
+                color = pillText,
+                fontSize = cueSize,
+                fontWeight = FontWeight.Medium,
+                fontFamily = lockSans,
+                maxLines = 1,
+                style = TextStyle(fontFeatureSettings = "tnum"),
+            )
+        } else {
+            Text(
+                text = "⟋",
+                color = if (chrome.nightAmber) NightAmberInk else BrandCopperDark,
+                fontSize = cueSize,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = lockSans,
+                maxLines = 1,
             )
             Text(
-                ":",
-                color = chrome.meta,
-                fontSize = 116.sp,
-                fontWeight = FontWeight.Thin,
-                fontFamily = lockThin,
-                modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
-            )
-            Text(
-                minute,
-                color = chrome.ink,
-                fontSize = 136.sp,
-                fontWeight = FontWeight.Thin,
-                letterSpacing = (-5).sp,
-                fontFamily = lockThin,
-            )
-        }
-        if (weather.isNotBlank()) {
-            Text(
-                weather,
-                color = chrome.secondary,
-                fontSize = 22.sp,
-                letterSpacing = 2.2.sp,
-                fontFamily = lockLight,
-                modifier = Modifier.testTag("lock-meta"),
+                text = "$unreadCount 项待查看",
+                color = pillText,
+                fontSize = cueSize,
+                fontWeight = FontWeight.Medium,
+                fontFamily = lockSans,
+                maxLines = 1,
+                style = TextStyle(fontFeatureSettings = "tnum"),
             )
         }
     }
 }
 
 @Composable
-private fun LockUsagePanel(usage: List<DisplayAmbient.SaverRow>, chrome: LockChrome, onDark: Boolean, onClick: () -> Unit) {
+private fun LockUsagePanel(
+    usage: List<DisplayAmbient.SaverRow>,
+    chrome: LockChrome,
+    cueSize: TextUnit,
+    maxWidth: Dp,
+    onClick: () -> Unit,
+) {
     Column(
         Modifier
-            .widthIn(max = 480.dp)
+            .widthIn(max = maxWidth)
             .fillMaxWidth()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             )
+            .padding(vertical = 4.dp)
             .testTag("lock-usage"),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            "用量 · 7 天",
-            color = chrome.meta,
-            fontSize = 15.sp,
-            letterSpacing = 2.0.sp,
-            fontFamily = lockSans,
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            usage.forEach { row ->
-                LockUsageRow(row, chrome, onDark)
-            }
+        usage.forEach { row ->
+            LockUsageRow(row = row, chrome = chrome, cueSize = cueSize)
         }
     }
 }
 
 @Composable
-private fun LockUsageRow(row: DisplayAmbient.SaverRow, chrome: LockChrome, onDark: Boolean) {
+private fun LockUsageRow(row: DisplayAmbient.SaverRow, chrome: LockChrome, cueSize: TextUnit) {
     val token = row.item.value.optString("metric") == "token_count"
-    val percent = row.item.value.optDouble("value", Double.NaN).takeIf { !token && it.isFinite() }
+    val rawPercent = if (token || row.item.value.isNull("value")) Double.NaN else row.item.value.optDouble("value", Double.NaN)
+    val percent = rawPercent.takeIf { it.isFinite() && it >= 0.0 }
     val stale = UsageText.stale(row.item)
-    val tone = when {
-        stale -> chrome.meta
-        percent != null && percent >= 100 -> palette().danger
-        percent != null && percent > 90 -> palette().amber
-        else -> chrome.accent
+    val isWarning = percent != null && percent >= DisplayAmbient.quotaWarnPercent
+    val barTone = when {
+        stale -> chrome.meta.copy(alpha = 0.55f)
+        isWarning -> QuotaWarnAmber
+        else -> chrome.secondary.copy(alpha = 0.68f)
     }
-    val title = listOf(row.name, row.account).filter { it.isNotEmpty() }.joinToString(" · ")
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AgentMark(row.id, row.name, 20.dp, onDark = onDark)
+    val baseTitle = DisplayAmbient.joinMeta(row.name, row.account, if (stale) "旧" else "")
+    val valueText = when {
+        token -> UsageText.label(row.item).takeIf { it != "未知" } ?: "—"
+        percent == null -> "—"
+        else -> "${percent.toInt()}%"
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            AgentMark(row.id, row.name, 18.dp, onDark = true)
             Text(
-                title,
-                color = if (stale) chrome.meta else chrome.ink,
-                fontSize = 17.sp,
+                text = baseTitle,
+                color = if (stale) chrome.meta else chrome.secondary,
+                fontSize = cueSize,
                 fontFamily = lockSans,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    if (token) UsageText.label(row.item) else if (percent == null) "—" else "${percent.toInt()}",
-                    color = if (stale) chrome.meta else chrome.ink,
-                    fontSize = if (token) 16.sp else 22.sp,
-                    fontWeight = FontWeight.Light,
-                    fontFamily = lockLight,
-                    maxLines = 1,
-                )
-                if (percent != null) {
-                    Text(
-                        "%",
-                        color = chrome.meta,
-                        fontSize = 12.sp,
-                        fontFamily = lockSans,
-                        modifier = Modifier.padding(start = 2.dp, bottom = 3.dp),
-                    )
-                }
-            }
+            Text(
+                text = valueText,
+                color = when {
+                    stale -> chrome.meta
+                    isWarning -> QuotaWarnAmber
+                    else -> chrome.ink
+                },
+                fontSize = cueSize,
+                fontWeight = FontWeight.Medium,
+                fontFamily = lockSans,
+                maxLines = 1,
+                style = TextStyle(fontFeatureSettings = "tnum"),
+            )
         }
         if (!token) {
-            Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(999.dp)).background(chrome.track)) {
-                if (percent != null && percent > 0) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(chrome.track),
+            ) {
+                if (percent != null && percent > 0.0) {
                     Box(
                         Modifier
                             .fillMaxHeight()
                             .fillMaxWidth((percent.toFloat() / 100f).coerceIn(0.02f, 1f))
-                            .background(tone),
+                            .background(barTone),
                     )
                 }
             }
@@ -520,210 +975,154 @@ private fun LockUsageRow(row: DisplayAmbient.SaverRow, chrome: LockChrome, onDar
 }
 
 @Composable
-private fun LockTaskPanel(tasks: List<DisplayAmbient.LockTask>, chrome: LockChrome, onDark: Boolean, onClick: () -> Unit) {
+private fun LockTaskPanel(
+    tasks: List<DisplayAmbient.LockTask>,
+    chrome: LockChrome,
+    cueSize: TextUnit,
+    onClick: () -> Unit,
+) {
     Column(
         Modifier
-            .width(500.dp)
+            .widthIn(max = 360.dp)
+            .fillMaxWidth()
             .clip(RoundedCornerShape(chrome.radius))
             .background(chrome.panel)
-            .border(1.dp, chrome.stroke, RoundedCornerShape(chrome.radius))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = 28.dp, vertical = 24.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
             .testTag("lock-tasks"),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            "任务",
-            color = chrome.meta,
-            fontSize = 15.sp,
-            letterSpacing = 2.2.sp,
-            fontFamily = lockSans,
-            modifier = Modifier.padding(bottom = 12.dp),
-        )
-        tasks.forEachIndexed { index, task ->
-            if (index > 0) {
-                Box(
-                    Modifier
-                        .padding(vertical = 8.dp)
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(chrome.stroke.copy(alpha = 0.65f)),
-                )
-            }
-            LockTaskRow(task, chrome, onDark)
+        tasks.forEach { task ->
+            LockTaskRow(task = task, chrome = chrome, cueSize = cueSize)
         }
     }
 }
 
 @Composable
-private fun LockTaskRow(task: DisplayAmbient.LockTask, chrome: LockChrome, onDark: Boolean) {
-    val tone = when (task.status) {
-        "needs_attention" -> palette().amber
-        "completed" -> chrome.meta
-        else -> chrome.accent
+private fun LockTaskRow(task: DisplayAmbient.LockTask, chrome: LockChrome, cueSize: TextUnit) {
+    val requiresAttention = task.status in setOf("needs_attention", "waiting", "waiting_user", "needs_confirmation")
+    val tone = when {
+        requiresAttention -> BrandCopperDark
+        task.status == "completed" -> chrome.meta
+        else -> chrome.secondary
     }
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        AgentMark(task.source, task.source, 20.dp, onDark = onDark)
+        AgentMark(task.source, task.source, 18.dp, onDark = true)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                task.name,
+                text = if (requiresAttention) "来自 ${UsageBoard.displayName(task.source)} · 等待你确认" else task.name,
                 color = chrome.ink,
-                fontSize = 17.sp,
+                fontSize = cueSize,
+                fontWeight = FontWeight.Medium,
                 fontFamily = lockSans,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val sub = DisplayAmbient.joinMeta(task.detail, DisplayTime.relative(task.observedAt))
+            val sub = DisplayAmbient.joinMeta(
+                if (requiresAttention) task.name else task.detail,
+                DisplayTime.relative(task.observedAt),
+            )
             if (sub.isNotEmpty()) {
                 Text(
-                    sub,
+                    text = sub,
                     color = chrome.meta,
-                    fontSize = 14.sp,
+                    fontSize = cueSize,
                     fontFamily = lockSans,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        Text(task.statusLabel, color = tone, fontSize = 14.sp, fontFamily = lockSans)
+        Text(
+            text = task.statusLabel,
+            color = tone,
+            fontSize = cueSize,
+            fontWeight = FontWeight.Medium,
+            fontFamily = lockSans,
+            maxLines = 1,
+        )
     }
 }
 
 @Composable
 private fun LockDock(
     music: DisplayMusicStatus,
-    unread: Int,
     frame: Int,
     chrome: LockChrome,
-    showMinimal: Boolean,
-    minimalOn: Boolean,
     onToggleMusic: () -> Unit,
     onNextTrack: () -> Unit,
-    onOpenTasks: () -> Unit,
-    onToggleMinimal: () -> Unit,
     modifier: Modifier,
 ) {
-    Column(
-        modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            onClick = {},
-        ),
+    Row(
+        modifier
+            .height(76.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {},
+            )
+            .padding(horizontal = 44.dp)
+            .testTag("lock-nowplaying"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(chrome.stroke.copy(alpha = 0.45f)))
         Row(
             Modifier
-                .fillMaxWidth()
-                .height(88.dp)
-                .padding(start = 56.dp, end = 40.dp)
-                .testTag("lock-nowplaying"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-        if (music.available && music.track.isNotEmpty()) {
-            Row(
-                Modifier
-                    .weight(1f)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onToggleMusic,
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                LockEq(playing = music.playing, frame = frame, color = chrome.accent)
-                Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        DisplayAmbient.trackTitle(music.track).ifEmpty { music.status },
-                        color = chrome.ink,
-                        fontSize = 20.sp,
-                        fontFamily = lockSans,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        DisplayAmbient.joinMeta(
-                            if (music.filterAll) "全部" else music.folder,
-                            if (music.playing) "正在播放" else "已暂停",
-                        ),
-                        color = chrome.meta,
-                        fontSize = 14.sp,
-                        letterSpacing = 1.2.sp,
-                        fontFamily = lockSans,
-                    )
-                }
-            }
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
-        if (unread > 0) {
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(chrome.panel)
-                    .border(1.dp, chrome.stroke, RoundedCornerShape(999.dp))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onOpenTasks,
-                    )
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .testTag("lock-unread"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Box(Modifier.size(6.dp).clip(CircleShape).background(chrome.accent))
-                Text("未读 $unread", color = chrome.secondary, fontSize = 15.sp, fontFamily = lockSans)
-            }
-        }
-        if (music.available && music.track.isNotEmpty()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                LockIconButton(
-                    kind = if (music.playing) LockTransport.Pause else LockTransport.Play,
-                    color = chrome.ink,
+                .weight(1f)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
                     onClick = onToggleMusic,
-                    tag = "lock-play",
-                )
-                LockIconButton(
-                    kind = LockTransport.Next,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            LockEq(playing = music.playing, frame = frame, color = chrome.meta)
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(
+                    DisplayAmbient.trackTitle(music.track).ifEmpty { music.status },
                     color = chrome.secondary,
-                    onClick = onNextTrack,
-                    tag = "lock-next",
+                    fontSize = 15.sp,
+                    fontFamily = lockSans,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    DisplayAmbient.joinMeta(
+                        if (music.filterAll) "全部" else music.folder,
+                        if (music.playing) "正在播放" else "已暂停",
+                    ),
+                    color = chrome.meta,
+                    fontSize = 13.sp,
+                    fontFamily = lockSans,
+                    maxLines = 1,
                 )
             }
         }
-        if (showMinimal) {
-            Box(
-                Modifier
-                    .size(56.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onToggleMinimal,
-                    )
-                    .testTag("lock-minimal"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = if (minimalOn) Icons.Outlined.Layers else Icons.Outlined.LayersClear,
-                    contentDescription = if (minimalOn) "显示详情" else "精简待机",
-                    tint = chrome.ink.copy(alpha = 0.78f),
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            LockIconButton(
+                kind = if (music.playing) LockTransport.Pause else LockTransport.Play,
+                color = chrome.ink,
+                onClick = onToggleMusic,
+                tag = "lock-play",
+            )
+            LockIconButton(
+                kind = LockTransport.Next,
+                color = chrome.secondary,
+                onClick = onNextTrack,
+                tag = "lock-next",
+            )
         }
     }
 }

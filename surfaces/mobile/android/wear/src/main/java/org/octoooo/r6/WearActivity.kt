@@ -33,7 +33,7 @@ class WearActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);client=SurfaceClient(applicationContext,true,"wearable",BuildConfig.DEBUG)
         val fixture=if(BuildConfig.DEBUG)intent.getStringExtra("r6_endpoint")else null
         if(fixture!=null && !intent.getBooleanExtra("r6_restore",false))client.connect(fixture)else client.restore()
-        setContent{val state by client.state.collectAsStateWithLifecycle();MaterialTheme(colorScheme=MaterialTheme.colorScheme.copy(primary=Color(0xFF779FFF),onPrimary=Color(0xFF101828))){
+        setContent{val state by client.state.collectAsStateWithLifecycle();MaterialTheme(colorScheme=MaterialTheme.colorScheme.copy(primary=Color(0xFFD99A7C),onPrimary=Color(0xFF202320),background=Color(0xFF262321),surfaceContainer=Color(0xFF2F2C2A),onSurface=Color(0xFFF0EDE8),onSurfaceVariant=Color(0xFFADA7A0))){
             var avatarOn by rememberSaveable { mutableStateOf(false) }
             var poster by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
             LaunchedEffect(avatarOn, state.connected, state.mock) {

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anyvia 全设备标准待机屏设计规范 · Architectural Standby Spec</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    .standby-num {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Microsoft YaHei UI", sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.025em;
+    }
+    .eink-serif {
+      font-family: "Georgia", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .bezel-shadow {
+      box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.36), 0 4px 12px -4px rgba(0, 0, 0, 0.2);
+    }
+    .guide-grid {
+      background-image:
+        linear-gradient(to right, rgba(217, 154, 124, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(217, 154, 124, 0.22) 1px, transparent 1px);
+      background-size: 25% 25%;
+    }
+    input[type="range"] { cursor: pointer; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-[#B76546]/20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Top Specification Banner -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">
+            <svg class="w-3.5 h-3.5" viewBox="-30 -50 200 200" aria-hidden="true">
+              <path fill="currentColor" d="M3.27 94.71 A3.46 3.46 0 0 0 6.22 100.00 L40.27 100.00 A5.41 5.41 0 0 0 44.88 97.43 L88.15 27.15 A3.03 3.03 0 0 0 88.21 24.07 L77.55 5.16 A10.82 10.82 0 0 0 58.92 4.79 Z"/>
+              <path fill="#B76546" d="M77.18 52.75 A3 3 0 0 1 79.72 48.16 L108.02 48.16 A3 3 0 0 1 110.57 49.57 L139.21 95.41 A3 3 0 0 1 136.67 100 L108.37 100 A3 3 0 0 1 105.82 98.59 Z"/>
+            </svg>
+            <span>Anyvia · Architectural Standby Specification (2026-11-16)</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">全设备标准待机屏设计规范与实时光学预演</h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
+            待机屏不是缩小版监控后台，而是融入书桌、床头、手腕与口袋的<strong>空间静物</strong>：坚守 <strong>≥62% 黄金留白</strong>、<strong>整分静默翻新（冒号不闪烁）</strong>、<strong>52u–68u 视距光学时计字号</strong>、<strong>面板原生防烧屏节律</strong> 与 <strong>公共屏零私密正文泄露（唯一铜色微标传意）</strong>。
+          </p>
+        </div>
+
+        <!-- Five Law Badges -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs shrink-0">
+          <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">黄金留白律</div>
+            <div class="font-semibold mt-0.5 tnum">≥ 62% 纯净画布</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">视距光学主钟</div>
+            <div class="font-semibold mt-0.5 tnum">52u–68u · 0.3s 掠读</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] col-span-2 sm:col-span-1">
+            <div class="text-[var(--muted-foreground)]">OLED 常亮功耗</div>
+            <div class="font-semibold mt-0.5 tnum">手表 &lt;6% · 圆屏 &lt;9%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Control Matrix -->
+      <div class="pt-4 border-t border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- Time & Light Phase Presets + Slider -->
+        <div class="lg:col-span-6 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">① 昼夜节律与面板光环境（真实 AmbientSky 插值）</span>
+            <span id="time-readout" class="font-mono tnum font-semibold text-[#B76546]">21:16 · 夜阑深靛</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="phase-buttons">
+            <button data-phase="dawn" data-min="372" class="phase-btn px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:opacity-90 transition">06:12 晨曦暖陶</button>
+            <button data-phase="day" data-min="690" class="phase-btn px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:opacity-90 transition">11:30 晴昼天光</button>
+            <button data-phase="dusk" data-min="1055" class="phase-btn px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:opacity-90 transition">17:35 暮色琥珀</button>
+            <button data-phase="night" data-min="1276" class="phase-btn px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:opacity-90 transition">21:16 夜阑深靛</button>
+            <button data-phase="aod" data-min="100" class="phase-btn px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:opacity-90 transition">01:40 黑曜石 AOD / 床头红珀</button>
+          </div>
+          <div class="flex items-center gap-3 pt-0.5">
+            <span class="text-xs text-[var(--muted-foreground)] tnum">00:00</span>
+            <input id="minute-slider" type="range" min="0" max="1439" value="1276" class="w-full accent-[#A65336]" />
+            <span class="text-xs text-[var(--muted-foreground)] tnum">23:59</span>
+          </div>
+        </div>
+
+        <!-- Presence Signal & Mode Toggles -->
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold">② 待机收到消息分级响应（E1–E5 边界验证）</div>
+            <div class="flex flex-wrap gap-1.5" id="presence-buttons">
+              <button data-presence="calm" class="presence-btn px-2 py-1 rounded-lg text-xs border border-[var(--border)] transition">宁静 (0)</button>
+              <button data-presence="unread" class="presence-btn px-2 py-1 rounded-lg text-xs border border-[var(--border)] transition">E1 待查看 (2)</button>
+              <button data-presence="hitl" class="presence-btn px-2 py-1 rounded-lg text-xs border border-[var(--border)] transition">E2 待确认 HITL</button>
+              <button data-presence="revoked" class="presence-btn px-2 py-1 rounded-lg text-xs border border-[var(--border)] transition">E5 撤权瞬清</button>
+              <button data-presence="offline" class="presence-btn px-2 py-1 rounded-lg text-xs border border-[var(--border)] transition">未校时 / 离线</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold">③ 构图变体与手动交互反馈</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="variant-toggle" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] transition">
+                当前：标准极简画廊档
+              </button>
+              <button id="guides-toggle" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] transition">
+                光学标尺：关
+              </button>
+            </div>
+            <div id="tap-feedback" class="text-[11px] text-[#B76546] font-medium truncate">
+              可点击下方任一屏幕的时钟或微标，验证两段唤醒与精准直达交互
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+        <div class="flex flex-wrap gap-1.5" id="group-tabs">
+          <button data-group="all" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)]">全部九端形态 (9)</button>
+          <button data-group="desk" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)]">桌面常驻摆台组 (GM800 · Tab5 · 1.75C)</button>
+          <button data-group="wear" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)]">腕上与随身器物组 (手表 · Passport · 墨伴)</button>
+          <button data-group="personal" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)]">个人支架与主屏组 (手机床头 · iPad 画廊 · 桌面托盘)</button>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)]">提示：点击或拖动上方时间滑杆，观察 IPS 天光、OLED 黑曜石、床头红珀与 E-Ink 静态纸面的差异响应</span>
+      </div>
+    </header>
+
+    <!-- Device Standby Showcase Grid -->
+    <main id="gallery-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></main>
+
+    <!-- Bottom Physical & Optical Comparison Matrix -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-3 overflow-x-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-bold">全端物理尺寸 × 摆放视距 × 待机光学参数速查矩阵</h2>
+        <span class="text-xs text-[var(--muted-foreground)] tnum">基准视角单位：1u ≈ 1.65 arcmin (33cm 手持下的 1pt)</span>
+      </div>
+      <table class="w-full text-xs text-left border-collapse min-w-[780px]">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3 font-semibold">设备形态</th>
+            <th class="py-2 px-3 font-semibold">物理尺寸 &amp; 材质</th>
+            <th class="py-2 px-3 font-semibold">分辨率 / PPI</th>
+            <th class="py-2 px-3 font-semibold">摆放位置与视距</th>
+            <th class="py-2 px-3 font-semibold">光学画布 (u)</th>
+            <th class="py-2 px-3 font-semibold">主时计字号</th>
+            <th class="py-2 px-3 font-semibold">留白率</th>
+            <th class="py-2 pl-3 font-semibold">材质防烧屏 / 节能策略</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border)] tnum">
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">① GM800 智慧屏</td>
+            <td class="py-2.5 px-3">8.0" IPS (172×108mm)</td>
+            <td class="py-2.5 px-3">1280×800 · 189 PPI</td>
+            <td class="py-2.5 px-3">书桌远置摆台 · 70cm</td>
+            <td class="py-2.5 px-3">512u × 320u</td>
+            <td class="py-2.5 px-3 font-semibold">156 px (62u)</td>
+            <td class="py-2.5 px-3">74%</td>
+            <td class="py-2.5 pl-3">24h 天光地平线 · 1 fpm 帧缓存 · 常电无电池标</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">② M5Stack Tab5</td>
+            <td class="py-2.5 px-3">5.0" IPS (110×62mm 信用卡高)</td>
+            <td class="py-2.5 px-3">1280×720 · 294 PPI</td>
+            <td class="py-2.5 px-3">显示器下沿支架 · 48cm</td>
+            <td class="py-2.5 px-3">480u × 270u</td>
+            <td class="py-2.5 px-3 font-semibold">140 px (52u)</td>
+            <td class="py-2.5 px-3">70%</td>
+            <td class="py-2.5 pl-3">62:38 横轴博朗座钟构图 · 1 fpm · 停用 SD 解码</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">③ 微雪 1.75C 圆屏</td>
+            <td class="py-2.5 px-3">1.75" AMOLED (Ø44.5mm)</td>
+            <td class="py-2.5 px-3">466×466 · 377 PPI</td>
+            <td class="py-2.5 px-3">键盘旁斜置表座 · 50cm</td>
+            <td class="py-2.5 px-3">Ø186u</td>
+            <td class="py-2.5 px-3 font-semibold">92 px (占径49%)</td>
+            <td class="py-2.5 px-3">72%</td>
+            <td class="py-2.5 pl-3">&gt;5m 沉降 #000 纯黑 (&lt;9% 点亮) + 极坐标像素微移</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">④ 智能手表 (圆/矩)</td>
+            <td class="py-2.5 px-3">1.43" 圆 / 45mm 矩 OLED</td>
+            <td class="py-2.5 px-3">466×466 / 396×484</td>
+            <td class="py-2.5 px-3">腕上抬腕/垂腕 · 30cm</td>
+            <td class="py-2.5 px-3">~250u</td>
+            <td class="py-2.5 px-3 font-semibold">82 px / 46 pt</td>
+            <td class="py-2.5 px-3">76%</td>
+            <td class="py-2.5 pl-3">垂腕 AOD 强制 #000 纯黑 · 点亮率严格 &lt;6%</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">⑤ AI Passport 工牌</td>
+            <td class="py-2.5 px-3">2.0" IPS 竖屏 (30.6×40.8mm)</td>
+            <td class="py-2.5 px-3">240×320 · 200 PPI</td>
+            <td class="py-2.5 px-3">亚克力胸牌/立牌 · 40cm</td>
+            <td class="py-2.5 px-3">128u × 170u</td>
+            <td class="py-2.5 px-3 font-semibold">68 px 双层时分</td>
+            <td class="py-2.5 px-3">68%</td>
+            <td class="py-2.5 pl-3">竖排大数字或右侧留白名牌 · Flash 常量直绘省 RAM</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">⑥ 墨伴 E-Ink 随身卡</td>
+            <td class="py-2.5 px-3">2.7" 双稳态电子纸 (38×57mm)</td>
+            <td class="py-2.5 px-3">176×264 · 117 PPI</td>
+            <td class="py-2.5 px-3">口袋/磁吸立牌 · 40cm</td>
+            <td class="py-2.5 px-3">140u × 210u</td>
+            <td class="py-2.5 px-3 font-semibold">44 px 版画日历</td>
+            <td class="py-2.5 px-3">66%</td>
+            <td class="py-2.5 pl-3">0 Hz 断电保持纯黑白 · 隐私日历封套 + 快照时间戳</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">⑦ 手机底座 / 折叠悬停</td>
+            <td class="py-2.5 px-3">6.1"–6.8" LTPO OLED</td>
+            <td class="py-2.5 px-3">~2556×1179 · 460 PPI</td>
+            <td class="py-2.5 px-3">床头磁吸/桌面帐篷 · 50cm</td>
+            <td class="py-2.5 px-3">680u × 315u</td>
+            <td class="py-2.5 px-3 font-semibold">92 pt Light</td>
+            <td class="py-2.5 px-3">68%</td>
+            <td class="py-2.5 pl-3">仅横置充电/悬停激活；&lt;3 lux 自动纯黑 + #C8643B 红珀</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">⑧ iPad Pro / 平板副屏</td>
+            <td class="py-2.5 px-3">8.8"–13" Tandem OLED/LCD</td>
+            <td class="py-2.5 px-3">2388×1668 · 264 PPI</td>
+            <td class="py-2.5 px-3">妙控键盘/立架副屏 · 50cm</td>
+            <td class="py-2.5 px-3">740u × 520u</td>
+            <td class="py-2.5 px-3 font-semibold">88 pt Light</td>
+            <td class="py-2.5 px-3">75%</td>
+            <td class="py-2.5 pl-3">左上时钟 + 中央 ≥28% 艺术留白走廊 + 右下轻脉冲</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">⑨ macOS / Windows 宿主</td>
+            <td class="py-2.5 px-3">14"–32" 主生产力显示器</td>
+            <td class="py-2.5 px-3">系统原生 HiDPI</td>
+            <td class="py-2.5 px-3">正前方工作主屏 · 60cm</td>
+            <td class="py-2.5 px-3">系统桌面</td>
+            <td class="py-2.5 px-3 font-semibold">托盘 18 px 标</td>
+            <td class="py-2.5 px-3">100% 不抢屏</td>
+            <td class="py-2.5 pl-3">严禁弹全屏屏保；仅系统菜单栏开放 A 与铜色笔画传意</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    // Exact 24-hour AmbientSky color stops from firmware/shared/ambient_sky.h & AmbientStudio.h
+    const SKY_STOPS = [
+      { m: 0,    sky: [16, 28, 48],    ink: [214, 210, 196], earth: [7, 15, 27],    rim: [120, 119, 131], label: "子夜静墨" },
+      { m: 270,  sky: [32, 54, 89],    ink: [228, 219, 207], earth: [16, 32, 57],   rim: [181, 141, 155], label: "破晓微蓝" },
+      { m: 360,  sky: [198, 135, 105], ink: [37, 46, 57],    earth: [106, 88, 88],  rim: [241, 211, 180], label: "晨曦暖陶" },
+      { m: 480,  sky: [131, 185, 208], ink: [48, 60, 66],    earth: [66, 107, 129], rim: [255, 244, 222], label: "清早晴空" },
+      { m: 720,  sky: [116, 178, 210], ink: [51, 66, 73],    earth: [57, 107, 135], rim: [248, 250, 242], label: "正午澄明" },
+      { m: 900,  sky: [162, 187, 197], ink: [59, 65, 65],    earth: [82, 111, 123], rim: [247, 229, 199], label: "午后柔云" },
+      { m: 1050, sky: [199, 126, 88],  ink: [50, 46, 56],    earth: [102, 75, 85],  rim: [255, 218, 177], label: "暮色琥珀" },
+      { m: 1140, sky: [36, 62, 104],   ink: [242, 226, 207], earth: [16, 30, 55],   rim: [216, 172, 140], label: "华灯初上" },
+      { m: 1290, sky: [19, 41, 68],    ink: [230, 218, 199], earth: [8, 22, 41],    rim: [199, 159, 119], label: "夜阑深靛" },
+      { m: 1440, sky: [16, 28, 48],    ink: [214, 210, 196], earth: [7, 15, 27],    rim: [120, 119, 131], label: "子夜静墨" }
+    ];
+
+    const state = {
+      minute: 1276,      // 21:16
+      forceAod: false,   // Obsidian AOD / Nightstand Amber phase
+      presence: "unread",// "calm" | "unread" | "offline"
+      companion: false,  // false = Minimal Gallery, true = Companion / Console / Variant B
+      guides: false,
+      group: "all"
+    };
+
+    function lerpVec(a, b, t) {
+      return a.map((v, i) => Math.round(v * (1 - t) + b[i] * t));
+    }
+    function toCss(rgb, alpha = 1) {
+      return alpha === 1 ? `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})` : `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+    }
+    function relLuma(rgb) {
+      const lin = rgb.map(v => {
+        const x = v / 255;
+        return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    }
+    function sampleSky(min) {
+      const m = ((min % 1440) + 1440) % 1440;
+      let i = 0;
+      while (i < SKY_STOPS.length - 2 && m >= SKY_STOPS[i + 1].m) i++;
+      const a = SKY_STOPS[i], b = SKY_STOPS[i + 1];
+      const t = (m - a.m) / (b.m - a.m);
+      const sky = lerpVec(a.sky, b.sky, t);
+      let ink = lerpVec(a.ink, b.ink, t);
+      const earth = lerpVec(a.earth, b.earth, t);
+      const rim = lerpVec(a.rim, b.rim, t);
+      const ls = relLuma(sky), li = relLuma(ink);
+      if ((Math.max(ls, li) + 0.05) / (Math.min(ls, li) + 0.05) < 4.5) {
+        ink = ls > 0.179 ? [16, 20, 18] : [247, 245, 240];
+      }
+      return { sky, ink, earth, rim, isDark: ls < 0.24, label: t < 0.5 ? a.label : b.label };
+    }
+    function fmtTime(min) {
+      const h = Math.floor(min / 60) % 24;
+      const m = min % 60;
+      return { hh: String(h).padStart(2, "0"), mm: String(m).padStart(2, "0") };
+    }
+    function anyviaMarkSvg(mainFill, copperFill = "#B76546", cls = "w-4 h-4") {
+      return `<svg class="${cls}" viewBox="-30 -50 200 200" aria-hidden="true">
+        <path fill="${mainFill}" d="M3.27 94.71 A3.46 3.46 0 0 0 6.22 100.00 L40.27 100.00 A5.41 5.41 0 0 0 44.88 97.43 L88.15 27.15 A3.03 3.03 0 0 0 88.21 24.07 L77.55 5.16 A10.82 10.82 0 0 0 58.92 4.79 Z"/>
+        <path fill="${copperFill}" d="M77.18 52.75 A3 3 0 0 1 79.72 48.16 L108.02 48.16 A3 3 0 0 1 110.57 49.57 L139.21 95.41 A3 3 0 0 1 136.67 100 L108.37 100 A3 3 0 0 1 105.82 98.59 Z"/>
+      </svg>`;
+    }
+
+    function guideBadge(text) {
+      if (!state.guides) return "";
+      return `<div class="absolute top-2 left-2 z-30 px-2 py-0.5 rounded bg-black/70 text-[#F4D3C2] text-[10px] font-mono tracking-tight border border-[#D99A7C]/40">${text}</div>`;
+    }
+
+    function renderDevices() {
+      const offline = state.presence === "offline";
+      const rawT = fmtTime(state.minute);
+      const t = offline ? { hh: "--", mm: "--" } : rawT;
+      const pal = sampleSky(state.minute);
+      const isNightWindow = state.forceAod || state.minute < 330 || state.minute >= 1350;
+      const copperTone = pal.isDark ? "#D99A7C" : "#9E4B2E";
+      const hitl = state.presence === "hitl";
+      const unread = state.presence === "unread" || hitl;
+      const revoked = state.presence === "revoked";
+
+      document.getElementById("time-readout").textContent =
+        offline
+          ? "--:-- · 冷启动等待校时 / 网络离线兜底态"
+          : revoked
+            ? `${rawT.hh}:${rawT.mm} · E5 远端撤权（0ms 清空一切隐私计数与微标）`
+            : `${t.hh}:${t.mm} · ${state.forceAod ? "黑曜石常亮 / 床头暗室红珀 (<3 lux)" : pal.label}`;
+
+      const cards = [
+        // 1. GM800
+        {
+          group: "desk",
+          title: "① GM800 8.0\" Linux 智慧屏",
+          subtitle: "书桌远置 70cm · 1280×800 (16:10) IPS 常电环境摆台",
+          rationale: "远置 70cm 光学画布仅 512u×320u：主时钟放大至 156px (62u)，保留 74% 纯净天光地平线，1 fpm 整分缓存零发热；常电不画电池，公共桌面零私密标题。",
+          specs: ["视距 70cm · 2.50 px/u", "主钟 156px Light", "留白 74% · 1 fpm", "T-SharedDesk 零私密"],
+          screenHtml: (() => {
+            const skyCss = toCss(pal.sky);
+            const inkCss = toCss(pal.ink);
+            const subCss = toCss(pal.ink, 0.76);
+            const earthCss = toCss(pal.earth);
+            const rimCss = toCss(pal.rim, 0.36);
+            if (state.companion) {
+              // Console Atelier mode
+              return `
+              <div class="w-full max-w-[440px] mx-auto">
+                <div class="rounded-[18px] p-3 bg-[#1E201F] bezel-shadow border border-white/10">
+                  <div class="relative aspect-[16/10] rounded-[10px] overflow-hidden select-none ${state.guides ? 'guide-grid' : ''}" style="background:${skyCss}; color:${inkCss}">
+                    ${guideBadge("1280×800 · 512u×320u · 控制台静物档")}
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1280 800" preserveAspectRatio="none">
+                      <path d="M0,736 Q640,490 1280,736 L1280,800 L0,800 Z" fill="${earthCss}"/>
+                      <path d="M0,736 Q640,490 1280,736" fill="none" stroke="${rimCss}" stroke-width="2.2"/>
+                    </svg>
+                    <div class="relative z-10 h-full px-7 py-6 grid grid-cols-12 items-center gap-4">
+                      <div class="col-span-7">
+                        <div class="standby-num font-light text-[62px] leading-none tracking-tight">${t.hh}:${t.mm}</div>
+                      </div>
+                      <div class="col-span-5 space-y-2.5 pl-3 border-l" style="border-color:${toCss(pal.ink, 0.16)}">
+                        <div class="text-sm font-medium">11月16日 星期一</div>
+                        <div class="text-sm" style="color:${subCss}">上海 · 晴 19°C</div>
+                        <div class="text-xs flex items-center gap-1.5" style="color:${subCss}">
+                          ${offline
+                            ? `<span class="inline-block w-2 h-2 rounded-full border border-dashed border-current"></span><span>等待网关重连</span>`
+                            : unread
+                              ? `<span class="inline-block w-2 h-2 rounded-full bg-[#D99A7C]"></span><span class="font-medium" style="color:${copperTone}">2 项待查看</span>`
+                              : `<span class="opacity-75">Anyvia 在场安静</span>`}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="w-24 h-2 mx-auto bg-neutral-500/30 rounded-b-lg"></div>
+              </div>`;
+            }
+            return `
+            <div class="w-full max-w-[440px] mx-auto">
+              <div class="rounded-[18px] p-3 bg-[#1E201F] bezel-shadow border border-white/10">
+                <div class="relative aspect-[16/10] rounded-[10px] overflow-hidden flex flex-col items-center justify-center select-none ${state.guides ? 'guide-grid' : ''}" style="background:${skyCss}; color:${inkCss}">
+                  ${guideBadge("1280×800 · 512u×320u · 留白 74%")}
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1280 800" preserveAspectRatio="none">
+                    <path d="M0,736 Q640,480 1280,736 L1280,800 L0,800 Z" fill="${earthCss}"/>
+                    <path d="M0,736 Q640,480 1280,736" fill="none" stroke="${rimCss}" stroke-width="2.2"/>
+                  </svg>
+                  <div class="relative z-10 -mt-5 text-center space-y-2">
+                    <div class="standby-num font-light text-[58px] sm:text-[64px] leading-none">${t.hh}:${t.mm}</div>
+                    <div class="text-[13px] tracking-wide" style="color:${subCss}">
+                      11月16日 周一 &nbsp;·&nbsp; ${offline ? "网络离线" : "晴 19°"}
+                    </div>
+                    ${unread ? `
+                      <div class="pt-1.5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium"
+                              style="background:${hitl ? '#A65336' : toCss(pal.ink, 0.1)}; color:${hitl ? '#FFFFFF' : (pal.isDark ? '#F3CDB9' : '#7C3A26')}">
+                          <span class="inline-block w-2 h-2 rounded-full ${hitl ? 'bg-white' : 'bg-[#C96D4B]'}"></span>
+                          <span>${hitl ? "等待你确认 · 1" : "2 项待查看"}</span>
+                        </span>
+                      </div>` : `<div class="h-6"></div>`}
+                  </div>
+                </div>
+              </div>
+              <div class="w-24 h-2 mx-auto bg-neutral-500/30 rounded-b-lg"></div>
+            </div>`;
+          })()
+        },
+
+        // 2. M5Stack Tab5
+        {
+          group: "desk",
+          title: "② M5Stack Tab5 5.0\" 信用卡高座钟",
+          subtitle: "显示器下沿 48cm · 1280×720 (16:9 · 物理仅 110×62mm 高)",
+          rationale: "物理高度仅 62mm（与银行卡等高），上下堆叠必显扁挤。改用博朗座钟式 62:38 横轴非对称构图：左侧 140px 巨型时间，右侧两行日期与在场微标，右上保留真实电量+Wi-Fi 融合环。",
+          specs: ["物理 110×62mm · 48cm", "62:38 横轴防挤", "主钟 140px (52u)", "右上融合电量环"],
+          screenHtml: (() => {
+            const useSky = state.companion;
+            const bg = useSky ? toCss(pal.sky) : "#262321";
+            const fg = useSky ? toCss(pal.ink) : "#F0EDE8";
+            const muted = useSky ? toCss(pal.ink, 0.72) : "#ADA7A0";
+            return `
+            <div class="w-full max-w-[430px] mx-auto space-y-2">
+              <div class="rounded-[16px] p-2.5 bg-[#272B28] bezel-shadow border border-white/10">
+                <div class="relative aspect-[16/9] rounded-[9px] overflow-hidden select-none ${state.guides ? 'guide-grid' : ''}" style="background:${bg}; color:${fg}">
+                  ${guideBadge("1280×720 · 480u×270u · 62mm 信用卡等高")}
+                  ${useSky ? `
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1280 720" preserveAspectRatio="none">
+                      <path d="M0,665 Q640,465 1280,665 L1280,720 L0,720 Z" fill="${toCss(pal.earth)}"/>
+                    </svg>` : ""}
+                  <!-- Top-right Battery + Wi-Fi Ring at (1209, 56) -->
+                  <div class="absolute top-3 right-3.5 z-20 flex items-center gap-1.5">
+                    <svg class="w-6 h-6" viewBox="0 0 32 32">
+                      <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="2.4" ${offline ? 'stroke-dasharray="3 3"' : ''}/>
+                      ${!offline ? `<circle cx="16" cy="16" r="12.5" fill="none" stroke="#77C99B" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="64 80" transform="rotate(-90 16 16)"/>` : ""}
+                      <path d="M11.5 17.5 a6.5 6.5 0 0 1 9 0 M13.5 19.8 a3.5 3.5 0 0 1 5 0" fill="none" stroke="currentColor" stroke-opacity="${offline ? '0.35' : '0.88'}" stroke-width="1.7" stroke-linecap="round"/>
+                      <circle cx="16" cy="21.8" r="1.1" fill="currentColor" fill-opacity="${offline ? '0.35' : '0.88'}"/>
+                    </svg>
+                  </div>
+                  <!-- 62 : 38 Horizontal Chronometer Split -->
+                  <div class="relative z-10 h-full px-6 flex items-center justify-between gap-4">
+                    <div class="standby-num font-light text-[54px] sm:text-[60px] leading-none tracking-tight">${t.hh}:${t.mm}</div>
+                    <div class="w-[36%] pl-4 border-l space-y-1.5" style="border-color:${useSky ? toCss(pal.ink, 0.18) : 'rgba(237,238,230,0.14)'}">
+                      <div class="text-[13px] font-medium leading-snug">11月16日 周一</div>
+                      <div class="text-[12px] flex items-center gap-1.5" style="color:${muted}">
+                        ${offline
+                          ? `<span>--% · 等待重连</span>`
+                          : unread
+                            ? `<span class="w-2 h-2 rounded-full bg-[#D99A7C] shrink-0"></span><span class="text-[#D99A7C] font-medium">2 项待查看</span>`
+                            : `<span class="opacity-80">Anyvia · 安静</span>`}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-[11px] text-center text-[var(--muted-foreground)]">↑ 真实高宽参照：屏幕垂直高度 62mm ≈ 一张标准横放银行卡（54mm）</div>
+            </div>`;
+          })()
+        },
+
+        // 3. Waveshare 1.75C Round AMOLED
+        {
+          group: "desk",
+          title: "③ 微雪 1.75C 圆形 AMOLED 桌面表座",
+          subtitle: "键盘旁 50cm · Ø44.5mm · 466×466 (377 PPI) 无外框圆屏",
+          rationale: "圆形表圈即唯一外框：12 点钟贴边 60° 细弧 RimArcGauge 显示真实电量与链路；静置超 5 分钟自动沉入 #000000 黑曜石常亮态（点亮率 <9% + 极坐标微移防烧屏）。",
+          specs: ["Ø44.5mm · 377 PPI", "12点 RimArcGauge", ">5m 纯黑 <9% 点亮", "零气泡外框"],
+          screenHtml: (() => {
+            const obsidian = isNightWindow && !state.companion;
+            const bg = obsidian ? "#000000" : toCss(pal.sky);
+            const fg = obsidian ? "#EAE6DC" : toCss(pal.ink);
+            const sub = obsidian ? "rgba(234,230,220,0.52)" : toCss(pal.ink, 0.74);
+            // Subtle pixel-shift preview in AOD
+            const shiftX = obsidian ? Math.round(Math.cos(state.minute * 0.3) * 3) : 0;
+            const shiftY = obsidian ? Math.round(Math.sin(state.minute * 0.3) * 3) : 0;
+            return `
+            <div class="flex flex-col items-center justify-center py-1">
+              <div class="p-3 rounded-full bg-gradient-to-b from-[#343736] to-[#1A1C1B] bezel-shadow border border-white/15">
+                <div class="relative w-[224px] h-[224px] rounded-full overflow-hidden flex items-center justify-center select-none ${state.guides ? 'guide-grid' : ''}" style="background:${bg}; color:${fg}">
+                  ${!obsidian ? `
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 466 466">
+                      <path d="M0,368 Q233,310 466,368 L466,466 L0,466 Z" fill="${toCss(pal.earth)}"/>
+                    </svg>` : ""}
+                  <!-- Top 12-o'clock RimArcGauge -->
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 466 466">
+                    ${state.guides ? `<circle cx="233" cy="233" r="204" fill="none" stroke="#D99A7C" stroke-opacity="0.35" stroke-dasharray="4 4" stroke-width="1.5"/>` : ""}
+                    <path d="M 122 41 A 222 222 0 0 1 344 41" fill="none"
+                          stroke="${obsidian ? 'rgba(255,255,255,0.16)' : toCss(pal.ink, 0.2)}"
+                          stroke-width="5" stroke-linecap="round" ${offline ? 'stroke-dasharray="7 7"' : ''}/>
+                    ${!offline ? `<path d="M 122 41 A 222 222 0 0 1 306 25" fill="none"
+                          stroke="${obsidian ? 'rgba(217,154,124,0.55)' : '#4E9E76'}"
+                          stroke-width="5" stroke-linecap="round"/>` : ""}
+                    <circle cx="233" cy="26" r="4.5" fill="${offline ? '#D9A13F' : (obsidian ? 'rgba(255,255,255,0.38)' : '#4E9E76')}"/>
+                  </svg>
+                  <!-- Center Dial Typography -->
+                  <div class="relative z-10 text-center transition-transform duration-300" style="transform:translate(${shiftX}px, ${shiftY}px)">
+                    <div class="standby-num font-light text-[44px] leading-none">${t.hh}:${t.mm}</div>
+                    <div class="text-[12px] mt-2 tracking-wide" style="color:${sub}">
+                      ${obsidian ? "11 / 16" : "11 / 16 · 周一"}
+                    </div>
+                    ${unread ? (obsidian
+                      ? `<div class="mt-3 flex justify-center"><span class="w-2 h-2 rounded-full bg-[#D99A7C]"></span></div>`
+                      : `<div class="mt-3"><span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium" style="background:${toCss(pal.ink, 0.12)}; color:${pal.isDark ? '#F3CDB9' : '#7C3A26'}"><span class="w-1.5 h-1.5 rounded-full bg-[#C96D4B]"></span>2 待阅</span></div>`
+                    ) : `<div class="h-5"></div>`}
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 text-[11px] text-[var(--muted-foreground)]">
+                当前展示：<strong>${obsidian ? "黑曜石常亮态 (Obsidian AOD · #000000)" : "天光圆晷唤醒态 (Sundial Active)"}</strong>
+              </div>
+            </div>`;
+          })()
+        },
+
+        // 4. Smartwatches (Round Watch GT 3 + Rectangular Apple Watch)
+        {
+          group: "wear",
+          title: "④ 智能手表双形态（Watch GT 3 圆表 & Apple Watch 矩表）",
+          subtitle: "手腕 30cm · 抬腕唤醒表盘 vs 垂腕 <6% 点亮率 AOD 常亮态",
+          rationale: "腕表重在克制如机械时计：抬腕唤醒态仅带 1 条主订阅细弧与单点在场提示；垂腕 AOD 强制 #000000 纯黑掏空色块，像素点亮率 <6%，仅以 5px 铜色圆点示意待阅。",
+          specs: ["视距 30cm · 1.85 px/u", "垂腕 AOD <6% 点亮", "单弧主额度克制呈现", "零复杂列表堆砌"],
+          screenHtml: (() => {
+            const wristAod = state.forceAod || (!state.companion && isNightWindow);
+            return `
+            <div class="flex flex-wrap items-center justify-center gap-6 py-1">
+              <!-- Round Watch GT 3 -->
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="relative p-2.5 rounded-full bg-[#252827] bezel-shadow border border-white/15">
+                  <div class="w-[168px] h-[168px] rounded-full overflow-hidden flex flex-col items-center justify-center select-none"
+                       style="background:${wristAod ? '#000000' : '#262321'}; color:#F0EDE8">
+                    <svg class="absolute inset-2.5 w-[168px] h-[168px] pointer-events-none" viewBox="0 0 200 200">
+                      ${!wristAod ? `
+                        <path d="M 48 42 A 76 76 0 0 1 152 42" fill="none" stroke="rgba(240,237,232,0.14)" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M 48 42 A 76 76 0 0 1 114 25" fill="none" stroke="#D99A7C" stroke-width="4" stroke-linecap="round"/>
+                      ` : (unread ? `<circle cx="100" cy="24" r="4" fill="#D99A7C"/>` : "")}
+                    </svg>
+                    <div class="standby-num font-light text-[34px] leading-none ${wristAod ? 'opacity-80' : ''}">${t.hh}:${t.mm}</div>
+                    ${!wristAod ? `
+                      <div class="text-[10px] text-[#ADA7A0] mt-1">周一 16 · Codex 41%</div>
+                      ${unread ? `<div class="mt-2 text-[10px] text-[#E5AD91] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#E5AD91]"></span>1 待确认</div>` : `<div class="h-4"></div>`}
+                    ` : `<div class="text-[10px] text-[#ADA7A0]/70 mt-1">16 周一</div>`}
+                  </div>
+                </div>
+                <span class="text-[11px] text-[var(--muted-foreground)]">圆形表盘 (GT 3 · 1.43")</span>
+              </div>
+
+              <!-- Rectangular Apple Watch -->
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="p-2.5 rounded-[36px] bg-[#252827] bezel-shadow border border-white/15">
+                  <div class="w-[142px] h-[172px] rounded-[28px] px-3.5 py-3 flex flex-col justify-between select-none"
+                       style="background:${wristAod ? '#000000' : '#262321'}; color:#F0EDE8">
+                    <div class="flex items-center justify-between">
+                      ${anyviaMarkSvg(wristAod ? "rgba(240,237,232,0.42)" : "#F0EDE8", unread ? "#E5AD91" : (wristAod ? "rgba(240,237,232,0.42)" : "#88817B"), "w-3.5 h-3.5")}
+                      <span class="text-[10px] text-white/50 tnum">周一 16</span>
+                    </div>
+                    <div class="standby-num font-light text-[36px] leading-none tracking-tight ${wristAod ? 'opacity-80' : ''}">${t.hh}:${t.mm}</div>
+                    ${!wristAod ? `
+                      <div class="space-y-1">
+                        <div class="flex justify-between text-[10px] text-white/60 tnum"><span>Codex 7d</span><span>41%</span></div>
+                        <div class="h-1 rounded-full bg-white/10 overflow-hidden"><div class="h-full w-[41%] bg-[#D99A7C] rounded-full"></div></div>
+                        <div class="text-[10px] ${unread ? 'text-[#D99A7C]' : 'text-white/40'} truncate">${offline ? "等待手机连接" : (unread ? "● 1 项待确认" : "已同步")}</div>
+                      </div>
+                    ` : `<div class="h-3 flex items-center">${unread ? '<span class="w-1.5 h-1.5 rounded-full bg-[#D99A7C]"></span>' : ''}</div>`}
+                  </div>
+                </div>
+                <span class="text-[11px] text-[var(--muted-foreground)]">矩形表盘 (Watch · 45mm)</span>
+              </div>
+            </div>`;
+          })()
+        },
+
+        // 5. AI Passport 2.0" Portrait Badge
+        {
+          group: "wear",
+          title: "⑤ AI Passport 2.0\" 透明亚克力随身工牌",
+          subtitle: "胸牌/桌角立牌 40cm · 240×320 (3:4 竖屏 IPS · 三实体键)",
+          rationale: "顺应 30.6×40.8mm 窄竖屏黄金比：标准态采用上下双行 68px 建筑感竖排时分（比横排字号放大 1.7 倍），底部仅留署名与一颗 4px 在场圆点；支持切换右侧留白个人名牌态。",
+          specs: ["30.6×40.8mm · 240×320", "双行 68px 竖排大钟", "Flash 常量零解码", "底边 4px 状态微点"],
+          screenHtml: (() => {
+            const dotColor = offline ? "#D9A13F" : (unread ? "#D99A7C" : "#6FA89A");
+            return `
+            <div class="flex flex-col items-center py-1">
+              <!-- Acrylic Casing -->
+              <div class="relative p-3.5 rounded-[22px] bg-gradient-to-br from-white/25 to-white/5 backdrop-blur border border-[var(--border)] bezel-shadow">
+                <div class="w-8 h-2 mx-auto mb-2.5 rounded-full border border-[var(--border)] bg-[var(--background)]"></div>
+                <div class="relative w-[162px] h-[216px] rounded-[10px] overflow-hidden px-4 py-3.5 flex flex-col justify-between select-none ${state.guides ? 'guide-grid' : ''}"
+                     style="background:#141716; color:#ECEAE2">
+                  ${state.companion ? `
+                    <!-- Personal Illustration Badge Variant -->
+                    <div class="absolute right-0 top-3 bottom-6 w-[58%] pointer-events-none opacity-85"
+                         style="background: radial-gradient(circle at 68% 38%, rgba(120,184,230,0.34), rgba(20,23,22,0) 68%);">
+                      <svg class="w-full h-full" viewBox="0 0 100 160">
+                        <circle cx="62" cy="54" r="26" fill="none" stroke="#9CC4EC" stroke-opacity="0.38" stroke-width="1.4"/>
+                        <path d="M40 132 Q62 88 88 132" fill="none" stroke="#D99A7C" stroke-opacity="0.55" stroke-width="2"/>
+                      </svg>
+                    </div>
+                    <div class="relative z-10 flex items-center gap-1.5">
+                      ${anyviaMarkSvg("#ECEAE2", "#D99A7C", "w-3.5 h-3.5")}
+                      <span class="standby-num text-sm font-medium">${t.hh}:${t.mm}</span>
+                    </div>
+                    <div class="relative z-10 space-y-0.5">
+                      <div class="text-sm font-semibold tracking-tight">WangYixiao</div>
+                      <div class="text-[10px] text-white/55">11.16 周一 · Just AI</div>
+                      <div class="pt-1.5 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full" style="background:${dotColor}"></span>
+                        <span class="text-[10px] text-white/50">${offline ? "等待校时/离线" : (unread ? "2 项待阅" : "在线")}</span>
+                      </div>
+                    </div>
+                  ` : `
+                    <!-- Typographic Monolith Default -->
+                    <div class="flex items-center justify-between">
+                      ${anyviaMarkSvg("#ECEAE2", "#B76546", "w-3.5 h-3.5")}
+                      <span class="text-[10px] text-white/45 tnum">UTC+8</span>
+                    </div>
+                    <div class="standby-num font-light text-[52px] leading-[0.92] tracking-tight my-1">
+                      <div>${t.hh}</div>
+                      <div class="text-white/80">${t.mm}</div>
+                    </div>
+                    <div class="flex items-end justify-between">
+                      <div>
+                        <div class="text-[11px] font-medium text-white/85">11月16日 周一</div>
+                        <div class="text-[10px] text-white/45">${unread ? "2 项新事项" : "Anyvia Badge"}</div>
+                      </div>
+                      <span class="w-2 h-2 rounded-full mb-1" style="background:${dotColor}"></span>
+                    </div>
+                  `}
+                </div>
+                <!-- 3 Side Tactile Buttons -->
+                <div class="absolute -right-1.5 top-14 w-1.5 h-5 rounded-r bg-neutral-500/50"></div>
+                <div class="absolute -right-1.5 top-24 w-1.5 h-6 rounded-r bg-[#B76546]"></div>
+                <div class="absolute -right-1.5 top-36 w-1.5 h-5 rounded-r bg-neutral-500/50"></div>
+              </div>
+            </div>`;
+          })()
+        },
+
+        // 6. E-Ink On-Demand Companion Card (176x264)
+        {
+          group: "wear",
+          title: "⑥ 墨伴 2.7\" E-Ink 双稳态电子纸随身卡",
+          subtitle: "口袋/磁吸桌立 40cm · 176×264 纯黑白 · 0Hz 断电永久留图",
+          rationale: "顺应电子墨水纸张漫反射与断电留图特性：0Hz 零功耗驻留，严禁灰阶渐变与伪实时秒分表；默认休眠切入「活版藏书票日历封套」防私密残留，底栏诚实镌刻静态快照时间。",
+          specs: ["176×264 纯黑白", "0 Hz 断电零功耗", "休眠隐私日历封套", "诚实静态快照时间"],
+          screenHtml: (() => {
+            return `
+            <div class="flex flex-col items-center py-1">
+              <div class="p-3 rounded-[18px] bg-[#E5E2DA] bezel-shadow border border-black/15">
+                <div class="w-[158px] h-[236px] bg-[#FAF9F5] text-[#111111] p-2.5 select-none">
+                  <div class="w-full h-full border border-[#111111] p-2.5 flex flex-col justify-between">
+                    <!-- Top Print Header -->
+                    <div class="flex items-center justify-between pb-1.5 border-b border-[#111111]">
+                      <div class="flex items-center gap-1">
+                        ${anyviaMarkSvg("#111111", "#111111", "w-3 h-3")}
+                        <span class="text-[10px] font-bold tracking-wider uppercase">ANYVIA</span>
+                      </div>
+                      <span class="text-[9px] font-mono font-bold">${offline ? "[--]" : "[▮▮▮▯]"}</span>
+                    </div>
+
+                    ${state.companion ? `
+                      <!-- Pinned Low-Sensitivity Brief -->
+                      <div class="my-auto space-y-1.5 py-1">
+                        <div class="text-[9px] font-bold uppercase tracking-wider border-b border-[#111111]/40 pb-0.5">驻留摘要 · 非实时</div>
+                        <div class="text-[12px] font-bold leading-snug">Codex 周窗口余量充足，当前无阻塞确认项。</div>
+                        <div class="text-[10px] leading-snug">${unread ? "■ 2 项新到达（唤醒后核对）" : "□ 收件箱已清空"}</div>
+                      </div>
+                    ` : `
+                      <!-- Public Ex-Libris Calendar Cover -->
+                      <div class="my-auto text-center space-y-1">
+                        <div class="text-[10px] tracking-[0.2em] font-semibold">十一月 · NOV</div>
+                        <div class="eink-serif text-[48px] font-bold leading-none py-0.5">16</div>
+                        <div class="text-[11px] font-bold tracking-widest">星期一</div>
+                        ${unread ? `<div class="pt-1"><span class="inline-block px-1.5 py-0.5 bg-[#111111] text-[#FAF9F5] text-[9px] font-bold">2 项待唤醒查看</span></div>` : ""}
+                      </div>
+                    `}
+
+                    <!-- Honest Static Snapshot Footer -->
+                    <div class="pt-1.5 border-t border-[#111111] flex items-center justify-between text-[9px] font-mono">
+                      <span>快照 ${t.hh}:${t.mm}</span>
+                      <span>离线静置</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          })()
+        },
+
+        // 7. Phone MagSafe StandBy & Foldable Tent Mode
+        {
+          group: "personal",
+          title: "⑦ 手机横屏磁吸底座 & 折叠屏帐篷悬停态",
+          subtitle: "床头/桌边 50cm · 仅充电横置或 90°–120° 悬停激活（手持绝不抢占）",
+          rationale: "解决两大痛点：① 竖屏手持绝不自动跳待机；② 夜间关灯 (<3 lux) 自动退去右侧信息并切入 #000000 纯黑 + #C8643B 长波暖琥珀红铜字，零蓝光不刺眼。",
+          specs: ["仅底座/悬停触发", "<3 lux 床头红珀护眼", "主钟 92pt Light", "锁屏自动脱敏"],
+          screenHtml: (() => {
+            const nightAmber = isNightWindow;
+            const bg = nightAmber ? "#000000" : "#262321";
+            const mainInk = nightAmber ? "#C8643B" : "#F0EDE8";
+            const subInk = nightAmber ? "rgba(200,100,59,0.68)" : "rgba(240,237,232,0.64)";
+            return `
+            <div class="w-full max-w-[440px] mx-auto space-y-2">
+              <div class="rounded-[28px] p-2.5 bg-[#232524] bezel-shadow border border-white/15">
+                <div class="relative aspect-[19.5/9] rounded-[22px] overflow-hidden px-6 py-4 flex items-center justify-between select-none ${state.guides ? 'guide-grid' : ''}"
+                     style="background:${bg}; color:${mainInk}">
+                  ${guideBadge("680u×315u · 横置充电 / 折叠帐篷态")}
+                  <!-- Dynamic Island Pill -->
+                  <div class="absolute left-3 top-1/2 -translate-y-1/2 w-2 h-12 rounded-full bg-black border border-white/5"></div>
+
+                  ${(!state.companion || nightAmber) ? `
+                    <!-- Pure Nightstand / Minimal Clock -->
+                    <div class="w-full pl-3 flex items-center justify-between">
+                      <div>
+                        <div class="standby-num font-light text-[52px] sm:text-[58px] leading-none">${t.hh}:${t.mm}</div>
+                        <div class="text-xs mt-1.5 flex items-center gap-2" style="color:${subInk}">
+                          <span>11月16日 周一</span>
+                          <span>·</span>
+                          <span>${offline ? "未连接网关" : "⚡ 充电中 94%"}</span>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        ${unread
+                          ? `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium" style="background:rgba(200,100,59,0.16); color:${nightAmber ? '#E07B52' : '#D99A7C'}"><span class="w-2 h-2 rounded-full bg-current"></span>2 项待确认</div>`
+                          : anyviaMarkSvg(nightAmber ? "#C8643B" : "rgba(245,243,238,0.3)", "#B76546", "w-6 h-6 opacity-70")}
+                      </div>
+                    </div>
+                  ` : `
+                    <!-- Unlocked Desk Companion Split -->
+                    <div class="pl-3 w-[54%]">
+                      <div class="standby-num font-light text-[50px] leading-none">${t.hh}:${t.mm}</div>
+                      <div class="text-xs mt-1.5" style="color:${subInk}">周一 · ⚡ 94%</div>
+                    </div>
+                    <div class="w-[44%] space-y-2 pl-4 border-l border-white/10">
+                      <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] tnum"><span class="text-white/75">Codex · 7天</span><span class="text-white/55">41%</span></div>
+                        <div class="h-1 rounded-full bg-white/10"><div class="h-full w-[41%] rounded-full bg-[#D99A7C]"></div></div>
+                      </div>
+                      <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] tnum"><span class="text-white/75">Claude · 5小时</span><span class="text-white/55">18%</span></div>
+                        <div class="h-1 rounded-full bg-white/10"><div class="h-full w-[18%] rounded-full bg-[#E5E2DA]"></div></div>
+                      </div>
+                      <div class="text-[11px] pt-0.5 ${unread ? 'text-[#D99A7C]' : 'text-white/45'}">
+                        ${offline ? "离线" : (unread ? "● 2 项等待你确认" : "1 个来源平稳运行")}
+                      </div>
+                    </div>
+                  `}
+                </div>
+              </div>
+              <div class="text-[11px] text-center text-[var(--muted-foreground)]">
+                当前相态：<strong>${nightAmber ? "暗室床头红珀护眼相 (<3 lux 零蓝光)" : (state.companion ? "桌边解锁伴侣双栏相" : "桌边极简时计相")}</strong>
+              </div>
+            </div>`;
+          })()
+        },
+
+        // 8. iPad Pro / Tablet & Unfolded Inner Screen Gallery Folio
+        {
+          group: "personal",
+          title: "⑧ iPad Pro 11\"/13\" & 折叠展开立架画廊副屏",
+          subtitle: "妙控键盘/桌面立架 50cm · 2388×1668 · Gallery Folio 对角留白构图",
+          rationale: "在主显示器旁如同摊开的建筑画册：左上锚定 88pt 轻字重时间，中央强制保留 ≥28% 贯通式艺术留白走廊（Art Gap）绝不压字，右下仅在有任务时轻落单张暗调微卡。",
+          specs: ["740u×520u 宽画幅", "中央 ≥28% 艺术走廊", "左上 88pt 建筑时钟", "支持主人摄影画框"],
+          screenHtml: (() => {
+            const skyCss = toCss(pal.sky);
+            const inkCss = toCss(pal.ink);
+            const earthCss = toCss(pal.earth);
+            return `
+            <div class="w-full max-w-[440px] mx-auto">
+              <div class="rounded-[20px] p-2.5 bg-[#222423] bezel-shadow border border-white/15">
+                <div class="relative aspect-[4/3] rounded-[13px] overflow-hidden p-5 flex flex-col justify-between select-none ${state.guides ? 'guide-grid' : ''}"
+                     style="background:${skyCss}; color:${inkCss}">
+                  ${guideBadge("2388×1668 · 中央 28% Art Gap 贯通留白")}
+                  <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 750" preserveAspectRatio="none">
+                    <path d="M0,640 Q520,470 1000,660 L1000,750 L0,750 Z" fill="${earthCss}"/>
+                  </svg>
+                  ${state.guides ? `<div class="absolute inset-y-0 left-[36%] w-[28%] bg-[#D99A7C]/15 border-x border-dashed border-[#D99A7C]/60 flex items-center justify-center text-[10px] font-mono text-[#F4D3C2]">Art Gap ≥28%</div>` : ""}
+
+                  <!-- Top-Left Architectural Timepiece -->
+                  <div class="relative z-10 flex items-start justify-between">
+                    <div>
+                      <div class="standby-num font-light text-[48px] leading-none">${t.hh}:${t.mm}</div>
+                      <div class="text-xs mt-1.5 opacity-75">11月16日 星期一 · 晴 19°</div>
+                    </div>
+                    <div class="text-[11px] opacity-65 tnum">${offline ? "离线" : "98% ⚡"}</div>
+                  </div>
+
+                  <!-- Bottom Diagonal Pair (Left slim quota, Right subtle pulse) -->
+                  ${state.companion ? `
+                    <div class="relative z-10 flex items-end justify-between gap-6">
+                      <div class="w-[33%] space-y-1.5 text-[#F5F3EE]">
+                        <div class="flex justify-between text-[10px] opacity-85 tnum"><span>Codex 7d</span><span>41%</span></div>
+                        <div class="h-1 rounded-full bg-white/20"><div class="h-full w-[41%] rounded-full bg-[#D99A7C]"></div></div>
+                        <div class="flex justify-between text-[10px] opacity-85 tnum"><span>Gemini 5h</span><span>10%</span></div>
+                        <div class="h-1 rounded-full bg-white/20"><div class="h-full w-[10%] rounded-full bg-white/80"></div></div>
+                      </div>
+                      <div class="w-[36%] rounded-xl px-3 py-2 backdrop-blur-sm bg-black/35 text-[#F5F3EE] space-y-0.5">
+                        <div class="text-[10px] opacity-70 flex items-center gap-1.5">
+                          <span class="w-1.5 h-1.5 rounded-full ${unread ? 'bg-[#D99A7C]' : 'bg-[#77C99B]'}"></span>
+                          <span>${unread ? "2 项待查看" : "Claude Code 运行中"}</span>
+                        </div>
+                        <div class="text-[11px] font-medium truncate">${unread ? "轻点解锁查看事项" : "跨端调色板检查进行中"}</div>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="relative z-10 flex items-end justify-between">
+                      <div class="opacity-70">${anyviaMarkSvg(inkCss, "#B76546", "w-4 h-4")}</div>
+                      ${unread ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-sm bg-black/25 text-[#F5F3EE]">⟋ 2 项待查看</span>` : ""}
+                    </div>
+                  `}
+                </div>
+              </div>
+              <div class="w-3 h-5 mx-auto bg-neutral-500/35"></div>
+              <div class="w-28 h-1.5 mx-auto bg-neutral-500/35 rounded-full"></div>
+            </div>`;
+          })()
+        },
+
+        // 9. macOS / Windows Desktop Host
+        {
+          group: "personal",
+          title: "⑨ macOS / Windows 主工作屏（隐形守夜人）",
+          subtitle: "正前方 60cm 主显示器 · 100% 零全屏抢占定律",
+          rationale: "主生产力显示器属于编辑器与文档，Anyvia 严禁弹出全屏待机屏保干扰工作流；日常待机态浓缩于菜单栏/系统托盘那一枚 18px 开放 A 印记中——无事纯单色，有待确认事项仅点亮右翼铜色短笔画。",
+          specs: ["严禁全屏屏保抢占", "18px 透明底菜单栏标", "无事单色 · 有事点铜", "系统原生锁屏接管"],
+          screenHtml: (() => {
+            const barDark = isNightWindow || state.companion;
+            const barBg = barDark ? "#1D201E" : "#EFECE4";
+            const barFg = barDark ? "#EDEEE6" : "#202320";
+            const strokeRight = offline ? "#82897F" : (unread ? "#D97A54" : barFg);
+            return `
+            <div class="w-full max-w-[440px] mx-auto py-3 space-y-3">
+              <div class="rounded-xl overflow-hidden border border-[var(--border)] bezel-shadow">
+                <!-- Simulated OS Menu Bar -->
+                <div class="px-4 py-2 flex items-center justify-between text-xs select-none" style="background:${barBg}; color:${barFg}">
+                  <div class="flex items-center gap-3 opacity-60">
+                    <span class="font-semibold">Code</span>
+                    <span>文件</span>
+                    <span>编辑</span>
+                  </div>
+                  <div class="flex items-center gap-3.5">
+                    <!-- Highlighted Anyvia Tray Sentinel -->
+                    <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md ring-1 ring-[#B76546]/50 bg-[#B76546]/10">
+                      ${anyviaMarkSvg(barFg, strokeRight, "w-3.5 h-3.5")}
+                      ${unread ? `<span class="text-[10px] font-semibold tnum" style="color:${barDark ? '#D99A7C' : '#9E4B2E'}">2</span>` : ""}
+                    </div>
+                    <span class="opacity-70 text-[11px]">Wi-Fi</span>
+                    <span class="standby-num text-[11px] font-medium">周一 ${t.hh}:${t.mm}</span>
+                  </div>
+                </div>
+                <!-- Quiet Desktop Wallpaper Area -->
+                <div class="h-32 px-5 flex flex-col items-center justify-center text-center gap-1.5"
+                     style="background:${barDark ? '#262321' : '#FAF9F6'}; color:${barFg}">
+                  <div class="text-xs font-medium opacity-80">主显示器不设 Anyvia 全屏待机层</div>
+                  <div class="text-[11px] opacity-55 max-w-xs">
+                    ${offline ? "网关离线：图标整体降为中性灰" : (unread ? "有待确认事项：仅点亮开放 A 右翼铜色笔画" : "一切就绪：单色融入系统菜单栏，零打扰")}
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          })()
+        }
+      ];
+
+      const visible = cards.filter(c => state.group === "all" || c.group === state.group);
+      const grid = document.getElementById("gallery-grid");
+      grid.innerHTML = visible.map(card => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold">${card.title}</h3>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">${card.subtitle}</p>
+          </div>
+
+          <div class="py-3 px-2 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center min-h-[258px] cursor-pointer"
+               data-device-title="${card.title}" onclick="handlePreviewTap(event, this.dataset.deviceTitle)">
+            ${card.screenHtml}
+          </div>
+
+          <div class="space-y-2.5">
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${card.rationale}</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${card.specs.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] bg-[var(--background)] border border-[var(--border)] tnum">${s}</span>`).join("")}
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      syncButtons();
+    }
+
+    function syncButtons() {
+      document.querySelectorAll(".presence-btn").forEach(btn => {
+        const active = btn.dataset.presence === state.presence;
+        btn.style.background = active ? "#A65336" : "transparent";
+        btn.style.color = active ? "#FFFFFF" : "";
+        btn.style.borderColor = active ? "#A65336" : "";
+      });
+      document.querySelectorAll(".group-tab").forEach(btn => {
+        const active = btn.dataset.group === state.group;
+        btn.style.background = active ? "#A65336" : "transparent";
+        btn.style.color = active ? "#FFFFFF" : "";
+        btn.style.borderColor = active ? "#A65336" : "";
+      });
+      const vBtn = document.getElementById("variant-toggle");
+      vBtn.textContent = state.companion ? "当前：桌边伴侣 / 控制台 / 名牌档" : "当前：标准极简画廊档";
+      vBtn.style.background = state.companion ? "#A65336" : "transparent";
+      vBtn.style.color = state.companion ? "#FFFFFF" : "";
+
+      const gBtn = document.getElementById("guides-toggle");
+      gBtn.textContent = state.guides ? "光学标尺叠层：开" : "光学标尺叠层：关";
+      gBtn.style.background = state.guides ? "#A65336" : "transparent";
+      gBtn.style.color = state.guides ? "#FFFFFF" : "";
+    }
+
+    document.querySelectorAll(".phase-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.minute = Number(btn.dataset.min);
+        state.forceAod = btn.dataset.phase === "aod";
+        document.getElementById("minute-slider").value = String(state.minute);
+        renderDevices();
+      });
+    });
+
+    document.getElementById("minute-slider").addEventListener("input", e => {
+      state.minute = Number(e.target.value);
+      state.forceAod = false;
+      renderDevices();
+    });
+
+    document.querySelectorAll(".presence-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.presence = btn.dataset.presence;
+        renderDevices();
+      });
+    });
+
+    document.querySelectorAll(".group-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.group = btn.dataset.group;
+        renderDevices();
+      });
+    });
+
+    document.getElementById("variant-toggle").addEventListener("click", () => {
+      state.companion = !state.companion;
+      renderDevices();
+    });
+
+    document.getElementById("guides-toggle").addEventListener("click", () => {
+      state.guides = !state.guides;
+      renderDevices();
+    });
+
+    function handlePreviewTap(event, deviceTitle) {
+      const fb = document.getElementById("tap-feedback");
+      const text = (event.target && event.target.textContent || "").trim();
+      if (deviceTitle.includes("1.75C") && (state.forceAod || state.minute < 330 || state.minute >= 1350) && !state.companion) {
+        state.forceAod = false;
+        state.minute = 690;
+        document.getElementById("minute-slider").value = "690";
+        fb.textContent = "交互反馈：1.75C 黑曜石常亮态第 1 次触摸 → 仅安全唤醒至天光表盘（吞掉点击防误触切页/录音）";
+        renderDevices();
+        return;
+      }
+      if (text.includes("待查看") || text.includes("待确认") || text.includes("待阅")) {
+        fb.textContent = `交互反馈：${deviceTitle} 点击在场微标 → 跳过默认首页，一步精准直达【事项 (Inbox)】未读/待确认筛选`;
+      } else if (text.includes("Codex") || text.includes("Gemini") || text.includes("Claude")) {
+        fb.textContent = `交互反馈：${deviceTitle} 点击伴侣区 → 精准直达对应【用量 / 事项】模块`;
+      } else if (deviceTitle.includes("GM800")) {
+        fb.textContent = "交互反馈：GM800 轻点留白处 → 若在播报 TTS 先静默止播，否则浮出 156px 大字左导轨（10s 自动收起）";
+      } else if (deviceTitle.includes("主工作屏")) {
+        fb.textContent = "交互反馈：桌面菜单栏点击开放 A 印记 → 展开轻量状态面板（主屏绝不弹全屏屏保）";
+      } else {
+        fb.textContent = `交互反馈：${deviceTitle} 轻点时计/留白画布 → 温和唤醒回到上次停留根页`;
+      }
+    }
+
+    window.addEventListener("themechange", renderDevices);
+    renderDevices();
+  </script>
+</body>
+</html>

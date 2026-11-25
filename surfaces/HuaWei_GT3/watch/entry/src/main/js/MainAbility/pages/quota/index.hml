@@ -2,7 +2,7 @@
   <div class="safe">
     <text class="back" onclick="goBack" style="font-size:{{fonts.back}}px;height:{{dims.back}}px">返回</text>
     <text class="kicker" style="font-size:{{fonts.kicker}}px;height:{{dims.kicker}}px">用量</text>
-    <text class="pct" style="font-size:{{fonts.pct}}px;height:{{dims.pct}}px">{{pct}}</text>
+    <text class="{{pctClass}}" style="font-size:{{fonts.pct}}px;height:{{dims.pct}}px">{{pct}}</text>
     <text class="title" style="font-size:{{fonts.title}}px">{{label}}</text>
     <text class="meta" style="font-size:{{fonts.meta}}px">{{hint}}</text>
     <text class="meta" onclick="more" style="font-size:{{fonts.meta}}px">{{moreLabel}}</text>

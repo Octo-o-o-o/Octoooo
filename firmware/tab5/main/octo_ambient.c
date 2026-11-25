@@ -85,6 +85,8 @@ static void action(lv_event_t *e){int a=(int)(intptr_t)lv_event_get_user_data(e)
 
  if(!editing){lv_obj_add_flag(editor,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(dock,LV_OBJ_FLAG_HIDDEN);exit_fn();}arrange();octo_ambient_tick();}
 static void button(lv_obj_t *p,const char *s,int a,int x,int w){lv_obj_t *b=lv_button_create(p);lv_obj_set_pos(b,x,0);lv_obj_set_size(b,w,64);lv_obj_set_style_bg_color(b,lv_color_hex(0x283542),0);lv_obj_set_style_shadow_width(b,0,0);lv_obj_t *l=lv_label_create(b);lv_obj_set_style_text_font(l,octo_design_font(0),0);lv_label_set_text(l,s);lv_obj_center(l);octo_design_button(b,a==2);lv_obj_add_event_cb(b,action,LV_EVENT_CLICKED,(void*)(intptr_t)a);}
+void octo_ambient_hide(void){if(!root)return;editing=false;lv_obj_add_flag(editor,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(dock,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(root,LV_OBJ_FLAG_HIDDEN);}
+bool octo_ambient_is_editing(void){return root&&!lv_obj_has_flag(root,LV_OBJ_FLAG_HIDDEN)&&editing;}
 void octo_ambient_reveal_navigation(void){if(root&&!editing){controls_at=lv_tick_get();lv_obj_remove_flag(dock,LV_OBJ_FLAG_HIDDEN);}}
 static void toggle_navigation(lv_event_t *e){
  (void)e;if(editing)return;
@@ -117,8 +119,8 @@ void octo_ambient_show(lv_obj_t *parent,void(*leave)(void)){
  for(size_t i=0;i<count;i++)if(pages[i]!=OCTO_PAGE_SAVER)slots++;
  int width=slots?(1200-(int)(slots-1)*12)/(int)slots:1200,index=0;
  for(size_t i=0;i<count;i++)if(pages[i]!=OCTO_PAGE_SAVER){button(dock,octo_page_title(pages[i]),20+pages[i],index*(width+12),width);index++;}
- editing=false;controls_at=lv_tick_get();lv_obj_add_flag(editor,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(dock,LV_OBJ_FLAG_HIDDEN);lv_obj_move_foreground(root);arrange();octo_ambient_tick();}
-void octo_ambient_tick(void){if(!root)return;time_t now=time(NULL)+CONFIG_OCTO_TZ_OFFSET_MINUTES*60;struct tm t;gmtime_r(&now,&t);int m=t.tm_hour*60+t.tm_min;
+ editing=false;controls_at=lv_tick_get();lv_obj_remove_flag(root,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(editor,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(dock,LV_OBJ_FLAG_HIDDEN);lv_obj_move_foreground(root);arrange();octo_ambient_tick();}
+void octo_ambient_tick(void){if(!root||lv_obj_has_flag(root,LV_OBJ_FLAG_HIDDEN))return;time_t now=time(NULL)+CONFIG_OCTO_TZ_OFFSET_MINUTES*60;struct tm t;gmtime_r(&now,&t);int m=t.tm_hour*60+t.tm_min;
  if(!editing&&lv_tick_get()-controls_at>10000)lv_obj_add_flag(dock,LV_OBJ_FLAG_HIDDEN);
  if(m!=minute){minute=m;ambient_stop p=ambient_palette(m);if(octo_theme_console()){p.sky=octo_theme()->bg;p.ink=octo_theme()->ink;}lv_obj_set_style_bg_color(root,lv_color_hex(p.sky),0);ground_color=lv_color_hex(p.earth);lv_obj_invalidate(ground);lv_obj_set_style_text_color(clock_minute,lv_color_hex(p.ink),0);for(int j=0;j<2;j++)lv_obj_set_style_bg_color(dots[j],lv_color_hex(p.ink),0);for(int i=0;i<3;i++)lv_obj_set_style_text_color(labels[i],lv_color_hex(p.ink),0);lv_obj_set_style_text_color(hint,lv_color_hex(p.ink),0);
  lv_obj_set_style_text_color(console_brand,lv_color_hex(p.ink),0);lv_obj_set_style_text_color(console_date_detail,lv_color_hex(p.ink),0);
@@ -150,4 +152,4 @@ void octo_ambient_tick(void){if(!root)return;time_t now=time(NULL)+CONFIG_OCTO_T
  }else for(int i=1;i<3;i++)lv_obj_align(labels[i],LV_ALIGN_CENTER,0,0);
  lv_obj_center(clock_row);}
 
-void octo_ambient_edit(void){if(!root)return;draft=saved;editing=true;lv_obj_remove_flag(editor,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(dock,LV_OBJ_FLAG_HIDDEN);arrange();octo_ambient_tick();lv_obj_update_layout(root);lv_obj_invalidate(root);}
+void octo_ambient_edit(void){if(!root)return;select_layout();draft=saved;editing=true;lv_obj_remove_flag(root,LV_OBJ_FLAG_HIDDEN);lv_obj_move_foreground(root);lv_obj_remove_flag(editor,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(dock,LV_OBJ_FLAG_HIDDEN);arrange();octo_ambient_tick();lv_obj_update_layout(root);lv_obj_invalidate(root);}

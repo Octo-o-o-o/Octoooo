@@ -1,5 +1,11 @@
 # Anyvia 文档入口
 
+[移动端装机接续与真机修复（11-17）](implementation/2026-11-17-mobile-deployment-continuation.md)：四台移动设备已安装并连接 Windows 网关；修复 vivo 前台服务启动崩溃及 iPhone 品牌页头裁切。新旧 APK 对照回归、vivo 真机切换和 Apple 配对恢复已验；vivo 沿用 USB 转发，推送送达、长稳和 GT3 真机仍未验。
+
+[全设备标准待机屏设计规范（11-16）](brand/standby-spec.md)：统一定义九类支持设备（GM800 智慧屏、Tab5、微雪 1.75C 圆屏、智能手表、AI Passport、墨伴 E-Ink、手机底座/折叠悬停、iPad Pro 画廊副屏与桌面托盘）的黄金留白律（`>= 62%`）、视距光学时计字号、OLED 黑曜石防烧屏/床头红珀护眼/墨水屏静物封套材质节律及场所隐私边界。
+
+[多设备自适应与圆形屏组件设计规范（11-16）](brand/multi-device-spec.md)：建立基于物理尺寸与摆放视距的光学视角单位（`u`）、无外框圆形屏/智能手表独立组件体系（`RimArcGauge` / `RadialTriad` / `BarrelList` / `ArcVoiceStage`）、全局主动语音 `Anyvia` 主按钮规范（去「问」字、折行时自动纯图标）及六维硬件接入分类矩阵。
+
 [按需客户端通用策略](profiles/on-demand-clients.md) · [按需主动发起型客户端与小智墨伴（11-12，软件候选／真机未验）](implementation/2026-11-12-on-demand-clients/README.md)：HTTP 按需查询/新建/续问、有限缓存与明确回执；墨伴仅 USB 枚举和官方源码核对，未打开串口或刷机。Web 参考客户端、软件测试与真机/真实服务分别记录，跨屏原请求回执的权限缺口不冒充已打通。
 
 [Android 与 Windows 配对反馈验证记录（11-06）](implementation/2026-11-06-android-windows-pairing-feedback.md)：记录手机扫码、取消、成功确认及 Windows 托盘退出的真实测试，并区分其他设备模拟验证和未完成项。

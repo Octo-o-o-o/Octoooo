@@ -49,12 +49,16 @@ object PushPlatform {
         val appCtx = context.applicationContext
         PushNotifier.foregroundActive.set(true)
         PushNotifier.clearUpdateNotifications(appCtx)
-        runCatching { appCtx.stopService(Intent(appCtx, DirectPushService::class.java)) }
+        DirectPushService.stopIfRunning()
     }
 
     fun onAppBackgrounded(context: Context, knownUnreadIds: Collection<String>) {
         val appCtx = context.applicationContext
-        PushNotifier.seedSeen(knownUnreadIds.map { "activity:$it" })
+        PushNotifier.seedSeen(
+            knownUnreadIds.map { key ->
+                if (key.startsWith("activity:")) key else "activity:$key"
+            },
+        )
         PushNotifier.foregroundActive.set(false)
         val enabled = appCtx.getSharedPreferences("octoooo-push", Context.MODE_PRIVATE).getBoolean("enabled", false)
         if (enabled && CredentialVault(appCtx).load() != null) {
@@ -72,7 +76,9 @@ object PushPlatform {
 
     fun disable(context: Context) {
         val appCtx = context.applicationContext
-        runCatching { appCtx.stopService(Intent(appCtx, DirectPushService::class.java)) }
+        PushNotifier.clearSeen()
+        PushNotifier.clearUpdateNotifications(appCtx)
+        DirectPushService.stopIfRunning()
         if (FirebaseApp.getApps(appCtx).isNotEmpty()) {
             runCatching {
                 FirebaseMessaging.getInstance().isAutoInitEnabled = false

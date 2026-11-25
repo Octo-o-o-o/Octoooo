@@ -20,29 +20,33 @@
 #define FRAME_LEASE_US (15LL * 1000000LL)
 static uint8_t *pixels;
 static atomic_bool private_mode = false;
+static atomic_bool host_picture_live = false;
+static atomic_uint host_frame_deadline_ms = 0;
+static atomic_uint host_frame_flags = 0;
 static lv_obj_t *picture, *notice;
 static lv_obj_t *volume_bars[13];
 static int volume_level;
 static void volume_tick(lv_timer_t *timer) {
     (void)timer;
-    const bool recording=mini_voice_recording()&&!atomic_load(&private_mode);
+    const bool recording=mini_voice_active()&&!atomic_load(&private_mode);
     volume_level=recording?(volume_level*2+mini_voice_level()*3)/5:0;
     for(int i=0;i<13;++i) {
         if(recording) lv_obj_remove_flag(volume_bars[i],LV_OBJ_FLAG_HIDDEN);
         else lv_obj_add_flag(volume_bars[i],LV_OBJ_FLAG_HIDDEN);
-        int envelope=7-(i>6?i-6:6-i),height=4+volume_level*envelope*48/700;
+        int envelope=7-(i>6?i-6:6-i),height=6+volume_level*envelope*40/700;
         lv_obj_set_height(volume_bars[i],height);
-        lv_obj_set_y(volume_bars[i],278-height/2);
+        lv_obj_set_y(volume_bars[i],269-height/2);
     }
 }
 static void status_tick(lv_timer_t *timer) {
     (void)timer;
-    const lv_area_t area={329,58,381,110};
+    const lv_area_t area={112,4,354,50};
     lv_obj_invalidate_area(lv_screen_active(),&area);
 }
 static lv_image_dsc_t descriptor;
 static SemaphoreHandle_t tx;
 static bool long_press, voice_gesture;
+static lv_point_t press_point;
 static atomic_uint privacy_epoch = 1;
 
 static bool emit(const char *line) {
@@ -90,6 +94,9 @@ static __attribute__((noinline)) void snapshot(uint32_t seq, uint32_t epoch, uin
 }
 /* Caller holds LVGL lock. Also clears pixel RAM so a later redraw cannot restore private text. */
 static void clear_screen(const char *text) {
+    atomic_store(&host_picture_live, false);
+    atomic_store(&host_frame_deadline_ms, 0);
+    atomic_store(&host_frame_flags, 0);
     memset(pixels, 0, MINI_PAYLOAD_BYTES);
     lv_image_cache_drop(&descriptor);
     lv_obj_add_flag(picture, LV_OBJ_FLAG_HIDDEN);
@@ -100,17 +107,31 @@ static void touch(lv_event_t *event) {
     lv_event_code_t code = lv_event_get_code(event);
     if (code == LV_EVENT_PRESSED) {
         long_press = false; voice_gesture = false;
-        lv_point_t point; lv_indev_get_point(lv_indev_active(), &point);
-        if (!atomic_load(&private_mode) && point.x >= 100 && point.x < 366 && point.y >= 310 && point.y < 415)
-            voice_gesture = mini_voice_press();
-        if (voice_gesture) clear_screen("ANYVIA\n\nListening...\nRelease to transcribe");
+        lv_indev_get_point(lv_indev_active(), &press_point);
+        const uint16_t f = (uint16_t)atomic_load(&host_frame_flags);
+        const bool dual_action = (f & (MINI_VOICE_RECORD_FLAG | MINI_VOICE_SEND_FLAG)) == (MINI_VOICE_RECORD_FLAG | MINI_VOICE_SEND_FLAG);
+        if (!atomic_load(&private_mode) && press_point.x >= 100 && press_point.x <= 366 && press_point.y >= 304 && press_point.y <= 386) {
+            if (!dual_action || press_point.x < 188)
+                voice_gesture = mini_voice_press();
+        }
+        if (voice_gesture) {
+            const bool valid_host_frame = atomic_load(&host_picture_live) &&
+                !lv_obj_has_flag(picture, LV_OBJ_FLAG_HIDDEN) &&
+                (int32_t)(atomic_load(&host_frame_deadline_ms) - (uint32_t)(esp_timer_get_time() / 1000)) > 0;
+            if (!valid_host_frame)
+                clear_screen("ANYVIA\n\nListening...\nRelease to transcribe");
+        }
     }
     if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) mini_voice_release();
     if (code == LV_EVENT_LONG_PRESSED && !voice_gesture) {
-        long_press = true; atomic_store(&private_mode, true); atomic_fetch_add(&privacy_epoch, 1);
-        mini_voice_invalidate();
-        clear_screen("ANYVIA\n\nPrivate\nTap to continue");
-        emit("ANYVIA {\"type\":\"privacy\"}\n");
+        long_press = true;
+        lv_point_t point; lv_indev_get_point(lv_indev_active(), &point);
+        if (press_point.y < 96 && point.y < 96) {
+            atomic_store(&private_mode, true); atomic_fetch_add(&privacy_epoch, 1);
+            mini_voice_invalidate();
+            clear_screen("ANYVIA\n\nPrivate\nTap to continue");
+            emit("ANYVIA {\"type\":\"privacy\"}\n");
+        }
     }
     if (code != LV_EVENT_CLICKED || long_press || voice_gesture) return;
     if (atomic_exchange(&private_mode, false)) {
@@ -119,8 +140,12 @@ static void touch(lv_event_t *event) {
         emit("ANYVIA {\"type\":\"resume\"}\n"); return;
     }
     lv_point_t point; lv_indev_get_point(lv_indev_active(), &point);
-    if (point.x >= 100 && point.x < 366 && point.y >= 310 && point.y < 415) {
-        if (mini_voice_send()) return;
+    const uint16_t f = (uint16_t)atomic_load(&host_frame_flags);
+    const bool dual_action = (f & (MINI_VOICE_RECORD_FLAG | MINI_VOICE_SEND_FLAG)) == (MINI_VOICE_RECORD_FLAG | MINI_VOICE_SEND_FLAG);
+    if (point.x >= 100 && point.x <= 366 && point.y >= 304 && point.y <= 386) {
+        if (!dual_action || point.x >= 188) {
+            if (mini_voice_send()) return;
+        }
     }
     mini_voice_navigate(point.x>=233);
 }
@@ -136,7 +161,7 @@ void app_main(void) {
     if (!mini_status_start()) { emit("ANYVIA {\"type\":\"error\",\"code\":\"status_init\"}\n"); return; }
     bsp_display_lock(-1);
     lv_obj_t *screen = lv_screen_active();
-    lv_obj_set_style_bg_color(screen, lv_color_hex(0x202320), 0);
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0x262321), 0);
     lv_obj_remove_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
     descriptor = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565,
         .w = MINI_WIDTH, .h = MINI_HEIGHT, .stride = MINI_WIDTH * 2 }, .data_size = MINI_PAYLOAD_BYTES, .data = pixels };
@@ -144,13 +169,13 @@ void app_main(void) {
     lv_obj_remove_flag(picture, LV_OBJ_FLAG_CLICKABLE);
     notice = lv_label_create(screen); lv_obj_set_width(notice, 300); lv_obj_center(notice);
     lv_obj_set_style_text_align(notice, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_color(notice, lv_color_hex(0xF7F5F0), 0);
+    lv_obj_set_style_text_color(notice, lv_color_hex(0xF0EDE8), 0);
     lv_obj_set_style_text_font(notice, &lv_font_montserrat_24, 0);
     lv_obj_remove_flag(notice, LV_OBJ_FLAG_CLICKABLE);
     for(int i=0;i<13;++i) {
         volume_bars[i]=lv_obj_create(screen);lv_obj_remove_style_all(volume_bars[i]);
-        lv_obj_set_size(volume_bars[i],6,4);lv_obj_set_pos(volume_bars[i],134+i*16,276);
-        lv_obj_set_style_bg_color(volume_bars[i],lv_color_hex(0xD99576),0);
+        lv_obj_set_size(volume_bars[i],6,6);lv_obj_set_pos(volume_bars[i],134+i*16,266);
+        lv_obj_set_style_bg_color(volume_bars[i],lv_color_hex(0xD99A7C),0);
         lv_obj_set_style_bg_opa(volume_bars[i],LV_OPA_COVER,0);lv_obj_set_style_radius(volume_bars[i],3,0);
         lv_obj_remove_flag(volume_bars[i],LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_add_flag(volume_bars[i],LV_OBJ_FLAG_HIDDEN);
@@ -159,7 +184,7 @@ void app_main(void) {
     lv_timer_create(status_tick,1000,NULL);
     lv_obj_add_event_cb(screen,mini_status_draw,LV_EVENT_DRAW_POST,NULL);
     lv_obj_add_flag(screen, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(screen, touch, LV_EVENT_ALL, NULL);
-    clear_screen("ANYVIA\n\nConnect your companion\nHold to hide");
+    clear_screen("ANYVIA\n\nConnect your companion\nHold top to hide");
     mini_display_brightness_set(25); bsp_display_unlock();
     mini_parser_t parser; mini_parser_init(&parser, incoming, MINI_PAYLOAD_BYTES);
     /* Keep the USB receive buffer out of the long-lived main stack, including
@@ -198,6 +223,9 @@ void app_main(void) {
                     const int64_t limit = esp_timer_get_time() + FRAME_LEASE_US;
                     frame_deadline = parser.header.deadline_ms < (uint64_t)(limit / 1000) ? (int64_t)parser.header.deadline_ms * 1000 : limit;
                     have_frame = true;
+                    atomic_store(&host_frame_deadline_ms, (uint32_t)(frame_deadline / 1000));
+                    atomic_store(&host_frame_flags, parser.header.flags);
+                    atomic_store(&host_picture_live, true);
                     mini_status_frame(parser.header.flags,(uint64_t)(frame_deadline/1000));
                     mini_voice_frame(parser.header.flags, atomic_load(&privacy_epoch), (uint32_t)(frame_deadline/1000), seq);
                 }

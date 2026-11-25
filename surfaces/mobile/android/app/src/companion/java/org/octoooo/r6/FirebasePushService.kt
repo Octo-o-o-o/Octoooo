@@ -8,8 +8,18 @@ import org.octoooo.r6.app.BuildConfig
 class FirebasePushService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         if (message.data["type"] != "octoooo.refresh") return
-        val key = message.data["notification_id"]?.takeIf { it.isNotEmpty() } ?: "octoooo.refresh"
-        PushNotifier.notifyUpdate(applicationContext, key, openPersonalPending = true)
+        val id = message.data["activity_id"]?.takeIf { it.isNotEmpty() }
+            ?: message.data["notification_id"]?.takeIf { it.isNotEmpty() }
+            ?: "octoooo.refresh"
+        val mirror = DisplayAmbient.formatWatchNotification(
+            activityId = id,
+            status = message.data["status"] ?: "unread",
+            revision = message.data["revision"].orEmpty(),
+            sourceLabel = message.data["source_label"] ?: message.data["source"].orEmpty(),
+            title = message.data["title"].orEmpty(),
+            intent = message.data["intent"].orEmpty(),
+        )
+        PushNotifier.notifyActivity(applicationContext, mirror, openPersonalPending = true)
     }
 
     override fun onNewToken(token: String) {

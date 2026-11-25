@@ -62,8 +62,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import android.content.res.Configuration
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import java.io.File
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -91,6 +96,7 @@ enum class SurfacePage(val id:String,val title:String,val glyph:String,val tabIn
     Sources("sources","来源","◉",2,true),
     Consumption("consumption","消耗","▥",3,true),
     Voice("voice","语音","◍",5,true),
+    Standby("standby","待机","◷",7,true),
     Settings("settings","设置","⚙",4,false);
     companion object{fun byTab(index:Int)=values().firstOrNull{it.tabIndex==index}}
 }
@@ -162,15 +168,21 @@ class MainActivity:ComponentActivity(){
     override fun onStop(){
         sharedInput=null
         if(::client.isInitialized && !isChangingConfigurations && !BuildConfig.SMART_DISPLAY){
-            val unreadIds=client.state.value.items.filter{it.kind=="activity" && it.value.isNull("read_at")}.map{it.id}
+            val unreadKeys=client.state.value.items.mapNotNull{item->
+                if(item.kind!="activity")null
+                else DisplayAmbient.watchMirrorFromActivityJson(item.value,fallbackId=item.id)?.dedupeKey
+            }
             client.stop()
-            PushPlatform.onAppBackgrounded(this,unreadIds)
+            PushPlatform.onAppBackgrounded(this,unreadKeys)
         }
         super.onStop()
     }
 
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);enableEdgeToEdge()
         val display=BuildConfig.SMART_DISPLAY
+        // Restore push only after marking the opening Activity as foreground.
+        // Otherwise enable() can queue a foreground service that onStart immediately cancels.
+        if(!display)PushPlatform.onAppForegrounded(this)
         if(display)window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val model=ViewModelProvider(this,object:ViewModelProvider.Factory{
             @Suppress("UNCHECKED_CAST") override fun <T:ViewModel> create(modelClass:Class<T>):T=SurfaceModel(
@@ -254,21 +266,53 @@ class MainActivity:ComponentActivity(){
     val view=LocalView.current
     val appContext=remember{view.context.applicationContext}
     var pages by remember{mutableStateOf(loadPageConfig(appContext,SurfacePage.values().toList(),{it.id},{it.canHide}))}
+    var standbyActive by rememberSaveable{mutableStateOf(false)}
+    var lockMinimal by remember{mutableStateOf(LockModeStore.load(appContext))}
+    var lockNightAmber by remember{mutableStateOf(LockModeStore.loadNightAmber(appContext))}
+    val ambientPrefs = remember{DisplayAmbientStore.load(appContext)}
+    var standbyPhotos by remember{mutableStateOf<List<File>>(emptyList())}
+    var standbyClock by remember{mutableStateOf(DisplayTime.nowClock())}
+    var standbyDate by remember{mutableStateOf(DisplayTime.nowLockDate())}
+    var standbyWeekday by remember{mutableStateOf(DisplayTime.nowWeekday())}
+    val standbyWeather by DisplayHub.weather.text.collectAsStateWithLifecycle()
+    var idleSeconds by remember{mutableIntStateOf(0)}
+    var voiceWorkActive by remember{mutableStateOf(false)}
+    var draftWorkActive by remember{mutableStateOf(false)}
+    val personalInputState by client.personalInput.state.collectAsStateWithLifecycle()
+    val lockBattery = rememberLockBattery()
+    val configuration = LocalConfiguration.current
+    fun enterStandby() {
+        speaker.stop()
+        idleSeconds = 0
+        standbyActive = true
+    }
     fun selectTab(next: Int) {
+        if (next == SurfacePage.Standby.tabIndex) {
+            enterStandby()
+            return
+        }
+        standbyActive = false
+        idleSeconds = 0
         if (next == 4 && tab != 4) previousTab = tab
         else if (next != 4) previousTab = next
         tab = next
         selected = null
     }
+    fun exitStandby(targetTab: Int? = null) {
+        standbyActive = false
+        idleSeconds = 0
+        if (targetTab != null) selectTab(targetTab)
+    }
     fun exitSettingsToContent() {
-        val candidate = SurfacePage.byTab(previousTab)?.takeIf { it != SurfacePage.Settings && !pages.isHidden(it) }
-            ?: pages.visible().firstOrNull { it != SurfacePage.Settings }
+        val candidate = SurfacePage.byTab(previousTab)?.takeIf { it != SurfacePage.Settings && it != SurfacePage.Standby && !pages.isHidden(it) }
+            ?: pages.visible().firstOrNull { it != SurfacePage.Settings && it != SurfacePage.Standby }
             ?: SurfacePage.Usage
         tab = candidate.tabIndex
         selected = null
     }
     var endpoint by rememberSaveable{mutableStateOf("")}
     fun openPairing(fromSettings: Boolean) {
+        standbyActive = false
         if (endpoint.isBlank()) endpoint = client.rememberedEndpoint()
         pairingFromSettings = fromSettings
         pairing = true
@@ -280,10 +324,68 @@ class MainActivity:ComponentActivity(){
         pairingFromSettings = false
     }
     fun finishPairing() { client.acknowledgePairing();pairing=false;pairingFromSettings=false;tab=0;previousTab=0;selected=null }
-    BackHandler(enabled=pairing) { if(state.pairingCompleted)finishPairing() else closePairing() }
-    BackHandler(enabled=!pairing && tab == 4 && previousTab != 4) { exitSettingsToContent() }
-    LaunchedEffect(draftEntry){if(draftEntry!=null){tab=6;previousTab=6;selected=null}}
+    BackHandler(enabled=standbyActive) { exitStandby() }
+    BackHandler(enabled=!standbyActive && pairing) { if(state.pairingCompleted)finishPairing() else closePairing() }
+    BackHandler(enabled=!standbyActive && !pairing && tab == 4 && previousTab != 4) { exitSettingsToContent() }
+    LaunchedEffect(draftEntry){if(draftEntry!=null){standbyActive=false;tab=6;previousTab=6;selected=null}}
     var eink by rememberSaveable{mutableStateOf(false)}
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val dockPosture = !eink && lockBattery.charging && (isLandscape || configuration.smallestScreenWidthDp >= 600)
+    val activeWorkHold = pairing ||
+        state.pairingInProgress ||
+        state.pairingCompleted ||
+        state.linkPhase == SurfaceLinkPhase.PAIRING ||
+        state.linkPhase == SurfaceLinkPhase.VERIFYING ||
+        tab == SurfacePage.Voice.tabIndex ||
+        voiceWorkActive ||
+        draftWorkActive ||
+        personalInputState.busy ||
+        personalInputState.hasRequest ||
+        personalInputState.mediaHasOperation ||
+        scannedEndpoint != null ||
+        scanError != null ||
+        eink
+    LaunchedEffect(standbyActive, ambientPrefs.photos) {
+        if (!standbyActive) return@LaunchedEffect
+        DisplayHub.weather.start()
+        if (ambientPrefs.photos) {
+            standbyPhotos = withContext(Dispatchers.IO) { runCatching { DisplayHub.scanPhotos(appContext) }.getOrDefault(emptyList()) }
+        }
+        while (true) {
+            standbyClock = DisplayTime.nowClock()
+            standbyDate = DisplayTime.nowLockDate()
+            standbyWeekday = DisplayTime.nowWeekday()
+            val toNextMinute = (60_000L - (System.currentTimeMillis() % 60_000L)).coerceIn(1_000L, 60_000L)
+            delay(toNextMinute)
+        }
+    }
+    LaunchedEffect(dockPosture, activeWorkHold, standbyActive, ambientPrefs.idleSec, pages) {
+        if (!dockPosture || activeWorkHold || standbyActive || ambientPrefs.idleSec <= 0 || pages.isHidden(SurfacePage.Standby)) {
+            idleSeconds = 0
+            return@LaunchedEffect
+        }
+        while (true) {
+            delay(1_000)
+            idleSeconds += 1
+            if (idleSeconds >= ambientPrefs.idleSec) {
+                enterStandby()
+                break
+            }
+        }
+    }
+    DisposableEffect(standbyActive, view) {
+        val activity = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>()
+            .firstOrNull()
+        if (standbyActive) {
+            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            if (standbyActive && !BuildConfig.SMART_DISPLAY) {
+                activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+    }
     var skin by remember{mutableStateOf(DisplaySkinStore.load(appContext))}
     val p=displayPalette(skin)
     val isLight=skin==DisplaySkin.Light||skin==DisplaySkin.Mist
@@ -291,51 +393,120 @@ class MainActivity:ComponentActivity(){
     val colors=if(eink)lightColorScheme(primary=Color.Black,background=Color.White,surface=Color.White,onBackground=Color.Black,onSurface=Color.Black,surfaceContainer=Color.White,surfaceContainerHigh=Color(0xFFF0F0F0),surfaceContainerHighest=Color(0xFFF0F0F0),secondaryContainer=Color(0xFFE0E0E0),onSecondaryContainer=Color.Black,onSurfaceVariant=Color.DarkGray,secondary=Color.DarkGray)else baseColors.copy(primary=p.accent,onPrimary=p.onAccent,background=p.bg,onBackground=p.ink,surface=p.card,onSurface=p.ink,surfaceVariant=p.track,onSurfaceVariant=p.meta,surfaceContainer=p.bg,surfaceContainerLow=p.card,surfaceContainerHigh=p.card,surfaceContainerHighest=p.track,secondaryContainer=p.buttonFill,onSecondaryContainer=p.buttonText,secondary=p.accent,outline=p.line,outlineVariant=p.line)
     fun updatePages(mutate:(PageOrderConfig<SurfacePage>)->Unit){
         val next=pages.copy();mutate(next);pages=next;savePageConfig(appContext,next)
+        if (next.isHidden(SurfacePage.Standby)) standbyActive = false
         SurfacePage.byTab(tab)?.let{current->
-            if(next.isHidden(current))tab=(next.visible().firstOrNull{it!=SurfacePage.Settings}?:SurfacePage.Usage).tabIndex
+            if(next.isHidden(current))tab=(next.visible().firstOrNull{it!=SurfacePage.Settings && it!=SurfacePage.Standby}?:SurfacePage.Usage).tabIndex
         }
     }
-    SideEffect { generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window?.let{window->WindowCompat.getInsetsController(window,window.decorView).apply{isAppearanceLightStatusBars=eink||isLight;isAppearanceLightNavigationBars=eink||isLight}} }
-    LaunchedEffect(eink){client.setManualRefresh(eink)}
+    SideEffect { generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window?.let{window->WindowCompat.getInsetsController(window,window.decorView).apply{isAppearanceLightStatusBars=!standbyActive&&(eink||isLight);isAppearanceLightNavigationBars=!standbyActive&&(eink||isLight)}} }
+    LaunchedEffect(eink){client.setManualRefresh(eink);if(eink)standbyActive=false}
     CompositionLocalProvider(LocalDisplayPalette provides p) {
     MaterialTheme(colorScheme=colors){
         var collapsedTitle by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(tab, selected, pairing, focusExperience) { collapsedTitle = null }
-        val navPages = pages.visible().filter { it != SurfacePage.Voice && it != SurfacePage.Sources }
+        LaunchedEffect(tab, selected, pairing, focusExperience, standbyActive) { collapsedTitle = null }
+        val railPages = pages.visible().filter { it != SurfacePage.Voice && it != SurfacePage.Sources }
+        val bottomPages = railPages.filter { it != SurfacePage.Standby }
         fun navIcon(page: SurfacePage) = when (page) {
             SurfacePage.Usage -> Icons.Outlined.BarChart
             SurfacePage.Inbox -> Icons.Outlined.Checklist
             SurfacePage.Consumption -> Icons.Outlined.Insights
             SurfacePage.Personal -> Icons.Outlined.Folder
+            SurfacePage.Standby -> Icons.Outlined.Schedule
             else -> Icons.Outlined.Settings
         }
-        BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
+        val standbyAuthorized = state.linkPhase != SurfaceLinkPhase.REVOKED &&
+            state.linkPhase != SurfaceLinkPhase.UNPAIRED &&
+            state.linkPhase != SurfaceLinkPhase.FAILED &&
+            (state.connected || state.linkPhase == SurfaceLinkPhase.RECONNECTING)
+        val standbyOffline = standbyAuthorized && (!state.connected || state.linkPhase == SurfaceLinkPhase.RECONNECTING)
+        val hasActivityScope = standbyAuthorized && "activity:view" in state.scopes
+        val hasQuotaScope = standbyAuthorized && "quota:view" in state.scopes
+        val standbyUnread = if (hasActivityScope) state.items.count { DisplayAmbient.isActivityUnread(it) } else 0
+        val standbyWaiting = if (hasActivityScope) DisplayAmbient.waitingActivityCount(state.items) else 0
+        val standbyUsage = if (hasQuotaScope) {
+            DisplayAmbient.saverRows(UsageBoard.cards(state.items.filter { it.kind == "usage" }), limit = 2)
+        } else {
+            emptyList()
+        }
+        val standbyTasks = if (hasActivityScope) {
+            DisplayAmbient.lockTasks(state.items.filter { it.kind == "source" }, limit = 2)
+        } else {
+            emptyList()
+        }
+        if (standbyActive && !pairing) {
+            DisplayLockScreen(
+                clock = standbyClock,
+                date = standbyDate,
+                weekday = standbyWeekday,
+                weather = standbyWeather,
+                photos = standbyPhotos,
+                photosOn = ambientPrefs.photos,
+                skin = skin,
+                usage = standbyUsage,
+                tasks = standbyTasks,
+                unread = standbyUnread,
+                waitingCount = standbyWaiting,
+                authorized = standbyAuthorized,
+                offline = standbyOffline,
+                onDismiss = { exitStandby() },
+                onClock = { exitStandby() },
+                onOpenUsage = { exitStandby(SurfacePage.Usage.tabIndex) },
+                onOpenTasks = {
+                    val inboxTarget = if (!pages.isHidden(SurfacePage.Inbox)) {
+                        SurfacePage.Inbox.tabIndex
+                    } else {
+                        (pages.visible().firstOrNull { it != SurfacePage.Settings && it != SurfacePage.Standby } ?: SurfacePage.Usage).tabIndex
+                    }
+                    exitStandby(inboxTarget)
+                },
+                minimal = lockMinimal,
+                onToggleMinimal = {
+                    lockMinimal = !lockMinimal
+                    LockModeStore.save(appContext, lockMinimal)
+                },
+                nightAmber = lockNightAmber,
+                onToggleNightAmber = {
+                    lockNightAmber = !lockNightAmber
+                    LockModeStore.saveNightAmber(appContext, lockNightAmber)
+                },
+                hideBattery = !lockBattery.charging,
+            )
+        } else BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .background(colors.background)
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            awaitFirstDown(requireUnconsumed = false)
+                            idleSeconds = 0
+                        }
+                    }
+                },
+        ) {
             val wideShell = maxWidth >= 600.dp
             val darkChrome = !eink && !isLight
             Scaffold(
                 containerColor = colors.background,
                 floatingActionButton = {
                     if (wideShell && !focusExperience && !pairing && tab != 5) {
-                        ExtendedFloatingActionButton(
+                        AnyviaVoiceButton(
                             onClick = { selectTab(5) },
-                            icon = { Icon(Icons.Outlined.Mic, null) },
-                            text = { Text("问 Anyvia", style = MaterialTheme.typography.titleMedium) },
-                            containerColor = colors.primary,
-                            contentColor = colors.onPrimary,
-                            modifier = Modifier.heightIn(min = 52.dp).testTag("voice-fab"),
+                            floating = true,
                         )
                     }
                 },
                 bottomBar = {
                     if (!wideShell && !focusExperience && !pairing) Column {
-                        if (tab != 5) Button(
-                            onClick = { selectTab(5) },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 52.dp).testTag("voice-fab"),
-                        ) {
-                            Icon(Icons.Outlined.Mic, null); Spacer(Modifier.width(8.dp)); Text("问 Anyvia", style = MaterialTheme.typography.titleMedium)
+                        if (tab != 5) {
+                            AnyviaVoiceButton(
+                                onClick = { selectTab(5) },
+                                floating = false,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                            )
                         }
                         NavigationBar {
-                            navPages.forEach { page ->
+                            bottomPages.forEach { page ->
                                 NavigationBarItem(
                                     selected = tab == page.tabIndex,
                                     onClick = { selectTab(page.tabIndex) },
@@ -377,7 +548,7 @@ class MainActivity:ComponentActivity(){
                             modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
                         ) {
                             Spacer(Modifier.height(6.dp))
-                            navPages.forEach { page ->
+                            railPages.forEach { page ->
                                 NavigationRailItem(
                                     selected = tab == page.tabIndex,
                                     onClick = { selectTab(page.tabIndex) },
@@ -396,6 +567,8 @@ class MainActivity:ComponentActivity(){
                             eink = eink,
                             showBrand = !wideShell || focusExperience,
                             onDark = darkChrome,
+                            showStandby = !wideShell && !focusExperience && !eink && !pages.isHidden(SurfacePage.Standby),
+                            onStandby = { enterStandby() },
                             showSettings = focusExperience && tab != 4,
                             onSettings = { selectTab(4) },
                         )
@@ -425,10 +598,10 @@ class MainActivity:ComponentActivity(){
                                 }
                             }
                         } else when (tab) {
-                            -1 -> PersonalSummaryScreen(client, state, draftEntry, focused = true, onTitleCollapsed = { collapsedTitle = it }) { openPairing(false) }
-                            6 -> PersonalSummaryScreen(client, state, draftEntry, onTitleCollapsed = { collapsedTitle = it }) { openPairing(false) }
+                            -1 -> PersonalSummaryScreen(client, state, draftEntry, focused = true, onTitleCollapsed = { collapsedTitle = it }, onActiveWorkChange = { draftWorkActive = it }) { openPairing(false) }
+                            6 -> PersonalSummaryScreen(client, state, draftEntry, onTitleCollapsed = { collapsedTitle = it }, onActiveWorkChange = { draftWorkActive = it }) { openPairing(false) }
                             3 -> ConsumptionPane(client, state, true, display = false, onTitleCollapsed = { collapsedTitle = it })
-                            5 -> CompanionVoicePane(client, onRequestMic, onTitleCollapsed = { collapsedTitle = it })
+                            5 -> CompanionVoicePane(client, onRequestMic, onTitleCollapsed = { collapsedTitle = it }, onActiveWorkChange = { voiceWorkActive = it })
                             4 -> SettingsScreen(
                                 state = state,
                                 skin = skin,
@@ -452,11 +625,12 @@ class MainActivity:ComponentActivity(){
                                 onUpdatePages = { updatePages(it) },
                                 onRefreshAndReturn = { client.refresh(); exitSettingsToContent() },
                                 onEnableFocusHome = { focusExperience = true; tab = -1; previousTab = -1; selected = null },
+                                onEnterStandby = { enterStandby() },
                                 onSelectMock = { id -> client.mock(id); exitSettingsToContent() },
                                 onTitleCollapsed = { collapsedTitle = it },
                             )
                             0 -> UsageScreen(state, eink, onTitleCollapsed = { collapsedTitle = it }) {
-                                selectTab(if (!pages.isHidden(SurfacePage.Inbox)) SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull { it != SurfacePage.Settings } ?: SurfacePage.Usage).tabIndex)
+                                selectTab(if (!pages.isHidden(SurfacePage.Inbox)) SurfacePage.Inbox.tabIndex else (pages.visible().firstOrNull { it != SurfacePage.Settings && it != SurfacePage.Standby } ?: SurfacePage.Usage).tabIndex)
                             }
                             1 -> {
                                 val sourcesAction: (() -> Unit)? = if (!pages.isHidden(SurfacePage.Sources)) ({ selectTab(2) }) else null
@@ -494,18 +668,78 @@ class MainActivity:ComponentActivity(){
             confirmButton={TextButton(onClick={endpoint=address;scannedEndpoint=null;client.connect(address)}){Text("请求配对")}},
             dismissButton={TextButton(onClick={scannedEndpoint=null}){Text("取消")}}) }
         scanError?.let { message -> AlertDialog(onDismissRequest={scanError=null},title={Text("无法识别配对码")},text={Text(message)},confirmButton={TextButton(onClick={scanError=null}){Text("知道了")}}) }
-        if (state.attentionNotice && state.error == null) AlertDialog(onDismissRequest={client.clearAttentionNotice()},
+        if (!standbyActive && state.attentionNotice && state.error == null) AlertDialog(onDismissRequest={client.clearAttentionNotice()},
             title={Text("有事项需要查看")}, text={Text("请打开未读事项查看详情。Agent 操作请回到原工具处理，关闭此提醒不会回答或批准。")},
             confirmButton={TextButton(onClick={client.clearAttentionNotice()}){Text("知道了")}})
-        state.error?.let{message->AlertDialog(onDismissRequest={client.clearError()},title={Text("请求未完成")},text={Text(message)},confirmButton={TextButton(onClick={client.clearError()}){Text("知道了")}})}
+        if (!standbyActive) state.error?.let{message->AlertDialog(onDismissRequest={client.clearError()},title={Text("请求未完成")},text={Text(message)},confirmButton={TextButton(onClick={client.clearError()}){Text("知道了")}})}
     }
     }
 }
+@Composable
+internal fun AnyviaVoiceButton(
+    onClick: () -> Unit,
+    floating: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(modifier = modifier) {
+        val iconOnly = maxWidth < (124f * fontScale).dp || (floating && fontScale >= 1.85f)
+        if (floating) {
+            if (iconOnly) {
+                FloatingActionButton(
+                    onClick = onClick,
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
+                    modifier = Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 52.dp).testTag("voice-fab"),
+                ) {
+                    Icon(Icons.Outlined.Mic, contentDescription = "Anyvia")
+                }
+            } else {
+                ExtendedFloatingActionButton(
+                    onClick = onClick,
+                    icon = { Icon(Icons.Outlined.Mic, contentDescription = null) },
+                    text = {
+                        Text(
+                            "Anyvia",
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    },
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
+                    modifier = Modifier.heightIn(min = 52.dp).testTag("voice-fab"),
+                )
+            }
+        } else {
+            Button(
+                onClick = onClick,
+                contentPadding = if (iconOnly) PaddingValues(horizontal = 0.dp, vertical = 8.dp) else ButtonDefaults.ContentPadding,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("voice-fab"),
+            ) {
+                Icon(Icons.Outlined.Mic, contentDescription = if (iconOnly) "Anyvia" else null)
+                if (!iconOnly) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "Anyvia",
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable private fun SurfaceTopBar(
     collapsedTitle: String?,
     eink: Boolean,
     showBrand: Boolean = true,
     onDark: Boolean = false,
+    showStandby: Boolean = false,
+    onStandby: () -> Unit = {},
     showSettings: Boolean,
     onSettings: () -> Unit = {},
 ) {
@@ -560,6 +794,11 @@ class MainActivity:ComponentActivity(){
                     }
                 }
             }
+            if (showStandby) {
+                IconButton(onClick = onStandby, modifier = Modifier.testTag("tab-7")) {
+                    Icon(Icons.Outlined.Schedule, contentDescription = "待机", tint = colors.onSurfaceVariant)
+                }
+            }
             if (showSettings) {
                 IconButton(onClick = onSettings, modifier = Modifier.testTag("settings")) {
                     Icon(Icons.Outlined.Settings, contentDescription = "设置", tint = colors.onSurfaceVariant)
@@ -591,6 +830,7 @@ class MainActivity:ComponentActivity(){
     onUpdatePages: ((PageOrderConfig<SurfacePage>) -> Unit) -> Unit,
     onRefreshAndReturn: () -> Unit,
     onEnableFocusHome: () -> Unit,
+    onEnterStandby: () -> Unit = {},
     onSelectMock: (String) -> Unit,
     onTitleCollapsed: (String?) -> Unit,
 ) {
@@ -780,6 +1020,23 @@ class MainActivity:ComponentActivity(){
                         modifier = Modifier.testTag("enable-focus-home"),
                     ) {
                         Text("打开", maxLines = 1)
+                    }
+                }
+                if (!eink) {
+                    HorizontalDivider(color = dividerColor)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("待机画幅", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        TextButton(
+                            onClick = onEnterStandby,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.testTag("enter-standby"),
+                        ) {
+                            Text("进入", maxLines = 1)
+                        }
                     }
                 }
             }
@@ -1229,13 +1486,13 @@ internal fun sourceOrder(item:SyncItem)=when{
 internal fun sourceLabel(s:String)=mapOf("running" to "运行中","needs_attention" to "需要查看","idle" to "空闲","completed" to "已完成","failed" to "来源任务失败")[s]?:"未知"
 internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stale" to "观测已过期","unreachable" to "来源不可达","authentication_failed" to "认证失败","unconfigured" to "尚未配置","partial_failure" to "部分异常")[s]?:s
 
-@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null,focused:Boolean=false,onTitleCollapsed:(String?)->Unit={},settings:()->Unit){
+@Composable private fun PersonalSummaryScreen(client:SurfaceClient,state:SurfaceState,draftEntry:String?=null,focused:Boolean=false,onTitleCollapsed:(String?)->Unit={},onActiveWorkChange:(Boolean)->Unit={},settings:()->Unit){
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(client,state.connected,state.mock,draftEntry){
         if(state.connected&&!state.mock)while(true){client.refreshPersonalSummaries();delay(8000)}
     }
     LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();delay(500)}}
-    DisposableEffect(client){onDispose{client.clearPersonalSummaries()}}
+    DisposableEffect(client){onDispose{onActiveWorkChange(false);client.clearPersonalSummaries()}}
     val heading = if (focused) "接着，说。" else "我的"
     val listState = rememberLazyListState()
     val thresholdPx = with(LocalDensity.current) { 36.dp.roundToPx() }
@@ -1260,12 +1517,12 @@ internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stal
                 if (wide && !focused) {
                     item(key = "personal-panes-row") {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-                            Box(Modifier.weight(1f)) { PersonalInputPane(client, draftEntry, initiallyExpanded = false) }
+                            Box(Modifier.weight(1f)) { PersonalInputPane(client, draftEntry, initiallyExpanded = false, onActiveWorkChange = onActiveWorkChange) }
                             Box(Modifier.weight(1f)) { PersonalArtifactsPane(client) }
                         }
                     }
                 } else {
-                    item(key = "personal-input") { PersonalInputPane(client, draftEntry, initiallyExpanded = focused) }
+                    item(key = "personal-input") { PersonalInputPane(client, draftEntry, initiallyExpanded = focused, onActiveWorkChange = onActiveWorkChange) }
                     item(key = "personal-artifacts") { PersonalArtifactsPane(client) }
                 }
             }
@@ -1289,7 +1546,7 @@ internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stal
     }
 }
 
-@Composable private fun PersonalInputPane(client:SurfaceClient,draftEntry:String?=null,initiallyExpanded:Boolean=false){
+@Composable private fun PersonalInputPane(client:SurfaceClient,draftEntry:String?=null,initiallyExpanded:Boolean=false,onActiveWorkChange:(Boolean)->Unit={}){
     val controller=client.personalInput
     val input by controller.state.collectAsStateWithLifecycle()
     val context=LocalContext.current
@@ -1314,6 +1571,9 @@ internal fun availabilityLabel(s:String)=mapOf("healthy" to "连接正常","stal
     var mediaContext by remember {mutableStateOf("")}
     var mediaPolicy by remember {mutableStateOf("")}
     var revisedImageText by remember {mutableStateOf("")}
+    val draftBusy = expanded && (speechRunning || speechText.isNotEmpty() || cameraOpen || input.busy || input.hasRequest || input.mediaHasOperation || input.text.isNotBlank() || revisedImageText.isNotBlank() || selected.isNotEmpty())
+    LaunchedEffect(draftBusy) { onActiveWorkChange(draftBusy) }
+    DisposableEffect(Unit) { onDispose { onActiveWorkChange(false) } }
     val imagePicker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->if(uri!=null){controller.importImage(uri);consent=false;mediaContext="";mediaPolicy=""}}
     LaunchedEffect(input.id,selected){mediaContext="";mediaPolicy="";consent=false}
     val microphone=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->

@@ -132,16 +132,7 @@ struct SurfaceActionBar: View {
     var photographic = false
     var body: some View {
         HStack(spacing: 12) {
-            Button(action: onVoice) {
-                Label("问 Anyvia", systemImage: "mic.fill")
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(photographic ? Color.white : AnyviaTheme.accent)
-            .background((photographic ? Color.white : AnyviaTheme.accent).opacity(0.10), in: Capsule())
-            .accessibilityIdentifier("voice-fab")
+            AnyviaVoiceButton(floating: false, photographic: photographic, action: onVoice)
             if media.playing {
                 Button(action: media.toggle) {
                     Image(systemName: "pause.fill").font(.title3)
@@ -174,10 +165,18 @@ struct SurfaceTabAccessory: View {
             Button(action: onVoice) {
                 Group {
                     if typeSize.isAccessibilitySize {
-                        // The system accessory has a fixed height; keep its glyph legible.
                         Image(systemName: "mic.fill").font(.system(size: 22, weight: .medium))
                     } else {
-                        Label("问 Anyvia", systemImage: "mic.fill").font(.body.weight(.medium))
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "mic.fill")
+                                Text("Anyvia")
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
+                            }
+                            Image(systemName: "mic.fill")
+                        }
+                        .font(.body.weight(.medium))
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
@@ -185,7 +184,7 @@ struct SurfaceTabAccessory: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(AnyviaTheme.accent)
-            .accessibilityLabel("问 Anyvia")
+            .accessibilityLabel("Anyvia")
             .accessibilityIdentifier("voice-fab")
             if media.playing {
                 Button(action: media.toggle) {

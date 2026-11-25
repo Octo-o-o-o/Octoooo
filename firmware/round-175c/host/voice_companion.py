@@ -12,15 +12,19 @@ import shutil
 import struct
 import subprocess
 import threading
+from datetime import datetime
 import time
 from urllib.error import HTTPError
 from urllib.request import Request
 import uuid
 import zlib
-from companion import Gateway, frame, wrapped, Image, ImageDraw, ImageFont, INK, PAPER, COPPER
+from companion import (
+    CENTER, COPPER, Gateway, INK, INSET, MUTED, PAPER, SIZE, TONAL_BG, TONAL_INK,
+    Image, ImageDraw, ImageFont, draw_mic_icon, draw_pill, draw_polar_dots, frame, load_bold_font, resolve_theme, truncate_line, wrap_clamped, wrapped,
+)
 
 from device_views import read_views, render_view
-from ambient import load as load_ambient, render as render_ambient
+from ambient import load as load_ambient, mix as mix_rgb, palette as ambient_palette, render as render_ambient
 
 RECORD, SEND = 4, 16
 
@@ -107,22 +111,247 @@ def submit(gateway, request, project, journal, device):
     except Exception: pass
     return await_receipt(gateway,request)
 
-def render_voice(font_path, project, phase, text, page=0, reminder_count=0):
-    image=Image.new('RGB',(466,466),INK); draw=ImageDraw.Draw(image)
-    small=ImageFont.truetype(str(font_path),19); body=ImageFont.truetype(str(font_path),28)
-    for i,line in enumerate(wrapped(project or '本机 Agent',small,210)[:2]): draw.text((215,57+i*25),line,font=small,fill=COPPER,anchor='mm')
-    titles={'ready':'按住下方按钮说话','recording':'正在录音 · 松开结束','uploading':'正在读取麦克风录音','transcribing':'正在转写','draft':'核对文字后确认发送','submitting':'等待 Agent 回复','reply':'Agent 回复','error':'暂时未完成','checking':'正在核对原请求','unknown':'原请求仍需核对'}
-    draw.text((233,116),titles.get(phase,phase),font=small,fill=COPPER,anchor='mm')
-    lines=wrapped(text,body,300); pages=max(1,(len(lines)+4)//5); page=min(page,pages-1)
-    for i,line in enumerate(lines[page*5:page*5+5]): draw.text((233,151+i*30),line,font=body,fill=PAPER,anchor='mm')
-    if pages>1: draw.text((233,291),f'{page+1}/{pages} · 轻点左右翻页',font=small,fill=COPPER,anchor='mm')
-    flags=RECORD if phase in ('ready','recording','reply','error') else SEND if phase=='unknown' or (phase=='draft' and page==pages-1) else 0
-    caption='核对原请求' if phase=='unknown' else '确认发送' if flags&SEND else '按住说话' if flags&RECORD else '请稍候'
-    draw.rounded_rectangle((100,316,366,397),radius=35,fill=COPPER if flags else '#333833')
-    draw.text((233,356),caption,font=body,fill=INK if flags else PAPER,anchor='mm')
-    draw.text((233,410),f'待处理提醒 · {reminder_count}',font=small,fill=COPPER,anchor='mm')
-    draw.text((233,438),'左右切功能 · 长按隐藏',font=small,fill=COPPER,anchor='mm')
-    return image,flags,pages,page
+OBS_SETTLE_SEC = 300.0
+HITL_WAKE_SEC = 15.0
+
+
+def is_quiet_hours(now_dt: datetime) -> bool:
+    hm = (now_dt.hour, now_dt.minute)
+    return hm >= (22, 30) or hm < (7, 0)
+
+
+def standby_counts(views: dict, now: float) -> tuple[int, int, bool, set[str]]:
+    fresh = bool(views) and (now - views.get('checked', -999.0) < 12.0)
+    if not fresh:
+        return 0, 0, False, set()
+    attention = views.get('attention', [])
+    explicit_waiting = set(views.get('waiting_ids', []))
+    waiting_ids: set[str] = set()
+    for item in attention:
+        iid = str(item.get('id', ''))
+        title = str(item.get('title', ''))
+        if (
+            iid in explicit_waiting
+            or item.get('waiting') is True
+            or item.get('status') in ('waiting', 'needs_confirmation', 'needs_attention')
+            or '等待你确认' in title
+            or '等待你处理' in title
+        ):
+            waiting_ids.add(iid)
+    waiting_count = len(waiting_ids)
+    unread_count = max(0, len(attention) - waiting_count)
+    return waiting_count, unread_count, True, waiting_ids
+
+
+class StandbyController:
+    """Two-stage Sundial / Obsidian standby, E1/E2/E5 presence, and active-work hold."""
+
+    def __init__(self, now: float = 0.0):
+        self.last_interaction_ts = float(now)
+        self.wake_until_ts = 0.0
+        self.seen_waiting_ids: set[str] = set()
+        self.baselined = False
+        self.pill_sequences: set[int] = set()
+        self.cached_key = None
+        self.cached_image = None
+
+    def is_obsidian(self, now: float, view: int) -> bool:
+        return view == 4 and (now - self.last_interaction_ts >= OBS_SETTLE_SEC) and (now >= self.wake_until_ts)
+
+    def can_auto_standby(self, view: int, phase: str, recording, work, journal_exists: bool, now: float) -> bool:
+        if recording is not None or phase not in ('ready', 'reply', 'error') or work is not None or journal_exists:
+            self.last_interaction_ts = now
+            return False
+        return view != 4 and (now - self.last_interaction_ts >= 60.0)
+
+    def on_views_updated(self, views: dict, now: float, now_dt: datetime) -> bool:
+        _, _, gateway_ok, waiting_ids = standby_counts(views, now)
+        if not gateway_ok:
+            return False
+        new_waiting = waiting_ids - self.seen_waiting_ids
+        was_baselined = self.baselined
+        self.seen_waiting_ids = set(waiting_ids)
+        self.baselined = True
+        if new_waiting and (was_baselined or self.is_obsidian(now, 4)) and not is_quiet_hours(now_dt):
+            self.wake_until_ts = max(self.wake_until_ts, now + HITL_WAKE_SEC)
+            self.cached_key = None
+            return True
+        return False
+
+    def on_revoked(self) -> None:
+        self.seen_waiting_ids.clear()
+        self.baselined = False
+        self.pill_sequences.clear()
+        self.wake_until_ts = 0.0
+        self.cached_key = None
+        self.cached_image = None
+
+    def handle_touch(self, event: dict, view: int, views: dict, now: float) -> tuple[str, int]:
+        kind = event.get('type', '')
+        if self.is_obsidian(now, view):
+            self.last_interaction_ts = now
+            self.wake_until_ts = 0.0
+            self.cached_key = None
+            return 'wake_only', view
+        self.last_interaction_ts = now
+        if view == 4:
+            waiting_count, unread_count, gateway_ok, _ = standby_counts(views, now)
+            has_pill = gateway_ok and (waiting_count > 0 or unread_count > 0)
+            if has_pill:
+                seq = event.get('seq')
+                x, y = event.get('x'), event.get('y')
+                hit_coords = isinstance(x, int) and isinstance(y, int) and 100 <= x <= 366 and 304 <= y <= 386
+                if kind == 'standby_pill_tap' or hit_coords or (kind == 'voice_send' and seq in self.pill_sequences):
+                    self.pill_sequences.clear()
+                    return 'jump_attention', 2
+        return 'continue', view
+
+    def render_standby(self, font_path, layout_value, views: dict, now: float, now_dt: datetime, dot_idx: int, dot_count: int):
+        obsidian = self.is_obsidian(now, 4)
+        waiting_count, unread_count, gateway_ok, _ = standby_counts(views, now)
+        has_presence = gateway_ok and (waiting_count > 0 or unread_count > 0)
+        synced = now_dt.year >= 2025
+        time_key = (now_dt.year, now_dt.month, now_dt.day, now_dt.hour, now_dt.minute) if synced else (0, 0, 0, 0, 0)
+        if obsidian:
+            key = ('obsidian', synced, time_key, has_presence)
+        else:
+            key = (
+                'sundial',
+                json.dumps(layout_value, sort_keys=True),
+                synced,
+                time_key,
+                waiting_count if gateway_ok else 0,
+                unread_count if gateway_ok else 0,
+                gateway_ok,
+                dot_idx,
+                dot_count,
+            )
+        if key != self.cached_key or self.cached_image is None:
+            img = render_ambient(
+                font_path,
+                layout_value,
+                now=now_dt,
+                waiting_count=waiting_count,
+                unread_count=unread_count,
+                gateway_ok=gateway_ok,
+                obsidian=obsidian,
+            )
+            if not obsidian:
+                m = (now_dt.hour * 60 + now_dt.minute) if synced else 0
+                sky, ink_rgb, _ = ambient_palette(m)
+                draw_polar_dots(img, dot_idx, dot_count, active_color=ink_rgb, inactive_color=mix_rgb(sky, ink_rgb, 0.32))
+            self.cached_key = key
+            self.cached_image = img
+        flags = SEND if (not obsidian and has_presence) else 0
+        return self.cached_image, flags, obsidian
+
+    def register_frame_seq(self, seq: int, view: int, flags: int, obsidian: bool) -> None:
+        if view == 4 and not obsidian and (flags & SEND):
+            self.pill_sequences.add(seq)
+            if len(self.pill_sequences) > 8:
+                self.pill_sequences.remove(min(self.pill_sequences))
+        else:
+            self.pill_sequences.clear()
+
+
+def active_cycle(views, now, pinned_view=4):
+    fresh = bool(views) and now - views.get('checked', 0) < 12
+    has_unread = fresh and len(views.get('attention', [])) > 0
+    core = [4, 3, 2 if has_unread else 0]
+    if pinned_view not in core:
+        core.append(pinned_view)
+    return tuple(core)
+
+
+def summarize_reply_lines(text, font, width=336, max_lines=8):
+    cleaned = '\n'.join(
+        line.lstrip('#*- ').strip()
+        for line in str(text or '').splitlines()
+        if line.strip()
+    ) or str(text or '').strip()
+    lines = wrapped(cleaned, font, width)
+    if len(lines) <= max_lines:
+        return lines
+    head = lines[:max_lines - 1]
+    tail = truncate_line(''.join(lines[max_lines - 1:]), font, width)
+    return head + [tail]
+
+
+def render_voice(font_path, project, phase, text, page=0, reminder_count=0, dot_index=2, dot_count=3, theme='light'):
+    pal = resolve_theme(theme)
+    image = Image.new('RGB', (SIZE, SIZE), pal['canvas']); draw = ImageDraw.Draw(image)
+    eyebrow_font = ImageFont.truetype(str(font_path), 22)
+    body_font = ImageFont.truetype(str(font_path), 28)
+    pill_font, _ = load_bold_font(font_path, 26)
+    head = truncate_line(project or 'Anyvia', eyebrow_font, 216)
+    draw.text((CENTER, 68), head, font=eyebrow_font, fill=pal['muted'], anchor='mm')
+    titles = {
+        'ready': '按住麦克风说话',
+        'recording': '正在录音',
+        'uploading': '正在读取录音',
+        'transcribing': '正在转写',
+        'draft': '核对文字',
+        'submitting': '等待回复',
+        'reply': '回复',
+        'error': '暂时未完成',
+        'checking': '正在核对原请求',
+        'unknown': '原请求仍需核对',
+    }
+    if phase == 'recording':
+        lines = wrap_clamped(text, body_font, 320, 2)
+        pages = 1; page = 0; visible = lines
+    elif phase == 'reply':
+        lines = summarize_reply_lines(text, body_font, 336, max_lines=8)
+        pages = max(1, (len(lines) + 3) // 4); page = max(0, min(page, pages - 1))
+        visible = lines[page * 4 : page * 4 + 4]
+    else:
+        lines = wrapped(text, body_font, 336)
+        pages = max(1, (len(lines) + 3) // 4); page = max(0, min(page, pages - 1))
+        visible = lines[page * 4 : page * 4 + 4]
+
+    sub = titles.get(phase, phase)
+    if pages > 1:
+        sub = f'{sub} · {page + 1}/{pages}'
+    elif reminder_count > 0 and phase == 'ready':
+        sub = f'{sub} · {reminder_count} 提醒'
+    sub_color = pal['on_selection'] if phase in ('recording', 'draft', 'unknown') else pal['muted']
+    draw.text((CENTER, 102), truncate_line(sub, eyebrow_font, 252), font=eyebrow_font, fill=sub_color, anchor='mm')
+
+    if phase == 'recording':
+        start_y = 164 if len(visible) > 1 else 182
+    else:
+        start_y = 152 + (4 - len(visible)) * 14
+    for i, line in enumerate(visible):
+        draw.text((CENTER, start_y + i * 38), line, font=body_font, fill=pal['ink'], anchor='mm')
+
+    if phase in ('ready', 'recording', 'reply', 'error'):
+        flags = RECORD
+    elif phase == 'draft' and page == pages - 1:
+        flags = RECORD | SEND
+    elif phase == 'unknown':
+        flags = SEND
+    else:
+        flags = 0
+
+    # Strictly inside x=105..361, y=308..376; zero bottom chord-clipping text.
+    if phase == 'recording':
+        draw_pill(image, (145, 310, 321, 374), fill=pal['action'], label='松开核对', font=pill_font, text_color=pal['on_action'])
+    elif phase == 'draft' and page == pages - 1:
+        draw_pill(image, (114, 309, 180, 375), fill=pal['inset'])
+        draw_mic_icon(image, 147, 342, color=pal['on_selection'], scale_factor=0.95)
+        draw_pill(image, (196, 309, 352, 375), fill=pal['action'], label='发送', font=pill_font, text_color=pal['on_action'])
+    elif phase == 'draft':
+        draw_pill(image, (145, 312, 321, 372), fill=pal['inset'], label='翻页核对', font=pill_font, text_color=pal['muted'])
+    elif phase == 'unknown':
+        draw_pill(image, (139, 310, 327, 374), fill=pal['selection'], label='核对原请求', font=pill_font, text_color=pal['on_selection'])
+    elif flags & RECORD:
+        draw_pill(image, (199, 308, 267, 376), fill=pal['action'])
+        draw_mic_icon(image, CENTER, 342, color=pal['on_action'], scale_factor=1.05)
+    else:
+        draw_pill(image, (153, 314, 313, 370), fill=pal['inset'], label='请稍候', font=pill_font, text_color=pal['muted'])
+
+    draw_polar_dots(image, dot_index, dot_count, active_color=pal['action'], inactive_color=pal['dot_inactive'])
+    return image, flags, pages, page
 
 def main():
     parser=argparse.ArgumentParser()
@@ -131,6 +360,7 @@ def main():
     parser.add_argument('--agent-project',required=True); parser.add_argument('--node',default=shutil.which('node'))
     parser.add_argument('--evidence',type=Path)
     parser.add_argument('--view',choices=('voice','personal','attention','usage','ambient'),default='ambient')
+    parser.add_argument('--theme',choices=('light','dark','auto'),default='auto')
     args=parser.parse_args(); args.agent_project=str(uuid.UUID(args.agent_project))
     if not args.node: parser.error('Node.js with the repository ws dependency is required')
     config=json.loads(args.identity.read_text(encoding='utf-8-sig')); gateway=AgentGateway(config,args.ca)
@@ -159,15 +389,17 @@ def main():
     phase='ready'; text='先说一句测试话语'; page=0; pages=1; recording=None; captured=None
     sequence=int(time.time())&0xffffffff; last_frame=0.; next_catalog=0.; draft_sequences=set();last_status_log=0.
     work=None; work_kind=''; catalog_work=None; generation=0; work_generation=0
-    last_interaction=time.monotonic(); ambient_path=args.identity.with_suffix('.ambient.json')
-    view=('voice','personal','attention','usage','ambient').index(args.view); views={}; views_work=None; next_views=0.; read_id=None; view_sequences={};read_work=None
+    standby=StandbyController(time.monotonic()); ambient_path=args.identity.with_suffix('.ambient.json')
+    initial_view=('voice','personal','attention','usage','ambient').index(args.view)
+    view=initial_view; views={}; views_work=None; next_views=0.; read_id=None; view_sequences={};read_work=None
     report={'deviceId':config['deviceId'],'projectId':args.agent_project,'events':[]}
     def log(kind, **values):
         report['events'].append({'at':time.time(),'type':kind,**values}); report['events']=report['events'][-100:]
         print(json.dumps({'state':kind,**{k:v for k,v in values.items() if k not in ('text','result')}}),flush=True)
     def invalidate():
         nonlocal generation,recording,phase,text,captured,page,checked,views,view
-        generation+=1; checked=0.; captured=None; views={};view=0;view_sequences.clear(); page=0; draft_sequences.clear()
+        generation+=1; checked=0.; captured=None; views={};view=initial_view;view_sequences.clear(); page=0; draft_sequences.clear()
+        standby.on_revoked()
         if recording: recording.clear(); recording=None
         phase='ready'; text='重新核对本机接收方'
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -202,7 +434,13 @@ def main():
                         matched=next((entry for entry in report.get('frames',[]) if entry['seq']==event['seq']),None)
                         if matched:report['acceptedFrameProof']=matched
                 elif not hidden and ready and event.get('epoch')==epoch:
-                    if view==0 and kind=='voice_start' and phase in ('ready','reply','error') and project and now-checked<8 and not journal.exists() and work is None:
+                    if kind in ('previous','next','voice_start','voice_send','touch','standby_pill_tap'):
+                        outcome,next_view=standby.handle_touch(event,view,views,now)
+                        if outcome=='wake_only':
+                            last_frame=0;log('obsidian_woke_to_sundial');continue
+                        if outcome=='jump_attention':
+                            view=next_view;page=0;view_sequences.clear();next_views=0;last_frame=0;log('standby_pill_to_attention');continue
+                    if view==0 and kind=='voice_start' and phase in ('ready','reply','error','draft') and project and now-checked<8 and not journal.exists() and work is None:
                         recording=Recording(event,epoch);captured=dict(project);phase='recording';text='请靠近麦克风说话';page=0;draft_sequences.clear();log('microphone_started',id=recording.id)
                     elif kind=='voice_level' and recording and event.get('id')==recording.id and phase=='recording':
                         peak=event.get('peak',0)
@@ -235,13 +473,15 @@ def main():
                         phase='submitting';page=0;draft_sequences.clear();report['requestId']=request['request_id'];log('confirmed_submit',requestId=request['request_id'])
                     elif view==2 and kind=='voice_send' and read_id and view_sequences.get(event.get('seq'))==read_id and read_work is None and now-views.get('checked',0)<12:
                         read_work=pool.submit(gateway.request,'/v1/activities/'+str(uuid.UUID(read_id))+'/read',{});view_sequences.clear();log('reminder_read_requested',activityId=read_id)
-                if kind in ('previous','next','voice_start','voice_send') and event.get('epoch')==epoch: last_interaction=now
                 if kind in ('previous','next') and not hidden and ready and event.get('epoch')==epoch:
                     direction=1 if kind=='next' else -1
+                    cycle=active_cycle(views,now,initial_view)
                     if view or phase in ('ready','reply','error'):
                         if direction<0 and page>0:page-=1
                         elif direction>0 and page+1<pages:page+=1
-                        else:view=(view+direction)%5;page=0;view_sequences.clear();next_views=0
+                        else:
+                            slot=cycle.index(view) if view in cycle else 2
+                            view=cycle[(slot+direction)%len(cycle)];page=0;view_sequences.clear();next_views=0
                         last_frame=0
                     elif phase=='draft':page=max(0,min(pages-1,page+direction));last_frame=0
             if read_work and read_work.done():
@@ -252,15 +492,38 @@ def main():
                 try:
                     value=views_work.result()
                     if value[0]==generation and not hidden:
-                        if [item['id'] for item in views.get('attention',[])]!=[item['id'] for item in value[1]['attention']]:view_sequences.clear()
-                        views=value[1];log('native_views_refreshed',summaries=len(views['summary']),reminders=len(views['attention']),accounts=len(views['quota'].get('accounts',[])))
-                except Exception:views={};view_sequences.clear();log('native_views_unavailable')
+                        prev_ids=[item['id'] for item in views.get('attention',[])]
+                        new_ids=[item['id'] for item in value[1]['attention']]
+                        if prev_ids!=new_ids:
+                            view_sequences.clear()
+                            if view==4:last_frame=0
+                        views=value[1]
+                        if standby.on_views_updated(views,now,datetime.now()):last_frame=0
+                        log('native_views_refreshed',summaries=len(views['summary']),reminders=len(views['attention']),accounts=len(views['quota'].get('accounts',[])))
+                except HTTPError as error:
+                    try:error.close()
+                    except Exception:pass
+                    views={};view_sequences.clear();last_frame=0
+                    if error.code in (401,403):
+                        standby.on_revoked();project=None;checked=0.;log('device_revoked',status=error.code)
+                    else:
+                        log('native_views_unavailable')
+                except Exception:
+                    views={};view_sequences.clear();last_frame=0;log('native_views_unavailable')
                 views_work=None
             if not hidden and now>=next_views and views_work is None:
                 def collect(generation):return generation,read_views(gateway)
                 views_work=pool.submit(collect,generation);next_views=now+5
             if catalog_work and catalog_work.done():
                 try: project=catalog_work.result();checked=now
+                except HTTPError as error:
+                    try:error.close()
+                    except Exception:pass
+                    project=None;checked=0.;text='接收方许可不可用，请在本机核对'
+                    if error.code in (401,403):
+                        views={};view_sequences.clear();standby.on_revoked();last_frame=0;log('device_revoked',status=error.code)
+                    if recording:recording.clear();recording=None
+                    if phase in ('ready','reply','error'):captured=None
                 except Exception:
                     project=None;checked=0.;text='接收方许可不可用，请在本机核对'
                     if recording:recording.clear();recording=None
@@ -282,17 +545,43 @@ def main():
                 work=None
             if not hidden and now>=next_catalog and catalog_work is None:
                 catalog_work=pool.submit(gateway.project,args.agent_project);next_catalog=now+3
-            if view!=4 and phase in ('ready','reply','error') and work is None and not journal.exists() and now-last_interaction>=60:
-                view=4;page=0;view_sequences.clear()
+            if standby.can_auto_standby(view,phase,recording,work,journal.exists(),now):
+                view=4;page=0;view_sequences.clear();last_frame=0
             if not hidden and ready and now-last_frame>=2:
+                cycle=active_cycle(views,now,initial_view)
+                dot_idx=cycle.index(view) if view in cycle else min(2,len(cycle)-1)
+                obsidian_frame=False
                 if view==4:
-                    image=render_ambient(args.font,load_ambient(ambient_path));flags=0;pages=1;page=0;read_id=None
+                    now_dt=datetime.now()
+                    image,flags,obsidian_frame=standby.render_standby(
+                        args.font,
+                        load_ambient(ambient_path),
+                        views,
+                        now,
+                        now_dt,
+                        dot_idx,
+                        len(cycle),
+                    )
+                    pages=1;page=0;read_id=None
                 elif view:
-                    image,flags,pages,page,read_id=render_view(args.font,view,views,page)
+                    extra_kw = {'theme': args.theme} if getattr(args, 'theme', 'light') != 'light' else {}
+                    image,flags,pages,page,read_id=render_view(args.font,view,views,page,dot_index=dot_idx,dot_count=len(cycle),**extra_kw)
                 else:
-                    image,flags,pages,page=render_voice(args.font,project['name'] if project else '本机 Agent',phase if project and now-checked<8 else 'error',text if project and now-checked<8 else '正在核对接收方许可',page,len(views.get('attention',[])) if now-views.get('checked',0)<12 else 0)
-                    if not project or now-checked>=8:flags=0
-                if view and flags&SEND:view_sequences[(sequence+1)&0xffffffff]=read_id
+                    authorized=bool(project and now-checked<8)
+                    extra_kw = {'theme': args.theme} if getattr(args, 'theme', 'light') != 'light' else {}
+                    image,flags,pages,page=render_voice(
+                        args.font,
+                        project['name'] if project else 'Anyvia',
+                        phase if authorized else 'checking',
+                        text if authorized else '正在核对接收方许可',
+                        page,
+                        len(views.get('attention',[])) if now-views.get('checked',0)<12 else 0,
+                        dot_index=dot_idx,
+                        dot_count=len(cycle),
+                        **extra_kw,
+                    )
+                    if not authorized:flags=0
+                if view and view!=4 and flags&SEND:view_sequences[(sequence+1)&0xffffffff]=read_id
                 if len(view_sequences)>8:view_sequences.clear()
 
                 if journal.exists() and phase!='unknown': flags=0
@@ -301,6 +590,7 @@ def main():
                 flags |= 0x20
                 if views and now-views.get('checked',0)<12: flags |= 0x40
                 sequence=(sequence+1)&0xffffffff
+                standby.register_frame_seq(sequence,view,flags,obsidian_frame)
                 packet=bytearray(frame(image,sequence,epoch,uptime+8000));struct.pack_into('<H',packet,6,flags);struct.pack_into('<I',packet,len(packet)-4,zlib.crc32(packet[:-4])&0xffffffff)
                 port.write(packet);last_frame=now
                 report.setdefault('frames',[]).append({'seq':sequence,'view':view,'crc32':struct.unpack_from('<I',packet,len(packet)-4)[0],'imageSha256':hashlib.sha256(image.tobytes()).hexdigest()});report['frames']=report['frames'][-8:]

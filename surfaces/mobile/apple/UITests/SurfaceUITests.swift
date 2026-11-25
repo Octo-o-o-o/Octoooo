@@ -2,12 +2,40 @@ import XCTest
 final class SurfaceUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
     @MainActor private func navigate(_ title: String, in app: XCUIApplication) {
-        let menu = app.buttons["page-menu"]
-        XCTAssertTrue(menu.waitForExistence(timeout: 10)); menu.tap()
-        let item = app.sheets["切换页面"].buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 5)); item.tap()
-        let selected=expectation(for:NSPredicate(format:"label == %@","切换页面，当前"+title),evaluatedWith:menu)
-        wait(for:[selected],timeout:5)
+        let tabID: String = switch title {
+        case "用量": "tab-usage"
+        case "事项": "tab-inbox"
+        case "我的": "tab-personal"
+        case "消耗": "tab-consumption"
+        case "设置": "tab-settings"
+        case "待机", "首页": "tab-standby"
+        default: "tab-usage"
+        }
+        if app.buttons["standby-exit"].exists && tabID != "tab-standby" {
+            app.buttons["standby-exit"].tap()
+        }
+        if tabID == "tab-standby" {
+            if app.otherElements["lock-screen"].exists { return }
+            let railStandby = app.buttons["tab-standby"]
+            if railStandby.waitForExistence(timeout: 2), railStandby.isHittable {
+                railStandby.tap()
+            } else {
+                let settings = app.buttons["tab-settings"].firstMatch
+                XCTAssertTrue(settings.waitForExistence(timeout: 10))
+                settings.tap()
+                let enterStandby = app.buttons["settings-enter-standby"]
+                for _ in 0..<6 where !enterStandby.isHittable { app.swipeUp() }
+                XCTAssertTrue(enterStandby.waitForExistence(timeout: 5))
+                enterStandby.tap()
+            }
+            XCTAssertTrue(app.otherElements["lock-screen"].waitForExistence(timeout: 5))
+            return
+        }
+        let target = app.buttons[tabID].firstMatch
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "Missing navigation tab \(tabID) for \(title)")
+        target.tap()
+        let selected = expectation(for: NSPredicate(format: "selected == true"), evaluatedWith: target)
+        wait(for: [selected], timeout: 5)
     }
     @MainActor private func finishPairing(in app: XCUIApplication) {
         let done = app.buttons["pairing-done"]
@@ -268,9 +296,9 @@ final class SurfaceUITests: XCTestCase {
     @MainActor func testPairingSuccessReturnsToHomeAfterConfirmation() {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()
         finishPairing(in: app)
-        let menu = app.buttons["page-menu"]
-        XCTAssertTrue(menu.waitForExistence(timeout: 10))
-        XCTAssertEqual(menu.label, "切换页面，当前用量")
+        let usageTab = app.buttons["tab-usage"].firstMatch
+        XCTAssertTrue(usageTab.waitForExistence(timeout: 10))
+        XCTAssertTrue(usageTab.isSelected)
     }
     @MainActor func testSyntheticGatewayDisconnectReconnectKeepsBinding() async throws {
         let app = XCUIApplication(); app.launchArguments = ["--mock-gateway", "--endpoint", "http://127.0.0.1:19341"]; app.launch()

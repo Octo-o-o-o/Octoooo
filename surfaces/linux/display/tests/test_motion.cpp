@@ -72,10 +72,11 @@ public:
             window.prefs_.font_step = step;
             apply_font_scale(step);
             window.draw_settings(&painter, 1280, 800);
-            check(window.motion_btn_.bottom() < 800 - kNav, "background setting must remain above navigation");
+            check(window.motion_btn_.left() >= kRail && window.motion_btn_.bottom() <= kContentBottom,
+                  "background setting must remain inside content area beside left rail");
             window.draw_motion_picker(&painter, 1280, 800);
             for (const auto& card : window.motion_cards_) {
-                check(card.width() > 0 && card.height() > 0 && card.bottom() < 800 - kNav,
+                check(card.width() > 0 && card.height() > 0 && card.left() >= kRail && card.bottom() <= kContentBottom,
                       "all motion presets must remain inside picker");
             }
         }

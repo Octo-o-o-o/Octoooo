@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
+import { image } from '@kit.ImageKit';
 import { media } from '@kit.MediaKit';
 
 const PHOTO_EXT: string[] = ['.jpg', '.jpeg', '.png', '.webp'];
@@ -50,6 +51,7 @@ class LibraryRoots {
 export class DisplayLibrary {
   photos: string[] = [];
   cover: string = '';
+  coverLuma: number = 0.28;
   tracks: string[] = [];
   folders: string[] = [];
   track = '';
@@ -149,8 +151,44 @@ export class DisplayLibrary {
 
   private setPhoto(index: number): void {
     this.photoIndex = ((index % this.photos.length) + this.photos.length) % this.photos.length;
-    try { this.cover = fileUri.getUriFromPath(this.photos[this.photoIndex]); }
-    catch (_) { this.cover = this.photos[this.photoIndex]; }
+    const rawPath = this.photos[this.photoIndex];
+    try { this.cover = fileUri.getUriFromPath(rawPath); }
+    catch (_) { this.cover = rawPath; }
+    this.sampleCoverLuma(rawPath);
+  }
+
+  private sampleCoverLuma(path: string): void {
+    try {
+      const src = image.createImageSource(path);
+      const opts: image.DecodingOptions = {
+        desiredSize: { width: 16, height: 16 },
+        desiredPixelFormat: image.PixelMapFormat.RGBA_8888
+      };
+      src.createPixelMap(opts).then((pm: image.PixelMap): void => {
+        const buf = new ArrayBuffer(16 * 16 * 4);
+        pm.readPixelsToBuffer(buf).then((): void => {
+          const bytes = new Uint8Array(buf);
+          let sum = 0;
+          for (let i = 0; i < bytes.length; i += 4) {
+            const r = bytes[i] / 255;
+            const g = bytes[i + 1] / 255;
+            const b = bytes[i + 2] / 255;
+            const rl = r <= 0.04045 ? r / 12.92 : Math.pow((r + 0.055) / 1.055, 2.4);
+            const gl = g <= 0.04045 ? g / 12.92 : Math.pow((g + 0.055) / 1.055, 2.4);
+            const bl = b <= 0.04045 ? b / 12.92 : Math.pow((b + 0.055) / 1.055, 2.4);
+            sum += 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
+          }
+          pm.release();
+          src.release();
+          if (this.photos.length > 0 && this.photos[this.photoIndex] === path) {
+            this.coverLuma = sum / 256;
+            this.emit();
+          }
+        }).catch((): void => { pm.release(); src.release(); });
+      }).catch((): void => { src.release(); });
+    } catch (_) {
+      this.coverLuma = 0.28;
+    }
   }
 
   private applyTrack(start: boolean): void {

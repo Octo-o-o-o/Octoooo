@@ -2,13 +2,13 @@
 package org.octoooo.r6
 object AnyviaUiColors {
  object Light {
-  const val Canvas = 0xFFF7F5F0L
-  const val Surface = 0xFFFFFDFAL
-  const val Inset = 0xFFF0EDE5L
+  const val Canvas = 0xFFFAF9F6L
+  const val Surface = 0xFFFFFFFFL
+  const val Inset = 0xFFF4F2EDL
   const val Text = 0xFF202320L
   const val Muted = 0xFF5E625DL
-  const val Border = 0xFFDCDED5L
-  const val ControlBorder = 0xFF82897FL
+  const val Border = 0xFFD3D2CAL
+  const val ControlBorder = 0xFF7F837CL
   const val Action = 0xFFA65336L
   const val OnAction = 0xFFFFFFFFL
   const val ActionHover = 0xFF91452DL
@@ -16,41 +16,41 @@ object AnyviaUiColors {
   const val Link = 0xFF92482FL
   const val Selection = 0xFFF4E8E1L
   const val OnSelection = 0xFF92482FL
-  const val Focus = 0xFFA65336L
-  const val Success = 0xFF2B6B47L
-  const val Warning = 0xFF885915L
-  const val Error = 0xFFB13F42L
-  const val Information = 0xFF356188L
-  const val InformationSoft = 0xFFEAF0F7L
-  const val SuccessSoft = 0xFFEAF3ECL
-  const val ErrorSoft = 0xFFF9EBEBL
+  const val Focus = 0xFF92482FL
+  const val Success = 0xFF27714CL
+  const val Warning = 0xFF8F5E14L
+  const val Error = 0xFFA93938L
+  const val Information = 0xFF2F5CB8L
+  const val InformationSoft = 0xFFE6EEFBL
+  const val SuccessSoft = 0xFFE4F4ECL
+  const val ErrorSoft = 0xFFFBE7E7L
   const val Faint = 0xFF686C66L
-  const val WarningSoft = 0xFFFAF0DDL
+  const val WarningSoft = 0xFFFBEEDCL
  }
  object Dark {
-  const val Canvas = 0xFF171C18L
-  const val Surface = 0xFF232723L
-  const val Inset = 0xFF2B302BL
-  const val Text = 0xFFEDEEE6L
-  const val Muted = 0xFFADB5A9L
-  const val Border = 0xFF41483FL
-  const val ControlBorder = 0xFF778370L
+  const val Canvas = 0xFF262321L
+  const val Surface = 0xFF2F2C2AL
+  const val Inset = 0xFF373330L
+  const val Text = 0xFFF0EDE8L
+  const val Muted = 0xFFADA7A0L
+  const val Border = 0xFF5E5854L
+  const val ControlBorder = 0xFF88817BL
   const val Action = 0xFFD99A7CL
   const val OnAction = 0xFF202320L
   const val ActionHover = 0xFFE5AD91L
   const val ActionPressed = 0xFFC98565L
   const val Link = 0xFFE5AD91L
-  const val Selection = 0xFF3B2B25L
-  const val OnSelection = 0xFFD99A7CL
-  const val Focus = 0xFFD99A7CL
-  const val Success = 0xFF77C99BL
-  const val Warning = 0xFFE8BD70L
-  const val Error = 0xFFF09C9CL
-  const val Information = 0xFF9CC4ECL
-  const val InformationSoft = 0xFF233345L
-  const val SuccessSoft = 0xFF20392BL
-  const val ErrorSoft = 0xFF3D2526L
-  const val Faint = 0xFFADB5A9L
-  const val WarningSoft = 0xFF382F1EL
+  const val Selection = 0xFF3A2C26L
+  const val OnSelection = 0xFFE5AD91L
+  const val Focus = 0xFFE5AD91L
+  const val Success = 0xFF74CBA0L
+  const val Warning = 0xFFF4B96BL
+  const val Error = 0xFFEE9A99L
+  const val Information = 0xFFA9C4F4L
+  const val InformationSoft = 0xFF313641L
+  const val SuccessSoft = 0xFF323C34L
+  const val ErrorSoft = 0xFF443533L
+  const val Faint = 0xFFADA7A0L
+  const val WarningSoft = 0xFF453A2CL
  }
 }

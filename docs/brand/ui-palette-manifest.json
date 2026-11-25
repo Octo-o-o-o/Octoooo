@@ -1,55 +1,55 @@
 {
   "schema": 1,
   "source": "ui-palette.json",
-  "sha256": "9421461a9cd98fd880d378275a0c3889990a6017993cfb5977603f06b5e5c49c",
+  "sha256": "fabddad4d784323db07fdb9f72b0fcac71ba8ee0f0669e327a7991de8c27d8ae",
   "outputs": [
     {
       "path": "apps/web/src/shared/ui-palette.generated.css",
-      "sha256": "2dae89fdb7d6edaf6d1234f93b67153739b8e6862e35a78fc971515a1bfd166b"
+      "sha256": "0ee00a3fa09f893b77accb29e1c13c7e9f265fef2cb2a8bae6fe31e45704d489"
     },
     {
       "path": "web/ui-palette.css",
-      "sha256": "2dae89fdb7d6edaf6d1234f93b67153739b8e6862e35a78fc971515a1bfd166b"
+      "sha256": "0ee00a3fa09f893b77accb29e1c13c7e9f265fef2cb2a8bae6fe31e45704d489"
     },
     {
       "path": "apps/web/legacy/ui-palette.css",
-      "sha256": "2dae89fdb7d6edaf6d1234f93b67153739b8e6862e35a78fc971515a1bfd166b"
+      "sha256": "0ee00a3fa09f893b77accb29e1c13c7e9f265fef2cb2a8bae6fe31e45704d489"
     },
     {
       "path": "apps/web/src/shared/ui-palette-auto.generated.css",
-      "sha256": "4fa245c61ca26db187d9aad4ed7f4d49ac49178c2751844328cc91acf3110254"
+      "sha256": "cec065d6efe67e418eb2ad6578d4279b9372378e243e0efea9c664825fb81e1b"
     },
     {
       "path": "anyvia-site/ui-palette.generated.css",
-      "sha256": "0d96b1c4ef2ca26749a070625310af81e479758a7c18de452048584adfaa5c18"
+      "sha256": "550409cd45b4e27cc5628c6c9832343d5addad6e8ad4ab2c4fded74897b2ca5d"
     },
     {
       "path": "surfaces/desktop/windows/Anyvia/UiPalette.generated.cs",
-      "sha256": "8181cb70dffb7dd1ed62f8f9462d2f30118bbade1f413e33bd53d1112b51b9a8"
+      "sha256": "1e11970dbdfb5e0b32db0134395ad242e75903bd27ba88727570cef2598f1d54"
     },
     {
       "path": "surfaces/mobile/apple/App/UiPalette.generated.swift",
-      "sha256": "bdba003af4cc7eeeff3a0d607a502f57f9be4c598f3d1aea716794b192858b9d"
+      "sha256": "9aa78b577516f29d940e3c0a8cd8e4a0b465f640813e071f0916ea9054c957f5"
     },
     {
       "path": "surfaces/desktop/macos/UiPalette.generated.swift",
-      "sha256": "bdba003af4cc7eeeff3a0d607a502f57f9be4c598f3d1aea716794b192858b9d"
+      "sha256": "9aa78b577516f29d940e3c0a8cd8e4a0b465f640813e071f0916ea9054c957f5"
     },
     {
       "path": "surfaces/mobile/android/app/src/main/java/org/octoooo/r6/UiPalette.generated.kt",
-      "sha256": "e65348cf538d96795cc5ece43edfc91b3efab9e8af4478b84b038084f9ab8024"
+      "sha256": "070302b7739291018afb35fa7a845f5a33d9fdb9f0c5ccfc27e252277a392ead"
     },
     {
       "path": "surfaces/mobile/harmonyos/entry/src/main/ets/UiPalette.generated.ets",
-      "sha256": "3e60330e58b39b19062b1796cd351aa45b868e23908254a8cc34e4dc307891e8"
+      "sha256": "e96b6a19d2eb312927b4ef1d4995acade69edd111913c51d1bc739a01583c58b"
     },
     {
       "path": "surfaces/linux/display/src/ui/UiPalette.generated.h",
-      "sha256": "1653191d000c2a1d24cd23a983a5f7d827e1632737690702cb7a708c96b1a279"
+      "sha256": "6d392f0d7942a91835dd1682dda255527e052d526be188267ea6d89f9b702244"
     },
     {
       "path": "firmware/tab5/main/ui_palette.generated.h",
-      "sha256": "697841ec3381ca9cf47c4879f56c57c6198ea84d80550be845471683661cbd15"
+      "sha256": "ba78d86fb1c7a1a8be50f610b247b6cc45bdf1e2773577faac93785c64e209e6"
     }
   ]
 }

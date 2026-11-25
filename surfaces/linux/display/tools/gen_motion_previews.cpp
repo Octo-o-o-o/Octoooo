@@ -5,6 +5,7 @@
 // 组件几何与 main.cpp 保持同步；main.cpp 版式改动时须同步更新本文件并重出图。
 // 品牌图标从 /var/lib/anyvia-display/marks 加载（生成环境先安装 assets/marks）。
 #include "ui/AgentMark.h"
+#include "ui/DisplayFont.h"
 #include "ui/DisplaySkin.h"
 #include "ui/StandbyMotion.h"
 
@@ -53,13 +54,8 @@ struct Tone {
 };
 
 QFont raw_face(int px, QFont::Weight weight = QFont::Normal) {
-    QFont font(QStringLiteral("WenQuanYi Micro Hei"));
-    font.setPixelSize(px);
     if (weight < QFont::Normal) weight = QFont::Normal;
-    font.setWeight(weight);
-    font.setHintingPreference(QFont::PreferFullHinting);
-    font.setStyleStrategy(static_cast<QFont::StyleStrategy>(QFont::PreferFullHinting | QFont::NoSubpixelAntialias));
-    return font;
+    return anyvia::display::ui_font(px, weight);
 }
 
 void fill_round(QPainter* p, const QRect& rect, const QColor& color, int radius) {
@@ -67,7 +63,6 @@ void fill_round(QPainter* p, const QRect& rect, const QColor& color, int radius)
     p->setPen(Qt::NoPen);
     p->setBrush(color);
     p->drawRoundedRect(rect, radius, radius);
-    p->setRenderHint(QPainter::Antialiasing, false);
 }
 
 // 确定性伪随机（与 StandbyMotion.cpp 相同）：静态示意图里星点/光斑不抖。
@@ -176,7 +171,6 @@ void draw_motion_usage(QPainter* p, const QRect& area, const Tone& tone) {
         p->setPen(Qt::NoPen);
         p->setBrush(brand);
         p->drawEllipse(QPointF(area.left() + 3, y + row_h / 2 - 4), 3, 3);
-        p->setRenderHint(QPainter::Antialiasing, false);
         p->setFont(raw_face(15));
         p->setPen(tone.secondary);
         p->drawText(QRect(area.left() + 14, y, 96, row_h), Qt::AlignVCenter | Qt::AlignLeft,
@@ -221,7 +215,6 @@ void draw_motion_tasks_list(QPainter* p, const QRect& area, const Tone& tone) {
         p->setPen(Qt::NoPen);
         p->setBrush(status_tone(QString::fromLatin1(task.status), tone));
         p->drawEllipse(QPointF(area.left() + 3, y + row_h / 2 - 4), 2.5, 2.5);
-        p->setRenderHint(QPainter::Antialiasing, false);
         p->setFont(raw_face(15));
         p->setPen(done ? tone.quiet : tone.secondary);
         p->drawText(QRect(area.left() + 14, y, area.width() - 96 - 14, row_h), Qt::AlignVCenter | Qt::AlignLeft,
@@ -248,7 +241,6 @@ void draw_motion_tasks_card(QPainter* p, const QRect& rect, const Tone& tone, bo
     p->setPen(Qt::NoPen);
     p->setBrush(live);
     p->drawEllipse(QPointF(rect.left() + 26, rect.top() + 27), 3, 3);
-    p->setRenderHint(QPainter::Antialiasing, false);
     QFont title_f = raw_face(14);
     title_f.setLetterSpacing(QFont::AbsoluteSpacing, 3.2);
     p->setFont(title_f);
@@ -263,7 +255,6 @@ void draw_motion_tasks_card(QPainter* p, const QRect& rect, const Tone& tone, bo
         p->setPen(Qt::NoPen);
         p->setBrush(status_tone(QString::fromLatin1(task.status), tone));
         p->drawEllipse(QPointF(rect.left() + 27, y + row_h / 2 - 3), 2.5, 2.5);
-        p->setRenderHint(QPainter::Antialiasing, false);
         p->setFont(raw_face(15));
         p->setPen(done ? tone.quiet : tone.ink);
         p->drawText(QRect(rect.left() + 38, y, rect.width() - 116 - 56, row_h), Qt::AlignVCenter | Qt::AlignLeft,
@@ -361,7 +352,6 @@ void draw_layers(QPainter* p, const QRect& box, bool crossed, const QColor& colo
         y -= slab_h + 1.6;
     }
     if (crossed) p->drawLine(QPointF(icon.left() + 1, icon.bottom() - 1), QPointF(icon.right() - 1, icon.top() + 1));
-    p->setRenderHint(QPainter::Antialiasing, false);
 }
 
 void draw_transport(QPainter* p, const QRect& box, int kind, const QColor& color) {
@@ -383,7 +373,6 @@ void draw_transport(QPainter* p, const QRect& box, int kind, const QColor& color
         p->drawPolygon(tri);
         p->drawRoundedRect(QRectF(icon.right() - 5, icon.top() + 4, 3, icon.height() - 8), 1, 1);
     }
-    p->setRenderHint(QPainter::Antialiasing, false);
 }
 
 void draw_eq(QPainter* p, const QRect& box, const QColor& color) {
@@ -501,7 +490,6 @@ void render_left(QPainter* p, const QTime& now) {
     p->setPen(Qt::NoPen);
     p->setBrush(kAccent);
     p->drawEllipse(QPointF(tip_x, sec_y + 1), 2.5, 2.5);
-    p->setRenderHint(QPainter::Antialiasing, false);
     draw_motion_usage(p, QRect(72, kContentBottom - 168, 400, 168), tone);
     draw_motion_tasks_card(p, QRect(kW - 72 - 404, 112, 404, kContentBottom - 112), tone, false);
 }
@@ -625,7 +613,7 @@ int main(int argc, char** argv) {
         QImage img(kW, kH, QImage::Format_RGB32);
         img.fill(qc(kPal.bg));
         QPainter p(&img);
-        p.setRenderHint(QPainter::TextAntialiasing, false);
+        anyvia::display::enable_crisp_render(&p);
         const QTime now = QTime::fromString(QString::fromLatin1(preset.time), QStringLiteral("HH:mm"));
         anyvia::display::draw_standby_motion(&p, kW, kH, preset.motion, preset.t, kPal);
         switch (preset.motion) {

@@ -10,7 +10,7 @@ class DirectPushClient(
     private val allowEmulator: Boolean,
     private val loadBinding: () -> DeviceCredentials?,
     private val isActive: () -> Boolean,
-    private val onUnreadActivity: (String) -> Unit,
+    private val onUnreadActivity: (DisplayAmbient.WatchMirrorNotification) -> Unit,
     private val onRevoked: () -> Unit,
     private val onStopRequested: () -> Unit,
 ) {
@@ -118,12 +118,9 @@ class DirectPushClient(
                     scope.launch { checkSnapshotUnread(binding, endpoint, g) }
                 }
             }
-            "activity.created" -> {
+            "activity.created", "activity.updated" -> {
                 val activity = message.optJSONObject("activity") ?: return
-                if (activity.optString("status") == "unread") {
-                    val id = activity.optString("id")
-                    if (id.isNotEmpty()) onUnreadActivity(id)
-                }
+                DisplayAmbient.watchMirrorFromActivityJson(activity)?.let(onUnreadActivity)
             }
             "error" -> {
                 when (message.optString("code")) {
@@ -162,9 +159,7 @@ class DirectPushClient(
                 if (row.optString("kind") != "activity") continue
                 val id = row.optString("id")
                 val value = row.optJSONObject("value") ?: continue
-                if (id.isNotEmpty() && value.optString("status") == "unread" && value.isNull("read_at")) {
-                    onUnreadActivity(id)
-                }
+                DisplayAmbient.watchMirrorFromActivityJson(value, fallbackId = id)?.let(onUnreadActivity)
             }
         }
     }

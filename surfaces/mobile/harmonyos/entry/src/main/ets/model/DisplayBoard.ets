@@ -201,16 +201,16 @@ export function usagePercent(item: SyncItem): number {
 export function usageValueText(item: SyncItem): string {
   if (text(item, 'window').startsWith('money:')) {
     const amount = num(item, 'value');
-    return Number.isFinite(amount) && amount >= 0 ? `${text(item, 'window').endsWith(':usd') ? '$' : '¥'}${amount.toFixed(2)}` : '未知';
+    return Number.isFinite(amount) && amount >= 0 ? `${text(item, 'window').endsWith(':usd') ? '$' : '¥'}${amount.toFixed(2)}` : '--';
   }
   if (text(item, 'metric') === 'token_count') {
     const n = Math.round(num(item, 'value'));
-    if (!Number.isFinite(n) || n < 0) return '未知';
+    if (!Number.isFinite(n) || n < 0) return '--';
     if (n >= 10000) return `${Math.round(n / 10000)} 万 token`;
     return `${n} token`;
   }
   const value = usagePercent(item);
-  return Number.isFinite(value) ? `${Math.round(value)}%` : '—';
+  return Number.isFinite(value) && value >= 0 ? `${Math.round(value)}%` : '--';
 }
 
 export function usageCardValueText(item: SyncItem): string {
@@ -562,6 +562,19 @@ export function activityClosed(item: SyncItem): boolean {
   return status === 'read' || status === 'dismissed' || (item.value.read_at !== null && item.value.read_at !== undefined);
 }
 
+export function waitingActivityCount(activities: SyncItem[], sources: SyncItem[]): number {
+  const waitingActs = activities.filter((item: SyncItem): boolean => {
+    if (activityClosed(item)) return false;
+    const st = text(item, 'status');
+    return st === 'waiting' || st === 'needs_attention' || st === 'action_required' || st === 'hitl';
+  }).length;
+  const waitingSrc = sourceTaskGroups(sources).filter((g: SourceTaskGroup): boolean => {
+    const st = familyStatus(g);
+    return st === 'needs_attention' || st === 'waiting';
+  }).length;
+  return Math.max(waitingActs, waitingSrc);
+}
+
 export function relativeTime(stamp: string, now: number = Date.now()): string {
   const at = Date.parse(stamp);
   if (!Number.isFinite(at)) return '';
@@ -682,6 +695,23 @@ export function portraitUsageWidth(metrics: LockMetrics, stacked: boolean): numb
   return clampMetric(content - metrics.timeWidth - 28, 176, 260);
 }
 
+export function folioUsageWidth(metrics: LockMetrics): number {
+  if (metrics.landscape) return Math.round(clampMetric(metrics.width * 0.24, 210, 260));
+  return Math.round(portraitUsageWidth(metrics, true));
+}
+
+export function folioArtGap(metrics: LockMetrics): number {
+  if (!metrics.landscape) return 24;
+  return Math.max(24, Math.round(metrics.width * 0.28));
+}
+
+export function folioTaskWidth(metrics: LockMetrics): number {
+  const content = Math.max(220, metrics.width - metrics.insetX - metrics.insetEnd);
+  if (!metrics.landscape) return Math.round(content);
+  const avail = content - folioUsageWidth(metrics) - folioArtGap(metrics);
+  return Math.round(clampMetric(avail, 220, 360));
+}
+
 export function weatherWord(code: number): string {
   if (code === 0 || code === 1) return '晴';
   if (code === 2) return '多云';
@@ -716,19 +746,27 @@ export function formatPairingCode(code: string): string {
   return digits.length === 6 ? `${digits.slice(0, 3)}  ${digits.slice(3)}` : code;
 }
 
+export function clockSynced(now: Date = new Date()): boolean {
+  return now.getFullYear() >= 2025;
+}
+
 export function nowClock(now: Date = new Date()): string {
+  if (!clockSynced(now)) return '--:--';
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
 export function nowDate(now: Date = new Date()): string {
+  if (!clockSynced(now)) return '等待校时';
   return `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
 export function nowLockDate(now: Date = new Date()): string {
-  return `${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+  if (!clockSynced(now)) return '等待校时';
+  return `${now.getMonth() + 1}月${now.getDate()}日`;
 }
 
 export function nowWeekday(now: Date = new Date()): string {
+  if (!clockSynced(now)) return '';
   return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()];
 }
 

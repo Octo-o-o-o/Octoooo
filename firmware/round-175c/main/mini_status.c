@@ -73,40 +73,39 @@ void mini_status_copy(mini_status_t *out) {
 void mini_status_draw(lv_event_t *event) {
     mini_status_t s; mini_status_copy(&s);
     lv_layer_t *layer=lv_event_get_layer(event);
-    /* Entire 48px mark is inside the circular glass, 17px from its rim.
-     * Host headers reserve x=329..381, y=58..110 on every business view. */
-    const int cx=355,cy=84;
-    const lv_color_t ink=lv_color_hex(0xf7f5f0),muted=lv_color_hex(0x7f8a80);
-    const lv_color_t battery=!s.battery_known?muted:lv_color_hex(s.charging?0x7cad8c:
-        s.battery_percent<=10?0xd77666:s.battery_percent<=20?0xd5b873:0xf7f5f0);
-    lv_draw_rect_dsc_t rect;lv_draw_rect_dsc_init(&rect);
-    rect.radius=LV_RADIUS_CIRCLE;rect.bg_color=lv_color_hex(0x202320);
-    lv_area_t area={cx-24,cy-24,cx+23,cy+23};lv_draw_rect(layer,&rect,&area);
+    /* Frameless RimArcGauge centered on the 466x466 round screen (233, 233):
+     * 60-degree top-rim arc (240..300 deg in LVGL clockwise angles, 270 = 12 o'clock)
+     * at r=223, width=5px, plus a 6px link status dot at (233, 22). */
+    const int cx=233,cy=233,radius=223;
+    const lv_color_t muted=lv_color_hex(0x88817b);
+    const lv_color_t green=lv_color_hex(s.usb_connected?0x27714c:0x74cba0);
+    const lv_color_t amber=lv_color_hex(s.usb_connected?0x8f5e14:0xf4b96b);
+    const lv_color_t red=lv_color_hex(s.usb_connected?0xa93938:0xee9a99);
+    const lv_color_t copper=lv_color_hex(s.usb_connected?0xa65336:0xd99a7c);
+    const lv_color_t battery=!s.battery_known?muted:(s.charging?green:
+        s.battery_percent<=10?red:s.battery_percent<=20?amber:copper);
     lv_draw_arc_dsc_t arc;lv_draw_arc_dsc_init(&arc);
-    arc.center=(lv_point_t){cx,cy};arc.radius=21;arc.width=3;arc.rounded=true;
-    arc.start_angle=135;arc.end_angle=405;arc.color=ink;arc.opa=LV_OPA_20;lv_draw_arc(layer,&arc);
+    arc.center=(lv_point_t){cx,cy};arc.radius=radius;arc.width=5;arc.rounded=true;
+    arc.start_angle=240;arc.end_angle=300;arc.color=muted;arc.opa=LV_OPA_30;lv_draw_arc(layer,&arc);
     arc.color=battery;arc.opa=LV_OPA_COVER;
-    if(s.battery_known) {arc.end_angle=135+LV_MAX(3,s.battery_percent*270/100);lv_draw_arc(layer,&arc);}
-    else for(int i=0;i<5;++i){arc.start_angle=135+i*56;arc.end_angle=arc.start_angle+24;lv_draw_arc(layer,&arc);}
-    /* USB plug, not fictitious radio bars. Bright means a fresh authenticated
-     * gateway projection; muted/dash means unconfirmed; slash means unavailable. */
-    rect.radius=2;rect.bg_color=s.usb_connected && s.gateway_ok?ink:muted;
-    area=(lv_area_t){cx-7,cy-6,cx+7,cy+4};lv_draw_rect(layer,&rect,&area);
-    lv_draw_line_dsc_t line;lv_draw_line_dsc_init(&line);
-    line.color=rect.bg_color;line.width=2;line.round_start=line.round_end=true;
-    for(int i=-1;i<=1;i+=2){line.p1=(lv_point_precise_t){cx+i*4,cy-10};line.p2=(lv_point_precise_t){cx+i*4,cy-6};lv_draw_line(layer,&line);}
-    line.p1=(lv_point_precise_t){cx,cy+4};line.p2=(lv_point_precise_t){cx,cy+10};lv_draw_line(layer,&line);
-    if(!s.usb_connected || (s.gateway_known && !s.gateway_ok)) {
-        line.color=ink;line.p1=(lv_point_precise_t){cx-10,cy-10};line.p2=(lv_point_precise_t){cx+10,cy+10};lv_draw_line(layer,&line);
-    } else if(!s.gateway_known) {
-        line.p1=(lv_point_precise_t){cx-3,cy+13};line.p2=(lv_point_precise_t){cx+3,cy+13};lv_draw_line(layer,&line);
+    if(s.battery_known) {
+        if(s.battery_percent>0) {
+            const int sweep=(s.battery_percent*60+50)/100;
+            arc.end_angle=240+LV_MIN(60,LV_MAX(2,sweep));
+            lv_draw_arc(layer,&arc);
+        }
+    } else {
+        for(int i=0;i<5;++i){arc.start_angle=240+i*13;arc.end_angle=arc.start_angle+8;lv_draw_arc(layer,&arc);}
     }
-    line.color=battery;
-    if(s.charging) {
-        const lv_point_precise_t bolt[]={{cx+2,cy+13},{cx-2,cy+18},{cx+2,cy+18},{cx-2,cy+23}};
-        for(int i=0;i<3;++i){line.p1=bolt[i];line.p2=bolt[i+1];lv_draw_line(layer,&line);}
-    } else if(!s.battery_known) {
-        line.p1=(lv_point_precise_t){cx-3,cy+20};line.p2=(lv_point_precise_t){cx+3,cy+20};lv_draw_line(layer,&line);
+    lv_draw_rect_dsc_t dot;lv_draw_rect_dsc_init(&dot);
+    dot.radius=LV_RADIUS_CIRCLE;
+    if(s.gateway_ok) {
+        dot.bg_color=green;dot.bg_opa=LV_OPA_COVER;
+    } else if(s.usb_connected) {
+        dot.bg_color=amber;dot.bg_opa=LV_OPA_COVER;
+    } else {
+        dot.bg_opa=LV_OPA_TRANSP;dot.border_width=2;dot.border_color=muted;dot.border_opa=LV_OPA_80;
     }
+    lv_area_t dot_area={cx-3,22-3,cx+2,22+2};lv_draw_rect(layer,&dot,&dot_area);
     portENTER_CRITICAL(&lock);++drawn;portEXIT_CRITICAL(&lock);
 }
