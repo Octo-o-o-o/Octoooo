@@ -911,7 +911,7 @@ private:
                 const auto ref=previews[i].ref;
                 const auto metadata=QStringLiteral("%1\n文件 %2\n原版本 %3\nSHA256 %4\n许可 %5 / v%6\n到期 %7")
                     .arg(ref["title"].toString(),ref["fileName"].toString(),ref["versionId"].toString(),ref["sha256"].toString(),ref["grantId"].toString(),QString::number(ref["grantRevision"].toDouble(),'f',0),QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(ref["expiresAt"].toDouble())).toString("yyyy-MM-dd HH:mm:ss"));
-                artifact_text_pages_[i]=paginate_text(artifact_metadata_?metadata:previews[i].text,face(count==2?20:28),column-24,h-384);
+                artifact_text_pages_[i]=paginate_text(artifact_metadata_?metadata:previews[i].text,face(count==2?24:28),column-24,h-384);
             }
         }
         int text_pages=1;
@@ -927,7 +927,7 @@ private:
             } else {
                 text_pages=qMax(text_pages,artifact_text_pages_[i].size());
                 const int page=qMin(artifact_text_page_,artifact_text_pages_[i].size()-1);
-                p->setPen(paper);p->setFont(face(count==2?20:28));
+                p->setPen(paper);p->setFont(face(count==2?24:28));
                 p->drawText(content,Qt::AlignLeft|Qt::AlignTop|Qt::TextWordWrap,artifact_text_pages_[i].value(page));
             }
         }
@@ -1316,7 +1316,7 @@ private:
     void handle_tap(const QPoint& pt, int w, int h) {
         privacy_idle_ms_ = 0;
         if (session_->pairing_completed()) {
-            if (pair_btn_.contains(pt)) { session_->acknowledge_pairing(); public_standby_ = false; page_ = coerce_page(Page::Usage); }
+            if (pair_btn_.contains(pt)) { session_->acknowledge_pairing(); open_navigation(coerce_page(Page::Usage)); }
             return;
         }
         if (public_standby_ || ambient_studio_.editing()) {

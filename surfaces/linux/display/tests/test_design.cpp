@@ -150,7 +150,7 @@ public:
         check(window.standby_presence_rect_.isEmpty()&&window.standby_presence_label_==QStringLiteral("· 等待重连"),"E5 >30s paired disconnect shows muted reconnect hint without clickable count");
         window.disconnected_since_ms_=0;
         anyvia::display::SpeechOutputTest::desk_fixtures(window.session_);
-        window.public_standby_=false;window.page_=Page::Usage;
+        window.open_navigation(Page::Usage);
         capture("08-usage",[&](QPainter* p){window.draw_page(p,Page::Usage,1280,800);});
         check(window.usage_page_==0&&!window.usage_next_btn_.isEmpty(),"usage >4 providers shows pagination instead of 3-4 cramped columns");
         window.handle_tap(window.usage_next_btn_.center(),1280,800);
