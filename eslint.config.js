@@ -113,7 +113,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["web/**/*.js", "apps/web/legacy/**/*.js", "docs/device-surface-kit/html/**/*.js", "anyvia-site/**/*.js", "design-demos/2026-10-11-website/**/*.js"],
+    files: ["web/**/*.js", "apps/web/legacy/**/*.js", "docs/device-surface-kit/html/**/*.js", "anyvia-site/**/*.js", "design-demos/2026-10-11-website/**/*.js", "design-demos/2026-11-21-anyvia-website-redesign/**/*.js"],
     languageOptions: {
       globals: {
         AbortController: "readonly",

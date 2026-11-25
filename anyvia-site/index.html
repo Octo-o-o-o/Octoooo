@@ -7,124 +7,1067 @@
 <meta name="theme-color" content="#F7F5F0">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Anyvia 手边 — 你的设备，你的 AI 分身</title>
-<meta name="description" content="让一台设备成为你的 AI 分身。Anyvia 连接你正在用的 Agent，携记忆与授权随处接续；个人资料与记录留在本地设备。">
+<title>Anyvia 手边 — 你的 AI，就在手边</title>
+<meta name="description" content="单人尺度的设备 × AI 织网。任何设备触达你已有的 Agent，回应只落当下最合适的一块屏，跨设备共享唯一权威已读状态，记忆与日志留在本地。">
 <link rel="canonical" href="https://anyvia.octoooo.com/">
 <link rel="icon" href="assets/favicon.svg?v=c94476159974" type="image/svg+xml">
 <link rel="icon" sizes="32x32" href="assets/favicon-32.png?v=57f56f42fb20" media="(prefers-color-scheme: light)">
 <link rel="icon" sizes="32x32" href="assets/favicon-32-dark.png?v=f42e13aeae97" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3b92d1416fce">
 <link rel="manifest" href="manifest.webmanifest?v=1">
-<meta property="og:title" content="Anyvia 手边 — 你的设备，你的 AI 分身">
-<meta property="og:description" content="驻留自有设备的个人 AI 分身：连接熟悉的 Agent，携记忆与授权随处接续。">
+<meta property="og:title" content="Anyvia 手边 — 你的 AI，就在手边">
+<meta property="og:description" content="任何设备，触达你的 Agent。单人自托管的设备 × AI 织网，一处已读，本地留存。">
 <meta property="og:image" content="https://anyvia.octoooo.com/assets/og.png?v=7db2123175e2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Anyvia 手边 — 驻留自有设备的个人 AI 分身">
+<meta property="og:image:alt" content="Anyvia 手边 — 任何设备，触达你的 Agent">
 <meta property="og:url" content="https://anyvia.octoooo.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Anyvia">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@yyyyyyyyxi">
-<meta name="twitter:title" content="Anyvia 手边 — 你的设备，你的 AI 分身">
-<meta name="twitter:description" content="驻留自有设备的个人 AI 分身：连接熟悉的 Agent，携记忆与授权随处接续。">
+<meta name="twitter:title" content="Anyvia 手边 — 你的 AI，就在手边">
+<meta name="twitter:description" content="任何设备，触达你的 Agent。单人自托管的设备 × AI 织网，一处已读，本地留存。">
 <meta name="twitter:image" content="https://anyvia.octoooo.com/assets/og.png?v=7db2123175e2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://octoooo.com/#organization","name":"OctoLab 千手实验室","url":"https://octoooo.com/","email":"octoooo@octoooo.com","sameAs":["https://github.com/Octo-o-o-o"]},{"@type":"WebSite","@id":"https://anyvia.octoooo.com/#website","name":"Anyvia 手边","url":"https://anyvia.octoooo.com/","description":"让一台自己的设备成为你的 AI 分身，带着记忆与授权，连接熟悉的 Agent。","inLanguage":["zh-CN","en"],"publisher":{"@id":"https://octoooo.com/#organization"}},{"@type":"SoftwareApplication","@id":"https://anyvia.octoooo.com/#software","name":"Anyvia 手边","applicationCategory":"ProductivityApplication","operatingSystem":"macOS, Windows, Linux, iOS, Android, HarmonyOS, Web","url":"https://anyvia.octoooo.com/","description":"驻留自有设备的单人尺度 AI 分身与跨设备 Agent 网关，数据留在本地 SQLite 与 JSONL。","author":{"@id":"https://octoooo.com/#organization"},"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://octoooo.com/#organization","name":"OctoLab 千手实验室","url":"https://octoooo.com/","email":"octoooo@octoooo.com","sameAs":["https://github.com/Octo-o-o-o"]},{"@type":"WebSite","@id":"https://anyvia.octoooo.com/#website","name":"Anyvia 手边","url":"https://anyvia.octoooo.com/","description":"单人尺度的设备 × AI 织网：任何设备触达你已有的 Agent，一处已读，数据留在本机。","inLanguage":["zh-CN","en"],"publisher":{"@id":"https://octoooo.com/#organization"}},{"@type":"SoftwareApplication","@id":"https://anyvia.octoooo.com/#software","name":"Anyvia 手边","applicationCategory":"ProductivityApplication","operatingSystem":"macOS, Windows, Linux, iOS, Android, HarmonyOS, Web","url":"https://anyvia.octoooo.com/","description":"单人自托管的跨设备 Agent 网关与注意力分发层，状态留在本地 SQLite 与 JSONL。","author":{"@id":"https://octoooo.com/#organization"},"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}]}</script>
 <script>(()=>{let theme='system',lang=/^zh/i.test(navigator.language||'zh')?'zh':'en';try{const t=localStorage.getItem('anyvia-theme');if(['light','dark','system'].includes(t))theme=t;const l=localStorage.getItem('anyvia-lang');if(['zh','en'].includes(l))lang=l;}catch{}const resolved=theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;const root=document.documentElement;root.dataset.themePreference=theme;root.dataset.theme=resolved;root.dataset.lang=lang;root.lang=lang==='en'?'en':'zh-CN';const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=resolved==='dark'?'#171C18':'#F7F5F0';})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=20261118">
-<link rel="stylesheet" href="refinements.css?v=20261118">
-<link rel="stylesheet" href="site.css?v=20261118">
-<link rel="stylesheet" href="brand-assets.css?v=20261118">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="brand-assets.css?v=20261121b">
 <link rel="stylesheet" href="ui-palette.generated.css?v=0d96b1c4ef2c">
+<link rel="stylesheet" href="site.css?v=20261121b">
 <link rel="stylesheet" href="ui-components.css?v=701452ddbf31">
-<link rel="stylesheet" href="brand-fx.css?v=20261118" media="print" onload="this.onload=null;this.media='all'">
-<noscript><link rel="stylesheet" href="brand-fx.css?v=20261118"></noscript>
+<link rel="stylesheet" href="brand-fx.css?v=20261121b" media="print" onload="this.onload=null;this.media='all'">
+<noscript><link rel="stylesheet" href="brand-fx.css?v=20261121b"></noscript>
 </head>
 <body>
+<div class="paper-grid-bg" aria-hidden="true"></div>
 <div class="octo-ambient" aria-hidden="true"></div>
-<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 14.8A8.5 8.5 0 0 1 9.2 3.7 8.5 8.5 0 1 0 20.3 14.8Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.61-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.44-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.57 9.57 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol></defs></svg>
-<a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header">
-  <div class="shell header">
-    <a class="brand" href="#home">
+
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 14.8A8.5 8.5 0 0 1 9.2 3.7 8.5 8.5 0 1 0 20.3 14.8Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.61-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.44-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.57 9.57 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7.5h16M4 16.5h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5M8.5 21.5h7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.6-2.9 7.9-7 9.5-4.1-1.6-7-4.9-7-9.5V6l7-3Z"/><path d="M9.2 12.2l2 2 3.8-4"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main" data-i18n="skip">跳到正文</a>
+
+<header class="site-header" id="top">
+  <div class="shell header-inner">
+    <a class="brand" href="#home" aria-label="Anyvia 手边">
       <span class="anyvia-site-mark" aria-hidden="true"><img class="mark-color" width="32" height="32" src="assets/brand/anyvia/A-small-color.svg?v=25388266b425" alt=""><img class="mark-reverse" width="32" height="32" src="assets/brand/anyvia/A-small-reverse.svg?v=87346815103d" alt=""></span>
-      <span>Anyvia</span>
-      <span class="brand-sub">手边</span>
+      <span class="brand-name">Anyvia</span>
+      <span class="brand-sub" data-i18n="brand.sub">手边</span>
     </a>
-    <nav id="site-nav" aria-label="主导航">
-      <a href="#agents">熟悉的 Agent</a>
-      <a href="#story">分身的一天</a>
-      <a href="#privacy">数据与隐私</a>
-      <a href="#reach">随处连接</a>
-      <a href="guide.html">接入指南</a>
+
+    <nav class="main-nav" id="site-nav" aria-label="主导航">
+      <a href="#agents" data-i18n="nav.agents">已有 Agent</a>
+      <a href="#theatre" data-i18n="nav.theatre">路由与已读</a>
+      <a href="#atlas" data-i18n="nav.atlas">设备图谱</a>
+      <a href="#sovereignty" data-i18n="nav.sovereignty">主权边界</a>
+      <a href="guide.html" data-i18n="nav.guide">接入指南</a>
     </nav>
+
     <div class="site-controls">
-      <button id="language" class="ctrl-pill" type="button" aria-label="Switch to English"><span>中</span><span>/</span><span class="inactive">EN</span></button>
-      <button id="theme-toggle" class="ctrl-icon" type="button" aria-label="切换为深色模式" aria-pressed="false"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
-      <a class="ctrl-pill github-pill" href="https://github.com/Octo-o-o-o/Octoooo" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="fill-ico" aria-hidden="true"><use href="#i-github"/></svg><span class="github-label">GitHub</span></a>
-      <button id="menu-toggle" class="ctrl-icon" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="菜单"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <button id="language" class="ctrl-btn mono" type="button" aria-label="Switch to English">
+        <span class="lang-zh">中</span><span class="sep">/</span><span class="lang-en">EN</span>
+      </button>
+      <button id="theme-toggle" class="ctrl-icon" type="button" aria-label="切换为深色模式" aria-pressed="false">
+        <svg class="ico-light" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="ico-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <a class="ctrl-btn gh-btn" href="https://github.com/Octo-o-o-o/Octoooo" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg aria-hidden="true"><use href="#i-github"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button id="menu-toggle" class="ctrl-icon mobile-only" type="button" aria-label="菜单" aria-expanded="false" aria-controls="site-nav">
+        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
     </div>
   </div>
 </header>
 
 <main id="main" tabindex="-1">
-<section class="region hero-region" id="home" aria-labelledby="hero-title">
-<div class="shell">
-<div class="hero-grid"><div class="hero-copy"><h1 id="hero-title">让一台设备，<br>成为你的<em>AI 分身。</em></h1><p class="hero-lead">记得你的习惯，带着你的授权，<br>替你处理日常来回，把事情的前后记下来。</p><a class="button-primary" href="#story">看看它如何替你接着办 <span>↗</span></a><p class="hero-note">做事，仍用你正在用的 Agent。</p></div>
-<div class="hero-diagram" role="group" aria-label="专业工作由原来的 Agent 完成；Anyvia 在授权内直接回应，无法回答或需要新授权时才询问你。"><div class="agent-end"><span class="tiny-index">专业工作</span><strong>Agent 与场景</strong></div><svg class="hero-paths" viewBox="0 0 637 680" aria-hidden="true"><defs><marker id="hero-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#b85f3d" stroke-width="1.1"/></marker></defs><path d="M250 194V74Q250 47 277 47H383" fill="none" stroke="#b85f3d" stroke-width="1.4" marker-end="url(#hero-arrow)"/><path d="M495 85V120Q495 144 472 144H451Q429 144 429 220" fill="none" stroke="#b85f3d" stroke-width="1.4"/></svg><div class="hero-exchange"><span>调用 / 代答</span><span>回调</span></div><svg class="hero-art folio-vector" viewBox="0 0 637 524" aria-hidden="true"><defs><linearGradient id="folio-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#f8f5ee"/></linearGradient><filter id="folio-shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#63513a" flood-opacity=".1"/></filter></defs><g fill="url(#folio-paper)" stroke="#c68d7390" stroke-width=".8"><path d="M90 12Q330 84 555 69L612 452Q350 527 118 453Z"/><path d="M31 45Q322 94 585 83L624 465Q330 511 69 418Z"/><path d="M21 130Q310 70 607 117L619 440Q315 524 41 416Z"/><path d="M67 93Q61 66 87 72Q344 142 586 94Q605 90 610 111L625 446Q628 462 608 468Q359 533 80 447Q66 443 67 422Z" filter="url(#folio-shadow)"/></g><image href="assets/brand/anyvia-mark.svg?v=25388266b425" x="108" y="109" width="35" height="29"/><g fill="#b76546"><circle cx="560" cy="144" r="1.7"/><circle cx="567" cy="144" r="1.7"/><circle cx="574" cy="144" r="1.7"/></g><g stroke="#b76546" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M137 197v21l15-10Z M151 197l16 11-16 10"/><rect x="135" y="244" width="29" height="23" rx="3"/><path d="m141 267-3 7m5-23h14m-11 6h7"/><circle cx="150" cy="308" r="15"/><path d="M146 304q0-6 5-5t1 8l-2 2v2m0 5v1"/><path d="M151 366h17l6 6v25h-23Zm17 0v7h6m-18 7h12m-12 5h12m-12 5h9"/><path d="M301 394v-27q9-6 17 0q8-6 17 0v27q-8-6-17 0q-8-6-17 0Zm17-27v27"/><path d="M486 367q10 7 18 7v13q0 10-18 19q-18-9-18-19v-13q10 0 18-7Zm-5 20 4 4 7-8"/><path d="M284 435a14 14 0 0 1 24-8m0-8v9h-9m9 12a14 14 0 0 1-25 7m0 8v-9h9"/></g><path d="M112 347H574" stroke="#d7cfc3" stroke-width=".8"/></svg><div class="folio-caption"><span class="brand-word">Anyvia</span><span>你的 AI 分身</span><ol><li>交给 Agent，持续推进</li><li>在授权内，直接回应</li><li>无法回答或需新授权，才找你</li></ol><div class="folio-tabs"><span>记录</span><span>记忆</span><span>授权</span></div><span class="folio-update">持续更新</span></div></div></div>
-<div class="hero-base"><div class="access-devices"><figure><img width="36" height="66" decoding="async" src="assets/devices/phone.webp" alt=""><figcaption>手机</figcaption></figure><figure><img width="42" height="66" decoding="async" src="assets/devices/watch.webp" alt=""><figcaption>手表</figcaption></figure><figure><img width="99" height="65" decoding="async" src="assets/devices/laptop.webp" alt=""><figcaption>电脑</figcaption></figure><figure><img width="47" height="59" decoding="async" src="assets/devices/speaker.webp" alt=""><figcaption>音箱</figcaption></figure><figure><img width="71" height="56" decoding="async" src="assets/devices/car.webp" alt=""><figcaption>汽车</figcaption></figure></div><div class="device-dialogue"><span>你的交代 <b>→</b></span><span><b>←</b> 需要你，才询问</span></div><p>本机直接使用，<br>也能从这些设备<em>随处连接。</em></p><a class="circle-link" href="#reach" aria-label="了解随处连接">↗</a></div></div></section>
 
-<section class="region agents-region" id="agents" aria-labelledby="agents-title"><div class="shell"><div class="agents-heading"><h2 id="agents-title">原来的 Agent。<br><em>接着做你的事。</em></h2><p>Anyvia 调用你原来的 Agent，<br class="mobile-only">接着完成你交代的事。<small>熟悉的账户、历史与使用习惯，接着积累。</small></p></div><div class="agents-paper"><img width="300" height="150" loading="lazy" decoding="async" class="agents-art artwork" src="assets/art/02-agents.svg" alt="" aria-hidden="true"><div class="agent-grid"><article class="agent"><img width="55" height="55" loading="lazy" decoding="async" src="assets/brand/chatgpt.svg" alt=""><div><h3>ChatGPT</h3><small>通用 · 提问、研究与写作</small></div></article><article class="agent"><img width="55" height="55" loading="lazy" decoding="async" src="assets/brand/meta-muse.svg" alt=""><div><h3>Meta Muse</h3><small>个人 · 生活安排与事务</small></div></article><article class="agent"><img width="55" height="55" loading="lazy" decoding="async" src="assets/brand/claude-code.webp" alt=""><div><h3>Claude Code</h3><small>开发 · 编码、修复与测试</small></div></article><article class="agent"><img width="55" height="55" loading="lazy" decoding="async" src="assets/brand/workbuddy.svg" alt=""><div><h3>WorkBuddy</h3><small>办公 · 文档、表格与交付</small></div></article></div></div><div class="ecosystem-names" aria-label="更多目标接入 Agent"><span>Codex</span><span>Gemini</span><span>Cursor</span><span>OpenCode</span><span>OpenClaw</span><span>Hermes</span><span>Grok</span><span>SayDo</span><a class="eco-link" href="https://qianshou.octoooo.com/" target="_blank" rel="noopener noreferrer">OctoDesk ↗</a><span>以及更多 ↗</span></div><div class="agent-continuity"><div><span>账户与订阅</span><small>沿用原账户与适用额度</small></div><div><span>已有的会话</span><small>支持时，从原来的事继续</small></div><div><span>原工具的记录</span><small>原生往来，回原处可查</small></div></div><div class="ecosystem-end"><h3>新的 Agent 接进来，<br class="mobile-only"><em>仍按你的方式交代。</em></h3><div><p>通过连接器与 ACP / MCP / A2A 协议持续扩展。</p><a class="text-link" href="#connection-details">接入说明 <span>↗</span></a></div></div></div></section>
+  <!-- ================================================================
+       01 / HERO — BIDIRECTIONAL LIVE TOPOLOGY
+  ================================================================ -->
+  <section class="section hero-section" id="home" aria-labelledby="hero-title">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="mono">01 / DEVICE × AI FABRIC</span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span class="mono muted-tag" data-i18n="hero.eyebrowRight">单人尺度 · 自托管</span>
+        </div>
 
-<section class="region story-region" id="story" aria-labelledby="story-title"><div class="shell"><div class="chapter"><span class="mono">03 / WHILE YOU WERE AWAY</span><span class="chapter-note">一件事，处理与记录在一起。</span></div><div class="section-heading"><h2 id="story-title">你去忙。<br><em>它接着办。</em></h2><p>能在约定内处理的，接着处理。<br>需要你决定的，再来找你。</p></div><div class="theatre-story"><div><p class="commission"><small>你交给分身的一件事</small>“准备两个方向，预算 ¥5,000 内。<br>格式按我的习惯，外发前问我。”</p><div class="events" role="group" aria-label="查看每次处理的依据"><button class="event" type="button" data-event="0" aria-pressed="true"><time>09:12</time><i></i><strong>按你的偏好，回答格式问题</strong><small>已代答</small><span class="event-arrow">→</span></button><button class="event" type="button" data-event="1" aria-pressed="false"><time>09:16</time><i></i><strong>在获准形式中，选了简版 PDF</strong><small>已代选</small><span class="event-arrow">→</span></button><button class="event" type="button" data-event="2" aria-pressed="false"><time>10:05</time><i></i><strong>报价还没齐，已向工作方补问</strong><small>待对方</small><span class="event-arrow">→</span></button><button class="event" type="button" data-event="3" aria-pressed="false"><time>11:24</time><i></i><strong>准备对外发送，等你决定</strong><small>需要你</small><span class="event-arrow">→</span></button></div></div><article class="paper-record" aria-live="polite" aria-atomic="true"><div class="record-top"><span class="mono" id="record-ref">RECORD / 001</span><span id="record-actor">Anyvia 代表 · 示例</span></div><h3 id="record-title">“先结论，再给依据。”</h3><p class="record-body" id="record-body">工作方追问提案格式。分身依据你已确认的偏好，作了回应。</p><dl class="record-facts" id="record-facts"><div><dt>用到的记忆</dt><dd>写作偏好 v3 · 本人明确表达</dd></div><div><dt>依据的授权</dt><dd>本次可代答格式与已知背景</dd></div><div><dt>留下的记录</dt><dd>原问题、答复与工作方受理回执</dd></div></dl><div class="record-actions" id="record-actions" hidden></div><p class="record-feedback" id="record-feedback">在授权内完成，不需要你再答一次。</p></article></div><div class="theatre-footer"><span><b>处理了什么，也记下为什么。</b> 点选一条记录，查看当时的依据。</span><span>交互示例 · 本地演示数据</span></div></div></section>
+        <h1 id="hero-title" data-i18n-html="hero.title">你的 AI，<br><em>就在手边。</em></h1>
+        <p class="hero-slogan" data-i18n="hero.slogan">任何设备，触达你的 Agent。</p>
+        <p class="hero-lead" data-i18n="hero.lead">
+          你已有 Agent 的注意力层。任一设备输入，回应只落当下最合适的一块屏；一处已读，全端熄灭，记忆留在本机。
+        </p>
 
-<section class="region memory-region" id="memory" aria-labelledby="memory-title"><div class="shell"><div class="chapter"><span class="mono">04 / WHAT STAYS WITH YOU</span><span class="chapter-note">工具会更新，你的积累留下来。</span></div><div class="memory-layout"><div class="memory-art-wrap"><img class="memory-art artwork" src="assets/art/04-memory.webp" width="750" height="670" loading="lazy" decoding="async" alt="层层保存的个人档案与记忆纸页"><div class="memory-art-label">记忆 · 授权 · 事项 · 个人档案</div></div><div class="memory-copy"><h2 id="memory-title">事情有下文。<br>记忆有来处。</h2><p>做过什么、依据什么、还有什么没完成，<br>都回到你自己的个人节点。</p><div class="dossier"><div class="dossier-row"><span class="label">长期记忆</span><span>先结论，再依据。</span><small>本人确认</small></div><div class="dossier-row"><span class="label">本次委托</span><span>预算不超 ¥5,000。</span><small>仅限本次</small></div><div class="dossier-row"><span class="label">未结事项</span><span>场地报价，仍在等回复。</span><small>待对方</small></div></div><p class="note-inline">可回看、可更正、可删除，也可导出带走。</p></div></div><div class="memory-end"><p>新的 Agent 来了，不必重新教一遍“我是谁”。</p><span>接入并授权后，沿用你的记忆、偏好与交代方式。</span></div></div></section>
+        <div class="hero-cta">
+          <a class="button-primary" href="#theatre">
+            <span data-i18n="hero.ctaPrimary">试玩多端路由</span>
+            <span class="arrow" aria-hidden="true">↘</span>
+          </a>
+          <a class="btn-secondary" href="#start" data-i18n="hero.ctaSecondary">本地跑起来</a>
+        </div>
 
-<section class="region reach-region" id="reach" aria-labelledby="reach-title"><div class="shell"><div class="chapter"><span class="mono">05 / CONNECT &amp; EXECUTE</span><span>入口随你，执行各就其位。</span></div><div class="section-heading"><h2 id="reach-title">随处连接，<br><em>处处执行。</em></h2><p>从手边的设备交代，<br>在合适的设备与工作环境里完成。<br>同一个分身，接住事情的前后。</p></div><div class="reach-explained"><article><span class="tiny-index">随处 · 连接入口</span><h3>你在哪里，都能交代。</h3><div class="explain-art" role="img" aria-label="手机、手表、电脑、音箱和汽车，从不同入口联系同一个分身"><svg viewBox="0 0 480 140" aria-hidden="true"><g fill="#fcfaf5" stroke="#536058" stroke-width="1.4" stroke-linejoin="round"><rect x="27" y="24" width="30" height="55" rx="5"/><path d="M36 30h12m-11 42h10"/><rect x="102" y="33" width="28" height="32" rx="7"/><path d="m108 33 2-13h12l3 13m-17 32 2 13h12l3-13"/><rect x="173" y="28" width="55" height="37" rx="3"/><path d="m173 65-9 9h72l-8-9"/><rect x="279" y="26" width="30" height="48" rx="10"/><path d="M287 34h14m-14 30h14"/><path d="m368 44 10-17h35l10 17 7 7v21h-9v-7h-44v7h-9V51Zm5 0h45m-39 13h9m20 0h9"/></g><path d="M42 87V102H400V84M116 83v19m84-19v19m94-19v19m-54 0v20" fill="none" stroke="#b76546" stroke-width="1.2"/><circle cx="240" cy="124" r="4" fill="#b76546"/></svg><span>不同入口，联系同一个你。</span></div><p>在家、在路上，或在另一座城市，用手机、手表、电脑、音箱或汽车等已接入设备，联系同一个分身。</p><p>承载分身的设备本机也能直接使用。换个入口，仍能接着交代、查看进展、回应需要你决定的事。</p></article><article><span class="tiny-index">处处 · 执行环境</span><h3>事情在哪里，就在哪里办。</h3><div class="explain-art" role="img" aria-label="同一个分身将任务交到已连接的本机、工作电脑或远程主机执行"><svg viewBox="0 0 480 140" aria-hidden="true"><g fill="none" stroke="#b76546" stroke-width="1.2"><path d="M240 21v22H79v19m161-19v19m0-19h161v19"/><circle cx="240" cy="17" r="4" fill="#b76546"/><path d="m75 57 4 5 4-5m153 0 4 5 4-5m153 0 4 5 4-5"/></g><g fill="#fcfaf5" stroke="#536058" stroke-width="1.4" stroke-linejoin="round"><rect x="52" y="68" width="54" height="33" rx="3"/><path d="m52 101-8 8h70l-8-8"/><rect x="211" y="66" width="58" height="38" rx="3"/><path d="M240 104v9m-16 0h32"/><rect x="378" y="64" width="46" height="48" rx="4"/><path d="M386 77h23m-23 13h23m-23 13h23"/></g><g fill="#b76546"><circle cx="416" cy="77" r="1.5"/><circle cx="416" cy="90" r="1.5"/><circle cx="416" cy="103" r="1.5"/></g></svg><div class="execution-labels"><span>本机</span><span>工作电脑</span><span>远程主机</span></div></div><p>连接本机、自己的其他电脑或远程主机上的 Agent 与工作环境，让任务在拥有所需文件、工具和权限的地方执行。</p><p>专业工作由对应 Agent 完成，分身负责传递交代、在授权内回应，并把进展与结果记回同一份事项。</p></article></div><div class="reach-foot"><b>从手机交代，让工作电脑上的 Agent 接着办。</b><span>需节点与目标工作环境在线并完成配对授权。</span></div></div></section>
+        <dl class="hero-facts">
+          <div>
+            <dt class="mono">GATEWAY</dt>
+            <dd data-i18n="hero.fact1">127.0.0.1 · SQLite + JSONL</dd>
+          </div>
+          <div>
+            <dt class="mono">READ STATE</dt>
+            <dd data-i18n="hero.fact2">读没读，全设备只记一次</dd>
+          </div>
+          <div>
+            <dt class="mono">BOUNDARY</dt>
+            <dd data-i18n="hero.fact3">弱回发止于 test-inbox</dd>
+          </div>
+        </dl>
+      </div>
 
-<section class="region privacy-region" id="privacy" aria-labelledby="privacy-title"><div class="shell"><div class="chapter"><span class="mono">06 / PRIVATE BY DESIGN</span><span class="chapter-note">自己的数据，自己的连接。</span></div><div class="section-heading"><h2 id="privacy-title">你的数据，<br><em>留在你这里。</em></h2><p>个人资料、记忆、授权与事项记录，<br>保存在你自己的本地设备上。<br>从存储到连接，把隐私交还给你。</p></div>
-<div class="privacy-local-banner"><div class="local-illustration" role="img" aria-label="个人资料加密保存在自己的设备，已配对设备通过私有连接直达"><svg viewBox="0 0 270 170" aria-hidden="true"><path d="M38 75h70" fill="none" stroke="#b76546" stroke-width="1.5"/><rect x="18" y="49" width="29" height="51" rx="5" fill="#faf8f3" stroke="#536058" stroke-width="1.4"/><path d="M26 55h13m-11 39h9" stroke="#536058"/><rect x="111" y="28" width="124" height="104" rx="9" fill="#fcfaf5" stroke="#bfa990"/><path d="M125 46h94m-94 68h94" stroke="#ded5c8"/><rect x="157" y="71" width="32" height="24" rx="3" fill="#f2e8dc" stroke="#b76546" stroke-width="1.5"/><path d="M163 71v-7a10 10 0 0 1 20 0v7m-10 9v6" fill="none" stroke="#b76546" stroke-width="1.5"/><circle cx="126" cy="37" r="2" fill="#b76546"/><path d="M156 140h34" stroke="#536058" stroke-width="1.4"/></svg><span>私有直连 · 本地保存</span></div><p class="privacy-local-statement">完全本地，远程直连也不经过中转服务器。<small>个人资料库留在你自己的设备；私有直连无需 Anyvia 云端转发。外部 Agent 仅接收你授权的必要资料。</small></p></div><div class="privacy-layout privacy-text-only"><div class="privacy-principles"><article><span class="mono">01</span><div><h3>资料在本地</h3><p>个人资料库留在你的电脑或常在线主机。无需把整份个人资料托管给 Anyvia 云端。</p></div></article><article><span class="mono">02</span><div><h3>连接由你掌握</h3><p>使用你自己的账户与连接，在家庭网络、私有 VPN 或受保护中继之间自行选择。</p></div></article><article><span class="mono">03</span><div><h3>存储与传输，都有保护</h3><p>本地加密、身份验证、加密传输。资料给谁、给多少，由你授权；使用有记录，授权可撤销。</p></div></article></div></div>
-<div class="privacy-boundary"><p><strong>连接 Agent，不等于交出整个资料库。</strong>只有你授权且任务所需的内容才会发给外部 Agent；对方收到后的处理与保留，仍适用其隐私规则。</p><details><summary>了解连接、备份与数据边界</summary><p>私有直连可以独立运行，不以使用托管中继为前提。选择中继时，中继只转发加密载荷，不持有个人资料库密钥。备份由你选择，可将加密快照保存到自己的 NAS 或网盘。撤销授权会停止后续获准访问，不等于自动删除外部已收到的内容。</p></details></div></div></section>
+      <!-- RIGHT: BIDIRECTIONAL LIVE TOPOLOGY STAGE -->
+      <div class="instrument-stage" aria-label="双向织网拓扑演示">
+        <div class="stage-topbar">
+          <div class="stage-identity">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="mono" id="hero-flow-badge">← AGENT 到达唯一设备</span>
+          </div>
+          <div class="ctx-switch" role="group" aria-label="切换情境">
+            <button type="button" class="ctx-btn is-active" data-hero-ctx="home" aria-pressed="true">
+              <span class="mono">HOME</span>
+              <span data-i18n="ctx.home">桌前</span>
+            </button>
+            <button type="button" class="ctx-btn" data-hero-ctx="away" aria-pressed="false">
+              <span class="mono">AWAY</span>
+              <span data-i18n="ctx.away">路上</span>
+            </button>
+            <button type="button" class="ctx-btn" data-hero-ctx="dnd" aria-pressed="false">
+              <span class="mono">DND</span>
+              <span data-i18n="ctx.dnd">专注</span>
+            </button>
+          </div>
+        </div>
 
-<section class="region ending-region" id="start" aria-labelledby="start-title"><div class="shell"><div class="chapter"><span class="mono">07 / MAKE IT YOURS</span><span class="chapter-note">从一个熟悉的 Agent，一件小事开始。</span></div><div class="ending-main"><div><h2 id="start-title">给你的分身，<br>一个<em>自己的住所。</em></h2><a class="text-link" href="#story">再看一次，分身怎样接着办 <span>↗</span></a></div><ol class="start-steps"><li><div>选一台自己的设备<small>电脑或常在线主机，作为个人节点。</small></div></li><li><div>交给它资料与授权<small>记住什么、能做什么，都由你决定。</small></div></li><li><div>接上你正在用的 Agent<small>本机开始，也能从其他设备连回来。</small></div></li></ol></div><div class="guide-links"><a href="guide.html#install">自托管安装 ↗</a><a href="guide.html#devices">设备接入地图 ↗</a><a href="https://github.com/Octo-o-o-o/Octoooo/blob/main/docs/08-runbook.md" target="_blank" rel="noopener noreferrer">运行手册 ↗</a></div><div class="faq"><div><div class="faq-title">常见问题</div><p class="faq-note">接入、权限与跨设备运行的常见边界说明。</p></div><div><details id="connection-details"><summary>订阅、历史和原工具记录，怎样接着用？</summary><p>优先连接原账户，沿用适用的订阅与额度；支持原生接续时继续已有会话。原工具中的往来与执行按其记录能力保留，Anyvia 另外记录代表行为、资料披露与依据。消费产品订阅不自动覆盖 API 费用，API 会话也不一定出现在消费产品历史里。只读、导入和原生接续分别说明，不把这些能力混为一谈。<a href="https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform" target="_blank" rel="noopener noreferrer">ChatGPT 计费说明 ↗</a></p></details><details><summary>分身能处理到哪一步？</summary><p>它依据记忆与当前委托，在范围内代答、代选、补问、查询进展、传递更正与整理结果。资料不足、要求冲突或超出授权时再找本人；没有回应不视为同意。具体问答与专业执行仍由你配置的外部 Agent 完成，辅助 AI 只承担获准的整理、建议和有限代表。</p></details><details><summary>个人资料怎样留在自己手里？</summary><p>资料来自你明确提供或授权的来源，事实、偏好与推测分别记录。允许处理与允许对外披露分别授权，外部 Agent 按用途取得所需部分。记录覆盖节点可观察到的过程，按你的保留与删除规则管理。支持方向包括导出与加密快照备份；外部已接收内容的保留规则，以及新设备恢复后的重新授权，会明确说明。</p></details><details><summary>离开这台设备后，还能使用吗？</summary><p>这台设备运行个人节点，本机也可以直接使用；其他手机、平板、电脑完成配对后，可经可达的受保护网络从不同地点连接同一节点。节点与对应工作方在线时才能持续处理。节点休眠或网络不通时，入口应说明当前不可用，不把手机在线当作执行端在线。</p></details><details><summary>以后接入新的 Agent，需要重新学习吗？</summary><p>完成对应连接器接入和首次授权后，仍以同样的方式交代、回看和作决定，并按需沿用个人记忆。新工具的原生能力、历史接续和在途任务延续须分别确认；不承诺未知工具零配置或任意任务自动迁移。</p></details></div></div></div></section>
+        <div class="topology-canvas">
+          <!-- LEFT: 6 INTERFACES (PC -> Phone -> Watch -> Car -> Smart Devices -> Low-Power) -->
+          <div class="topo-col topo-interfaces">
+            <div class="topo-label mono" data-i18n="hero.stageInterfaces">1. 手边设备 · INTERFACE ⇄</div>
+
+            <div class="node-card iface-card is-active" role="button" tabindex="0" data-hero-surface="desktop">
+              <div class="node-top">
+                <span class="node-name"><span data-i18n="hero.ifDesktop">电脑</span> <span class="mono">MAC / WIN / WEB</span></span>
+                <span class="node-pip" aria-hidden="true"></span>
+              </div>
+              <p class="node-desc" id="hero-msg-desktop">来自 Claude Code · 测试通过，等你确认</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-surface-state="desktop">UNREAD · ARRIVED</span>
+                <button type="button" class="mini-read-btn" data-hero-mark-read="desktop" data-i18n="hero.markRead">标为已读</button>
+              </div>
+            </div>
+
+            <div class="node-card iface-card is-dimmed" role="button" tabindex="0" data-hero-surface="phone">
+              <div class="node-top">
+                <span class="node-name"><span data-i18n="hero.ifPhone">手机</span> <span class="mono">IOS / ANDROID</span></span>
+                <span class="node-pip" aria-hidden="true"></span>
+              </div>
+              <p class="node-desc" id="hero-msg-phone" data-i18n="hero.surfPhone">随身查看 · 外出主路由</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-surface-state="phone">STANDBY</span>
+                <button type="button" class="mini-read-btn" data-hero-mark-read="phone" data-i18n="hero.markRead" hidden>标为已读</button>
+              </div>
+            </div>
+
+            <div class="node-card iface-card is-dimmed" role="button" tabindex="0" data-hero-surface="watch">
+              <div class="node-top">
+                <span class="node-name"><span data-i18n="hero.ifWatch">手表</span> <span class="mono">WATCH / WEAR</span></span>
+                <span class="node-pip" aria-hidden="true"></span>
+              </div>
+              <p class="node-desc" id="hero-msg-watch" data-i18n="hero.surfWatch">抬腕一瞥 · 点勾全端已读</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-surface-state="watch">READY</span>
+                <button type="button" class="mini-read-btn" data-hero-mark-read="watch" data-i18n="hero.markRead" hidden>标为已读</button>
+              </div>
+            </div>
+
+            <div class="node-card iface-card is-dimmed" role="button" tabindex="0" data-hero-surface="car">
+              <div class="node-top">
+                <span class="node-name"><span data-i18n="hero.ifCar">车机</span> <span class="mono">CAR · VOICE</span></span>
+                <span class="node-pip" aria-hidden="true"></span>
+              </div>
+              <p class="node-desc" id="hero-msg-car" data-i18n="hero.surfCar">路上口述 · 语音草稿入收件箱</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-surface-state="car">VOICE INPUT</span>
+                <button type="button" class="mini-read-btn" data-hero-mark-read="car" data-i18n="hero.markRead" hidden>标为已读</button>
+              </div>
+            </div>
+
+            <div class="node-card iface-card is-dimmed" role="button" tabindex="0" data-hero-surface="smart">
+              <div class="node-top">
+                <span class="node-name"><span data-i18n="hero.ifSmart">智能设备</span> <span class="mono">TAB5 / PASSPORT</span></span>
+                <span class="node-pip" aria-hidden="true"></span>
+              </div>
+              <p class="node-desc" id="hero-msg-smart" data-i18n="hero.surfSmart">桌边屏与语音徽章 · 草稿隔离</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-surface-state="smart">READY</span>
+                <button type="button" class="mini-read-btn" data-hero-mark-read="smart" data-i18n="hero.markRead" hidden>标为已读</button>
+              </div>
+            </div>
+
+            <div class="node-card iface-card is-dimmed" role="button" tabindex="0" data-hero-surface="lowpower">
+              <div class="node-top">
+                <span class="node-name"><span data-i18n="hero.ifLowpower">低功耗设备</span> <span class="mono">E-INK / 1.75C</span></span>
+                <span class="node-pip" aria-hidden="true"></span>
+              </div>
+              <p class="node-desc" id="hero-msg-lowpower" data-i18n="hero.surfLowpower">按需拉取 · 专注时静默留存</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-surface-state="lowpower">ON-DEMAND</span>
+                <button type="button" class="mini-read-btn" data-hero-mark-read="lowpower" data-i18n="hero.markRead" hidden>标为已读</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CENTER: 6x4 BIDIRECTIONAL SIGNAL BUS + MOBILE DIRECTION CONNECTOR -->
+          <div class="topo-bus" aria-hidden="true">
+            <svg class="bus-svg" viewBox="0 0 180 420" preserveAspectRatio="none">
+              <defs>
+                <marker id="arrow-copper" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#D99A7C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+              <!-- 6 left rails (Interfaces <-> Gateway) -->
+              <path class="rail" d="M 0 35 C 44 35, 52 210, 90 210"/>
+              <path class="rail" d="M 0 105 C 44 105, 52 210, 90 210"/>
+              <path class="rail" d="M 0 175 C 44 175, 52 210, 90 210"/>
+              <path class="rail" d="M 0 245 C 44 245, 52 210, 90 210"/>
+              <path class="rail" d="M 0 315 C 44 315, 52 210, 90 210"/>
+              <path class="rail" d="M 0 385 C 44 385, 52 210, 90 210"/>
+              <!-- 4 right rails (Gateway <-> Agents) -->
+              <path class="rail" d="M 90 210 C 128 210, 136 52, 180 52"/>
+              <path class="rail" d="M 90 210 C 128 210, 136 157, 180 157"/>
+              <path class="rail" d="M 90 210 C 128 210, 136 263, 180 263"/>
+              <path class="rail" d="M 90 210 C 128 210, 136 368, 180 368"/>
+              <path id="hero-seg-1" class="rail-active" d="M 180 52 C 136 52, 128 210, 90 210"/>
+              <path id="hero-seg-2" class="rail-active" marker-end="url(#arrow-copper)" d="M 90 210 C 52 210, 44 35, 4 35"/>
+            </svg>
+            <div class="gw-core" id="hero-gw-core">
+              <img class="gw-mark" width="24" height="24" src="assets/brand/anyvia/A-small-reverse.svg?v=87346815103d" alt="">
+              <span class="mono" id="hero-gw-dir">← ARRIVED</span>
+            </div>
+            <div class="bus-mobile-flow mono" id="hero-mobile-dir">↑ AGENT 到达唯一设备</div>
+          </div>
+
+          <!-- RIGHT: EXISTING AGENTS -->
+          <div class="topo-col topo-agents">
+            <div class="topo-label mono" data-i18n="hero.stageAgents">2. 已有 AGENT ⇄</div>
+
+            <button type="button" class="node-card agent-card is-origin" data-hero-agent="claude">
+              <div class="node-top">
+                <span class="node-name">Claude Code</span>
+                <span class="mono src-tag">SessionEnd</span>
+              </div>
+              <p class="node-desc" data-i18n="hero.srcClaude">测试通过 · 等你确认合并</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-agent-state="claude">TRIGGERED · ←</span>
+              </div>
+            </button>
+
+            <button type="button" class="node-card agent-card is-dimmed" data-hero-agent="codex">
+              <div class="node-top">
+                <span class="node-name">Codex</span>
+                <span class="mono src-tag">AppServer</span>
+              </div>
+              <p class="node-desc" data-i18n="hero.srcCodex">补丁就绪 · 14 项检查通过</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-agent-state="codex">CLICK TO TRIGGER</span>
+              </div>
+            </button>
+
+            <button type="button" class="node-card agent-card is-dimmed" data-hero-agent="antigravity">
+              <div class="node-top">
+                <span class="node-name">Antigravity</span>
+                <span class="mono src-tag">Hook · ACP</span>
+              </div>
+              <p class="node-desc" data-i18n="hero.srcAgy">评审完成 · 2 处决策待定</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-agent-state="antigravity">CLICK TO TRIGGER</span>
+              </div>
+            </button>
+
+            <button type="button" class="node-card agent-card is-dimmed" data-hero-agent="octodesk">
+              <div class="node-top">
+                <span class="node-name">OctoDesk</span>
+                <span class="mono src-tag">A2A</span>
+              </div>
+              <p class="node-desc" data-i18n="hero.srcOcto">报价核对完 · 外发需确认</p>
+              <div class="node-foot">
+                <span class="mono node-state" data-agent-state="octodesk">CLICK TO TRIGGER</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="why-bar" aria-live="polite">
+          <span class="mono why-cmd" id="hero-why-cmd">$ octo why --last</span>
+          <p class="why-text" id="hero-why-text">Agent → Interface · context=home → 电脑端优先呈现，其余设备保持安静。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       02 / EXISTING AGENTS & HONEST QUOTA PROJECTION
+  ================================================================ -->
+  <section class="section agents-section" id="agents" aria-labelledby="agents-title">
+    <div class="shell">
+      <div class="chapter-head">
+        <span class="mono">02 / EXISTING AGENTS &amp; QUOTA</span>
+        <span class="chapter-note" data-i18n="agents.note">保留原有大脑，只补最后一米。</span>
+      </div>
+
+      <div class="agents-split">
+        <div class="agents-left">
+          <h2 id="agents-title" data-i18n-html="agents.title">不造新大脑。<br><em>接续你已在用的 Agent。</em></h2>
+          <p class="section-lead" data-i18n="agents.lead">
+            保留原有账户、上下文与会话。经官方只读接口、Hook 与 MCP / ACP / A2A 织网——做事交给原 Agent，到达与已读交给 Anyvia。
+          </p>
+
+          <div class="agent-roster" aria-label="对接的 Agent 生态">
+            <div class="roster-card">
+              <div class="roster-top">
+                <strong>Claude Code</strong>
+                <span class="mono roster-proto">Hook · OAuth</span>
+              </div>
+              <p data-i18n="agents.claude">只读官方额度，SessionEnd 自动推屏。</p>
+            </div>
+            <div class="roster-card">
+              <div class="roster-top">
+                <strong>Codex</strong>
+                <span class="mono roster-proto">app-server</span>
+              </div>
+              <p data-i18n="agents.codex">显式登记实例与项目 grant，同会话续问。</p>
+            </div>
+            <div class="roster-card">
+              <div class="roster-top">
+                <strong>Antigravity</strong>
+                <span class="mono roster-proto">agy · ACP</span>
+              </div>
+              <p data-i18n="agents.agy">本地只读多模型配额池与任务提醒 Hook。</p>
+            </div>
+            <div class="roster-card">
+              <div class="roster-top">
+                <strong>OctoDesk &amp; Peers</strong>
+                <span class="mono roster-proto">MCP · A2A</span>
+              </div>
+              <p data-i18n="agents.others">协作 OctoDesk、OpenCode、Cursor、SayDo。</p>
+            </div>
+          </div>
+
+          <div class="continuity-strip">
+            <div>
+              <span class="mono">01</span>
+              <strong data-i18n="agents.c1t">原账户与额度</strong>
+              <span data-i18n="agents.c1d">不抓浏览器 Cookie</span>
+            </div>
+            <div>
+              <span class="mono">02</span>
+              <strong data-i18n="agents.c2t">显式授权接续</strong>
+              <span data-i18n="agents.c2d">不暗中接管终端</span>
+            </div>
+            <div>
+              <span class="mono">03</span>
+              <strong data-i18n="agents.c3t">原处可查</strong>
+              <span data-i18n="agents.c3d">原生会话留原工具</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="quota-panel" aria-labelledby="quota-title">
+          <div class="quota-head">
+            <div>
+              <span class="mono">GET /v1/quota · no-store</span>
+              <h3 id="quota-title" data-i18n="quota.title">真实口径配额投影</h3>
+            </div>
+            <button type="button" class="toggle-chip mono" id="quota-mode-btn" aria-pressed="false" data-i18n="quota.inspect">查看契约</button>
+          </div>
+
+          <p class="quota-sub" data-i18n="quota.sub">直读本机官方客户端，仅驻内存。单一铜色，未知不画 0%。</p>
+
+          <div class="quota-bars" id="quota-bars-view">
+            <div class="q-row">
+              <div class="q-meta">
+                <span class="q-name">Claude Code <span class="mono">· 5h</span></span>
+                <span class="q-val mono">62%</span>
+              </div>
+              <div class="q-track"><div class="q-fill" style="width:62%"></div></div>
+              <div class="q-foot mono">
+                <span data-i18n="quota.srcClaude">官方 OAuth usage · 2 分钟前</span>
+                <span>fresh</span>
+              </div>
+            </div>
+
+            <div class="q-row">
+              <div class="q-meta">
+                <span class="q-name">Codex <span class="mono">· 7d</span></span>
+                <span class="q-val mono"><span class="near-cap" data-i18n="quota.nearCap">接近上限</span> · 84%</span>
+              </div>
+              <div class="q-track"><div class="q-fill" style="width:84%"></div></div>
+              <div class="q-foot mono">
+                <span data-i18n="quota.srcCodex">codex app-server 只读 · 3 分钟前</span>
+                <span>&gt;80%</span>
+              </div>
+            </div>
+
+            <div class="q-row">
+              <div class="q-meta">
+                <span class="q-name">Antigravity <span class="mono">· Pool</span></span>
+                <span class="q-val mono">38%</span>
+              </div>
+              <div class="q-track"><div class="q-fill" style="width:38%"></div></div>
+              <div class="q-foot mono">
+                <span data-i18n="quota.srcAgy">agy --print /usage · 1 分钟前</span>
+                <span>fresh</span>
+              </div>
+            </div>
+
+            <div class="q-row is-unknown">
+              <div class="q-meta">
+                <span class="q-name">Devin <span class="mono">· retired</span></span>
+                <span class="q-val mono" data-i18n="quota.unknown">用量未知 (null)</span>
+              </div>
+              <div class="q-track is-hatched" aria-label="未知用量斜线轨道"></div>
+              <div class="q-foot mono">
+                <span data-i18n="quota.srcDevin">停用 Cookie 抓取 · 绝不伪造 0%</span>
+                <span>stale:true</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="quota-contract" id="quota-contract-view" hidden>
+            <pre class="mono code-block">{
+  "endpoint": "GET /v1/quota",
+  "scope_required": "quota:view (default: off)",
+  "cache_control": "no-store",
+  "storage": "memory-only (cleared on disconnect)",
+  "rules": [
+    "used_percent raw (null != 0, >100 allowed)",
+    "missing updatedAt -> rejected",
+    "browser cookie scraping -> disabled",
+    "no synthetic total or invented trend"
+  ]
+}</pre>
+          </div>
+
+          <div class="quota-legend mono" data-i18n="quota.legend">示例投影 · 断线即清</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       03 / LIVE INTERACTIVE THEATRE
+  ================================================================ -->
+  <section class="section theatre-section" id="theatre" aria-labelledby="theatre-title">
+    <div class="shell">
+      <div class="chapter-head">
+        <span class="mono">03 / LIVE THEATRE</span>
+        <span class="chapter-note" data-i18n="theatre.note">本地沙盒演示 · 不接真实设备。</span>
+      </div>
+
+      <div class="theatre-header-row">
+        <div>
+          <h2 id="theatre-title" data-i18n-html="theatre.title">恰好抵达。<br><em>一处已读，处处归寂。</em></h2>
+          <p class="section-lead" data-i18n="theatre.lead">切情境、发事项、任选一屏标已读——感受单人织网的安静秩序。</p>
+        </div>
+        <div class="mode-tabs" role="tablist" aria-label="演示模式">
+          <button type="button" role="tab" class="mode-tab is-active" id="tab-routing" aria-selected="true" aria-controls="panel-routing" data-i18n="theatre.tabRouting">A · 多端路由与已读</button>
+          <button type="button" role="tab" class="mode-tab" id="tab-ledger" aria-selected="false" aria-controls="panel-ledger" data-i18n="theatre.tabLedger">B · 分身四步档案</button>
+        </div>
+      </div>
+
+      <!-- PANEL A: MULTI-SURFACE PHYSICAL SIMULATOR -->
+      <div class="dark-theatre" id="panel-routing" role="tabpanel" aria-labelledby="tab-routing">
+        <div class="theatre-controls">
+          <div class="ctrl-group">
+            <span class="ctrl-label mono" data-i18n="sim.context">情境 CONTEXT</span>
+            <div class="seg-group" role="group" aria-label="选择情境">
+              <button type="button" class="seg-btn is-active" data-sim-ctx="home" aria-pressed="true" data-i18n="sim.ctxHome">HOME · 桌前</button>
+              <button type="button" class="seg-btn" data-sim-ctx="away" aria-pressed="false" data-i18n="sim.ctxAway">AWAY · 路上</button>
+              <button type="button" class="seg-btn" data-sim-ctx="dnd" aria-pressed="false" data-i18n="sim.ctxDnd">DND · 专注</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label mono" data-i18n="sim.event">来件 EVENT</span>
+            <div class="seg-group" role="group" aria-label="事件类型">
+              <button type="button" class="seg-btn is-active" data-sim-kind="confirm" aria-pressed="true" data-i18n="sim.kindConfirm">等待确认</button>
+              <button type="button" class="seg-btn" data-sim-kind="progress" aria-pressed="false" data-i18n="sim.kindProgress">阶段进展</button>
+            </div>
+          </div>
+
+          <div class="ctrl-actions">
+            <button type="button" class="btn-copper-sm" id="sim-dispatch" data-i18n="sim.dispatch">发射新事项 ↗</button>
+            <button type="button" class="btn-ghost-dark" id="sim-read-all" data-i18n="sim.markRead">全端已读</button>
+          </div>
+        </div>
+
+        <div class="devices-workbench">
+          <!-- 1. Desktop / Desk Screen (Mac · Tab5) -->
+          <article class="hw-card hw-tab5 is-routed" data-hw="tab5">
+            <div class="hw-caption">
+              <span class="mono" data-i18n="hw.capDesk">01 · 桌面 / TAB5</span>
+              <span class="hw-badge" data-i18n="tier.real">真机链路记录</span>
+            </div>
+            <div class="device-bezel bezel-tab5">
+              <div class="tab5-screen">
+                <div class="tab5-bar">
+                  <span class="mono tab5-wordmark">Anyvia</span>
+                  <div class="tab5-right">
+                    <span class="unread-dot" data-hw-dot="tab5"></span>
+                    <span class="duo-ring" title="电量 86% · Wi-Fi">
+                      <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+                        <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(237,238,230,0.2)" stroke-width="2.2"/>
+                        <circle cx="14" cy="14" r="11" fill="none" stroke="#77C99B" stroke-width="2.2" stroke-dasharray="59.4 69.1" stroke-linecap="round" transform="rotate(-90 14 14)"/>
+                        <path d="M10.2 14.5a5.4 5.4 0 0 1 7.6 0M12 16.4a2.8 2.8 0 0 1 4 0M14 18.4h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+                <div class="tab5-body">
+                  <div class="tab5-source mono" data-hw-source="tab5">来自 Claude Code · 10:42</div>
+                  <div class="tab5-headline" data-hw-title="tab5">PR #214 测试通过，等待确认合并。</div>
+                </div>
+                <div class="tab5-actions">
+                  <button type="button" class="hw-btn hw-btn-primary" data-hw-read="tab5" data-i18n="hw.read">标为已读</button>
+                  <button type="button" class="hw-btn" data-hw-reply="tab5" data-i18n="hw.draft">草稿回复</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. iPhone -->
+          <article class="hw-card hw-phone is-suppressed" data-hw="phone">
+            <div class="hw-caption">
+              <span class="mono" data-i18n="hw.capPhone">02 · 手机 IPHONE</span>
+              <span class="hw-badge" data-i18n="tier.real">真机链路记录</span>
+            </div>
+            <div class="device-bezel bezel-phone">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="phone-screen">
+                <div class="phone-head">
+                  <span class="mono">Anyvia</span>
+                  <span class="phone-pill" data-hw-pill="phone" data-i18n="hw.waitConfirm">等待确认</span>
+                </div>
+                <div class="phone-item">
+                  <div class="phone-item-top">
+                    <span class="unread-dot" data-hw-dot="phone"></span>
+                    <span class="mono" data-hw-source="phone">来自 Claude Code</span>
+                  </div>
+                  <p data-hw-title="phone">PR #214 测试通过，等待确认合并。</p>
+                  <button type="button" class="hw-btn hw-btn-full" data-hw-read="phone" data-i18n="hw.read">标为已读</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Apple Watch -->
+          <article class="hw-card hw-watch is-suppressed" data-hw="watch">
+            <div class="hw-caption">
+              <span class="mono" data-i18n="hw.capWatch">03 · 手表 WATCH</span>
+              <span class="hw-badge is-sim" data-i18n="tier.sim">软件或模拟器</span>
+            </div>
+            <div class="device-bezel bezel-watch">
+              <div class="watch-crown" aria-hidden="true"></div>
+              <div class="watch-screen">
+                <div class="watch-meta mono">
+                  <span data-hw-source="watch">Claude Code</span>
+                  <span>10:42</span>
+                </div>
+                <p class="watch-title" data-hw-title="watch">PR #214 等确认</p>
+                <button type="button" class="watch-check-btn" data-hw-read="watch" aria-label="在手表标为已读">
+                  <svg width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+                  <span data-i18n="hw.watchRead">已读</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. AI Passport Voice Badge -->
+          <article class="hw-card hw-passport" data-hw="passport">
+            <div class="hw-caption">
+              <span class="mono" data-i18n="hw.capBadge">04 · 智能徽章 PASSPORT</span>
+              <span class="hw-badge" data-i18n="tier.real">真机链路记录</span>
+            </div>
+            <div class="device-bezel bezel-passport">
+              <div class="passport-lanyard" aria-hidden="true"></div>
+              <div class="passport-screen">
+                <div class="passport-top mono">
+                  <span>PCM 16kHz</span>
+                  <span id="passport-timer">00:00 / 03:00</span>
+                </div>
+                <div class="passport-center">
+                  <div class="voice-bars" id="passport-bars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <p class="passport-status" id="passport-status" data-i18n="passport.idle">待机静默 · 录音时亮铜色音量条</p>
+                </div>
+                <button type="button" class="passport-ptt" id="passport-ptt">
+                  <svg width="15" height="15" aria-hidden="true"><use href="#i-mic"/></svg>
+                  <span data-i18n="passport.ptt">模拟语音草稿</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="jsonl-console" aria-live="polite">
+          <div class="jsonl-head mono">
+            <span>APPEND-ONLY LOG (JSONL)</span>
+            <span id="sim-auth-state">AUTHORITY: GATEWAY · STATE: UNREAD</span>
+          </div>
+          <ul class="jsonl-list mono" id="jsonl-log">
+            <li><span class="ts">10:42:08</span> <span class="ev">activity.created</span> source="claude-code" kind="confirm"</li>
+            <li><span class="ts">10:42:08</span> <span class="ev">route.decided</span> context="home" target="tab5" suppressed=["phone","watch"]</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PANEL B: DELEGATED 4-STAGE AUDIT LEDGER -->
+      <div class="dark-theatre ledger-theatre" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+        <div class="ledger-grid">
+          <div class="ledger-left">
+            <div class="commission-box">
+              <span class="mono" data-i18n="ledger.commissionLabel">委托条件</span>
+              <p data-i18n="ledger.commissionText">“预算 ¥5,000 内，按我的格式习惯；外发前必须问我。”</p>
+            </div>
+            <div class="ledger-steps" role="group" aria-label="分身四步处理记录">
+              <button type="button" class="ledger-step is-active" data-ledger="0" aria-pressed="true">
+                <span class="mono">09:12</span>
+                <strong data-i18n="ledger.s0t">按偏好回答格式问题</strong>
+                <span class="step-tag" data-i18n="ledger.s0tag">已代答</span>
+              </button>
+              <button type="button" class="ledger-step" data-ledger="1" aria-pressed="false">
+                <span class="mono">09:16</span>
+                <strong data-i18n="ledger.s1t">获准范围内选简版 PDF</strong>
+                <span class="step-tag" data-i18n="ledger.s1tag">已代选</span>
+              </button>
+              <button type="button" class="ledger-step" data-ledger="2" aria-pressed="false">
+                <span class="mono">10:05</span>
+                <strong data-i18n="ledger.s2t">报价未齐，已发补问</strong>
+                <span class="step-tag" data-i18n="ledger.s2tag">待对方</span>
+              </button>
+              <button type="button" class="ledger-step" data-ledger="3" aria-pressed="false">
+                <span class="mono">11:24</span>
+                <strong data-i18n="ledger.s3t">申请外发，等你拍板</strong>
+                <span class="step-tag is-copper" data-i18n="ledger.s3tag">需要你</span>
+              </button>
+            </div>
+          </div>
+
+          <article class="ledger-folio" aria-live="polite">
+            <div class="folio-head mono">
+              <span id="ledger-ref">RECORD / 001</span>
+              <span id="ledger-actor">Anyvia 代表 · 示例</span>
+            </div>
+            <h3 id="ledger-title">“先结论，再给依据。”</h3>
+            <p class="folio-body" id="ledger-body">工作方追问格式。节点依据已确认偏好在授权内回应。</p>
+            <dl class="folio-facts" id="ledger-facts"></dl>
+            <div class="folio-actions" id="ledger-actions" hidden></div>
+            <p class="folio-feedback" id="ledger-feedback"></p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       04 / HONEST SURFACE ATLAS
+  ================================================================ -->
+  <section class="section atlas-section" id="atlas" aria-labelledby="atlas-title">
+    <div class="shell">
+      <div class="chapter-head">
+        <span class="mono">04 / SURFACE ATLAS</span>
+        <span class="chapter-note" data-i18n="atlas.note">源码存在 ≠ 构建通过 ≠ 真机验收。</span>
+      </div>
+
+      <div class="atlas-header-row">
+        <div>
+          <h2 id="atlas-title" data-i18n-html="atlas.title">手边的每块屏。<br><em>按真实验收分级。</em></h2>
+          <p class="section-lead" data-i18n="atlas.lead">不写“全平台支持”。独立身份、最小权限，状态如实分三级。</p>
+        </div>
+
+        <div class="atlas-filters" role="group" aria-label="按验证层级筛选">
+          <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true" data-i18n="atlas.fAll">全部 (8)</button>
+          <button type="button" class="filter-pill" data-filter="real" aria-pressed="false" data-i18n="atlas.fReal">真机链路 (4)</button>
+          <button type="button" class="filter-pill" data-filter="sim" aria-pressed="false" data-i18n="atlas.fSim">软件 / 模拟 (2)</button>
+          <button type="button" class="filter-pill" data-filter="future" aria-pressed="false" data-i18n="atlas.fFuture">未来方向 (2)</button>
+        </div>
+      </div>
+
+      <div class="atlas-grid" id="atlas-grid">
+        <!-- 1. 电脑 -->
+        <article class="atlas-card" data-tier="real">
+          <div class="atlas-card-top">
+            <span class="tier-tag tier-real" data-i18n="tier.real">真机链路记录</span>
+            <span class="mono">MAC / WIN</span>
+          </div>
+          <svg class="hw-blueprint" viewBox="0 0 120 68" aria-hidden="true">
+            <rect x="22" y="10" width="76" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 58h96" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M22 20h76" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+            <circle cx="88" cy="15" r="2.2" fill="#B76546"/>
+          </svg>
+          <h3 data-i18n="atlas.desktopName">电脑（macOS / Windows）</h3>
+          <p data-i18n="atlas.desktop">菜单栏与托盘网关宿主，内置管理台与配对。</p>
+          <div class="atlas-meta mono">gateway host · owner console</div>
+        </article>
+
+        <!-- 2. Web -->
+        <article class="atlas-card" data-tier="real">
+          <div class="atlas-card-top">
+            <span class="tier-tag tier-real" data-i18n="tier.real">真机链路记录</span>
+            <span class="mono">WEB / PWA</span>
+          </div>
+          <svg class="hw-blueprint" viewBox="0 0 120 68" aria-hidden="true">
+            <rect x="18" y="12" width="84" height="46" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M18 23h84M44 23v35" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+            <circle cx="26" cy="17.5" r="1.5" fill="currentColor"/>
+            <circle cx="32" cy="17.5" r="1.5" fill="#B76546"/>
+            <path d="M52 34h38M52 43h26" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <h3 data-i18n="atlas.webName">浏览器（Web Surface）</h3>
+          <p data-i18n="atlas.web">设备端（/）与管理端（/owner）隔离，含用量投影。</p>
+          <div class="atlas-meta mono">ws sync · 3 engines tested</div>
+        </article>
+
+        <!-- 3. 手机 iPhone -->
+        <article class="atlas-card" data-tier="real">
+          <div class="atlas-card-top">
+            <span class="tier-tag tier-real" data-i18n="tier.real">真机链路记录</span>
+            <span class="mono">IOS DEV</span>
+          </div>
+          <svg class="hw-blueprint" viewBox="0 0 120 68" aria-hidden="true">
+            <rect x="43" y="8" width="34" height="54" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M55 14h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="49" y="23" width="22" height="10" rx="2" fill="none" stroke="#B76546" stroke-width="1.3"/>
+            <path d="M49 41h16M49 47h12" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <h3 data-i18n="atlas.iphoneName">手机（iPhone 开发签名）</h3>
+          <p data-i18n="atlas.iphone">单列克制阅读流与语音草稿，确认后发送。</p>
+          <div class="atlas-meta mono">dev-signed · APNs opt-in</div>
+        </article>
+
+        <!-- 4. 手机 / 屏 Android -->
+        <article class="atlas-card" data-tier="sim">
+          <div class="atlas-card-top">
+            <span class="tier-tag tier-sim" data-i18n="tier.sim">软件或模拟器</span>
+            <span class="mono">ANDROID</span>
+          </div>
+          <svg class="hw-blueprint" viewBox="0 0 120 68" aria-hidden="true">
+            <rect x="28" y="10" width="64" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="38" cy="22" r="2.2" fill="#B76546"/>
+            <path d="M45 22h34M38 34h42M38 43h28" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <h3 data-i18n="atlas.androidName">手机 / 屏（Android · GM800）</h3>
+          <p data-i18n="atlas.android">直连网关与 FCM 候选，网关侧 STT 听写。</p>
+          <div class="atlas-meta mono">candidate · direct + FCM</div>
+        </article>
+
+        <!-- 5. 手表 -->
+        <article class="atlas-card" data-tier="sim">
+          <div class="atlas-card-top">
+            <span class="tier-tag tier-sim" data-i18n="tier.sim">软件或模拟器</span>
+            <span class="mono">WATCH</span>
+          </div>
+          <svg class="hw-blueprint" viewBox="0 0 120 68" aria-hidden="true">
+            <path d="M51 15l2-9h14l2 9M51 53l2 9h14l2-9" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="43" y="15" width="34" height="38" rx="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M54 34l4 4 8-8" fill="none" stroke="#B76546" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3 data-i18n="atlas.watchName">手表（抬腕一瞥）</h3>
+          <p data-i18n="atlas.watch">一屏一条事项，抬腕点勾即全端已读。</p>
+          <div class="atlas-meta mono">simulator · mirror candidate</div>
+        </article>
+
+        <!-- 6. 车机 -->
+        <article class="atlas-card" data-tier="future">
+          <div class="atlas-card-top">
+            <span class="tier-tag tier-future" data-i18n="tier.future">未来方向</span>
+            <span class="mono">CAR / VOICE</span>
+          </div>
+          <svg class="hw-blueprint" viewBox="0 0 120 68" aria-hidden="true">
+            <path d="M24 44l10-18h52l10 18v11h-8v-5H32v5h-8V44Z" fill="none" stroke="currentColor" stroke-dasharray="3 2.5" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M30 44h60" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+            <circle cx="38" cy="49" r="2.2" fill="#B76546"/>
+            <circle cx="82" cy="49" r="2.2" fill="#B76546"/>
+          </svg>
+          <h3 data-i18n="atlas.carName">车机（车载语音入口）</h3>
+          <p data-i18n="atlas.car">通勤口述交代与语音播报，回发隔离于收件箱。</p>
+          <div class="atlas-meta mono">direction · voice-first · safe</div>
+        </article>
+
+        <!-- 7. 智能设备（Tab5 & AI Passport） -->
+        <article class="atlas-card" data-tier="real">
+          <div class="atlas-card-top">
+            <span class="tier-tag tier-real" data-i18n="tier.real">真机链路记录</span>
+            <span class="mono">ESP32 / BADGE</span>
+          </div>
+          <svg class="hw-blueprint" viewBox="0 0 120 68" aria-hidden="true">
+            <rect x="12" y="14" width="60" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M22 30h30M22 38h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="62" cy="22" r="2.5" fill="#B76546"/>
+            <rect x="82" y="14" width="26" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M90 34v-4M95 36v-8M100 34v-4" stroke="#B76546" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <h3 data-i18n="atlas.smartName">智能设备（Tab5 · AI Passport）</h3>
+          <p data-i18n="atlas.smart">桌边常驻屏与 180 秒真实音量条语音徽章。</p>
+          <div class="atlas-meta mono">esp32-p4 · pcm-s16le · test-inbox</div>
+        </article>
+
+        <!-- 8. 低功耗设备 -->
+        <article class="atlas-card" data-tier="future">
+          <div class="atlas-card-top">
+            <span class="tier-tag tier-future" data-i18n="tier.future">未来方向</span>
+            <span class="mono">E-INK / 1.75C</span>
+          </div>
+          <svg class="hw-blueprint" viewBox="0 0 120 68" aria-hidden="true">
+            <rect x="34" y="10" width="52" height="48" rx="4" fill="none" stroke="currentColor" stroke-dasharray="3 2.5" stroke-width="1.4"/>
+            <path d="M44 26h32M44 35h22M44 46h14" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="76" cy="46" r="2.2" fill="#B76546"/>
+          </svg>
+          <h3 data-i18n="atlas.einkName">低功耗设备（墨伴 / 墨水屏）</h3>
+          <p data-i18n="atlas.eink">按需拉取、常显缓存时间，拉取不冒充已读。</p>
+          <div class="atlas-meta mono">web ref · low-power direction</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       05 / LOCAL-FIRST SOVEREIGNTY & SECURITY INVARIANTS
+  ================================================================ -->
+  <section class="section sovereignty-section" id="sovereignty" aria-labelledby="sov-title">
+    <div class="shell">
+      <div class="chapter-head">
+        <span class="mono">05 / SOVEREIGNTY &amp; SECURITY</span>
+        <span class="chapter-note" data-i18n="sov.note">写进协议的架构红线。</span>
+      </div>
+
+      <h2 id="sov-title" data-i18n-html="sov.title">单人主权。<br><em>不变量写进协议里。</em></h2>
+
+      <div class="arch-strip" role="img" aria-label="本地三层架构：设备表面经最小权限鉴权进入本机网关，弱回发严格止步于 test-inbox">
+        <div class="arch-node">
+          <span class="mono">01 · SURFACES</span>
+          <strong data-i18n="sov.l1t">手边设备表面</strong>
+          <p data-i18n="sov.l1d">独立 Token Hash + 最小 Scope，可单台吊销。</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node is-center">
+          <span class="mono">02 · LOCAL NODE (127.0.0.1)</span>
+          <strong data-i18n="sov.l2t">本机网关与唯一状态库</strong>
+          <p data-i18n="sov.l2d">SQLite WAL + append-only JSONL 留本机，私有直连不经云端。</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node is-walled">
+          <span class="mono">03 · TRUST FIREWALL</span>
+          <strong data-i18n="sov.l3t">弱回发隔离墙</strong>
+          <p data-i18n-html="sov.l3d">弱认证回发仅入 <code>test-inbox</code> (<code>side_effect_allowed=false</code>)。</p>
+        </div>
+      </div>
+
+      <div class="invariant-grid">
+        <article class="invariant-card">
+          <div class="inv-head">
+            <svg width="17" height="17" aria-hidden="true"><use href="#i-lock"/></svg>
+            <span class="mono">INVARIANT 01</span>
+          </div>
+          <h3 data-i18n="sov.i1t">单人自托管，非 SaaS</h3>
+          <p data-i18n="sov.i1d">默认监听本机与局域网；跨地使用你自己的 VPN 或私有隧道，凭据留在 gitignored 私有层。</p>
+        </article>
+
+        <article class="invariant-card">
+          <div class="inv-head">
+            <svg width="17" height="17" aria-hidden="true"><use href="#i-shield"/></svg>
+            <span class="mono">INVARIANT 02</span>
+          </div>
+          <h3 data-i18n="sov.i2t">弱设备绝不直通 Shell</h3>
+          <p data-i18n-html="sov.i2d">小屏与语音徽章回发止步 <code>test-inbox</code>；临时音频仅留内存/0600 临时目录，转写完即删。</p>
+        </article>
+
+        <article class="invariant-card">
+          <div class="inv-head">
+            <svg width="17" height="17" aria-hidden="true"><use href="#i-check"/></svg>
+            <span class="mono">INVARIANT 03</span>
+          </div>
+          <h3 data-i18n="sov.i3t">六位码批准，无静默扩权</h3>
+          <p data-i18n-html="sov.i3d">首连核对 6 位码并逐项授权（<code>quota:view</code> 默认关）；扩权须撤销重配并留痕。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       06 / SELF-HOSTING IN 3 STEPS
+  ================================================================ -->
+  <section class="section start-section" id="start" aria-labelledby="start-title">
+    <div class="shell">
+      <div class="chapter-head">
+        <span class="mono">06 / SELF-HOST</span>
+        <span class="chapter-note" data-i18n="start.note">从一台本机与一个熟悉 Agent 开始。</span>
+      </div>
+
+      <div class="start-grid">
+        <div class="start-copy">
+          <h2 id="start-title" data-i18n-html="start.title">给你的织网，<br><em>一个本地住所。</em></h2>
+          <p class="section-lead" data-i18n="start.lead">Node 22 + pnpm，零云端账号，三分钟跑在 127.0.0.1:8787。</p>
+          <ol class="step-list">
+            <li>
+              <span class="mono step-num">01</span>
+              <div>
+                <strong data-i18n="start.s1t">启动本机网关</strong>
+                <p data-i18n="start.s1d">初始化 .env 与 SQLite WAL，监听 127.0.0.1:8787。</p>
+              </div>
+            </li>
+            <li>
+              <span class="mono step-num">02</span>
+              <div>
+                <strong data-i18n="start.s2t">发出第一条事项</strong>
+                <p data-i18n="start.s2d">经 CLI 或 Claude Code Hook 推送真实活动。</p>
+              </div>
+            </li>
+            <li>
+              <span class="mono step-num">03</span>
+              <div>
+                <strong data-i18n="start.s3t">核对 6 位码点亮首屏</strong>
+                <p data-i18n="start.s3d">打开 Web、手机或 Tab5，按最小权限批准。</p>
+              </div>
+            </li>
+          </ol>
+          <div class="start-links">
+            <a class="inline-link" href="guide.html" data-i18n="start.guideLink">完整接入指南 ↗</a>
+            <a class="inline-link" href="https://github.com/Octo-o-o-o/Octoooo/blob/main/docs/08-runbook.md" target="_blank" rel="noopener noreferrer" data-i18n="start.runbookLink">运行手册 ↗</a>
+          </div>
+        </div>
+
+        <div class="terminal-box">
+          <div class="term-tabs" role="tablist" aria-label="启动方式">
+            <button type="button" role="tab" class="term-tab is-active" data-term="source" aria-selected="true" data-i18n="start.tabSource">源码运行 (Node 22)</button>
+            <button type="button" role="tab" class="term-tab" data-term="pair" aria-selected="false" data-i18n="start.tabPair">发消息与配对</button>
+            <button type="button" role="tab" class="term-tab" data-term="mac" aria-selected="false" data-i18n="start.tabMac">Mac 菜单栏 App</button>
+          </div>
+
+          <div class="term-body">
+            <pre class="mono" id="term-code"><code># 1. 安装依赖并补齐环境（不覆盖已有 .env）
+pnpm install --frozen-lockfile
+pnpm env:init -- --env-file .env
+
+# 2. 启动本机网关（127.0.0.1:8787）
+pnpm dev</code></pre>
+            <div class="term-footer">
+              <span class="mono term-hint" id="term-hint" data-i18n="start.hintSource">Node 22.23.4 · pnpm 11 · 开源自托管</span>
+              <button type="button" class="copy-btn mono" id="copy-cmd">
+                <svg width="14" height="14" aria-hidden="true"><use href="#i-copy"/></svg>
+                <span data-i18n="start.copy">复制</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       07 / HONEST FAQ
+  ================================================================ -->
+  <section class="section faq-section" id="faq" aria-labelledby="faq-title">
+    <div class="shell faq-grid">
+      <div>
+        <div class="mono muted-tag">07 / FAQ</div>
+        <h2 id="faq-title" data-i18n="faq.title">把边界讲清楚</h2>
+        <p class="section-lead" data-i18n="faq.lead">不回避限制，不把规划当现货。</p>
+      </div>
+
+      <div class="faq-list">
+        <details open>
+          <summary data-i18n="faq.q1">和官方远程控制（Claude / Codex 手机端）有什么区别？</summary>
+          <p data-i18n="faq.a1">官方工具只管自家 Agent 且仅限手机。Anyvia 是 Agent 无关、多物理表面（Tab5 桌屏、语音徽章、手表、墨水屏）、自托管的注意力层——只解决“落哪块屏、何时打扰、唯一已读”。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q2">为什么弱认证设备不能直接操作电脑？</summary>
+          <p data-i18n="faq.a2">刻意写死的安全边界：小屏与语音徽章回发止于 test-inbox（side_effect_allowed=false）。项目续问需 Owner 显式登记实例与 grant，并经草稿确认。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q3">订阅、API 计费与历史记录怎样处理？</summary>
+          <p data-i18n="faq.a3">优先连接已有本机客户端，原生历史留在原工具。消费订阅不自动覆盖 API 费用；只读、导入与原生接续明确区分。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q4">承载网关的电脑离线或休眠时会怎样？</summary>
+          <p data-i18n="faq.a4">手边表面会如实显示断连或缓存时间，绝不把手机在线伪装成执行端在线，也不在收到回执前声称已提交。</p>
+        </details>
+      </div>
+    </div>
+  </section>
 </main>
 
-<div class="shell site-footer-wrap">
-  <footer class="site-footer">
-    <div class="footer-row">
-      <div class="footer-brand-group">
-        <a class="brand" href="#home"><span class="anyvia-site-mark" aria-hidden="true"><img class="mark-color" width="32" height="32" src="assets/brand/anyvia/A-small-color.svg?v=25388266b425" alt=""><img class="mark-reverse" width="32" height="32" src="assets/brand/anyvia/A-small-reverse.svg?v=87346815103d" alt=""></span><span>Anyvia</span></a>
-        <span class="footer-tagline">任何来路，通向你。</span>
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#home">
+          <span class="anyvia-site-mark" aria-hidden="true"><img class="mark-color" width="32" height="32" src="assets/brand/anyvia/A-small-color.svg?v=25388266b425" alt=""><img class="mark-reverse" width="32" height="32" src="assets/brand/anyvia/A-small-reverse.svg?v=87346815103d" alt=""></span>
+          <span class="brand-name">Anyvia</span>
+        </a>
+        <p class="footer-sig" data-i18n="footer.sig">任何来路，通向你。</p>
       </div>
       <div class="footer-links">
-        <a href="guide.html">接入指南 ↗</a>
-        <a href="https://qianshou.octoooo.com/" target="_blank" rel="noopener noreferrer">千手 OctoDesk ↗</a>
+        <a href="guide.html" data-i18n="footer.guide">接入指南 ↗</a>
+        <a href="https://qianshou.octoooo.com/" target="_blank" rel="noopener noreferrer" data-i18n="footer.octodesk">千手 OctoDesk ↗</a>
         <a href="https://octoooo.com/" target="_blank" rel="noopener noreferrer">OctoLab ↗</a>
         <a href="https://github.com/Octo-o-o-o/Octoooo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="mailto:octoooo@octoooo.com">octoooo@octoooo.com</a>
-        <button type="button" data-review>站点说明</button>
+        <button type="button" class="link-btn" id="open-note" data-i18n="footer.note">站点说明</button>
       </div>
     </div>
-    <div class="footer-sub">
+    <div class="footer-bottom">
       <div class="footer-icp-group">
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2025153079号-1</a>
         <a href="https://beian.mps.gov.cn/#/query/webSearch?code=11011502039306" target="_blank" rel="noopener noreferrer"><img class="batb-ico" src="assets/batb.png" width="14" height="14" loading="lazy" decoding="async" alt="">京公网安备11011502039306号</a>
       </div>
-      <span>千手实验室（OctoLab）出品 · 个人 AI 分身</span>
+      <span data-i18n="footer.copy">千手实验室（OctoLab）出品 · 单人尺度设备 × AI 织网</span>
     </div>
-  </footer>
-</div>
+  </div>
+</footer>
 
-<dialog id="review" aria-labelledby="review-title"><div class="dialog-head"><h2 id="review-title">关于 Anyvia 与本页说明</h2><button id="close-review" type="button" aria-label="关闭">关闭 ×</button></div><p>让一台自己的设备，成为记得你、带着你的授权、帮你接着办事的 AI 分身。</p><p>本页展示产品架构与本地交互示例，不连接真实 Agent、不执行真实外部动作；各端支持进度详见接入指南与仓库文档。</p><p>第三方图标与名称仅用于识别对应工具，不代表商业合作背书。</p><p><a class="text-link" href="guide.html">查看接入指南与自托管安装 ↗</a></p></dialog>
-<noscript><p class="shell no-js-note">当前展示第一条记录。启用 JavaScript 可查看其余三条事件依据与选择演示；FAQ 与正文无需 JavaScript。</p></noscript>
-<script defer src="app.js?v=20261118"></script>
-<script defer src="device-links.js?v=20261118"></script>
-<script defer src="translations.js?v=20261118b"></script>
-<script defer src="site.js?v=20261118"></script>
+<dialog id="site-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head">
+    <h2 id="dialog-title" data-i18n="dialog.title">关于 Anyvia 与本页说明</h2>
+    <button type="button" class="ctrl-icon" id="close-dialog" aria-label="关闭">
+      <svg aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <p data-i18n="dialog.p1">Anyvia（手边）是单人尺度的本地设备 × AI 织网，将你手边的设备与已有的 Agent 连接起来，共享唯一权威已读状态。</p>
+  <p data-i18n="dialog.p2">本页的双向拓扑、多端路由、语音草稿、配额投影与四步档案均为本地沙盒演示，不连接真实网关、不访问麦克风、不触发外部动作。</p>
+  <p data-i18n="dialog.p3">第三方图标与名称仅用于识别对应工具，不代表商业合作背书。</p>
+</dialog>
+
+<noscript><p class="shell no-js-note">当前以纯文本模式展示。启用 JavaScript 可交互体验双向拓扑、多端已读与双语切换。</p></noscript>
+<script defer src="site.js?v=20261125"></script>
 </body>
 </html>
