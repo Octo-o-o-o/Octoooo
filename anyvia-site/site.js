@@ -22,7 +22,7 @@ function applyTheme(pref,persist=true){
   const resolved=themePref==='system'?(mq.matches?'dark':'light'):themePref;
   root.dataset.theme=resolved;
   root.dataset.themePreference=themePref;
-  if(persist){try{localStorage.setItem('anyvia-theme',themePref);}catch{}}
+  if(persist){try{localStorage.setItem('anyvia-theme',themePref);}catch{/* storage unavailable */}}
   syncThemeUI();
 }
 
@@ -74,7 +74,7 @@ function observe(){observer.observe(document.body,{childList:true,subtree:true,c
 
 function setLang(next,persist=true){
   root.dataset.lang=next==='en'?'en':'zh';
-  if(persist){try{localStorage.setItem('anyvia-lang',root.dataset.lang);}catch{}}
+  if(persist){try{localStorage.setItem('anyvia-lang',root.dataset.lang);}catch{/* storage unavailable */}}
   observer.disconnect();translate();observe();
 }
 if(language){
@@ -93,7 +93,7 @@ window.addEventListener('pageshow',()=>{
   try{
     const t=localStorage.getItem('anyvia-theme');if(['light','dark','system'].includes(t))applyTheme(t,false);
     const l=localStorage.getItem('anyvia-lang');if(['zh','en'].includes(l)&&l!==root.dataset.lang)setLang(l,false);
-  }catch{}
+  }catch{/* storage unavailable */}
 });
 
 const menu=document.querySelector('#menu-toggle'),nav=document.querySelector('#site-nav');
