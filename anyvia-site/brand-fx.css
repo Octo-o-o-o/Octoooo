@@ -1,0 +1,55 @@
+/* ============================================================
+   Anyvia · Brand01 墨赭宣纸天光环境层 (与 OctoLab / OctoDesk 同源)
+   GPU 合成器专属 (仅 transform / opacity) · 零重绘阻塞 · 遵循减少动态偏好
+   ============================================================ */
+.octo-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.octo-ambient::before,
+.octo-ambient::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+.octo-ambient::before {
+  width: min(76vw, 960px);
+  height: min(76vw, 960px);
+  top: -26%;
+  right: -14%;
+  background: radial-gradient(circle, rgba(183, 101, 70, 0.068) 0%, rgba(183, 101, 70, 0.022) 42%, transparent 72%);
+  animation: anyviaAmbientPrimary 26s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+}
+.octo-ambient::after {
+  width: min(68vw, 840px);
+  height: min(68vw, 840px);
+  bottom: -28%;
+  left: -14%;
+  background: radial-gradient(circle, rgba(130, 137, 127, 0.055) 0%, rgba(183, 101, 70, 0.018) 46%, transparent 72%);
+  animation: anyviaAmbientSecondary 32s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+}
+html[data-theme="dark"] .octo-ambient::before {
+  background: radial-gradient(circle, rgba(183, 101, 70, 0.088) 0%, rgba(183, 101, 70, 0.026) 44%, transparent 72%);
+}
+html[data-theme="dark"] .octo-ambient::after {
+  background: radial-gradient(circle, rgba(119, 131, 112, 0.06) 0%, rgba(183, 101, 70, 0.02) 46%, transparent 72%);
+}
+@keyframes anyviaAmbientPrimary {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.78; }
+  100% { transform: translate3d(-3.2%, 2.8%, 0) scale(1.06); opacity: 1; }
+}
+@keyframes anyviaAmbientSecondary {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+  100% { transform: translate3d(2.8%, -2.4%, 0) scale(1.05); opacity: 0.96; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .octo-ambient::before,
+  .octo-ambient::after {
+    animation: none !important;
+  }
+}

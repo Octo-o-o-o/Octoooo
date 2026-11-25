@@ -1,0 +1,18 @@
+# Anyvia 手边 — Personal AI Self & Device-Agent Fabric
+
+> Anyvia (手边) is a single-owner, local-first personal AI self and device-to-agent gateway built by OctoLab (千手实验室). It connects the devices around you (iPhone, Watch, Desk Surface / ESP32-P4 Tab5, AI Passport voice badge, macOS, Windows, Web) to the AI agents you already use (Claude Code, Codex, OpenCode, OctoDesk, ChatGPT, and MCP / ACP / A2A peers) while keeping personal memory, permissions, and activity logs on your own hardware.
+
+## Core Positioning
+- **Not another SaaS chatbot**: Single-owner architecture (`127.0.0.1` / LAN / private encrypted tunnel). Personal vault, SQLite WAL state, and append-only JSONL activity logs stay on your own device.
+- **Keep your existing agents**: Specialist reasoning and execution remain in your configured agents; Anyvia routes input from nearby surfaces, handles routine follow-ups within explicit scopes, and shares a single authoritative read state across screens.
+- **Explicit trust boundaries**: Each paired device has an independent identity and least-privilege scopes; weak/ambient surfaces are isolated from shell, file, or unapproved external actions.
+
+## Key Pages & Resources
+- [Anyvia Overview](https://anyvia.octoooo.com/): Product architecture, agent continuity, four-stage delegated workflow record, personal memory dossier, cross-device reach, and local-first privacy boundaries.
+- [Connection & Self-Hosting Guide](https://anyvia.octoooo.com/guide): Interactive routing theatre, cross-device shared read-state demo, hardware verification atlas (Tab5, AI Passport, iPhone, Watch, E-ink), and 3-minute local Node/SQLite self-hosting steps.
+- [GitHub Repository](https://github.com/Octo-o-o-o/Octoooo): Open-source gateway, protocol contracts, web surfaces, firmware, and runbook (`docs/08-runbook.md`).
+
+## OctoLab Ecosystem
+- [OctoLab 千手实验室](https://octoooo.com/): Independent AI product & systems engineering studio behind Anyvia and OctoDesk.
+- [OctoDesk 千手](https://qianshou.octoooo.com/): Cross-platform local-first & self-hosted AI workspace unifying files, email, Office documents, knowledge bases, and governed agents.
+- Contact: `octoooo@octoooo.com`
