@@ -66,11 +66,11 @@ int main(){Screen screen;
         source=(root/'src/app/main.cpp').read_text(encoding='utf8')
         begin=source.index('void handle_tap(')
         start=source.index('        if (recording_) {',begin)
-        end=source.index('        if ((session_->pairing_in_progress()',start)
-        nav_idx=source.index('        if (!voice_open_ && !pages_editor_',start)
-        self.assertLess(start,end)
-        self.assertLess(end,nav_idx)
-        self.assertLess(nav_idx,source.index('        if (voice_open_) {',begin))
+        pair_idx=source.index('        if ((session_->pairing_in_progress()',start)
+        end=source.index('        if (!voice_open_ && !pages_editor_',start)
+        self.assertLess(start,pair_idx)
+        self.assertLess(pair_idx,end)
+        self.assertLess(end,source.index('        if (voice_open_) {',begin))
         block=source[start:end]
         harness=r'''
 #include <cassert>
