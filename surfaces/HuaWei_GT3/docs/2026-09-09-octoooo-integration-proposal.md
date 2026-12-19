@@ -18,13 +18,13 @@
 
 已针对架构问题阅读：
 
-- `/Users/wangyixiao/WorkSpace/Octoooo/README.md`
+- `<workspace>/Octoooo/README.md`
 - `src/types.ts`、`src/gateway.ts`、`src/activity-service.ts` 的设备、同步、回复相关代码，以及 `src/adapters/ntfy.ts`。
 - `docs/11-existing-agent-terminals-plan.md` 的来源桥接、投影合同、授权边界。
 - `docs/16-watch-surface-plan.md` 的通知镜像与轻输入方案。
 - `docs/21-daily-use-convergence-plan-Astra.md` 的 CORE、可靠回发及部署边界。
 - `docs/device-surface-kit/README.md`，确认它是设计资料而不是客户端实现。
-- `/Users/wangyixiao/WorkSpace/AI_Monitor/HuaWei_GT3/README.md`、协议版本说明及合成服务相关文件。
+- `<workspace>/AI_Monitor/HuaWei_GT3/README.md`、协议版本说明及合成服务相关文件。
 - Octoooo 主仓和独立 CORE 目录的 Git 状态，以及候选相关代码/记录。
 
 这不是全仓逐文件审计，也未重跑测试、核验运行进程、验证设备或平台权限。
@@ -32,7 +32,7 @@
 当时观察：
 
 1. Octoooo 主仓 HEAD 为 `96d2605`，存在未跟踪文档/资料；不能随意覆盖。
-2. `/Users/wangyixiao/WorkSpace/Octoooo-core-daily-20260908` 同一基础 HEAD 上存在大量未提交候选修改。其当前有效评审、门禁和部署状态必须由持有最新上下文的 Octoooo 会话核实，不能仅靠单份可能滞后的 readback 定论。
+2. `<workspace>/Octoooo-core-daily-20260908` 同一基础 HEAD 上存在大量未提交候选修改。其当前有效评审、门禁和部署状态必须由持有最新上下文的 Octoooo 会话核实，不能仅靠单份可能滞后的 readback 定论。
 3. 主仓 `recordReply` 记录到 `test-inbox`，`side_effect_allowed=false`。REST 回复入口只接收 `text` 和可选 `activity_id`，不具备本文目标中的完整业务批准与最终源回执合同。
 4. 新 GT3 工程 README 明确标注为合成服务、应用协议与只读页面候选，没有手机伴侣、真实 Agent、双向 Wear Engine、通知或 G0 真机证据。
 

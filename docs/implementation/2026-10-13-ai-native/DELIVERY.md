@@ -49,7 +49,7 @@ Passport 4,048 bytes 余量是 9 月 14 日旧版证据；9 月 24 日文档记�
 用户再次明确要求完整 PLAN 对应的新界面和新功能，不接受旧界面仅重新编译/刷写。当前候选 **不是完整新版本**，不得作为整版设备交付或合并依据。
 
 - GM800 已将候选二进制 `9baf06d2…44f8b9` 安装到 `/usr/local/bin/anyvia-display`，设置 `ANYVIA_FOCUS_EXPERIENCE=1` 并启动。已保留身份并完成网关认证；没有重新申请配对。实际截图显示纸色公共待机页。进入个人内容仍是旧页面，当前意图/成果/授权收听闭环尚未完成。
-- 用户换线后圆屏改为 COM6，MAC `80:45:6b:34:1b:5c`，已读出 ESP32-S3 / 32MB Flash。板上应用描述为 `buddy_s3_o8_ab1` 0.12.10 / IDF v5.4，分区为双 OTA，各 2MB；与取回的旧 round-agent-monitor 源码和分区不同。未刷写。
+- 用户换线后圆屏改为 COM6，MAC `<redacted-round-mac>`，已读出 ESP32-S3 / 32MB Flash。板上应用描述为 `buddy_s3_o8_ab1` 0.12.10 / IDF v5.4，分区为双 OTA，各 2MB；与取回的旧 round-agent-monitor 源码和分区不同。未刷写。
 - Tab5 COM5 / ESP32-P4 / 16MB 与 Passport COM8 / ESP32-C3 / 8MB 已读芯片与分区，未刷写。重新编译旧 UI 不作为新版本交付，因此暂停该方向的安装。
 - Tab5/Passport 构建尝试因 SSH 非交互 Python 选择了不存在的 IDF Python3.9 环境失败。已定位本机 Python3.12 IDF 环境；修正后的脚本尚未重跑，不计构建通过。
 - 用户明确旧固件无需备份，可以清理。此前文中的整机备份要求由此授权覆盖；本轮未运行全 Flash 备份，仅读取分区表和圆屏应用头用于兼容核对。仍保持必要出厂分区及身份边界。

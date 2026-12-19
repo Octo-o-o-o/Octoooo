@@ -16,19 +16,19 @@
 
 | 项目 | 实际状态 |
 |---|---|
-| 应用 | Anyvia，`cli_aa382758f738dbc9`；企业 Octoooo；正式应用，不另建一次性测试 app |
+| 应用 | Anyvia，`<redacted-feishu-app-id>`；企业 Octoooo；正式应用，不另建一次性测试 app |
 | 发布 | 0.1.0，已发布、审核通过；仅汪义骁可用，未开放全员或外部用户 |
 | 能力 | 机器人；长连接事件 `im.message.receive_v1` |
 | 权限 | 仅 `im:message.p2p_msg:readonly`、`im:message:send_as_bot`；用户已明确确认 |
-| 凭据 | `/Users/wangyixiao/.config/anyvia/feishu.env`；目录 0700、文件 0600；不进入仓库、聊天或报告正文 |
+| 凭据 | `~/.config/anyvia/feishu.env`；目录 0700、文件 0600；不进入仓库、聊天或报告正文 |
 | 身份取得 | 已登录桌面飞书向 Anyvia 发一次性随机文本；有限时、仅匹配该文本的临时 SDK 接收器保存精确 app/tenant/open_id/p2p chat_id；没有通配受众、通讯录权限或业务动作 |
 | 唯一消费者 | 临时身份接收器退出后才启动 Gateway；没有同时运行两个飞书消费者 |
 
-[平台发布记录](https://open.feishu.cn/app/cli_aa382758f738dbc9/version/7688378601238154203)。测试后继续保留同一个正式应用及已有最小权限。
+平台发布记录（`<redacted-feishu-app-id>`，版本 `7688378601238154203`）。测试后继续保留同一个正式应用及已有最小权限。
 
 ## 实际运行与证据
 
-私有运行目录：`/Users/wangyixiao/.config/anyvia/feishu-validation-20260922/`。Gateway 仅监听 `127.0.0.1:63789`，独立数据库、独立随机 owner/source 凭据、`OCTO_SESSION_SCAN=false`，未载入真实项目、私人任务、用量或模型凭据。未替换现网。
+私有运行目录：`~/.config/anyvia/feishu-validation-20260922/`。Gateway 仅监听 `127.0.0.1:63789`，独立数据库、独立随机 owner/source 凭据、`OCTO_SESSION_SCAN=false`，未载入真实项目、私人任务、用量或模型凭据。未替换现网。
 
 | 验收项 | 实际观察与边界 |
 |---|---|

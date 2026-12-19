@@ -59,7 +59,7 @@ python3 scripts/r6-isolated.py pnpm test:desktop
 当前 macOS arm64 制品：`artifacts/architecture-delivery-o0sdGf/Anyvia-0.1.0-notarized-arm64.dmg`。
 
 - SHA256：`2ca6271803b21a59d3887862bdf6655bdce416de929a8d6283b027e98dd0d08e`。
-- 签名：Developer ID Application: Yixiao Wang (5CS6HUB4P2)，可信时间戳，App/Node/SQLite 启用 hardened runtime。Node 仅加 `allow-jit`；未关闭 library validation。Mac 13+ 为构建目标，本次运行机为 macOS 27.2 arm64，不能代替其他系统版本实测。
+- 签名：Developer ID Application（Team ID 已脱敏），可信时间戳，App/Node/SQLite 启用 hardened runtime。Node 仅加 `allow-jit`；未关闭 library validation。Mac 13+ 为构建目标，本次运行机为 macOS 27.2 arm64，不能代替其他系统版本实测。
 - Apple App 公证：`545a4998-a166-42df-ac9a-6d263f0f83c3`，Accepted；DMG 公证：`f29c4b80-68d8-4b0e-964e-7fd00947e61a`，Accepted。App 与 DMG 均已 staple，验证成功。提交的 DMG 与附票后 DMG 哈希不同是附票导致的，发布校验使用上述最终哈希。
 - 从这一个最终 DMG 只读挂载、复制、分离后，29 项原生走查通过。`test:installer`、完整 gate（1522 tests / 62 Chromium / E2E / build）、architecture-package、delivery、架构边界与 diff 检查全部 exit 0；证据在 `artifacts/notarized-validation/final/`，App/DMG 公证日志和走查报告在制品目录。
 - `syspolicy_check distribution` 实测通过，签名/票据检查通过。**本机既有 Gatekeeper 为 `assessments disabled`；未修改该全局设置。spctl 的 accepted 带 security-disabled override，不能据此宣称启用默认策略的干净 Mac 首装通过。** 实际安全策略状态另存 `installed-system-policy.json` / `gatekeeper-assessment.json`。真实登录周期、干净 Mac、Intel Mac 仍未验收。

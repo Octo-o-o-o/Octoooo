@@ -8,7 +8,7 @@
 
 2026-09-22。对应 C1–C3；[正式应用配置及部分真实私聊验收](../review/2026-09-22-im-entry-real-platform-result-Astra.md)已完成。原生模型闭环尚未验收，模型累计 0/2；第二原生连接可修改同一 thread 设置的反例尚待受控 runtime 修复。临时渠道和进程已停用，默认不开放原生写入。C4/C5 不在范围。
 
-当前实际配置：Anyvia `cli_aa382758f738dbc9`，0.1.0 已发布且仅所有者可用，两项最小 IM 权限和长连接事件已经启用。Secret 在 `/Users/wangyixiao/.config/anyvia/feishu.env`；精确受众、隔离 Gateway 配置和证据在 `/Users/wangyixiao/.config/anyvia/feishu-validation-20260922/`，不得输出 env 全文。此目录是验收状态，不是已经安装的常驻服务。下面“未登录/缺凭据”等旧文字保留历史语义，不应再次要求用户填写。
+当前实际配置：Anyvia `<redacted-feishu-app-id>`，0.1.0 已发布且仅所有者可用，两项最小 IM 权限和长连接事件已经启用。Secret 位于 `~/.config/anyvia/feishu.env`；精确受众、隔离 Gateway 配置和证据位于 `~/.config/anyvia/feishu-validation-20260922/`，不得输出 env 全文。此目录是验收状态，不是已经安装的常驻服务。下面“未登录/缺凭据”等旧文字保留历史语义，不应再次要求用户填写。
 
 ## 配置与首次启用
 

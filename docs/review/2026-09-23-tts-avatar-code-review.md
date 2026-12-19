@@ -60,7 +60,7 @@ Tab5 性能与稳定性专项；仅网络/SDIO/内存/调度/音频/恢复与构
 - 仅刷 `0x10000` app 分区，esptool 校验通过。
 - 独立重建：`idf.py -B build-repro -D SDKCONFIG=…/build-device/sdkconfig build` exit 0；ELF 52 个段尺寸与 build-device 完全一致；bin 字节差异仅为内嵌编译时间戳与构建路径字符串（ESP-IDF 无 `SOURCE_DATE_EPOCH`，非 bit-reproducible），功能等价成立。
 
-## 真机验证（Tab5，`/dev/cu.usbmodem143101`，USB serial `E8:F6:0A:E2:EC:7D`）
+## 真机验证（Tab5，`/dev/cu.usbmodem143101`，USB serial `<redacted-tab5-serial>`）
 
 - 启动：串口打开仍触发 `CHIP_USB_UART_RESET`（已知行为），随后正常到 `sta ip: 192.168.31.120`、网关时钟、SNTP、BGM 播放；`octo ps` 回报 `ps=0`。
 - 420 秒预热监控：`boots=1`（打开复位）`panic=0 alloc_fail=0 wifi_disc=0 slot_drop=0`（第十五轮同窗口基线为 `alloc_fail=2`）。
@@ -114,7 +114,7 @@ Tab5 性能与稳定性专项；仅网络/SDIO/内存/调度/音频/恢复与构
 
 ## Tab5 新发现与处理
 
-1. 串口已变为 `/dev/cu.usbmodem143101`，通过 USB serial `E8:F6:0A:E2:EC:7D` 核对为原 Tab5。首次意图只读的串口打开实际触发 `CHIP_USB_UART_RESET`，日志明确记录；不能算不重启的持续取样。启动后 RX 池耗尽提示仍出现。
+1. 串口已变为 `/dev/cu.usbmodem143101`，通过 USB serial `<redacted-tab5-serial>` 核对为原 Tab5。首次意图只读的串口打开实际触发 `CHIP_USB_UART_RESET`，日志明确记录；不能算不重启的持续取样。启动后 RX 池耗尽提示仍出现。
 2. 读取备份原 app 分区 0x10000/0xa00000，前 7,831,152 字节 SHA256 与上一轮 `a52b7acb…b045` 一致。私有备份 `private/round14-tab5-before-rx.bin` 0600。只写 app，从未修改分区表、NVS/cardid。
 3. RX 队列 20→64 试验无效。首个候选进入重复崩溃；初始采样脚本只断言 DMA/RX 告警，误给 exit 0，完整日志审查推翻该结果，已在 JSON 标记失败并增加 panic/重复启动检查。立即恢复原 app 分区备份成功。保留失败日志，不以退出码单独判通过。
 4. 用该候选 ELF 解析 MEPC/RA，定位 `firmware/shared/consumption_glance.c:octo_glance_bind`：约 5 KiB 快照局部变量超过 WebSocket 默认约 4 KiB 栈。将清空快照改为静态只读对象，轮询快照改为有界堆分配，分配失败仍清空/失败关闭。没有增大栈掩盖问题。该消耗功能来自当前其他在途代码，本轮整机构建才暴露实际故障；不能归因为 RX 队列本身。
@@ -222,11 +222,11 @@ Tab5 性能与稳定性专项；仅网络/SDIO/内存/调度/音频/恢复与构
 
 # 第十轮：iPad 重新接线后的 UI 重试（2026-09-23）
 
-用户重新接线并解锁后，物理 iPad Pro `00008103-000E148C0E79001E` 的普通 App UI 自动化恢复：`PresentationHardwareUITests/testNormalPairedAppVoicePage` **1 项、0 失败，xcodebuild exit 0**，用例耗时 12.899 秒。此前第九轮自动化初始化超时保留为历史失败。
+用户重新接线并解锁后，物理 iPad Pro `<redacted-ipad-udid>` 的普通 App UI 自动化恢复：`PresentationHardwareUITests/testNormalPairedAppVoicePage` **1 项、0 失败，xcodebuild exit 0**，用例耗时 12.899 秒。此前第九轮自动化初始化超时保留为历史失败。
 
 本次沿用普通 App 原配对状态，无 scenario、无 endpoint 覆盖。已导出并实际查看 `paired-normal-app` 与 `paired-voice-page` 截图：能够打开“问 Anyvia”，麦克风入口与独立形象控件存在；形象控件显示“形象由主人端设置”且禁用。**这不证明已获取服务端权限**：截图中的连接状态仍是“正在验证设备授权”，未观察到 auth.ok，不能将默认禁用状态当成弱端权限验收。
 
-继续只读排查发现：Mac 访问原 `https://macbook-pro.tail5fc6fc.ts.net:10000/health` 在 12 秒后连接超时（curl exit 28，HTTP 000，未取得 TLS 握手结果）；`tailscale status --json` 的 BackendState 为 `Stopped`，`tailscale serve status` 为 `No serve config`，本机没有 10000 TCP 监听。普通 App 网络路径仍不通，尚不能证明只是 iPad 端问题。本轮未擅自替换原 endpoint、重新配对或改变共享网关/Tailscale 配置。
+继续只读排查发现：Mac 访问原 `https://<redacted-host>.ts.net:10000/health` 在 12 秒后连接超时（curl exit 28，HTTP 000，未取得 TLS 握手结果）；`tailscale status --json` 的 BackendState 为 `Stopped`，`tailscale serve status` 为 `No serve config`，本机没有 10000 TCP 监听。普通 App 网络路径仍不通，尚不能证明只是 iPad 端问题。本轮未擅自替换原 endpoint、重新配对或改变共享网关/Tailscale 配置。
 
 证据：`artifacts/tts-avatar-devices-20260923/round10-ipad-normal-ui.json`、同名 `.xcresult`，私有详细日志及截图在 `private/round10-ipad-normal-ui.log`、`private/round10-ipad-ui-attachments/`。本轮没有触发真实 TTS、没有录音或提交问题，没有代码修改、commit/push。整体验收仍 NOT_ACCEPTED；下一步应恢复并核验原 HTTPS 入口，再完成普通 App 授权连接和真人语音旅程。第九轮其余设备与未完成事项仍适用。
 
@@ -302,7 +302,7 @@ Tab5 性能与稳定性专项；仅网络/SDIO/内存/调度/音频/恢复与构
 - MCU 系统时间与网关有偏差，原来的“绝对 expires_at 距当前不超过 5 秒”会误拒有效许可。start/renew 增加 `issued_at`；MCU 使用单调时钟，以请求发出时间加 `expires_at-issued_at` 计算本地期限，扣除整个网络往返，不延长服务端租约。准备预算、HTTP 期限也使用单调时钟。新增时钟偏差、迟到响应不打开 codec、超长/畸形租约回归。新版 MCU 的完整功能应配合本轮网关候选部署，未把旧共享网关互操作算通过。
 - MCU 最大 96×96 RGB565 下载缓冲未给 HTTP 读取器保留额外字节，正好达到尺寸上限时拒绝显示。补一字节并取得真实 top-layer 截图。新增按状态变化输出的板上形象诊断，避免只看到静默降级。
 - Tab5 旧登记 `form_factor=computer` 不会得到 MCU 变体。本轮只在隔离数据库校正为 `iot`；Tab5/Passport 新配对源码明确申报 `iot`。现有生产绑定未重配，正式上线还需明确迁移现有弱端资料，不能把测试库修改当成生产已修复。
-- Apple 原生测试曾污染记住的 endpoint，已补保存/恢复。iPad 最终确认为原 `https://macbook-pro.tail5fc6fc.ts.net:10000`，Keychain 绑定未改；USB 中转进程已退出。新增本地网络用途说明，不关闭 TLS 校验。
+- Apple 原生测试曾污染记住的 endpoint，已补保存/恢复。iPad 最终确认为原 `https://<redacted-host>.ts.net:10000`，Keychain 绑定未改；USB 中转进程已退出。新增本地网络用途说明，不关闭 TLS 校验。
 
 ## 门禁与证据入口
 

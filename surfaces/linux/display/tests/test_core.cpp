@@ -238,7 +238,7 @@ void test_usage_board() {
     UsageWindow named;
     named.provider = "codex";
     named.account = std::string(64, 'b');
-    named.account_label = "wyxgcp";
+    named.account_label = "owner";
     UsageWindow hashed;
     hashed.provider = "claude";
     hashed.account_label = std::string(64, 'a');
@@ -246,8 +246,8 @@ void test_usage_board() {
     UsageWindow relay;
     relay.provider = "claude";
     relay.account = std::string(64, 'c');
-    relay.account_label = "7gt28f5nmz";
-    expect(usage_account_label(named) == "wyxgcp" && usage_account_label(hashed).empty() && usage_account_label(relay).empty(),
+    relay.account_label = "0a1b2c3d4e";
+    expect(usage_account_label(named) == "owner" && usage_account_label(hashed).empty() && usage_account_label(relay).empty(),
            "opaque usage accounts hidden");
 }
 

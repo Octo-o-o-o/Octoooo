@@ -163,10 +163,11 @@ def parse(data: bytes) -> list[dict]:
 
 
 def main() -> None:
-    hex_path = Path("/Users/wangyixiao/WorkSpace/Octoooo/artifacts/p240/hid-report-descriptor.hex")
+    artifact_dir = Path(__file__).resolve().parents[2] / "artifacts/p240"
+    hex_path = artifact_dir / "hid-report-descriptor.hex"
     data = bytes.fromhex(hex_path.read_text().strip())
     items = parse(data)
-    out = Path("/Users/wangyixiao/WorkSpace/Octoooo/artifacts/p240/hid-report-descriptor.decoded.json")
+    out = artifact_dir / "hid-report-descriptor.decoded.json"
     out.write_text(json.dumps(items, indent=2) + "\n")
 
     print(f"bytes={len(data)}")

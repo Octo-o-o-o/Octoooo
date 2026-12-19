@@ -1,5 +1,7 @@
 # Octoooo Tab5 固件
 
+> **字库权属待办（2026-12-19）**：当前 `main/lv_font_octo_*.c` 保留历史由 macOS 系统字体 `STHeitiLight.ttf` 栅格化生成的字库以维持现有可编译性；正式对外分发固件二进制前，须改用 OFL 开源字体（如 Noto Sans SC）重新生成对应 C 字库并同步复核 [docs/asset-rights-inventory.json](../../docs/asset-rights-inventory.json)。
+
 ## 当前界面（2026-10-20）
 
 网关服务已恢复，并刷入 `tab5-sync-status-20261020` 验证设备认证、分页快照、提醒及用量。真机发现 P4 硬件 AES 在显示／音频 DMA 内存碎片下导致 TLS 握手失败；默认改用软件 AES，证书校验保留。主动重连和六页读取未再出现 TLS 分配失败。最新制品与双设备验收见[网关恢复与圆屏记录](../../docs/implementation/2026-10-20-gateway-round-status-live.md)。
@@ -310,7 +312,7 @@ BSP 原生面板坐标是 720×1280 竖屏；固件在 `octo_ui_start` 里显式
   新一轮录音即清空上一轮回复，失败时不会挨着旧答案。“进行中的任务”需要 owner 为 `tab5-desk` 授权来源身份 key
   （接入指南 §6），未授权或来源未上报时回复如实说明。2026-09-14 已授权：本机 Claude Code / Codex / Cursor 来源、原 legacy 可见的 8 条事项、`webhook` 之后的新事项与当前 15 个用量窗口 key。WebSocket 设 `.enable_close_reconnect = true` 并把
   `WEBSOCKET_EVENT_CLOSED` 按断线处理：否则网关正常重启后客户端任务退出、不再重连（Passport 真机已复现同一缺陷）。
-  含以上改动的 `build-device/octoooo_tab5.bin` SHA256 `646e96999f2786bcdf5a1b3a29204cc7c122767e0aff03793569ef1bb65b9ded` 曾刷入 Tab5（P4 v1.3 / `e8:f6:0a:e2:ec:7d`），真机随后暴露两处问题：
+  含以上改动的 `build-device/octoooo_tab5.bin` SHA256 `646e96999f2786bcdf5a1b3a29204cc7c122767e0aff03793569ef1bb65b9ded` 曾刷入 Tab5（P4 v1.3 / `<redacted-tab5-serial>`），真机随后暴露两处问题：
   设备 NVS 无 `device_token`，`pair.request` 被 409 后不认证、网关 10 秒超时断开循环（已撤销旧凭据并重新配对，授权重设）；认证后快照含来源/用量条目时
   `octo_actions` 任务 6144 栈在 `snprintf` 处栈保护故障、每约 13 秒复位（网关侧积累半开连接），栈已改 12288。当前刷入
   `build-voice/octoooo_tab5.bin` SHA256 `04e2fc9087fc7a01e550c48374e5b8e262cc4c8010fb55577585625288297923`（刷前应用备份 `backups/tab5-20260914/before-stackfix-app.bin`），
@@ -415,14 +417,14 @@ C6 镜像，仍以同一份 M5Stack 官方指南和 M5Burner 中的对应镜像�
 
 ```sh
 # IDF 自带 pyserial；不要用会脉冲 RTS 的 idf.py monitor 抢同一端口
-/Users/wangyixiao/.espressif/python_env/idf5.5_py3.12_env/bin/python \
+$HOME/.espressif/python_env/idf5.5_py3.12_env/bin/python \
   scripts/tab5-screenshot.py --port /dev/cu.usbmodem1101 \
   --out artifacts/tab5-screenshots
 
 # 助手 13 个合成阶段（ready / ready-ok / processing / reply / confirm / failed / unconfigured
 # + targets / target-project / submitting / submit-failed / project-done / delivery-unknown）
 # 设备上会短暂换成合成文案，抓完回到一级页入口
-/Users/wangyixiao/.espressif/python_env/idf5.5_py3.12_env/bin/python \
+$HOME/.espressif/python_env/idf5.5_py3.12_env/bin/python \
   scripts/tab5-screenshot.py --port /dev/cu.usbmodem1101 --assistant \
   --out artifacts/tab5-screenshots
 ```

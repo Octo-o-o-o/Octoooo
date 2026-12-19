@@ -137,7 +137,7 @@ def open_serial(port: str):
     except ImportError as exc:
         raise SystemExit(
             "需要 pyserial。IDF 环境里有：\n"
-            "  /Users/wangyixiao/.espressif/python_env/idf5.5_py3.12_env/bin/python "
+            "  $HOME/.espressif/python_env/idf5.5_py3.12_env/bin/python "
             "scripts/tab5-screenshot.py ..."
         ) from exc
     ser = serial.Serial()

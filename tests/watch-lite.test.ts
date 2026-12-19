@@ -30,7 +30,7 @@ const SECRET_MARKERS = [
   "SECRET_TITLE_Aindle Stage 1",
   "SECRET_PROJECT_Aindle",
   "SECRET_DETAIL_waiting question",
-  "SECRET_PATH_/Users/wangyixiao/.codex/sessions/abc",
+  "SECRET_PATH_/Users/example/.codex/sessions/abc",
 ] as const;
 
 const TIME_SECRET_MARKER = "SYNTHETIC_SECRET_MARKER";

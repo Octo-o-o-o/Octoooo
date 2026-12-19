@@ -4,7 +4,7 @@
 
 ## 当前已完成与仍缺内容
 
-正式 Anyvia `cli_aa382758f738dbc9` / 0.1.0 已发布，仅本人可用。最小 IM 权限、精确 app/tenant/actor/chat 白名单及凭据均已具备；不要重新创建或重复索取 ID/Secret。
+正式 Anyvia `<redacted-feishu-app-id>` / 0.1.0 已发布，仅本人可用。最小 IM 权限、精确 app/tenant/actor/chat 白名单及凭据均已具备；不要重新创建或重复索取 ID/Secret。
 
 真实飞书 `/new` 已完成，原消息下收到 `ANYVIA_FEISHU_TRIAL_OK`；一次性额度拒绝第二请求，续问/steer 拒绝；重启结果查询正常、旧许可失效，撤权后查询拒绝。真实服务配合本地回执丢失注入的 unknown 不重放已验证。当前渠道停用，临时 grant 和绑定撤销、原生进程退出、认证副本删除，保留数据库和故障证据。
 
@@ -15,9 +15,9 @@
 ## 可直接复制的接续 Prompt
 
 ```text
-在 /Users/wangyixiao/WorkSpace/Octoooo 继续 Anyvia 飞书入口。当前宿主直接实施，不自动外派、不创建新任务。先读 docs/README.md、docs/review/2026-09-23-im-entry-owned-runtime-result-Astra.md、docs/review/2026-09-22-im-entry-consolidated-final-Astra.md 与 docs/profiles/feishu-private-channel.md。核对当前 dirty 状态，保留他人改动。
+在仓库根目录继续 Anyvia 飞书入口。当前宿主直接实施，不自动外派、不创建新任务。先读 docs/README.md、docs/review/2026-09-23-im-entry-owned-runtime-result-Astra.md、docs/review/2026-09-22-im-entry-consolidated-final-Astra.md 与 docs/profiles/feishu-private-channel.md。核对当前 dirty 状态，保留他人改动。
 
-正式 Anyvia 0.1.0 已发布、本人私聊已配置，已有账号/权限/凭据与本人客户端操作授权，不重复索取或新建应用。Secret 在 /Users/wangyixiao/.config/anyvia/feishu.env；运行配置和完整私有证据在 /Users/wangyixiao/.config/anyvia/feishu-validation-20260922/，禁止输出认证值或把运行数据库提交到仓库。
+正式 Anyvia 0.1.0 已发布、本人私聊已配置，已有账号/权限/凭据与本人客户端操作授权，不重复索取或新建应用。Secret 在 ~/.config/anyvia/feishu.env；运行配置和完整私有证据在 ~/.config/anyvia/feishu-validation-20260922/，禁止输出认证值或把运行数据库提交到仓库。
 
 本次真实 /new 请求 30462ae4-8d42-4227-b969-2d7f254e7eab 已完成，native turn 01a0ca3c-a1be-7cf3-8b84-e7b5c5327295，原消息下显示 ANYVIA_FEISHU_TRIAL_OK。配对、单项目授权、一次性额度、续问/steer 拒绝、重启查询及撤权拒绝均已有实际证据。不要重做固定回复来获取相同证据。
 

@@ -57,7 +57,7 @@
 
 ## 飞书真实闭环
 
-应用 `cli_aa382758f738dbc9`，本人 p2p 的精确 app/tenant/actor/chat 白名单；无群聊或其他人授权。临时绑定 generation 4、仅授权专用项目，query grant 为空；不会读取其他任务或私人来源。
+应用 `<redacted-feishu-app-id>`，本人 p2p 的精确 app/tenant/actor/chat 白名单；无群聊或其他人授权。临时绑定 generation 4、仅授权专用项目，query grant 为空；不会读取其他任务或私人来源。
 
 | 层级 | 实际标识/结果 |
 |---|---|
@@ -86,7 +86,7 @@ SDK receive 返回前观察到持久 inbox，已知正常事件重启恢复成�
 
 - 日志：`artifacts/im-entry-control-20260923/gate-tool-boundary.log`；SHA256 `58af9758fa64dd79c5588f40e5299c4a330fa108955b32d9498e24db59a9b17a`。
 - 同目录 `gate-tool-boundary-summary.json`、`night-candidate.json` 保存退出状态和相关源码/测试摘要。此前 gate-final、gate-image-boundary 是各自旧候选证据，不代替最新门禁。
-- 私有目录 `/Users/wangyixiao/.config/anyvia/feishu-validation-20260922/` 保存 `model-budget.json`、gateway-native-4、tool-denial-offline、`bounded-new-session-evidence.json`、`feishu-model-proof.json`、`feishu-before-final-restart.json`、`feishu-final-restart-proof.json`、`final-night-cleanup.json` 等证据；不提交这些运行数据或凭据。
+- 私有目录 `~/.config/anyvia/feishu-validation-20260922/` 保存 `model-budget.json`、gateway-native-4、tool-denial-offline、`bounded-new-session-evidence.json`、`feishu-model-proof.json`、`feishu-before-final-restart.json`、`feishu-final-restart-proof.json`、`final-night-cleanup.json` 等证据；不提交这些运行数据或凭据。
 - 已使用 receipt 归档为 `receipt-v2-used-20260923.json`，其旧 generation 已失效。不要复制回启用路径或修改时间延长它。
 - 最终渠道 disabled；绑定 generation 5 / revoked / subscribed=0；本轮普通测试 Device 和 IM 控制 grant 均撤销；63789 无 listener、native PID 4634 已退出、锁已释放、专用 home 账号认证副本已移除。
 - 最终保留 26 done inbox、27 confirmed outbox、1 unknown outbox、1 used trial、1 completed 飞书模型请求。未回退其他 dirty 工作。

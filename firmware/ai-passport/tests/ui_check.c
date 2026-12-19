@@ -165,7 +165,7 @@ int main(void) {
  q.account_count=3;octo_ui_quota_update(&q);shot("23-three-sources");
  q.account_count=0;octo_ui_quota_update(&q);assert(account_index==0);press(BSP_BTN_OK,BSP_BTN_CLICK);assert(page==QUOTA);shot("24-sources-removed");
  press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==BADGE);shot("27-badge");
- lv_point_t name_size;lv_text_get_size(&name_size,"WangYixiao",&lv_font_passport_16,0,0,1000,LV_TEXT_FLAG_NONE);assert(name_size.x<=216);
+ lv_point_t name_size;lv_text_get_size(&name_size,"Anyvia",&lv_font_passport_16,0,0,1000,LV_TEXT_FLAG_NONE);assert(name_size.x<=216);
  press(BSP_BTN_UP,BSP_BTN_CLICK);assert(page==SETTINGS);shot("25-about");
  press(BSP_BTN_UP,BSP_BTN_LONG);assert(page==BADGE);
  press(BSP_BTN_DOWN,BSP_BTN_CLICK);assert(page==QUOTA);shot("26-clean-home");assert(!lv_obj_has_flag(hint_label,LV_OBJ_FLAG_HIDDEN));

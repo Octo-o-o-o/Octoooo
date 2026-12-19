@@ -334,7 +334,7 @@ describe("octo CLI", () => {
 
   it("devices query-grant --live 预览当前来源与用量，不写入", async () => {
     const identity = { source_id: "codex", instance_id: "default", host_id: "desk" };
-    const fact = { provider: "codex", account: "wyxiao59", window: "secondary", metric: "used_percent" as const };
+    const fact = { provider: "codex", account: "owner", window: "secondary", metric: "used_percent" as const };
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(jsonResponse({ authorization: { mode: "legacy", grant: { source_ids: [], activity_ids: [], source_keys: [], include_history: false } } }))
       .mockResolvedValueOnce(jsonResponse({ observations: [], health: [{ identity, status: "healthy", updated_at: "2026-09-21T00:00:00.000Z" }] }))

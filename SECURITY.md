@@ -1,6 +1,6 @@
 # Security reporting
 
-Do not post credentials, recordings, private transcripts, device tokens, databases or exploitable deployment details in public issues. A public security contact and response-time commitment have not yet been established. Before public distribution, the owner must establish a verified private reporting channel and publish its address here.
+Do not post credentials, recordings, private transcripts, device tokens, databases or exploitable deployment details in public issues. Report security vulnerabilities privately to `octoooo@octoooo.com` (or via GitHub Private Vulnerability Reporting if enabled on the repository). Response times are best-effort for an owner-maintained project.
 
 For an authorized local assessment, provide the affected version and candidate hash, prerequisites, minimal synthetic reproduction, expected authorization boundary and observed result. Keep private evidence outside the repository. Do not test against other users' devices or Agent sessions.
 

@@ -138,12 +138,12 @@ describe("read-only sources", () => {
     expect(facts.list(Date.parse(time))[0]?.value).toBe(40);
     expect(facts.healthStatus()[0]?.status).toBe("authentication_failed");
     const restored = new UsageFacts(store); expect(restored.list(Date.parse(time))).toHaveLength(1);
-    expect(displayAccountLabel("wyxiao59@gmail.com", "codex", "codex · pro")).toBe("wyxiao59");
+    expect(displayAccountLabel("owner@example.com", "codex", "codex · pro")).toBe("owner");
     expect(displayAccountLabel("claude", "claude", "claude · Browser 4")).toBe("Browser 4");
     expect(displayAccountLabel("claude", "claude")).toBe("");
     expect(displayAccountLabel("default", "kimi")).toBe("");
-    expect(displayAccountLabel("7gt28f5nmz@privaterelay.appleid.com", "claude", "claude")).toBe("");
-    expect(displayAccountLabel("7gt28f5nmz", "claude")).toBe("");
+    expect(displayAccountLabel("0a1b2c3d4e@privaterelay.appleid.com", "claude", "claude")).toBe("");
+    expect(displayAccountLabel("0a1b2c3d4e", "claude")).toBe("");
     expect(displayAccountLabel("a".repeat(64), "claude", "claude")).toBe("");
   });
   it("list 按账号保留最新窗口，compact 清掉同账号更早窗口", () => {

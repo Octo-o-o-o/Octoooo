@@ -1017,7 +1017,7 @@ static void render_content(void)
         lv_obj_set_pos(body_label, 0, 12);
         lv_obj_set_style_text_font(body_label, &lv_font_passport_16, 0);
         snprintf(text, sizeof(text),
-                 "设备    AI Passport\n型号    FoloToy 透明工牌\n固件    v1.2 多皮肤\n用户    WangYixiao\n网关    %s\n屏幕    240×320 ST7789",
+                 "设备    AI Passport\n型号    FoloToy 透明工牌\n固件    v1.2 多皮肤\n用户    Owner\n网关    %s\n屏幕    240×320 ST7789",
                  online ? "已安全连接" : "离线");
         lv_label_set_text(body_label, text);
         lv_label_set_text(hint_label, "任意键返回");
@@ -1936,7 +1936,7 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
     lv_obj_set_style_text_font(badge_name, &lv_font_montserrat_20, 0);
     lv_obj_set_style_text_color(badge_name, lv_color_hex(0xEAF7FF), 0);
     lv_obj_set_style_text_align(badge_name, LV_TEXT_ALIGN_LEFT, 0);
-    lv_label_set_text(badge_name, "WangYixiao");
+    lv_label_set_text(badge_name, "Anyvia");
     lv_label_set_long_mode(badge_name, LV_LABEL_LONG_CLIP);
     badge_clock = label(badge, 16, 12, 135);
     lv_obj_set_style_text_font(badge_clock, &lv_font_montserrat_32, 0);
@@ -2028,7 +2028,7 @@ esp_err_t octo_ui_start(octo_ui_action_handler_t cb)
     lv_obj_remove_flag(dev_root, LV_OBJ_FLAG_SCROLLABLE);
     dev_name_l = label(dev_root, 0, 10, 240);
     lv_obj_set_style_text_align(dev_name_l, LV_TEXT_ALIGN_CENTER, 0);
-    lv_label_set_text(dev_name_l, "WangYixiao");
+    lv_label_set_text(dev_name_l, "Anyvia");
     dev_sub_l = label(dev_root, 0, 32, 240);
     lv_obj_set_style_text_font(dev_sub_l, &lv_font_passport_small, 0);
     lv_obj_set_style_text_align(dev_sub_l, LV_TEXT_ALIGN_CENTER, 0);

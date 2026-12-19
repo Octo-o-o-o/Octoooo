@@ -14,7 +14,7 @@ def record(command,label,timeout=30):
  results.append({'command':command,'exit_code':run.returncode,'log':str(log)});(out/'results.json').write_text(json.dumps(results,indent=2));return run
 server=None;server_log=None
 log=(out/'emulator.log').open('w')
-process=subprocess.Popen([exe,'-start',name,'-instancePath',str(parent),'-imageRoot','/Users/wangyixiao/Library/Huawei/Sdk','-bootmode','coldboot_no_save','-hdcPort','13337'],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+process=subprocess.Popen([exe,'-start',name,'-instancePath',str(parent),'-imageRoot',os.environ.get('HUAWEI_SDK_ROOT',str(Path.home()/'Library/Huawei/Sdk')),'-bootmode','coldboot_no_save','-hdcPort','13337'],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
 try:
  if '--network' in sys.argv:
   core=Path(os.environ.get('OCTOOOO_CORE_CANDIDATE',str(Path(__file__).resolve().parents[2])))

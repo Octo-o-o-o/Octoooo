@@ -31,7 +31,7 @@ source6 `source6-known-failure.json` 的5检查后 `Timed out: native onboarding
 前述 INCOMPLETE 是最终制品尚待核验时的进展记录，保留原文。现补齐以下独立实际证据，本次增量及指定最终制品范围内 GREEN，无阻塞发现；不改变其他历史RED或尚未完成的整体交付项。
 
 - 最终App：`artifacts/architecture-delivery-01pHYi/desktop/Anyvia.app`；最终DMG：同目录上级的 `Anyvia-0.1.0-notarized-arm64.dmg`，SHA-256 `d20f350fca95cf26b3a1838ae8a74cd6b653542926552cf887c471fff7499028`。
-- 独立执行 codesign `--verify --deep --strict` 通过，App与DMG stapler validate均通过。App标识 `org.anyvia.gateway.desktop`、Team `5CS6HUB4P2`、Developer ID Application签名、arm64、hardened runtime；CDHash `08037bd6e6a77ec8a10d01a10c11f90f4a9a5eee`。
+- 独立执行 codesign `--verify --deep --strict` 通过，App与DMG stapler validate均通过。App标识 `org.anyvia.gateway.desktop`、Team `<redacted-team-id>`、Developer ID Application签名、arm64、hardened runtime；CDHash `08037bd6e6a77ec8a10d01a10c11f90f4a9a5eee`。
 - spctl输出 accepted / Notarized Developer ID，同时出现 `override=security disabled`。此项仅记录当前机器结果，不能代表启用Gatekeeper的干净机安装验收。未挂载DMG执行其内部App，不声称DMG安装路径已端到端验收。
 - 独立重新执行上述最终App（原路径、无拷贝/重签名），新临时home、随机空闲端口、清除产品/Node环境覆盖并限制PATH：24.086秒，App真实exit0、passed=true、31项检查全部完成。
 - 同一最终App独立错误端口负例：1.054秒，真实exit1、passed=false。两个运行前后可执行文件SHA均为 `9a6797d17c981aacfdbf0410bbfc4db2eb18cbac68f4d5dd0bb1daf924bd0e96`。运行后再次deep/strict签名与两份staple校验通过，source7 2909文件仍零漂移。

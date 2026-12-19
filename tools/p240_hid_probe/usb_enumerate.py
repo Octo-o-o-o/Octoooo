@@ -133,13 +133,13 @@ def main() -> None:
         raw = bytes(dev.ctrl_transfer(0x80, 6, 0x0200, 0, 9, timeout=1000))
         total = raw[2] | (raw[3] << 8)
         full = bytes(dev.ctrl_transfer(0x80, 6, 0x0200, 0, total, timeout=1000))
-        Path("/Users/wangyixiao/WorkSpace/Octoooo/artifacts/p240/usb-config-descriptor.bin").write_bytes(full)
+        (Path(__file__).resolve().parents[2] / "artifacts/p240/usb-config-descriptor.bin").write_bytes(full)
         out["config_descriptor_len"] = len(full)
         out["config_descriptor_hex"] = full.hex()
     except Exception as exc:
         out["config_descriptor_error"] = str(exc)
 
-    dest = Path("/Users/wangyixiao/WorkSpace/Octoooo/artifacts/p240/usb-descriptors.json")
+    dest = Path(__file__).resolve().parents[2] / "artifacts/p240/usb-descriptors.json"
     dest.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2))
 

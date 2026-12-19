@@ -11,7 +11,7 @@ M1 只读闭环候选：电脑合成服务 + 应用层协议 + Lite Wearable 只
 需要 Python 3.12。无第三方依赖。
 
 ```bash
-cd /Users/wangyixiao/WorkSpace/AI_Monitor/HuaWei_GT3
+cd surfaces/HuaWei_GT3
 PYTHONPATH=desktop python3 -m unittest discover -s tests -v
 PYTHONPATH=desktop python3 -m aimonitor.export_fixtures
 PYTHONPATH=desktop python3 -m aimonitor --port 8791

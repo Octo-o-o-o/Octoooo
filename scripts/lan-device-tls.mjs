@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { lanDeviceAllowed } from "./lan-device-policy.mjs";
 
 const port = Number(process.env.OCTO_LAN_TLS_PORT ?? 9443);
-const host = process.env.OCTO_LAN_TLS_HOST ?? "192.168.31.132";
+const host = process.env.OCTO_LAN_TLS_HOST ?? "127.0.0.1";
 const upstream = process.env.OCTO_LAN_TLS_UPSTREAM ?? "http://127.0.0.1:8788";
 const certFile = process.env.OCTO_LAN_TLS_CERT;
 const keyFile = process.env.OCTO_LAN_TLS_KEY;

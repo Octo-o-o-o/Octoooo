@@ -175,7 +175,7 @@ static void skin_finish(void)
         lv_obj_set_pos(badge_name,18,b?188:c?201:251);
         lv_obj_set_style_text_align(badge_name,c?LV_TEXT_ALIGN_CENTER:LV_TEXT_ALIGN_LEFT,0);
         lv_obj_set_style_text_color(badge_name,lv_color_hex(cfg.skin?theme->ink:0xEAF7FF),0);
-        lv_label_set_text(badge_name,c?"WANGYIXIAO":"WangYixiao");
+        lv_label_set_text(badge_name,c?"ANYVIA":"Anyvia");
         lv_obj_set_pos(signature,18,b?217:c?232:276);
         lv_label_set_text(signature,c?"PERSONAL AI PASSPORT":"Personal AI Passport");
         lv_obj_set_style_text_align(signature,c?LV_TEXT_ALIGN_CENTER:LV_TEXT_ALIGN_LEFT,0);

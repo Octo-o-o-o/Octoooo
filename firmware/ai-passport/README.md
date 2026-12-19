@@ -1,5 +1,7 @@
 # Octoooo AI Passport
 
+> 2026-12-19 公开仓库整理：原历史调试阶段使用的第三方角色插画、个人预览截图及个人微信二维码已从仓库移除，改为原创 Brand01 几何底图 `assets/anyvia-badge.png` 与公开占位二维码并重新生成 `main/passport_badge_image.c`、`main/passport_qr_images.c`；界面默认文字已改为中性标识（`Anyvia` / `Owner`）。下文带日期的历史阶段记录仍保留其原始时间点边界，不代表本轮已重新烧录实机。
+
 > 2026-09-13 主线整合增量：独立网络编译单元与授权失效缓存清理已通过 C3 构建和生产 LVGL UI 回归，本次整合未烧录。下方实机/“正式版”记录只对应其当时已刷制品，不能代替当前 main 增量的实机证据。
 
 FoloToy AI Passport 独立 ESP32-C3 固件。BSP 从 [FoloToy 官方仓库](https://github.com/FoloToy/ai-passport) 固定版本引入，来源 SHA 在 `components/bsp/UPSTREAM`，保留 MIT 许可。实际构建使用本项目已有 ESP-IDF 5.5.5；上游参考为 5.5.3，组件声明兼容 5.5.x。
@@ -21,7 +23,7 @@ FoloToy AI Passport 独立 ESP32-C3 固件。BSP 从 [FoloToy 官方仓库](http
 
 ## 本次实物与恢复
 
-2026-09-12 枚举并通过 esptool 确认：ESP32-C3 revision 1.1、8 MB XMC Flash，序列号 `4C:11:AE:30:B8:70`。当时端口 `/dev/cu.usbmodem101`；每次都须重新按序列号确认，不能认端口名。`usbmodem1101` 是运行金庸游戏的 Tab5，本次未刷写它。
+2026-09-12 枚举并通过 esptool 确认：ESP32-C3 revision 1.1、8 MB XMC Flash，序列号 `<redacted-passport-serial>`。当时端口 `/dev/cu.usbmodem101`；每次都须重新按序列号确认，不能认端口名。`usbmodem1101` 是运行金庸游戏的 Tab5，本次未刷写它。
 
 原完整 Flash 在仓库本机忽略目录 `backups/ai-passport-20260912/original-8MB.bin`，8,388,608 bytes，SHA-256：
 
@@ -387,11 +389,11 @@ Host 回归通过入场、流光范围、准确数值、字体/布局、停止�
 
 验证：`build-device/skin-layout-release-final.{log,json}` 为主机断言与正式固件构建结果。主机直接运行 LVGL，覆盖 A→B→C→A 的 13 个页面、6 个语音阶段、每套 3 选项×3 页完整回复，以及列表选择、详情滚动、异步读取后操作菜单、B 取消不提交、渐暗后 C 分段进度不退回实心条。既有音乐延迟、待机、设置、字体、ADPCM 与业务操作回归同时运行。实际渲染对照图 `assets/skin-layout-preview.png` 使用合成测试数据，不是真机照片。正式构建关闭 SELFTEST；分区／尺寸检查结果见 `build-device/skin-layout-image-check.json`。
 
-设备验证未完成：预期 Passport USB 序列号为 `4C:11:AE:30:B8:70`，本轮准备刷写时仅发现另一台 ESP32 `E8:F6:0A:E2:EC:7D`。设备身份检查在读写前停止，没有刷入任何固件，也没有改动设备配置。`tests/device_exercise.c` 已准备三皮肤 36 场景与麦克风／HITL／返回走查，仅显式 SELFTEST 构建启用；它临时切肤后恢复原选择，不写 NVS。连接正确设备后仍需运行真机诊断，再刷入关闭诊断的正式应用；实体按键手感、视觉和跨重启切肤保持尚未验收。未 commit/push。
+设备验证未完成：预期 Passport USB 序列号为 `<redacted-passport-serial>`，本轮准备刷写时仅发现另一台 ESP32 `<redacted-tab5-serial>`。设备身份检查在读写前停止，没有刷入任何固件，也没有改动设备配置。`tests/device_exercise.c` 已准备三皮肤 36 场景与麦克风／HITL／返回走查，仅显式 SELFTEST 构建启用；它临时切肤后恢复原选择，不写 NVS。连接正确设备后仍需运行真机诊断，再刷入关闭诊断的正式应用；实体按键手感、视觉和跨重启切肤保持尚未验收。未 commit/push。
 
 ### 2026-09-14 完整皮肤真机交付补验
 
-用户重新连接原 Passport 后，USB 序列号 `4C:11:AE:30:B8:70` 核对通过，上述候选现已完成 app-only 真机更新。刷前应用备份 `backups/ai-passport-20260914/before-skin-layout-diag-app-partition.bin`；诊断与正式版均仅写 `0x10000`，写入校验通过，cardid 回读 SHA 均与原备份一致。
+用户重新连接原 Passport 后，USB 序列号 `<redacted-passport-serial>` 核对通过，上述候选现已完成 app-only 真机更新。刷前应用备份 `backups/ai-passport-20260914/before-skin-layout-diag-app-partition.bin`；诊断与正式版均仅写 `0x10000`，写入校验通过，cardid 回读 SHA 均与原备份一致。
 
 - 诊断：`skin-layout-diag-runtime.{log,json}`（备份目录）记录三肤 36 个页面场景、3 次聆听／HITL／翻页／返回；真实麦克风读取 22,528 / 21,504 / 21,504 样本，均 ESP_OK。110 秒无崩溃、watchdog 或分配失败；诊断临时切肤后恢复原 B 皮肤，不写 NVS。按键是程序注入，页面完成日志不代替实物视觉验收。
 - 正式版：关闭 SELFTEST 后重新构建，主机回归通过且无诊断符号。固件 SHA256 `dd4f2eeb6d1b0583ff4b1727d29a4b27cf00b077adc3a1bfd57b43023a1bbf34`，3,129,232 bytes。`skin-connected-final-deliver.json` runner 退出 0；`skin-layout-final-runtime.{log,json}` 连续 175 秒通过联网、用量同步与 UI 心跳检查，无诊断、自发复位或崩溃。
@@ -432,7 +434,7 @@ Host 回归通过入场、流光范围、准确数值、字体/布局、停止�
 - 资源：用量缓存降为 8 个账号（`OCTO_QUOTA_MAX_ACCOUNTS=8`），每份快照从 19,176 降到 9,672 字节。采集缓冲 16KB、帧 4KB 的首版曾导致 free heap 最低约 1KB、TCP 写入 EAGAIN 和断线，已按上述尺寸收紧。codec 打开后丢弃前 128ms（4 块），实测建立瞬态约 80ms、接近满幅；不丢弃时静音判定失效，whisper 会输出幻觉文字。
 - 转写只在显式 SELFTEST 构建中以 `voice text=` 输出；正式版不打印转写，网关日志只记录字节数、时长、状态和耗时。本次诊断日志中的转写已脱敏。
 
-验证（app-only，每次刷写前核对 MAC `4C:11:AE:30:B8:70`，cardid 回读 SHA 前后一致，esptool hash 校验通过；回滚源 `backups/ai-passport-20260914/before-voice-diag-app-partition.bin`）：
+验证（app-only，每次刷写前核对 MAC `<redacted-passport-serial>`，cardid 回读 SHA 前后一致，esptool hash 校验通过；回滚源 `backups/ai-passport-20260914/before-voice-diag-app-partition.bin`）：
 
 - 主机：`ui_check` 18 项 PASS（含语音多轮、短按、取消、确认默认值、迟到结果、三肤文字边界）；网关与共享适配层合约测试随全量 vitest 通过。
 - 诊断 #1：暴露上述堆耗尽问题。诊断 #2：3 轮采集字节数等于上传字节数，无溢出，识别耗时 336–1242ms，但转写为提示词回显或字幕署名幻觉。诊断 #3：临时抓取网关收到的 WAV 做客观分析（分析后已删除），格式、字节数与时长一致；除开头瞬态外只有约 100 RMS 的底噪，没有语音能量。当时 Mac 输出音量为 6/100，`say` 播放的测试语音基本传不到麦克风，所以自动 TTS 回合不能代替真人语音验收。
@@ -459,7 +461,7 @@ Host 回归通过入场、流光范围、准确数值、字体/布局、停止�
 ### 2026-09-14 真实任务查询与网关重启后重连
 
 - 发现并修复重连缺陷：`esp_websocket_client` 1.8 默认在 WebSocket 正常关闭握手后退出任务、永不重连；网关 17:40 正常重启后，原 `a2dcdabc…` 能 ping 通但数分钟不回连。源码现设 `.enable_close_reconnect = true`，并把 `WEBSOCKET_EVENT_CLOSED` 按断线处理（清认证、投影与语音轮次）。当前源码主机 `ui_check` 全部 PASS（该检查不编译网络层）。
-- 已 app-only 刷入正式版 SHA256 `88aaaab15a5fc8d8915e74f6cbcf78f13eebf1f161ac553f7b25081efa19ff63`（3,141,680 bytes，分区余 4,048 bytes，check_image 与出厂布局一致，selftest 符号 0）：刷前 MAC 核对 `4c:11:ae:30:b8:70`，刷前应用分区备份 `backups/ai-passport-20260914/before-reconnect-app-partition.bin`，写入 hash verified，cardid 刷前/刷后 SHA 均为 `a99791b9…4a84`。日志 `flash-reconnect-release.log`、`reconnect-release-runtime.{log,json}`。
+- 已 app-only 刷入正式版 SHA256 `88aaaab15a5fc8d8915e74f6cbcf78f13eebf1f161ac553f7b25081efa19ff63`（3,141,680 bytes，分区余 4,048 bytes，check_image 与出厂布局一致，selftest 符号 0）：刷前 MAC 核对 `<redacted-passport-serial>`，刷前应用分区备份 `backups/ai-passport-20260914/before-reconnect-app-partition.bin`，写入 hash verified，cardid 刷前/刷后 SHA 均为 `a99791b9…4a84`。日志 `flash-reconnect-release.log`、`reconnect-release-runtime.{log,json}`。
 - 真机验证（串口打开会复位设备，以下均发生在复位后的同一次运行内）：连接中网关 SIGTERM 正常关闭 → 设备 `网关断开，正在重连`、`Reconnect after 2000 ms` → 约 2 秒后 `已安全连接`，其间无重启标记；owner 替换授权使会话失效同样 2 秒内重连，并收到 `quota sync accounts=5`。180 秒观察无 panic/watchdog/分配失败、无 selftest，空闲堆约 47.3–47.9KB，最大块 17–28KB。
 - 网关：`source_keys` 可写来源身份 key，覆盖授权后才出现的 Claude Code 会话；已授权但来源从未上报时回复“无法确认”，不再可能被读成“没有任务”；新增 `octo sources list`、`octo devices query-grant`（先预览再 `--apply`）。8788 网关 17:40 以新代码重启，重启前备份 `backups/20260914T094041323Z-b681cc65`。
 - owner 同意后（18:15–18:25）：本机全局 Claude Code 设置追加 async 观测 hook（UserPromptSubmit/PermissionRequest/Stop/StopFailure/SessionEnd，固定来源主机名），只对之后新开的会话生效；Passport 改为显式授权 = 本机 Claude Code 来源身份 key + 当前 15 个用量窗口 key + `webhook` 之后的新事项 + 3 条现有未读事项（供真机确认测试）。首次授权漏写用量 key，设备用量一度变为 0 个账号，已补回并在真机确认 5 个账号。之后新增的用量账号或窗口需要再授权。

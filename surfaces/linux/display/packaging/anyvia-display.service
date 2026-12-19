@@ -15,7 +15,8 @@ Environment=QT_QUICK_BACKEND=software
 Environment=QT_QPA_FB_HIDECURSOR=1
 Environment=QT_QPA_PRESERVE_CONSOLE_STATE=1
 Environment=QT_QPA_EGLFS_NO_LIBINPUT=1
-Environment=ANYVIA_ENDPOINT=http://192.168.31.132:8788
+# Replace with your LAN gateway endpoint before installing on the display device.
+Environment=ANYVIA_ENDPOINT=http://127.0.0.1:8787
 Environment=XDG_RUNTIME_DIR=/tmp/runtime-anyvia
 ExecStartPre=/bin/mkdir -p /tmp/runtime-anyvia
 ExecStartPre=/bin/chown anyvia:anyvia /tmp/runtime-anyvia

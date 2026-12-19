@@ -80,7 +80,7 @@
 
   /* ---------- A BADGE ---------- */
   #skin-a #a-p-badge { background:#070B12; }
-  #skin-a .badge-bg { position:absolute; inset:0; background:url("../../../firmware/ai-passport/assets/kurapika-night-sea.png") center/cover no-repeat; }
+  #skin-a .badge-bg { position:absolute; inset:0; background:url("../../../firmware/ai-passport/assets/anyvia-badge.png") center/cover no-repeat; }
   #skin-a .badge-veil { position:absolute; inset:0;
     background:linear-gradient(180deg, rgba(7,11,18,.42) 0%, rgba(7,11,18,0) 30%, rgba(7,11,18,.06) 55%, rgba(7,11,18,.86) 100%); }
   #skin-a .star { position:absolute; width:9px; height:9px; opacity:0; }
@@ -859,7 +859,7 @@
             </div>
             <div class="badge-card pop" style="transition-delay:160ms">
               <div class="avatar">W</div>
-              <div class="badge-name" id="b-badge-name">WangYixiao</div>
+              <div class="badge-name" id="b-badge-name">Owner</div>
               <div class="badge-sub" id="b-badge-sub">Personal AI Passport</div>
             </div>
             <div class="talk-pill pop" style="transition-delay:240ms">长按说话</div>
@@ -968,7 +968,7 @@ Skins.a = (() => {
   const $ = id => document.getElementById("a-" + id);
 
   const MOCK = {
-    user: { name: "WangYixiao", title: "Personal AI Passport" },
+    user: { name: "Owner", title: "Personal AI Passport" },
     battery: 82,
     quota: [
       { provider:"Codex",  color:"#52E5EA", windows:[{title:"5小时窗口",used:12,reset:"20:00 重置"},{title:"每周窗口",used:5,reset:"周一 04:00 重置"}] },
@@ -1328,7 +1328,7 @@ Skins.b = (() => {
   const $ = id => document.getElementById("b-" + id);
 
   const MOCK = {
-    user: { name: "WangYixiao", title: "Personal AI Passport" },
+    user: { name: "Owner", title: "Personal AI Passport" },
     battery: 82,
     quota: [
       { provider:"Codex",  color:"#3AA99F", windows:[{title:"5小时窗口",used:12,reset:"20:00 重置"},{title:"每周窗口",used:5,reset:"周一 04:00 重置"}] },
@@ -1796,7 +1796,7 @@ Skins.c = (() => {
   const root = document.getElementById("skin-c");
 
   const MOCK = {
-    user: { name: "WANGYIXIAO", title: "PERSONAL AI PASSPORT" },
+    user: { name: "OWNER", title: "PERSONAL AI PASSPORT" },
     battery: 82,
     quota: [
       { provider:"CODEX",  windows:[{title:"5H WINDOW",used:12,reset:"RESET 20:00"},{title:"WEEKLY",used:5,reset:"RESET MON 04:00"}] },
@@ -2379,7 +2379,7 @@ Skins.c = (() => {
     ["设备", "AI Passport", 0],
     ["型号", "FoloToy 透明工牌", 0],
     ["固件", "v1.1.0", 0],
-    ["用户", "WangYixiao", 0],
+    ["用户", "Owner", 0],
     ["网关", "已安全连接", 1],
     ["屏幕", "240×320 ST7789", 0],
   ];
@@ -2416,7 +2416,7 @@ Skins.c = (() => {
       const src = isWechat ? `assets/wechat-qr-${active.id}.png` : qr.src;
       const chain = isWechat ? qr.src : "";
       shellLayer.innerHTML =
-        `<div class="dev-name">WangYixiao</div>` +
+        `<div class="dev-name">Owner</div>` +
         `<div class="dev-sub">@octoooo</div>` +
         `<div class="dev-intro">${DEV_INTRO}</div>` +
         `<div class="qr-label">${qr.label}</div>` +

@@ -192,6 +192,6 @@ if let index = args.firstIndex(of: "--seconds") {
     }
     args.removeSubrange(index...index + 1)
 }
-let logPath = args.first ?? "/Users/wangyixiao/WorkSpace/Octoooo/artifacts/p240/hid-live.log"
+let logPath = args.first ?? "\(FileManager.default.currentDirectoryPath)/artifacts/p240/hid-live.log"
 let probe = Probe(logPath: logPath)
 probe.start()

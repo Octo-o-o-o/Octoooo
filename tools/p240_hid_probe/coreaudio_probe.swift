@@ -150,6 +150,6 @@ for id in devices {
 }
 
 let data = try JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys])
-let dest = URL(fileURLWithPath: "/Users/wangyixiao/WorkSpace/Octoooo/artifacts/p240/coreaudio.json")
+let dest = URL(fileURLWithPath: "\(FileManager.default.currentDirectoryPath)/artifacts/p240/coreaudio.json")
 try data.write(to: dest)
 print(String(data: data, encoding: .utf8)!)

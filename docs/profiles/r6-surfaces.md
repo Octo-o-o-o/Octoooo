@@ -41,7 +41,7 @@ Aindle 新输出服务使用 `AINDLE_OCTOOOO_CORE=https://<设备入口>`，仅�
 
 | 平台 | 能产出的制品 | 实测证据 | 缺口 |
 |---|---|---|---|
-| iPhone / iPad | Debug `.app`（`UIDeviceFamily` 1,2），Team 5CS6HUB4P2 开发签名 | `verify-surfaces.sh --platform apple` 全 PASS；`xcodebuild -sdk iphoneos` 真机签名构建成功（`artifacts/r6/device-build-check-20260915T152001Z`） | 开发 profile 限 8 台注册设备；无 Distribution/Ad Hoc profile 与 ExportOptions，不能出 TestFlight/App Store IPA；APNs 仅 development 且 Core 未配置 `OCTO_APNS_*` |
+| iPhone / iPad | Debug `.app`（`UIDeviceFamily` 1,2），开发签名（Team ID 已脱敏） | `verify-surfaces.sh --platform apple` 全 PASS；`xcodebuild -sdk iphoneos` 真机签名构建成功（`artifacts/r6/device-build-check-20260915T152001Z`） | 开发 profile 限 8 台注册设备；无 Distribution/Ad Hoc profile 与 ExportOptions，不能出 TestFlight/App Store IPA；APNs 仅 development 且 Core 未配置 `OCTO_APNS_*` |
 | Apple Watch | Debug `.app`（`org.octoooo.r6.watch`，通配开发 profile） | watchOS 真机签名构建成功；watchOS 模拟器 UI 已 PASS | Series 10 未被 Xcode 发现，未实装 |
 | Android 手机 / 平板 / BOOX | `app-companion-debug.apk`（debug 签名） | `--platform android` 全 PASS（build/lint/unit、phone+pad UI、Android 12 大字体） | 无 release buildType 与签名 keystore，不能出可分发 APK/AAB；Firebase 四个 Gradle 属性默认空，FCM 未接线 |
 | 安卓智慧屏 | `app-display-debug.apk`（`org.octoooo.r6.display`） | 与 companion 同一 Android 软件门禁里组装/lint；身份与 LAN HTTP 有 core 单测 | 真机日用、默认桌面、来源/用量对象授权另记；不宣称 FCM |

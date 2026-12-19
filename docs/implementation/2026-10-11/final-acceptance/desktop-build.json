@@ -9,7 +9,7 @@
   "architecture": "arm64",
   "adHocSigned": false,
   "developerIDSigned": true,
-  "signingIdentity": "Developer ID Application: Yixiao Wang (5CS6HUB4P2)",
+  "signingIdentity": "Developer ID Application: <redacted-owner> (<redacted-team-id>)",
   "notarized": true,
   "published": false,
   "notarization": {

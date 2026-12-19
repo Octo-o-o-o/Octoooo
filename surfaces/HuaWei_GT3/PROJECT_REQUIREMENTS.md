@@ -351,7 +351,7 @@ HuaWei_GT3/
 
 ### 8.4 与现有圆盘项目的复用
 
-参考源码：`/Users/wangyixiao/WorkSpace/esp32/waveshare-ESP32-S3-Touch-AMOLED-1.75C/experiments/round-agent-monitor`。
+参考源码：`<workspace>/esp32/waveshare-ESP32-S3-Touch-AMOLED-1.75C/experiments/round-agent-monitor`。
 
 可评估复用：Aindle采集适配、任务状态归一化、问题broker、历史模型、错误语义和已有反例测试。
 
